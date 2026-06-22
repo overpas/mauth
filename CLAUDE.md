@@ -1,0 +1,44 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Build & Run
+
+```bash
+# Desktop (fastest iteration)
+./gradlew :desktopApp:hotRun --auto   # hot reload
+./gradlew :desktopApp:run             # standard
+
+# Android
+./gradlew :androidApp:assembleDebug   # build APK
+
+# iOS — open iosApp/ in Xcode and run from there
+```
+
+## Tests
+
+```bash
+./gradlew :shared:jvmTest                    # desktop (fastest, no device needed)
+./gradlew :shared:testAndroidHostTest        # Android host tests
+./gradlew :shared:iosSimulatorArm64Test      # iOS simulator
+```
+
+Prefer `:shared:jvmTest` for rapid feedback on shared logic changes.
+
+## Architecture
+
+This is a **Kotlin Multiplatform** project with **Compose Multiplatform** for shared UI across Android, iOS, and Desktop.
+
+```
+shared/          — KMP library (all shared logic and UI)
+  commonMain/    — platform-agnostic code; all UI lives here
+  androidMain/   — Android actuals + Android-specific code
+  iosMain/       — iOS actuals
+  jvmMain/       — Desktop (JVM) actuals
+androidApp/      — Android entry point (MainActivity → App())
+desktopApp/      — Desktop entry point (main → Window → App())
+iosApp/          — Xcode project; entry point calls MainViewController()
+gradle/libs.versions.toml — single source of truth for all dependency versions
+```
+
+The `App()` composable in `commonMain` is the root UI for all three platforms.
