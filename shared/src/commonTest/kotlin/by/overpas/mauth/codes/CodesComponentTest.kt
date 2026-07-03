@@ -8,7 +8,7 @@ class CodesComponentTest {
     private val component = DefaultCodesComponent()
 
     @Test
-    fun `state contains code`() {
+    fun stateContainsCode() {
         val expected = CodesState("123456")
 
         val actual = component.state.value
