@@ -72,18 +72,23 @@ Applies and configures **structure only**:
   (`project.name.replaceFirstChar { it.uppercase() }` → `shared` yields `"Shared"`,
   matching current behaviour).
 - `jvm()` target.
+- Multiplatform-wide `compilerOptions`: `freeCompilerArgs.add("-Xexpect-actual-classes")`
+  to suppress the Beta `expect`/`actual` classes warning (KT-61573) across all targets.
 - Android block: `compileSdk` / `minSdk` from the catalog, `jvmTarget` from the
-  `jdk.version` Gradle property, `withDeviceTestBuilder { sourceSetTreeName = "test" }`,
-  and `withHostTest { }`.
+  `jdk.version` Gradle property, and `withDeviceTestBuilder { sourceSetTreeName = "test" }`.
 - **No** `namespace` (per-module), **no** library dependencies.
+- **Not** `withHostTest`: the AGP KMP DSL allows `withHostTest` to be called only
+  once, and host-test resource inclusion is coupled with `androidResources.enable`
+  (a Compose concern here), so host-test setup lives entirely in `kmp-compose-lib`.
+  A plain `kmp-lib` module that wants Android host tests opts in itself.
 
 ## `kmp-compose-lib` convention plugin
 
 - Applies `id("kmp-lib")` first (composition, not duplication).
 - Adds `org.jetbrains.compose` + `org.jetbrains.kotlin.plugin.compose`.
 - Adds the Compose-specific Android resource configuration:
-  `androidResources.enable = true` and, on the host test,
-  `isIncludeAndroidResources = true`.
+  `androidResources.enable = true` and `withHostTest { isIncludeAndroidResources = true }`
+  (this is the sole `withHostTest` call across both plugins).
 - Adds the Compose tooling runtime-classpath dependency
   `androidRuntimeClasspath(libs.compose.uiTooling)`. (This is Compose plumbing, not
   a functional library dependency, so it lives here rather than in the module.)
