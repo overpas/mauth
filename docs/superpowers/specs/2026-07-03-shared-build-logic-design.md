@@ -67,10 +67,11 @@ Applies and configures **structure only**:
 
 - Plugins: `org.jetbrains.kotlin.multiplatform`,
   `com.android.kotlin.multiplatform.library`.
-- iOS targets: `iosArm64()`, `iosSimulatorArm64()`, each with a static framework
-  whose `baseName` is derived from the project name
-  (`project.name.replaceFirstChar { it.uppercase() }` → `shared` yields `"Shared"`,
-  matching current behaviour).
+- iOS targets: `iosArm64()`, `iosSimulatorArm64()` — **declared only**, no framework
+  binary. The iOS app can embed exactly one framework, so building a framework in the
+  convention plugin would make every `kmp-lib` module emit a competing framework. The
+  framework is instead built solely in `:shared` (see below), which acts as the umbrella
+  module the iosApp consumes.
 - `jvm()` target.
 - Multiplatform-wide `compilerOptions`: `freeCompilerArgs.add("-Xexpect-actual-classes")`
   to suppress the Beta `expect`/`actual` classes warning (KT-61573) across all targets.
@@ -99,6 +100,15 @@ Applies and configures **structure only**:
 plugins { id("kmp-compose-lib") }
 
 kotlin {
+    // The single iOS framework lives here — :shared is the umbrella module the
+    // iosApp consumes (import Shared / embedAndSignAppleFrameworkForXcode).
+    listOf(iosArm64(), iosSimulatorArm64()).forEach { iosTarget ->
+        iosTarget.binaries.framework {
+            baseName = "Shared"
+            isStatic = true
+        }
+    }
+
     android { namespace = "by.overpas.mauth.shared" }   // module-specific
 
     sourceSets {
