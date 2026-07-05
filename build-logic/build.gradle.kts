@@ -11,10 +11,10 @@ dependencies {
 
     // Plugin markers so the precompiled script plugins can apply these by id.
     // Versions come solely from the version catalog.
-    implementation(libs.plugins.kotlinMultiplatform.toDep())
-    implementation(libs.plugins.androidMultiplatformLibrary.toDep())
-    implementation(libs.plugins.composeMultiplatform.toDep())
-    implementation(libs.plugins.composeCompiler.toDep())
+    implementation(libs.plugins.kotlin.multiplatform.toDep())
+    implementation(libs.plugins.android.multiplatform.library.toDep())
+    implementation(libs.plugins.compose.multiplatform.toDep())
+    implementation(libs.plugins.compose.compiler.toDep())
 }
 
 fun Provider<PluginDependency>.toDep() = map {

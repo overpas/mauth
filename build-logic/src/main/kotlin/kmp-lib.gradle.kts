@@ -19,8 +19,8 @@ kotlin {
     jvm()
 
     android {
-        compileSdk = libs.versions.android.compileSdk.get().toInt()
-        minSdk = libs.versions.android.minSdk.get().toInt()
+        compileSdk = libs.versions.android.compile.sdk.get().toInt()
+        minSdk = libs.versions.android.min.sdk.get().toInt()
 
         compilerOptions {
             jvmTarget = JvmTarget.fromTarget(providers.gradleProperty("jdk.version").get())
