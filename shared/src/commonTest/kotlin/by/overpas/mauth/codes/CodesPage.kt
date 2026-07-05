@@ -16,7 +16,7 @@ class CodesPage(
 
     fun setContent() = with(composeUiTest) {
         setContent {
-            Codes(
+            CodesUi(
                 component = component,
                 modifier = Modifier.fillMaxSize(),
             )

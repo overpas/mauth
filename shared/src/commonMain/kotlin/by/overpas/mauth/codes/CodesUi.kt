@@ -8,7 +8,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Composable
-fun Codes(
+fun CodesUi(
     component: CodesComponent,
     modifier: Modifier = Modifier,
 ) {

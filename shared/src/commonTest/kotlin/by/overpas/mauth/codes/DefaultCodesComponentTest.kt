@@ -3,7 +3,7 @@ package by.overpas.mauth.codes
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-class CodesComponentTest {
+class DefaultCodesComponentTest {
 
     private val component = DefaultCodesComponent()
 
