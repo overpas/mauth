@@ -1,4 +1,4 @@
-package by.overpas.mauth.codes
+package by.overpass.mauth.feature.codes
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier

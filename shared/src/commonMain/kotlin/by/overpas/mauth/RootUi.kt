@@ -4,7 +4,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import by.overpas.mauth.codes.CodesUi
+import by.overpass.mauth.feature.codes.CodesUi
 import com.arkivanov.decompose.extensions.compose.stack.Children
 
 @Composable

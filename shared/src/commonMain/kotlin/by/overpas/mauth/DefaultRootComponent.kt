@@ -1,7 +1,7 @@
 package by.overpas.mauth
 
-import by.overpas.mauth.codes.CodesComponent
-import by.overpas.mauth.codes.DefaultCodesComponent
+import by.overpass.mauth.feature.codes.CodesComponent
+import by.overpass.mauth.feature.codes.DefaultCodesComponent
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.router.stack.ChildStack
 import com.arkivanov.decompose.router.stack.StackNavigation

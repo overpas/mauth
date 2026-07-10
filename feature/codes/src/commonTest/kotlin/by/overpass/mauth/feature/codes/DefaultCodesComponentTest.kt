@@ -1,4 +1,4 @@
-package by.overpas.mauth.codes
+package by.overpass.mauth.feature.codes
 
 import kotlin.test.Test
 import kotlin.test.assertEquals

@@ -1,4 +1,4 @@
-package by.overpas.mauth.codes
+package by.overpass.mauth.feature.codes
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

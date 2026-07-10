@@ -1,8 +1,8 @@
-package by.overpas.mauth.codes
+package by.overpass.mauth.feature.codes
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
-import by.overpas.mauth.test.ComposeUiTestBase
+import by.overpass.mauth.feature.codes.test.ComposeUiTestBase
 import kotlin.test.Test
 
 @OptIn(ExperimentalTestApi::class)

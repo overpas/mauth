@@ -1,4 +1,4 @@
-package by.overpas.mauth.codes
+package by.overpass.mauth.feature.codes
 
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
