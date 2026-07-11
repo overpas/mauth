@@ -11,12 +11,12 @@ class DefaultRootComponentTest {
     private val component = DefaultRootComponent(context)
 
     @Test
-    fun testInitialChildEqualsCodes() {
+    fun testInitialChildEqualsMainMenu() {
         val actual = component.stack.value
             .items
             .first()
             .instance
 
-        assertIs<RootComponent.Child.Codes>(actual)
+        assertIs<RootComponent.Child.MainMenu>(actual)
     }
 }

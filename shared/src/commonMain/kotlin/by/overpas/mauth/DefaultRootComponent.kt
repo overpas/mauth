@@ -15,8 +15,8 @@ interface RootComponent {
 
     sealed class Child {
 
-        class Codes(
-            val component: CodesComponent,
+        class MainMenu(
+            val codesComponent: CodesComponent,
         ) : Child()
     }
 }
@@ -30,15 +30,15 @@ class DefaultRootComponent(
     override val stack: Value<ChildStack<*, RootComponent.Child>> = childStack(
         source = nav,
         serializer = Config.serializer(),
-        initialStack = { listOf(Config.Codes) },
+        initialStack = { listOf(Config.MainMenu) },
         childFactory = ::child,
     )
 
     private fun child(config: Config, componentContext: ComponentContext): RootComponent.Child =
         when (config) {
-            is Config.Codes -> {
-                RootComponent.Child.Codes(
-                    component = DefaultCodesComponent(),
+            is Config.MainMenu -> {
+                RootComponent.Child.MainMenu(
+                    codesComponent = DefaultCodesComponent(),
                 )
             }
         }
@@ -47,7 +47,6 @@ class DefaultRootComponent(
     private sealed interface Config {
 
         @Serializable
-        data object Codes : Config
-
+        data object MainMenu : Config
     }
 }

@@ -25,6 +25,7 @@ kotlin {
         }
         commonMain.dependencies {
             implementation(projects.feature.codes)
+            implementation(projects.feature.mainMenu)
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
             implementation(libs.compose.material3)

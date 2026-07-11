@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import by.overpass.mauth.feature.codes.CodesUi
+import by.overpass.mauth.feature.main.menu.MainMenuUi
 import com.arkivanov.decompose.extensions.compose.stack.Children
 
 @Composable
@@ -14,11 +15,15 @@ fun RootUi(component: RootComponent, modifier: Modifier = Modifier) {
         modifier = modifier.testTag("root_children"),
     ) { createdChild ->
         when (val child = createdChild.instance) {
-            is RootComponent.Child.Codes -> {
-                CodesUi(
-                    component = child.component,
-                    modifier = Modifier.fillMaxSize()
-                )
+            is RootComponent.Child.MainMenu -> {
+                MainMenuUi(
+                    modifier = Modifier.fillMaxSize(),
+                ) {
+                    CodesUi(
+                        component = child.codesComponent,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
             }
         }
     }
