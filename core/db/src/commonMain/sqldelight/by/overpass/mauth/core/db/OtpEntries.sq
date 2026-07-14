@@ -1,0 +1,52 @@
+CREATE TABLE OtpEntry (
+    id TEXT NOT NULL PRIMARY KEY,
+    otpType TEXT NOT NULL,
+    name TEXT,
+    issuer TEXT,
+    note TEXT,
+    secret BLOB NOT NULL,
+    digits INTEGER NOT NULL,
+    hashingAlgorithm TEXT NOT NULL,
+    counter INTEGER,
+    period INTEGER,
+    pin TEXT,
+    usageCount INTEGER NOT NULL
+);
+
+getAllOtpEntries:
+SELECT *
+FROM OtpEntry;
+
+getOtpEntryById:
+SELECT *
+FROM OtpEntry
+WHERE id = ?;
+
+insertOtpEntry:
+INSERT INTO OtpEntry(
+    id,
+    otpType,
+    name,
+    issuer,
+    note,
+    secret,
+    digits,
+    hashingAlgorithm,
+    counter,
+    period,
+    pin,
+    usageCount
+)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?,
+ ?, ?, ?,?);
+
+updateOtpEntry:
+UPDATE OtpEntry
+SET otpType = ?, name = ?, issuer = ?, note = ?, secret = ?, digits = ?, hashingAlgorithm = ?,
+counter = ?, period = ?, pin = ?
+WHERE id = ?;
+
+incrementOtpUsageCountById:
+UPDATE OtpEntry
+SET usageCount = ((SELECT usageCount FROM OtpEntry WHERE id = ?) + 1)
+WHERE id = ?;

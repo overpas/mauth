@@ -1,0 +1,8 @@
+package by.overpass.mauth.core.platform
+
+import java.util.Properties
+
+actual interface Platform {
+
+    val properties: Properties
+}

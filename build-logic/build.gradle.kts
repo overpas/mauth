@@ -15,6 +15,7 @@ dependencies {
     implementation(libs.plugins.android.multiplatform.library.toDep())
     implementation(libs.plugins.compose.multiplatform.toDep())
     implementation(libs.plugins.compose.compiler.toDep())
+    implementation(libs.plugins.metro.toDep())
 }
 
 fun Provider<PluginDependency>.toDep() = map {

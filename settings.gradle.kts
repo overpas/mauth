@@ -36,5 +36,7 @@ plugins {
 include(":androidApp")
 include(":desktopApp")
 include(":shared")
+include(":core:db")
+include(":core:platform")
 include(":feature:codes")
 include(":feature:main-menu")
