@@ -24,7 +24,7 @@ kotlin {
             implementation(libs.compose.ui.tooling.preview)
         }
         commonMain.dependencies {
-            implementation(projects.feature.codes)
+            implementation(projects.feature.otp)
             implementation(projects.feature.mainMenu)
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)

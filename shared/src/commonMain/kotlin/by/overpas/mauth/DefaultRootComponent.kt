@@ -1,7 +1,7 @@
 package by.overpas.mauth
 
-import by.overpass.mauth.feature.codes.CodesComponent
-import by.overpass.mauth.feature.codes.DefaultCodesComponent
+import by.overpass.mauth.feature.otp.OtpComponent
+import by.overpass.mauth.feature.otp.DefaultOtpComponent
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.router.stack.ChildStack
 import com.arkivanov.decompose.router.stack.StackNavigation
@@ -16,7 +16,7 @@ interface RootComponent {
     sealed class Child {
 
         class MainMenu(
-            val codesComponent: CodesComponent,
+            val otpComponent: OtpComponent,
         ) : Child()
     }
 }
@@ -38,7 +38,7 @@ class DefaultRootComponent(
         when (config) {
             is Config.MainMenu -> {
                 RootComponent.Child.MainMenu(
-                    codesComponent = DefaultCodesComponent(),
+                    otpComponent = DefaultOtpComponent(),
                 )
             }
         }

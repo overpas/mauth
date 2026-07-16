@@ -4,7 +4,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import by.overpass.mauth.feature.codes.CodesUi
+import by.overpass.mauth.feature.otp.CodesUi
 import by.overpass.mauth.feature.main.menu.MainMenuUi
 import com.arkivanov.decompose.extensions.compose.stack.Children
 
@@ -20,7 +20,7 @@ fun RootUi(component: RootComponent, modifier: Modifier = Modifier) {
                     modifier = Modifier.fillMaxSize(),
                 ) {
                     CodesUi(
-                        component = child.codesComponent,
+                        component = child.otpComponent,
                         modifier = Modifier.fillMaxSize()
                     )
                 }
