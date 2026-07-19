@@ -1,5 +1,6 @@
 package by.overpass.mauth.core.otp
 
+import by.overpass.mauth.core.otp.di.Hotp
 import dev.whyoleg.cryptography.CryptographyProvider
 import dev.whyoleg.cryptography.DelicateCryptographyApi
 import dev.whyoleg.cryptography.algorithms.HMAC
@@ -10,11 +11,12 @@ import dev.zacsweers.metro.Inject
 import kotlin.experimental.and
 import kotlin.math.pow
 
+@Hotp
 @Inject
-class HotpGenerator {
+internal class HotpGenerator : OtpGenerator<HotpConfig> {
 
     @OptIn(DelicateCryptographyApi::class)
-    fun generate(config: HotpConfig): String {
+    override fun generate(config: HotpConfig): String {
         val provider = CryptographyProvider.Default
         val digest = when (config.hashingAlgorithm) {
             HashingAlgorithm.SHA1 -> SHA1

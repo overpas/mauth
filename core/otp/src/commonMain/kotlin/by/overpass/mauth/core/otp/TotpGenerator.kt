@@ -1,15 +1,18 @@
 package by.overpass.mauth.core.otp
 
+import by.overpass.mauth.core.otp.di.Hotp
+import by.overpass.mauth.core.otp.di.Totp
 import dev.zacsweers.metro.Inject
 import kotlin.time.Instant
 
+@Totp
 @Inject
-class TotpGenerator(
-    private val hOtpGenerator: HotpGenerator,
+internal class TotpGenerator(
+    @Hotp private val hOtpGenerator: OtpGenerator<HotpConfig>,
     private val currentTimeProvider: () -> Instant,
-) {
+) : OtpGenerator<TotpConfig> {
 
-    fun generate(config: TotpConfig): String {
+    override fun generate(config: TotpConfig): String {
         return hOtpGenerator.generate(
             HotpConfig(
                 hashingAlgorithm = config.hashingAlgorithm,

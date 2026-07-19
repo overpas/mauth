@@ -3,10 +3,10 @@ package by.overpass.mauth.core.otp
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 
-class LongAsByteArrayTest {
+internal class LongAsByteArrayTest {
 
     @Test
-    fun test() {
+    fun testLongAsByteArray() {
         listOf(
             1234L to byteArrayOf(0, 0, 0, 0, 0, 0, 4, -46),
             0L to byteArrayOf(0, 0, 0, 0, 0, 0, 0, 0),

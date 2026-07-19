@@ -1,12 +1,26 @@
 package by.overpass.mauth.core.otp
 
+import by.overpass.mauth.core.otp.di.Hotp
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.DependencyGraph
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.createGraph
 import kotlinx.coroutines.test.runTest
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-class HotpGeneratorTest {
+internal class HotpGeneratorTest {
 
-    private val generator = HotpGenerator()
+    @Hotp
+    @Inject
+    private lateinit var generator: OtpGenerator<HotpConfig>
+
+    @BeforeTest
+    fun setup() {
+        createGraph<HotpGeneratorTestGraph>()
+            .inject(this)
+    }
 
     @Test
     fun testHotpGenerated() = runTest {
@@ -119,4 +133,10 @@ class HotpGeneratorTest {
             assertEquals(expected, actual)
         }
     }
+}
+
+@DependencyGraph(AppScope::class)
+internal interface HotpGeneratorTestGraph {
+
+    fun inject(test: HotpGeneratorTest)
 }

@@ -1,5 +1,11 @@
 package by.overpass.mauth.core.otp
 
+import by.overpass.mauth.core.otp.di.Totp
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.BindingContainer
+import dev.zacsweers.metro.DependencyGraph
+import dev.zacsweers.metro.Provides
+import dev.zacsweers.metro.createDynamicGraph
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration
@@ -47,7 +53,7 @@ private data class TestData(
     }
 }
 
-class TotpGeneratorTest {
+internal class TotpGeneratorTest {
 
     @Test
     fun totpGenerated() {
@@ -304,14 +310,32 @@ class TotpGeneratorTest {
                 key = testData.key,
                 period = testData.period,
             )
-            val generator = TotpGenerator(
-                hOtpGenerator = HotpGenerator(),
-                currentTimeProvider = { Instant.fromEpochSeconds(testData.epochSeconds) },
-            )
+            val generator = createDynamicGraph<TotpGeneratorTestGraph>(
+                TotpGeneratorTestGraph.FakeBindings(
+                    currentTimeInstant = Instant.fromEpochSeconds(testData.epochSeconds),
+                ),
+            ).generator
 
             val actual = generator.generate(config)
 
             assertEquals(testData.expected, actual, "$config at ${testData.epochSeconds}")
         }
+    }
+}
+
+@DependencyGraph(AppScope::class)
+internal interface TotpGeneratorTestGraph {
+
+    @Totp
+    val generator: OtpGenerator<TotpConfig>
+
+    @BindingContainer
+    class FakeBindings(
+        private val currentTimeInstant: Instant,
+    ) {
+
+        @Provides
+        fun currentTimeInstant(): Instant =
+            currentTimeInstant
     }
 }

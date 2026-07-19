@@ -36,6 +36,7 @@ plugins {
 include(":androidApp")
 include(":desktopApp")
 include(":shared")
+include(":core:system")
 include(":core:db")
 include(":core:platform")
 include(":core:otp")
