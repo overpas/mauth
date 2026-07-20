@@ -25,7 +25,7 @@ private fun OtpContent(
     modifier: Modifier = Modifier,
 ) {
     Text(
-        text = state.code,
+        text = state.otp,
         modifier = modifier.testTag("otp"),
     )
 }

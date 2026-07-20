@@ -1,7 +1,7 @@
 package by.overpas.mauth
 
-import by.overpass.mauth.feature.otp.OtpComponent
 import by.overpass.mauth.feature.otp.DefaultOtpComponent
+import by.overpass.mauth.feature.otp.OtpComponent
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.router.stack.ChildStack
 import com.arkivanov.decompose.router.stack.StackNavigation
@@ -38,7 +38,9 @@ class DefaultRootComponent(
         when (config) {
             is Config.MainMenu -> {
                 RootComponent.Child.MainMenu(
-                    otpComponent = DefaultOtpComponent(),
+                    otpComponent = DefaultOtpComponent(
+                        componentContext = componentContext,
+                    ),
                 )
             }
         }
