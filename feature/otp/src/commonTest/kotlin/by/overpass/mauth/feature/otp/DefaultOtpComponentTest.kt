@@ -2,12 +2,16 @@ package by.overpass.mauth.feature.otp
 
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
+import com.arkivanov.mvikotlin.main.store.DefaultStoreFactory
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class DefaultOtpComponentTest {
 
-    private val component = DefaultOtpComponent(DefaultComponentContext(LifecycleRegistry()))
+    private val component = DefaultOtpComponent(
+        componentContext = DefaultComponentContext(LifecycleRegistry()),
+        storeFactory = DefaultStoreFactory(),
+    )
 
     @Test
     fun stateContainsCode() {

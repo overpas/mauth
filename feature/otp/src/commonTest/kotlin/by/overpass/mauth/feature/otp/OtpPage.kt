@@ -16,7 +16,7 @@ class OtpPage(
 
     fun setContent() = with(composeUiTest) {
         setContent {
-            CodesUi(
+            OtpUi(
                 component = component,
                 modifier = Modifier.fillMaxSize(),
             )

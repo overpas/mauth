@@ -1,6 +1,5 @@
 package by.overpas.mauth
 
-import by.overpass.mauth.feature.otp.DefaultOtpComponent
 import by.overpass.mauth.feature.otp.OtpComponent
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.router.stack.ChildStack
@@ -21,8 +20,9 @@ interface RootComponent {
     }
 }
 
-class DefaultRootComponent(
+internal class DefaultRootComponent(
     context: ComponentContext,
+    childFactory: RootChildFactory<Any>,
 ) : RootComponent, ComponentContext by context {
 
     private val nav = StackNavigation<Config>()
@@ -31,22 +31,13 @@ class DefaultRootComponent(
         source = nav,
         serializer = Config.serializer(),
         initialStack = { listOf(Config.MainMenu) },
-        childFactory = ::child,
+        childFactory = { config, context ->
+            childFactory(config, context)
+        },
     )
 
-    private fun child(config: Config, componentContext: ComponentContext): RootComponent.Child =
-        when (config) {
-            is Config.MainMenu -> {
-                RootComponent.Child.MainMenu(
-                    otpComponent = DefaultOtpComponent(
-                        componentContext = componentContext,
-                    ),
-                )
-            }
-        }
-
     @Serializable
-    private sealed interface Config {
+    internal sealed interface Config {
 
         @Serializable
         data object MainMenu : Config

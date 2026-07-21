@@ -8,7 +8,12 @@ import kotlin.test.assertIs
 class DefaultRootComponentTest {
 
     private val context = DefaultComponentContext(LifecycleRegistry())
-    private val component = DefaultRootComponent(context)
+    private val rootChildFactory = DefaultRootChildFactory() as RootChildFactory<Any>
+
+    private val component = DefaultRootComponent(
+        context = context,
+        childFactory = rootChildFactory,
+    )
 
     @Test
     fun testInitialChildEqualsMainMenu() {

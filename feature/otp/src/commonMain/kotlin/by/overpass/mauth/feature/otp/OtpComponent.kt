@@ -4,7 +4,6 @@ import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.mvikotlin.core.instancekeeper.getStore
 import com.arkivanov.mvikotlin.core.store.StoreFactory
 import com.arkivanov.mvikotlin.extensions.coroutines.coroutineExecutorFactory
-import com.arkivanov.mvikotlin.main.store.DefaultStoreFactory
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -13,9 +12,9 @@ interface OtpComponent {
     val state: StateFlow<OtpState>
 }
 
-class DefaultOtpComponent(
+internal class DefaultOtpComponent(
     componentContext: ComponentContext,
-    storeFactory: StoreFactory = DefaultStoreFactory(),
+    storeFactory: StoreFactory,
 ) : OtpComponent, ComponentContext by componentContext {
 
     private val otpStore = instanceKeeper.getStore {

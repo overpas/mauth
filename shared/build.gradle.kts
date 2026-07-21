@@ -1,6 +1,6 @@
 plugins {
     id("kmp-compose-lib")
-    alias(libs.plugins.metro)
+    id("kmp-di")
     alias(libs.plugins.kotlinx.serialization)
 }
 
@@ -24,6 +24,7 @@ kotlin {
             implementation(libs.compose.ui.tooling.preview)
         }
         commonMain.dependencies {
+            implementation(projects.core.arch)
             implementation(projects.feature.otp)
             implementation(projects.feature.mainMenu)
             implementation(libs.compose.runtime)

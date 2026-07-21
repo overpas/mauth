@@ -1,5 +1,6 @@
 plugins {
     id("kmp-compose-lib")
+    id("kmp-di")
 }
 
 kotlin {
@@ -13,6 +14,7 @@ kotlin {
             implementation(libs.compose.ui.tooling.preview)
         }
         commonMain.dependencies {
+            implementation(projects.core.arch)
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
             implementation(libs.compose.material3)

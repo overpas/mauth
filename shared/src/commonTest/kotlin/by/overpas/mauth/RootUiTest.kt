@@ -11,6 +11,7 @@ import kotlin.test.Test
 class RootUiTest : ComposeUiTestBase() {
 
     private val componentContext = DefaultComponentContext(LifecycleRegistry())
+    private val rootChildFactory = DefaultRootChildFactory() as RootChildFactory<Any>
 
     @Test
     fun testRootIsDisplayed() = runComposeUiTest {
@@ -19,6 +20,7 @@ class RootUiTest : ComposeUiTestBase() {
                 composeUiTest = this,
                 component = DefaultRootComponent(
                     context = componentContext,
+                    childFactory = rootChildFactory,
                 ),
             )
         ) {
