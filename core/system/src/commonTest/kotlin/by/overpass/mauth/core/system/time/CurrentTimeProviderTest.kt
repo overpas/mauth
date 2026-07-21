@@ -6,7 +6,6 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.createGraph
 import kotlin.test.BeforeTest
 import kotlin.test.Test
-import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
@@ -36,9 +35,15 @@ internal class CurrentTimeProviderTest {
     @Test
     fun testDifferentTimeProvided() {
         val time1 = currentTimeProvider()
+        // Spin past the platform's clock resolution — iOS only resolves to
+        // microseconds, so two adjacent calls can land on the same instant.
+        val threshold = time1 + 1.milliseconds
+        while (Clock.System.now() < threshold) {
+            // busy wait
+        }
         val time2 = currentTimeProvider()
 
-        assertNotEquals(time1, time2)
+        assertTrue(time2 > time1)
     }
 }
 

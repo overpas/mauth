@@ -31,9 +31,7 @@ internal class DefaultRootComponent(
         source = nav,
         serializer = Config.serializer(),
         initialStack = { listOf(Config.MainMenu) },
-        childFactory = { config, context ->
-            childFactory(config, context)
-        },
+        childFactory = childFactory,
     )
 
     @Serializable

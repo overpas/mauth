@@ -18,12 +18,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Tests
 
 ```bash
+./gradlew allTests                           # every module, every runnable target
+
 ./gradlew :shared:jvmTest                    # desktop (fastest, no device needed)
 ./gradlew :shared:testAndroidHostTest        # Android host tests
 ./gradlew :shared:iosSimulatorArm64Test      # iOS simulator
 ```
 
-Prefer `:shared:jvmTest` for rapid feedback on shared logic changes.
+Prefer `:shared:jvmTest` for rapid feedback on shared logic changes; run `allTests`
+before pushing.
 
 ## Architecture
 
