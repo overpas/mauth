@@ -11,8 +11,8 @@ data class OtpEntryModel(
     val hashingAlgorithm: String,
     val counter: Long?,
     val period: Long?,
-    val pin: String?,
-    val usageCount: Long,
+    val pin: String? = null,
+    val usageCount: Long = 0L,
 ) {
 
     override fun equals(other: Any?): Boolean {

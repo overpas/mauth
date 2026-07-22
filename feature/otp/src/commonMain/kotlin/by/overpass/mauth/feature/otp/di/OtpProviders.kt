@@ -2,21 +2,23 @@ package by.overpass.mauth.feature.otp.di
 
 import by.overpass.mauth.feature.otp.DefaultOtpComponent
 import by.overpass.mauth.feature.otp.OtpComponent
+import by.overpass.mauth.feature.otp.OtpStore
 import com.arkivanov.decompose.ComponentContext
-import com.arkivanov.mvikotlin.core.store.StoreFactory
+import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 
+@BindingContainer
 @ContributesTo(OtpScope::class)
-interface OtpProviders {
+internal object OtpProviders {
 
     @Provides
     fun otpComponent(
         componentContext: ComponentContext,
-        storeFactory: StoreFactory,
+        otpStoreFactory: OtpStore.Factory,
     ): OtpComponent =
         DefaultOtpComponent(
             componentContext = componentContext,
-            storeFactory = storeFactory,
+            otpStoreFactory = otpStoreFactory,
         )
 }

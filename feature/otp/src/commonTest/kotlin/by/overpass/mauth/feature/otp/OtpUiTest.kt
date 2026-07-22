@@ -2,19 +2,23 @@ package by.overpass.mauth.feature.otp
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
+import by.overpass.mauth.feature.otp.di.OtpGraph
 import by.overpass.mauth.feature.otp.test.ComposeUiTestBase
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
-import com.arkivanov.mvikotlin.main.store.DefaultStoreFactory
+import dev.zacsweers.metro.createGraph
+import dev.zacsweers.metro.createGraphFactory
 import kotlin.test.Test
 
 @OptIn(ExperimentalTestApi::class)
 class OtpUiTest : ComposeUiTestBase() {
 
-    private val component = DefaultOtpComponent(
-        componentContext = DefaultComponentContext(LifecycleRegistry()),
-        storeFactory = DefaultStoreFactory(),
-    )
+    private val graph = createGraphFactory<OtpGraph.Factory>()
+        .create(
+            componentContext = DefaultComponentContext(LifecycleRegistry()),
+            dependencies = createGraph<TestOtpDependenciesGraph>(),
+        )
+    private val component = graph.component
 
     @Test
     fun test123456otpIsDisplayed() = runComposeUiTest {

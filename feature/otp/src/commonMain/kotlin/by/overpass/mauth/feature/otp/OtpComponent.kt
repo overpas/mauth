@@ -2,8 +2,6 @@ package by.overpass.mauth.feature.otp
 
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.mvikotlin.core.instancekeeper.getStore
-import com.arkivanov.mvikotlin.core.store.StoreFactory
-import com.arkivanov.mvikotlin.extensions.coroutines.coroutineExecutorFactory
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -14,15 +12,11 @@ interface OtpComponent {
 
 internal class DefaultOtpComponent(
     componentContext: ComponentContext,
-    storeFactory: StoreFactory,
+    otpStoreFactory: OtpStore.Factory,
 ) : OtpComponent, ComponentContext by componentContext {
 
     private val otpStore = instanceKeeper.getStore {
-        storeFactory.create(
-            name = "OtpStore",
-            initialState = OtpStore.State(""),
-            executorFactory = coroutineExecutorFactory {},
-        )
+        otpStoreFactory.create()
     }
 
     override val state: StateFlow<OtpState> = // TODO
