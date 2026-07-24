@@ -25,6 +25,8 @@ kotlin {
         }
         commonMain.dependencies {
             implementation(projects.core.arch)
+            implementation(projects.core.platform)
+            implementation(projects.core.db)
             implementation(projects.feature.otp)
             implementation(projects.feature.mainMenu)
             implementation(libs.compose.runtime)
@@ -43,6 +45,7 @@ kotlin {
         commonTest.dependencies {
             implementation(libs.kotlin.test)
             implementation(libs.compose.ui.test)
+            implementation(libs.mvikotlin.main)
         }
         getByName("androidHostTest").dependencies {
             implementation(libs.robolectric)

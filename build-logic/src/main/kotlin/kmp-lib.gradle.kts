@@ -25,6 +25,9 @@ kotlin {
         compilerOptions {
             jvmTarget = JvmTarget.fromTarget(providers.gradleProperty("jdk.version").get())
         }
+        withHostTest {
+            isIncludeAndroidResources = true
+        }
         withDeviceTestBuilder {
             sourceSetTreeName = "test"
         }

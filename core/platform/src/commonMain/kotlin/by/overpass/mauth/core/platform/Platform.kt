@@ -1,3 +1,10 @@
 package by.overpass.mauth.core.platform
 
-expect interface Platform
+enum class Platform {
+
+    Android,
+    Ios,
+    Jvm
+}
+
+expect val currentPlatform: Platform

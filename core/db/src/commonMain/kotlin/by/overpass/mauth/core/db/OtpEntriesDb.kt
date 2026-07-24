@@ -20,7 +20,6 @@ interface OtpEntriesDb {
     suspend fun insert(entry: OtpEntryModel): Long
 }
 
-@ContributesBinding(AppScope::class)
 internal class SqliteOtpEntriesDb(
     private val otpEntriesQueries: OtpEntriesQueries,
 ) : OtpEntriesDb {

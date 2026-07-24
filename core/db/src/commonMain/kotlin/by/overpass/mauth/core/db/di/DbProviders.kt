@@ -5,30 +5,54 @@ import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.db.SqlSchema
 import by.overpass.mauth.core.db.DriverFactory
 import by.overpass.mauth.core.db.OtpEntriesDatabase
+import by.overpass.mauth.core.db.OtpEntriesDb
 import by.overpass.mauth.core.db.OtpEntriesQueries
+import by.overpass.mauth.core.db.SqliteOtpEntriesDb
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.BindingContainer
+import dev.zacsweers.metro.ContributesTo
+import dev.zacsweers.metro.GraphPrivate
 import dev.zacsweers.metro.Provides
+import dev.zacsweers.metro.SingleIn
 
 private const val DB_FILE_NAME = "otp_entries.db"
 
-internal interface DbProviders {
+@BindingContainer
+@ContributesTo(AppScope::class)
+object DbProviders {
 
     @Provides
-    fun schema(): SqlSchema<QueryResult.Value<Unit>> =
+    @GraphPrivate
+    @SingleIn(AppScope::class)
+    internal fun schema(): SqlSchema<QueryResult.Value<Unit>> =
         OtpEntriesDatabase.Schema
 
     @Provides
-    fun dbFileName(): String =
+    @GraphPrivate
+    @SingleIn(AppScope::class)
+    internal fun dbFileName(): String =
         DB_FILE_NAME
 
     @Provides
-    fun sqlDriver(driverFactory: DriverFactory): SqlDriver =
+    @GraphPrivate
+    @SingleIn(AppScope::class)
+    internal fun sqlDriver(driverFactory: DriverFactory): SqlDriver =
         driverFactory.create()
 
     @Provides
-    fun database(sqlDriver: SqlDriver): OtpEntriesDatabase =
+    @GraphPrivate
+    @SingleIn(AppScope::class)
+    internal fun database(sqlDriver: SqlDriver): OtpEntriesDatabase =
         OtpEntriesDatabase(sqlDriver)
 
     @Provides
-    fun codeEntriesQueries(database: OtpEntriesDatabase): OtpEntriesQueries =
+    @GraphPrivate
+    @SingleIn(AppScope::class)
+    internal fun codeEntriesQueries(database: OtpEntriesDatabase): OtpEntriesQueries =
         database.otpEntriesQueries
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun codeEntriesDb(queries: OtpEntriesQueries): OtpEntriesDb =
+        SqliteOtpEntriesDb(queries)
 }

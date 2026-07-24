@@ -6,7 +6,6 @@ import by.overpass.mauth.feature.otp.di.OtpGraph
 import by.overpass.mauth.feature.otp.test.ComposeUiTestBase
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
-import dev.zacsweers.metro.createGraph
 import dev.zacsweers.metro.createGraphFactory
 import kotlin.test.Test
 
@@ -16,7 +15,7 @@ class OtpUiTest : ComposeUiTestBase() {
     private val graph = createGraphFactory<OtpGraph.Factory>()
         .create(
             componentContext = DefaultComponentContext(LifecycleRegistry()),
-            dependencies = createGraph<TestOtpDependenciesGraph>(),
+            dependencies = FakeOtpDependencies(),
         )
     private val component = graph.component
 

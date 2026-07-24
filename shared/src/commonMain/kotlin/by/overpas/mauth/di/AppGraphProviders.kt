@@ -4,19 +4,18 @@ import by.overpas.mauth.DefaultRootChildFactory
 import by.overpas.mauth.DefaultRootComponent
 import by.overpas.mauth.RootChildFactory
 import by.overpas.mauth.RootComponent
+import by.overpass.mauth.feature.otp.di.OtpDependencies
 import com.arkivanov.decompose.ComponentContext
 import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 
-@ContributesTo(AppScope::class)
-interface AppGraphProviders {
+interface AppGraphProviders : OtpDependencies {
 
     @Provides
     @SingleIn(AppScope::class)
     fun rootChildFactory(): RootChildFactory<Any> =
-        DefaultRootChildFactory() as RootChildFactory<Any>
+        DefaultRootChildFactory(this) as RootChildFactory<Any>
 
     @Provides
     fun rootComponent(

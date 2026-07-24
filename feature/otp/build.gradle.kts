@@ -15,8 +15,11 @@ kotlin {
         }
         commonMain.dependencies {
             implementation(projects.core.arch)
-            implementation(projects.core.db)
-            implementation(projects.core.otp)
+            implementation(projects.core.platform)
+            // api: OtpDependencies exposes OtpEntriesDb and OtpGenerator, and consumers
+            // need the AppScope contributions from these modules on their classpath
+            api(projects.core.db)
+            api(projects.core.otp)
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
             implementation(libs.compose.material3)
@@ -29,7 +32,8 @@ kotlin {
             implementation(libs.decompose)
             implementation(libs.decompose.extensions.compose)
             implementation(libs.kotlinx.serialization.json)
-            implementation(libs.mvikotlin)
+            // api: OtpDependencies exposes StoreFactory
+            api(libs.mvikotlin)
             implementation(libs.mvikotlin.main)
             implementation(libs.mvikotlin.extensions.coroutines)
         }

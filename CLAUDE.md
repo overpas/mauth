@@ -45,3 +45,9 @@ gradle/libs.versions.toml — single source of truth for all dependency versions
 ```
 
 The `App()` composable in `commonMain` is the root UI for all three platforms.
+
+## Git
+
+Always `git add` any file you create, as soon as you create it. New files left untracked
+are invisible to `git diff` and easy to lose. This is staging only — do not commit unless
+asked.

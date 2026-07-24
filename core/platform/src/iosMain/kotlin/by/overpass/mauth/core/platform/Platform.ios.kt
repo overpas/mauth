@@ -1,3 +1,3 @@
 package by.overpass.mauth.core.platform
 
-actual interface Platform
+actual val currentPlatform: Platform = Platform.Ios

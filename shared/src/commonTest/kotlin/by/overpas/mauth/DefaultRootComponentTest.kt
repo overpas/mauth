@@ -8,7 +8,9 @@ import kotlin.test.assertIs
 class DefaultRootComponentTest {
 
     private val context = DefaultComponentContext(LifecycleRegistry())
-    private val rootChildFactory = DefaultRootChildFactory() as RootChildFactory<Any>
+    @Suppress("UNCHECKED_CAST")
+    private val rootChildFactory =
+        DefaultRootChildFactory(FakeOtpDependencies()) as RootChildFactory<Any>
 
     private val component = DefaultRootComponent(
         context = context,
