@@ -1,6 +1,6 @@
 package by.overpass.mauth.feature.otp.di
 
-import by.overpass.mauth.core.db.OtpEntriesDb
+import by.overpass.mauth.core.db.OtpDb
 import by.overpass.mauth.core.otp.HotpConfig
 import by.overpass.mauth.core.otp.OtpGenerator
 import by.overpass.mauth.core.otp.di.Hotp
@@ -22,12 +22,12 @@ internal object OtpProviders {
     @SingleIn(OtpScope::class)
     fun otpStoreFactory(
         storeFactory: StoreFactory,
-        otpEntriesDb: OtpEntriesDb,
+        otpDb: OtpDb,
         @Hotp otpGenerator: OtpGenerator<HotpConfig>,
     ): OtpStore.Factory =
         OtpStore.Factory(
             storeFactory = storeFactory,
-            otpEntriesDb = otpEntriesDb,
+            otpDb = otpDb,
             otpGenerator = otpGenerator,
         )
 

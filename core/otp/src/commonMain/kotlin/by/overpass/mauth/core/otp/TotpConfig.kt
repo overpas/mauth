@@ -3,11 +3,11 @@ package by.overpass.mauth.core.otp
 import kotlin.time.Duration
 
 data class TotpConfig(
-    val hashingAlgorithm: HashingAlgorithm,
-    val digits: Int,
-    val key: ByteArray,
+    override val hashingAlgorithm: HashingAlgorithm,
+    override val digits: Int,
+    override val key: ByteArray,
     val period: Duration,
-) {
+): OtpConfig {
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true

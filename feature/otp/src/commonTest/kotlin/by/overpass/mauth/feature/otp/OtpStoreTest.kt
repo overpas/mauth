@@ -1,7 +1,8 @@
 package by.overpass.mauth.feature.otp
 
-import com.arkivanov.decompose.DefaultComponentContext
-import com.arkivanov.essenty.lifecycle.LifecycleRegistry
+import by.overpass.mauth.core.otp.HashingAlgorithm
+import by.overpass.mauth.core.otp.HotpConfig
+import by.overpass.mauth.core.otp.OtpInfo
 import com.arkivanov.mvikotlin.extensions.coroutines.stateFlow
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.createGraphFactory
@@ -18,15 +19,34 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalCoroutinesApi::class)
 class OtpStoreTest {
 
+    private val fakeOtpDb = FakeOtpDb(
+        listOf(
+            OtpInfo(
+                id = "id",
+                name = "name",
+                issuer = "issuer",
+                config = HotpConfig(
+                    hashingAlgorithm = HashingAlgorithm.SHA1,
+                    digits = 6,
+                    key = "Hello, world!".encodeToByteArray(),
+                    counter = 42L,
+                ),
+            ),
+        ),
+    )
+
     @Inject
     private lateinit var factory: OtpStore.Factory
-
     private val store by lazy { factory.create() }
 
     @BeforeTest
     fun setup() {
         createGraphFactory<TestOtpGraph.Factory>()
-            .create(dependencies = FakeOtpDependencies())
+            .create(
+                dependencies = FakeOtpDependencies(
+                    otpDb = fakeOtpDb,
+                ),
+            )
             .inject(this)
     }
 

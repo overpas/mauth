@@ -1,11 +1,11 @@
 package by.overpass.mauth.core.otp
 
 data class HotpConfig(
-    val hashingAlgorithm: HashingAlgorithm,
-    val digits: Int,
-    val key: ByteArray,
+    override val hashingAlgorithm: HashingAlgorithm,
+    override val digits: Int,
+    override val key: ByteArray,
     val counter: Long,
-) {
+): OtpConfig {
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true

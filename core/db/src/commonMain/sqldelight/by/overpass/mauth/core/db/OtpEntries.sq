@@ -9,7 +9,6 @@ CREATE TABLE OtpEntry (
     hashingAlgorithm TEXT NOT NULL,
     counter INTEGER,
     period INTEGER,
-    pin TEXT,
     usageCount INTEGER NOT NULL
 );
 
@@ -34,16 +33,15 @@ INSERT INTO OtpEntry(
     hashingAlgorithm,
     counter,
     period,
-    pin,
     usageCount
 )
 VALUES (?, ?, ?, ?, ?, ?, ?, ?,
- ?, ?, ?,?);
+ ?, ?, ?);
 
 updateOtpEntry:
 UPDATE OtpEntry
 SET otpType = ?, name = ?, issuer = ?, note = ?, secret = ?, digits = ?, hashingAlgorithm = ?,
-counter = ?, period = ?, pin = ?
+counter = ?, period = ?
 WHERE id = ?;
 
 incrementOtpUsageCountById:

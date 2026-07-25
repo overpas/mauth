@@ -2,8 +2,7 @@ package by.overpass.mauth.core.db
 
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.ContributesBinding
+import by.overpass.mauth.core.otp.OtpInfo
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.Flow
@@ -11,34 +10,35 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
-interface OtpEntriesDb {
+interface OtpDb {
 
-    fun all(): Flow<List<OtpEntryModel>>
+    fun all(): Flow<List<OtpInfo>>
 
-    suspend fun getAll(): List<OtpEntryModel>
+    suspend fun getAll(): List<OtpInfo>
 
-    suspend fun insert(entry: OtpEntryModel): Long
+    suspend fun insert(otpInfo: OtpInfo): Long
 }
 
-internal class SqliteOtpEntriesDb(
+internal class SqliteOtpDb(
     private val otpEntriesQueries: OtpEntriesQueries,
-) : OtpEntriesDb {
+    private val mapper: OtpEntryMapper,
+) : OtpDb {
 
-    override fun all(): Flow<List<OtpEntryModel>> =
+    override fun all(): Flow<List<OtpInfo>> =
         otpEntriesQueries.getAllOtpEntries()
             .asFlow()
             .mapToList(Dispatchers.IO)
-            .map { list -> list.map(OtpEntry::toModel) }
+            .map { list -> list.map(mapper::map) }
             .flowOn(Dispatchers.Default)
 
-    override suspend fun getAll(): List<OtpEntryModel> = withContext(Dispatchers.IO) {
+    override suspend fun getAll(): List<OtpInfo> = withContext(Dispatchers.IO) {
         otpEntriesQueries.getAllOtpEntries()
             .executeAsList()
-            .map(OtpEntry::toModel)
+            .map(mapper::map)
     }
 
-    override suspend fun insert(entry: OtpEntryModel): Long = withContext(Dispatchers.IO) {
-        with(entry) {
+    override suspend fun insert(otpInfo: OtpInfo): Long = withContext(Dispatchers.IO) {
+        with(mapper.map(otpInfo)) {
             otpEntriesQueries.insertOtpEntry(
                 id = id,
                 otpType = otpType,
@@ -50,7 +50,6 @@ internal class SqliteOtpEntriesDb(
                 hashingAlgorithm = hashingAlgorithm,
                 counter = counter,
                 period = period,
-                pin = pin,
                 usageCount = usageCount,
             ).await()
         }

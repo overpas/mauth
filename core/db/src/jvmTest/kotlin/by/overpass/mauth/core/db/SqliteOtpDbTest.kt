@@ -1,6 +1,9 @@
 package by.overpass.mauth.core.db
 
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
+import by.overpass.mauth.core.otp.HashingAlgorithm
+import by.overpass.mauth.core.otp.OtpInfo
+import by.overpass.mauth.core.otp.TotpConfig
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
@@ -9,9 +12,10 @@ import java.util.Properties
 import kotlin.test.AfterTest
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.time.Duration.Companion.seconds
 import kotlin.uuid.Uuid
 
-class SqliteOtpEntriesDbTest {
+class SqliteOtpDbTest {
 
     private val testDbFileName = "test.db"
     private val sqlDriver = JdbcSqliteDriver(
@@ -20,12 +24,13 @@ class SqliteOtpEntriesDbTest {
         schema = OtpEntriesDatabase.Schema,
     )
     private val queries = OtpEntriesQueries(sqlDriver)
+    private val mapper = OtpEntryMapper()
 
-    private val db = SqliteOtpEntriesDb(queries)
+    private val db = SqliteOtpDb(otpEntriesQueries = queries, mapper = mapper)
 
     @Test
-    fun testObserveAllOtpEntriesEmpty() = runTest {
-        val expected = listOf<OtpEntryModel>()
+    fun testObserveAllOtpEmpty() = runTest {
+        val expected = listOf<OtpInfo>()
 
         val actual = db.all().first()
 
@@ -33,8 +38,8 @@ class SqliteOtpEntriesDbTest {
     }
 
     @Test
-    fun testGetAllOtpEntriesEmpty() = runTest {
-        val expected = listOf<OtpEntryModel>()
+    fun testGetAllOtpEmpty() = runTest {
+        val expected = listOf<OtpInfo>()
 
         val actual = db.getAll()
 
@@ -42,19 +47,18 @@ class SqliteOtpEntriesDbTest {
     }
 
     @Test
-    fun testOtpEntriesInserted() = runTest {
-        val codeEntry = OtpEntryModel(
+    fun testOtpInserted() = runTest {
+        val codeEntry = OtpInfo(
             id = Uuid.random().toHexString(),
-            otpType = "TOTP",
+            config = TotpConfig(
+                hashingAlgorithm = HashingAlgorithm.SHA1,
+                digits = 6,
+                key = byteArrayOf(0),
+                period = 30.seconds,
+            ),
             name = "test",
             issuer = "test",
             note = "test",
-            secret = byteArrayOf(0),
-            digits = 6,
-            hashingAlgorithm = "SHA1",
-            counter = 0,
-            period = 30,
-            pin = null,
             usageCount = 0,
         )
 

@@ -1,9 +1,9 @@
 package by.overpas.mauth
 
-import by.overpass.mauth.core.db.OtpEntriesDb
-import by.overpass.mauth.core.db.OtpEntryModel
+import by.overpass.mauth.core.db.OtpDb
 import by.overpass.mauth.core.otp.HotpConfig
 import by.overpass.mauth.core.otp.OtpGenerator
+import by.overpass.mauth.core.otp.OtpInfo
 import by.overpass.mauth.feature.otp.di.OtpDependencies
 import com.arkivanov.mvikotlin.core.store.StoreFactory
 import com.arkivanov.mvikotlin.main.store.DefaultStoreFactory
@@ -12,19 +12,19 @@ import kotlinx.coroutines.flow.flowOf
 
 class FakeOtpDependencies(
     override val storeFactory: StoreFactory = DefaultStoreFactory(),
-    override val otpEntriesDb: OtpEntriesDb = FakeOtpEntriesDb(),
+    override val otpDb: OtpDb = FakeOtpDb(),
     override val hOtpGenerator: OtpGenerator<HotpConfig> = FakeOtpGenerator(),
 ) : OtpDependencies
 
-class FakeOtpEntriesDb(
-    private val entries: List<OtpEntryModel> = emptyList(),
-) : OtpEntriesDb {
+class FakeOtpDb(
+    private val entries: List<OtpInfo> = emptyList(),
+) : OtpDb {
 
-    override fun all(): Flow<List<OtpEntryModel>> = flowOf(entries)
+    override fun all(): Flow<List<OtpInfo>> = flowOf(entries)
 
-    override suspend fun getAll(): List<OtpEntryModel> = entries
+    override suspend fun getAll(): List<OtpInfo> = entries
 
-    override suspend fun insert(entry: OtpEntryModel): Long = entries.size.toLong()
+    override suspend fun insert(otpInfo: OtpInfo): Long = entries.size.toLong()
 }
 
 class FakeOtpGenerator(

@@ -4,10 +4,11 @@ import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.db.SqlSchema
 import by.overpass.mauth.core.db.DriverFactory
+import by.overpass.mauth.core.db.OtpDb
 import by.overpass.mauth.core.db.OtpEntriesDatabase
-import by.overpass.mauth.core.db.OtpEntriesDb
 import by.overpass.mauth.core.db.OtpEntriesQueries
-import by.overpass.mauth.core.db.SqliteOtpEntriesDb
+import by.overpass.mauth.core.db.OtpEntryMapper
+import by.overpass.mauth.core.db.SqliteOtpDb
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
@@ -53,6 +54,9 @@ object DbProviders {
 
     @Provides
     @SingleIn(AppScope::class)
-    fun codeEntriesDb(queries: OtpEntriesQueries): OtpEntriesDb =
-        SqliteOtpEntriesDb(queries)
+    fun codeEntriesDb(queries: OtpEntriesQueries, mapper: OtpEntryMapper): OtpDb =
+        SqliteOtpDb(
+            otpEntriesQueries = queries,
+            mapper = mapper,
+        )
 }

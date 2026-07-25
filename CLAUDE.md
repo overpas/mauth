@@ -28,6 +28,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Prefer `:shared:jvmTest` for rapid feedback on shared logic changes; run `allTests`
 before pushing.
 
+### No helper functions in tests
+
+Never define helper functions inside a test class — no builders/factories with default
+arguments, no custom `assertX` wrappers, no shared setup functions. Write every value as a
+full literal at the point of use, and inline assertion logic into each test body, repeating
+it as needed. A test case must be readable top to bottom without jumping to another
+function to learn what the data actually is. Verbosity and duplication are the accepted
+cost; do not "clean it up" into helpers later.
+
 ## Architecture
 
 This is a **Kotlin Multiplatform** project with **Compose Multiplatform** for shared UI across Android, iOS, and Desktop.
