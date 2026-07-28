@@ -1,18 +1,14 @@
 package by.overpass.mauth.core.otp
 
-import by.overpass.mauth.core.otp.di.Hotp
 import dev.whyoleg.cryptography.CryptographyProvider
 import dev.whyoleg.cryptography.DelicateCryptographyApi
 import dev.whyoleg.cryptography.algorithms.HMAC
 import dev.whyoleg.cryptography.algorithms.SHA1
 import dev.whyoleg.cryptography.algorithms.SHA256
 import dev.whyoleg.cryptography.algorithms.SHA512
-import dev.zacsweers.metro.Inject
 import kotlin.experimental.and
 import kotlin.math.pow
 
-@Hotp
-@Inject
 internal class HotpGenerator : OtpGenerator<HotpConfig> {
 
     @OptIn(DelicateCryptographyApi::class)

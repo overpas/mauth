@@ -11,7 +11,9 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(projects.core.system)
+            // api: consumers need the AppScope contributions from this module on their
+            // classpath — TotpGenerator's `() -> Instant` is bound by SystemProviders
+            api(projects.core.system)
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.datetime)
             implementation(libs.cryptography.core)

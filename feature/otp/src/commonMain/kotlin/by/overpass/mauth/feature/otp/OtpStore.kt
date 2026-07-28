@@ -1,8 +1,7 @@
 package by.overpass.mauth.feature.otp
 
 import by.overpass.mauth.core.db.OtpDb
-import by.overpass.mauth.core.otp.HotpConfig
-import by.overpass.mauth.core.otp.OtpGenerator
+import by.overpass.mauth.core.otp.CommonOtpGenerator
 import com.arkivanov.mvikotlin.core.store.Store
 import com.arkivanov.mvikotlin.core.store.StoreFactory
 import com.arkivanov.mvikotlin.extensions.coroutines.coroutineBootstrapper
@@ -40,11 +39,10 @@ object OtpStore {
     internal class Factory(
         private val storeFactory: StoreFactory,
         private val otpDb: OtpDb,
-        private val otpGenerator: OtpGenerator<HotpConfig>,
+        private val otpGenerator: CommonOtpGenerator,
     ) {
 
         fun create(): Store<Nothing, State, Nothing> {
-
             return storeFactory.create(
                 name = OtpStore::class.qualifiedName,
                 initialState = State(""),
@@ -57,10 +55,8 @@ object OtpStore {
                             otpDb.getAll()
                                 .firstOrNull()
                                 ?.config
-                                ?.takeIf { it is HotpConfig }
-                                ?.let { it as HotpConfig }
-                                ?.let { config ->
-                                    val otp = otpGenerator.generate(config)
+                                ?.let(otpGenerator::generate)
+                                ?.let { otp ->
                                     withContext(Dispatchers.Main.immediate) {
                                         dispatch(Message.OtpUpdated(otp))
                                     }
