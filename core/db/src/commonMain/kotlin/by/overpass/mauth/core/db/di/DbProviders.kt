@@ -3,6 +3,8 @@ package by.overpass.mauth.core.db.di
 import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.db.SqlSchema
+import by.overpass.mauth.core.arch.di.ComputationDispatcher
+import by.overpass.mauth.core.arch.di.IoDispatcher
 import by.overpass.mauth.core.db.DriverFactory
 import by.overpass.mauth.core.db.OtpDb
 import by.overpass.mauth.core.db.OtpEntriesDatabase
@@ -15,6 +17,7 @@ import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.GraphPrivate
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
+import kotlinx.coroutines.CoroutineDispatcher
 
 private const val DB_FILE_NAME = "otp_entries.db"
 
@@ -54,9 +57,16 @@ object DbProviders {
 
     @Provides
     @SingleIn(AppScope::class)
-    fun codeEntriesDb(queries: OtpEntriesQueries, mapper: OtpEntryMapper): OtpDb =
+    fun codeEntriesDb(
+        queries: OtpEntriesQueries,
+        mapper: OtpEntryMapper,
+        @IoDispatcher ioDispatcher: CoroutineDispatcher,
+        @ComputationDispatcher computationDispatcher: CoroutineDispatcher,
+    ): OtpDb =
         SqliteOtpDb(
             otpEntriesQueries = queries,
             mapper = mapper,
+            ioDispatcher = ioDispatcher,
+            computationDispatcher = computationDispatcher,
         )
 }

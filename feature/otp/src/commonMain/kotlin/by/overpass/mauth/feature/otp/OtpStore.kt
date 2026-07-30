@@ -6,7 +6,7 @@ import com.arkivanov.mvikotlin.core.store.Store
 import com.arkivanov.mvikotlin.core.store.StoreFactory
 import com.arkivanov.mvikotlin.extensions.coroutines.coroutineBootstrapper
 import com.arkivanov.mvikotlin.extensions.coroutines.coroutineExecutorFactory
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -40,24 +40,26 @@ object OtpStore {
         private val storeFactory: StoreFactory,
         private val otpDb: OtpDb,
         private val otpGenerator: CommonOtpGenerator,
+        private val mainDispatcher: CoroutineDispatcher,
+        private val computationDispatcher: CoroutineDispatcher,
     ) {
 
         fun create(): Store<Nothing, State, Nothing> {
             return storeFactory.create(
                 name = OtpStore::class.qualifiedName,
                 initialState = State(""),
-                bootstrapper = coroutineBootstrapper {
+                bootstrapper = coroutineBootstrapper(mainDispatcher) {
                     dispatch(Action.ComputeOtp)
                 },
-                executorFactory = coroutineExecutorFactory {
+                executorFactory = coroutineExecutorFactory(computationDispatcher) {
                     onAction<Action.ComputeOtp> {
-                        launch(Dispatchers.Default) {
+                        launch {
                             otpDb.getAll()
                                 .firstOrNull()
                                 ?.config
                                 ?.let(otpGenerator::generate)
                                 ?.let { otp ->
-                                    withContext(Dispatchers.Main.immediate) {
+                                    withContext(mainDispatcher) {
                                         dispatch(Message.OtpUpdated(otp))
                                     }
                                 }

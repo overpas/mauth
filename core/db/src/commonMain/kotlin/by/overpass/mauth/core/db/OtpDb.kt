@@ -2,9 +2,10 @@ package by.overpass.mauth.core.db
 
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
+import by.overpass.mauth.core.arch.di.ComputationDispatcher
 import by.overpass.mauth.core.otp.OtpInfo
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -22,22 +23,24 @@ interface OtpDb {
 internal class SqliteOtpDb(
     private val otpEntriesQueries: OtpEntriesQueries,
     private val mapper: OtpEntryMapper,
+    private val ioDispatcher: CoroutineDispatcher,
+    private val computationDispatcher: CoroutineDispatcher,
 ) : OtpDb {
 
     override fun all(): Flow<List<OtpInfo>> =
         otpEntriesQueries.getAllOtpEntries()
             .asFlow()
-            .mapToList(Dispatchers.IO)
+            .mapToList(ioDispatcher)
             .map { list -> list.map(mapper::map) }
-            .flowOn(Dispatchers.Default)
+            .flowOn(computationDispatcher)
 
-    override suspend fun getAll(): List<OtpInfo> = withContext(Dispatchers.IO) {
+    override suspend fun getAll(): List<OtpInfo> = withContext(ioDispatcher) {
         otpEntriesQueries.getAllOtpEntries()
             .executeAsList()
             .map(mapper::map)
     }
 
-    override suspend fun insert(otpInfo: OtpInfo): Long = withContext(Dispatchers.IO) {
+    override suspend fun insert(otpInfo: OtpInfo): Long = withContext(ioDispatcher) {
         with(mapper.map(otpInfo)) {
             otpEntriesQueries.insertOtpEntry(
                 id = id,

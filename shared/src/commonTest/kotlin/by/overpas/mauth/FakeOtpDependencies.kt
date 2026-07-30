@@ -7,6 +7,8 @@ import by.overpass.mauth.core.otp.OtpInfo
 import by.overpass.mauth.feature.otp.di.OtpDependencies
 import com.arkivanov.mvikotlin.core.store.StoreFactory
 import com.arkivanov.mvikotlin.main.store.DefaultStoreFactory
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 
@@ -14,6 +16,8 @@ class FakeOtpDependencies(
     override val storeFactory: StoreFactory = DefaultStoreFactory(),
     override val otpDb: OtpDb = FakeOtpDb(),
     override val otpGenerator: CommonOtpGenerator = FakeOtpGenerator(),
+    override val mainDispatcher: CoroutineDispatcher = Dispatchers.Main,
+    override val computationDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : OtpDependencies
 
 class FakeOtpDb(

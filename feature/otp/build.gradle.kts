@@ -14,7 +14,8 @@ kotlin {
             implementation(libs.compose.ui.tooling.preview)
         }
         commonMain.dependencies {
-            implementation(projects.core.arch)
+            // api: OtpDependencies exposes dispatcher qualifiers from core:arch
+            api(projects.core.arch)
             implementation(projects.core.platform)
             // api: OtpDependencies exposes OtpEntriesDb and OtpGenerator, and consumers
             // need the AppScope contributions from these modules on their classpath

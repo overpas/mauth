@@ -1,5 +1,7 @@
 package by.overpass.mauth.feature.otp.di
 
+import by.overpass.mauth.core.arch.di.ComputationDispatcher
+import by.overpass.mauth.core.arch.di.MainDispatcher
 import by.overpass.mauth.core.db.OtpDb
 import by.overpass.mauth.core.otp.CommonOtpGenerator
 import by.overpass.mauth.feature.otp.DefaultOtpComponent
@@ -11,6 +13,7 @@ import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
+import kotlinx.coroutines.CoroutineDispatcher
 
 @BindingContainer
 @ContributesTo(OtpScope::class)
@@ -22,11 +25,15 @@ internal object OtpProviders {
         storeFactory: StoreFactory,
         otpDb: OtpDb,
         otpGenerator: CommonOtpGenerator,
+        @MainDispatcher mainDispatcher: CoroutineDispatcher,
+        @ComputationDispatcher computationDispatcher: CoroutineDispatcher,
     ): OtpStore.Factory =
         OtpStore.Factory(
             storeFactory = storeFactory,
             otpDb = otpDb,
             otpGenerator = otpGenerator,
+            mainDispatcher = mainDispatcher,
+            computationDispatcher = computationDispatcher,
         )
 
     @Provides

@@ -4,6 +4,7 @@ import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import by.overpass.mauth.core.otp.HashingAlgorithm
 import by.overpass.mauth.core.otp.OtpInfo
 import by.overpass.mauth.core.otp.TotpConfig
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
@@ -26,7 +27,12 @@ class SqliteOtpDbTest {
     private val queries = OtpEntriesQueries(sqlDriver)
     private val mapper = OtpEntryMapper()
 
-    private val db = SqliteOtpDb(otpEntriesQueries = queries, mapper = mapper)
+    private val db = SqliteOtpDb(
+        otpEntriesQueries = queries,
+        mapper = mapper,
+        ioDispatcher = Dispatchers.IO,
+        computationDispatcher = Dispatchers.Default,
+    )
 
     @Test
     fun testObserveAllOtpEmpty() = runTest {

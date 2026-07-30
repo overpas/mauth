@@ -9,6 +9,7 @@ import dev.zacsweers.metro.createGraphFactory
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.toCollection
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.BeforeTest
@@ -35,6 +36,8 @@ class OtpStoreTest {
         ),
     )
 
+    private val testDispatcher = StandardTestDispatcher()
+
     @Inject
     private lateinit var factory: OtpStore.Factory
     private val store by lazy { factory.create() }
@@ -43,9 +46,12 @@ class OtpStoreTest {
     fun setup() {
         createGraphFactory<TestOtpGraph.Factory>()
             .create(
-                dependencies = FakeOtpDependencies(
-                    otpDb = fakeOtpDb,
-                ),
+                dependencies = createGraphFactory<TestOtpDependenciesGraph.Factory>()
+                    .create(
+                        otpDb = fakeOtpDb,
+                        mainDispatcher = testDispatcher,
+                        computationDispatcher = testDispatcher,
+                    ),
             )
             .inject(this)
     }
@@ -58,7 +64,7 @@ class OtpStoreTest {
     }
 
     @Test
-    fun testOtpIsComputed() = runTest {
+    fun testOtpIsComputed() = runTest(testDispatcher) {
         val expected = listOf(
             OtpStore.State(""),
             OtpStore.State("439256"),
