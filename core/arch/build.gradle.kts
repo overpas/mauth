@@ -15,6 +15,7 @@ kotlin {
             implementation(libs.decompose)
             implementation(libs.mvikotlin)
             implementation(libs.mvikotlin.main)
+            implementation(libs.mvikotlin.extensions.coroutines)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

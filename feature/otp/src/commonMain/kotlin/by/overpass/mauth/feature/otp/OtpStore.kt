@@ -1,14 +1,16 @@
 package by.overpass.mauth.feature.otp
 
+import by.overpass.mauth.core.arch.di.MainDispatcher
 import by.overpass.mauth.core.db.OtpDb
 import by.overpass.mauth.core.otp.CommonOtpGenerator
+import by.overpass.mauth.feature.otp.di.OtpScope
+import com.arkivanov.mvikotlin.core.store.Executor
 import com.arkivanov.mvikotlin.core.store.Store
 import com.arkivanov.mvikotlin.core.store.StoreFactory
 import com.arkivanov.mvikotlin.extensions.coroutines.coroutineBootstrapper
-import com.arkivanov.mvikotlin.extensions.coroutines.coroutineExecutorFactory
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 object OtpStore {
 
@@ -36,12 +38,13 @@ object OtpStore {
         }
     }
 
+    @Inject
+    @SingleIn(OtpScope::class)
     internal class Factory(
         private val storeFactory: StoreFactory,
-        private val otpDb: OtpDb,
-        private val otpGenerator: CommonOtpGenerator,
+        @MainDispatcher
         private val mainDispatcher: CoroutineDispatcher,
-        private val computationDispatcher: CoroutineDispatcher,
+        private val executorFactory: OtpExecutorFactory,
     ) {
 
         fun create(): Store<Nothing, State, Nothing> {
@@ -51,21 +54,7 @@ object OtpStore {
                 bootstrapper = coroutineBootstrapper(mainDispatcher) {
                     dispatch(Action.ComputeOtp)
                 },
-                executorFactory = coroutineExecutorFactory(computationDispatcher) {
-                    onAction<Action.ComputeOtp> {
-                        launch {
-                            otpDb.getAll()
-                                .firstOrNull()
-                                ?.config
-                                ?.let(otpGenerator::generate)
-                                ?.let { otp ->
-                                    withContext(mainDispatcher) {
-                                        dispatch(Message.OtpUpdated(otp))
-                                    }
-                                }
-                        }
-                    }
-                },
+                executorFactory = executorFactory,
                 reducer = reducer,
             )
         }
