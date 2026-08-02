@@ -4,7 +4,7 @@ import by.overpas.mauth.DefaultRootChildFactory
 import by.overpas.mauth.DefaultRootComponent
 import by.overpas.mauth.RootChildFactory
 import by.overpas.mauth.RootComponent
-import by.overpass.mauth.feature.otp.di.OtpDependencies
+import by.overpas.mauth.feature.otp.di.OtpDependencies
 import com.arkivanov.decompose.ComponentContext
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Provides

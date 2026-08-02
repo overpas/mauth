@@ -1,7 +1,7 @@
 package by.overpas.mauth.di
 
 import by.overpas.mauth.RootComponent
-import by.overpass.mauth.core.platform.PlatformApi
+import by.overpas.mauth.core.platform.PlatformApi
 import com.arkivanov.decompose.ComponentContext
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.DependencyGraph

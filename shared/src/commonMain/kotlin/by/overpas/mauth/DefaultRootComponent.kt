@@ -1,6 +1,6 @@
 package by.overpas.mauth
 
-import by.overpass.mauth.feature.otp.OtpComponent
+import by.overpas.mauth.feature.otp.OtpComponent
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.router.stack.ChildStack
 import com.arkivanov.decompose.router.stack.StackNavigation

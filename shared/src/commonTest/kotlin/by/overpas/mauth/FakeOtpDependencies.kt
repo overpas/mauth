@@ -1,10 +1,10 @@
 package by.overpas.mauth
 
-import by.overpass.mauth.core.db.OtpDb
-import by.overpass.mauth.core.otp.CommonOtpGenerator
-import by.overpass.mauth.core.otp.OtpConfig
-import by.overpass.mauth.core.otp.OtpInfo
-import by.overpass.mauth.feature.otp.di.OtpDependencies
+import by.overpas.mauth.core.db.OtpDb
+import by.overpas.mauth.core.otp.CommonOtpGenerator
+import by.overpas.mauth.core.otp.OtpConfig
+import by.overpas.mauth.core.otp.OtpInfo
+import by.overpas.mauth.feature.otp.di.OtpDependencies
 import com.arkivanov.mvikotlin.core.store.StoreFactory
 import com.arkivanov.mvikotlin.main.store.DefaultStoreFactory
 import kotlinx.coroutines.CoroutineDispatcher

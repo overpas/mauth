@@ -1,8 +1,8 @@
 package by.overpas.mauth
 
 import by.overpas.mauth.DefaultRootComponent.Config
-import by.overpass.mauth.feature.otp.di.OtpDependencies
-import by.overpass.mauth.feature.otp.di.OtpGraph
+import by.overpas.mauth.feature.otp.di.OtpDependencies
+import by.overpas.mauth.feature.otp.di.OtpGraph
 import com.arkivanov.decompose.ComponentContext
 import dev.zacsweers.metro.createGraphFactory
 

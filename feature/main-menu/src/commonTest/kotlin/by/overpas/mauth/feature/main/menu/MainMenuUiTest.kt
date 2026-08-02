@@ -1,0 +1,23 @@
+package by.overpas.mauth.feature.main.menu
+
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.v2.runComposeUiTest
+import by.overpas.mauth.feature.main.menu.test.ComposeUiTestBase
+import kotlin.test.Test
+
+@OptIn(ExperimentalTestApi::class)
+class MainMenuUiTest : ComposeUiTestBase() {
+
+    @Test
+    fun testMainMenuContentIsDisplayed() = runComposeUiTest {
+        with(
+            receiver = MainMenuPage(
+                composeUiTest = this,
+            ),
+        ) {
+            setContent()
+
+            assertMainMenuRootContainerIsDisplayed()
+        }
+    }
+}

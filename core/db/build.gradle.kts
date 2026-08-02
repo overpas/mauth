@@ -45,7 +45,7 @@ kotlin {
 sqldelight {
     databases {
         create("OtpEntriesDatabase") {
-            packageName.set("by.overpass.mauth.core.db")
+            packageName.set("by.overpas.mauth.core.db")
         }
     }
     linkSqlite.set(false)

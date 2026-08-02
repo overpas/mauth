@@ -4,8 +4,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import by.overpass.mauth.feature.otp.OtpUi
-import by.overpass.mauth.feature.main.menu.MainMenuUi
+import by.overpas.mauth.feature.otp.OtpUi
+import by.overpas.mauth.feature.main.menu.MainMenuUi
 import com.arkivanov.decompose.extensions.compose.stack.Children
 
 @Composable
