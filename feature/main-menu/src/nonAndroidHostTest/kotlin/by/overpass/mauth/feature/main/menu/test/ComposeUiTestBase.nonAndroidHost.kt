@@ -1,3 +1,10 @@
 package by.overpass.mauth.feature.main.menu.test
 
-actual abstract class ComposeUiTestBase
+import com.arkivanov.mvikotlin.core.utils.isAssertOnMainThreadEnabled
+
+actual abstract class ComposeUiTestBase {
+
+    init {
+        isAssertOnMainThreadEnabled = false
+    }
+}

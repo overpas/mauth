@@ -37,6 +37,9 @@ it as needed. A test case must be readable top to bottom without jumping to anot
 function to learn what the data actually is. Verbosity and duplication are the accepted
 cost; do not "clean it up" into helpers later.
 
+### Never use gradle's api()
+Only implementation()
+
 ## Architecture
 
 This is a **Kotlin Multiplatform** project with **Compose Multiplatform** for shared UI across Android, iOS, and Desktop.

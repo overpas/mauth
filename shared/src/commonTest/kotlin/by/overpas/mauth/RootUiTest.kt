@@ -5,6 +5,8 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import by.overpas.mauth.test.ComposeUiTestBase
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
+import com.arkivanov.mvikotlin.core.utils.isAssertOnMainThreadEnabled
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 
 @OptIn(ExperimentalTestApi::class)
@@ -14,6 +16,11 @@ class RootUiTest : ComposeUiTestBase() {
     private val rootChildFactory = DefaultRootChildFactory(
         otpDependencies = FakeOtpDependencies(),
     ) as RootChildFactory<Any>
+
+    @BeforeTest
+    fun setup() {
+        isAssertOnMainThreadEnabled = false
+    }
 
     @Test
     fun testRootIsDisplayed() = runComposeUiTest {

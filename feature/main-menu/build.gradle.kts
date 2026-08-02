@@ -25,6 +25,7 @@ kotlin {
             implementation(libs.decompose)
             implementation(libs.decompose.extensions.compose)
             implementation(libs.kotlinx.serialization.json)
+            implementation(libs.mvikotlin)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

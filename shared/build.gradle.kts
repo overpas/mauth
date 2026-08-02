@@ -58,5 +58,13 @@ kotlin {
         getByName("androidDeviceTest").dependencies {
             implementation(libs.androidx.espresso.core)
         }
+        val nonAndroidHostTest by creating {
+            dependsOn(commonTest.get())
+            iosTest.get().dependsOn(this)
+            iosSimulatorArm64Test.get().dependsOn(this)
+            iosArm64Test.get().dependsOn(this)
+            androidDeviceTest.get().dependsOn(this)
+            jvmTest.get().dependsOn(this)
+        }
     }
 }
