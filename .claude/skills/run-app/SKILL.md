@@ -12,5 +12,7 @@ Use these commands for each target:
 - **Desktop tests**: `./gradlew :shared:jvmTest`
 - **iOS tests**: `./gradlew :shared:iosSimulatorArm64Test`
 - **All common tests**: `./gradlew :shared:allTests`
+- **UI tests on a device**: `./gradlew connectedAndroidTest` (needs a running emulator; runs
+  everything under `src/uiTest/`)
 
 Always prefer desktop tests for fastest iteration. Use Android tests only for Android-specific code.

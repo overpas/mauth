@@ -23,10 +23,35 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ./gradlew :shared:jvmTest                    # desktop (fastest, no device needed)
 ./gradlew :shared:testAndroidHostTest        # Android host tests
 ./gradlew :shared:iosSimulatorArm64Test      # iOS simulator
+
+./gradlew connectedAndroidTest               # UI tests on a running emulator/device
 ```
 
 Prefer `:shared:jvmTest` for rapid feedback on shared logic changes; run `allTests`
 before pushing.
+
+### Where a test goes
+
+Two test directories per module, split by whether the test is dexed onto a device:
+
+- `src/uiTest/` — **Compose UI tests only**, plus their Page objects and fakes. These run
+  on JVM, iOS, the Android host (Robolectric) *and* on a device via `connectedAndroidTest`.
+- `src/commonTest/` — everything else. Never dexed, never runs on a device.
+
+Add a file to either directory and it is picked up automatically; no build change is
+needed. Platform-specific test code still goes in `src/jvmTest/`, `src/androidHostTest/`,
+etc. as usual.
+
+The wiring lives in `build-logic/src/main/kotlin/kmp-lib.gradle.kts`: the Android
+device-test compilation is a leaf of the `test` source set tree and always inherits that
+tree's root — the `commonTest` source set — so the root is pointed at `src/uiTest/` and
+ordinary tests get a `nonDeviceTest` child that only the non-device leaves depend on.
+
+### Test method naming
+
+Use `` `backticked names with spaces` `` freely — except in `src/uiTest/`, where methods
+must be camelCase. D8 rejects space characters in method names below DEX version 040
+(`minSdk` 30), and `src/uiTest/` is the only test code that gets dexed.
 
 ### No helper functions in tests
 

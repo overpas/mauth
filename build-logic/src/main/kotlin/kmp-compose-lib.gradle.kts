@@ -14,6 +14,30 @@ kotlin {
             enable = true
         }
     }
+
+    sourceSets {
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
+            implementation(libs.compose.ui.test)
+        }
+        val nonAndroidHostTest by creating {
+            dependsOn(commonTest.get())
+        }
+        listOf("jvmTest", "iosArm64Test", "iosSimulatorArm64Test", "androidDeviceTest").forEach {
+            getByName(it).dependsOn(nonAndroidHostTest)
+        }
+        getByName("androidHostTest").dependencies {
+            implementation(libs.robolectric)
+            implementation(libs.androidx.compose.ui.test.manifest)
+        }
+        jvmTest.dependencies {
+            implementation(compose.desktop.currentOs)
+            implementation(libs.kotlinx.coroutines.swing)
+        }
+        getByName("androidDeviceTest").dependencies {
+            implementation(libs.androidx.espresso.core)
+        }
+    }
 }
 
 dependencies {

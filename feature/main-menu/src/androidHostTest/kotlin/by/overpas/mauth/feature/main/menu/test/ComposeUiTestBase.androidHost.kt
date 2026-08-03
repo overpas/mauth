@@ -9,7 +9,7 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34])
-actual abstract class ComposeUiTestBase {
+actual abstract class ComposeUiTestBase actual constructor() {
 
     init {
         isAssertOnMainThreadEnabled = false

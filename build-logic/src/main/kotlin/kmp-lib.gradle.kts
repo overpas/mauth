@@ -13,6 +13,8 @@ kotlin {
         freeCompilerArgs.add("-Xexpect-actual-classes")
     }
 
+    applyDefaultHierarchyTemplate()
+
     iosArm64()
     iosSimulatorArm64()
 
@@ -30,6 +32,21 @@ kotlin {
         }
         withDeviceTestBuilder {
             sourceSetTreeName = "test"
+        }.configure {
+            instrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        }
+    }
+
+    sourceSets {
+        val uiTest = getByName("commonTest") {
+            kotlin.setSrcDirs(listOf("src/uiTest/kotlin"))
+        }
+        val nonDeviceTest by creating {
+            kotlin.setSrcDirs(listOf("src/commonTest/kotlin"))
+            dependsOn(uiTest)
+        }
+        listOf("jvmTest", "iosArm64Test", "iosSimulatorArm64Test", "androidHostTest").forEach {
+            getByName(it).dependsOn(nonDeviceTest)
         }
     }
 }

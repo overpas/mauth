@@ -26,8 +26,5 @@ kotlin {
         jvmTest.dependencies {
             implementation(libs.kotlinx.coroutines.swing)
         }
-        getByName("androidDeviceTest").dependencies {
-            implementation(libs.androidx.espresso.core)
-        }
     }
 }
