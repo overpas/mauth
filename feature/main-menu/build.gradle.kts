@@ -27,5 +27,8 @@ kotlin {
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.mvikotlin)
         }
+        commonTest.dependencies {
+            implementation(projects.core.uiTest)
+        }
     }
 }

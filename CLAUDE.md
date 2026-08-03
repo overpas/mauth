@@ -47,6 +47,24 @@ device-test compilation is a leaf of the `test` source set tree and always inher
 tree's root — the `commonTest` source set — so the root is pointed at `src/uiTest/` and
 ordinary tests get a `nonDeviceTest` child that only the non-device leaves depend on.
 
+### The UI test base class
+
+Compose UI tests extend `ComposeUiTestBase` from `:core:ui-test`. Add
+`implementation(projects.core.uiTest)` to the module's `commonTest` dependencies and
+import `by.overpas.mauth.core.ui.test.ComposeUiTestBase`. Its common supertype
+`MainThreadAssertionsDisabled` already sets MviKotlin's `isAssertOnMainThreadEnabled` to
+`false` — never set that flag again in a test.
+
+`:core:ui-test` is a published module, so its single `androidMain` actual serves both
+`androidHostTest` (Robolectric) and `androidDeviceTest` (dexed). That is why the Android
+actual carries `@RunWith(AndroidJUnit4::class)`, which delegates to `RobolectricTestRunner`
+off-device and `AndroidJUnit4ClassRunner` on-device — do not replace it with either runner
+directly. Its `@Config(sdk = [34])` and `@GraphicsMode` come from `libs.robolectric.annotations`
+on `androidMain`; that puts ~20 annotation classes into device test APKs but never
+Robolectric itself, so on-device delegation is unaffected. `sdk` is pinned below
+`compileSdk` because Robolectric cannot boot the current `compileSdk` — raise it only when
+Robolectric adds support, and never add `libs.robolectric` proper to `androidMain`.
+
 ### Test method naming
 
 Use `` `backticked names with spaces` `` freely — except in `src/uiTest/`, where methods

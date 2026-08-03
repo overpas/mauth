@@ -12,8 +12,7 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            // api: DbProviders exposes the dispatcher qualifiers from core:arch
-            api(projects.core.arch)
+            implementation(projects.core.arch)
             implementation(projects.core.platform)
             implementation(projects.core.otp)
             implementation(libs.kotlinx.coroutines.core)

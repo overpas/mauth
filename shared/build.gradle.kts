@@ -26,9 +26,12 @@ kotlin {
         commonMain.dependencies {
             implementation(projects.core.arch)
             implementation(projects.core.platform)
+            implementation(projects.core.system)
             implementation(projects.core.db)
+            implementation(projects.core.otp)
             implementation(projects.feature.otp)
             implementation(projects.feature.mainMenu)
+            implementation(libs.mvikotlin)
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
             implementation(libs.compose.material3)
@@ -43,6 +46,7 @@ kotlin {
             implementation(libs.kotlinx.serialization.json)
         }
         commonTest.dependencies {
+            implementation(projects.core.uiTest)
             implementation(libs.mvikotlin.main)
         }
     }
