@@ -35,7 +35,7 @@ class SqliteOtpDbTest {
     )
 
     @Test
-    fun testObserveAllOtpEmpty() = runTest {
+    fun `observe all otp empty`() = runTest {
         val expected = listOf<OtpInfo>()
 
         val actual = db.all().first()
@@ -44,7 +44,7 @@ class SqliteOtpDbTest {
     }
 
     @Test
-    fun testGetAllOtpEmpty() = runTest {
+    fun `get all otp empty`() = runTest {
         val expected = listOf<OtpInfo>()
 
         val actual = db.getAll()
@@ -53,7 +53,7 @@ class SqliteOtpDbTest {
     }
 
     @Test
-    fun testOtpInserted() = runTest {
+    fun `otp inserted`() = runTest {
         val codeEntry = OtpInfo(
             id = Uuid.random().toHexString(),
             config = TotpConfig(

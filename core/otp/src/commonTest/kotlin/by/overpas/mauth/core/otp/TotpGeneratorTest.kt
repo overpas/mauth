@@ -56,7 +56,7 @@ private data class TestData(
 internal class TotpGeneratorTest {
 
     @Test
-    fun totpGenerated() {
+    fun `totp generated`() {
         listOf(
             // Test vectors from RFC 6238, Appendix B.
             TestData(

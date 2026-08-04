@@ -33,7 +33,7 @@ class InstanceScopeTest {
     }
 
     @Test
-    fun testInstanceScopeCancelledOnDestroy() = runTest {
+    fun `instance scope cancelled on destroy`() = runTest {
         val instanceScope = InstanceScope(Job())
 
         instanceScope.onDestroy()
@@ -42,7 +42,7 @@ class InstanceScopeTest {
     }
 
     @Test
-    fun testInstanceScopeCreatedOnce() {
+    fun `instance scope created once`() {
         val componentContext = DefaultComponentContext(LifecycleRegistry())
 
         val instanceScope1 = componentContext.instanceScope
@@ -52,7 +52,7 @@ class InstanceScopeTest {
     }
 
     @Test
-    fun testInstanceScopeHasMainDispatcher() = runTest {
+    fun `instance scope has main dispatcher`() = runTest {
         val componentContext = DefaultComponentContext(LifecycleRegistry())
 
         val instanceScope = componentContext.instanceScope

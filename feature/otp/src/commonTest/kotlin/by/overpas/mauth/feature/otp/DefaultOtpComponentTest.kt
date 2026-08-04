@@ -17,7 +17,7 @@ class DefaultOtpComponentTest {
     private val component = graph.component
 
     @Test
-    fun stateContainsCode() {
+    fun `state contains code`() {
         val expected = OtpState("123456")
 
         val actual = component.state.value

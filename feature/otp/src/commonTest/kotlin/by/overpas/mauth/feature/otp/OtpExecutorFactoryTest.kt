@@ -11,7 +11,7 @@ class OtpExecutorFactoryTest {
     private val otpExecutorFactory = OtpExecutorFactory(testDispatcher, testDispatcher, emptyMap())
 
     @Test
-    fun testExecutorCreatedSuccessfully() {
+    fun `executor created successfully`() {
         otpExecutorFactory()
 
         assertTrue("executor created without exceptions", true)

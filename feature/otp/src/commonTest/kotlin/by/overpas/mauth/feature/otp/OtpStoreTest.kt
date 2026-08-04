@@ -57,14 +57,14 @@ class OtpStoreTest {
     }
 
     @Test
-    fun testInitialStateEmpty() {
+    fun `initial state empty`() {
         val actual = store.stateFlow.value
 
         assertEquals(OtpStore.State(""), actual)
     }
 
     @Test
-    fun testOtpIsComputed() = runTest(testDispatcher) {
+    fun `otp is computed`() = runTest(testDispatcher) {
         val expected = listOf(
             OtpStore.State(""),
             OtpStore.State("439256"),

@@ -23,7 +23,7 @@ internal class CurrentTimeProviderTest {
     }
 
     @Test
-    fun testCurrentTimeProvided() {
+    fun `current time provided`() {
         val actual = currentTimeProvider()
 
         assertTrue {
@@ -33,7 +33,7 @@ internal class CurrentTimeProviderTest {
     }
 
     @Test
-    fun testDifferentTimeProvided() {
+    fun `different time provided`() {
         val time1 = currentTimeProvider()
         // Spin past the platform's clock resolution — iOS only resolves to
         // microseconds, so two adjacent calls can land on the same instant.

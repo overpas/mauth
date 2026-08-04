@@ -20,7 +20,7 @@ class JvmPlatformApiTest {
     }
 
     @Test
-    fun testPropertiesReceived() {
+    fun `properties received`() {
         assertEquals(props, graph.properties)
     }
 }

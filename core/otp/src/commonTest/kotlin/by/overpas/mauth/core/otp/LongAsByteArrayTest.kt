@@ -6,7 +6,7 @@ import kotlin.test.assertContentEquals
 internal class LongAsByteArrayTest {
 
     @Test
-    fun testLongAsByteArray() {
+    fun `long as byte array`() {
         listOf(
             1234L to byteArrayOf(0, 0, 0, 0, 0, 0, 4, -46),
             0L to byteArrayOf(0, 0, 0, 0, 0, 0, 0, 0),

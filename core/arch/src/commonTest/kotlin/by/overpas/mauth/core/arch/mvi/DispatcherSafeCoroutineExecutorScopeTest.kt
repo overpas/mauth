@@ -36,7 +36,7 @@ class DispatcherSafeCoroutineExecutorScopeTest {
     private val scope: SafeCoroutineExecutorScope<Unit, Unit, Unit, Unit> = delegate.safeIn(testDispatcher)
 
     @Test
-    fun testPostDispatchCallsDispatch() = runTest(testDispatcher) {
+    fun `post dispatch calls dispatch`() = runTest(testDispatcher) {
         scope.postDispatch(Unit)
         val actual = delegate.methodCalls["dispatch"]!!
 
@@ -44,7 +44,7 @@ class DispatcherSafeCoroutineExecutorScopeTest {
     }
 
     @Test
-    fun testPostForwardCallsForward() = runTest(testDispatcher) {
+    fun `post forward calls forward`() = runTest(testDispatcher) {
         scope.postForward(Unit)
         val actual = delegate.methodCalls["forward"]!!
 
@@ -52,7 +52,7 @@ class DispatcherSafeCoroutineExecutorScopeTest {
     }
 
     @Test
-    fun testPostPublishCallsPublish() = runTest(testDispatcher) {
+    fun `post publish calls publish`() = runTest(testDispatcher) {
         scope.postPublish(Unit)
         val actual = delegate.methodCalls["publish"]!!
 
@@ -60,7 +60,7 @@ class DispatcherSafeCoroutineExecutorScopeTest {
     }
 
     @Test
-    fun testGetsState() = runTest(testDispatcher) {
+    fun `gets state`() = runTest(testDispatcher) {
         val actual = scope.state
 
         assertEquals(Unit, actual)

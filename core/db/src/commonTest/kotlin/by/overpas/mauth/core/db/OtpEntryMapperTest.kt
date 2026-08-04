@@ -17,7 +17,7 @@ class OtpEntryMapperTest {
     private val mapper = OtpEntryMapper()
 
     @Test
-    fun testTotpEntryMappedToOtpInfo() {
+    fun `totp entry mapped to otp info`() {
         listOf(
             OtpEntry(
                 id = "id",
@@ -304,7 +304,7 @@ class OtpEntryMapperTest {
     }
 
     @Test
-    fun testHotpEntryMappedToOtpInfo() {
+    fun `hotp entry mapped to otp info`() {
         listOf(
             OtpEntry(
                 id = "id",
@@ -591,7 +591,7 @@ class OtpEntryMapperTest {
     }
 
     @Test
-    fun testUnknownOtpTypeMappedToOtpInfoFails() {
+    fun `unknown otp type mapped to otp info fails`() {
         listOf(
             OtpEntry(
                 id = "id",
@@ -679,7 +679,7 @@ class OtpEntryMapperTest {
     }
 
     @Test
-    fun testUnknownHashingAlgorithmMappedToOtpInfoFails() {
+    fun `unknown hashing algorithm mapped to otp info fails`() {
         listOf(
             OtpEntry(
                 id = "id",
@@ -741,7 +741,7 @@ class OtpEntryMapperTest {
     }
 
     @Test
-    fun testTotpInfoMappedToOtpEntry() {
+    fun `totp info mapped to otp entry`() {
         listOf(
             OtpInfo(
                 id = "id",
@@ -1029,7 +1029,7 @@ class OtpEntryMapperTest {
     }
 
     @Test
-    fun testHotpInfoMappedToOtpEntry() {
+    fun `hotp info mapped to otp entry`() {
         listOf(
             OtpInfo(
                 id = "id",

@@ -30,7 +30,7 @@ class StateInComponentTest {
     }
 
     @Test
-    fun testStateFlowCreated() = runTest {
+    fun `state flow created`() = runTest {
         with(DefaultComponentContext(LifecycleRegistry())) {
             val stateFlow = flow {
                 emit(1)

@@ -7,7 +7,7 @@ import kotlin.test.assertEquals
 class AppDataPathProviderTest {
 
     @Test
-    fun testWindowsAppDataPath() {
+    fun `windows app data path`() {
         val properties = Properties()
         properties.setProperty("os.name", "Windows 10")
         properties.setProperty("user.home", "home")
@@ -19,7 +19,7 @@ class AppDataPathProviderTest {
     }
 
     @Test
-    fun testMacosAppDataPath() {
+    fun `macos app data path`() {
         val properties = Properties()
         properties.setProperty("os.name", "Mac OS X")
         properties.setProperty("user.name", "username")
@@ -31,7 +31,7 @@ class AppDataPathProviderTest {
     }
 
     @Test
-    fun testDefaultAppDataPath() {
+    fun `default app data path`() {
         val properties = Properties()
         properties.setProperty("os.name", "Ubuntu 20.04")
         properties.setProperty("user.home", "home")

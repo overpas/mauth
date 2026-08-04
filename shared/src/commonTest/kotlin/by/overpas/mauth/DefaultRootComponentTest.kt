@@ -18,7 +18,7 @@ class DefaultRootComponentTest {
     )
 
     @Test
-    fun testInitialChildEqualsMainMenu() {
+    fun `initial child equals main menu`() {
         val actual = component.stack.value
             .items
             .first()

@@ -23,7 +23,7 @@ internal class HotpGeneratorTest {
     }
 
     @Test
-    fun testHotpGenerated() = runTest {
+    fun `hotp generated`() = runTest {
         listOf(
             HotpConfig(
                 hashingAlgorithm = HashingAlgorithm.SHA1,
