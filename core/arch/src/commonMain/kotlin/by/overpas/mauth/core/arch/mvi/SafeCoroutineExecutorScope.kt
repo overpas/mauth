@@ -8,11 +8,11 @@ interface SafeCoroutineExecutorScope<State : Any, Message : Any, Action : Any, L
 
     val state: State
 
-    suspend fun postDispatch(message: Message)
+    suspend fun safeDispatch(message: Message)
 
-    suspend fun postForward(action: Action)
+    suspend fun safeForward(action: Action)
 
-    suspend fun postPublish(label: Label)
+    suspend fun safePublish(label: Label)
 }
 
 internal class DispatcherSafeCoroutineExecutorScope<State : Any, Message : Any, Action : Any, Label : Any>(
@@ -25,15 +25,15 @@ internal class DispatcherSafeCoroutineExecutorScope<State : Any, Message : Any, 
         get() =
             delegate.state()
 
-    override suspend fun postDispatch(message: Message) = withContext(dispatcher) {
+    override suspend fun safeDispatch(message: Message) = withContext(dispatcher) {
         delegate.dispatch(message)
     }
 
-    override suspend fun postForward(action: Action) = withContext(dispatcher) {
+    override suspend fun safeForward(action: Action) = withContext(dispatcher) {
         delegate.forward(action)
     }
 
-    override suspend fun postPublish(label: Label) = withContext(dispatcher) {
+    override suspend fun safePublish(label: Label) = withContext(dispatcher) {
         delegate.publish(label)
     }
 }

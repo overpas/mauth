@@ -1,15 +1,12 @@
 package by.overpas.mauth.feature.otp
 
 import by.overpas.mauth.core.arch.di.MainDispatcher
-import by.overpas.mauth.core.db.OtpDb
-import by.overpas.mauth.core.otp.CommonOtpGenerator
 import by.overpas.mauth.feature.otp.di.OtpScope
-import com.arkivanov.mvikotlin.core.store.Executor
 import com.arkivanov.mvikotlin.core.store.Store
 import com.arkivanov.mvikotlin.core.store.StoreFactory
 import com.arkivanov.mvikotlin.extensions.coroutines.coroutineBootstrapper
+import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
-import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CoroutineDispatcher
 
 object OtpStore {
@@ -39,15 +36,15 @@ object OtpStore {
     }
 
     @Inject
-    @SingleIn(OtpScope::class)
+    @ContributesBinding(OtpScope::class)
     internal class Factory(
         private val storeFactory: StoreFactory,
         @MainDispatcher
         private val mainDispatcher: CoroutineDispatcher,
         private val executorFactory: OtpExecutorFactory,
-    ) {
+    ): OtpStoreFactory {
 
-        fun create(): Store<Nothing, State, Nothing> {
+        override fun create(): Store<Nothing, State, Nothing> {
             return storeFactory.create(
                 name = OtpStore::class.qualifiedName,
                 initialState = State(""),
@@ -59,4 +56,9 @@ object OtpStore {
             )
         }
     }
+}
+
+internal fun interface OtpStoreFactory {
+
+    fun create(): Store<Nothing, OtpStore.State, Nothing>
 }

@@ -23,7 +23,7 @@ internal class ComputeOtpHandler(
                 ?.config
                 ?.let(otpGenerator::generate)
                 ?.let { otp ->
-                    postDispatch(Message.OtpUpdated(otp))
+                    safeDispatch(Message.OtpUpdated(otp))
                 }
         }
     }

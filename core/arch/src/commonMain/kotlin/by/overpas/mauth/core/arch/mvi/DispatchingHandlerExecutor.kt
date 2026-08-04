@@ -29,14 +29,14 @@ internal class DispatchingHandlerExecutor<in Intent : Any, Action : Any, State :
     override val state: State
         get() = safeCoroutineExecutorScope.state
 
-    override suspend fun postDispatch(message: Message) =
-        safeCoroutineExecutorScope.postDispatch(message)
+    override suspend fun safeDispatch(message: Message) =
+        safeCoroutineExecutorScope.safeDispatch(message)
 
-    override suspend fun postForward(action: Action) =
-        safeCoroutineExecutorScope.postForward(action)
+    override suspend fun safeForward(action: Action) =
+        safeCoroutineExecutorScope.safeForward(action)
 
-    override suspend fun postPublish(label: Label) =
-        safeCoroutineExecutorScope.postPublish(label)
+    override suspend fun safePublish(label: Label) =
+        safeCoroutineExecutorScope.safePublish(label)
 
     override fun init(callbacks: Executor.Callbacks<State, Message, Action, Label>) {
         this.callbacks.initialize(callbacks)
