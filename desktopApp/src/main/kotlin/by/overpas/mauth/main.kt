@@ -20,18 +20,18 @@ fun main() {
     val stateKeeper = StateKeeperDispatcher(
         savedState = File("saved_state.dat").readSerializableContainer(),
     )
-    val rootComponent = runOnUiThread {
-        val entryPoint = createAppEntryPoint(
-            componentContext = DefaultComponentContext(
-                lifecycle = lifecycle,
-                stateKeeper = stateKeeper,
+    val entryPoint = createAppEntryPoint(
+        platformApi = createGraphFactory<JvmPlatformApiGraph.Factory>()
+            .create(
+                properties = System.getProperties(),
             ),
-            platformApi = createGraphFactory<JvmPlatformApiGraph.Factory>()
-                .create(
-                    properties = System.getProperties(),
-                ),
+    )
+    val rootComponent = runOnUiThread {
+        val componentContext = DefaultComponentContext(
+            lifecycle = lifecycle,
+            stateKeeper = stateKeeper,
         )
-        entryPoint.rootComponent
+        entryPoint.rootComponentFactory.create(context = componentContext)
     }
     application {
         Window(

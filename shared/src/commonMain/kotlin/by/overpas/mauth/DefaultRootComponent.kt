@@ -6,6 +6,9 @@ import com.arkivanov.decompose.router.stack.ChildStack
 import com.arkivanov.decompose.router.stack.StackNavigation
 import com.arkivanov.decompose.router.stack.childStack
 import com.arkivanov.decompose.value.Value
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import kotlinx.serialization.Serializable
 
 interface RootComponent {
@@ -18,12 +21,24 @@ interface RootComponent {
             val otpComponent: OtpComponent,
         ) : Child()
     }
+
+    interface Factory {
+
+        fun create(context: ComponentContext): RootComponent
+    }
 }
 
+@AssistedInject
 internal class DefaultRootComponent(
-    context: ComponentContext,
+    @Assisted context: ComponentContext,
     childFactory: RootChildFactory<Any>,
 ) : RootComponent, ComponentContext by context {
+
+    @AssistedFactory
+    internal abstract class Factory : RootComponent.Factory {
+
+        abstract override fun create(context: ComponentContext): DefaultRootComponent
+    }
 
     private val nav = StackNavigation<Config>()
 
