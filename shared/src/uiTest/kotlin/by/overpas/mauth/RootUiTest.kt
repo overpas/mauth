@@ -11,19 +11,18 @@ import kotlin.test.Test
 class RootUiTest : ComposeUiTestBase() {
 
     private val componentContext = DefaultComponentContext(LifecycleRegistry())
-    private val rootChildFactory = DefaultRootChildFactory(
-        otpDependencies = FakeOtpDependencies(),
-    ) as RootChildFactory<Any>
+    private val rootChildFactory = FakeDefaultRootChildFactory()
+    private val component = DefaultRootComponent(
+        context = componentContext,
+        childFactory = rootChildFactory,
+    )
 
     @Test
     fun testRootIsDisplayed() = runComposeUiTest {
         with(
             receiver = RootPage(
                 composeUiTest = this,
-                component = DefaultRootComponent(
-                    context = componentContext,
-                    childFactory = rootChildFactory,
-                ),
+                component = component,
             )
         ) {
             setContent()

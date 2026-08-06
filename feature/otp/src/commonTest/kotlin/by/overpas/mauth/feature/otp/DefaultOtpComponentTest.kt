@@ -28,6 +28,7 @@ internal class DefaultOtpComponentTest {
 
     private val testDispatcher = StandardTestDispatcher()
     private val storeFactory = DefaultStoreFactory()
+    private val componentContext = DefaultComponentContext(LifecycleRegistry())
     private val graph = createDynamicGraphFactory<OtpGraph.Factory>(
         FakeBindings(
             storeFactory = storeFactory,
@@ -35,13 +36,12 @@ internal class DefaultOtpComponentTest {
         ),
     )
         .create(
-            componentContext = DefaultComponentContext(LifecycleRegistry()),
             dependencies = FakeOtpDependencies(
                 mainDispatcher = testDispatcher,
                 computationDispatcher = testDispatcher,
             ),
         )
-    private val component by lazy { graph.component }
+    private val component by lazy { graph.componentFactory.create(componentContext) }
 
     @BeforeTest
     fun setUpMainDispatcher() {

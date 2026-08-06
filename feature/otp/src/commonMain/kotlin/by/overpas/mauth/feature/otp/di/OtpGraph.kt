@@ -1,10 +1,8 @@
 package by.overpas.mauth.feature.otp.di
 
 import by.overpas.mauth.feature.otp.OtpComponent
-import com.arkivanov.decompose.ComponentContext
 import dev.zacsweers.metro.DependencyGraph
 import dev.zacsweers.metro.Includes
-import dev.zacsweers.metro.Provides
 
 @DependencyGraph(
     scope = OtpScope::class,
@@ -12,13 +10,12 @@ import dev.zacsweers.metro.Provides
 )
 interface OtpGraph {
 
-    val component: OtpComponent
+    val componentFactory: OtpComponent.Factory
 
     @DependencyGraph.Factory
     interface Factory {
 
         fun create(
-            @Provides componentContext: ComponentContext,
             @Includes dependencies: OtpDependencies,
         ): OtpGraph
     }

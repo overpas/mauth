@@ -1,6 +1,6 @@
 plugins {
     id("kmp-compose-lib")
-    id("kmp-di")
+    alias(libs.plugins.metro)
 }
 
 kotlin {

@@ -17,9 +17,7 @@ class DefaultRootComponentTest {
 
     private val testDispatcher = StandardTestDispatcher()
     private val context = DefaultComponentContext(LifecycleRegistry())
-    @Suppress("UNCHECKED_CAST")
-    private val rootChildFactory =
-        DefaultRootChildFactory(FakeOtpDependencies()) as RootChildFactory<Any>
+    private val rootChildFactory = FakeDefaultRootChildFactory()
 
     private val component by lazy {
         DefaultRootComponent(

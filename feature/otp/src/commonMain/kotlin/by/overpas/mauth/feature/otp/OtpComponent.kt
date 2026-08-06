@@ -5,6 +5,9 @@ import by.overpas.mauth.core.arch.stateInComponent
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.mvikotlin.core.instancekeeper.getStore
 import com.arkivanov.mvikotlin.extensions.coroutines.stateFlow
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.StateFlow
@@ -14,14 +17,26 @@ import kotlinx.coroutines.flow.map
 interface OtpComponent {
 
     val state: StateFlow<OtpState>
+
+    interface Factory {
+
+        fun create(componentContext: ComponentContext): OtpComponent
+    }
 }
 
+@AssistedInject
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class DefaultOtpComponent(
-    componentContext: ComponentContext,
+    @Assisted componentContext: ComponentContext,
     otpStoreFactory: OtpStoreFactory,
     @ComputationDispatcher computationDispatcher: CoroutineDispatcher,
 ) : OtpComponent, ComponentContext by componentContext {
+
+    @AssistedFactory
+    internal abstract class Factory : OtpComponent.Factory {
+
+        abstract override fun create(componentContext: ComponentContext): DefaultOtpComponent
+    }
 
     private val otpStore = instanceKeeper.getStore {
         otpStoreFactory.create()

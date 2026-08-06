@@ -16,9 +16,9 @@ import kotlin.test.Test
 @OptIn(ExperimentalTestApi::class)
 class OtpUiTest : ComposeUiTestBase() {
 
+    private val componentContext = DefaultComponentContext(LifecycleRegistry())
     private val graph = createGraphFactory<OtpGraph.Factory>()
         .create(
-            componentContext = DefaultComponentContext(LifecycleRegistry()),
             dependencies = createGraphFactory<TestOtpDependenciesGraph.Factory>()
                 .create(
                     otpDb = FakeOtpDb(
@@ -40,7 +40,7 @@ class OtpUiTest : ComposeUiTestBase() {
                     computationDispatcher = Dispatchers.Unconfined,
                 ),
         )
-    private val component = graph.component
+    private val component = graph.componentFactory.create(componentContext)
 
     @Test
     fun computedOtpIsDisplayed() = runComposeUiTest {
