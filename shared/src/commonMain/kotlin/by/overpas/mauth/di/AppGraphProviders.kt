@@ -10,7 +10,7 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 
-interface AppGraphProviders : OtpDependencies {
+internal interface AppGraphProviders : OtpDependencies {
 
     @Provides
     @SingleIn(AppScope::class)

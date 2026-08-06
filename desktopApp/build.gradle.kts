@@ -4,13 +4,18 @@ plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.compose.multiplatform)
     alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.metro)
+    alias(libs.plugins.kotlinx.serialization)
 }
 
 dependencies {
     implementation(projects.shared)
+    implementation(projects.core.platform)
 
     implementation(compose.desktop.currentOs)
     implementation(libs.kotlinx.coroutines.swing)
+    implementation(libs.decompose)
+    implementation(libs.kotlinx.serialization.json)
 
     implementation(libs.compose.ui.tooling.preview)
 }

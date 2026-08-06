@@ -11,6 +11,7 @@ import by.overpas.mauth.core.db.OtpEntriesDatabase
 import by.overpas.mauth.core.db.OtpEntriesQueries
 import by.overpas.mauth.core.db.OtpEntryMapper
 import by.overpas.mauth.core.db.SqliteOtpDb
+import by.overpas.mauth.core.db.insertMockEntriesIfEmpty
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
@@ -54,6 +55,10 @@ object DbProviders {
     @SingleIn(AppScope::class)
     internal fun codeEntriesQueries(database: OtpEntriesDatabase): OtpEntriesQueries =
         database.otpEntriesQueries
+            // TEMPORARY: seeds mock entries on first run, see MockOtpEntries.kt. Seeding here
+            // rather than in a coroutine at start-up is deliberate — it runs before anything can
+            // read the database, so the first frame already has an entry to show.
+            .also(OtpEntriesQueries::insertMockEntriesIfEmpty)
 
     @Provides
     @SingleIn(AppScope::class)

@@ -17,7 +17,7 @@ class FakeOtpDependencies(
     override val otpDb: OtpDb = FakeOtpDb(),
     override val otpGenerator: CommonOtpGenerator = FakeOtpGenerator(),
     override val mainDispatcher: CoroutineDispatcher = Dispatchers.Main,
-    override val computationDispatcher: CoroutineDispatcher = Dispatchers.Default,
+    override val computationDispatcher: CoroutineDispatcher = Dispatchers.Unconfined,
 ) : OtpDependencies
 
 class FakeOtpDb(
