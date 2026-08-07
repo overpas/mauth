@@ -1,0 +1,39 @@
+package by.overpas.mauth.core.platform.state
+
+import com.arkivanov.essenty.statekeeper.StateKeeperDispatcher
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.json.Json
+import java.io.File
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class JsonSavedStateFileSerializerTest {
+
+    private val file = File("test_saved_state.dat")
+    private val json = Json
+
+    private val serializer = JsonSavedStateFileSerializer(json)
+
+    @Test
+    fun `state is serialized and deserialized`() {
+        val container = StateKeeperDispatcher().apply {
+            register("key1", String.serializer()) { "value1" }
+            register("key2", Boolean.serializer()) { false }
+            register("key3", Double.serializer()) { 0.003 }
+        }.save()
+
+        serializer.serialize(container, file)
+        val restored = StateKeeperDispatcher(savedState = serializer.deserialize(file))
+
+        assertEquals("value1", restored.consume("key1", String.serializer()))
+        assertEquals(false, restored.consume("key2", Boolean.serializer()))
+        assertEquals(0.003, restored.consume("key3", Double.serializer()))
+    }
+
+    @AfterTest
+    fun teardown() {
+        file.takeIf(File::exists)
+            ?.delete()
+    }
+}

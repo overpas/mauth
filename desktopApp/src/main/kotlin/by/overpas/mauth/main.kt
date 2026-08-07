@@ -6,30 +6,24 @@ import by.overpas.mauth.core.platform.di.JvmPlatformApiGraph
 import by.overpas.mauth.di.createAppEntryPoint
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
-import com.arkivanov.essenty.statekeeper.SerializableContainer
-import com.arkivanov.essenty.statekeeper.StateKeeperDispatcher
 import dev.zacsweers.metro.createGraphFactory
-import kotlinx.serialization.ExperimentalSerializationApi
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.decodeFromStream
 import java.io.File
 import javax.swing.SwingUtilities
 
 fun main() {
     val lifecycle = LifecycleRegistry()
-    val stateKeeper = StateKeeperDispatcher(
-        savedState = File("saved_state.dat").readSerializableContainer(),
-    )
+    val platformApi = createGraphFactory<JvmPlatformApiGraph.Factory>()
+        .create(
+            properties = System.getProperties(),
+            savedStateFile = File("saved_state.dat"),
+        )
     val entryPoint = createAppEntryPoint(
-        platformApi = createGraphFactory<JvmPlatformApiGraph.Factory>()
-            .create(
-                properties = System.getProperties(),
-            ),
+        platformApi = platformApi,
     )
     val rootComponent = runOnUiThread {
         val componentContext = DefaultComponentContext(
             lifecycle = lifecycle,
-            stateKeeper = stateKeeper,
+            stateKeeper = platformApi.stateSaver,
         )
         entryPoint.rootComponentFactory.create(context = componentContext)
     }
@@ -62,13 +56,3 @@ internal fun <T> runOnUiThread(block: () -> T): T {
     @Suppress("UNCHECKED_CAST")
     return result as T
 }
-
-@OptIn(ExperimentalSerializationApi::class)
-fun File.readSerializableContainer(): SerializableContainer? =
-    takeIf(File::exists)?.inputStream()?.use { input ->
-        try {
-            Json.decodeFromStream(SerializableContainer.serializer(), input)
-        } catch (e: Exception) {
-            null
-        }
-    }
