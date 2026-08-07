@@ -12,6 +12,11 @@ kotlin {
         iosTarget.binaries.framework {
             baseName = "Shared"
             isStatic = true
+            export(libs.decompose)
+            export(libs.essenty.lifecycle)
+            export(libs.essenty.state.keeper)
+            export(libs.essenty.instance.keeper)
+            export(libs.essenty.back.handler)
         }
     }
 
@@ -41,9 +46,15 @@ kotlin {
             implementation(libs.androidx.lifecycle.viewmodel.compose)
             implementation(libs.androidx.lifecycle.runtime.compose)
             implementation(libs.kotlinx.coroutines.core)
-            implementation(libs.decompose)
+            api(libs.decompose)
             implementation(libs.decompose.extensions.compose)
             implementation(libs.kotlinx.serialization.json)
+        }
+        iosMain.dependencies {
+            api(libs.essenty.lifecycle)
+            api(libs.essenty.state.keeper)
+            api(libs.essenty.instance.keeper)
+            api(libs.essenty.back.handler)
         }
         commonTest.dependencies {
             implementation(projects.core.uiTest)

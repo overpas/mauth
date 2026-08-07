@@ -20,6 +20,7 @@ material3 = "1.11.0-alpha07"
 robolectric = "4.16.1"
 metro = "1.3.2"
 decompose = "3.5.0"
+essenty = "2.5.0"
 kotlinx-serialization-json = "1.11.0"
 sqldelight = "2.3.2"
 cryptography = "0.6.0"
@@ -56,6 +57,10 @@ robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectr
 robolectric-annotations = { module = "org.robolectric:annotations", version.ref = "robolectric" }
 decompose = { module = "com.arkivanov.decompose:decompose", version.ref = "decompose" }
 decompose-extensions-compose = { module = "com.arkivanov.decompose:extensions-compose", version.ref = "decompose" }
+essenty-lifecycle = { module = "com.arkivanov.essenty:lifecycle", version.ref = "essenty" }
+essenty-state-keeper = { module = "com.arkivanov.essenty:state-keeper", version.ref = "essenty" }
+essenty-instance-keeper = { module = "com.arkivanov.essenty:instance-keeper", version.ref = "essenty" }
+essenty-back-handler = { module = "com.arkivanov.essenty:back-handler", version.ref = "essenty" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization-json" }
 sqldelight-driver-android = { module = "app.cash.sqldelight:android-driver", version.ref = "sqldelight" }
 sqldelight-driver-native = { module = "app.cash.sqldelight:native-driver", version.ref = "sqldelight" }
