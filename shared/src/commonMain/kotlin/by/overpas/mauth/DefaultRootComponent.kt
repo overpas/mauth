@@ -1,5 +1,6 @@
 package by.overpas.mauth
 
+import by.overpas.mauth.feature.main.menu.MainMenuComponent
 import by.overpas.mauth.feature.otp.OtpComponent
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.router.stack.ChildStack
@@ -18,6 +19,7 @@ interface RootComponent {
     sealed class Child {
 
         class MainMenu(
+            val mainMenuComponent: MainMenuComponent,
             val otpComponent: OtpComponent,
         ) : Child()
     }

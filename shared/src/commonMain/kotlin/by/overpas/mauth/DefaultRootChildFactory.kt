@@ -2,6 +2,7 @@ package by.overpas.mauth
 
 import by.overpas.mauth.DefaultRootComponent.Config
 import by.overpas.mauth.di.AppGraphProviders
+import by.overpas.mauth.feature.main.menu.di.MainMenuGraph
 import by.overpas.mauth.feature.otp.di.OtpGraph
 import com.arkivanov.decompose.ComponentContext
 import dev.zacsweers.metro.createGraphFactory
@@ -18,11 +19,16 @@ internal class DefaultRootChildFactory(
     ): RootComponent.Child {
         return when (config) {
             is Config.MainMenu -> {
+                val mainMenuGraph = createGraphFactory<MainMenuGraph.Factory>()
+                    .create(
+                        dependencies = appGraphProviders,
+                    )
                 val otpGraph = createGraphFactory<OtpGraph.Factory>()
                     .create(
                         dependencies = appGraphProviders,
                     )
                 RootComponent.Child.MainMenu(
+                    mainMenuComponent = mainMenuGraph.componentFactory.create(componentContext),
                     otpComponent = otpGraph.componentFactory.create(componentContext),
                 )
             }

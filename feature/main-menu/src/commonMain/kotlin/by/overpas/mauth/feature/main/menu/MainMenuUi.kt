@@ -10,6 +10,7 @@ import androidx.compose.ui.platform.testTag
 
 @Composable
 fun MainMenuUi(
+    component: MainMenuComponent,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit = {},
 ) {
@@ -18,7 +19,7 @@ fun MainMenuUi(
     ) {
         content()
         Button(
-            onClick = {},
+            onClick = component::onAddClick,
             modifier = Modifier.align(Alignment.BottomEnd)
                 .testTag("main-menu-add-button"),
         ) {
