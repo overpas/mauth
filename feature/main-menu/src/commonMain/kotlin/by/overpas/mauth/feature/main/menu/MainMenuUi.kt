@@ -1,7 +1,10 @@
 package by.overpas.mauth.feature.main.menu
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 
@@ -14,5 +17,12 @@ fun MainMenuUi(
         modifier = modifier.testTag("main-menu-root-container"),
     ) {
         content()
+        Button(
+            onClick = {},
+            modifier = Modifier.align(Alignment.BottomEnd)
+                .testTag("main-menu-add-button"),
+        ) {
+            Text("Add")
+        }
     }
 }

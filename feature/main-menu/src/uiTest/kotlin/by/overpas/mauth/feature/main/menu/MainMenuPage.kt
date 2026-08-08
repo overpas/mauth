@@ -24,4 +24,9 @@ class MainMenuPage(
         onNodeWithTag("main-menu-root-container")
             .assertIsDisplayed()
     }
+
+    fun assertAddButtonIsDisplayed() = with(composeUiTest) {
+        onNodeWithTag("main-menu-add-button")
+            .assertIsDisplayed()
+    }
 }

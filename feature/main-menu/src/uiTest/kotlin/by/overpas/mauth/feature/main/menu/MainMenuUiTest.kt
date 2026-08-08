@@ -20,4 +20,17 @@ class MainMenuUiTest : ComposeUiTestBase() {
             assertMainMenuRootContainerIsDisplayed()
         }
     }
+
+    @Test
+    fun testAddButtonIsDisplayed() = runComposeUiTest {
+        with(
+            receiver = MainMenuPage(
+                composeUiTest = this,
+            ),
+        ) {
+            setContent()
+
+            assertAddButtonIsDisplayed()
+        }
+    }
 }
