@@ -22,6 +22,8 @@ interface RootComponent {
             val mainMenuComponent: MainMenuComponent,
             val otpComponent: OtpComponent,
         ) : Child()
+
+        class AddManual : Child()
     }
 
     interface Factory {
@@ -56,5 +58,8 @@ internal class DefaultRootComponent(
 
         @Serializable
         data object MainMenu : Config
+
+        @Serializable
+        data object AddManual : Config
     }
 }

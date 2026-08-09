@@ -1,6 +1,8 @@
 package by.overpas.mauth
 
 import by.overpas.mauth.DefaultRootComponent.Config
+import by.overpas.mauth.RootComponent.Child.AddManual
+import by.overpas.mauth.RootComponent.Child.MainMenu
 import by.overpas.mauth.di.AppGraphProviders
 import by.overpas.mauth.feature.main.menu.di.MainMenuGraph
 import by.overpas.mauth.feature.otp.di.OtpGraph
@@ -27,10 +29,14 @@ internal class DefaultRootChildFactory(
                     .create(
                         dependencies = appGraphProviders,
                     )
-                RootComponent.Child.MainMenu(
+                MainMenu(
                     mainMenuComponent = mainMenuGraph.componentFactory.create(componentContext),
                     otpComponent = otpGraph.componentFactory.create(componentContext),
                 )
+            }
+
+            is Config.AddManual -> {
+                AddManual()
             }
         }
     }

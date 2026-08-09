@@ -36,6 +36,7 @@ kotlin {
             implementation(projects.core.otp)
             implementation(projects.feature.otp)
             implementation(projects.feature.mainMenu)
+            implementation(projects.feature.add.manual)
             implementation(libs.mvikotlin)
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
