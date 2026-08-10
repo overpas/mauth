@@ -55,3 +55,10 @@ internal class DefaultMainMenuComponent(
         store.accept(MainMenuStore.Intent.OnAddClicked)
     }
 }
+
+class PreviewMainMenuComponent : MainMenuComponent {
+
+    override fun onAddClick() {
+        TODO("Not yet implemented")
+    }
+}

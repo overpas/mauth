@@ -1,27 +1,31 @@
 package by.overpas.mauth
 
-import by.overpas.mauth.feature.main.menu.MainMenuComponent
-import by.overpas.mauth.feature.otp.OtpComponent
-import by.overpas.mauth.feature.otp.OtpState
+import by.overpas.mauth.DefaultRootComponent.Config
+import by.overpas.mauth.di.RootGraphProviders
+import by.overpas.mauth.feature.main.menu.PreviewMainMenuComponent
+import by.overpas.mauth.feature.otp.PreviewOtpComponent
 import com.arkivanov.decompose.ComponentContext
-import kotlinx.coroutines.flow.MutableStateFlow
 
-class FakeDefaultRootChildFactory : RootChildFactory<Any> {
+internal class FakeDefaultRootChildFactory : RootChildFactory<Config> {
 
-    override fun invoke(
-        config: Any,
-        componentContext: ComponentContext
+    override fun createChild(
+        config: Config,
+        componentContext: ComponentContext,
+        rootGraphProviders: RootGraphProviders,
     ): RootComponent.Child =
-        RootComponent.Child.MainMenu(
-            mainMenuComponent = object : MainMenuComponent {
+        when (config) {
+            is Config.AddManual -> {
+                RootComponent.Child.AddManual()
+            }
 
-                override fun onAddClick() {
-                    TODO("Not yet implemented")
-                }
-            },
-            otpComponent = object : OtpComponent {
+            is Config.MainMenu -> RootComponent.Child.MainMenu(
+                mainMenuComponent = PreviewMainMenuComponent(),
+                otpComponent = PreviewOtpComponent(),
+            )
+        }
 
-                override val state = MutableStateFlow(OtpState(""))
-            },
-        )
+    companion object {
+
+        fun create(): RootChildFactory<Any> = FakeDefaultRootChildFactory() as RootChildFactory<Any>
+    }
 }

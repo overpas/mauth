@@ -1,15 +1,20 @@
 package by.overpas.mauth.nav
 
+import by.overpas.mauth.DefaultRootComponent.Config
+import by.overpas.mauth.di.RootScope
 import by.overpas.mauth.feature.main.menu.MainMenuNavigator
-import dev.zacsweers.metro.AppScope
+import com.arkivanov.decompose.router.stack.StackNavigation
+import com.arkivanov.decompose.router.stack.bringToFront
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 
 @Inject
-@ContributesBinding(AppScope::class)
-internal class RootMainMenuNavigator : MainMenuNavigator {
+@ContributesBinding(RootScope::class)
+internal class RootMainMenuNavigator(
+    private val stackNavigation: StackNavigation<Config>,
+) : MainMenuNavigator {
 
     override fun navigateToAddManually() {
-        TODO("Not yet implemented")
+        stackNavigation.bringToFront(Config.AddManual)
     }
 }

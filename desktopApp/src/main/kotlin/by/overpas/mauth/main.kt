@@ -25,7 +25,8 @@ fun main() {
             lifecycle = lifecycle,
             stateKeeper = platformApi.stateSaver,
         )
-        entryPoint.rootComponentFactory.create(context = componentContext)
+        val rootEntryPoint = entryPoint.rootEntryPointFactory.create(componentContext)
+        rootEntryPoint.rootComponent
     }
     application {
         Window(

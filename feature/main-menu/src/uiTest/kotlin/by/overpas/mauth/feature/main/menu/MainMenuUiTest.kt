@@ -21,8 +21,10 @@ class MainMenuUiTest : ComposeUiTestBase() {
     @OptIn(ExperimentalCoroutinesApi::class)
     private val graph = createGraphFactory<MainMenuGraph.Factory>()
         .create(
-            dependencies = FakeMainMenuDependencies(
+            dependencies = FakeMainMenuAppDependencies(
                 mainDispatcher = UnconfinedTestDispatcher(),
+            ),
+            rootDependencies = FakeMainMenuRootDependencies(
                 navigator = fakeMainMenuNavigator,
             ),
         )
@@ -67,6 +69,7 @@ class MainMenuUiTest : ComposeUiTestBase() {
             setContent()
 
             clickAddButton()
+            awaitIdle()
 
             assertTrue(fakeMainMenuNavigator.navigateToAddManuallyCalled)
         }

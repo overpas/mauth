@@ -1,15 +1,14 @@
 package by.overpas.mauth
 
+import by.overpas.mauth.di.RootScope
 import by.overpas.mauth.feature.main.menu.MainMenuComponent
 import by.overpas.mauth.feature.otp.OtpComponent
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.router.stack.ChildStack
-import com.arkivanov.decompose.router.stack.StackNavigation
-import com.arkivanov.decompose.router.stack.childStack
 import com.arkivanov.decompose.value.Value
-import dev.zacsweers.metro.Assisted
-import dev.zacsweers.metro.AssistedFactory
-import dev.zacsweers.metro.AssistedInject
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.binding
 import kotlinx.serialization.Serializable
 
 interface RootComponent {
@@ -25,33 +24,17 @@ interface RootComponent {
 
         class AddManual : Child()
     }
-
-    interface Factory {
-
-        fun create(context: ComponentContext): RootComponent
-    }
 }
 
-@AssistedInject
+@Inject
+@ContributesBinding(RootScope::class, binding<RootComponent>())
 internal class DefaultRootComponent(
-    @Assisted context: ComponentContext,
-    childFactory: RootChildFactory<Any>,
+    context: ComponentContext,
+    rootNavigator: RootNavigator,
 ) : RootComponent, ComponentContext by context {
 
-    @AssistedFactory
-    internal abstract class Factory : RootComponent.Factory {
-
-        abstract override fun create(context: ComponentContext): DefaultRootComponent
-    }
-
-    private val nav = StackNavigation<Config>()
-
-    override val stack: Value<ChildStack<*, RootComponent.Child>> = childStack(
-        source = nav,
-        serializer = Config.serializer(),
-        initialStack = { listOf(Config.MainMenu) },
-        childFactory = childFactory,
-    )
+    override val stack: Value<ChildStack<*, RootComponent.Child>> =
+        rootNavigator.stack
 
     @Serializable
     internal sealed interface Config {

@@ -12,8 +12,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        val rootComponent = appEntryPoint.rootComponentFactory
+        val rootEntryPoint = appEntryPoint.rootEntryPointFactory
             .create(defaultComponentContext())
+        val rootComponent = rootEntryPoint.rootComponent
         setContent {
             App(
                 rootComponent = rootComponent,

@@ -24,8 +24,10 @@ class DefaultMainMenuComponentTest {
     private val fakeMainMenuNavigator = FakeMainMenuNavigator()
     private val graph = createGraphFactory<MainMenuGraph.Factory>()
         .create(
-            dependencies = FakeMainMenuDependencies(
+            dependencies = FakeMainMenuAppDependencies(
                 mainDispatcher = testDispatcher,
+            ),
+            rootDependencies = FakeMainMenuRootDependencies(
                 navigator = fakeMainMenuNavigator,
             ),
         )

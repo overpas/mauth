@@ -13,7 +13,8 @@ interface MainMenuGraph {
     fun interface Factory {
 
         fun create(
-            @Includes dependencies: MainMenuDependencies,
+            @Includes dependencies: MainMenuAppDependencies,
+            @Includes rootDependencies: MainMenuRootDependencies,
         ): MainMenuGraph
     }
 }

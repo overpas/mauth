@@ -1,0 +1,32 @@
+package by.overpas.mauth
+
+import by.overpas.mauth.DefaultRootComponent.Config
+import by.overpas.mauth.di.RootGraphProviders
+import com.arkivanov.decompose.ComponentContext
+import com.arkivanov.decompose.router.stack.ChildStack
+import com.arkivanov.decompose.router.stack.StackNavigation
+import com.arkivanov.decompose.router.stack.childStack
+import com.arkivanov.decompose.value.Value
+
+internal interface RootNavigator {
+
+    val stack: Value<ChildStack<*, RootComponent.Child>>
+}
+
+internal class RootStackNavigator(
+    componentContext: ComponentContext,
+    rootGraphProviders: RootGraphProviders,
+    private val childFactory: RootChildFactory<Any>,
+    stackNavigation: StackNavigation<Config>,
+) : RootNavigator {
+
+    override val stack: Value<ChildStack<*, RootComponent.Child>> =
+        componentContext.childStack(
+            source = stackNavigation,
+            serializer = Config.serializer(),
+            initialStack = { listOf(Config.MainMenu) },
+            childFactory = { config, componentContext ->
+                childFactory.createChild(config, componentContext, rootGraphProviders)
+            },
+        )
+}

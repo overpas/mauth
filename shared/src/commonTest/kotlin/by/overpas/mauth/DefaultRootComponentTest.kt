@@ -1,7 +1,9 @@
 package by.overpas.mauth
 
+import by.overpas.mauth.di.RootGraph
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
+import dev.zacsweers.metro.createGraphFactory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -17,13 +19,11 @@ class DefaultRootComponentTest {
 
     private val testDispatcher = StandardTestDispatcher()
     private val context = DefaultComponentContext(LifecycleRegistry())
-    private val rootChildFactory = FakeDefaultRootChildFactory()
+    private val rootGraph = createGraphFactory<RootGraph.Factory>()
+        .create(context, FakeRootDependencies())
 
     private val component by lazy {
-        DefaultRootComponent(
-            context = context,
-            childFactory = rootChildFactory,
-        )
+        rootGraph.rootComponent
     }
 
     @BeforeTest

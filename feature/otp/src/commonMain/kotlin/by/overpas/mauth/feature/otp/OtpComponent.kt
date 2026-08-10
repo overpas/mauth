@@ -10,6 +10,7 @@ import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -46,4 +47,9 @@ internal class DefaultOtpComponent(
         .map { state -> OtpState(otp = state.otp) }
         .flowOn(computationDispatcher)
         .stateInComponent(OtpState(""))
+}
+
+class PreviewOtpComponent : OtpComponent {
+
+    override val state = MutableStateFlow(OtpState("123456"))
 }
