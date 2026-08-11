@@ -1,0 +1,90 @@
+package by.overpas.mauth.feature.add.manual
+
+import by.overpas.mauth.core.arch.stateInComponent
+import com.arkivanov.decompose.ComponentContext
+import com.arkivanov.mvikotlin.core.instancekeeper.getStore
+import com.arkivanov.mvikotlin.extensions.coroutines.stateFlow
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
+
+interface AddManualComponent {
+
+    val state: StateFlow<AddManualState>
+
+    fun onNameChanged(name: String)
+
+    fun onIssuerChanged(issuer: String)
+
+    fun onSecretChanged(secret: String)
+
+    fun onSaveClick()
+
+    interface Factory {
+
+        fun create(componentContext: ComponentContext): AddManualComponent
+    }
+}
+
+@OptIn(ExperimentalCoroutinesApi::class)
+@AssistedInject
+internal class DefaultAddManualComponent(
+    @Assisted componentContext: ComponentContext,
+    storeFactory: AddManualStoreFactory,
+) : AddManualComponent, ComponentContext by componentContext {
+
+    @AssistedFactory
+    abstract class Factory : AddManualComponent.Factory {
+
+        abstract override fun create(componentContext: ComponentContext): DefaultAddManualComponent
+    }
+
+    private val store = instanceKeeper.getStore {
+        storeFactory.create()
+    }
+
+    override val state: StateFlow<AddManualState> = store.stateFlow
+        .map(::AddManualState)
+        .stateInComponent(AddManualState())
+
+    override fun onNameChanged(name: String) {
+        store.accept(AddManualStore.Intent.OnNameChange(name))
+    }
+
+    override fun onIssuerChanged(issuer: String) {
+        store.accept(AddManualStore.Intent.OnIssuerChange(issuer))
+    }
+
+    override fun onSecretChanged(secret: String) {
+        store.accept(AddManualStore.Intent.OnSecretChange(secret))
+    }
+
+    override fun onSaveClick() {
+        TODO("Not yet implemented")
+    }
+}
+
+class PreviewAddManualComponent : AddManualComponent {
+
+    override val state: StateFlow<AddManualState> = MutableStateFlow(AddManualState())
+
+    override fun onNameChanged(name: String) {
+        TODO("Not yet implemented")
+    }
+
+    override fun onIssuerChanged(issuer: String) {
+        TODO("Not yet implemented")
+    }
+
+    override fun onSecretChanged(secret: String) {
+        TODO("Not yet implemented")
+    }
+
+    override fun onSaveClick() {
+        TODO("Not yet implemented")
+    }
+}

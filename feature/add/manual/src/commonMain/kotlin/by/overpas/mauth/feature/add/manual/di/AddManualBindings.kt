@@ -1,0 +1,37 @@
+package by.overpas.mauth.feature.add.manual.di
+
+import by.overpas.mauth.core.arch.mvi.IntentHandler
+import by.overpas.mauth.feature.add.manual.AddManualComponent
+import by.overpas.mauth.feature.add.manual.AddManualStore.Intent
+import by.overpas.mauth.feature.add.manual.AddManualStore.Message
+import by.overpas.mauth.feature.add.manual.AddManualStore.State
+import by.overpas.mauth.feature.add.manual.DefaultAddManualComponent
+import by.overpas.mauth.feature.add.manual.OnIssuerChangeIntentHandler
+import by.overpas.mauth.feature.add.manual.OnNameChangeIntentHandler
+import by.overpas.mauth.feature.add.manual.OnSecretChangeIntentHandler
+import dev.zacsweers.metro.BindingContainer
+import dev.zacsweers.metro.Binds
+import dev.zacsweers.metro.ClassKey
+import dev.zacsweers.metro.IntoMap
+
+@BindingContainer
+internal abstract class AddManualBindings {
+
+    @Binds
+    abstract val DefaultAddManualComponent.Factory.bind: AddManualComponent.Factory
+
+    @Binds
+    @IntoMap
+    @ClassKey(Intent.OnNameChange::class)
+    abstract val OnNameChangeIntentHandler.bind: IntentHandler<State, Message, Nothing, Nothing, Intent>
+
+    @Binds
+    @IntoMap
+    @ClassKey(Intent.OnIssuerChange::class)
+    abstract val OnIssuerChangeIntentHandler.bind: IntentHandler<State, Message, Nothing, Nothing, Intent>
+
+    @Binds
+    @IntoMap
+    @ClassKey(Intent.OnSecretChange::class)
+    abstract val OnSecretChangeIntentHandler.bind: IntentHandler<State, Message, Nothing, Nothing, Intent>
+}
