@@ -24,4 +24,19 @@ class AddManualPage(
         onNodeWithTag("add-manual-root-container")
             .assertIsDisplayed()
     }
+
+    fun assertNameFieldIsDisplayed() = with(composeUiTest) {
+        onNodeWithTag("add-manual-name-field")
+            .assertIsDisplayed()
+    }
+
+    fun assertIssuerFieldIsDisplayed() = with(composeUiTest) {
+        onNodeWithTag("add-manual-name-field")
+            .assertIsDisplayed()
+    }
+
+    fun assertSecretFieldIsDisplayed() = with(composeUiTest) {
+        onNodeWithTag("add-manual-secret-field")
+            .assertIsDisplayed()
+    }
 }

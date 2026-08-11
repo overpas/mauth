@@ -20,4 +20,19 @@ class AddManualUiTest : ComposeUiTestBase() {
             assertAddManualRootContainerIsDisplayed()
         }
     }
+
+    @Test
+    fun testMainFieldsDisplayed() = runComposeUiTest {
+        with(
+            receiver = AddManualPage(
+                composeUiTest = this,
+            ),
+        ) {
+            setContent()
+
+            assertNameFieldIsDisplayed()
+            assertIssuerFieldIsDisplayed()
+            assertSecretFieldIsDisplayed()
+        }
+    }
 }
