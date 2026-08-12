@@ -22,6 +22,8 @@ interface AddManualComponent {
 
     fun onSecretChanged(secret: String)
 
+    fun onAdditionalPropertiesClick()
+
     fun onSaveClick()
 
     interface Factory {
@@ -63,6 +65,10 @@ internal class DefaultAddManualComponent(
         store.accept(AddManualStore.Intent.OnSecretChange(secret))
     }
 
+    override fun onAdditionalPropertiesClick() {
+        store.accept(AddManualStore.Intent.OnAdditionalPropsClick)
+    }
+
     override fun onSaveClick() {
         TODO("Not yet implemented")
     }
@@ -81,6 +87,10 @@ class PreviewAddManualComponent : AddManualComponent {
     }
 
     override fun onSecretChanged(secret: String) {
+        TODO("Not yet implemented")
+    }
+
+    override fun onAdditionalPropertiesClick() {
         TODO("Not yet implemented")
     }
 

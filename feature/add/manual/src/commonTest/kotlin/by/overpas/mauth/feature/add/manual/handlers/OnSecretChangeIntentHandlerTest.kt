@@ -1,4 +1,4 @@
-package by.overpas.mauth.feature.add.manual
+package by.overpas.mauth.feature.add.manual.handlers
 
 import by.overpas.mauth.core.arch.mvi.TestSafeCoroutineExecutorScope
 import by.overpas.mauth.feature.add.manual.AddManualStore.Intent
@@ -9,7 +9,7 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlin.test.Test
 import kotlin.test.assertContains
 
-internal class OnNameChangeIntentHandlerTest {
+internal class OnSecretChangeIntentHandlerTest {
 
     private val stateFlow = MutableStateFlow(State())
     private val testDispatcher = StandardTestDispatcher()
@@ -17,13 +17,13 @@ internal class OnNameChangeIntentHandlerTest {
         stateFlow = stateFlow,
         context = testDispatcher,
     )
-    private val handler = OnNameChangeIntentHandler()
+    private val handler = OnSecretChangeIntentHandler()
 
     @Test
-    fun `Message OnNameChange is dispatched`() = with(testSafeCoroutineExecutorScope) {
-        handler.runWith(Intent.OnNameChange("name"))
+    fun `Message OnSecretChange is dispatched`() = with(testSafeCoroutineExecutorScope) {
+        handler.runWith(Intent.OnSecretChange("secret"))
         testDispatcher.scheduler.runCurrent()
 
-        assertContains(dispatchedMessages, Message.NameChanged("name"))
+        assertContains(dispatchedMessages, Message.SecretChanged("secret"))
     }
 }

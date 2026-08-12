@@ -15,6 +15,7 @@ kotlin {
         }
         commonMain.dependencies {
             implementation(projects.core.arch)
+            implementation(projects.core.otp)
 
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)

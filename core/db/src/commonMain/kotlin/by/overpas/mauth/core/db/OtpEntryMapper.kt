@@ -3,6 +3,7 @@ package by.overpas.mauth.core.db
 import by.overpas.mauth.core.otp.HashingAlgorithm
 import by.overpas.mauth.core.otp.HotpConfig
 import by.overpas.mauth.core.otp.OtpInfo
+import by.overpas.mauth.core.otp.OtpType
 import by.overpas.mauth.core.otp.TotpConfig
 import dev.zacsweers.metro.Inject
 import kotlin.time.Duration.Companion.seconds

@@ -1,4 +1,4 @@
-package by.overpas.mauth.core.db
+package by.overpas.mauth.core.otp
 
 enum class OtpType {
 

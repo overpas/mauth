@@ -1,5 +1,7 @@
 package by.overpas.mauth.feature.add.manual
 
+import by.overpas.mauth.core.otp.HashingAlgorithm
+import by.overpas.mauth.core.otp.OtpType
 import by.overpas.mauth.feature.add.manual.di.AddManualScope
 import com.arkivanov.mvikotlin.core.store.Reducer
 import com.arkivanov.mvikotlin.core.store.Store
@@ -13,6 +15,12 @@ object AddManualStore {
         val name: String = "",
         val issuer: String = "",
         val secret: String = "",
+        val showAdditionalProperties: Boolean = false,
+        val type: OtpType = OtpType.TOTP,
+        val hashingAlgorithm: HashingAlgorithm = HashingAlgorithm.SHA1,
+        val period: Long = 30L,
+        val counter: Int = 0,
+        val digits: Int = 6,
     )
 
     sealed class Intent {
@@ -22,6 +30,8 @@ object AddManualStore {
         data class OnIssuerChange(val issuer: String) : Intent()
 
         data class OnSecretChange(val secret: String) : Intent()
+
+        data object OnAdditionalPropsClick : Intent()
     }
 
     internal sealed class Message {
@@ -31,6 +41,8 @@ object AddManualStore {
         data class IssuerChanged(val issuer: String) : Message()
 
         data class SecretChanged(val secret: String) : Message()
+
+        data object ToggleAdditionalProps : Message()
     }
 
     internal val reducer = Reducer<State, Message> { msg ->
@@ -38,6 +50,7 @@ object AddManualStore {
             is Message.NameChanged -> copy(name = msg.name)
             is Message.IssuerChanged -> copy(issuer = msg.issuer)
             is Message.SecretChanged -> copy(secret = msg.secret)
+            is Message.ToggleAdditionalProps -> copy(showAdditionalProperties = !showAdditionalProperties)
         }
     }
 

@@ -91,4 +91,16 @@ class AddManualComponentTest {
 
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `additional fields are shown when additional properties clicked`() = runTest(testDispatcher) {
+        backgroundScope.launch { component.state.collect { } }
+        runCurrent()
+
+        component.onAdditionalPropertiesClick()
+        advanceUntilIdle()
+        val actual = component.state.value.showAdditionalProperties
+
+        assertEquals(true, actual)
+    }
 }

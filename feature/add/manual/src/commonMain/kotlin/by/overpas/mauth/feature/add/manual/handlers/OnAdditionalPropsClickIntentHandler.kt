@@ -1,4 +1,4 @@
-package by.overpas.mauth.feature.add.manual
+package by.overpas.mauth.feature.add.manual.handlers
 
 import by.overpas.mauth.core.arch.mvi.IntentHandler
 import by.overpas.mauth.core.arch.mvi.SafeCoroutineExecutorScope
@@ -9,11 +9,12 @@ import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.launch
 
 @Inject
-internal class OnNameChangeIntentHandler : IntentHandler<State, Message, Nothing, Nothing, Intent.OnNameChange> {
+internal class OnAdditionalPropsClickIntentHandler :
+    IntentHandler<State, Message, Nothing, Nothing, Intent.OnAdditionalPropsClick> {
 
-    override fun SafeCoroutineExecutorScope<State, Message, Nothing, Nothing>.handle(event: Intent.OnNameChange) {
+    override fun SafeCoroutineExecutorScope<State, Message, Nothing, Nothing>.handle(event: Intent.OnAdditionalPropsClick) {
         launch {
-            safeDispatch(Message.NameChanged(event.name))
+            safeDispatch(Message.ToggleAdditionalProps)
         }
     }
 }

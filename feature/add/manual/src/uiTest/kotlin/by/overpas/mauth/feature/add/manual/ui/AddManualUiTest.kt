@@ -1,8 +1,9 @@
-package by.overpas.mauth.feature.add.manual
+package by.overpas.mauth.feature.add.manual.ui
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
 import by.overpas.mauth.core.ui.test.ComposeUiTestBase
+import by.overpas.mauth.feature.add.manual.FakeAddManualDependencies
 import by.overpas.mauth.feature.add.manual.di.AddManualGraph
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
@@ -93,6 +94,22 @@ class AddManualUiTest : ComposeUiTestBase() {
             typeSecret("secret")
 
             assertSecretEquals("******")
+        }
+    }
+
+    @Test
+    fun testTotpAdditionalFieldsAreDisplayedWhenAdditionalPropertiesClicked() = runComposeUiTest {
+        with(
+            receiver = AddManualPage(
+                composeUiTest = this,
+                component = component,
+            ),
+        ) {
+            setContent()
+
+            clickAdditionalProperties()
+
+            assertOnlyTotpAdditionalFieldsAreDisplayed()
         }
     }
 }

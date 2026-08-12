@@ -1,6 +1,7 @@
 package by.overpas.mauth.core.db
 
 import by.overpas.mauth.core.otp.HashingAlgorithm
+import by.overpas.mauth.core.otp.OtpType
 
 /**
  * TEMPORARY. Nothing in the app can add an OTP entry yet, so a fresh install starts with an empty

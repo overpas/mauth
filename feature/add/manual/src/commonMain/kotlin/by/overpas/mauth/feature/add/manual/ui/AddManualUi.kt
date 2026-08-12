@@ -1,0 +1,140 @@
+package by.overpas.mauth.feature.add.manual.ui
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import by.overpas.mauth.core.otp.OtpType
+import by.overpas.mauth.feature.add.manual.AddManualComponent
+import by.overpas.mauth.feature.add.manual.AddManualState
+import by.overpas.mauth.feature.add.manual.PreviewAddManualComponent
+
+internal object Tags {
+
+    private const val SCREEN_PREFIX = "add-manual"
+
+    const val ROOT_CONTAINER = "$SCREEN_PREFIX-root-container"
+
+    // main fields
+    const val NAME_FIELD = "$SCREEN_PREFIX-name-field"
+    const val ISSUER_FIELD = "$SCREEN_PREFIX-issuer-field"
+    const val SECRET_FIELD = "$SCREEN_PREFIX-secret-field"
+
+    const val ADDITIONAL_PROPERTIES_LABEL = "$SCREEN_PREFIX-additional-properties-label"
+    const val ADDITIONAL_PROPERTIES_CONTAINER = "$SCREEN_PREFIX-additional-properties-container"
+
+    // additional fields
+    const val TYPE_FIELD = "$SCREEN_PREFIX-type-field"
+    const val HASHING_ALGORITHM_FIELD = "$SCREEN_PREFIX-hashing-algorithm-field"
+    const val PERIOD_FIELD = "$SCREEN_PREFIX-period-field"
+    const val DIGITS_FIELD = "$SCREEN_PREFIX-digits-field"
+    const val COUNTER_FIELD = "$SCREEN_PREFIX-counter-field"
+}
+
+@Preview
+@Composable
+fun AddManualUi(
+    modifier: Modifier = Modifier,
+    component: AddManualComponent = PreviewAddManualComponent(),
+) {
+    val state by component.state.collectAsStateWithLifecycle()
+    AddManualContent(
+        state = state,
+        onNameChange = component::onNameChanged,
+        onIssuerChange = component::onIssuerChanged,
+        onSecretChange = component::onSecretChanged,
+        onAdditionalPropertiesClick = component::onAdditionalPropertiesClick,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun AddManualContent(
+    state: AddManualState,
+    onNameChange: (String) -> Unit,
+    onIssuerChange: (String) -> Unit,
+    onSecretChange: (String) -> Unit,
+    onAdditionalPropertiesClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier.testTag(Tags.ROOT_CONTAINER),
+    ) {
+        TextField(
+            value = state.name,
+            onValueChange = onNameChange,
+            modifier = Modifier.fillMaxWidth()
+                .testTag(Tags.NAME_FIELD),
+        )
+        TextField(
+            value = state.issuer,
+            onValueChange = onIssuerChange,
+            modifier = Modifier.fillMaxWidth()
+                .testTag(Tags.ISSUER_FIELD),
+        )
+        TextField(
+            value = state.secret,
+            onValueChange = onSecretChange,
+            visualTransformation = PasswordVisualTransformation('*'),
+            modifier = Modifier.fillMaxWidth()
+                .testTag(Tags.SECRET_FIELD),
+        )
+        TextButton(
+            onClick = onAdditionalPropertiesClick,
+            modifier = Modifier.testTag(Tags.ADDITIONAL_PROPERTIES_LABEL),
+        ) {
+            Text(text = "Additional properties")
+        }
+        if (state.showAdditionalProperties) {
+            Column(
+                modifier = Modifier.fillMaxWidth().testTag(Tags.ADDITIONAL_PROPERTIES_CONTAINER),
+            ) {
+                TextField(
+                    value = state.type.name,
+                    onValueChange = {},
+                    modifier = Modifier.fillMaxWidth()
+                        .testTag(Tags.TYPE_FIELD),
+                )
+                TextField(
+                    value = state.hashingAlgorithm.name,
+                    onValueChange = {},
+                    modifier = Modifier.fillMaxWidth()
+                        .testTag(Tags.HASHING_ALGORITHM_FIELD),
+                )
+                TextField(
+                    value = state.digits.toString(),
+                    onValueChange = {},
+                    modifier = Modifier.fillMaxWidth()
+                        .testTag(Tags.DIGITS_FIELD),
+                )
+                when (state.type) {
+                    OtpType.HOTP -> {
+                        TextField(
+                            value = state.counter.toString(),
+                            onValueChange = {},
+                            modifier = Modifier.fillMaxWidth()
+                                .testTag(Tags.COUNTER_FIELD),
+                        )
+                    }
+
+                    OtpType.TOTP -> {
+                        TextField(
+                            value = state.period.toString(),
+                            onValueChange = {},
+                            modifier = Modifier.fillMaxWidth()
+                                .testTag(Tags.PERIOD_FIELD),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}

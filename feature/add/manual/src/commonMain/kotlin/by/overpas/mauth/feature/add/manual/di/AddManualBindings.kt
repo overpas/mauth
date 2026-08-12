@@ -6,9 +6,10 @@ import by.overpas.mauth.feature.add.manual.AddManualStore.Intent
 import by.overpas.mauth.feature.add.manual.AddManualStore.Message
 import by.overpas.mauth.feature.add.manual.AddManualStore.State
 import by.overpas.mauth.feature.add.manual.DefaultAddManualComponent
-import by.overpas.mauth.feature.add.manual.OnIssuerChangeIntentHandler
-import by.overpas.mauth.feature.add.manual.OnNameChangeIntentHandler
-import by.overpas.mauth.feature.add.manual.OnSecretChangeIntentHandler
+import by.overpas.mauth.feature.add.manual.handlers.OnAdditionalPropsClickIntentHandler
+import by.overpas.mauth.feature.add.manual.handlers.OnIssuerChangeIntentHandler
+import by.overpas.mauth.feature.add.manual.handlers.OnNameChangeIntentHandler
+import by.overpas.mauth.feature.add.manual.handlers.OnSecretChangeIntentHandler
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Binds
 import dev.zacsweers.metro.ClassKey
@@ -34,4 +35,9 @@ internal abstract class AddManualBindings {
     @IntoMap
     @ClassKey(Intent.OnSecretChange::class)
     abstract val OnSecretChangeIntentHandler.bind: IntentHandler<State, Message, Nothing, Nothing, Intent>
+
+    @Binds
+    @IntoMap
+    @ClassKey(Intent.OnAdditionalPropsClick::class)
+    abstract val OnAdditionalPropsClickIntentHandler.bind: IntentHandler<State, Message, Nothing, Nothing, Intent>
 }

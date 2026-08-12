@@ -1,4 +1,4 @@
-package by.overpas.mauth.feature.add.manual
+package by.overpas.mauth.feature.add.manual.handlers
 
 import by.overpas.mauth.core.arch.mvi.IntentHandler
 import by.overpas.mauth.core.arch.mvi.SafeCoroutineExecutorScope
@@ -9,11 +9,11 @@ import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.launch
 
 @Inject
-internal class OnIssuerChangeIntentHandler :  IntentHandler<State, Message, Nothing, Nothing, Intent.OnIssuerChange> {
+internal class OnSecretChangeIntentHandler : IntentHandler<State, Message, Nothing, Nothing, Intent.OnSecretChange> {
 
-    override fun SafeCoroutineExecutorScope<State, Message, Nothing, Nothing>.handle(event: Intent.OnIssuerChange) {
+    override fun SafeCoroutineExecutorScope<State, Message, Nothing, Nothing>.handle(event: Intent.OnSecretChange) {
         launch {
-            safeDispatch(Message.IssuerChanged(event.issuer))
+            safeDispatch(Message.SecretChanged(event.secret))
         }
     }
 }
