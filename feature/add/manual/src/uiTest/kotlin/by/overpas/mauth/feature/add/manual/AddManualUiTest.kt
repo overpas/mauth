@@ -7,7 +7,6 @@ import by.overpas.mauth.feature.add.manual.di.AddManualGraph
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import dev.zacsweers.metro.createGraphFactory
-import kotlinx.coroutines.Dispatchers
 import kotlin.test.Test
 
 @OptIn(ExperimentalTestApi::class)
@@ -82,7 +81,7 @@ class AddManualUiTest : ComposeUiTestBase() {
     }
 
     @Test
-    fun testSecretIsUpdated() = runComposeUiTest {
+    fun testSecretIsUpdatedAndHidden() = runComposeUiTest {
         with(
             receiver = AddManualPage(
                 composeUiTest = this,
@@ -93,7 +92,7 @@ class AddManualUiTest : ComposeUiTestBase() {
 
             typeSecret("secret")
 
-            assertSecretEquals("secret")
+            assertSecretEquals("******")
         }
     }
 }

@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
@@ -41,19 +42,20 @@ private fun AddManualContent(
             value = state.name,
             onValueChange = onNameChange,
             modifier = Modifier.fillMaxWidth()
-                .testTag("add-manual-name-field")
+                .testTag("add-manual-name-field"),
         )
         TextField(
             value = state.issuer,
             onValueChange = onIssuerChange,
             modifier = Modifier.fillMaxWidth()
-                .testTag("add-manual-issuer-field")
+                .testTag("add-manual-issuer-field"),
         )
         TextField(
             value = state.secret,
             onValueChange = onSecretChange,
+            visualTransformation = PasswordVisualTransformation('*'),
             modifier = Modifier.fillMaxWidth()
-                .testTag("add-manual-secret-field")
+                .testTag("add-manual-secret-field"),
         )
     }
 }
