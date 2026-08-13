@@ -6,13 +6,15 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
-import androidx.compose.ui.test.onNodeWithTag
+import by.overpas.mauth.core.ui.test.node
 
 @OptIn(ExperimentalTestApi::class)
 class OtpPage(
     private val composeUiTest: ComposeUiTest,
     private val component: OtpComponent,
 ) {
+
+    private val otpText = node(Tags.OTP_TEXT)
 
     fun setContent() = with(composeUiTest) {
         setContent {
@@ -24,7 +26,7 @@ class OtpPage(
     }
 
     fun assertDisplayedOtpEquals(value: String) = with(composeUiTest) {
-        onNodeWithTag(Tags.OTP_TEXT)
+        otpText()
             .assertIsDisplayed()
             .assertTextEquals(value)
     }

@@ -4,13 +4,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertTextEquals
-import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import by.overpas.mauth.core.ui.test.node
 import by.overpas.mauth.feature.add.manual.AddManualComponent
 
 @OptIn(ExperimentalTestApi::class)
@@ -19,25 +17,17 @@ class AddManualPage(
     private val composeUiTest: ComposeUiTest,
 ) {
 
-    private val nameField: (ComposeUiTest).() -> SemanticsNodeInteraction = {
-        onNodeWithTag(Tags.NAME_FIELD)
-    }
-
-    private val issuerField: (ComposeUiTest).() -> SemanticsNodeInteraction = {
-        onNodeWithTag(Tags.ISSUER_FIELD)
-    }
-
-    private val secretField: (ComposeUiTest).() -> SemanticsNodeInteraction = {
-        onNodeWithTag(Tags.SECRET_FIELD)
-    }
-
-    private val counterField: (ComposeUiTest).() -> SemanticsNodeInteraction = {
-        onNodeWithTag(Tags.COUNTER_FIELD)
-    }
-
-    private val periodField: (ComposeUiTest).() -> SemanticsNodeInteraction = {
-        onNodeWithTag(Tags.PERIOD_FIELD)
-    }
+    private val rootContainer = node(Tags.ROOT_CONTAINER)
+    private val nameField = node(Tags.NAME_FIELD)
+    private val issuerField = node(Tags.ISSUER_FIELD)
+    private val secretField = node(Tags.SECRET_FIELD)
+    private val additionalPropertiesLabel = node(Tags.ADDITIONAL_PROPERTIES_LABEL)
+    private val counterField = node(Tags.COUNTER_FIELD)
+    private val periodField = node(Tags.PERIOD_FIELD)
+    private val typeField = node(Tags.TYPE_FIELD)
+    private val typeMenu = node(Tags.TYPE_MENU)
+    private val hashingAlgorithmField = node(Tags.HASHING_ALGORITHM_FIELD)
+    private val digitsField = node(Tags.DIGITS_FIELD)
 
     fun setContent() = with(composeUiTest) {
         setContent {
@@ -63,8 +53,18 @@ class AddManualPage(
             .performTextInput(secret)
     }
 
+    fun clickAdditionalProperties() = with(composeUiTest) {
+        additionalPropertiesLabel()
+            .performClick()
+    }
+
+    fun clickType() = with(composeUiTest) {
+        typeField()
+            .performClick()
+    }
+
     fun assertAddManualRootContainerIsDisplayed() = with(composeUiTest) {
-        onNodeWithTag(Tags.ROOT_CONTAINER)
+        rootContainer()
             .assertIsDisplayed()
     }
 
@@ -99,11 +99,6 @@ class AddManualPage(
             .assertIsDisplayed()
     }
 
-    fun clickAdditionalProperties() = with(composeUiTest) {
-        onNodeWithTag(Tags.ADDITIONAL_PROPERTIES_LABEL)
-            .performClick()
-    }
-
     fun assertOnlyTotpAdditionalFieldsAreDisplayed() {
         assertTypeFieldDisplayed()
         assertHashingAlgorithmFieldDisplayed()
@@ -121,12 +116,12 @@ class AddManualPage(
     }
 
     fun assertTypeFieldDisplayed() = with(composeUiTest) {
-        onNodeWithTag(Tags.TYPE_FIELD)
+        typeField()
             .assertIsDisplayed()
     }
 
     fun assertHashingAlgorithmFieldDisplayed() = with(composeUiTest) {
-        onNodeWithTag(Tags.HASHING_ALGORITHM_FIELD)
+        hashingAlgorithmField()
             .assertIsDisplayed()
     }
 
@@ -141,7 +136,7 @@ class AddManualPage(
     }
 
     fun assertDigitsFieldDisplayed() = with(composeUiTest) {
-        onNodeWithTag(Tags.DIGITS_FIELD)
+        digitsField()
             .assertIsDisplayed()
     }
 
@@ -153,5 +148,10 @@ class AddManualPage(
     fun assertCounterFieldNotDisplayed() = with(composeUiTest) {
         counterField()
             .assertDoesNotExist()
+    }
+
+    fun assertTypeMenuDisplayed() = with(composeUiTest) {
+        typeMenu()
+            .assertIsDisplayed()
     }
 }

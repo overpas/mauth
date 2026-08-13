@@ -112,4 +112,21 @@ class AddManualUiTest : ComposeUiTestBase() {
             assertOnlyTotpAdditionalFieldsAreDisplayed()
         }
     }
+
+    @Test
+    fun testTypeMenuDisplayedWhenTypeFieldClicked() = runComposeUiTest {
+        with(
+            receiver = AddManualPage(
+                composeUiTest = this,
+                component = component,
+            ),
+        ) {
+            setContent()
+
+            clickAdditionalProperties()
+            clickType()
+
+            assertTypeMenuDisplayed()
+        }
+    }
 }

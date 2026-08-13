@@ -11,6 +11,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(libs.mvikotlin)
+            implementation(libs.compose.ui.test)
         }
         androidMain.dependencies {
             implementation(libs.androidx.test.ext.junit)

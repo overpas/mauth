@@ -5,13 +5,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.onNodeWithTag
+import by.overpas.mauth.core.ui.test.node
 
 @OptIn(ExperimentalTestApi::class)
 class RootPage(
     private val composeUiTest: ComposeUiTest,
     private val component: RootComponent,
 ) {
+
+    private val children = node(Tags.CHILDREN)
 
     fun setContent() = with(composeUiTest) {
         setContent {
@@ -23,7 +25,7 @@ class RootPage(
     }
 
     fun assertChildrenDisplayed() = with(composeUiTest) {
-        onNodeWithTag(Tags.CHILDREN)
+        children()
             .assertIsDisplayed()
     }
 }

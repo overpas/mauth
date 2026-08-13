@@ -5,14 +5,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import by.overpas.mauth.core.ui.test.node
 
 @OptIn(ExperimentalTestApi::class)
 class MainMenuPage(
     private val composeUiTest: ComposeUiTest,
     private val component: MainMenuComponent,
 ) {
+
+    private val rootContainer = node(Tags.ROOT_CONTAINER)
+    private val addButton = node(Tags.ADD_BUTTON)
 
     fun setContent() = with(composeUiTest) {
         setContent {
@@ -24,17 +27,17 @@ class MainMenuPage(
     }
 
     fun clickAddButton() = with(composeUiTest) {
-        onNodeWithTag(Tags.ADD_BUTTON)
+        addButton()
             .performClick()
     }
 
     fun assertMainMenuRootContainerIsDisplayed() = with(composeUiTest) {
-        onNodeWithTag(Tags.ROOT_CONTAINER)
+        rootContainer()
             .assertIsDisplayed()
     }
 
     fun assertAddButtonIsDisplayed() = with(composeUiTest) {
-        onNodeWithTag(Tags.ADD_BUTTON)
+        addButton()
             .assertIsDisplayed()
     }
 }

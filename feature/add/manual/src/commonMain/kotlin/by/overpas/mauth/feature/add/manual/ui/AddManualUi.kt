@@ -33,6 +33,7 @@ internal object Tags {
 
     // additional fields
     const val TYPE_FIELD = "$SCREEN_PREFIX-type-field"
+    const val TYPE_MENU = "$SCREEN_PREFIX-type-menu"
     const val HASHING_ALGORITHM_FIELD = "$SCREEN_PREFIX-hashing-algorithm-field"
     const val PERIOD_FIELD = "$SCREEN_PREFIX-period-field"
     const val DIGITS_FIELD = "$SCREEN_PREFIX-digits-field"
