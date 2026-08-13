@@ -1,6 +1,7 @@
 package by.overpas.mauth.feature.add.manual
 
 import by.overpas.mauth.core.arch.stateInComponent
+import by.overpas.mauth.core.otp.OtpType
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.mvikotlin.core.instancekeeper.getStore
 import com.arkivanov.mvikotlin.extensions.coroutines.stateFlow
@@ -23,6 +24,8 @@ interface AddManualComponent {
     fun onSecretChanged(secret: String)
 
     fun onAdditionalPropertiesClick()
+
+    fun onSelectType(type: OtpType)
 
     fun onSaveClick()
 
@@ -69,6 +72,10 @@ internal class DefaultAddManualComponent(
         store.accept(AddManualStore.Intent.OnAdditionalPropsClick)
     }
 
+    override fun onSelectType(type: OtpType) {
+        store.accept(AddManualStore.Intent.OnTypeChange(type))
+    }
+
     override fun onSaveClick() {
         TODO("Not yet implemented")
     }
@@ -91,6 +98,10 @@ class PreviewAddManualComponent : AddManualComponent {
     }
 
     override fun onAdditionalPropertiesClick() {
+        TODO("Not yet implemented")
+    }
+
+    override fun onSelectType(type: OtpType) {
         TODO("Not yet implemented")
     }
 

@@ -34,6 +34,9 @@ internal object Tags {
     // additional fields
     const val TYPE_FIELD = "$SCREEN_PREFIX-type-field"
     const val TYPE_MENU = "$SCREEN_PREFIX-type-menu"
+
+    fun typeMenuItem(type: OtpType) = "$SCREEN_PREFIX-type-menu-item-${type.name}"
+
     const val HASHING_ALGORITHM_FIELD = "$SCREEN_PREFIX-hashing-algorithm-field"
     const val PERIOD_FIELD = "$SCREEN_PREFIX-period-field"
     const val DIGITS_FIELD = "$SCREEN_PREFIX-digits-field"
@@ -53,6 +56,7 @@ fun AddManualUi(
         onIssuerChange = component::onIssuerChanged,
         onSecretChange = component::onSecretChanged,
         onAdditionalPropertiesClick = component::onAdditionalPropertiesClick,
+        onSelectType = component::onSelectType,
         modifier = modifier,
     )
 }
@@ -64,6 +68,7 @@ private fun AddManualContent(
     onIssuerChange: (String) -> Unit,
     onSecretChange: (String) -> Unit,
     onAdditionalPropertiesClick: () -> Unit,
+    onSelectType: (OtpType) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -98,9 +103,9 @@ private fun AddManualContent(
             Column(
                 modifier = Modifier.fillMaxWidth().testTag(Tags.ADDITIONAL_PROPERTIES_CONTAINER),
             ) {
-                TextField(
-                    value = state.type.name,
-                    onValueChange = {},
+                TypeField(
+                    selectedItem = state.type,
+                    onSelectItem = onSelectType,
                     modifier = Modifier.fillMaxWidth()
                         .testTag(Tags.TYPE_FIELD),
                 )

@@ -37,6 +37,7 @@ fun RootUi(component: RootComponent, modifier: Modifier = Modifier) {
 
             is RootComponent.Child.AddManual -> {
                 AddManualUi(
+                    component = child.component,
                     modifier = Modifier.fillMaxSize(),
                 )
             }

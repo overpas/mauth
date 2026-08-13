@@ -114,7 +114,41 @@ class AddManualUiTest : ComposeUiTestBase() {
     }
 
     @Test
-    fun testTypeMenuDisplayedWhenTypeFieldClicked() = runComposeUiTest {
+    fun testOnlyHotpAdditionalFieldsAreDisplayedWhenHotpTypeSelected() = runComposeUiTest {
+        with(
+            receiver = AddManualPage(
+                composeUiTest = this,
+                component = component,
+            ),
+        ) {
+            setContent()
+
+            clickAdditionalProperties()
+            clickType()
+            clickHotpType()
+
+            assertOnlyHotpAdditionalFieldsAreDisplayed()
+        }
+    }
+
+    @Test
+    fun testTypeMenuCollapsedBeforeTypeFieldClicked() = runComposeUiTest {
+        with(
+            receiver = AddManualPage(
+                composeUiTest = this,
+                component = component,
+            ),
+        ) {
+            setContent()
+
+            clickAdditionalProperties()
+
+            assertTypeMenuCollapsed()
+        }
+    }
+
+    @Test
+    fun testTypeMenuExpandedWhenTypeFieldClicked() = runComposeUiTest {
         with(
             receiver = AddManualPage(
                 composeUiTest = this,
@@ -126,7 +160,7 @@ class AddManualUiTest : ComposeUiTestBase() {
             clickAdditionalProperties()
             clickType()
 
-            assertTypeMenuDisplayed()
+            assertTypeMenuExpanded()
         }
     }
 }

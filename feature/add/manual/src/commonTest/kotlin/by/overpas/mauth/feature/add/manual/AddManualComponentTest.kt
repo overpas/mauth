@@ -1,5 +1,6 @@
 package by.overpas.mauth.feature.add.manual
 
+import by.overpas.mauth.core.otp.OtpType
 import by.overpas.mauth.feature.add.manual.di.AddManualGraph
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
@@ -102,5 +103,17 @@ class AddManualComponentTest {
         val actual = component.state.value.showAdditionalProperties
 
         assertEquals(true, actual)
+    }
+
+    @Test
+    fun `type is updated`() = runTest(testDispatcher) {
+        backgroundScope.launch { component.state.collect { } }
+        runCurrent()
+
+        component.onSelectType(OtpType.HOTP)
+        advanceUntilIdle()
+        val actual = component.state.value.type
+
+        assertEquals(OtpType.HOTP, actual)
     }
 }

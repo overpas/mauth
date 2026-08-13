@@ -2,13 +2,17 @@ package by.overpas.mauth.di
 
 import by.overpas.mauth.DefaultRootChildFactory
 import by.overpas.mauth.RootChildFactory
+import by.overpas.mauth.feature.add.manual.di.AddManualDependencies
 import by.overpas.mauth.feature.main.menu.di.MainMenuAppDependencies
 import by.overpas.mauth.feature.otp.di.OtpDependencies
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 
-internal interface AppGraphProviders : RootDependencies, OtpDependencies, MainMenuAppDependencies {
+internal interface AppGraphProviders : RootDependencies,
+    OtpDependencies,
+    MainMenuAppDependencies,
+    AddManualDependencies {
 
     @Provides
     @SingleIn(AppScope::class)

@@ -4,8 +4,8 @@ import by.overpas.mauth.DefaultRootComponent.Config
 import by.overpas.mauth.RootComponent.Child.AddManual
 import by.overpas.mauth.RootComponent.Child.MainMenu
 import by.overpas.mauth.di.AppGraphProviders
-import by.overpas.mauth.di.RootGraph
 import by.overpas.mauth.di.RootGraphProviders
+import by.overpas.mauth.feature.add.manual.di.AddManualGraph
 import by.overpas.mauth.feature.main.menu.di.MainMenuGraph
 import by.overpas.mauth.feature.otp.di.OtpGraph
 import com.arkivanov.decompose.ComponentContext
@@ -47,7 +47,13 @@ internal class DefaultRootChildFactory(
             }
 
             is Config.AddManual -> {
-                AddManual()
+                val addManualGraph = createGraphFactory<AddManualGraph.Factory>()
+                    .create(
+                        dependencies = appGraphProviders,
+                    )
+                AddManual(
+                    component = addManualGraph.componentFactory.create(componentContext)
+                )
             }
         }
     }

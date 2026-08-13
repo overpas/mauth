@@ -1,6 +1,7 @@
 package by.overpas.mauth
 
 import by.overpas.mauth.di.RootScope
+import by.overpas.mauth.feature.add.manual.AddManualComponent
 import by.overpas.mauth.feature.main.menu.MainMenuComponent
 import by.overpas.mauth.feature.otp.OtpComponent
 import com.arkivanov.decompose.ComponentContext
@@ -22,7 +23,9 @@ interface RootComponent {
             val otpComponent: OtpComponent,
         ) : Child()
 
-        class AddManual : Child()
+        class AddManual(
+            val component: AddManualComponent,
+        ) : Child()
     }
 }
 

@@ -32,6 +32,8 @@ object AddManualStore {
         data class OnSecretChange(val secret: String) : Intent()
 
         data object OnAdditionalPropsClick : Intent()
+
+        data class OnTypeChange(val type: OtpType): Intent()
     }
 
     internal sealed class Message {
@@ -43,6 +45,8 @@ object AddManualStore {
         data class SecretChanged(val secret: String) : Message()
 
         data object ToggleAdditionalProps : Message()
+
+        data class TypeChanged(val type: OtpType): Message()
     }
 
     internal val reducer = Reducer<State, Message> { msg ->
@@ -51,6 +55,7 @@ object AddManualStore {
             is Message.IssuerChanged -> copy(issuer = msg.issuer)
             is Message.SecretChanged -> copy(secret = msg.secret)
             is Message.ToggleAdditionalProps -> copy(showAdditionalProperties = !showAdditionalProperties)
+            is Message.TypeChanged -> copy(type = msg.type)
         }
     }
 

@@ -2,12 +2,16 @@ package by.overpas.mauth.feature.add.manual.ui
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import by.overpas.mauth.core.otp.OtpType
 import by.overpas.mauth.core.ui.test.node
 import by.overpas.mauth.feature.add.manual.AddManualComponent
 
@@ -26,6 +30,7 @@ class AddManualPage(
     private val periodField = node(Tags.PERIOD_FIELD)
     private val typeField = node(Tags.TYPE_FIELD)
     private val typeMenu = node(Tags.TYPE_MENU)
+    private val hotpTypeMenuItem = node(Tags.typeMenuItem(OtpType.HOTP))
     private val hashingAlgorithmField = node(Tags.HASHING_ALGORITHM_FIELD)
     private val digitsField = node(Tags.DIGITS_FIELD)
 
@@ -60,6 +65,11 @@ class AddManualPage(
 
     fun clickType() = with(composeUiTest) {
         typeField()
+            .performClick()
+    }
+
+    fun clickHotpType() = with(composeUiTest) {
+        hotpTypeMenuItem()
             .performClick()
     }
 
@@ -150,8 +160,13 @@ class AddManualPage(
             .assertDoesNotExist()
     }
 
-    fun assertTypeMenuDisplayed() = with(composeUiTest) {
+    fun assertTypeMenuExpanded() = with(composeUiTest) {
         typeMenu()
-            .assertIsDisplayed()
+            .assert(SemanticsMatcher.keyIsDefined(SemanticsActions.Collapse))
+    }
+
+    fun assertTypeMenuCollapsed() = with(composeUiTest) {
+        typeMenu()
+            .assertDoesNotExist()
     }
 }
