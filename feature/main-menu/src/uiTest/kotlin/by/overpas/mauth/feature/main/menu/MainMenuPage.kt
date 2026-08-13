@@ -24,17 +24,17 @@ class MainMenuPage(
     }
 
     fun clickAddButton() = with(composeUiTest) {
-        onNodeWithTag("main-menu-add-button")
+        onNodeWithTag(Tags.ADD_BUTTON)
             .performClick()
     }
 
     fun assertMainMenuRootContainerIsDisplayed() = with(composeUiTest) {
-        onNodeWithTag("main-menu-root-container")
+        onNodeWithTag(Tags.ROOT_CONTAINER)
             .assertIsDisplayed()
     }
 
     fun assertAddButtonIsDisplayed() = with(composeUiTest) {
-        onNodeWithTag("main-menu-add-button")
+        onNodeWithTag(Tags.ADD_BUTTON)
             .assertIsDisplayed()
     }
 }

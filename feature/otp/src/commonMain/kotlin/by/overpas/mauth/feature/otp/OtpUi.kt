@@ -10,6 +10,13 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
+internal object Tags {
+
+    private const val SCREEN_PREFIX = "otp"
+
+    const val OTP_TEXT = "$SCREEN_PREFIX-text"
+}
+
 @Composable
 fun OtpUi(
     component: OtpComponent,
@@ -35,7 +42,7 @@ private fun OtpContent(
             textAlign = TextAlign.Center,
             modifier = Modifier
                 .align(Alignment.Center)
-                .testTag("otp"),
+                .testTag(Tags.OTP_TEXT),
         )
     }
 }

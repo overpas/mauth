@@ -23,7 +23,7 @@ class RootPage(
     }
 
     fun assertChildrenDisplayed() = with(composeUiTest) {
-        onNodeWithTag("root_children")
+        onNodeWithTag(Tags.CHILDREN)
             .assertIsDisplayed()
     }
 }

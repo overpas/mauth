@@ -9,11 +9,18 @@ import by.overpas.mauth.feature.otp.OtpUi
 import by.overpas.mauth.feature.main.menu.MainMenuUi
 import com.arkivanov.decompose.extensions.compose.stack.Children
 
+internal object Tags {
+
+    private const val SCREEN_PREFIX = "root"
+
+    const val CHILDREN = "$SCREEN_PREFIX-children"
+}
+
 @Composable
 fun RootUi(component: RootComponent, modifier: Modifier = Modifier) {
     Children(
         stack = component.stack,
-        modifier = modifier.testTag("root_children"),
+        modifier = modifier.testTag(Tags.CHILDREN),
     ) { createdChild ->
         when (val child = createdChild.instance) {
             is RootComponent.Child.MainMenu -> {

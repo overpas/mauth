@@ -24,7 +24,7 @@ class OtpPage(
     }
 
     fun assertDisplayedOtpEquals(value: String) = with(composeUiTest) {
-        onNodeWithTag("otp")
+        onNodeWithTag(Tags.OTP_TEXT)
             .assertIsDisplayed()
             .assertTextEquals(value)
     }
