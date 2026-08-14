@@ -34,6 +34,14 @@ object AddManualStore {
         data object OnAdditionalPropsClick : Intent()
 
         data class OnTypeChange(val type: OtpType): Intent()
+
+        data class OnHashingAlgorithmChange(val hashingAlgorithm: HashingAlgorithm): Intent()
+
+        data class OnPeriodChange(val period: Long): Intent()
+
+        data class OnCounterChange(val counter: Int): Intent()
+
+        data class OnDigitsChange(val digits: Int): Intent()
     }
 
     internal sealed class Message {
@@ -47,6 +55,14 @@ object AddManualStore {
         data object ToggleAdditionalProps : Message()
 
         data class TypeChanged(val type: OtpType): Message()
+
+        data class HashingAlgorithmChanged(val hashingAlgorithm: HashingAlgorithm): Message()
+
+        data class PeriodChanged(val period: Long): Message()
+
+        data class CounterChanged(val counter: Int): Message()
+
+        data class DigitsChanged(val digits: Int): Message()
     }
 
     internal val reducer = Reducer<State, Message> { msg ->
@@ -56,6 +72,10 @@ object AddManualStore {
             is Message.SecretChanged -> copy(secret = msg.secret)
             is Message.ToggleAdditionalProps -> copy(showAdditionalProperties = !showAdditionalProperties)
             is Message.TypeChanged -> copy(type = msg.type)
+            is Message.HashingAlgorithmChanged -> copy(hashingAlgorithm = msg.hashingAlgorithm)
+            is Message.PeriodChanged -> copy(period = msg.period)
+            is Message.CounterChanged -> copy(counter = msg.counter)
+            is Message.DigitsChanged -> copy(digits = msg.digits)
         }
     }
 

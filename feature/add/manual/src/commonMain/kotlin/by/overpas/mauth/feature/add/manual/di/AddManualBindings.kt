@@ -7,8 +7,12 @@ import by.overpas.mauth.feature.add.manual.AddManualStore.Message
 import by.overpas.mauth.feature.add.manual.AddManualStore.State
 import by.overpas.mauth.feature.add.manual.DefaultAddManualComponent
 import by.overpas.mauth.feature.add.manual.handlers.OnAdditionalPropsClickIntentHandler
+import by.overpas.mauth.feature.add.manual.handlers.OnCounterChangeIntentHandler
+import by.overpas.mauth.feature.add.manual.handlers.OnDigitsChangeIntentHandler
+import by.overpas.mauth.feature.add.manual.handlers.OnHashingAlgorithmChangeIntentHandler
 import by.overpas.mauth.feature.add.manual.handlers.OnIssuerChangeIntentHandler
 import by.overpas.mauth.feature.add.manual.handlers.OnNameChangeIntentHandler
+import by.overpas.mauth.feature.add.manual.handlers.OnPeriodChangeIntentHandler
 import by.overpas.mauth.feature.add.manual.handlers.OnSecretChangeIntentHandler
 import by.overpas.mauth.feature.add.manual.handlers.OnTypeChangeIntentHandler
 import dev.zacsweers.metro.BindingContainer
@@ -46,4 +50,24 @@ internal abstract class AddManualBindings {
     @IntoMap
     @ClassKey(Intent.OnTypeChange::class)
     abstract val OnTypeChangeIntentHandler.bind: IntentHandler<State, Message, Nothing, Nothing, Intent>
+
+    @Binds
+    @IntoMap
+    @ClassKey(Intent.OnHashingAlgorithmChange::class)
+    abstract val OnHashingAlgorithmChangeIntentHandler.bind: IntentHandler<State, Message, Nothing, Nothing, Intent>
+
+    @Binds
+    @IntoMap
+    @ClassKey(Intent.OnPeriodChange::class)
+    abstract val OnPeriodChangeIntentHandler.bind: IntentHandler<State, Message, Nothing, Nothing, Intent>
+
+    @Binds
+    @IntoMap
+    @ClassKey(Intent.OnCounterChange::class)
+    abstract val OnCounterChangeIntentHandler.bind: IntentHandler<State, Message, Nothing, Nothing, Intent>
+
+    @Binds
+    @IntoMap
+    @ClassKey(Intent.OnDigitsChange::class)
+    abstract val OnDigitsChangeIntentHandler.bind: IntentHandler<State, Message, Nothing, Nothing, Intent>
 }

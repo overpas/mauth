@@ -1,5 +1,6 @@
 package by.overpas.mauth.feature.add.manual
 
+import by.overpas.mauth.core.otp.HashingAlgorithm
 import by.overpas.mauth.core.otp.OtpType
 import by.overpas.mauth.feature.add.manual.di.AddManualGraph
 import com.arkivanov.decompose.DefaultComponentContext
@@ -115,5 +116,53 @@ class AddManualComponentTest {
         val actual = component.state.value.type
 
         assertEquals(OtpType.HOTP, actual)
+    }
+
+    @Test
+    fun `hashing algorithm is updated`() = runTest(testDispatcher) {
+        backgroundScope.launch { component.state.collect { } }
+        runCurrent()
+
+        component.onSelectHashingAlgorithm(HashingAlgorithm.SHA256)
+        advanceUntilIdle()
+        val actual = component.state.value.hashingAlgorithm
+
+        assertEquals(HashingAlgorithm.SHA256, actual)
+    }
+
+    @Test
+    fun `period is updated`() = runTest(testDispatcher) {
+        backgroundScope.launch { component.state.collect { } }
+        runCurrent()
+
+        component.onPeriodChanged(60L)
+        advanceUntilIdle()
+        val actual = component.state.value.period
+
+        assertEquals(60L, actual)
+    }
+
+    @Test
+    fun `counter is updated`() = runTest(testDispatcher) {
+        backgroundScope.launch { component.state.collect { } }
+        runCurrent()
+
+        component.onCounterChanged(5)
+        advanceUntilIdle()
+        val actual = component.state.value.counter
+
+        assertEquals(5, actual)
+    }
+
+    @Test
+    fun `digits is updated`() = runTest(testDispatcher) {
+        backgroundScope.launch { component.state.collect { } }
+        runCurrent()
+
+        component.onDigitsChanged(8)
+        advanceUntilIdle()
+        val actual = component.state.value.digits
+
+        assertEquals(8, actual)
     }
 }

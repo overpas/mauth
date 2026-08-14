@@ -1,6 +1,7 @@
 package by.overpas.mauth.feature.add.manual
 
 import by.overpas.mauth.core.arch.stateInComponent
+import by.overpas.mauth.core.otp.HashingAlgorithm
 import by.overpas.mauth.core.otp.OtpType
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.mvikotlin.core.instancekeeper.getStore
@@ -26,6 +27,14 @@ interface AddManualComponent {
     fun onAdditionalPropertiesClick()
 
     fun onSelectType(type: OtpType)
+
+    fun onSelectHashingAlgorithm(hashingAlgorithm: HashingAlgorithm)
+
+    fun onPeriodChanged(period: Long)
+
+    fun onCounterChanged(counter: Int)
+
+    fun onDigitsChanged(digits: Int)
 
     fun onSaveClick()
 
@@ -76,6 +85,22 @@ internal class DefaultAddManualComponent(
         store.accept(AddManualStore.Intent.OnTypeChange(type))
     }
 
+    override fun onSelectHashingAlgorithm(hashingAlgorithm: HashingAlgorithm) {
+        store.accept(AddManualStore.Intent.OnHashingAlgorithmChange(hashingAlgorithm))
+    }
+
+    override fun onPeriodChanged(period: Long) {
+        store.accept(AddManualStore.Intent.OnPeriodChange(period))
+    }
+
+    override fun onCounterChanged(counter: Int) {
+        store.accept(AddManualStore.Intent.OnCounterChange(counter))
+    }
+
+    override fun onDigitsChanged(digits: Int) {
+        store.accept(AddManualStore.Intent.OnDigitsChange(digits))
+    }
+
     override fun onSaveClick() {
         TODO("Not yet implemented")
     }
@@ -102,6 +127,22 @@ class PreviewAddManualComponent : AddManualComponent {
     }
 
     override fun onSelectType(type: OtpType) {
+        TODO("Not yet implemented")
+    }
+
+    override fun onSelectHashingAlgorithm(hashingAlgorithm: HashingAlgorithm) {
+        TODO("Not yet implemented")
+    }
+
+    override fun onPeriodChanged(period: Long) {
+        TODO("Not yet implemented")
+    }
+
+    override fun onCounterChanged(counter: Int) {
+        TODO("Not yet implemented")
+    }
+
+    override fun onDigitsChanged(digits: Int) {
         TODO("Not yet implemented")
     }
 

@@ -2,6 +2,7 @@ package by.overpas.mauth.feature.add.manual.ui
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
@@ -9,9 +10,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import by.overpas.mauth.core.otp.HashingAlgorithm
 import by.overpas.mauth.core.otp.OtpType
 import by.overpas.mauth.core.strings.Res
 import by.overpas.mauth.core.strings.add_manual_additional_properties_title
@@ -41,6 +44,11 @@ internal object Tags {
     fun typeMenuItem(type: OtpType) = "$SCREEN_PREFIX-type-menu-item-${type.name}"
 
     const val HASHING_ALGORITHM_FIELD = "$SCREEN_PREFIX-hashing-algorithm-field"
+    const val HASHING_ALGORITHM_MENU = "$SCREEN_PREFIX-hashing-algorithm-menu"
+
+    fun hashingAlgorithmMenuItem(hashingAlgorithm: HashingAlgorithm) =
+        "$SCREEN_PREFIX-hashing-algorithm-menu-item-${hashingAlgorithm.name}"
+
     const val PERIOD_FIELD = "$SCREEN_PREFIX-period-field"
     const val DIGITS_FIELD = "$SCREEN_PREFIX-digits-field"
     const val COUNTER_FIELD = "$SCREEN_PREFIX-counter-field"
@@ -60,6 +68,10 @@ fun AddManualUi(
         onSecretChange = component::onSecretChanged,
         onAdditionalPropertiesClick = component::onAdditionalPropertiesClick,
         onSelectType = component::onSelectType,
+        onSelectHashingAlgorithm = component::onSelectHashingAlgorithm,
+        onPeriodChange = component::onPeriodChanged,
+        onCounterChange = component::onCounterChanged,
+        onDigitsChange = component::onDigitsChanged,
         modifier = modifier,
     )
 }
@@ -72,6 +84,10 @@ private fun AddManualContent(
     onSecretChange: (String) -> Unit,
     onAdditionalPropertiesClick: () -> Unit,
     onSelectType: (OtpType) -> Unit,
+    onSelectHashingAlgorithm: (HashingAlgorithm) -> Unit,
+    onPeriodChange: (Long) -> Unit,
+    onCounterChange: (Int) -> Unit,
+    onDigitsChange: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -112,15 +128,16 @@ private fun AddManualContent(
                     modifier = Modifier.fillMaxWidth()
                         .testTag(Tags.TYPE_FIELD),
                 )
-                TextField(
-                    value = state.hashingAlgorithm.name,
-                    onValueChange = {},
+                HashingAlgorithmField(
+                    selectedItem = state.hashingAlgorithm,
+                    onSelectItem = onSelectHashingAlgorithm,
                     modifier = Modifier.fillMaxWidth()
                         .testTag(Tags.HASHING_ALGORITHM_FIELD),
                 )
                 TextField(
                     value = state.digits.toString(),
-                    onValueChange = {},
+                    onValueChange = { digits -> digits.toIntOrNull()?.let(onDigitsChange) },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth()
                         .testTag(Tags.DIGITS_FIELD),
                 )
@@ -128,7 +145,8 @@ private fun AddManualContent(
                     OtpType.HOTP -> {
                         TextField(
                             value = state.counter.toString(),
-                            onValueChange = {},
+                            onValueChange = { counter -> counter.toIntOrNull()?.let(onCounterChange) },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             modifier = Modifier.fillMaxWidth()
                                 .testTag(Tags.COUNTER_FIELD),
                         )
@@ -137,7 +155,8 @@ private fun AddManualContent(
                     OtpType.TOTP -> {
                         TextField(
                             value = state.period.toString(),
-                            onValueChange = {},
+                            onValueChange = { period -> period.toLongOrNull()?.let(onPeriodChange) },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             modifier = Modifier.fillMaxWidth()
                                 .testTag(Tags.PERIOD_FIELD),
                         )

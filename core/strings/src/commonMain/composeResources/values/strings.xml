@@ -8,4 +8,7 @@
     <string name="add_manual_additional_properties_title">Additional properties</string>
     <string name="add_manual_type_hotp_label">HOTP</string>
     <string name="add_manual_type_totp_label">TOTP</string>
+    <string name="add_manual_hashing_algorithm_sha1_label">SHA1</string>
+    <string name="add_manual_hashing_algorithm_sha256_label">SHA256</string>
+    <string name="add_manual_hashing_algorithm_sha512_label">SHA512</string>
 </resources>

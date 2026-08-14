@@ -9,8 +9,14 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasTextExactly
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.waitUntilExactlyOneExists
+import by.overpas.mauth.core.otp.HashingAlgorithm
 import by.overpas.mauth.core.otp.OtpType
 import by.overpas.mauth.core.ui.test.node
 import by.overpas.mauth.feature.add.manual.AddManualComponent
@@ -32,6 +38,8 @@ class AddManualPage(
     private val typeMenu = node(Tags.TYPE_MENU)
     private val hotpTypeMenuItem = node(Tags.typeMenuItem(OtpType.HOTP))
     private val hashingAlgorithmField = node(Tags.HASHING_ALGORITHM_FIELD)
+    private val hashingAlgorithmMenu = node(Tags.HASHING_ALGORITHM_MENU)
+    private val sha256HashingAlgorithmMenuItem = node(Tags.hashingAlgorithmMenuItem(HashingAlgorithm.SHA256))
     private val digitsField = node(Tags.DIGITS_FIELD)
 
     fun setContent() = with(composeUiTest) {
@@ -61,15 +69,64 @@ class AddManualPage(
     fun clickAdditionalProperties() = with(composeUiTest) {
         additionalPropertiesLabel()
             .performClick()
+        waitUntilExactlyOneExists(hasTestTag(Tags.ADDITIONAL_PROPERTIES_CONTAINER))
     }
 
     fun clickType() = with(composeUiTest) {
         typeField()
             .performClick()
+        waitUntilExactlyOneExists(hasTestTag(Tags.TYPE_MENU))
     }
 
     fun clickHotpType() = with(composeUiTest) {
         hotpTypeMenuItem()
+            .performClick()
+        waitUntilExactlyOneExists(hasTestTag(Tags.COUNTER_FIELD))
+    }
+
+    fun typeDigits(digits: String) = with(composeUiTest) {
+        digitsField()
+            .performTextReplacement(digits)
+    }
+
+    fun typePeriod(period: String) = with(composeUiTest) {
+        periodField()
+            .performTextReplacement(period)
+    }
+
+    fun typeCounter(counter: String) = with(composeUiTest) {
+        counterField()
+            .performTextReplacement(counter)
+    }
+
+    fun insertIntoDigits(digits: String) = with(composeUiTest) {
+        digitsField()
+            .performTextInput(digits)
+    }
+
+    fun clearDigits() = with(composeUiTest) {
+        digitsField()
+            .performTextClearance()
+    }
+
+    fun clearPeriod() = with(composeUiTest) {
+        periodField()
+            .performTextClearance()
+    }
+
+    fun clearCounter() = with(composeUiTest) {
+        counterField()
+            .performTextClearance()
+    }
+
+    fun clickHashingAlgorithm() = with(composeUiTest) {
+        hashingAlgorithmField()
+            .performClick()
+        waitUntilExactlyOneExists(hasTestTag(Tags.HASHING_ALGORITHM_MENU))
+    }
+
+    fun clickSha256HashingAlgorithm() = with(composeUiTest) {
+        sha256HashingAlgorithmMenuItem()
             .performClick()
     }
 
@@ -98,6 +155,18 @@ class AddManualPage(
             .assertTextEquals(secret)
     }
 
+
+    fun assertDigitsEquals(digits: String) = with(composeUiTest) {
+        waitUntilExactlyOneExists(hasTestTag(Tags.DIGITS_FIELD) and hasTextExactly(digits))
+    }
+
+    fun assertPeriodEquals(period: String) = with(composeUiTest) {
+        waitUntilExactlyOneExists(hasTestTag(Tags.PERIOD_FIELD) and hasTextExactly(period))
+    }
+
+    fun assertCounterEquals(counter: String) = with(composeUiTest) {
+        waitUntilExactlyOneExists(hasTestTag(Tags.COUNTER_FIELD) and hasTextExactly(counter))
+    }
 
     fun assertIssuerFieldIsDisplayed() = with(composeUiTest) {
         issuerField()
@@ -167,6 +236,16 @@ class AddManualPage(
 
     fun assertTypeMenuCollapsed() = with(composeUiTest) {
         typeMenu()
+            .assertDoesNotExist()
+    }
+
+    fun assertHashingAlgorithmMenuExpanded() = with(composeUiTest) {
+        hashingAlgorithmMenu()
+            .assert(SemanticsMatcher.keyIsDefined(SemanticsActions.Collapse))
+    }
+
+    fun assertHashingAlgorithmMenuCollapsed() = with(composeUiTest) {
+        hashingAlgorithmMenu()
             .assertDoesNotExist()
     }
 }
