@@ -83,6 +83,41 @@ cost; do not "clean it up" into helpers later.
 ### Never use gradle's api()
 Only implementation()
 
+## UI strings
+
+Never hardcode a user-visible string in a composable. Every piece of text the user reads —
+button labels, titles, field labels, placeholders, content descriptions, error messages,
+window titles — lives in `core/strings/src/commonMain/composeResources/values/strings.xml`
+and is read with `stringResource(Res.string.<name>)` from
+`by.overpas.mauth.core.strings.Res`.
+
+A module that shows text adds `implementation(projects.core.strings)` to its `commonMain`
+dependencies.
+
+### Resource naming
+
+Three underscore-separated parts: **screen** + **UI element** + **text type/purpose**.
+
+```
+main_menu_add_button_label
+add_manual_additional_properties_title
+add_manual_type_hotp_label
+user_profile_general_info_title
+transactions_header_description
+```
+
+Group entries in `strings.xml` by screen under a `<!-- Screen name -->` comment, in the
+same order the screens appear. `app_name` is the one exception to the naming rule.
+
+Two things are *not* UI strings and must stay hardcoded: test tags (see the `Tags` object
+in each screen file) and non-textual glyphs used as icons.
+
+### Reusable components
+
+A component in `:core:design` is screen-agnostic and must not reference `Res.string`. It
+takes its text from the caller — as a `String` parameter, or as a `@Composable (T) -> String`
+mapper when it renders a collection — and the calling screen resolves the resource.
+
 ## Architecture
 
 This is a **Kotlin Multiplatform** project with **Compose Multiplatform** for shared UI across Android, iOS, and Desktop.

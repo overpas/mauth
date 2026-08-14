@@ -7,6 +7,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import by.overpas.mauth.core.strings.Res
+import by.overpas.mauth.core.strings.main_menu_add_button_label
+import org.jetbrains.compose.resources.stringResource
 
 internal object Tags {
 
@@ -32,7 +35,7 @@ fun MainMenuUi(
             modifier = Modifier.align(Alignment.BottomEnd)
                 .testTag(Tags.ADD_BUTTON),
         ) {
-            Text("Add")
+            Text(text = stringResource(Res.string.main_menu_add_button_label))
         }
     }
 }

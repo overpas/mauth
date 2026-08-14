@@ -43,3 +43,10 @@ kotlin {
 dependencies {
     androidRuntimeClasspath(libs.compose.ui.tooling)
 }
+
+// // Uncomment to generate stability reports
+//composeCompiler {
+//    reportsDestination = layout.buildDirectory.dir("compose_compiler")
+//    metricsDestination = layout.buildDirectory.dir("compose_compiler")
+//}
+

@@ -3,12 +3,15 @@ package by.overpas.mauth
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import by.overpas.mauth.core.platform.di.JvmPlatformApiGraph
+import by.overpas.mauth.core.strings.Res
+import by.overpas.mauth.core.strings.app_name
 import by.overpas.mauth.di.createAppEntryPoint
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import dev.zacsweers.metro.createGraphFactory
 import java.io.File
 import javax.swing.SwingUtilities
+import org.jetbrains.compose.resources.stringResource
 
 fun main() {
     val lifecycle = LifecycleRegistry()
@@ -31,7 +34,7 @@ fun main() {
     application {
         Window(
             onCloseRequest = ::exitApplication,
-            title = "mAuth",
+            title = stringResource(Res.string.app_name),
         ) {
             App(
                 rootComponent = rootComponent,

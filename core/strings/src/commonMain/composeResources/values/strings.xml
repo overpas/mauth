@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">mAuth</string>
+
+    <!--  Main menu  -->
+    <string name="main_menu_add_button_label">Add</string>
+
+    <!--  Add manual  -->
+    <string name="add_manual_additional_properties_title">Additional properties</string>
+    <string name="add_manual_type_hotp_label">HOTP</string>
+    <string name="add_manual_type_totp_label">TOTP</string>
+</resources>

@@ -13,9 +13,12 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import by.overpas.mauth.core.otp.OtpType
+import by.overpas.mauth.core.strings.Res
+import by.overpas.mauth.core.strings.add_manual_additional_properties_title
 import by.overpas.mauth.feature.add.manual.AddManualComponent
 import by.overpas.mauth.feature.add.manual.AddManualState
 import by.overpas.mauth.feature.add.manual.PreviewAddManualComponent
+import org.jetbrains.compose.resources.stringResource
 
 internal object Tags {
 
@@ -97,7 +100,7 @@ private fun AddManualContent(
             onClick = onAdditionalPropertiesClick,
             modifier = Modifier.testTag(Tags.ADDITIONAL_PROPERTIES_LABEL),
         ) {
-            Text(text = "Additional properties")
+            Text(text = stringResource(Res.string.add_manual_additional_properties_title))
         }
         if (state.showAdditionalProperties) {
             Column(

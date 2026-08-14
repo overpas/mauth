@@ -11,8 +11,10 @@ plugins {
 dependencies {
     implementation(projects.shared)
     implementation(projects.core.platform)
+    implementation(projects.core.strings)
 
     implementation(compose.desktop.currentOs)
+    implementation(libs.compose.components.resources)
     implementation(libs.kotlinx.coroutines.swing)
     implementation(libs.decompose)
     implementation(libs.kotlinx.serialization.json)
