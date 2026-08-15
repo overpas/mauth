@@ -1,0 +1,8 @@
+package by.overpas.mauth.feature.add.manual
+
+sealed class SecretError {
+
+    data object Empty : SecretError()
+
+    data object InvalidBase32 : SecretError()
+}

@@ -11,4 +11,6 @@
     <string name="add_manual_hashing_algorithm_sha1_label">SHA1</string>
     <string name="add_manual_hashing_algorithm_sha256_label">SHA256</string>
     <string name="add_manual_hashing_algorithm_sha512_label">SHA512</string>
+    <string name="add_manual_secret_error_empty_message">Secret can't be empty</string>
+    <string name="add_manual_secret_error_invalid_message">Secret is not a valid Base32 string</string>
 </resources>

@@ -91,9 +91,41 @@ class AddManualUiTest : ComposeUiTestBase() {
         ) {
             setContent()
 
-            typeSecret("secret")
+            typeSecret("JBSWY3DPFQQHO33SNRSCC")
 
-            assertSecretEquals("******")
+            assertSecretEquals("*********************")
+        }
+    }
+
+    @Test
+    fun testSecretErrorWhenEmptySecretTyped() = runComposeUiTest {
+        with(
+            receiver = AddManualPage(
+                composeUiTest = this,
+                component = component,
+            ),
+        ) {
+            setContent()
+
+            typeEmptySecret()
+
+            assertSecretErrorIsDisplayed()
+        }
+    }
+
+    @Test
+    fun testSecretErrorWhenInvalidSecretTyped() = runComposeUiTest {
+        with(
+            receiver = AddManualPage(
+                composeUiTest = this,
+                component = component,
+            ),
+        ) {
+            setContent()
+
+            typeSecret("Hello, World!")
+
+            assertSecretErrorIsDisplayed()
         }
     }
 

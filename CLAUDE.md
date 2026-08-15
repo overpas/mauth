@@ -71,6 +71,23 @@ Use `` `backticked names with spaces` `` freely — except in `src/uiTest/`, whe
 must be camelCase. D8 rejects space characters in method names below DEX version 040
 (`minSdk` 30), and `src/uiTest/` is the only test code that gets dexed.
 
+### Page objects: wait in assertions, never in actions
+
+A page object's action functions — `clickX`, `typeX`, `clearX` — must never call
+`waitUntil…`. They perform the interaction and return. Every wait lives in an assertion
+function, so a test reads as act-then-await and no synchronisation is hidden inside a click.
+
+Waiting for a node to *appear* is the one exception, and `node(tag)` from `:core:ui-test`
+already handles it: it waits for exactly one node with that tag before returning the
+interaction. That covers an action's own precondition — the field a screen reveals once a
+section expands — without any `waitUntil` in the page object itself. Because `node(tag)`
+waits for existence, never use it to assert absence; write those as
+`waitUntilDoesNotExist(hasTestTag(...))`.
+
+Assert values the same way — `waitUntilExactlyOneExists(hasTestTag(X) and hasTextExactly(v))`
+rather than `assertTextEquals(v)`. Stores update on `Dispatchers.Default`, so a bare
+assertion races the state it is checking.
+
 ### No helper functions in tests
 
 Never define helper functions inside a test class — no builders/factories with default

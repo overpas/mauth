@@ -11,7 +11,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import by.overpas.mauth.core.otp.HashingAlgorithm
@@ -33,6 +32,7 @@ internal object Tags {
     const val NAME_FIELD = "$SCREEN_PREFIX-name-field"
     const val ISSUER_FIELD = "$SCREEN_PREFIX-issuer-field"
     const val SECRET_FIELD = "$SCREEN_PREFIX-secret-field"
+    const val SECRET_FIELD_ERROR = "$SCREEN_PREFIX-secret-field-error"
 
     const val ADDITIONAL_PROPERTIES_LABEL = "$SCREEN_PREFIX-additional-properties-label"
     const val ADDITIONAL_PROPERTIES_CONTAINER = "$SCREEN_PREFIX-additional-properties-container"
@@ -105,12 +105,11 @@ private fun AddManualContent(
             modifier = Modifier.fillMaxWidth()
                 .testTag(Tags.ISSUER_FIELD),
         )
-        TextField(
+        SecretField(
             value = state.secret,
+            error = state.secretError,
             onValueChange = onSecretChange,
-            visualTransformation = PasswordVisualTransformation('*'),
-            modifier = Modifier.fillMaxWidth()
-                .testTag(Tags.SECRET_FIELD),
+            modifier = Modifier.fillMaxWidth(),
         )
         TextButton(
             onClick = onAdditionalPropertiesClick,
