@@ -16,6 +16,7 @@ kotlin {
             implementation(libs.kotlinx.datetime)
             implementation(libs.cryptography.core)
             implementation(libs.cryptography.provider.optimal)
+            implementation(libs.encoding.base32)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

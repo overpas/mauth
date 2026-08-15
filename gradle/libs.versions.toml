@@ -25,6 +25,7 @@ kotlinx-serialization-json = "1.11.0"
 sqldelight = "2.3.2"
 cryptography = "0.6.0"
 mvikotlin = "4.4.0"
+encoding = "2.6.0"
 
 [libraries]
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
@@ -72,6 +73,7 @@ mvikotlin = { module = "com.arkivanov.mvikotlin:mvikotlin", version.ref = "mviko
 mvikotlin-main = { module = "com.arkivanov.mvikotlin:mvikotlin-main", version.ref = "mvikotlin" }
 mvikotlin-logging = { module = "com.arkivanov.mvikotlin:mvikotlin-logging", version.ref = "mvikotlin" }
 mvikotlin-extensions-coroutines = { module = "com.arkivanov.mvikotlin:mvikotlin-extensions-coroutines", version.ref = "mvikotlin" }
+encoding-base32 = { module = "io.matthewnelson.encoding:base32", version.ref = "encoding" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
