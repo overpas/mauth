@@ -197,6 +197,57 @@ class AddManualUiTest : ComposeUiTestBase() {
     }
 
     @Test
+    fun testNameErrorWhenEmptyNameTyped() = runComposeUiTest {
+        with(
+            receiver = AddManualPage(
+                composeUiTest = this,
+                component = component,
+            ),
+        ) {
+            setContent()
+
+            typeEmptyName()
+
+            assertNameErrorIsDisplayed()
+        }
+    }
+
+    @Test
+    fun testNoNameErrorWhenNameTyped() = runComposeUiTest {
+        with(
+            receiver = AddManualPage(
+                composeUiTest = this,
+                component = component,
+            ),
+        ) {
+            setContent()
+
+            typeName("GitHub")
+
+            assertNameEquals("GitHub")
+            assertNameErrorIsNotDisplayed()
+        }
+    }
+
+    @Test
+    fun testNameErrorIsClearedWhenNameBecomesValid() = runComposeUiTest {
+        with(
+            receiver = AddManualPage(
+                composeUiTest = this,
+                component = component,
+            ),
+        ) {
+            setContent()
+
+            typeEmptyName()
+            assertNameErrorIsDisplayed()
+            typeName("GitHub")
+
+            assertNameErrorIsNotDisplayed()
+        }
+    }
+
+    @Test
     fun testDigitsIsUpdated() = runComposeUiTest {
         with(
             receiver = AddManualPage(
@@ -207,9 +258,61 @@ class AddManualUiTest : ComposeUiTestBase() {
             setContent()
 
             clickAdditionalProperties()
-            typeDigits("8")
+            clickDigits()
+            clickEightDigits()
 
             assertDigitsEquals("8")
+        }
+    }
+
+    @Test
+    fun testDigitsMenuCollapsedBeforeDigitsFieldClicked() = runComposeUiTest {
+        with(
+            receiver = AddManualPage(
+                composeUiTest = this,
+                component = component,
+            ),
+        ) {
+            setContent()
+
+            clickAdditionalProperties()
+
+            assertDigitsMenuCollapsed()
+        }
+    }
+
+    @Test
+    fun testDigitsMenuExpandedWhenDigitsFieldClicked() = runComposeUiTest {
+        with(
+            receiver = AddManualPage(
+                composeUiTest = this,
+                component = component,
+            ),
+        ) {
+            setContent()
+
+            clickAdditionalProperties()
+            clickDigits()
+
+            assertDigitsMenuExpanded()
+        }
+    }
+
+    @Test
+    fun testDigitsMenuCollapsedWhenDigitsSelected() = runComposeUiTest {
+        with(
+            receiver = AddManualPage(
+                composeUiTest = this,
+                component = component,
+            ),
+        ) {
+            setContent()
+
+            clickAdditionalProperties()
+            clickDigits()
+            clickEightDigits()
+
+            assertDigitsMenuCollapsed()
         }
     }
 
@@ -224,9 +327,61 @@ class AddManualUiTest : ComposeUiTestBase() {
             setContent()
 
             clickAdditionalProperties()
-            typePeriod("60")
+            clickPeriod()
+            clickSixtySecondsPeriod()
 
             assertPeriodEquals("60")
+        }
+    }
+
+    @Test
+    fun testPeriodMenuCollapsedBeforePeriodFieldClicked() = runComposeUiTest {
+        with(
+            receiver = AddManualPage(
+                composeUiTest = this,
+                component = component,
+            ),
+        ) {
+            setContent()
+
+            clickAdditionalProperties()
+
+            assertPeriodMenuCollapsed()
+        }
+    }
+
+    @Test
+    fun testPeriodMenuExpandedWhenPeriodFieldClicked() = runComposeUiTest {
+        with(
+            receiver = AddManualPage(
+                composeUiTest = this,
+                component = component,
+            ),
+        ) {
+            setContent()
+
+            clickAdditionalProperties()
+            clickPeriod()
+
+            assertPeriodMenuExpanded()
+        }
+    }
+
+    @Test
+    fun testPeriodMenuCollapsedWhenPeriodSelected() = runComposeUiTest {
+        with(
+            receiver = AddManualPage(
+                composeUiTest = this,
+                component = component,
+            ),
+        ) {
+            setContent()
+
+            clickAdditionalProperties()
+            clickPeriod()
+            clickSixtySecondsPeriod()
+
+            assertPeriodMenuCollapsed()
         }
     }
 
@@ -250,7 +405,7 @@ class AddManualUiTest : ComposeUiTestBase() {
     }
 
     @Test
-    fun testDigitsIsNotUpdatedWhenLettersTyped() = runComposeUiTest {
+    fun testNoCounterErrorWhenCounterInRangeTyped() = runComposeUiTest {
         with(
             receiver = AddManualPage(
                 composeUiTest = this,
@@ -260,112 +415,12 @@ class AddManualUiTest : ComposeUiTestBase() {
             setContent()
 
             clickAdditionalProperties()
-            typeDigits("abc")
+            clickType()
+            clickHotpType()
+            typeCounter("2147483647")
 
-            assertDigitsEquals("6")
-        }
-    }
-
-    @Test
-    fun testDigitsIsNotUpdatedWhenLetterInserted() = runComposeUiTest {
-        with(
-            receiver = AddManualPage(
-                composeUiTest = this,
-                component = component,
-            ),
-        ) {
-            setContent()
-
-            clickAdditionalProperties()
-            insertIntoDigits("a")
-
-            assertDigitsEquals("6")
-        }
-    }
-
-    @Test
-    fun testDigitsIsNotUpdatedWhenCleared() = runComposeUiTest {
-        with(
-            receiver = AddManualPage(
-                composeUiTest = this,
-                component = component,
-            ),
-        ) {
-            setContent()
-
-            clickAdditionalProperties()
-            clearDigits()
-
-            assertDigitsEquals("6")
-        }
-    }
-
-    @Test
-    fun testDigitsIsNotUpdatedWhenNumberTooLargeForIntTyped() = runComposeUiTest {
-        with(
-            receiver = AddManualPage(
-                composeUiTest = this,
-                component = component,
-            ),
-        ) {
-            setContent()
-
-            clickAdditionalProperties()
-            typeDigits("99999999999")
-
-            assertDigitsEquals("6")
-        }
-    }
-
-    @Test
-    fun testDigitsIsUpdatedAfterRejectedInput() = runComposeUiTest {
-        with(
-            receiver = AddManualPage(
-                composeUiTest = this,
-                component = component,
-            ),
-        ) {
-            setContent()
-
-            clickAdditionalProperties()
-            typeDigits("abc")
-            typeDigits("8")
-
-            assertDigitsEquals("8")
-        }
-    }
-
-    @Test
-    fun testPeriodIsNotUpdatedWhenLettersTyped() = runComposeUiTest {
-        with(
-            receiver = AddManualPage(
-                composeUiTest = this,
-                component = component,
-            ),
-        ) {
-            setContent()
-
-            clickAdditionalProperties()
-            typePeriod("abc")
-
-            assertPeriodEquals("30")
-        }
-    }
-
-    @Test
-    fun testPeriodIsNotUpdatedWhenCleared() = runComposeUiTest {
-        with(
-            receiver = AddManualPage(
-                composeUiTest = this,
-                component = component,
-            ),
-        ) {
-            setContent()
-
-            clickAdditionalProperties()
-            clearPeriod()
-
-            assertPeriodEquals("30")
+            assertCounterEquals("2147483647")
+            assertCounterErrorIsNotDisplayed()
         }
     }
 
@@ -385,11 +440,32 @@ class AddManualUiTest : ComposeUiTestBase() {
             typeCounter("abc")
 
             assertCounterEquals("0")
+            assertCounterErrorIsNotDisplayed()
         }
     }
 
     @Test
-    fun testCounterIsNotUpdatedWhenCleared() = runComposeUiTest {
+    fun testCounterIsNotUpdatedWhenLetterInserted() = runComposeUiTest {
+        with(
+            receiver = AddManualPage(
+                composeUiTest = this,
+                component = component,
+            ),
+        ) {
+            setContent()
+
+            clickAdditionalProperties()
+            clickType()
+            clickHotpType()
+            insertIntoCounter("a")
+
+            assertCounterEquals("0")
+            assertCounterErrorIsNotDisplayed()
+        }
+    }
+
+    @Test
+    fun testCounterIsEmptiedWhenCleared() = runComposeUiTest {
         with(
             receiver = AddManualPage(
                 composeUiTest = this,
@@ -403,7 +479,171 @@ class AddManualUiTest : ComposeUiTestBase() {
             clickHotpType()
             clearCounter()
 
+            assertCounterIsEmpty()
+            assertCounterErrorIsDisplayed()
+        }
+    }
+
+    @Test
+    fun testCounterErrorIsClearedWhenDigitTypedAfterClearing() = runComposeUiTest {
+        with(
+            receiver = AddManualPage(
+                composeUiTest = this,
+                component = component,
+            ),
+        ) {
+            setContent()
+
+            clickAdditionalProperties()
+            clickType()
+            clickHotpType()
+            clearCounter()
+            assertCounterErrorIsDisplayed()
+            typeCounter("5")
+
+            assertCounterEquals("5")
+            assertCounterErrorIsNotDisplayed()
+        }
+    }
+
+    @Test
+    fun testCounterIsNotUpdatedWhenMinusTyped() = runComposeUiTest {
+        with(
+            receiver = AddManualPage(
+                composeUiTest = this,
+                component = component,
+            ),
+        ) {
+            setContent()
+
+            clickAdditionalProperties()
+            clickType()
+            clickHotpType()
+            typeCounter("-1")
+
             assertCounterEquals("0")
+            assertCounterErrorIsNotDisplayed()
+        }
+    }
+
+    @Test
+    fun testCounterIsNotUpdatedWhenDecimalFractionTyped() = runComposeUiTest {
+        with(
+            receiver = AddManualPage(
+                composeUiTest = this,
+                component = component,
+            ),
+        ) {
+            setContent()
+
+            clickAdditionalProperties()
+            clickType()
+            clickHotpType()
+            typeCounter("1.5")
+
+            assertCounterEquals("0")
+            assertCounterErrorIsNotDisplayed()
+        }
+    }
+
+    @Test
+    fun testCounterLeadingZeroesAreAbsorbed() = runComposeUiTest {
+        with(
+            receiver = AddManualPage(
+                composeUiTest = this,
+                component = component,
+            ),
+        ) {
+            setContent()
+
+            clickAdditionalProperties()
+            clickType()
+            clickHotpType()
+            typeCounter("007")
+
+            assertCounterEquals("7")
+            assertCounterErrorIsNotDisplayed()
+        }
+    }
+
+    @Test
+    fun testCounterIsUpdatedWhenDigitInsertedBeforeLeadingZero() = runComposeUiTest {
+        with(
+            receiver = AddManualPage(
+                composeUiTest = this,
+                component = component,
+            ),
+        ) {
+            setContent()
+
+            clickAdditionalProperties()
+            clickType()
+            clickHotpType()
+            insertIntoCounter("5")
+
+            assertCounterEquals("50")
+            assertCounterErrorIsNotDisplayed()
+        }
+    }
+
+    @Test
+    fun testCounterZeroIsReplacedWhenDigitAppendedAfterIt() = runComposeUiTest {
+        with(
+            receiver = AddManualPage(
+                composeUiTest = this,
+                component = component,
+            ),
+        ) {
+            setContent()
+
+            clickAdditionalProperties()
+            clickType()
+            clickHotpType()
+            insertAtEndOfCounter("5")
+
+            assertCounterEquals("5")
+            assertCounterErrorIsNotDisplayed()
+        }
+    }
+
+    @Test
+    fun testCounterErrorWhenCounterTooLargeForIntTyped() = runComposeUiTest {
+        with(
+            receiver = AddManualPage(
+                composeUiTest = this,
+                component = component,
+            ),
+        ) {
+            setContent()
+
+            clickAdditionalProperties()
+            clickType()
+            clickHotpType()
+            typeCounter("2147483648")
+
+            assertCounterErrorIsDisplayed()
+            assertCounterErrorMentions("2147483647")
+        }
+    }
+
+    @Test
+    fun testCounterErrorIsClearedWhenCounterBecomesValid() = runComposeUiTest {
+        with(
+            receiver = AddManualPage(
+                composeUiTest = this,
+                component = component,
+            ),
+        ) {
+            setContent()
+
+            clickAdditionalProperties()
+            clickType()
+            clickHotpType()
+            typeCounter("2147483648")
+            assertCounterErrorIsDisplayed()
+            typeCounter("5")
+
+            assertCounterErrorIsNotDisplayed()
         }
     }
 

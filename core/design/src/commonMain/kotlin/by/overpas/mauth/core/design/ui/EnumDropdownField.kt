@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.semantics
 fun <T> EnumDropdownField(
     selectedItem: T,
     allItems: List<T>,
+    fieldTag: String,
     menuTag: String,
     itemTag: (T) -> String,
     modifier: Modifier = Modifier,
@@ -52,7 +53,8 @@ fun <T> EnumDropdownField(
             },
             modifier = Modifier
                 .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
-                .fillMaxWidth(),
+                .fillMaxWidth()
+                .testTag(fieldTag),
         )
         ExposedDropdownMenu(
             expanded = expanded,

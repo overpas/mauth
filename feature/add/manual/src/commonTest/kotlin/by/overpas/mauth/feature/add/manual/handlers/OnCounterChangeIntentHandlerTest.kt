@@ -4,6 +4,8 @@ import by.overpas.mauth.core.arch.mvi.TestSafeCoroutineExecutorScope
 import by.overpas.mauth.feature.add.manual.AddManualStore.Intent
 import by.overpas.mauth.feature.add.manual.AddManualStore.Message
 import by.overpas.mauth.feature.add.manual.AddManualStore.State
+import by.overpas.mauth.feature.add.manual.CounterError
+import by.overpas.mauth.feature.add.manual.CounterValidator
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlin.test.Test
@@ -17,13 +19,48 @@ internal class OnCounterChangeIntentHandlerTest {
         stateFlow = stateFlow,
         context = testDispatcher,
     )
-    private val handler = OnCounterChangeIntentHandler()
+    private val counterValidator = CounterValidator.Impl()
+    private val handler = OnCounterChangeIntentHandler(
+        counterValidator = counterValidator,
+    )
 
     @Test
     fun `Message CounterChanged is dispatched`() = with(testSafeCoroutineExecutorScope) {
-        handler.runWith(Intent.OnCounterChange(5))
+        handler.runWith(Intent.OnCounterChange(5L))
         testDispatcher.scheduler.runCurrent()
 
-        assertContains(dispatchedMessages, Message.CounterChanged(5))
+        assertContains(dispatchedMessages, Message.CounterChanged(5L))
+    }
+
+    @Test
+    fun `Message CounterErrorChanged null dispatched when counter is valid`() = with(testSafeCoroutineExecutorScope) {
+        handler.runWith(Intent.OnCounterChange(5L))
+        testDispatcher.scheduler.runCurrent()
+
+        assertContains(dispatchedMessages, Message.CounterErrorChanged(null))
+    }
+
+    @Test
+    fun `Message CounterChanged null is dispatched when field is emptied`() = with(testSafeCoroutineExecutorScope) {
+        handler.runWith(Intent.OnCounterChange(null))
+        testDispatcher.scheduler.runCurrent()
+
+        assertContains(dispatchedMessages, Message.CounterChanged(null))
+    }
+
+    @Test
+    fun `Message CounterErrorChanged Empty dispatched when field is emptied`() = with(testSafeCoroutineExecutorScope) {
+        handler.runWith(Intent.OnCounterChange(null))
+        testDispatcher.scheduler.runCurrent()
+
+        assertContains(dispatchedMessages, Message.CounterErrorChanged(CounterError.Empty))
+    }
+
+    @Test
+    fun `Message CounterErrorChanged OutOfRange dispatched when counter does not fit into Int`() = with(testSafeCoroutineExecutorScope) {
+        handler.runWith(Intent.OnCounterChange(2147483648L))
+        testDispatcher.scheduler.runCurrent()
+
+        assertContains(dispatchedMessages, Message.CounterErrorChanged(CounterError.OutOfRange))
     }
 }

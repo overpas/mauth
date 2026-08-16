@@ -1,0 +1,64 @@
+package by.overpas.mauth.feature.add.manual
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+class CounterValidatorTest {
+
+    private val validator = CounterValidator.Impl()
+
+    @Test
+    fun `counter is valid`() {
+        val counter = 42L
+
+        val error = validator.validate(counter)
+
+        assertNull(error)
+    }
+
+    @Test
+    fun `smallest allowed counter is valid`() {
+        val counter = 0L
+
+        val error = validator.validate(counter)
+
+        assertNull(error)
+    }
+
+    @Test
+    fun `largest allowed counter is valid`() {
+        val counter = 2147483647L
+
+        val error = validator.validate(counter)
+
+        assertNull(error)
+    }
+
+    @Test
+    fun `counter just above the range is out of range`() {
+        val counter = 2147483648L
+
+        val error = validator.validate(counter)
+
+        assertEquals(CounterError.OutOfRange, error)
+    }
+
+    @Test
+    fun `counter is empty`() {
+        val counter = null
+
+        val error = validator.validate(counter)
+
+        assertEquals(CounterError.Empty, error)
+    }
+
+    @Test
+    fun `counter is negative`() {
+        val counter = -1L
+
+        val error = validator.validate(counter)
+
+        assertEquals(CounterError.OutOfRange, error)
+    }
+}

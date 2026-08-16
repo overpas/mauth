@@ -8,19 +8,23 @@ import com.arkivanov.mvikotlin.core.store.Store
 import com.arkivanov.mvikotlin.core.store.StoreFactory
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 object AddManualStore {
 
     data class State(
         val name: String = "",
+        val nameError: NameError? = null,
         val issuer: String = "",
         val secret: String = "",
         val secretError: SecretError? = null,
         val showAdditionalProperties: Boolean = false,
         val type: OtpType = OtpType.TOTP,
         val hashingAlgorithm: HashingAlgorithm = HashingAlgorithm.SHA1,
-        val period: Long = 30L,
-        val counter: Int = 0,
+        val period: Duration = 30.seconds,
+        val counter: Long? = 0L,
+        val counterError: CounterError? = null,
         val digits: Int = 6,
     )
 
@@ -38,9 +42,9 @@ object AddManualStore {
 
         data class OnHashingAlgorithmChange(val hashingAlgorithm: HashingAlgorithm): Intent()
 
-        data class OnPeriodChange(val period: Long): Intent()
+        data class OnPeriodChange(val period: Duration): Intent()
 
-        data class OnCounterChange(val counter: Int): Intent()
+        data class OnCounterChange(val counter: Long?): Intent()
 
         data class OnDigitsChange(val digits: Int): Intent()
     }
@@ -48,6 +52,8 @@ object AddManualStore {
     internal sealed class Message {
 
         data class NameChanged(val name: String) : Message()
+
+        data class NameErrorChanged(val error: NameError?) : Message()
 
         data class IssuerChanged(val issuer: String) : Message()
 
@@ -61,9 +67,11 @@ object AddManualStore {
 
         data class HashingAlgorithmChanged(val hashingAlgorithm: HashingAlgorithm): Message()
 
-        data class PeriodChanged(val period: Long): Message()
+        data class PeriodChanged(val period: Duration): Message()
 
-        data class CounterChanged(val counter: Int): Message()
+        data class CounterChanged(val counter: Long?): Message()
+
+        data class CounterErrorChanged(val error: CounterError?): Message()
 
         data class DigitsChanged(val digits: Int): Message()
     }
@@ -71,6 +79,7 @@ object AddManualStore {
     internal val reducer = Reducer<State, Message> { msg ->
         when (msg) {
             is Message.NameChanged -> copy(name = msg.name)
+            is Message.NameErrorChanged -> copy(nameError = msg.error)
             is Message.IssuerChanged -> copy(issuer = msg.issuer)
             is Message.SecretChanged -> copy(secret = msg.secret)
             is Message.SecretErrorChanged -> copy(secretError = msg.error)
@@ -79,6 +88,7 @@ object AddManualStore {
             is Message.HashingAlgorithmChanged -> copy(hashingAlgorithm = msg.hashingAlgorithm)
             is Message.PeriodChanged -> copy(period = msg.period)
             is Message.CounterChanged -> copy(counter = msg.counter)
+            is Message.CounterErrorChanged -> copy(counterError = msg.error)
             is Message.DigitsChanged -> copy(digits = msg.digits)
         }
     }

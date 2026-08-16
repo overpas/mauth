@@ -2,7 +2,6 @@ package by.overpas.mauth.feature.add.manual.ui
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
@@ -10,7 +9,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import by.overpas.mauth.core.otp.HashingAlgorithm
@@ -21,6 +19,7 @@ import by.overpas.mauth.feature.add.manual.AddManualComponent
 import by.overpas.mauth.feature.add.manual.AddManualState
 import by.overpas.mauth.feature.add.manual.PreviewAddManualComponent
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Duration
 
 internal object Tags {
 
@@ -30,6 +29,7 @@ internal object Tags {
 
     // main fields
     const val NAME_FIELD = "$SCREEN_PREFIX-name-field"
+    const val NAME_FIELD_ERROR = "$SCREEN_PREFIX-name-field-error"
     const val ISSUER_FIELD = "$SCREEN_PREFIX-issuer-field"
     const val SECRET_FIELD = "$SCREEN_PREFIX-secret-field"
     const val SECRET_FIELD_ERROR = "$SCREEN_PREFIX-secret-field-error"
@@ -50,8 +50,17 @@ internal object Tags {
         "$SCREEN_PREFIX-hashing-algorithm-menu-item-${hashingAlgorithm.name}"
 
     const val PERIOD_FIELD = "$SCREEN_PREFIX-period-field"
-    const val DIGITS_FIELD = "$SCREEN_PREFIX-digits-field"
+    const val PERIOD_MENU = "$SCREEN_PREFIX-period-menu"
+
+    fun periodMenuItem(period: Duration) = "$SCREEN_PREFIX-period-menu-item-${period.inWholeSeconds}"
+
     const val COUNTER_FIELD = "$SCREEN_PREFIX-counter-field"
+    const val COUNTER_FIELD_ERROR = "$SCREEN_PREFIX-counter-field-error"
+
+    const val DIGITS_FIELD = "$SCREEN_PREFIX-digits-field"
+    const val DIGITS_MENU = "$SCREEN_PREFIX-digits-menu"
+
+    fun digitsMenuItem(digits: Int) = "$SCREEN_PREFIX-digits-menu-item-$digits"
 }
 
 @Preview
@@ -85,19 +94,19 @@ private fun AddManualContent(
     onAdditionalPropertiesClick: () -> Unit,
     onSelectType: (OtpType) -> Unit,
     onSelectHashingAlgorithm: (HashingAlgorithm) -> Unit,
-    onPeriodChange: (Long) -> Unit,
-    onCounterChange: (Int) -> Unit,
+    onPeriodChange: (Duration) -> Unit,
+    onCounterChange: (Long?) -> Unit,
     onDigitsChange: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
         modifier = modifier.testTag(Tags.ROOT_CONTAINER),
     ) {
-        TextField(
+        NameField(
             value = state.name,
+            error = state.nameError,
             onValueChange = onNameChange,
-            modifier = Modifier.fillMaxWidth()
-                .testTag(Tags.NAME_FIELD),
+            modifier = Modifier.fillMaxWidth(),
         )
         TextField(
             value = state.issuer,
@@ -124,40 +133,33 @@ private fun AddManualContent(
                 TypeField(
                     selectedItem = state.type,
                     onSelectItem = onSelectType,
-                    modifier = Modifier.fillMaxWidth()
-                        .testTag(Tags.TYPE_FIELD),
+                    modifier = Modifier.fillMaxWidth(),
                 )
                 HashingAlgorithmField(
                     selectedItem = state.hashingAlgorithm,
                     onSelectItem = onSelectHashingAlgorithm,
-                    modifier = Modifier.fillMaxWidth()
-                        .testTag(Tags.HASHING_ALGORITHM_FIELD),
+                    modifier = Modifier.fillMaxWidth(),
                 )
-                TextField(
-                    value = state.digits.toString(),
-                    onValueChange = { digits -> digits.toIntOrNull()?.let(onDigitsChange) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.fillMaxWidth()
-                        .testTag(Tags.DIGITS_FIELD),
+                DigitsField(
+                    selectedItem = state.digits,
+                    onSelectItem = onDigitsChange,
+                    modifier = Modifier.fillMaxWidth(),
                 )
                 when (state.type) {
                     OtpType.HOTP -> {
-                        TextField(
-                            value = state.counter.toString(),
-                            onValueChange = { counter -> counter.toIntOrNull()?.let(onCounterChange) },
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            modifier = Modifier.fillMaxWidth()
-                                .testTag(Tags.COUNTER_FIELD),
+                        CounterField(
+                            value = state.counter,
+                            error = state.counterError,
+                            onValueChange = onCounterChange,
+                            modifier = Modifier.fillMaxWidth(),
                         )
                     }
 
                     OtpType.TOTP -> {
-                        TextField(
-                            value = state.period.toString(),
-                            onValueChange = { period -> period.toLongOrNull()?.let(onPeriodChange) },
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            modifier = Modifier.fillMaxWidth()
-                                .testTag(Tags.PERIOD_FIELD),
+                        PeriodField(
+                            selectedItem = state.period,
+                            onSelectItem = onPeriodChange,
+                            modifier = Modifier.fillMaxWidth(),
                         )
                     }
                 }

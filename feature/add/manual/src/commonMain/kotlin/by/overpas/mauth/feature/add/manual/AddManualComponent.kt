@@ -13,6 +13,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
+import kotlin.time.Duration
 
 interface AddManualComponent {
 
@@ -30,9 +31,9 @@ interface AddManualComponent {
 
     fun onSelectHashingAlgorithm(hashingAlgorithm: HashingAlgorithm)
 
-    fun onPeriodChanged(period: Long)
+    fun onPeriodChanged(period: Duration)
 
-    fun onCounterChanged(counter: Int)
+    fun onCounterChanged(counter: Long?)
 
     fun onDigitsChanged(digits: Int)
 
@@ -89,11 +90,11 @@ internal class DefaultAddManualComponent(
         store.accept(AddManualStore.Intent.OnHashingAlgorithmChange(hashingAlgorithm))
     }
 
-    override fun onPeriodChanged(period: Long) {
+    override fun onPeriodChanged(period: Duration) {
         store.accept(AddManualStore.Intent.OnPeriodChange(period))
     }
 
-    override fun onCounterChanged(counter: Int) {
+    override fun onCounterChanged(counter: Long?) {
         store.accept(AddManualStore.Intent.OnCounterChange(counter))
     }
 
@@ -134,11 +135,11 @@ class PreviewAddManualComponent : AddManualComponent {
         TODO("Not yet implemented")
     }
 
-    override fun onPeriodChanged(period: Long) {
+    override fun onPeriodChanged(period: Duration) {
         TODO("Not yet implemented")
     }
 
-    override fun onCounterChanged(counter: Int) {
+    override fun onCounterChanged(counter: Long?) {
         TODO("Not yet implemented")
     }
 

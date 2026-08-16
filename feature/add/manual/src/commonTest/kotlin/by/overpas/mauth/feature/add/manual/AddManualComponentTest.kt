@@ -19,6 +19,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AddManualComponentTest {
@@ -135,11 +136,11 @@ class AddManualComponentTest {
         backgroundScope.launch { component.state.collect { } }
         runCurrent()
 
-        component.onPeriodChanged(60L)
+        component.onPeriodChanged(60.seconds)
         advanceUntilIdle()
         val actual = component.state.value.period
 
-        assertEquals(60L, actual)
+        assertEquals(60.seconds, actual)
     }
 
     @Test
@@ -147,11 +148,11 @@ class AddManualComponentTest {
         backgroundScope.launch { component.state.collect { } }
         runCurrent()
 
-        component.onCounterChanged(5)
+        component.onCounterChanged(5L)
         advanceUntilIdle()
         val actual = component.state.value.counter
 
-        assertEquals(5, actual)
+        assertEquals(5L, actual)
     }
 
     @Test
@@ -164,5 +165,81 @@ class AddManualComponentTest {
         val actual = component.state.value.digits
 
         assertEquals(8, actual)
+    }
+
+    @Test
+    fun `name error is set when name is empty`() = runTest(testDispatcher) {
+        backgroundScope.launch { component.state.collect { } }
+        runCurrent()
+
+        component.onNameChanged("")
+        advanceUntilIdle()
+        val actual = component.state.value.nameError
+
+        assertEquals(NameError.Empty, actual)
+    }
+
+    @Test
+    fun `name error is cleared when name becomes valid`() = runTest(testDispatcher) {
+        backgroundScope.launch { component.state.collect { } }
+        runCurrent()
+
+        component.onNameChanged("")
+        advanceUntilIdle()
+        component.onNameChanged("GitHub")
+        advanceUntilIdle()
+        val actual = component.state.value.nameError
+
+        assertEquals(null, actual)
+    }
+
+    @Test
+    fun `counter is emptied`() = runTest(testDispatcher) {
+        backgroundScope.launch { component.state.collect { } }
+        runCurrent()
+
+        component.onCounterChanged(null)
+        advanceUntilIdle()
+        val actual = component.state.value.counter
+
+        assertEquals(null, actual)
+    }
+
+    @Test
+    fun `counter error is set when counter is emptied`() = runTest(testDispatcher) {
+        backgroundScope.launch { component.state.collect { } }
+        runCurrent()
+
+        component.onCounterChanged(null)
+        advanceUntilIdle()
+        val actual = component.state.value.counterError
+
+        assertEquals(CounterError.Empty, actual)
+    }
+
+    @Test
+    fun `counter error is set when counter does not fit into Int`() = runTest(testDispatcher) {
+        backgroundScope.launch { component.state.collect { } }
+        runCurrent()
+
+        component.onCounterChanged(2147483648L)
+        advanceUntilIdle()
+        val actual = component.state.value.counterError
+
+        assertEquals(CounterError.OutOfRange, actual)
+    }
+
+    @Test
+    fun `counter error is cleared when counter becomes valid`() = runTest(testDispatcher) {
+        backgroundScope.launch { component.state.collect { } }
+        runCurrent()
+
+        component.onCounterChanged(2147483648L)
+        advanceUntilIdle()
+        component.onCounterChanged(5L)
+        advanceUntilIdle()
+        val actual = component.state.value.counterError
+
+        assertEquals(null, actual)
     }
 }

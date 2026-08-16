@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlin.test.Test
 import kotlin.test.assertContains
+import kotlin.time.Duration.Companion.seconds
 
 internal class OnPeriodChangeIntentHandlerTest {
 
@@ -21,9 +22,9 @@ internal class OnPeriodChangeIntentHandlerTest {
 
     @Test
     fun `Message PeriodChanged is dispatched`() = with(testSafeCoroutineExecutorScope) {
-        handler.runWith(Intent.OnPeriodChange(60L))
+        handler.runWith(Intent.OnPeriodChange(60.seconds))
         testDispatcher.scheduler.runCurrent()
 
-        assertContains(dispatchedMessages, Message.PeriodChanged(60L))
+        assertContains(dispatchedMessages, Message.PeriodChanged(60.seconds))
     }
 }
