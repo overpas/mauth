@@ -140,18 +140,30 @@ mapper when it renders a collection — and the calling screen resolves the reso
 This is a **Kotlin Multiplatform** project with **Compose Multiplatform** for shared UI across Android, iOS, and Desktop.
 
 ```
-shared/          — KMP library (all shared logic and UI)
-  commonMain/    — platform-agnostic code; all UI lives here
-  androidMain/   — Android actuals + Android-specific code
-  iosMain/       — iOS actuals
-  jvmMain/       — Desktop (JVM) actuals
+shared/          — app shell: App(), root navigation (Decompose), root DI graph
+core/            — reusable libraries: arch, db, design, otp, platform, strings, system, ui-test
+feature/         — one module per screen (otp, main-menu, add/manual); screen UI lives here
 androidApp/      — Android entry point (MainActivity → App())
 desktopApp/      — Desktop entry point (main → Window → App())
 iosApp/          — Xcode project; entry point calls MainViewController()
+build-logic/     — convention plugins (kmp-lib.gradle.kts, …)
 gradle/libs.versions.toml — single source of truth for all dependency versions
 ```
 
-The `App()` composable in `commonMain` is the root UI for all three platforms.
+Every module splits into `commonMain` plus `androidMain`/`iosMain`/`jvmMain` actuals. The
+`App()` composable in `:shared` is the root UI for all three platforms.
+
+### Dependency injection
+
+Metro DI. `AppGraph` in `:shared` is the app-wide `@DependencyGraph(AppScope::class)`; do not
+add another AppScope graph in `:shared` or a feature module. `core/` libraries attach their
+bindings with `@BindingContainer @ContributesTo(AppScope::class)`, so they need no wiring at
+the graph. Each feature and the root have their own scope (`OtpScope`, `MainMenuScope`,
+`AddManualScope`, `RootScope`) and receive what they need through an `@Includes` dependencies
+interface (`OtpDependencies`, `RootDependencies`, …) — never `GraphExtension`. The one
+exception to the single-AppScope rule is `:core:platform`, which declares a per-platform
+AppScope graph in each of `androidMain`/`iosMain`/`jvmMain` to build the `PlatformApi` that
+`AppGraph.Factory` then takes as `@Includes`.
 
 ## Git
 
