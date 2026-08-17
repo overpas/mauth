@@ -18,6 +18,7 @@ kotlin {
             implementation(projects.core.strings)
             implementation(projects.core.design)
             implementation(projects.core.otp)
+            implementation(projects.core.db)
 
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)

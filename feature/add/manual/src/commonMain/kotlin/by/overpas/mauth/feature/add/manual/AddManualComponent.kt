@@ -103,7 +103,7 @@ internal class DefaultAddManualComponent(
     }
 
     override fun onSaveClick() {
-        TODO("Not yet implemented")
+        store.accept(AddManualStore.Intent.OnSaveClick)
     }
 }
 

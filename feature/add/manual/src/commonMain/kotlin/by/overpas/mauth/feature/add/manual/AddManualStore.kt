@@ -47,6 +47,8 @@ object AddManualStore {
         data class OnCounterChange(val counter: Long?): Intent()
 
         data class OnDigitsChange(val digits: Int): Intent()
+
+        data object OnSaveClick : Intent()
     }
 
     internal sealed class Message {

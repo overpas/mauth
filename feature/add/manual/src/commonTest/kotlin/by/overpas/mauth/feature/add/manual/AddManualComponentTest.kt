@@ -19,6 +19,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -26,11 +27,13 @@ class AddManualComponentTest {
 
     private val componentContext = DefaultComponentContext(LifecycleRegistry())
     private val testDispatcher = StandardTestDispatcher()
+    private val otpDb = FakeOtpDb()
     private val graph = createGraphFactory<AddManualGraph.Factory>()
         .create(
             dependencies = FakeAddManualDependencies(
                 mainDispatcher = testDispatcher,
                 computationDispatcher = testDispatcher,
+                otpDb = otpDb,
             )
         )
 
@@ -241,5 +244,16 @@ class AddManualComponentTest {
         val actual = component.state.value.counterError
 
         assertEquals(null, actual)
+    }
+
+    @Test
+    fun `DB is not empty when save button is clicked`() = runTest(testDispatcher) {
+        backgroundScope.launch { component.state.collect { } }
+        runCurrent()
+
+        component.onSaveClick()
+        advanceUntilIdle()
+
+        assertFalse(otpDb.otpInfos.isEmpty())
     }
 }

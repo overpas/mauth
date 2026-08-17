@@ -6,11 +6,13 @@ import app.cash.sqldelight.db.SqlSchema
 import by.overpas.mauth.core.arch.di.ComputationDispatcher
 import by.overpas.mauth.core.arch.di.IoDispatcher
 import by.overpas.mauth.core.db.DriverFactory
+import by.overpas.mauth.core.db.IdGenerator
 import by.overpas.mauth.core.db.OtpDb
 import by.overpas.mauth.core.db.OtpEntriesDatabase
 import by.overpas.mauth.core.db.OtpEntriesQueries
 import by.overpas.mauth.core.db.OtpEntryMapper
 import by.overpas.mauth.core.db.SqliteOtpDb
+import by.overpas.mauth.core.db.UuidIdGenerator
 import by.overpas.mauth.core.db.insertMockEntriesIfEmpty
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
@@ -74,4 +76,9 @@ object DbProviders {
             ioDispatcher = ioDispatcher,
             computationDispatcher = computationDispatcher,
         )
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun idGenerator(): IdGenerator =
+        UuidIdGenerator()
 }
