@@ -29,7 +29,7 @@ internal class OnSaveClickIntentHandler(
                     id = idGenerator.generate(),
                     name = state.name,
                     issuer = state.issuer,
-                    note = null,
+                    note = state.note,
                     config = when (state.type) {
                         OtpType.HOTP -> {
                             HotpConfig(

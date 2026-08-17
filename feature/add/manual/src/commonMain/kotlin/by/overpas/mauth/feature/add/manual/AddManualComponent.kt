@@ -25,6 +25,8 @@ interface AddManualComponent {
 
     fun onSecretChanged(secret: String)
 
+    fun onNoteChanged(note: String)
+
     fun onAdditionalPropertiesClick()
 
     fun onSelectType(type: OtpType)
@@ -78,6 +80,10 @@ internal class DefaultAddManualComponent(
         store.accept(AddManualStore.Intent.OnSecretChange(secret))
     }
 
+    override fun onNoteChanged(note: String) {
+        store.accept(AddManualStore.Intent.OnNoteChange(note))
+    }
+
     override fun onAdditionalPropertiesClick() {
         store.accept(AddManualStore.Intent.OnAdditionalPropsClick)
     }
@@ -120,6 +126,10 @@ class PreviewAddManualComponent : AddManualComponent {
     }
 
     override fun onSecretChanged(secret: String) {
+        TODO("Not yet implemented")
+    }
+
+    override fun onNoteChanged(note: String) {
         TODO("Not yet implemented")
     }
 

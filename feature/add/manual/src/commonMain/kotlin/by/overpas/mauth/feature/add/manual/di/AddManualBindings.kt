@@ -12,6 +12,7 @@ import by.overpas.mauth.feature.add.manual.handlers.OnDigitsChangeIntentHandler
 import by.overpas.mauth.feature.add.manual.handlers.OnHashingAlgorithmChangeIntentHandler
 import by.overpas.mauth.feature.add.manual.handlers.OnIssuerChangeIntentHandler
 import by.overpas.mauth.feature.add.manual.handlers.OnNameChangeIntentHandler
+import by.overpas.mauth.feature.add.manual.handlers.OnNoteChangeIntentHandler
 import by.overpas.mauth.feature.add.manual.handlers.OnPeriodChangeIntentHandler
 import by.overpas.mauth.feature.add.manual.handlers.OnSaveClickIntentHandler
 import by.overpas.mauth.feature.add.manual.handlers.OnSecretChangeIntentHandler
@@ -41,6 +42,11 @@ internal abstract class AddManualBindings {
     @IntoMap
     @ClassKey(Intent.OnSecretChange::class)
     abstract val OnSecretChangeIntentHandler.bind: IntentHandler<State, Message, Nothing, Nothing, Intent>
+
+    @Binds
+    @IntoMap
+    @ClassKey(Intent.OnNoteChange::class)
+    abstract val OnNoteChangeIntentHandler.bind: IntentHandler<State, Message, Nothing, Nothing, Intent>
 
     @Binds
     @IntoMap

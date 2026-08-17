@@ -86,6 +86,19 @@ class AddManualComponentTest {
     }
 
     @Test
+    fun `note is updated`() = runTest(testDispatcher) {
+        val expected = "note"
+        backgroundScope.launch { component.state.collect { } }
+        runCurrent()
+
+        component.onNoteChanged("note")
+        advanceUntilIdle()
+        val actual = component.state.value.note
+
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `secret is updated`() = runTest(testDispatcher) {
         val expected = "secret"
         backgroundScope.launch { component.state.collect { } }

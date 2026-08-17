@@ -46,6 +46,7 @@ class AddManualUiTest : ComposeUiTestBase() {
             assertNameFieldIsDisplayed()
             assertIssuerFieldIsDisplayed()
             assertSecretFieldIsDisplayed()
+            assertNoteFieldIsDisplayed()
         }
     }
 
@@ -78,6 +79,22 @@ class AddManualUiTest : ComposeUiTestBase() {
             typeIssuer("issuer")
 
             assertIssuerEquals("issuer")
+        }
+    }
+
+    @Test
+    fun testNoteIsUpdated() = runComposeUiTest {
+        with(
+            receiver = AddManualPage(
+                composeUiTest = this,
+                component = component,
+            ),
+        ) {
+            setContent()
+
+            typeNote("note")
+
+            assertNoteEquals("note")
         }
     }
 

@@ -2,6 +2,8 @@ package by.overpas.mauth.feature.add.manual.ui
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
@@ -21,6 +23,8 @@ import by.overpas.mauth.feature.add.manual.PreviewAddManualComponent
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration
 
+private const val NOTE_MAX_LINES = 3
+
 internal object Tags {
 
     private const val SCREEN_PREFIX = "add-manual"
@@ -33,6 +37,7 @@ internal object Tags {
     const val ISSUER_FIELD = "$SCREEN_PREFIX-issuer-field"
     const val SECRET_FIELD = "$SCREEN_PREFIX-secret-field"
     const val SECRET_FIELD_ERROR = "$SCREEN_PREFIX-secret-field-error"
+    const val NOTE_FIELD = "$SCREEN_PREFIX-note-field"
 
     const val ADDITIONAL_PROPERTIES_LABEL = "$SCREEN_PREFIX-additional-properties-label"
     const val ADDITIONAL_PROPERTIES_CONTAINER = "$SCREEN_PREFIX-additional-properties-container"
@@ -75,6 +80,7 @@ fun AddManualUi(
         onNameChange = component::onNameChanged,
         onIssuerChange = component::onIssuerChanged,
         onSecretChange = component::onSecretChanged,
+        onNoteChange = component::onNoteChanged,
         onAdditionalPropertiesClick = component::onAdditionalPropertiesClick,
         onSelectType = component::onSelectType,
         onSelectHashingAlgorithm = component::onSelectHashingAlgorithm,
@@ -91,6 +97,7 @@ private fun AddManualContent(
     onNameChange: (String) -> Unit,
     onIssuerChange: (String) -> Unit,
     onSecretChange: (String) -> Unit,
+    onNoteChange: (String) -> Unit,
     onAdditionalPropertiesClick: () -> Unit,
     onSelectType: (OtpType) -> Unit,
     onSelectHashingAlgorithm: (HashingAlgorithm) -> Unit,
@@ -100,7 +107,10 @@ private fun AddManualContent(
     modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = modifier.testTag(Tags.ROOT_CONTAINER),
+        // With the additional properties expanded the fields are taller than a phone screen, so the
+        // last of them is only reachable by scrolling.
+        modifier = modifier.verticalScroll(rememberScrollState())
+            .testTag(Tags.ROOT_CONTAINER),
     ) {
         NameField(
             value = state.name,
@@ -119,6 +129,13 @@ private fun AddManualContent(
             error = state.secretError,
             onValueChange = onSecretChange,
             modifier = Modifier.fillMaxWidth(),
+        )
+        TextField(
+            value = state.note,
+            onValueChange = onNoteChange,
+            maxLines = NOTE_MAX_LINES,
+            modifier = Modifier.fillMaxWidth()
+                .testTag(Tags.NOTE_FIELD),
         )
         TextButton(
             onClick = onAdditionalPropertiesClick,

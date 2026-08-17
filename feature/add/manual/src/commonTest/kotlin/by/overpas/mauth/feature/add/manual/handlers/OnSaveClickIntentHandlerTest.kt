@@ -24,6 +24,7 @@ class OnSaveClickIntentHandlerTest {
         AddManualStore.State(
             name = "name",
             issuer = "issuer",
+            note = "note",
             secret = "JBSWY3DPFQQFO33SNRSCC",
             type = OtpType.TOTP,
             digits = 6,
@@ -48,7 +49,7 @@ class OnSaveClickIntentHandlerTest {
             id = "test_id",
             name = "name",
             issuer = "issuer",
-            note = null,
+            note = "note",
             config = TotpConfig(
                 hashingAlgorithm = HashingAlgorithm.SHA1,
                 digits = 6,

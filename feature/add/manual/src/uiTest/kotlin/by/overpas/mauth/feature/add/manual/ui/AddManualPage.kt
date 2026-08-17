@@ -13,6 +13,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.hasTextExactly
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextInputSelection
@@ -38,6 +39,7 @@ class AddManualPage(
     private val issuerField = node(Tags.ISSUER_FIELD)
     private val secretField = node(Tags.SECRET_FIELD)
     private val secretFieldError = node(Tags.SECRET_FIELD_ERROR)
+    private val noteField = node(Tags.NOTE_FIELD)
     private val additionalPropertiesLabel = node(Tags.ADDITIONAL_PROPERTIES_LABEL)
     private val counterField = node(Tags.COUNTER_FIELD)
     private val counterFieldError = node(Tags.COUNTER_FIELD_ERROR)
@@ -94,6 +96,11 @@ class AddManualPage(
             .performTextInput("?")
         secretField()
             .performTextClearance()
+    }
+
+    fun typeNote(note: String) = with(composeUiTest) {
+        noteField()
+            .performTextInput(note)
     }
 
     fun clickAdditionalProperties() = with(composeUiTest) {
@@ -199,6 +206,10 @@ class AddManualPage(
         waitUntilExactlyOneExists(hasTestTag(Tags.SECRET_FIELD) and hasTextExactly(secret))
     }
 
+    fun assertNoteEquals(note: String) = with(composeUiTest) {
+        waitUntilExactlyOneExists(hasTestTag(Tags.NOTE_FIELD) and hasTextExactly(note))
+    }
+
     fun assertSecretErrorIsDisplayed() = with(composeUiTest) {
         secretFieldError()
             .assertIsDisplayed()
@@ -225,7 +236,10 @@ class AddManualPage(
     }
 
     fun assertCounterErrorIsDisplayed() = with(composeUiTest) {
+        // The error sits below the fold of the scrollable screen, so it becomes visible only once
+        // scrolled to.
         counterFieldError()
+            .performScrollTo()
             .assertIsDisplayed()
     }
 
@@ -244,6 +258,11 @@ class AddManualPage(
 
     fun assertSecretFieldIsDisplayed() = with(composeUiTest) {
         secretField()
+            .assertIsDisplayed()
+    }
+
+    fun assertNoteFieldIsDisplayed() = with(composeUiTest) {
+        noteField()
             .assertIsDisplayed()
     }
 

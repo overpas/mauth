@@ -60,7 +60,7 @@ object DbProviders {
             // TEMPORARY: seeds mock entries on first run, see MockOtpEntries.kt. Seeding here
             // rather than in a coroutine at start-up is deliberate — it runs before anything can
             // read the database, so the first frame already has an entry to show.
-            .also(OtpEntriesQueries::insertMockEntriesIfEmpty)
+//            .also(OtpEntriesQueries::insertMockEntriesIfEmpty)
 
     @Provides
     @SingleIn(AppScope::class)

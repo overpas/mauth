@@ -19,6 +19,7 @@ object AddManualStore {
         val issuer: String = "",
         val secret: String = "",
         val secretError: SecretError? = null,
+        val note: String = "",
         val showAdditionalProperties: Boolean = false,
         val type: OtpType = OtpType.TOTP,
         val hashingAlgorithm: HashingAlgorithm = HashingAlgorithm.SHA1,
@@ -35,6 +36,8 @@ object AddManualStore {
         data class OnIssuerChange(val issuer: String) : Intent()
 
         data class OnSecretChange(val secret: String) : Intent()
+
+        data class OnNoteChange(val note: String) : Intent()
 
         data object OnAdditionalPropsClick : Intent()
 
@@ -63,6 +66,8 @@ object AddManualStore {
 
         data class SecretErrorChanged(val error: SecretError?) : Message()
 
+        data class NoteChanged(val note: String) : Message()
+
         data object ToggleAdditionalProps : Message()
 
         data class TypeChanged(val type: OtpType): Message()
@@ -85,6 +90,7 @@ object AddManualStore {
             is Message.IssuerChanged -> copy(issuer = msg.issuer)
             is Message.SecretChanged -> copy(secret = msg.secret)
             is Message.SecretErrorChanged -> copy(secretError = msg.error)
+            is Message.NoteChanged -> copy(note = msg.note)
             is Message.ToggleAdditionalProps -> copy(showAdditionalProperties = !showAdditionalProperties)
             is Message.TypeChanged -> copy(type = msg.type)
             is Message.HashingAlgorithmChanged -> copy(hashingAlgorithm = msg.hashingAlgorithm)
