@@ -12,6 +12,8 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.hasTextExactly
+import androidx.compose.ui.test.isEnabled
+import androidx.compose.ui.test.isNotEnabled
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextClearance
@@ -55,6 +57,7 @@ class AddManualPage(
     private val digitsField = node(Tags.DIGITS_FIELD)
     private val digitsMenu = node(Tags.DIGITS_MENU)
     private val eightDigitsMenuItem = node(Tags.digitsMenuItem(8))
+    private val saveButton = node(Tags.SAVE_BUTTON)
 
     fun setContent() = with(composeUiTest) {
         setContent {
@@ -173,6 +176,25 @@ class AddManualPage(
     fun clickSha256HashingAlgorithm() = with(composeUiTest) {
         sha256HashingAlgorithmMenuItem()
             .performClick()
+    }
+
+    fun clickSave() = with(composeUiTest) {
+        saveButton()
+            .performClick()
+    }
+
+    fun assertSaveButtonIsDisplayed() = with(composeUiTest) {
+        saveButton()
+            .performScrollTo()
+            .assertIsDisplayed()
+    }
+
+    fun assertSaveButtonIsEnabled() = with(composeUiTest) {
+        waitUntilExactlyOneExists(hasTestTag(Tags.SAVE_BUTTON) and isEnabled())
+    }
+
+    fun assertSaveButtonIsDisabled() = with(composeUiTest) {
+        waitUntilExactlyOneExists(hasTestTag(Tags.SAVE_BUTTON) and isNotEnabled())
     }
 
     fun assertAddManualRootContainerIsDisplayed() = with(composeUiTest) {

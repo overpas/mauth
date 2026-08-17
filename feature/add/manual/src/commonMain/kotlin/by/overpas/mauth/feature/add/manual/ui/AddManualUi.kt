@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
@@ -17,6 +18,7 @@ import by.overpas.mauth.core.otp.HashingAlgorithm
 import by.overpas.mauth.core.otp.OtpType
 import by.overpas.mauth.core.strings.Res
 import by.overpas.mauth.core.strings.add_manual_additional_properties_title
+import by.overpas.mauth.core.strings.add_manual_save_button_label
 import by.overpas.mauth.feature.add.manual.AddManualComponent
 import by.overpas.mauth.feature.add.manual.AddManualState
 import by.overpas.mauth.feature.add.manual.PreviewAddManualComponent
@@ -66,6 +68,8 @@ internal object Tags {
     const val DIGITS_MENU = "$SCREEN_PREFIX-digits-menu"
 
     fun digitsMenuItem(digits: Int) = "$SCREEN_PREFIX-digits-menu-item-$digits"
+
+    const val SAVE_BUTTON = "$SCREEN_PREFIX-save-button"
 }
 
 @Preview
@@ -87,6 +91,7 @@ fun AddManualUi(
         onPeriodChange = component::onPeriodChanged,
         onCounterChange = component::onCounterChanged,
         onDigitsChange = component::onDigitsChanged,
+        onSaveClick = component::onSaveClick,
         modifier = modifier,
     )
 }
@@ -104,6 +109,7 @@ private fun AddManualContent(
     onPeriodChange: (Duration) -> Unit,
     onCounterChange: (Long?) -> Unit,
     onDigitsChange: (Int) -> Unit,
+    onSaveClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -181,6 +187,13 @@ private fun AddManualContent(
                     }
                 }
             }
+        }
+        Button(
+            onClick = onSaveClick,
+            enabled = state.canSave,
+            modifier = Modifier.testTag(Tags.SAVE_BUTTON),
+        ) {
+            Text(text = stringResource(Res.string.add_manual_save_button_label))
         }
     }
 }

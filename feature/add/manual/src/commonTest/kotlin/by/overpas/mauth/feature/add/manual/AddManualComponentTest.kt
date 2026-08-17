@@ -20,6 +20,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -257,6 +258,106 @@ class AddManualComponentTest {
         val actual = component.state.value.counterError
 
         assertEquals(null, actual)
+    }
+
+    @Test
+    fun `save is disabled initially`() = runTest(testDispatcher) {
+        backgroundScope.launch { component.state.collect { } }
+        runCurrent()
+
+        val actual = component.state.value.canSave
+
+        assertFalse(actual)
+    }
+
+    @Test
+    fun `save is disabled when only name is entered`() = runTest(testDispatcher) {
+        backgroundScope.launch { component.state.collect { } }
+        runCurrent()
+
+        component.onNameChanged("GitHub")
+        advanceUntilIdle()
+        val actual = component.state.value.canSave
+
+        assertFalse(actual)
+    }
+
+    @Test
+    fun `save is disabled when only secret is entered`() = runTest(testDispatcher) {
+        backgroundScope.launch { component.state.collect { } }
+        runCurrent()
+
+        component.onSecretChanged("JBSWY3DPFQQHO33SNRSCC")
+        advanceUntilIdle()
+        val actual = component.state.value.canSave
+
+        assertFalse(actual)
+    }
+
+    @Test
+    fun `save is disabled when secret is not a valid Base32 string`() = runTest(testDispatcher) {
+        backgroundScope.launch { component.state.collect { } }
+        runCurrent()
+
+        component.onNameChanged("GitHub")
+        advanceUntilIdle()
+        component.onSecretChanged("Hello, World!")
+        advanceUntilIdle()
+        val actual = component.state.value.canSave
+
+        assertFalse(actual)
+    }
+
+    @Test
+    fun `save is enabled when name and valid secret are entered`() = runTest(testDispatcher) {
+        backgroundScope.launch { component.state.collect { } }
+        runCurrent()
+
+        component.onNameChanged("GitHub")
+        advanceUntilIdle()
+        component.onSecretChanged("JBSWY3DPFQQHO33SNRSCC")
+        advanceUntilIdle()
+        val actual = component.state.value.canSave
+
+        assertTrue(actual)
+    }
+
+    @Test
+    fun `save is disabled when HOTP counter is emptied`() = runTest(testDispatcher) {
+        backgroundScope.launch { component.state.collect { } }
+        runCurrent()
+
+        component.onNameChanged("GitHub")
+        advanceUntilIdle()
+        component.onSecretChanged("JBSWY3DPFQQHO33SNRSCC")
+        advanceUntilIdle()
+        component.onSelectType(OtpType.HOTP)
+        advanceUntilIdle()
+        component.onCounterChanged(null)
+        advanceUntilIdle()
+        val actual = component.state.value.canSave
+
+        assertFalse(actual)
+    }
+
+    @Test
+    fun `save is enabled when TOTP is selected after HOTP counter was emptied`() = runTest(testDispatcher) {
+        backgroundScope.launch { component.state.collect { } }
+        runCurrent()
+
+        component.onNameChanged("GitHub")
+        advanceUntilIdle()
+        component.onSecretChanged("JBSWY3DPFQQHO33SNRSCC")
+        advanceUntilIdle()
+        component.onSelectType(OtpType.HOTP)
+        advanceUntilIdle()
+        component.onCounterChanged(null)
+        advanceUntilIdle()
+        component.onSelectType(OtpType.TOTP)
+        advanceUntilIdle()
+        val actual = component.state.value.canSave
+
+        assertTrue(actual)
     }
 
     @Test

@@ -4,6 +4,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
 import by.overpas.mauth.core.ui.test.ComposeUiTestBase
 import by.overpas.mauth.feature.add.manual.FakeAddManualDependencies
+import by.overpas.mauth.feature.add.manual.FakeOtpDb
 import by.overpas.mauth.feature.add.manual.di.AddManualGraph
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
@@ -14,8 +15,9 @@ import kotlin.test.Test
 class AddManualUiTest : ComposeUiTestBase() {
 
     private val componentContext = DefaultComponentContext(LifecycleRegistry())
+    private val otpDb = FakeOtpDb()
     private val graph = createGraphFactory<AddManualGraph.Factory>()
-        .create(FakeAddManualDependencies())
+        .create(FakeAddManualDependencies(otpDb = otpDb))
     private val componentFactory = graph.componentFactory
     private val component = componentFactory.create(componentContext)
 
@@ -661,6 +663,103 @@ class AddManualUiTest : ComposeUiTestBase() {
             typeCounter("5")
 
             assertCounterErrorIsNotDisplayed()
+        }
+    }
+
+    @Test
+    fun testSaveButtonIsDisplayed() = runComposeUiTest {
+        with(
+            receiver = AddManualPage(
+                composeUiTest = this,
+                component = component,
+            ),
+        ) {
+            setContent()
+
+            assertSaveButtonIsDisplayed()
+        }
+    }
+
+    @Test
+    fun testSaveButtonIsDisabledOnOpen() = runComposeUiTest {
+        with(
+            receiver = AddManualPage(
+                composeUiTest = this,
+                component = component,
+            ),
+        ) {
+            setContent()
+
+            assertSaveButtonIsDisabled()
+        }
+    }
+
+    @Test
+    fun testSaveButtonIsDisabledWhenOnlyNameTyped() = runComposeUiTest {
+        with(
+            receiver = AddManualPage(
+                composeUiTest = this,
+                component = component,
+            ),
+        ) {
+            setContent()
+
+            typeName("GitHub")
+
+            assertSaveButtonIsDisabled()
+        }
+    }
+
+    @Test
+    fun testSaveButtonIsDisabledWhenInvalidSecretTyped() = runComposeUiTest {
+        with(
+            receiver = AddManualPage(
+                composeUiTest = this,
+                component = component,
+            ),
+        ) {
+            setContent()
+
+            typeName("GitHub")
+            typeSecret("Hello, World!")
+
+            assertSaveButtonIsDisabled()
+        }
+    }
+
+    @Test
+    fun testSaveButtonIsEnabledWhenNameAndValidSecretTyped() = runComposeUiTest {
+        with(
+            receiver = AddManualPage(
+                composeUiTest = this,
+                component = component,
+            ),
+        ) {
+            setContent()
+
+            typeName("GitHub")
+            typeSecret("JBSWY3DPFQQHO33SNRSCC")
+
+            assertSaveButtonIsEnabled()
+        }
+    }
+
+    @Test
+    fun testOtpIsSavedWhenSaveButtonClicked() = runComposeUiTest {
+        with(
+            receiver = AddManualPage(
+                composeUiTest = this,
+                component = component,
+            ),
+        ) {
+            setContent()
+
+            typeName("GitHub")
+            typeSecret("JBSWY3DPFQQHO33SNRSCC")
+            assertSaveButtonIsEnabled()
+            clickSave()
+
+            waitUntil { otpDb.otpInfos.size == 1 }
         }
     }
 

@@ -21,6 +21,7 @@ data class AddManualState(
     val counter: Long? = 0L,
     val counterError: CounterError? = null,
     val digits: Int = 6,
+    val canSave: Boolean = false,
 ) {
 
     constructor(state: AddManualStore.State) : this(
@@ -37,5 +38,6 @@ data class AddManualState(
         counter = state.counter,
         counterError = state.counterError,
         digits = state.digits,
+        canSave = state.canSave,
     )
 }
