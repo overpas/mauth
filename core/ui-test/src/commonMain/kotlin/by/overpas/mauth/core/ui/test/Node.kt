@@ -8,7 +8,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.waitUntilExactlyOneExists
 
 @OptIn(ExperimentalTestApi::class)
-fun node(tag: String): (ComposeUiTest).() -> SemanticsNodeInteraction = {
-    waitUntilExactlyOneExists(hasTestTag(tag))
+fun node(tag: String, timeout: Long = UI_TEST_TIMEOUT_MILLIS): (ComposeUiTest).() -> SemanticsNodeInteraction = {
+    waitUntilExactlyOneExists(hasTestTag(tag), timeout)
     onNodeWithTag(tag)
 }

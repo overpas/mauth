@@ -1,4 +1,4 @@
-package by.overpas.mauth.feature.otp
+package by.overpas.mauth.feature.otp.ui
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.Text
@@ -9,13 +9,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-
-internal object Tags {
-
-    private const val SCREEN_PREFIX = "otp"
-
-    const val OTP_TEXT = "$SCREEN_PREFIX-text"
-}
+import by.overpas.mauth.feature.otp.OtpComponent
+import by.overpas.mauth.feature.otp.OtpState
 
 @Composable
 fun OtpUi(
@@ -42,7 +37,7 @@ private fun OtpContent(
             textAlign = TextAlign.Center,
             modifier = Modifier
                 .align(Alignment.Center)
-                .testTag(Tags.OTP_TEXT),
+                .testTag(OtpTags.OTP_TEXT),
         )
     }
 }

@@ -13,7 +13,6 @@ class App : Application() {
         lateinit var appEntryPoint: AppEntryPoint
     }
 
-
     override fun onCreate() {
         super.onCreate()
         appEntryPoint = createAppEntryPoint(

@@ -35,11 +35,8 @@ internal class CurrentTimeProviderTest {
     @Test
     fun `different time provided`() {
         val time1 = currentTimeProvider()
-        // Spin past the platform's clock resolution — iOS only resolves to
-        // microseconds, so two adjacent calls can land on the same instant.
         val threshold = time1 + 1.milliseconds
         while (Clock.System.now() < threshold) {
-            // busy wait
         }
         val time2 = currentTimeProvider()
 

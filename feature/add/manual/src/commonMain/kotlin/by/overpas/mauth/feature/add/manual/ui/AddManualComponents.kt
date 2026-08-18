@@ -92,9 +92,9 @@ internal fun TypeField(
     EnumDropdownField(
         selectedItem = selectedItem,
         allItems = allItems,
-        fieldTag = Tags.TYPE_FIELD,
-        menuTag = Tags.TYPE_MENU,
-        itemTag = Tags::typeMenuItem,
+        fieldTag = AddManualTags.TYPE_FIELD,
+        menuTag = AddManualTags.TYPE_MENU,
+        itemTag = AddManualTags::typeMenuItem,
         toText = { it.text },
         onSelectItem = onSelectItem,
         modifier = modifier,
@@ -113,9 +113,9 @@ internal fun HashingAlgorithmField(
     EnumDropdownField(
         selectedItem = selectedItem,
         allItems = allItems,
-        fieldTag = Tags.HASHING_ALGORITHM_FIELD,
-        menuTag = Tags.HASHING_ALGORITHM_MENU,
-        itemTag = Tags::hashingAlgorithmMenuItem,
+        fieldTag = AddManualTags.HASHING_ALGORITHM_FIELD,
+        menuTag = AddManualTags.HASHING_ALGORITHM_MENU,
+        itemTag = AddManualTags::hashingAlgorithmMenuItem,
         toText = { it.text },
         onSelectItem = onSelectItem,
         modifier = modifier,
@@ -134,9 +134,9 @@ internal fun DigitsField(
     EnumDropdownField(
         selectedItem = selectedItem,
         allItems = allItems,
-        fieldTag = Tags.DIGITS_FIELD,
-        menuTag = Tags.DIGITS_MENU,
-        itemTag = Tags::digitsMenuItem,
+        fieldTag = AddManualTags.DIGITS_FIELD,
+        menuTag = AddManualTags.DIGITS_MENU,
+        itemTag = AddManualTags::digitsMenuItem,
         onSelectItem = onSelectItem,
         modifier = modifier,
     )
@@ -154,9 +154,9 @@ internal fun PeriodField(
     EnumDropdownField(
         selectedItem = selectedItem,
         allItems = allItems,
-        fieldTag = Tags.PERIOD_FIELD,
-        menuTag = Tags.PERIOD_MENU,
-        itemTag = Tags::periodMenuItem,
+        fieldTag = AddManualTags.PERIOD_FIELD,
+        menuTag = AddManualTags.PERIOD_MENU,
+        itemTag = AddManualTags::periodMenuItem,
         toText = { it.inWholeSeconds.toString() },
         onSelectItem = onSelectItem,
         modifier = modifier,
@@ -175,8 +175,8 @@ internal fun NameField(
         value = value,
         errorText = error?.text,
         onValueChange = onValueChange,
-        fieldTag = Tags.NAME_FIELD,
-        errorTag = Tags.NAME_FIELD_ERROR,
+        fieldTag = AddManualTags.NAME_FIELD,
+        errorTag = AddManualTags.NAME_FIELD_ERROR,
         modifier = modifier,
     )
 }
@@ -193,19 +193,13 @@ internal fun SecretField(
         value = value,
         errorText = error?.text,
         onValueChange = onValueChange,
-        fieldTag = Tags.SECRET_FIELD,
-        errorTag = Tags.SECRET_FIELD_ERROR,
+        fieldTag = AddManualTags.SECRET_FIELD,
+        errorTag = AddManualTags.SECRET_FIELD_ERROR,
         visualTransformation = PasswordVisualTransformation('*'),
         modifier = modifier,
     )
 }
 
-/**
- * Every edit — a keystroke or a paste, which both arrive here as the field's whole new text — goes
- * through [CounterInputSanitizer], and an input it discards never reaches the caller. What does
- * reach the caller is either a number or `null` for an emptied field, so the only ways the counter
- * can be wrong are the two [CounterValidator] reports.
- */
 @Preview
 @Composable
 internal fun CounterField(
@@ -223,8 +217,8 @@ internal fun CounterField(
                 CounterInput.Discarded -> Unit
             }
         },
-        fieldTag = Tags.COUNTER_FIELD,
-        errorTag = Tags.COUNTER_FIELD_ERROR,
+        fieldTag = AddManualTags.COUNTER_FIELD,
+        errorTag = AddManualTags.COUNTER_FIELD_ERROR,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         modifier = modifier,
     )

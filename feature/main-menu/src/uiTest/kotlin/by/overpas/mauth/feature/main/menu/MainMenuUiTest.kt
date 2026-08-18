@@ -4,6 +4,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
 import by.overpas.mauth.core.ui.test.ComposeUiTestBase
 import by.overpas.mauth.feature.main.menu.di.MainMenuGraph
+import by.overpas.mauth.feature.main.menu.ui.MainMenuPage
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import dev.zacsweers.metro.createGraphFactory
@@ -33,12 +34,9 @@ class MainMenuUiTest : ComposeUiTestBase() {
     @Test
     fun testMainMenuContentIsDisplayed() = runComposeUiTest {
         with(
-            receiver = MainMenuPage(
-                composeUiTest = this,
-                component = component,
-            ),
+            receiver = MainMenuPage(composeUiTest = this),
         ) {
-            setContent()
+            setContent(component)
 
             assertMainMenuRootContainerIsDisplayed()
         }
@@ -47,12 +45,9 @@ class MainMenuUiTest : ComposeUiTestBase() {
     @Test
     fun testAddButtonIsDisplayed() = runComposeUiTest {
         with(
-            receiver = MainMenuPage(
-                composeUiTest = this,
-                component = component,
-            ),
+            receiver = MainMenuPage(composeUiTest = this),
         ) {
-            setContent()
+            setContent(component)
 
             assertAddButtonIsDisplayed()
         }
@@ -61,12 +56,9 @@ class MainMenuUiTest : ComposeUiTestBase() {
     @Test
     fun testNavigateToAddManuallyWhenAddButtonClicked() = runComposeUiTest {
         with(
-            receiver = MainMenuPage(
-                composeUiTest = this,
-                component = component,
-            ),
+            receiver = MainMenuPage(composeUiTest = this),
         ) {
-            setContent()
+            setContent(component)
 
             clickAddButton()
             awaitIdle()

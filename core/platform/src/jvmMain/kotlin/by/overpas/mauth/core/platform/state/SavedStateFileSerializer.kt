@@ -22,7 +22,6 @@ internal class JsonSavedStateFileSerializer(
     private val json: Json,
 ) : SavedStateFileSerializer {
 
-
     override fun deserialize(file: File): SerializableContainer? {
         return file.takeIf(File::exists)
             ?.inputStream()

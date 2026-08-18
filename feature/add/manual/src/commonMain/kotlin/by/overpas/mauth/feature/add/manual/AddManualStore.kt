@@ -29,14 +29,6 @@ object AddManualStore {
         val digits: Int = 6,
     ) {
 
-        /**
-         * A required field starts out empty with no error attached — an error only appears once the
-         * user has edited the field — so the absence of errors is on its own not enough to save.
-         *
-         * The counter is only asked about for [OtpType.HOTP] because that is the only type whose
-         * config carries it, so a counter error left behind by a visit to HOTP must not block a
-         * TOTP save.
-         */
         val canSave: Boolean
             get() = name.isNotBlank() && nameError == null &&
                 secret.isNotBlank() && secretError == null &&

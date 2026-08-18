@@ -27,51 +27,6 @@ import kotlin.time.Duration
 
 private const val NOTE_MAX_LINES = 3
 
-internal object Tags {
-
-    private const val SCREEN_PREFIX = "add-manual"
-
-    const val ROOT_CONTAINER = "$SCREEN_PREFIX-root-container"
-
-    // main fields
-    const val NAME_FIELD = "$SCREEN_PREFIX-name-field"
-    const val NAME_FIELD_ERROR = "$SCREEN_PREFIX-name-field-error"
-    const val ISSUER_FIELD = "$SCREEN_PREFIX-issuer-field"
-    const val SECRET_FIELD = "$SCREEN_PREFIX-secret-field"
-    const val SECRET_FIELD_ERROR = "$SCREEN_PREFIX-secret-field-error"
-    const val NOTE_FIELD = "$SCREEN_PREFIX-note-field"
-
-    const val ADDITIONAL_PROPERTIES_LABEL = "$SCREEN_PREFIX-additional-properties-label"
-    const val ADDITIONAL_PROPERTIES_CONTAINER = "$SCREEN_PREFIX-additional-properties-container"
-
-    // additional fields
-    const val TYPE_FIELD = "$SCREEN_PREFIX-type-field"
-    const val TYPE_MENU = "$SCREEN_PREFIX-type-menu"
-
-    fun typeMenuItem(type: OtpType) = "$SCREEN_PREFIX-type-menu-item-${type.name}"
-
-    const val HASHING_ALGORITHM_FIELD = "$SCREEN_PREFIX-hashing-algorithm-field"
-    const val HASHING_ALGORITHM_MENU = "$SCREEN_PREFIX-hashing-algorithm-menu"
-
-    fun hashingAlgorithmMenuItem(hashingAlgorithm: HashingAlgorithm) =
-        "$SCREEN_PREFIX-hashing-algorithm-menu-item-${hashingAlgorithm.name}"
-
-    const val PERIOD_FIELD = "$SCREEN_PREFIX-period-field"
-    const val PERIOD_MENU = "$SCREEN_PREFIX-period-menu"
-
-    fun periodMenuItem(period: Duration) = "$SCREEN_PREFIX-period-menu-item-${period.inWholeSeconds}"
-
-    const val COUNTER_FIELD = "$SCREEN_PREFIX-counter-field"
-    const val COUNTER_FIELD_ERROR = "$SCREEN_PREFIX-counter-field-error"
-
-    const val DIGITS_FIELD = "$SCREEN_PREFIX-digits-field"
-    const val DIGITS_MENU = "$SCREEN_PREFIX-digits-menu"
-
-    fun digitsMenuItem(digits: Int) = "$SCREEN_PREFIX-digits-menu-item-$digits"
-
-    const val SAVE_BUTTON = "$SCREEN_PREFIX-save-button"
-}
-
 @Preview
 @Composable
 fun AddManualUi(
@@ -113,10 +68,8 @@ private fun AddManualContent(
     modifier: Modifier = Modifier,
 ) {
     Column(
-        // With the additional properties expanded the fields are taller than a phone screen, so the
-        // last of them is only reachable by scrolling.
         modifier = modifier.verticalScroll(rememberScrollState())
-            .testTag(Tags.ROOT_CONTAINER),
+            .testTag(AddManualTags.ROOT_CONTAINER),
     ) {
         NameField(
             value = state.name,
@@ -128,7 +81,7 @@ private fun AddManualContent(
             value = state.issuer,
             onValueChange = onIssuerChange,
             modifier = Modifier.fillMaxWidth()
-                .testTag(Tags.ISSUER_FIELD),
+                .testTag(AddManualTags.ISSUER_FIELD),
         )
         SecretField(
             value = state.secret,
@@ -141,17 +94,17 @@ private fun AddManualContent(
             onValueChange = onNoteChange,
             maxLines = NOTE_MAX_LINES,
             modifier = Modifier.fillMaxWidth()
-                .testTag(Tags.NOTE_FIELD),
+                .testTag(AddManualTags.NOTE_FIELD),
         )
         TextButton(
             onClick = onAdditionalPropertiesClick,
-            modifier = Modifier.testTag(Tags.ADDITIONAL_PROPERTIES_LABEL),
+            modifier = Modifier.testTag(AddManualTags.ADDITIONAL_PROPERTIES_LABEL),
         ) {
             Text(text = stringResource(Res.string.add_manual_additional_properties_title))
         }
         if (state.showAdditionalProperties) {
             Column(
-                modifier = Modifier.fillMaxWidth().testTag(Tags.ADDITIONAL_PROPERTIES_CONTAINER),
+                modifier = Modifier.fillMaxWidth().testTag(AddManualTags.ADDITIONAL_PROPERTIES_CONTAINER),
             ) {
                 TypeField(
                     selectedItem = state.type,
@@ -191,7 +144,7 @@ private fun AddManualContent(
         Button(
             onClick = onSaveClick,
             enabled = state.canSave,
-            modifier = Modifier.testTag(Tags.SAVE_BUTTON),
+            modifier = Modifier.testTag(AddManualTags.SAVE_BUTTON),
         ) {
             Text(text = stringResource(Res.string.add_manual_save_button_label))
         }

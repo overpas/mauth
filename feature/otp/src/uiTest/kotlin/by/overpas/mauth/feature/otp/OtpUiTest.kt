@@ -7,6 +7,7 @@ import by.overpas.mauth.core.otp.HotpConfig
 import by.overpas.mauth.core.otp.OtpInfo
 import by.overpas.mauth.core.ui.test.ComposeUiTestBase
 import by.overpas.mauth.feature.otp.di.OtpGraph
+import by.overpas.mauth.feature.otp.ui.OtpPage
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import dev.zacsweers.metro.createGraphFactory
@@ -45,12 +46,9 @@ class OtpUiTest : ComposeUiTestBase() {
     @Test
     fun computedOtpIsDisplayed() = runComposeUiTest {
         with(
-            receiver = OtpPage(
-                composeUiTest = this,
-                component = component,
-            ),
+            receiver = OtpPage(composeUiTest = this),
         ) {
-            setContent()
+            setContent(component)
 
             assertDisplayedOtpEquals("439256")
         }

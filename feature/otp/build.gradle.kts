@@ -37,6 +37,7 @@ kotlin {
         commonTest.dependencies {
             implementation(projects.core.system)
             implementation(projects.core.uiTest)
+            implementation(projects.feature.otp.uiTest)
         }
     }
 }

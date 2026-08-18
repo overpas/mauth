@@ -91,36 +91,30 @@ internal class HotpGeneratorTest {
                 key = "12345678901234567890".encodeToByteArray(),
                 counter = 9L,
             ) to "520489",
-            // RFC 6238 Appendix B vectors (TOTP is HOTP with counter = time-step T).
-            // SHA1 with 8 digits (same key/counter as the "287082" 6-digit case above).
             HotpConfig(
                 hashingAlgorithm = HashingAlgorithm.SHA1,
                 digits = 8,
                 key = "12345678901234567890".encodeToByteArray(),
                 counter = 1L,
             ) to "94287082",
-            // SHA256 with 8 digits, T = 1.
             HotpConfig(
                 hashingAlgorithm = HashingAlgorithm.SHA256,
                 digits = 8,
                 key = "12345678901234567890123456789012".encodeToByteArray(),
                 counter = 1L,
             ) to "46119246",
-            // SHA256 with 8 digits, T = 0x0273EF07 (time 1234567890, step 30).
             HotpConfig(
                 hashingAlgorithm = HashingAlgorithm.SHA256,
                 digits = 8,
                 key = "12345678901234567890123456789012".encodeToByteArray(),
                 counter = 41152263L,
             ) to "91819424",
-            // SHA512 with 8 digits, T = 1.
             HotpConfig(
                 hashingAlgorithm = HashingAlgorithm.SHA512,
                 digits = 8,
                 key = "1234567890123456789012345678901234567890123456789012345678901234".encodeToByteArray(),
                 counter = 1L,
             ) to "90693936",
-            // SHA512 with 8 digits, T = 0x0273EF07 (time 1234567890, step 30).
             HotpConfig(
                 hashingAlgorithm = HashingAlgorithm.SHA512,
                 digits = 8,

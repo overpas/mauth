@@ -18,12 +18,14 @@ internal class ComputeOtpHandler(
 
     override fun SafeCoroutineExecutorScope<State, Message, Action, Nothing>.handle(event: Action.ComputeOtp) {
         launch {
-            otpDb.getAll()
-                .firstOrNull()
-                ?.config
-                ?.let(otpGenerator::generate)
-                ?.let { otp ->
-                    safeDispatch(Message.OtpUpdated(otp))
+            otpDb.all()
+                .collect { otpInfos ->
+                    otpInfos.firstOrNull()
+                        ?.config
+                        ?.let(otpGenerator::generate)
+                        ?.let { otp ->
+                            safeDispatch(Message.OtpUpdated(otp))
+                        }
                 }
         }
     }

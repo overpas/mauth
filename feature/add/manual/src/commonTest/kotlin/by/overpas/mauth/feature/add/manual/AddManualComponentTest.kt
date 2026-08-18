@@ -72,7 +72,6 @@ class AddManualComponentTest {
         assertEquals(expected, actual)
     }
 
-
     @Test
     fun `issuer is updated`() = runTest(testDispatcher) {
         val expected = "issuer"

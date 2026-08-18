@@ -44,7 +44,6 @@ class OtpEntryMapperTest {
                     period = 30.seconds,
                 ),
             ),
-            // period is optional in the db and falls back to 30 seconds
             OtpEntry(
                 id = "id",
                 otpType = "TOTP",
@@ -95,7 +94,6 @@ class OtpEntryMapperTest {
                     period = 60.seconds,
                 ),
             ),
-            // counter is meaningless for TOTP and must be dropped
             OtpEntry(
                 id = "id",
                 otpType = "TOTP",
@@ -356,7 +354,6 @@ class OtpEntryMapperTest {
                     counter = 15,
                 ),
             ),
-            // counter is optional in the db and falls back to 0
             OtpEntry(
                 id = "id",
                 otpType = "HOTP",
@@ -407,7 +404,6 @@ class OtpEntryMapperTest {
                     counter = Long.MAX_VALUE,
                 ),
             ),
-            // period is meaningless for HOTP and must be dropped
             OtpEntry(
                 id = "id",
                 otpType = "HOTP",
@@ -818,7 +814,6 @@ class OtpEntryMapperTest {
                 period = 120,
                 usageCount = 0,
             ),
-            // sub-second precision is not representable in the db and gets truncated
             OtpInfo(
                 id = "id",
                 name = "test",
@@ -1022,7 +1017,6 @@ class OtpEntryMapperTest {
         ).forEach { (info, expected) ->
             val actual = mapper.map(info)
 
-            // OtpEntry is a generated data class, so its equals compares secret by reference
             assertContentEquals(expected.secret, actual.secret)
             assertEquals(expected.copy(secret = actual.secret), actual)
         }
@@ -1259,7 +1253,6 @@ class OtpEntryMapperTest {
         ).forEach { (info, expected) ->
             val actual = mapper.map(info)
 
-            // OtpEntry is a generated data class, so its equals compares secret by reference
             assertContentEquals(expected.secret, actual.secret)
             assertEquals(expected.copy(secret = actual.secret), actual)
         }

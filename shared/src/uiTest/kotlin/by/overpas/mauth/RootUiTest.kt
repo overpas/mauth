@@ -4,6 +4,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
 import by.overpas.mauth.core.ui.test.ComposeUiTestBase
 import by.overpas.mauth.di.RootGraph
+import by.overpas.mauth.ui.RootPage
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import dev.zacsweers.metro.createGraphFactory
@@ -23,12 +24,9 @@ class RootUiTest : ComposeUiTestBase() {
     @Test
     fun testRootIsDisplayed() = runComposeUiTest {
         with(
-            receiver = RootPage(
-                composeUiTest = this,
-                component = component,
-            )
+            receiver = RootPage(composeUiTest = this)
         ) {
-            setContent()
+            setContent(component)
 
             assertChildrenDisplayed()
         }

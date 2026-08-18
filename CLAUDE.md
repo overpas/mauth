@@ -15,6 +15,20 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 # iOS — open iosApp/ in Xcode and run from there
 ```
 
+## Style
+
+### Do
+
+- Be concise
+- Write tests first, code second (TDD)
+
+### Don't
+
+- Write any comments in the code
+- Use the word "screen" when naming or describing UI. A piece of UI that fills the display on
+  a phone is a pane of a larger layout on a tablet, so name it after what it shows — `AddManualUi`,
+  `MainMenuTags`, `OtpPage` — never `AddManualScreen`.
+
 ## Tests
 
 ```bash
@@ -34,9 +48,13 @@ before pushing.
 
 Two test directories per module, split by whether the test is dexed onto a device:
 
-- `src/uiTest/` — **Compose UI tests only**, plus their Page objects and fakes. These run
-  on JVM, iOS, the Android host (Robolectric) *and* on a device via `connectedAndroidTest`.
+- `src/uiTest/` — **Compose UI tests only**, plus their fakes. These run on JVM, iOS, the
+  Android host (Robolectric) *and* on a device via `connectedAndroidTest`.
 - `src/commonTest/` — everything else. Never dexed, never runs on a device.
+
+Page objects do not live in either: they live in the feature's own `ui-test` module — see below.
+
+End-to-end tests are the exception and live in `androidApp/src/androidTest/` — see below.
 
 Add a file to either directory and it is picked up automatically; no build change is
 needed. Platform-specific test code still goes in `src/jvmTest/`, `src/androidHostTest/`,
@@ -46,6 +64,21 @@ The wiring lives in `build-logic/src/main/kotlin/kmp-lib.gradle.kts`: the Androi
 device-test compilation is a leaf of the `test` source set tree and always inherits that
 tree's root — the `commonTest` source set — so the root is pointed at `src/uiTest/` and
 ordinary tests get a `nonDeviceTest` child that only the non-device leaves depend on.
+
+### Page objects live in a `ui-test` module
+
+Each feature keeps its page objects in a nested module beside it — `:feature:otp:ui-test`,
+`:feature:main-menu:ui-test`, `:feature:add:manual:ui-test` — in `commonMain`, in the same
+`…ui` package as the UI they drive. They sit in a main source set because two source sets
+consume them: the feature's own `src/uiTest/` and `androidApp/src/androidTest/`, and Gradle
+cannot share test code across projects.
+
+There is exactly one page object per piece of UI, used by both. That is why a page object never
+builds its own component: `setContent(component)` takes it as a parameter, and an end-to-end test
+that drives the already-running app simply never calls `setContent`. Never write a second page
+object for the same UI.
+
+`:shared` is the exception — `RootPage` has no end-to-end consumer and stays in `shared/src/uiTest/`.
 
 ### The UI test base class
 
@@ -65,11 +98,39 @@ Robolectric itself, so on-device delegation is unaffected. `sdk` is pinned below
 `compileSdk` because Robolectric cannot boot the current `compileSdk` — raise it only when
 Robolectric adds support, and never add `libs.robolectric` proper to `androidMain`.
 
+### End-to-end tests
+
+`androidApp/src/androidTest/` holds tests that drive the whole installed app — real
+database, real DI graph, real navigation. **No fakes, no mocks, no seeded data**: a test
+starts from what a fresh install starts from. Anything that needs a fake belongs in a
+module's `src/uiTest/` instead.
+
+```bash
+./gradlew :androidApp:connectedAndroidTest     # all e2e tests
+./gradlew :androidApp:connectedAndroidTest \
+  -Pandroid.testInstrumentationRunnerArguments.class=by.overpas.mauth.e2e.SomeTest
+```
+
+Three things about this source set differ from the per-feature UI tests:
+
+- Isolation comes from Android Test Orchestrator with `clearPackageData`, configured in
+  `androidApp/build.gradle.kts`. Each test gets a wiped app and a new process — the
+  `AppScope` graph caches its `SqlDriver` for the life of the process, so nothing short of
+  a restart gives the next test a clean database.
+- A test drives the real `MainActivity` through `runAndroidComposeUiTest<MainActivity>`, so it
+  builds the page objects it needs and never calls `setContent` on them.
+- Back navigation goes through `SystemNavigation.pressBack(activity)`. `Espresso.pressBack()`
+  does not work — the app is opted into predictive back, which swallows injected key events.
+
+The only code that lives here is the tests themselves and `SystemNavigation`. Page objects come
+from the features' `ui-test` modules, declared in `androidApp/build.gradle.kts`.
+
 ### Test method naming
 
-Use `` `backticked names with spaces` `` freely — except in `src/uiTest/`, where methods
-must be camelCase. D8 rejects space characters in method names below DEX version 040
-(`minSdk` 30), and `src/uiTest/` is the only test code that gets dexed.
+Use `` `backticked names with spaces` `` freely — except in `src/uiTest/` and
+`androidApp/src/androidTest/`, where methods must be camelCase. D8 rejects space characters
+in method names below DEX version 040, and those two directories are the only test code
+that gets dexed.
 
 ### Page objects: wait in assertions, never in actions
 
@@ -79,7 +140,7 @@ function, so a test reads as act-then-await and no synchronisation is hidden ins
 
 Waiting for a node to *appear* is the one exception, and `node(tag)` from `:core:ui-test`
 already handles it: it waits for exactly one node with that tag before returning the
-interaction. That covers an action's own precondition — the field a screen reveals once a
+interaction. That covers an action's own precondition — the field revealed once a
 section expands — without any `waitUntil` in the page object itself. Because `node(tag)`
 waits for existence, never use it to assert absence; write those as
 `waitUntilDoesNotExist(hasTestTag(...))`.
@@ -87,6 +148,10 @@ waits for existence, never use it to assert absence; write those as
 Assert values the same way — `waitUntilExactlyOneExists(hasTestTag(X) and hasTextExactly(v))`
 rather than `assertTextEquals(v)`. Stores update on `Dispatchers.Default`, so a bare
 assertion races the state it is checking.
+
+Every wait takes `UI_TEST_TIMEOUT_MILLIS` from `:core:ui-test`, which `node(tag)` already applies.
+The one-second Compose default is far too short for the same page object running end to end, where
+a round trip through SQLite on a device replaces an in-memory fake.
 
 ### No helper functions in tests
 
@@ -113,7 +178,7 @@ dependencies.
 
 ### Resource naming
 
-Three underscore-separated parts: **screen** + **UI element** + **text type/purpose**.
+Three underscore-separated parts: **feature** + **UI element** + **text type/purpose**.
 
 ```
 main_menu_add_button_label
@@ -123,17 +188,19 @@ user_profile_general_info_title
 transactions_header_description
 ```
 
-Group entries in `strings.xml` by screen under a `<!-- Screen name -->` comment, in the
-same order the screens appear. `app_name` is the one exception to the naming rule.
+Group entries in `strings.xml` by feature under a `<!-- Feature name -->` comment, in the
+same order the features appear. `app_name` is the one exception to the naming rule.
 
-Two things are *not* UI strings and must stay hardcoded: test tags (see the `Tags` object
-in each screen file) and non-textual glyphs used as icons.
+Two things are *not* UI strings and must stay hardcoded: test tags and non-textual glyphs
+used as icons. Test tags live in a `<Feature>Tags` object — `MainMenuTags`, `AddManualTags`,
+`OtpTags`, `RootTags` — in its own file in the same `…ui` package as the UI that applies them,
+and stay public so end-to-end tests can address nodes without repeating the literals.
 
 ### Reusable components
 
-A component in `:core:design` is screen-agnostic and must not reference `Res.string`. It
+A component in `:core:design` is feature-agnostic and must not reference `Res.string`. It
 takes its text from the caller — as a `String` parameter, or as a `@Composable (T) -> String`
-mapper when it renders a collection — and the calling screen resolves the resource.
+mapper when it renders a collection — and the caller resolves the resource.
 
 ## Architecture
 
@@ -142,7 +209,8 @@ This is a **Kotlin Multiplatform** project with **Compose Multiplatform** for sh
 ```
 shared/          — app shell: App(), root navigation (Decompose), root DI graph
 core/            — reusable libraries: arch, db, design, otp, platform, strings, system, ui-test
-feature/         — one module per screen (otp, main-menu, add/manual); screen UI lives here
+feature/         — one module per feature (otp, main-menu, add/manual); its UI lives here,
+                   alongside a nested ui-test module holding that feature's page objects
 androidApp/      — Android entry point (MainActivity → App())
 desktopApp/      — Desktop entry point (main → Window → App())
 iosApp/          — Xcode project; entry point calls MainViewController()

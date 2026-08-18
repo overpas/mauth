@@ -58,7 +58,6 @@ internal class TotpGeneratorTest {
     @Test
     fun `totp generated`() {
         listOf(
-            // Test vectors from RFC 6238, Appendix B.
             TestData(
                 hashingAlgorithm = HashingAlgorithm.SHA1,
                 key = SHA1_SEED,
@@ -203,7 +202,6 @@ internal class TotpGeneratorTest {
                 epochSeconds = 20000000000L,
                 expected = "47863826",
             ),
-            // Default 30s period, 6 digits
             TestData(
                 hashingAlgorithm = HashingAlgorithm.SHA1,
                 key = SHA1_SEED,
@@ -228,7 +226,6 @@ internal class TotpGeneratorTest {
                 epochSeconds = 30L,
                 expected = "119246",
             ),
-            // Same period bucket yields the same code
             TestData(
                 hashingAlgorithm = HashingAlgorithm.SHA1,
                 key = SHA1_SEED,
@@ -245,7 +242,6 @@ internal class TotpGeneratorTest {
                 epochSeconds = 29L,
                 expected = "755224",
             ),
-            // Non-default digit lengths
             TestData(
                 hashingAlgorithm = HashingAlgorithm.SHA1,
                 key = SHA1_SEED,
@@ -270,7 +266,6 @@ internal class TotpGeneratorTest {
                 epochSeconds = 2000000000L,
                 expected = "58698954",
             ),
-            // Non-default periods
             TestData(
                 hashingAlgorithm = HashingAlgorithm.SHA1,
                 key = SHA1_SEED,
