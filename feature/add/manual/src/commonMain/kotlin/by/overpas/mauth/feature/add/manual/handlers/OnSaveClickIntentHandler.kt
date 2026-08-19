@@ -10,6 +10,7 @@ import by.overpas.mauth.core.otp.OtpType
 import by.overpas.mauth.core.otp.TotpConfig
 import by.overpas.mauth.core.otp.base32DecodeNoPadding
 import by.overpas.mauth.feature.add.manual.AddManualStore.Intent
+import by.overpas.mauth.feature.add.manual.AddManualStore.Label
 import by.overpas.mauth.feature.add.manual.AddManualStore.Message
 import by.overpas.mauth.feature.add.manual.AddManualStore.State
 import dev.zacsweers.metro.Inject
@@ -19,9 +20,9 @@ import kotlinx.coroutines.launch
 internal class OnSaveClickIntentHandler(
     private val otpDb: OtpDb,
     private val idGenerator: IdGenerator,
-) : IntentHandler<State, Message, Nothing, Nothing, Intent.OnSaveClick> {
+) : IntentHandler<State, Message, Nothing, Label, Intent.OnSaveClick> {
 
-    override fun SafeCoroutineExecutorScope<State, Message, Nothing, Nothing>.handle(event: Intent.OnSaveClick) {
+    override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(event: Intent.OnSaveClick) {
         launch {
             val secretKey = state.secret.base32DecodeNoPadding()
             otpDb.insert(
@@ -51,6 +52,7 @@ internal class OnSaveClickIntentHandler(
                     },
                 )
             )
+            safePublish(Label.OnSaved)
         }
     }
 }

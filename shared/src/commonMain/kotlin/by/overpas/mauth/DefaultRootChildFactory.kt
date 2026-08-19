@@ -50,6 +50,7 @@ internal class DefaultRootChildFactory(
                 val addManualGraph = createGraphFactory<AddManualGraph.Factory>()
                     .create(
                         dependencies = appGraphProviders,
+                        rootDependencies = rootGraphProviders,
                     )
                 AddManual(
                     component = addManualGraph.componentFactory.create(componentContext)

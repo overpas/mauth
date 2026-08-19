@@ -63,6 +63,11 @@ object AddManualStore {
         data object OnSaveClick : Intent()
     }
 
+    sealed class Label {
+
+        data object OnSaved : Label()
+    }
+
     internal sealed class Message {
 
         data class NameChanged(val name: String) : Message()
@@ -117,7 +122,7 @@ object AddManualStore {
         private val executorFactory: AddManualExecutorFactory,
     ) : AddManualStoreFactory {
 
-        override fun create(): Store<Intent, State, Nothing> {
+        override fun create(): Store<Intent, State, Label> {
             return storeFactory.create(
                 name = "AddManualStore",
                 initialState = State(),

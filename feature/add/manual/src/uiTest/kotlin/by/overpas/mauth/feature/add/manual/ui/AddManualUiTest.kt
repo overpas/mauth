@@ -3,7 +3,8 @@ package by.overpas.mauth.feature.add.manual.ui
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
 import by.overpas.mauth.core.ui.test.ComposeUiTestBase
-import by.overpas.mauth.feature.add.manual.FakeAddManualDependencies
+import by.overpas.mauth.feature.add.manual.FakeAddManualAppDependencies
+import by.overpas.mauth.feature.add.manual.FakeAddManualRootDependencies
 import by.overpas.mauth.feature.add.manual.FakeOtpDb
 import by.overpas.mauth.feature.add.manual.di.AddManualGraph
 import com.arkivanov.decompose.DefaultComponentContext
@@ -17,7 +18,10 @@ class AddManualUiTest : ComposeUiTestBase() {
     private val componentContext = DefaultComponentContext(LifecycleRegistry())
     private val otpDb = FakeOtpDb()
     private val graph = createGraphFactory<AddManualGraph.Factory>()
-        .create(FakeAddManualDependencies(otpDb = otpDb))
+        .create(
+            dependencies = FakeAddManualAppDependencies(otpDb = otpDb),
+            rootDependencies = FakeAddManualRootDependencies(),
+        )
     private val componentFactory = graph.componentFactory
     private val component = componentFactory.create(componentContext)
 

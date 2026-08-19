@@ -4,6 +4,7 @@ import by.overpas.mauth.core.arch.di.MainDispatcher
 import by.overpas.mauth.core.arch.mvi.IntentHandler
 import by.overpas.mauth.core.arch.mvi.dispatchingHandlerExecutor
 import by.overpas.mauth.feature.add.manual.AddManualStore.Intent
+import by.overpas.mauth.feature.add.manual.AddManualStore.Label
 import by.overpas.mauth.feature.add.manual.AddManualStore.Message
 import by.overpas.mauth.feature.add.manual.AddManualStore.State
 import by.overpas.mauth.feature.add.manual.di.AddManualScope
@@ -18,10 +19,10 @@ import kotlin.reflect.KClass
 @SingleIn(AddManualScope::class)
 internal class AddManualExecutorFactory(
     @MainDispatcher private val mainDispatcher: CoroutineDispatcher,
-    private val intentHandlers: Map<KClass<*>, IntentHandler<State, Message, Nothing, Nothing, Intent>>,
-) : () -> Executor<Intent, Nothing, State, Message, Nothing> {
+    private val intentHandlers: Map<KClass<*>, IntentHandler<State, Message, Nothing, Label, Intent>>,
+) : () -> Executor<Intent, Nothing, State, Message, Label> {
 
-    override fun invoke(): Executor<Intent, Nothing, State, Message, Nothing> =
+    override fun invoke(): Executor<Intent, Nothing, State, Message, Label> =
         dispatchingHandlerExecutor(
             executionScope = CoroutineScope(mainDispatcher),
             mainDispatcher = mainDispatcher,

@@ -30,7 +30,7 @@ class AddOtpEntryE2eTest {
 
         addManualPage.clickSave()
 
-        SystemNavigation.pressBack(requireNotNull(activity))
+        mainMenuPage.assertMainMenuRootContainerIsDisplayed()
 
         otpPage.assertOtpIsNotEmpty()
     }

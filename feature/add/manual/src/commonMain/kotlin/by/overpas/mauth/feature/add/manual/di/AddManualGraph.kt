@@ -13,7 +13,8 @@ interface AddManualGraph {
     fun interface Factory {
 
         fun create(
-            @Includes dependencies: AddManualDependencies,
+            @Includes dependencies: AddManualAppDependencies,
+            @Includes rootDependencies: AddManualRootDependencies,
         ): AddManualGraph
     }
 }

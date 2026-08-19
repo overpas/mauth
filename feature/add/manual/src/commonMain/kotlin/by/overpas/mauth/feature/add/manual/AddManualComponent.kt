@@ -1,10 +1,12 @@
 package by.overpas.mauth.feature.add.manual
 
+import by.overpas.mauth.core.arch.instanceScope
 import by.overpas.mauth.core.arch.stateInComponent
 import by.overpas.mauth.core.otp.HashingAlgorithm
 import by.overpas.mauth.core.otp.OtpType
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.mvikotlin.core.instancekeeper.getStore
+import com.arkivanov.mvikotlin.extensions.coroutines.labels
 import com.arkivanov.mvikotlin.extensions.coroutines.stateFlow
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
@@ -12,7 +14,9 @@ import dev.zacsweers.metro.AssistedInject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlin.time.Duration
 
 interface AddManualComponent {
@@ -52,6 +56,7 @@ interface AddManualComponent {
 internal class DefaultAddManualComponent(
     @Assisted componentContext: ComponentContext,
     storeFactory: AddManualStoreFactory,
+    private val navigator: AddManualNavigator,
 ) : AddManualComponent, ComponentContext by componentContext {
 
     @AssistedFactory
@@ -67,6 +72,20 @@ internal class DefaultAddManualComponent(
     override val state: StateFlow<AddManualState> = store.stateFlow
         .map(::AddManualState)
         .stateInComponent(AddManualState())
+
+    init {
+        store.labels
+            .onEach(::handleLabel)
+            .launchIn(instanceScope)
+    }
+
+    private fun handleLabel(label: AddManualStore.Label) {
+        when (label) {
+            AddManualStore.Label.OnSaved -> {
+                navigator.navigateToMainMenu()
+            }
+        }
+    }
 
     override fun onNameChanged(name: String) {
         store.accept(AddManualStore.Intent.OnNameChange(name))

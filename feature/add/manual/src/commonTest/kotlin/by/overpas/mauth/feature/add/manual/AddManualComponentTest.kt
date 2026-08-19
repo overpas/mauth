@@ -29,13 +29,17 @@ class AddManualComponentTest {
     private val componentContext = DefaultComponentContext(LifecycleRegistry())
     private val testDispatcher = StandardTestDispatcher()
     private val otpDb = FakeOtpDb()
+    private val navigator = FakeAddManualNavigator()
     private val graph = createGraphFactory<AddManualGraph.Factory>()
         .create(
-            dependencies = FakeAddManualDependencies(
+            dependencies = FakeAddManualAppDependencies(
                 mainDispatcher = testDispatcher,
                 computationDispatcher = testDispatcher,
                 otpDb = otpDb,
-            )
+            ),
+            rootDependencies = FakeAddManualRootDependencies(
+                addManualNavigator = navigator,
+            ),
         )
 
     private val component: AddManualComponent by lazy { graph.componentFactory.create(componentContext) }
@@ -368,5 +372,16 @@ class AddManualComponentTest {
         advanceUntilIdle()
 
         assertFalse(otpDb.otpInfos.isEmpty())
+    }
+
+    @Test
+    fun `navigator is invoked when save button is clicked`() = runTest(testDispatcher) {
+        backgroundScope.launch { component.state.collect { } }
+        runCurrent()
+
+        component.onSaveClick()
+        advanceUntilIdle()
+
+        assertTrue(navigator.navigateToMainMenuCalled)
     }
 }
