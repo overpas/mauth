@@ -162,8 +162,10 @@ it as needed. A test case must be readable top to bottom without jumping to anot
 function to learn what the data actually is. Verbosity and duplication are the accepted
 cost; do not "clean it up" into helpers later.
 
-### Never use gradle's api()
-Only implementation()
+### Gradle: implementation() by default
+
+Use `implementation()` everywhere. The one exception is `:shared`, whose `iosMain`
+exports Decompose and Essenty to the iOS framework — those stay `api()`.
 
 ## UI strings
 
@@ -232,6 +234,11 @@ interface (`OtpDependencies`, `RootDependencies`, …) — never `GraphExtension
 exception to the single-AppScope rule is `:core:platform`, which declares a per-platform
 AppScope graph in each of `androidMain`/`iosMain`/`jvmMain` to build the `PlatformApi` that
 `AppGraph.Factory` then takes as `@Includes`.
+
+Root navigators (`RootMainMenuNavigator`, `RootAddManualNavigator`, …) inject
+`StackNavigation<Config>` from `RootProviders`, never `RootNavigator` — `RootNavigator`
+builds the child stack eagerly, so injecting it closes a cycle across graphs that Metro
+cannot see and the app StackOverflows at launch instead of failing to compile.
 
 ## Git
 
