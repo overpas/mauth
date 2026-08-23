@@ -39,6 +39,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ./gradlew :shared:iosSimulatorArm64Test      # iOS simulator
 
 ./gradlew connectedAndroidTest               # UI tests on a running emulator/device
+
+./scripts/ios-e2e.sh                         # iOS e2e tests on a simulator (XCUITest)
 ```
 
 Prefer `:shared:jvmTest` for rapid feedback on shared logic changes; run `allTests`
@@ -54,7 +56,8 @@ Two test directories per module, split by whether the test is dexed onto a devic
 
 Page objects do not live in either: they live in the feature's own `ui-test` module — see below.
 
-End-to-end tests are the exception and live in `androidApp/src/androidTest/` — see below.
+End-to-end tests are the exception and live outside both: `androidApp/src/androidTest/` on
+Android, `iosApp/iosAppUITests/` on iOS — see below.
 
 Add a file to either directory and it is picked up automatically; no build change is
 needed. Platform-specific test code still goes in `src/jvmTest/`, `src/androidHostTest/`,
@@ -74,7 +77,9 @@ consume them: the feature's own `src/uiTest/` and `androidApp/src/androidTest/`,
 cannot share test code across projects.
 
 There is exactly one page object per piece of UI, used by both. Never write a second page
-object for the same UI.
+object for the same UI. The Swift page objects under `iosApp/iosAppUITests/Pages/` are not a
+second one — they are the same page object on a toolchain that cannot consume Kotlin test
+code, and they mirror its method names.
 
 A page object is an `object`, not a class — Ultron's operations find the test environment on
 their own, so nothing needs to be passed in. The single exception is `setContent`, declared as a
@@ -148,12 +153,49 @@ Three things about this source set differ from the per-feature UI tests:
 The only code that lives here is the tests themselves and `SystemNavigation`. Page objects come
 from the features' `ui-test` modules, declared in `androidApp/build.gradle.kts`.
 
+### iOS end-to-end tests
+
+`iosApp/iosAppUITests/` mirrors `androidApp/src/androidTest/` in XCUITest: the same scenario
+against the same app, driven through the same test tags.
+
+```bash
+./scripts/ios-e2e.sh                                  # all iOS e2e tests
+DEVICE="iPhone 17e" ./scripts/ios-e2e.sh              # on another simulator
+./scripts/ios-e2e.sh -only-testing:iosAppUITests/AddOtpEntryE2eTest
+```
+
+The run is headless: `simctl boot` starts the device's processes, while Simulator.app is only
+a GUI client that attaches to an already-booted device. Nothing opens on screen and nothing
+needs to — run `open -a Simulator` first if you want to watch it happen.
+
+The script boots the simulator, `simctl uninstall`s the app and then runs `xcodebuild test`
+against the shared `iosAppUITests` scheme — the uninstall is what gives a test the fresh
+install Android gets from Orchestrator's `clearPackageData`. The scheme is named after the
+test target rather than the app because a developer's own `iosApp` scheme in `xcuserdata`
+shadows a shared scheme of the same name and has no test action.
+
+Compose Multiplatform exports `Modifier.testTag` as the iOS `accessibilityIdentifier` with no
+configuration, so the Swift page objects address exactly the tags the Kotlin ones do, read
+from the `Shared` framework: `MainMenuTags.shared.ADD_BUTTON`.
+
+Swift page objects live in `iosApp/iosAppUITests/Pages/`, one per feature, mirroring the
+Kotlin page object's method names. They never touch `XCUIElement` directly — every locator is
+a `Node(<tag>)`, whose `click`, `typeText`, `assertIsDisplayed` and `assertTextIsNotEmpty`
+each wait up to a timeout. That waiting is what Ultron's retry is on the Compose side, and it
+is why **no wait belongs in a Swift test body** either. Typing goes through
+`XCUIApplication().typeText` after a tap, because Compose routes iOS keyboard input through
+its own hidden text field.
+
 ### Test method naming
 
 Use `` `backticked names with spaces` `` freely — except in `src/uiTest/` and
 `androidApp/src/androidTest/`, where methods must be camelCase. D8 rejects space characters
 in method names below DEX version 040, and those two directories are the only test code
 that gets dexed.
+
+A Swift test method carries the `test` prefix XCTest discovers it by, and keeps the Kotlin
+name after it: `otpCodeIsDisplayedAfterEntryIsAddedManually` becomes
+`testOtpCodeIsDisplayedAfterEntryIsAddedManually`.
 
 ### Ultron drives every UI interaction
 
@@ -199,8 +241,11 @@ cost; do not "clean it up" into helpers later.
 
 ### Gradle: implementation() by default
 
-Use `implementation()` everywhere. The one exception is `:shared`, whose `iosMain`
-exports Decompose and Essenty to the iOS framework — those stay `api()`.
+Use `implementation()` everywhere. Both exceptions exist to feed the iOS framework: `:shared`
+exports Decompose and Essenty from `iosMain`, and takes the three `tags` modules as `api()` in
+`commonMain` so it can `export()` them. `:feature:add:manual:tags` likewise needs
+`api(projects.core.otp)`, because its `typeMenuItem`/`hashingAlgorithmMenuItem` signatures name
+those enums.
 
 ## UI strings
 
@@ -233,6 +278,13 @@ used as icons. Test tags live in a `<Feature>Tags` object — `MainMenuTags`, `A
 `OtpTags`, `RootTags` — in its own file in the same `…ui` package as the UI that applies them,
 and stay public so end-to-end tests can address nodes without repeating the literals.
 
+A feature's tags object lives in its own nested `tags` module — `:feature:otp:tags`,
+`:feature:main-menu:tags`, `:feature:add:manual:tags` — not in the feature module. `:shared`
+takes those three as `api()` and `export()`s them from the iOS framework, so the Swift e2e
+tests read the same constants; that is the whole reason the tags are a separate module, and
+it is why the module must stay free of anything but tags. `RootTags` needs no module of its
+own — it is already in `:shared`, whose own declarations the framework exports.
+
 ### Reusable components
 
 A component in `:core:design` is feature-agnostic and must not reference `Res.string`. It
@@ -247,10 +299,12 @@ This is a **Kotlin Multiplatform** project with **Compose Multiplatform** for sh
 shared/          — app shell: App(), root navigation (Decompose), root DI graph
 core/            — reusable libraries: arch, db, design, otp, platform, strings, system, ui-test
 feature/         — one module per feature (otp, main-menu, add/manual); its UI lives here,
-                   alongside a nested ui-test module holding that feature's page objects
+                   alongside a nested tags module (test tags, exported to the iOS framework)
+                   and a nested ui-test module holding that feature's page objects
 androidApp/      — Android entry point (MainActivity → App())
 desktopApp/      — Desktop entry point (main → Window → App())
-iosApp/          — Xcode project; entry point calls MainViewController()
+iosApp/          — Xcode project; entry point calls MainViewController();
+                   iosAppUITests/ holds the XCUITest e2e tests
 build-logic/     — convention plugins (kmp-lib.gradle.kts, …)
 gradle/libs.versions.toml — single source of truth for all dependency versions
 ```

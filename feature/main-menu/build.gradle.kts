@@ -14,6 +14,7 @@ kotlin {
             implementation(libs.compose.ui.tooling.preview)
         }
         commonMain.dependencies {
+            implementation(projects.feature.mainMenu.tags)
             implementation(projects.core.arch)
             implementation(projects.core.strings)
 

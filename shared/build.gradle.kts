@@ -12,6 +12,9 @@ kotlin {
         iosTarget.binaries.framework {
             baseName = "Shared"
             isStatic = true
+            export(projects.feature.otp.tags)
+            export(projects.feature.mainMenu.tags)
+            export(projects.feature.add.manual.tags)
             export(libs.decompose)
             export(libs.essenty.lifecycle)
             export(libs.essenty.state.keeper)
@@ -37,6 +40,9 @@ kotlin {
             implementation(projects.feature.otp)
             implementation(projects.feature.mainMenu)
             implementation(projects.feature.add.manual)
+            api(projects.feature.otp.tags)
+            api(projects.feature.mainMenu.tags)
+            api(projects.feature.add.manual.tags)
             implementation(libs.mvikotlin)
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)

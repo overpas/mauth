@@ -12,6 +12,7 @@ kotlin {
         commonMain.dependencies {
             implementation(projects.core.uiTest)
             implementation(projects.feature.otp)
+            implementation(projects.feature.otp.tags)
 
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)

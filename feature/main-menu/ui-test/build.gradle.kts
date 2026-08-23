@@ -10,6 +10,7 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
+            implementation(projects.feature.mainMenu.tags)
             implementation(projects.core.uiTest)
             implementation(projects.feature.mainMenu)
 

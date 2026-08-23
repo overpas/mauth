@@ -18,6 +18,7 @@ kotlin {
             implementation(projects.core.platform)
             implementation(projects.core.db)
             implementation(projects.core.otp)
+            implementation(projects.feature.otp.tags)
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
             implementation(libs.compose.material3)
