@@ -38,6 +38,8 @@ kotlin {
             implementation(projects.core.system)
             implementation(projects.core.uiTest)
             implementation(projects.feature.otp.uiTest)
+
+            implementation(libs.ultron.compose)
         }
     }
 }

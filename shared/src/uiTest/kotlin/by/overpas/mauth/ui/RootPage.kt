@@ -4,28 +4,23 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasTestTag
 import by.overpas.mauth.RootComponent
-import by.overpas.mauth.core.ui.test.node
+import com.atiurin.ultron.extensions.assertIsDisplayed
 
-@OptIn(ExperimentalTestApi::class)
-class RootPage(
-    private val composeUiTest: ComposeUiTest,
-) {
+object RootPage {
 
-    private val children = node(RootTags.CHILDREN)
+    private val children = hasTestTag(RootTags.CHILDREN)
 
-    fun setContent(component: RootComponent) = with(composeUiTest) {
-        setContent {
-            RootUi(
-                component = component,
-                modifier = Modifier.fillMaxSize(),
-            )
-        }
+    @OptIn(ExperimentalTestApi::class)
+    fun ComposeUiTest.setContent(component: RootComponent) = setContent {
+        RootUi(
+            component = component,
+            modifier = Modifier.fillMaxSize(),
+        )
     }
 
-    fun assertChildrenDisplayed() = with(composeUiTest) {
-        children()
-            .assertIsDisplayed()
+    fun assertChildrenDisplayed() {
+        children.assertIsDisplayed()
     }
 }

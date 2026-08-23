@@ -4,6 +4,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runAndroidComposeUiTest
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import by.overpas.mauth.MainActivity
+import by.overpas.mauth.core.ui.test.initUltron
 import by.overpas.mauth.feature.add.manual.ui.AddManualPage
 import by.overpas.mauth.feature.main.menu.ui.MainMenuPage
 import by.overpas.mauth.feature.otp.ui.OtpPage
@@ -16,22 +17,20 @@ class AddOtpEntryE2eTest {
 
     @Test
     fun otpCodeIsDisplayedAfterEntryIsAddedManually() = runAndroidComposeUiTest<MainActivity> {
-        val mainMenuPage = MainMenuPage(composeUiTest = this)
-        val addManualPage = AddManualPage(composeUiTest = this)
-        val otpPage = OtpPage(composeUiTest = this)
+        initUltron()
 
-        mainMenuPage.clickAddButton()
+        MainMenuPage.clickAddButton()
 
-        addManualPage.typeName("alice@example.com")
+        AddManualPage.typeName("alice@example.com")
 
-        addManualPage.typeIssuer("Example")
+        AddManualPage.typeIssuer("Example")
 
-        addManualPage.typeSecret("JBSWY3DPEHPK3PXP")
+        AddManualPage.typeSecret("JBSWY3DPEHPK3PXP")
 
-        addManualPage.clickSave()
+        AddManualPage.clickSave()
 
-        mainMenuPage.assertMainMenuRootContainerIsDisplayed()
+        MainMenuPage.assertMainMenuRootContainerIsDisplayed()
 
-        otpPage.assertOtpIsNotEmpty()
+        OtpPage.assertOtpIsNotEmpty()
     }
 }

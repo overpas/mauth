@@ -60,6 +60,8 @@ kotlin {
         commonTest.dependencies {
             implementation(projects.core.uiTest)
             implementation(libs.mvikotlin.main)
+
+            implementation(libs.ultron.compose)
         }
     }
 }

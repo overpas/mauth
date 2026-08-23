@@ -38,6 +38,8 @@ kotlin {
         commonTest.dependencies {
             implementation(projects.core.uiTest)
             implementation(projects.feature.add.manual.uiTest)
+
+            implementation(libs.ultron.compose)
         }
     }
 }

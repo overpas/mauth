@@ -24,6 +24,7 @@ dependencies {
     debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 
+    androidTestImplementation(projects.core.uiTest)
     androidTestImplementation(projects.feature.mainMenu)
     androidTestImplementation(projects.feature.mainMenu.uiTest)
     androidTestImplementation(projects.feature.otp)
@@ -31,6 +32,7 @@ dependencies {
     androidTestImplementation(projects.feature.add.manual)
     androidTestImplementation(projects.feature.add.manual.uiTest)
     androidTestImplementation(libs.androidx.compose.ui.test.junit)
+    androidTestImplementation(libs.ultron.compose)
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.test.runner)

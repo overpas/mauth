@@ -4,40 +4,33 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.performClick
-import by.overpas.mauth.core.ui.test.node
+import androidx.compose.ui.test.hasTestTag
 import by.overpas.mauth.feature.main.menu.MainMenuComponent
+import com.atiurin.ultron.extensions.assertIsDisplayed
+import com.atiurin.ultron.extensions.click
 
-@OptIn(ExperimentalTestApi::class)
-class MainMenuPage(
-    private val composeUiTest: ComposeUiTest,
-) {
+object MainMenuPage {
 
-    private val rootContainer = node(MainMenuTags.ROOT_CONTAINER)
-    private val addButton = node(MainMenuTags.ADD_BUTTON)
+    private val rootContainer = hasTestTag(MainMenuTags.ROOT_CONTAINER)
+    private val addButton = hasTestTag(MainMenuTags.ADD_BUTTON)
 
-    fun setContent(component: MainMenuComponent) = with(composeUiTest) {
-        setContent {
-            MainMenuUi(
-                component = component,
-                modifier = Modifier.fillMaxSize(),
-            )
-        }
+    @OptIn(ExperimentalTestApi::class)
+    fun ComposeUiTest.setContent(component: MainMenuComponent) = setContent {
+        MainMenuUi(
+            component = component,
+            modifier = Modifier.fillMaxSize(),
+        )
     }
 
-    fun clickAddButton() = with(composeUiTest) {
-        addButton()
-            .performClick()
+    fun clickAddButton() {
+        addButton.click()
     }
 
-    fun assertMainMenuRootContainerIsDisplayed() = with(composeUiTest) {
-        rootContainer()
-            .assertIsDisplayed()
+    fun assertMainMenuRootContainerIsDisplayed() {
+        rootContainer.assertIsDisplayed()
     }
 
-    fun assertAddButtonIsDisplayed() = with(composeUiTest) {
-        addButton()
-            .assertIsDisplayed()
+    fun assertAddButtonIsDisplayed() {
+        addButton.assertIsDisplayed()
     }
 }

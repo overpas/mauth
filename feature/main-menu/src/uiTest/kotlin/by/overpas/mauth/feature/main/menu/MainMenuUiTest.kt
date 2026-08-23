@@ -1,12 +1,12 @@
 package by.overpas.mauth.feature.main.menu
 
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.v2.runComposeUiTest
 import by.overpas.mauth.core.ui.test.ComposeUiTestBase
 import by.overpas.mauth.feature.main.menu.di.MainMenuGraph
 import by.overpas.mauth.feature.main.menu.ui.MainMenuPage
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
+import com.atiurin.ultron.core.compose.runUltronUiTest
 import dev.zacsweers.metro.createGraphFactory
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -32,10 +32,8 @@ class MainMenuUiTest : ComposeUiTestBase() {
     private val component = graph.componentFactory.create(componentContext)
 
     @Test
-    fun testMainMenuContentIsDisplayed() = runComposeUiTest {
-        with(
-            receiver = MainMenuPage(composeUiTest = this),
-        ) {
+    fun testMainMenuContentIsDisplayed() = runUltronUiTest {
+        with(MainMenuPage) {
             setContent(component)
 
             assertMainMenuRootContainerIsDisplayed()
@@ -43,10 +41,8 @@ class MainMenuUiTest : ComposeUiTestBase() {
     }
 
     @Test
-    fun testAddButtonIsDisplayed() = runComposeUiTest {
-        with(
-            receiver = MainMenuPage(composeUiTest = this),
-        ) {
+    fun testAddButtonIsDisplayed() = runUltronUiTest {
+        with(MainMenuPage) {
             setContent(component)
 
             assertAddButtonIsDisplayed()
@@ -54,10 +50,8 @@ class MainMenuUiTest : ComposeUiTestBase() {
     }
 
     @Test
-    fun testNavigateToAddManuallyWhenAddButtonClicked() = runComposeUiTest {
-        with(
-            receiver = MainMenuPage(composeUiTest = this),
-        ) {
+    fun testNavigateToAddManuallyWhenAddButtonClicked() = runUltronUiTest {
+        with(MainMenuPage) {
             setContent(component)
 
             clickAddButton()

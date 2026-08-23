@@ -2,9 +2,10 @@ package by.overpas.mauth.core.ui.test
 
 import com.arkivanov.mvikotlin.core.utils.isAssertOnMainThreadEnabled
 
-abstract class MainThreadAssertionsDisabled {
+abstract class ComposeUiTestInitSetup {
 
     init {
         isAssertOnMainThreadEnabled = false
+        configureUltron()
     }
 }

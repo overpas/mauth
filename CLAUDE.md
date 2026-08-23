@@ -73,10 +73,31 @@ Each feature keeps its page objects in a nested module beside it — `:feature:o
 consume them: the feature's own `src/uiTest/` and `androidApp/src/androidTest/`, and Gradle
 cannot share test code across projects.
 
-There is exactly one page object per piece of UI, used by both. That is why a page object never
-builds its own component: `setContent(component)` takes it as a parameter, and an end-to-end test
-that drives the already-running app simply never calls `setContent`. Never write a second page
+There is exactly one page object per piece of UI, used by both. Never write a second page
 object for the same UI.
+
+A page object is an `object`, not a class — Ultron's operations find the test environment on
+their own, so nothing needs to be passed in. The single exception is `setContent`, declared as a
+`ComposeUiTest` extension inside the object:
+
+```kotlin
+object MainMenuPage {
+
+    private val addButton = hasTestTag(MainMenuTags.ADD_BUTTON)
+
+    @OptIn(ExperimentalTestApi::class)
+    fun ComposeUiTest.setContent(component: MainMenuComponent) = setContent {
+        MainMenuUi(component = component, modifier = Modifier.fillMaxSize())
+    }
+
+    fun clickAddButton() { addButton.click() }
+}
+```
+
+A page object never builds its own component: `setContent(component)` takes it as a parameter.
+A test calls it as `with(MainMenuPage) { setContent(component) }`, which puts both receivers in
+scope; an end-to-end test that drives the already-running app calls `MainMenuPage.clickAddButton()`
+directly and never calls `setContent`.
 
 `:shared` is the exception — `RootPage` has no end-to-end consumer and stays in `shared/src/uiTest/`.
 
@@ -85,8 +106,10 @@ object for the same UI.
 Compose UI tests extend `ComposeUiTestBase` from `:core:ui-test`. Add
 `implementation(projects.core.uiTest)` to the module's `commonTest` dependencies and
 import `by.overpas.mauth.core.ui.test.ComposeUiTestBase`. Its common supertype
-`MainThreadAssertionsDisabled` already sets MviKotlin's `isAssertOnMainThreadEnabled` to
-`false` — never set that flag again in a test.
+`ComposeUiTestInitSetup` already sets MviKotlin's `isAssertOnMainThreadEnabled` to
+`false` and applies the Ultron config via `configureUltron()` — never set that flag or that
+timeout again in a test. A module whose tests use Ultron also needs
+`implementation(libs.ultron.compose)`, because `:core:ui-test` takes it as `implementation`.
 
 `:core:ui-test` is a published module, so its single `androidMain` actual serves both
 `androidHostTest` (Robolectric) and `androidDeviceTest` (dexed). That is why the Android
@@ -132,26 +155,38 @@ Use `` `backticked names with spaces` `` freely — except in `src/uiTest/` and
 in method names below DEX version 040, and those two directories are the only test code
 that gets dexed.
 
-### Page objects: wait in assertions, never in actions
+### Ultron drives every UI interaction
 
-A page object's action functions — `clickX`, `typeX`, `clearX` — must never call
-`waitUntil…`. They perform the interaction and return. Every wait lives in an assertion
-function, so a test reads as act-then-await and no synchronisation is hidden inside a click.
+UI tests and page objects use [Ultron](https://open-tool.github.io/ultron/)
+(`libs.ultron.compose`), never the raw Compose test API. A locator is a plain
+`SemanticsMatcher` — `hasTestTag(SomeTags.FIELD)` — and every operation hangs straight off it:
 
-Waiting for a node to *appear* is the one exception, and `node(tag)` from `:core:ui-test`
-already handles it: it waits for exactly one node with that tag before returning the
-interaction. That covers an action's own precondition — the field revealed once a
-section expands — without any `waitUntil` in the page object itself. Because `node(tag)`
-waits for existence, never use it to assert absence; write those as
-`waitUntilDoesNotExist(hasTestTag(...))`.
+```kotlin
+private val saveButton = hasTestTag(AddManualTags.SAVE_BUTTON)
 
-Assert values the same way — `waitUntilExactlyOneExists(hasTestTag(X) and hasTextExactly(v))`
-rather than `assertTextEquals(v)`. Stores update on `Dispatchers.Default`, so a bare
-assertion races the state it is checking.
+fun clickSave() { saveButton.click() }
+fun assertSaveButtonIsEnabled() { saveButton.assertIsEnabled() }
+fun assertNameEquals(name: String) { nameField.assertTextEquals(name) }
+fun assertNameErrorIsNotDisplayed() { nameFieldError.assertDoesNotExist() }
+```
 
-Every wait takes `UI_TEST_TIMEOUT_MILLIS` from `:core:ui-test`, which `node(tag)` already applies.
-The one-second Compose default is far too short for the same page object running end to end, where
-a round trip through SQLite on a device replaces an in-memory fake.
+Every Ultron operation — actions included — retries until
+`UltronComposeConfig.params.operationTimeoutMs`, which `:core:ui-test` sets to
+`UI_TEST_TIMEOUT_MILLIS`. That is why **no `waitUntil…` call may appear anywhere in a test or a
+page object**, and why an assertion is written as what it means rather than as a wait:
+`assertTextEquals(v)`, not `waitUntilExactlyOneExists(hasTestTag(X) and hasTextExactly(v))`;
+`assertDoesNotExist()`, not `waitUntilDoesNotExist(...)`. Stores update on `Dispatchers.Default`,
+and the retry is what absorbs that race — as it also absorbs a real SQLite round trip when the
+same page object runs end to end on a device.
+
+Use the Ultron name for an operation, not the Compose one: `click`, `typeText`, `replaceText`,
+`clearText`, `scrollTo`, `setSelection`, `assertMatches`, `getNodeConfigProperty`.
+
+A test enters Ultron through `runUltronUiTest { }` — a drop-in for `runComposeUiTest`, still
+`@ExperimentalTestApi`, which installs the test environment Ultron's operations read from. A test
+that drives an already-running app builds its own `ComposeUiTest` instead (the e2e test uses
+`runAndroidComposeUiTest<MainActivity>`) and must call `initUltron()` from `:core:ui-test` as its
+first statement.
 
 ### No helper functions in tests
 

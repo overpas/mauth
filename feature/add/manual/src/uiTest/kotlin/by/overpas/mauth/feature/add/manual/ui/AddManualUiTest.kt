@@ -1,7 +1,6 @@
 package by.overpas.mauth.feature.add.manual.ui
 
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.v2.runComposeUiTest
 import by.overpas.mauth.core.ui.test.ComposeUiTestBase
 import by.overpas.mauth.feature.add.manual.FakeAddManualAppDependencies
 import by.overpas.mauth.feature.add.manual.FakeAddManualRootDependencies
@@ -9,6 +8,7 @@ import by.overpas.mauth.feature.add.manual.FakeOtpDb
 import by.overpas.mauth.feature.add.manual.di.AddManualGraph
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
+import com.atiurin.ultron.core.compose.runUltronUiTest
 import dev.zacsweers.metro.createGraphFactory
 import kotlin.test.Test
 
@@ -26,10 +26,8 @@ class AddManualUiTest : ComposeUiTestBase() {
     private val component = componentFactory.create(componentContext)
 
     @Test
-    fun testAddManualContentIsDisplayed() = runComposeUiTest {
-        with(
-            receiver = AddManualPage(composeUiTest = this),
-        ) {
+    fun testAddManualContentIsDisplayed() = runUltronUiTest {
+        with(AddManualPage) {
             setContent(component)
 
             assertAddManualRootContainerIsDisplayed()
@@ -37,10 +35,8 @@ class AddManualUiTest : ComposeUiTestBase() {
     }
 
     @Test
-    fun testMainFieldsDisplayed() = runComposeUiTest {
-        with(
-            receiver = AddManualPage(composeUiTest = this),
-        ) {
+    fun testMainFieldsDisplayed() = runUltronUiTest {
+        with(AddManualPage) {
             setContent(component)
 
             assertNameFieldIsDisplayed()
@@ -51,10 +47,8 @@ class AddManualUiTest : ComposeUiTestBase() {
     }
 
     @Test
-    fun testNameIsUpdated() = runComposeUiTest {
-        with(
-            receiver = AddManualPage(composeUiTest = this),
-        ) {
+    fun testNameIsUpdated() = runUltronUiTest {
+        with(AddManualPage) {
             setContent(component)
 
             typeName("name")
@@ -64,10 +58,8 @@ class AddManualUiTest : ComposeUiTestBase() {
     }
 
     @Test
-    fun testIssuerIsUpdated() = runComposeUiTest {
-        with(
-            receiver = AddManualPage(composeUiTest = this),
-        ) {
+    fun testIssuerIsUpdated() = runUltronUiTest {
+        with(AddManualPage) {
             setContent(component)
 
             typeIssuer("issuer")
@@ -77,10 +69,8 @@ class AddManualUiTest : ComposeUiTestBase() {
     }
 
     @Test
-    fun testNoteIsUpdated() = runComposeUiTest {
-        with(
-            receiver = AddManualPage(composeUiTest = this),
-        ) {
+    fun testNoteIsUpdated() = runUltronUiTest {
+        with(AddManualPage) {
             setContent(component)
 
             typeNote("note")
@@ -90,10 +80,8 @@ class AddManualUiTest : ComposeUiTestBase() {
     }
 
     @Test
-    fun testSecretIsUpdatedAndHidden() = runComposeUiTest {
-        with(
-            receiver = AddManualPage(composeUiTest = this),
-        ) {
+    fun testSecretIsUpdatedAndHidden() = runUltronUiTest {
+        with(AddManualPage) {
             setContent(component)
 
             typeSecret("JBSWY3DPFQQHO33SNRSCC")
@@ -103,10 +91,8 @@ class AddManualUiTest : ComposeUiTestBase() {
     }
 
     @Test
-    fun testSecretErrorWhenEmptySecretTyped() = runComposeUiTest {
-        with(
-            receiver = AddManualPage(composeUiTest = this),
-        ) {
+    fun testSecretErrorWhenEmptySecretTyped() = runUltronUiTest {
+        with(AddManualPage) {
             setContent(component)
 
             typeEmptySecret()
@@ -116,10 +102,8 @@ class AddManualUiTest : ComposeUiTestBase() {
     }
 
     @Test
-    fun testSecretErrorWhenInvalidSecretTyped() = runComposeUiTest {
-        with(
-            receiver = AddManualPage(composeUiTest = this),
-        ) {
+    fun testSecretErrorWhenInvalidSecretTyped() = runUltronUiTest {
+        with(AddManualPage) {
             setContent(component)
 
             typeSecret("Hello, World!")
@@ -129,10 +113,8 @@ class AddManualUiTest : ComposeUiTestBase() {
     }
 
     @Test
-    fun testTotpAdditionalFieldsAreDisplayedWhenAdditionalPropertiesClicked() = runComposeUiTest {
-        with(
-            receiver = AddManualPage(composeUiTest = this),
-        ) {
+    fun testTotpAdditionalFieldsAreDisplayedWhenAdditionalPropertiesClicked() = runUltronUiTest {
+        with(AddManualPage) {
             setContent(component)
 
             clickAdditionalProperties()
@@ -142,10 +124,8 @@ class AddManualUiTest : ComposeUiTestBase() {
     }
 
     @Test
-    fun testOnlyHotpAdditionalFieldsAreDisplayedWhenHotpTypeSelected() = runComposeUiTest {
-        with(
-            receiver = AddManualPage(composeUiTest = this),
-        ) {
+    fun testOnlyHotpAdditionalFieldsAreDisplayedWhenHotpTypeSelected() = runUltronUiTest {
+        with(AddManualPage) {
             setContent(component)
 
             clickAdditionalProperties()
@@ -157,10 +137,8 @@ class AddManualUiTest : ComposeUiTestBase() {
     }
 
     @Test
-    fun testTypeMenuCollapsedBeforeTypeFieldClicked() = runComposeUiTest {
-        with(
-            receiver = AddManualPage(composeUiTest = this),
-        ) {
+    fun testTypeMenuCollapsedBeforeTypeFieldClicked() = runUltronUiTest {
+        with(AddManualPage) {
             setContent(component)
 
             clickAdditionalProperties()
@@ -170,10 +148,8 @@ class AddManualUiTest : ComposeUiTestBase() {
     }
 
     @Test
-    fun testTypeMenuExpandedWhenTypeFieldClicked() = runComposeUiTest {
-        with(
-            receiver = AddManualPage(composeUiTest = this),
-        ) {
+    fun testTypeMenuExpandedWhenTypeFieldClicked() = runUltronUiTest {
+        with(AddManualPage) {
             setContent(component)
 
             clickAdditionalProperties()
@@ -184,10 +160,8 @@ class AddManualUiTest : ComposeUiTestBase() {
     }
 
     @Test
-    fun testNameErrorWhenEmptyNameTyped() = runComposeUiTest {
-        with(
-            receiver = AddManualPage(composeUiTest = this),
-        ) {
+    fun testNameErrorWhenEmptyNameTyped() = runUltronUiTest {
+        with(AddManualPage) {
             setContent(component)
 
             typeEmptyName()
@@ -197,10 +171,8 @@ class AddManualUiTest : ComposeUiTestBase() {
     }
 
     @Test
-    fun testNoNameErrorWhenNameTyped() = runComposeUiTest {
-        with(
-            receiver = AddManualPage(composeUiTest = this),
-        ) {
+    fun testNoNameErrorWhenNameTyped() = runUltronUiTest {
+        with(AddManualPage) {
             setContent(component)
 
             typeName("GitHub")
@@ -211,10 +183,8 @@ class AddManualUiTest : ComposeUiTestBase() {
     }
 
     @Test
-    fun testNameErrorIsClearedWhenNameBecomesValid() = runComposeUiTest {
-        with(
-            receiver = AddManualPage(composeUiTest = this),
-        ) {
+    fun testNameErrorIsClearedWhenNameBecomesValid() = runUltronUiTest {
+        with(AddManualPage) {
             setContent(component)
 
             typeEmptyName()
@@ -226,10 +196,8 @@ class AddManualUiTest : ComposeUiTestBase() {
     }
 
     @Test
-    fun testDigitsIsUpdated() = runComposeUiTest {
-        with(
-            receiver = AddManualPage(composeUiTest = this),
-        ) {
+    fun testDigitsIsUpdated() = runUltronUiTest {
+        with(AddManualPage) {
             setContent(component)
 
             clickAdditionalProperties()
@@ -241,10 +209,8 @@ class AddManualUiTest : ComposeUiTestBase() {
     }
 
     @Test
-    fun testDigitsMenuCollapsedBeforeDigitsFieldClicked() = runComposeUiTest {
-        with(
-            receiver = AddManualPage(composeUiTest = this),
-        ) {
+    fun testDigitsMenuCollapsedBeforeDigitsFieldClicked() = runUltronUiTest {
+        with(AddManualPage) {
             setContent(component)
 
             clickAdditionalProperties()
@@ -254,10 +220,8 @@ class AddManualUiTest : ComposeUiTestBase() {
     }
 
     @Test
-    fun testDigitsMenuExpandedWhenDigitsFieldClicked() = runComposeUiTest {
-        with(
-            receiver = AddManualPage(composeUiTest = this),
-        ) {
+    fun testDigitsMenuExpandedWhenDigitsFieldClicked() = runUltronUiTest {
+        with(AddManualPage) {
             setContent(component)
 
             clickAdditionalProperties()
@@ -268,10 +232,8 @@ class AddManualUiTest : ComposeUiTestBase() {
     }
 
     @Test
-    fun testDigitsMenuCollapsedWhenDigitsSelected() = runComposeUiTest {
-        with(
-            receiver = AddManualPage(composeUiTest = this),
-        ) {
+    fun testDigitsMenuCollapsedWhenDigitsSelected() = runUltronUiTest {
+        with(AddManualPage) {
             setContent(component)
 
             clickAdditionalProperties()
@@ -283,10 +245,8 @@ class AddManualUiTest : ComposeUiTestBase() {
     }
 
     @Test
-    fun testPeriodIsUpdated() = runComposeUiTest {
-        with(
-            receiver = AddManualPage(composeUiTest = this),
-        ) {
+    fun testPeriodIsUpdated() = runUltronUiTest {
+        with(AddManualPage) {
             setContent(component)
 
             clickAdditionalProperties()
@@ -298,10 +258,8 @@ class AddManualUiTest : ComposeUiTestBase() {
     }
 
     @Test
-    fun testPeriodMenuCollapsedBeforePeriodFieldClicked() = runComposeUiTest {
-        with(
-            receiver = AddManualPage(composeUiTest = this),
-        ) {
+    fun testPeriodMenuCollapsedBeforePeriodFieldClicked() = runUltronUiTest {
+        with(AddManualPage) {
             setContent(component)
 
             clickAdditionalProperties()
@@ -311,10 +269,8 @@ class AddManualUiTest : ComposeUiTestBase() {
     }
 
     @Test
-    fun testPeriodMenuExpandedWhenPeriodFieldClicked() = runComposeUiTest {
-        with(
-            receiver = AddManualPage(composeUiTest = this),
-        ) {
+    fun testPeriodMenuExpandedWhenPeriodFieldClicked() = runUltronUiTest {
+        with(AddManualPage) {
             setContent(component)
 
             clickAdditionalProperties()
@@ -325,10 +281,8 @@ class AddManualUiTest : ComposeUiTestBase() {
     }
 
     @Test
-    fun testPeriodMenuCollapsedWhenPeriodSelected() = runComposeUiTest {
-        with(
-            receiver = AddManualPage(composeUiTest = this),
-        ) {
+    fun testPeriodMenuCollapsedWhenPeriodSelected() = runUltronUiTest {
+        with(AddManualPage) {
             setContent(component)
 
             clickAdditionalProperties()
@@ -340,10 +294,8 @@ class AddManualUiTest : ComposeUiTestBase() {
     }
 
     @Test
-    fun testCounterIsUpdated() = runComposeUiTest {
-        with(
-            receiver = AddManualPage(composeUiTest = this),
-        ) {
+    fun testCounterIsUpdated() = runUltronUiTest {
+        with(AddManualPage) {
             setContent(component)
 
             clickAdditionalProperties()
@@ -356,10 +308,8 @@ class AddManualUiTest : ComposeUiTestBase() {
     }
 
     @Test
-    fun testNoCounterErrorWhenCounterInRangeTyped() = runComposeUiTest {
-        with(
-            receiver = AddManualPage(composeUiTest = this),
-        ) {
+    fun testNoCounterErrorWhenCounterInRangeTyped() = runUltronUiTest {
+        with(AddManualPage) {
             setContent(component)
 
             clickAdditionalProperties()
@@ -373,10 +323,8 @@ class AddManualUiTest : ComposeUiTestBase() {
     }
 
     @Test
-    fun testCounterIsNotUpdatedWhenLettersTyped() = runComposeUiTest {
-        with(
-            receiver = AddManualPage(composeUiTest = this),
-        ) {
+    fun testCounterIsNotUpdatedWhenLettersTyped() = runUltronUiTest {
+        with(AddManualPage) {
             setContent(component)
 
             clickAdditionalProperties()
@@ -390,10 +338,8 @@ class AddManualUiTest : ComposeUiTestBase() {
     }
 
     @Test
-    fun testCounterIsNotUpdatedWhenLetterInserted() = runComposeUiTest {
-        with(
-            receiver = AddManualPage(composeUiTest = this),
-        ) {
+    fun testCounterIsNotUpdatedWhenLetterInserted() = runUltronUiTest {
+        with(AddManualPage) {
             setContent(component)
 
             clickAdditionalProperties()
@@ -407,10 +353,8 @@ class AddManualUiTest : ComposeUiTestBase() {
     }
 
     @Test
-    fun testCounterIsEmptiedWhenCleared() = runComposeUiTest {
-        with(
-            receiver = AddManualPage(composeUiTest = this),
-        ) {
+    fun testCounterIsEmptiedWhenCleared() = runUltronUiTest {
+        with(AddManualPage) {
             setContent(component)
 
             clickAdditionalProperties()
@@ -424,10 +368,8 @@ class AddManualUiTest : ComposeUiTestBase() {
     }
 
     @Test
-    fun testCounterErrorIsClearedWhenDigitTypedAfterClearing() = runComposeUiTest {
-        with(
-            receiver = AddManualPage(composeUiTest = this),
-        ) {
+    fun testCounterErrorIsClearedWhenDigitTypedAfterClearing() = runUltronUiTest {
+        with(AddManualPage) {
             setContent(component)
 
             clickAdditionalProperties()
@@ -443,10 +385,8 @@ class AddManualUiTest : ComposeUiTestBase() {
     }
 
     @Test
-    fun testCounterIsNotUpdatedWhenMinusTyped() = runComposeUiTest {
-        with(
-            receiver = AddManualPage(composeUiTest = this),
-        ) {
+    fun testCounterIsNotUpdatedWhenMinusTyped() = runUltronUiTest {
+        with(AddManualPage) {
             setContent(component)
 
             clickAdditionalProperties()
@@ -460,10 +400,8 @@ class AddManualUiTest : ComposeUiTestBase() {
     }
 
     @Test
-    fun testCounterIsNotUpdatedWhenDecimalFractionTyped() = runComposeUiTest {
-        with(
-            receiver = AddManualPage(composeUiTest = this),
-        ) {
+    fun testCounterIsNotUpdatedWhenDecimalFractionTyped() = runUltronUiTest {
+        with(AddManualPage) {
             setContent(component)
 
             clickAdditionalProperties()
@@ -477,10 +415,8 @@ class AddManualUiTest : ComposeUiTestBase() {
     }
 
     @Test
-    fun testCounterLeadingZeroesAreAbsorbed() = runComposeUiTest {
-        with(
-            receiver = AddManualPage(composeUiTest = this),
-        ) {
+    fun testCounterLeadingZeroesAreAbsorbed() = runUltronUiTest {
+        with(AddManualPage) {
             setContent(component)
 
             clickAdditionalProperties()
@@ -494,10 +430,8 @@ class AddManualUiTest : ComposeUiTestBase() {
     }
 
     @Test
-    fun testCounterIsUpdatedWhenDigitInsertedBeforeLeadingZero() = runComposeUiTest {
-        with(
-            receiver = AddManualPage(composeUiTest = this),
-        ) {
+    fun testCounterIsUpdatedWhenDigitInsertedBeforeLeadingZero() = runUltronUiTest {
+        with(AddManualPage) {
             setContent(component)
 
             clickAdditionalProperties()
@@ -511,10 +445,8 @@ class AddManualUiTest : ComposeUiTestBase() {
     }
 
     @Test
-    fun testCounterZeroIsReplacedWhenDigitAppendedAfterIt() = runComposeUiTest {
-        with(
-            receiver = AddManualPage(composeUiTest = this),
-        ) {
+    fun testCounterZeroIsReplacedWhenDigitAppendedAfterIt() = runUltronUiTest {
+        with(AddManualPage) {
             setContent(component)
 
             clickAdditionalProperties()
@@ -528,10 +460,8 @@ class AddManualUiTest : ComposeUiTestBase() {
     }
 
     @Test
-    fun testCounterErrorWhenCounterTooLargeForIntTyped() = runComposeUiTest {
-        with(
-            receiver = AddManualPage(composeUiTest = this),
-        ) {
+    fun testCounterErrorWhenCounterTooLargeForIntTyped() = runUltronUiTest {
+        with(AddManualPage) {
             setContent(component)
 
             clickAdditionalProperties()
@@ -545,10 +475,8 @@ class AddManualUiTest : ComposeUiTestBase() {
     }
 
     @Test
-    fun testCounterErrorIsClearedWhenCounterBecomesValid() = runComposeUiTest {
-        with(
-            receiver = AddManualPage(composeUiTest = this),
-        ) {
+    fun testCounterErrorIsClearedWhenCounterBecomesValid() = runUltronUiTest {
+        with(AddManualPage) {
             setContent(component)
 
             clickAdditionalProperties()
@@ -563,10 +491,8 @@ class AddManualUiTest : ComposeUiTestBase() {
     }
 
     @Test
-    fun testSaveButtonIsDisplayed() = runComposeUiTest {
-        with(
-            receiver = AddManualPage(composeUiTest = this),
-        ) {
+    fun testSaveButtonIsDisplayed() = runUltronUiTest {
+        with(AddManualPage) {
             setContent(component)
 
             assertSaveButtonIsDisplayed()
@@ -574,10 +500,8 @@ class AddManualUiTest : ComposeUiTestBase() {
     }
 
     @Test
-    fun testSaveButtonIsDisabledOnOpen() = runComposeUiTest {
-        with(
-            receiver = AddManualPage(composeUiTest = this),
-        ) {
+    fun testSaveButtonIsDisabledOnOpen() = runUltronUiTest {
+        with(AddManualPage) {
             setContent(component)
 
             assertSaveButtonIsDisabled()
@@ -585,10 +509,8 @@ class AddManualUiTest : ComposeUiTestBase() {
     }
 
     @Test
-    fun testSaveButtonIsDisabledWhenOnlyNameTyped() = runComposeUiTest {
-        with(
-            receiver = AddManualPage(composeUiTest = this),
-        ) {
+    fun testSaveButtonIsDisabledWhenOnlyNameTyped() = runUltronUiTest {
+        with(AddManualPage) {
             setContent(component)
 
             typeName("GitHub")
@@ -598,10 +520,8 @@ class AddManualUiTest : ComposeUiTestBase() {
     }
 
     @Test
-    fun testSaveButtonIsDisabledWhenInvalidSecretTyped() = runComposeUiTest {
-        with(
-            receiver = AddManualPage(composeUiTest = this),
-        ) {
+    fun testSaveButtonIsDisabledWhenInvalidSecretTyped() = runUltronUiTest {
+        with(AddManualPage) {
             setContent(component)
 
             typeName("GitHub")
@@ -612,10 +532,8 @@ class AddManualUiTest : ComposeUiTestBase() {
     }
 
     @Test
-    fun testSaveButtonIsEnabledWhenNameAndValidSecretTyped() = runComposeUiTest {
-        with(
-            receiver = AddManualPage(composeUiTest = this),
-        ) {
+    fun testSaveButtonIsEnabledWhenNameAndValidSecretTyped() = runUltronUiTest {
+        with(AddManualPage) {
             setContent(component)
 
             typeName("GitHub")
@@ -626,10 +544,8 @@ class AddManualUiTest : ComposeUiTestBase() {
     }
 
     @Test
-    fun testOtpIsSavedWhenSaveButtonClicked() = runComposeUiTest {
-        with(
-            receiver = AddManualPage(composeUiTest = this),
-        ) {
+    fun testOtpIsSavedWhenSaveButtonClicked() = runUltronUiTest {
+        with(AddManualPage) {
             setContent(component)
 
             typeName("GitHub")
@@ -642,10 +558,8 @@ class AddManualUiTest : ComposeUiTestBase() {
     }
 
     @Test
-    fun testHashingAlgorithmMenuCollapsedBeforeHashingAlgorithmFieldClicked() = runComposeUiTest {
-        with(
-            receiver = AddManualPage(composeUiTest = this),
-        ) {
+    fun testHashingAlgorithmMenuCollapsedBeforeHashingAlgorithmFieldClicked() = runUltronUiTest {
+        with(AddManualPage) {
             setContent(component)
 
             clickAdditionalProperties()
@@ -655,10 +569,8 @@ class AddManualUiTest : ComposeUiTestBase() {
     }
 
     @Test
-    fun testHashingAlgorithmMenuExpandedWhenHashingAlgorithmFieldClicked() = runComposeUiTest {
-        with(
-            receiver = AddManualPage(composeUiTest = this),
-        ) {
+    fun testHashingAlgorithmMenuExpandedWhenHashingAlgorithmFieldClicked() = runUltronUiTest {
+        with(AddManualPage) {
             setContent(component)
 
             clickAdditionalProperties()
@@ -669,10 +581,8 @@ class AddManualUiTest : ComposeUiTestBase() {
     }
 
     @Test
-    fun testHashingAlgorithmMenuCollapsedWhenHashingAlgorithmSelected() = runComposeUiTest {
-        with(
-            receiver = AddManualPage(composeUiTest = this),
-        ) {
+    fun testHashingAlgorithmMenuCollapsedWhenHashingAlgorithmSelected() = runUltronUiTest {
+        with(AddManualPage) {
             setContent(component)
 
             clickAdditionalProperties()

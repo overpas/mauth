@@ -1,7 +1,6 @@
 package by.overpas.mauth.feature.otp
 
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.v2.runComposeUiTest
 import by.overpas.mauth.core.otp.HashingAlgorithm
 import by.overpas.mauth.core.otp.HotpConfig
 import by.overpas.mauth.core.otp.OtpInfo
@@ -10,6 +9,7 @@ import by.overpas.mauth.feature.otp.di.OtpGraph
 import by.overpas.mauth.feature.otp.ui.OtpPage
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
+import com.atiurin.ultron.core.compose.runUltronUiTest
 import dev.zacsweers.metro.createGraphFactory
 import kotlinx.coroutines.Dispatchers
 import kotlin.test.Test
@@ -44,10 +44,8 @@ class OtpUiTest : ComposeUiTestBase() {
     private val component = graph.componentFactory.create(componentContext)
 
     @Test
-    fun computedOtpIsDisplayed() = runComposeUiTest {
-        with(
-            receiver = OtpPage(composeUiTest = this),
-        ) {
+    fun computedOtpIsDisplayed() = runUltronUiTest {
+        with(OtpPage) {
             setContent(component)
 
             assertDisplayedOtpEquals("439256")

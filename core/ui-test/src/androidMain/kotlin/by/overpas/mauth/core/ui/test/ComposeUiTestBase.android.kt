@@ -8,4 +8,4 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34])
-actual abstract class ComposeUiTestBase actual constructor() : MainThreadAssertionsDisabled()
+actual abstract class ComposeUiTestBase actual constructor() : ComposeUiTestInitSetup()

@@ -7,301 +7,238 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.assert
-import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.hasTextExactly
-import androidx.compose.ui.test.isEnabled
-import androidx.compose.ui.test.isNotEnabled
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performTextClearance
-import androidx.compose.ui.test.performTextInput
-import androidx.compose.ui.test.performTextInputSelection
-import androidx.compose.ui.test.performTextReplacement
-import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.test.waitUntilDoesNotExist
-import androidx.compose.ui.test.waitUntilExactlyOneExists
 import by.overpas.mauth.core.otp.HashingAlgorithm
 import by.overpas.mauth.core.otp.OtpType
-import by.overpas.mauth.core.ui.test.UI_TEST_TIMEOUT_MILLIS
-import by.overpas.mauth.core.ui.test.node
 import by.overpas.mauth.feature.add.manual.AddManualComponent
+import com.atiurin.ultron.core.common.options.TextContainsOption
+import com.atiurin.ultron.extensions.assertDoesNotExist
+import com.atiurin.ultron.extensions.assertIsDisplayed
+import com.atiurin.ultron.extensions.assertIsEnabled
+import com.atiurin.ultron.extensions.assertIsNotEnabled
+import com.atiurin.ultron.extensions.assertMatches
+import com.atiurin.ultron.extensions.assertTextContains
+import com.atiurin.ultron.extensions.assertTextEquals
+import com.atiurin.ultron.extensions.clearText
+import com.atiurin.ultron.extensions.click
+import com.atiurin.ultron.extensions.getNodeConfigProperty
+import com.atiurin.ultron.extensions.replaceText
+import com.atiurin.ultron.extensions.scrollTo
+import com.atiurin.ultron.extensions.setSelection
+import com.atiurin.ultron.extensions.typeText
 import kotlin.time.Duration.Companion.seconds
 
-@OptIn(ExperimentalTestApi::class)
-class AddManualPage(
-    private val composeUiTest: ComposeUiTest,
-) {
+object AddManualPage {
 
-    private val rootContainer = node(AddManualTags.ROOT_CONTAINER)
-    private val nameField = node(AddManualTags.NAME_FIELD)
-    private val nameFieldError = node(AddManualTags.NAME_FIELD_ERROR)
-    private val issuerField = node(AddManualTags.ISSUER_FIELD)
-    private val secretField = node(AddManualTags.SECRET_FIELD)
-    private val secretFieldError = node(AddManualTags.SECRET_FIELD_ERROR)
-    private val noteField = node(AddManualTags.NOTE_FIELD)
-    private val additionalPropertiesLabel = node(AddManualTags.ADDITIONAL_PROPERTIES_LABEL)
-    private val counterField = node(AddManualTags.COUNTER_FIELD)
-    private val counterFieldError = node(AddManualTags.COUNTER_FIELD_ERROR)
-    private val periodField = node(AddManualTags.PERIOD_FIELD)
-    private val periodMenu = node(AddManualTags.PERIOD_MENU)
-    private val sixtySecondsPeriodMenuItem = node(AddManualTags.periodMenuItem(60.seconds))
-    private val typeField = node(AddManualTags.TYPE_FIELD)
-    private val typeMenu = node(AddManualTags.TYPE_MENU)
-    private val hotpTypeMenuItem = node(AddManualTags.typeMenuItem(OtpType.HOTP))
-    private val hashingAlgorithmField = node(AddManualTags.HASHING_ALGORITHM_FIELD)
-    private val hashingAlgorithmMenu = node(AddManualTags.HASHING_ALGORITHM_MENU)
-    private val sha256HashingAlgorithmMenuItem = node(AddManualTags.hashingAlgorithmMenuItem(HashingAlgorithm.SHA256))
-    private val digitsField = node(AddManualTags.DIGITS_FIELD)
-    private val digitsMenu = node(AddManualTags.DIGITS_MENU)
-    private val eightDigitsMenuItem = node(AddManualTags.digitsMenuItem(8))
-    private val saveButton = node(AddManualTags.SAVE_BUTTON)
+    private val rootContainer = hasTestTag(AddManualTags.ROOT_CONTAINER)
+    private val nameField = hasTestTag(AddManualTags.NAME_FIELD)
+    private val nameFieldError = hasTestTag(AddManualTags.NAME_FIELD_ERROR)
+    private val issuerField = hasTestTag(AddManualTags.ISSUER_FIELD)
+    private val secretField = hasTestTag(AddManualTags.SECRET_FIELD)
+    private val secretFieldError = hasTestTag(AddManualTags.SECRET_FIELD_ERROR)
+    private val noteField = hasTestTag(AddManualTags.NOTE_FIELD)
+    private val additionalPropertiesLabel = hasTestTag(AddManualTags.ADDITIONAL_PROPERTIES_LABEL)
+    private val counterField = hasTestTag(AddManualTags.COUNTER_FIELD)
+    private val counterFieldError = hasTestTag(AddManualTags.COUNTER_FIELD_ERROR)
+    private val periodField = hasTestTag(AddManualTags.PERIOD_FIELD)
+    private val periodMenu = hasTestTag(AddManualTags.PERIOD_MENU)
+    private val sixtySecondsPeriodMenuItem = hasTestTag(AddManualTags.periodMenuItem(60.seconds))
+    private val typeField = hasTestTag(AddManualTags.TYPE_FIELD)
+    private val typeMenu = hasTestTag(AddManualTags.TYPE_MENU)
+    private val hotpTypeMenuItem = hasTestTag(AddManualTags.typeMenuItem(OtpType.HOTP))
+    private val hashingAlgorithmField = hasTestTag(AddManualTags.HASHING_ALGORITHM_FIELD)
+    private val hashingAlgorithmMenu = hasTestTag(AddManualTags.HASHING_ALGORITHM_MENU)
+    private val sha256HashingAlgorithmMenuItem = hasTestTag(AddManualTags.hashingAlgorithmMenuItem(HashingAlgorithm.SHA256))
+    private val digitsField = hasTestTag(AddManualTags.DIGITS_FIELD)
+    private val digitsMenu = hasTestTag(AddManualTags.DIGITS_MENU)
+    private val eightDigitsMenuItem = hasTestTag(AddManualTags.digitsMenuItem(8))
+    private val saveButton = hasTestTag(AddManualTags.SAVE_BUTTON)
 
-    fun setContent(component: AddManualComponent) = with(composeUiTest) {
-        setContent {
-            AddManualUi(
-                component = component,
-                modifier = Modifier.fillMaxSize(),
-            )
-        }
+    @OptIn(ExperimentalTestApi::class)
+    fun ComposeUiTest.setContent(component: AddManualComponent) = setContent {
+        AddManualUi(
+            component = component,
+            modifier = Modifier.fillMaxSize(),
+        )
     }
 
-    fun typeName(name: String) = with(composeUiTest) {
-        nameField()
-            .performTextInput(name)
+    fun typeName(name: String) {
+        nameField.typeText(name)
     }
 
-    fun typeEmptyName() = with(composeUiTest) {
-        nameField()
-            .performTextInput("?")
-        nameField()
-            .performTextClearance()
+    fun typeEmptyName() {
+        nameField.typeText("?")
+        nameField.clearText()
     }
 
-    fun typeIssuer(issuer: String) = with(composeUiTest) {
-        issuerField()
-            .performTextInput(issuer)
+    fun typeIssuer(issuer: String) {
+        issuerField.typeText(issuer)
     }
 
-    fun typeSecret(secret: String) = with(composeUiTest) {
-        secretField()
-            .performTextInput(secret)
+    fun typeSecret(secret: String) {
+        secretField.typeText(secret)
     }
 
-    fun typeEmptySecret() = with(composeUiTest) {
-        secretField()
-            .performTextInput("?")
-        secretField()
-            .performTextClearance()
+    fun typeEmptySecret() {
+        secretField.typeText("?")
+        secretField.clearText()
     }
 
-    fun typeNote(note: String) = with(composeUiTest) {
-        noteField()
-            .performTextInput(note)
+    fun typeNote(note: String) {
+        noteField.typeText(note)
     }
 
-    fun clickAdditionalProperties() = with(composeUiTest) {
-        additionalPropertiesLabel()
-            .performClick()
+    fun clickAdditionalProperties() {
+        additionalPropertiesLabel.click()
     }
 
-    fun clickType() = with(composeUiTest) {
-        typeField()
-            .performClick()
+    fun clickType() {
+        typeField.click()
     }
 
-    fun clickHotpType() = with(composeUiTest) {
-        hotpTypeMenuItem()
-            .performClick()
+    fun clickHotpType() {
+        hotpTypeMenuItem.click()
     }
 
-    fun clickDigits() = with(composeUiTest) {
-        digitsField()
-            .performClick()
+    fun clickDigits() {
+        digitsField.click()
     }
 
-    fun clickEightDigits() = with(composeUiTest) {
-        eightDigitsMenuItem()
-            .performClick()
+    fun clickEightDigits() {
+        eightDigitsMenuItem.click()
     }
 
-    fun clickPeriod() = with(composeUiTest) {
-        periodField()
-            .performClick()
+    fun clickPeriod() {
+        periodField.click()
     }
 
-    fun clickSixtySecondsPeriod() = with(composeUiTest) {
-        sixtySecondsPeriodMenuItem()
-            .performClick()
+    fun clickSixtySecondsPeriod() {
+        sixtySecondsPeriodMenuItem.click()
     }
 
-    fun typeCounter(counter: String) = with(composeUiTest) {
-        counterField()
-            .performTextReplacement(counter)
+    fun typeCounter(counter: String) {
+        counterField.replaceText(counter)
     }
 
-    fun insertIntoCounter(counter: String) = with(composeUiTest) {
-        counterField()
-            .performTextInput(counter)
+    fun insertIntoCounter(counter: String) {
+        counterField.typeText(counter)
     }
 
-    fun insertAtEndOfCounter(counter: String) = with(composeUiTest) {
-        val currentLength = counterField()
-            .fetchSemanticsNode()
-            .config[SemanticsProperties.EditableText]
+    fun insertAtEndOfCounter(counter: String) {
+        val currentLength = counterField
+            .getNodeConfigProperty(SemanticsProperties.EditableText)
             .text
             .length
-        counterField()
-            .performTextInputSelection(TextRange(currentLength))
-        counterField()
-            .performTextInput(counter)
+        counterField.setSelection(currentLength, currentLength, false)
+        counterField.typeText(counter)
     }
 
-    fun clearCounter() = with(composeUiTest) {
-        counterField()
-            .performTextClearance()
+    fun clearCounter() {
+        counterField.clearText()
     }
 
-    fun clickHashingAlgorithm() = with(composeUiTest) {
-        hashingAlgorithmField()
-            .performClick()
+    fun clickHashingAlgorithm() {
+        hashingAlgorithmField.click()
     }
 
-    fun clickSha256HashingAlgorithm() = with(composeUiTest) {
-        sha256HashingAlgorithmMenuItem()
-            .performClick()
+    fun clickSha256HashingAlgorithm() {
+        sha256HashingAlgorithmMenuItem.click()
     }
 
-    fun clickSave() = with(composeUiTest) {
-        saveButton()
-            .performClick()
+    fun clickSave() {
+        saveButton.click()
     }
 
-    fun assertSaveButtonIsDisplayed() = with(composeUiTest) {
-        saveButton()
-            .performScrollTo()
+    fun assertSaveButtonIsDisplayed() {
+        saveButton
+            .scrollTo()
             .assertIsDisplayed()
     }
 
-    fun assertSaveButtonIsEnabled() = with(composeUiTest) {
-        waitUntilExactlyOneExists(
-            matcher = hasTestTag(AddManualTags.SAVE_BUTTON) and isEnabled(),
-        )
+    fun assertSaveButtonIsEnabled() {
+        saveButton.assertIsEnabled()
     }
 
-    fun assertSaveButtonIsDisabled() = with(composeUiTest) {
-        waitUntilExactlyOneExists(
-            matcher = hasTestTag(AddManualTags.SAVE_BUTTON) and isNotEnabled(),
-        )
+    fun assertSaveButtonIsDisabled() {
+        saveButton.assertIsNotEnabled()
     }
 
-    fun assertAddManualRootContainerIsDisplayed() = with(composeUiTest) {
-        rootContainer()
+    fun assertAddManualRootContainerIsDisplayed() {
+        rootContainer.assertIsDisplayed()
+    }
+
+    fun assertNameFieldIsDisplayed() {
+        nameField.assertIsDisplayed()
+    }
+
+    fun assertNameEquals(name: String) {
+        nameField.assertTextEquals(name)
+    }
+
+    fun assertNameErrorIsDisplayed() {
+        nameFieldError.assertIsDisplayed()
+    }
+
+    fun assertNameErrorIsNotDisplayed() {
+        nameFieldError.assertDoesNotExist()
+    }
+
+    fun assertIssuerEquals(issuer: String) {
+        issuerField.assertTextEquals(issuer)
+    }
+
+    fun assertSecretEquals(secret: String) {
+        secretField.assertTextEquals(secret)
+    }
+
+    fun assertNoteEquals(note: String) {
+        noteField.assertTextEquals(note)
+    }
+
+    fun assertSecretErrorIsDisplayed() {
+        secretFieldError.assertIsDisplayed()
+    }
+
+    fun assertDigitsEquals(digits: String) {
+        digitsField.assertTextContains(digits)
+    }
+
+    fun assertPeriodEquals(period: String) {
+        periodField.assertTextContains(period)
+    }
+
+    fun assertCounterEquals(counter: String) {
+        counterField.assertTextEquals(counter)
+    }
+
+    fun assertCounterIsEmpty() {
+        counterField.assertTextEquals("")
+    }
+
+    fun assertCounterErrorIsDisplayed() {
+        counterFieldError
+            .scrollTo()
             .assertIsDisplayed()
     }
 
-    fun assertNameFieldIsDisplayed() = with(composeUiTest) {
-        nameField()
-            .assertIsDisplayed()
+    fun assertCounterErrorIsNotDisplayed() {
+        counterFieldError.assertDoesNotExist()
     }
 
-    fun assertNameEquals(name: String) = with(composeUiTest) {
-        waitUntilExactlyOneExists(
-            matcher = hasTestTag(AddManualTags.NAME_FIELD) and hasTextExactly(name),
-        )
+    fun assertCounterErrorMentions(bound: String) {
+        counterFieldError.assertTextContains(bound, TextContainsOption(substring = true))
     }
 
-    fun assertNameErrorIsDisplayed() = with(composeUiTest) {
-        nameFieldError()
-            .assertIsDisplayed()
+    fun assertIssuerFieldIsDisplayed() {
+        issuerField.assertIsDisplayed()
     }
 
-    fun assertNameErrorIsNotDisplayed() = with(composeUiTest) {
-        waitUntilDoesNotExist(
-            matcher = hasTestTag(AddManualTags.NAME_FIELD_ERROR),
-        )
+    fun assertSecretFieldIsDisplayed() {
+        secretField.assertIsDisplayed()
     }
 
-    fun assertIssuerEquals(issuer: String) = with(composeUiTest) {
-        waitUntilExactlyOneExists(
-            matcher = hasTestTag(AddManualTags.ISSUER_FIELD) and hasTextExactly(issuer),
-        )
-    }
-
-    fun assertSecretEquals(secret: String) = with(composeUiTest) {
-        waitUntilExactlyOneExists(
-            matcher = hasTestTag(AddManualTags.SECRET_FIELD) and hasTextExactly(secret),
-        )
-    }
-
-    fun assertNoteEquals(note: String) = with(composeUiTest) {
-        waitUntilExactlyOneExists(
-            matcher = hasTestTag(AddManualTags.NOTE_FIELD) and hasTextExactly(note),
-        )
-    }
-
-    fun assertSecretErrorIsDisplayed() = with(composeUiTest) {
-        secretFieldError()
-            .assertIsDisplayed()
-    }
-
-    fun assertDigitsEquals(digits: String) = with(composeUiTest) {
-        waitUntilExactlyOneExists(
-            matcher = hasTestTag(AddManualTags.DIGITS_FIELD) and hasText(digits),
-        )
-    }
-
-    fun assertPeriodEquals(period: String) = with(composeUiTest) {
-        waitUntilExactlyOneExists(
-            matcher = hasTestTag(AddManualTags.PERIOD_FIELD) and hasText(period),
-        )
-    }
-
-    fun assertCounterEquals(counter: String) = with(composeUiTest) {
-        waitUntilExactlyOneExists(
-            matcher = hasTestTag(AddManualTags.COUNTER_FIELD) and hasTextExactly(counter),
-        )
-    }
-
-    fun assertCounterIsEmpty() = with(composeUiTest) {
-        waitUntilExactlyOneExists(
-            matcher = hasTestTag(AddManualTags.COUNTER_FIELD) and hasTextExactly(""),
-        )
-    }
-
-    fun assertCounterErrorIsDisplayed() = with(composeUiTest) {
-        counterFieldError()
-            .performScrollTo()
-            .assertIsDisplayed()
-    }
-
-    fun assertCounterErrorIsNotDisplayed() = with(composeUiTest) {
-        waitUntilDoesNotExist(
-            matcher = hasTestTag(AddManualTags.COUNTER_FIELD_ERROR),
-        )
-    }
-
-    fun assertCounterErrorMentions(bound: String) = with(composeUiTest) {
-        waitUntilExactlyOneExists(
-            matcher = hasTestTag(AddManualTags.COUNTER_FIELD_ERROR) and hasText(bound, substring = true),
-        )
-    }
-
-    fun assertIssuerFieldIsDisplayed() = with(composeUiTest) {
-        issuerField()
-            .assertIsDisplayed()
-    }
-
-    fun assertSecretFieldIsDisplayed() = with(composeUiTest) {
-        secretField()
-            .assertIsDisplayed()
-    }
-
-    fun assertNoteFieldIsDisplayed() = with(composeUiTest) {
-        noteField()
-            .assertIsDisplayed()
+    fun assertNoteFieldIsDisplayed() {
+        noteField.assertIsDisplayed()
     }
 
     fun assertOnlyTotpAdditionalFieldsAreDisplayed() {
@@ -320,84 +257,63 @@ class AddManualPage(
         assertCounterFieldDisplayed()
     }
 
-    fun assertTypeFieldDisplayed() = with(composeUiTest) {
-        typeField()
-            .assertIsDisplayed()
+    fun assertTypeFieldDisplayed() {
+        typeField.assertIsDisplayed()
     }
 
-    fun assertHashingAlgorithmFieldDisplayed() = with(composeUiTest) {
-        hashingAlgorithmField()
-            .assertIsDisplayed()
+    fun assertHashingAlgorithmFieldDisplayed() {
+        hashingAlgorithmField.assertIsDisplayed()
     }
 
-    fun assertPeriodFieldDisplayed() = with(composeUiTest) {
-        periodField()
-            .assertIsDisplayed()
+    fun assertPeriodFieldDisplayed() {
+        periodField.assertIsDisplayed()
     }
 
-    fun assertPeriodFieldNotDisplayed() = with(composeUiTest) {
-        waitUntilDoesNotExist(
-            matcher = hasTestTag(AddManualTags.PERIOD_FIELD),
-        )
+    fun assertPeriodFieldNotDisplayed() {
+        periodField.assertDoesNotExist()
     }
 
-    fun assertDigitsFieldDisplayed() = with(composeUiTest) {
-        digitsField()
-            .assertIsDisplayed()
+    fun assertDigitsFieldDisplayed() {
+        digitsField.assertIsDisplayed()
     }
 
-    fun assertCounterFieldDisplayed() = with(composeUiTest) {
-        counterField()
-            .assertIsDisplayed()
+    fun assertCounterFieldDisplayed() {
+        counterField.assertIsDisplayed()
     }
 
-    fun assertCounterFieldNotDisplayed() = with(composeUiTest) {
-        waitUntilDoesNotExist(
-            matcher = hasTestTag(AddManualTags.COUNTER_FIELD),
-        )
+    fun assertCounterFieldNotDisplayed() {
+        counterField.assertDoesNotExist()
     }
 
-    fun assertTypeMenuExpanded() = with(composeUiTest) {
-        typeMenu()
-            .assert(SemanticsMatcher.keyIsDefined(SemanticsActions.Collapse))
+    fun assertTypeMenuExpanded() {
+        typeMenu.assertMatches(SemanticsMatcher.keyIsDefined(SemanticsActions.Collapse))
     }
 
-    fun assertTypeMenuCollapsed() = with(composeUiTest) {
-        waitUntilDoesNotExist(
-            matcher = hasTestTag(AddManualTags.TYPE_MENU),
-        )
+    fun assertTypeMenuCollapsed() {
+        typeMenu.assertDoesNotExist()
     }
 
-    fun assertPeriodMenuExpanded() = with(composeUiTest) {
-        periodMenu()
-            .assert(SemanticsMatcher.keyIsDefined(SemanticsActions.Collapse))
+    fun assertPeriodMenuExpanded() {
+        periodMenu.assertMatches(SemanticsMatcher.keyIsDefined(SemanticsActions.Collapse))
     }
 
-    fun assertPeriodMenuCollapsed() = with(composeUiTest) {
-        waitUntilDoesNotExist(
-            matcher = hasTestTag(AddManualTags.PERIOD_MENU),
-        )
+    fun assertPeriodMenuCollapsed() {
+        periodMenu.assertDoesNotExist()
     }
 
-    fun assertDigitsMenuExpanded() = with(composeUiTest) {
-        digitsMenu()
-            .assert(SemanticsMatcher.keyIsDefined(SemanticsActions.Collapse))
+    fun assertDigitsMenuExpanded() {
+        digitsMenu.assertMatches(SemanticsMatcher.keyIsDefined(SemanticsActions.Collapse))
     }
 
-    fun assertDigitsMenuCollapsed() = with(composeUiTest) {
-        waitUntilDoesNotExist(
-            matcher = hasTestTag(AddManualTags.DIGITS_MENU),
-        )
+    fun assertDigitsMenuCollapsed() {
+        digitsMenu.assertDoesNotExist()
     }
 
-    fun assertHashingAlgorithmMenuExpanded() = with(composeUiTest) {
-        hashingAlgorithmMenu()
-            .assert(SemanticsMatcher.keyIsDefined(SemanticsActions.Collapse))
+    fun assertHashingAlgorithmMenuExpanded() {
+        hashingAlgorithmMenu.assertMatches(SemanticsMatcher.keyIsDefined(SemanticsActions.Collapse))
     }
 
-    fun assertHashingAlgorithmMenuCollapsed() = with(composeUiTest) {
-        waitUntilDoesNotExist(
-            matcher = hasTestTag(AddManualTags.HASHING_ALGORITHM_MENU),
-        )
+    fun assertHashingAlgorithmMenuCollapsed() {
+        hashingAlgorithmMenu.assertDoesNotExist()
     }
 }
