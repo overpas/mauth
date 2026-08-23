@@ -334,3 +334,8 @@ cannot see and the app StackOverflows at launch instead of failing to compile.
 Always `git add` any file you create, as soon as you create it. New files left untracked
 are invisible to `git diff` and easy to lose. This is staging only — do not commit unless
 asked.
+
+## Editing this file
+
+One or two lines per entry: the rule, not the reasoning. When a change sets a convention,
+propose the edit unprompted, in the same turn.
