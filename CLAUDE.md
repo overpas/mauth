@@ -41,10 +41,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ./gradlew connectedAndroidTest               # UI tests on a running emulator/device
 
 ./scripts/ios-e2e.sh                         # iOS e2e tests on a simulator (XCUITest)
+
+./gradlew koverHtmlReport                    # coverage report at build/reports/kover/
+./gradlew koverVerify                        # fails under 80% line coverage
 ```
 
 Prefer `:shared:jvmTest` for rapid feedback on shared logic changes; run `allTests`
 before pushing.
+
+Coverage is Kover: a module opts in via the `code-coverage` convention plugin (`kmp-lib`
+applies it); `code-coverage-aggregation` on the root holds the 80% rule and the filters that
+drop `di`, generated code and `tags`/`ui-test`. After editing filters: `--no-build-cache`.
 
 ### Where a test goes
 

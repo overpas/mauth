@@ -6,6 +6,7 @@ plugins {
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.metro)
     alias(libs.plugins.kotlinx.serialization)
+    id("code-coverage")
 }
 
 dependencies {

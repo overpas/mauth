@@ -16,6 +16,7 @@ dependencies {
     implementation(libs.plugins.compose.multiplatform.toDep())
     implementation(libs.plugins.compose.compiler.toDep())
     implementation(libs.plugins.metro.toDep())
+    implementation(libs.plugins.kover.toDep())
 }
 
 fun Provider<PluginDependency>.toDep() = map {
