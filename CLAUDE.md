@@ -344,5 +344,5 @@ asked.
 
 ## Editing this file
 
-One or two lines per entry: the rule, not the reasoning. When a change sets a convention,
-propose the edit unprompted, in the same turn.
+One to three sentences per entry: the rule, not the reasoning — rationale belongs in the
+commit message. When a change sets a convention, propose the edit unprompted, in the same turn.
