@@ -17,6 +17,7 @@ kotlin {
         androidMain.dependencies {
             implementation(libs.androidx.test.ext.junit)
             implementation(libs.robolectric.annotations)
+            implementation(libs.ultron.allure)
         }
     }
 }

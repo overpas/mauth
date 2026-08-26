@@ -81,6 +81,7 @@ mvikotlin-logging = { module = "com.arkivanov.mvikotlin:mvikotlin-logging", vers
 mvikotlin-extensions-coroutines = { module = "com.arkivanov.mvikotlin:mvikotlin-extensions-coroutines", version.ref = "mvikotlin" }
 encoding-base32 = { module = "io.matthewnelson.encoding:base32", version.ref = "encoding" }
 ultron-compose = { module = "com.atiurin:ultron-compose", version.ref = "ultron" }
+ultron-allure = { module = "com.atiurin:ultron-allure", version.ref = "ultron" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

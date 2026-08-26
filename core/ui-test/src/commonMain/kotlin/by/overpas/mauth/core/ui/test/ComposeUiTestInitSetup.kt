@@ -6,6 +6,6 @@ abstract class ComposeUiTestInitSetup {
 
     init {
         isAssertOnMainThreadEnabled = false
-        configureUltron()
+        configureCompose()
     }
 }

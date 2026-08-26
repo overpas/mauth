@@ -34,6 +34,7 @@ dependencies {
     androidTestImplementation(projects.feature.add.manual.uiTest)
     androidTestImplementation(libs.androidx.compose.ui.test.junit)
     androidTestImplementation(libs.ultron.compose)
+    androidTestImplementation(libs.ultron.allure)
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.test.runner)
@@ -53,8 +54,8 @@ android {
         targetSdk = libs.versions.android.target.sdk.get().toInt()
         versionCode = 1
         versionName = "1.0"
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        testInstrumentationRunnerArguments["clearPackageData"] = "true"
+        testInstrumentationRunner = "com.atiurin.ultron.allure.UltronAllureTestRunner"
+//        testInstrumentationRunnerArguments["clearPackageData"] = "true"
     }
     testOptions {
         execution = "ANDROIDX_TEST_ORCHESTRATOR"
