@@ -40,6 +40,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ./gradlew connectedAndroidTest               # UI tests on a running emulator/device
 
+./scripts/android-e2e-test.sh                # Android e2e tests + Allure report
 ./scripts/ios-e2e.sh                         # iOS e2e tests on a simulator (XCUITest)
 
 ./gradlew koverHtmlReport                    # coverage report at build/reports/kover/
@@ -119,7 +120,7 @@ Compose UI tests extend `ComposeUiTestBase` from `:core:ui-test`. Add
 `implementation(projects.core.uiTest)` to the module's `commonTest` dependencies and
 import `by.overpas.mauth.core.ui.test.ComposeUiTestBase`. Its common supertype
 `ComposeUiTestInitSetup` already sets MviKotlin's `isAssertOnMainThreadEnabled` to
-`false` and applies the Ultron config via `configureUltron()` — never set that flag or that
+`false` and applies the Ultron config via `configureCompose()` — never set that flag or that
 timeout again in a test. A module whose tests use Ultron also needs
 `implementation(libs.ultron.compose)`, because `:core:ui-test` takes it as `implementation`.
 
@@ -148,10 +149,11 @@ module's `src/uiTest/` instead.
 
 Three things about this source set differ from the per-feature UI tests:
 
-- Isolation comes from Android Test Orchestrator with `clearPackageData`, configured in
-  `androidApp/build.gradle.kts`. Each test gets a wiped app and a new process — the
-  `AppScope` graph caches its `SqlDriver` for the life of the process, so nothing short of
-  a restart gives the next test a clean database.
+- Isolation comes from `pm clear` in `scripts/android-e2e-test.sh`, which runs once before
+  the whole run. Orchestrator still gives each test its own process — the `AppScope` graph
+  caches its `SqlDriver` for the life of the process — but tests within a run share app data.
+  Do not add `clearPackageData` back: it wipes the Allure results Ultron writes into the
+  app's files directory mid-run.
 - A test drives the real `MainActivity` through `runAndroidComposeUiTest<MainActivity>`, so it
   builds the page objects it needs and never calls `setContent` on them.
 - Back navigation goes through `SystemNavigation.pressBack(activity)`. `Espresso.pressBack()`
@@ -159,6 +161,15 @@ Three things about this source set differ from the per-feature UI tests:
 
 The only code that lives here is the tests themselves and `SystemNavigation`. Page objects come
 from the features' `ui-test` modules, declared in `androidApp/build.gradle.kts`.
+
+Run e2e tests through `./scripts/android-e2e-test.sh`, which wraps `connectedAndroidTest` with
+`-Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true` — without it AGP uninstalls the
+app before the Allure results can be read — then streams the results out with `run-as` and `tar`
+and generates the report into `.allure/reports`. The runner is `UltronAllureTestRunner`; a test
+calls `configureAllure()` from `:core:ui-test` after `configureInstrumentedTest()` and wraps its
+actions in `step("…") { }` blocks. `configureAllure()` is `applyRecommended()` alone, which already
+registers the screenshot and window-hierarchy listeners for failures — never register them by hand,
+`addListener` de-duplicates by listener class and a manual call only narrows the policy.
 
 ### iOS end-to-end tests
 
@@ -177,7 +188,7 @@ needs to — run `open -a Simulator` first if you want to watch it happen.
 
 The script boots the simulator, `simctl uninstall`s the app and then runs `xcodebuild test`
 against the shared `iosAppUITests` scheme — the uninstall is what gives a test the fresh
-install Android gets from Orchestrator's `clearPackageData`. The scheme is named after the
+install Android gets from `pm clear` in `scripts/android-e2e-test.sh`. The scheme is named after the
 test target rather than the app because a developer's own `iosApp` scheme in `xcuserdata`
 shadows a shared scheme of the same name and has no test action.
 
@@ -234,8 +245,8 @@ Use the Ultron name for an operation, not the Compose one: `click`, `typeText`, 
 A test enters Ultron through `runUltronUiTest { }` — a drop-in for `runComposeUiTest`, still
 `@ExperimentalTestApi`, which installs the test environment Ultron's operations read from. A test
 that drives an already-running app builds its own `ComposeUiTest` instead (the e2e test uses
-`runAndroidComposeUiTest<MainActivity>`) and must call `initUltron()` from `:core:ui-test` as its
-first statement.
+`runAndroidComposeUiTest<MainActivity>`) and must call `configureInstrumentedTest()` from
+`:core:ui-test` as its first statement.
 
 ### No helper functions in tests
 

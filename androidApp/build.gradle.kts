@@ -55,7 +55,6 @@ android {
         versionCode = 1
         versionName = "1.0"
         testInstrumentationRunner = "com.atiurin.ultron.allure.UltronAllureTestRunner"
-//        testInstrumentationRunnerArguments["clearPackageData"] = "true"
     }
     testOptions {
         execution = "ANDROIDX_TEST_ORCHESTRATOR"
