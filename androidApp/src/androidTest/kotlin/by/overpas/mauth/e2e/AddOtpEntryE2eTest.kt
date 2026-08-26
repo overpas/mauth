@@ -1,10 +1,8 @@
 package by.overpas.mauth.e2e
 
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.v2.runAndroidComposeUiTest
 import by.overpas.mauth.MainActivity
-import by.overpas.mauth.core.ui.test.configureAllure
-import by.overpas.mauth.core.ui.test.configureInstrumentedTest
+import by.overpas.mauth.core.ui.test.runE2eTest
 import by.overpas.mauth.feature.add.manual.ui.AddManualPage
 import by.overpas.mauth.feature.main.menu.ui.MainMenuPage
 import by.overpas.mauth.feature.otp.ui.OtpPage
@@ -15,10 +13,7 @@ import org.junit.Test
 class AddOtpEntryE2eTest {
 
     @Test
-    fun otpCodeIsDisplayedAfterEntryIsAddedManually() = runAndroidComposeUiTest<MainActivity> {
-        configureInstrumentedTest()
-        configureAllure()
-
+    fun otpCodeIsDisplayedAfterEntryIsAddedManually() = runE2eTest<MainActivity> {
         step("Click Add button") {
             MainMenuPage.clickAddButton()
         }

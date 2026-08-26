@@ -136,73 +136,24 @@ Robolectric adds support, and never add `libs.robolectric` proper to `androidMai
 
 ### End-to-end tests
 
-`androidApp/src/androidTest/` holds tests that drive the whole installed app — real
-database, real DI graph, real navigation. **No fakes, no mocks, no seeded data**: a test
-starts from what a fresh install starts from. Anything that needs a fake belongs in a
-module's `src/uiTest/` instead.
+`androidApp/src/androidTest/` holds tests that drive the whole installed app.
 
 ```bash
-./gradlew :androidApp:connectedAndroidTest     # all e2e tests
+./scripts/android-e2e-test.sh                  # all e2e tests, report in .allure/reports
 ./gradlew :androidApp:connectedAndroidTest \
   -Pandroid.testInstrumentationRunnerArguments.class=by.overpas.mauth.e2e.SomeTest
 ```
 
-Three things about this source set differ from the per-feature UI tests:
-
-- Isolation comes from `pm clear` in `scripts/android-e2e-test.sh`, which runs once before
-  the whole run. Orchestrator still gives each test its own process — the `AppScope` graph
-  caches its `SqlDriver` for the life of the process — but tests within a run share app data.
-  Do not add `clearPackageData` back: it wipes the Allure results Ultron writes into the
-  app's files directory mid-run.
-- A test drives the real `MainActivity` through `runAndroidComposeUiTest<MainActivity>`, so it
-  builds the page objects it needs and never calls `setContent` on them.
-- Back navigation goes through `SystemNavigation.pressBack(activity)`. `Espresso.pressBack()`
-  does not work — the app is opted into predictive back, which swallows injected key events.
-
-The only code that lives here is the tests themselves and `SystemNavigation`. Page objects come
-from the features' `ui-test` modules, declared in `androidApp/build.gradle.kts`.
-
-Run e2e tests through `./scripts/android-e2e-test.sh`, which wraps `connectedAndroidTest` with
-`-Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true` — without it AGP uninstalls the
-app before the Allure results can be read — then streams the results out with `run-as` and `tar`
-and generates the report into `.allure/reports`. The runner is `UltronAllureTestRunner`; a test
-calls `configureAllure()` from `:core:ui-test` after `configureInstrumentedTest()` and wraps its
-actions in `step("…") { }` blocks. `configureAllure()` is `applyRecommended()` alone, which already
-registers the screenshot and window-hierarchy listeners for failures — never register them by hand,
-`addListener` de-duplicates by listener class and a manual call only narrows the policy.
-
 ### iOS end-to-end tests
 
 `iosApp/iosAppUITests/` mirrors `androidApp/src/androidTest/` in XCUITest: the same scenario
-against the same app, driven through the same test tags.
+against the same app.
 
 ```bash
 ./scripts/ios-e2e.sh                                  # all iOS e2e tests
 DEVICE="iPhone 17e" ./scripts/ios-e2e.sh              # on another simulator
 ./scripts/ios-e2e.sh -only-testing:iosAppUITests/AddOtpEntryE2eTest
 ```
-
-The run is headless: `simctl boot` starts the device's processes, while Simulator.app is only
-a GUI client that attaches to an already-booted device. Nothing opens on screen and nothing
-needs to — run `open -a Simulator` first if you want to watch it happen.
-
-The script boots the simulator, `simctl uninstall`s the app and then runs `xcodebuild test`
-against the shared `iosAppUITests` scheme — the uninstall is what gives a test the fresh
-install Android gets from `pm clear` in `scripts/android-e2e-test.sh`. The scheme is named after the
-test target rather than the app because a developer's own `iosApp` scheme in `xcuserdata`
-shadows a shared scheme of the same name and has no test action.
-
-Compose Multiplatform exports `Modifier.testTag` as the iOS `accessibilityIdentifier` with no
-configuration, so the Swift page objects address exactly the tags the Kotlin ones do, read
-from the `Shared` framework: `MainMenuTags.shared.ADD_BUTTON`.
-
-Swift page objects live in `iosApp/iosAppUITests/Pages/`, one per feature, mirroring the
-Kotlin page object's method names. They never touch `XCUIElement` directly — every locator is
-a `Node(<tag>)`, whose `click`, `typeText`, `assertIsDisplayed` and `assertTextIsNotEmpty`
-each wait up to a timeout. That waiting is what Ultron's retry is on the Compose side, and it
-is why **no wait belongs in a Swift test body** either. Typing goes through
-`XCUIApplication().typeText` after a tap, because Compose routes iOS keyboard input through
-its own hidden text field.
 
 ### Test method naming
 
@@ -243,10 +194,8 @@ Use the Ultron name for an operation, not the Compose one: `click`, `typeText`, 
 `clearText`, `scrollTo`, `setSelection`, `assertMatches`, `getNodeConfigProperty`.
 
 A test enters Ultron through `runUltronUiTest { }` — a drop-in for `runComposeUiTest`, still
-`@ExperimentalTestApi`, which installs the test environment Ultron's operations read from. A test
-that drives an already-running app builds its own `ComposeUiTest` instead (the e2e test uses
-`runAndroidComposeUiTest<MainActivity>`) and must call `configureInstrumentedTest()` from
-`:core:ui-test` as its first statement.
+`@ExperimentalTestApi`, which installs the test environment Ultron's operations read from. An
+e2e test enters through `runE2eTest<MainActivity> { }` from `:core:ui-test` instead.
 
 ### No helper functions in tests
 
