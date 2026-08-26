@@ -41,7 +41,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ./gradlew connectedAndroidTest               # UI tests on a running emulator/device
 
 ./scripts/android-e2e-test.sh                # Android e2e tests + Allure report
-./scripts/ios-e2e.sh                         # iOS e2e tests on a simulator (XCUITest)
+./scripts/ios-e2e.sh                         # iOS e2e tests + Allure report
 
 ./gradlew koverHtmlReport                    # coverage report at build/reports/kover/
 ./gradlew koverVerify                        # fails under 80% line coverage
@@ -139,7 +139,7 @@ Robolectric adds support, and never add `libs.robolectric` proper to `androidMai
 `androidApp/src/androidTest/` holds tests that drive the whole installed app.
 
 ```bash
-./scripts/android-e2e-test.sh                  # all e2e tests, report in .allure/reports
+./scripts/android-e2e-test.sh                  # all e2e tests, report in .allure/android/reports
 ./gradlew :androidApp:connectedAndroidTest \
   -Pandroid.testInstrumentationRunnerArguments.class=by.overpas.mauth.e2e.SomeTest
 ```
@@ -150,10 +150,16 @@ Robolectric adds support, and never add `libs.robolectric` proper to `androidMai
 against the same app.
 
 ```bash
-./scripts/ios-e2e.sh                                  # all iOS e2e tests
+./scripts/ios-e2e.sh                                  # all iOS e2e tests, report in .allure/ios/reports
 DEVICE="iPhone 17e" ./scripts/ios-e2e.sh              # on another simulator
 ./scripts/ios-e2e.sh -only-testing:iosAppUITests/AddOtpEntryE2eTest
 ```
+
+The script passes `-resultBundlePath` to `xcodebuild` and hands the resulting `.xcresult` to
+Allure 3, whose built-in xcresult reader needs no Allure dependency in the Xcode project.
+Name each phase of a test with `step("…") { }` from `iosAppUITests/Allure/Step.swift` — an
+`XCTContext.runActivity` shim mirroring Ultron's `step`, which the reader turns into an Allure
+step — using the same step names as the Kotlin test.
 
 ### Test method naming
 

@@ -5,18 +5,23 @@ final class AddOtpEntryE2eTest: XCTestCase {
     func testOtpCodeIsDisplayedAfterEntryIsAddedManually() {
         XCUIApplication().launch()
 
-        MainMenuPage.clickAddButton()
+        step("Click Add button") {
+            MainMenuPage.clickAddButton()
+        }
 
-        AddManualPage.typeName("alice@example.com")
+        step("Enter OTP data") {
+            AddManualPage.typeName("alice@example.com")
+            AddManualPage.typeIssuer("Example")
+            AddManualPage.typeSecret("JBSWY3DPEHPK3PXP")
+        }
 
-        AddManualPage.typeIssuer("Example")
+        step("Click Save button") {
+            AddManualPage.clickSave()
+            MainMenuPage.assertMainMenuRootContainerIsDisplayed()
+        }
 
-        AddManualPage.typeSecret("JBSWY3DPEHPK3PXP")
-
-        AddManualPage.clickSave()
-
-        MainMenuPage.assertMainMenuRootContainerIsDisplayed()
-
-        OtpPage.assertOtpIsNotEmpty()
+        step("Assert non-empty OTP is displayed") {
+            OtpPage.assertOtpIsNotEmpty()
+        }
     }
 }
