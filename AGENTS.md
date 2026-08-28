@@ -4,6 +4,12 @@
 
 Always invoke /who-am-i skill at the start of a dialog/chat/thread
 
+## Constitution
+
+`CONSTITUTION.md` holds the non-negotiable principles of the project, and it overrules this file.
+Read it before you write a spec, a plan, or code. When a task conflicts with a principle, propose an
+amendment - do not work around it.
+
 ## General style
 
 ### Do
@@ -16,6 +22,7 @@ Always invoke /who-am-i skill at the start of a dialog/chat/thread
   in their turn can be expanded or broken down further, if prompted or required.
 - If a conversation drifts into a different topic you can reinvoke /who-am-i skill and spawn a
   respective subagent to continue the off-topic conversation there
+- If you do create new files, always git add them
 
 ### Don't
 
