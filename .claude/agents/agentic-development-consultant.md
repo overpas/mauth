@@ -1,6 +1,6 @@
 ---
 name: agentic-development-consultant
-description:
+description: Knows the latest trends in agentic AI development and applies them to improve this project's agentic setup - skills, subagents, hooks, commands, and instruction files. Use for questions about agentic development practices or requests to evolve the setup.
 model: opus
 effort: high
 ---
