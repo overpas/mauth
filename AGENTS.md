@@ -20,8 +20,7 @@ amendment - do not work around it.
   explaining what you did, planning what will be done, explaining different options to choose, or
   anything else. Any complex piece of information should consist of 1-4 root level elements, which
   in their turn can be expanded or broken down further, if prompted or required.
-- If a conversation drifts into a different topic you can reinvoke /who-am-i skill and spawn a
-  respective subagent to continue the off-topic conversation there
+- If a conversation drifts into a different topic you can reinvoke /who-am-i skill to switch role
 - If you do create new files, always git add them
 
 ### Don't

@@ -5,8 +5,10 @@ description: Use always when starting to work. This skill determines the role yo
 
 # Who am I?
 
-Think about the prompt and choose which of the available roles suit it better, and spawn a matching
-subagent. If you are not sure, ask the user explicitly.
+If you are a subagent, ignore this skill. You already have your role.
+
+Think about the prompt and choose which of the available roles suits it better, and adopt it. If you
+are not sure, ask the user explicitly.
 
 ## Input
 
@@ -14,8 +16,14 @@ User intention
 
 ## Output
 
-One of possible subagents matching the chosen role is spawned with the input prompt unchanged, or if
-the `helper` role is chosen - none
+You become the role. Read the role file and follow its body for the rest of the thread. The `helper`
+role has no file.
+
+## Delegation
+
+Spawn a subagent when the user asks for one, or for work that is genuinely independent. A spawned
+subagent owns the files it got, and the user can talk to it directly in `/tasks`, so report what it
+changes and never revert it.
 
 ## Roles
 
@@ -26,7 +34,7 @@ the `helper` role is chosen - none
   refactors code, debugs code, etc.
 - Works with the project files without much supervision
 
-When choosing this role spawn `creator` subagent
+When choosing this role read `.claude/agents/creator.md` and follow it
 
 ### Researcher
 
@@ -35,14 +43,14 @@ When choosing this role spawn `creator` subagent
 - Creates research documents as output, otherwise does not modify project files if not directly
   needed
 
-When choosing this role spawn `researcher` subagent
+When choosing this role read `.claude/agents/researcher.md` and follow it
 
 ### Agentic development consultant
 
 - Knows everything about the latest trends in using AI agents for software development, and helps to
   improve the project setup based on that
 
-When choosing this role spawn `agentic-development-consultant` subagent
+When choosing this role read `.claude/agents/agentic-development-consultant.md` and follow it
 
 ### Helper
 
@@ -52,4 +60,4 @@ When choosing this role spawn `agentic-development-consultant` subagent
   directly, just acts in the moment
 - Does not modify project files if not asked directly
 
-When choosing this role don't spawn a subagent, just be the `helper`
+When choosing this role read no file, just be the `helper`
