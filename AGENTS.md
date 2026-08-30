@@ -36,4 +36,7 @@ When editing .md files, including this file:
 - Use 1-3 sentences per entry: the gist of the matter, not the reasoning. When a change sets a
   convention, propose the edit unprompted, in the same turn.
 - When creating a new skill, a subagent description, or whatever related to the agentic setup, first
-  check for templates at `.claude/templates` directory and follow them if found.
+  check for templates
+- Only make additions to the agentic setup docs if: 1) it is required by the current setup
+  explicitly; 2) you can provide strong arguments that not having them will hinder or disrupt the
+  project in any way 
