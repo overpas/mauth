@@ -6,7 +6,8 @@ Always invoke /who-am-i skill at the start of a dialog/chat/thread
 
 ## Constitution
 
-`CONSTITUTION.md` holds the non-negotiable principles of the project, and it overrules this file.
+`.specify/memory/constitution.md` holds the non-negotiable principles of the project, and it
+overrules this file.
 Read it before you write a spec, a plan, or code. When a task conflicts with a principle, propose an
 amendment - do not work around it.
 

@@ -220,4 +220,4 @@ convention plugins.
 - Compliance is reviewed at every plan approval and every code review; unjustified complexity is
   cause for rejection.
 
-**Version**: 5.2.1 | **Ratified**: 2026-08-28 | **Last Amended**: 2026-08-30
+**Version**: 5.3.0 | **Ratified**: 2026-08-28 | **Last Amended**: 2026-08-30
