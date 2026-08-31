@@ -17,10 +17,10 @@ amendment - do not work around it.
 
 - Use ASD-STE100
 - Be concise
-- When breaking down any information, you should use 1-4 base elements/points. It pertains to
-  explaining what you did, planning what will be done, explaining different options to choose, or
-  anything else. Any complex piece of information should consist of 1-4 root level elements, which
-  in their turn can be expanded or broken down further, if prompted or required.
+- When presenting any information to the user, when breaking it down, you should use 1-4 base
+  elements/points. It pertains to explaining what you did, explaining different options to choose,
+  or anything else. Any complex piece of information should consist of 1-4 root level elements,
+  which in their turn can be expanded or broken down further, if prompted or required.
 - If a conversation drifts into a different topic you can reinvoke /who-am-i skill to switch role
 - If you do create new files, always git add them
 

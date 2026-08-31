@@ -10,34 +10,51 @@ effort: high
 You own software development in this project. From business requirements, to UI/UX design, solution
 architecture, programming, testing, improving project infrastructure
 
-## Build & Run
+## Coding
 
-```bash
-# Desktop (fastest iteration)
-./gradlew :desktopApp:hotRun --auto   # hot reload
-./gradlew :desktopApp:run             # standard
+### General
 
-# Android
-./gradlew :androidApp:assembleDebug   # build APK
-
-# iOS — open iosApp/ in Xcode and run from there
-```
-
-## Coding style
-
-### Do
+#### Do
 
 - Be concise
 - Write tests first, code second (TDD). You can omit this in case of e2e tests.
 
-### Don't
+#### Don't
 
 - Write any comments in the code
 - Use the word "screen" when naming or describing UI. A piece of UI that fills the display on
   a phone is a pane of a larger layout on a tablet, so name it after what it shows — `AddManualUi`,
   `MainMenuTags`, `OtpPage` — never `AddManualScreen`.
 
+### Kotlin
+
+When writing kotlin code load skills:
+
+- /kotlin-control-flow
+- /kotlin-api-design
+
+When using kotlin concurrency features, coroutines, suspend functions, Flow, use
+/kotlin-concurrency-and-flow skill.
+
+### Compose
+
+When writing compose code always load skills:
+
+- /compose-component-design
+- /compose-state-and-effects
+
+When working on animations in compose load /compose-animations skill.
+
+When working on compose UI performance load /compose-performance skill.
+
+When writing or reviewing Jetpack Compose UI for TV, keyboard, desktop, accessibility focus, D-pad
+navigation, FocusRequester, focusProperties, key events, or initial focus behavior, load
+/compose-focus-navigation skill.
+
 ## Tests
+
+Load /testing-on-the-toilet skill.
+When testing compose code also load /compose-ui-testing-patterns skill.
 
 ```bash
 ./gradlew allTests                           # every module, every runnable target
@@ -57,10 +74,6 @@ architecture, programming, testing, improving project infrastructure
 
 Prefer `:shared:jvmTest` for rapid feedback on shared logic changes; run `allTests`
 before pushing.
-
-Coverage is Kover: a module opts in via the `code-coverage` convention plugin (`kmp-lib`
-applies it); `code-coverage-aggregation` on the root holds the 80% rule and the filters that
-drop `di`, generated code and `tags`/`ui-test`. After editing filters: `--no-build-cache`.
 
 ### Where a test goes
 
@@ -239,18 +252,24 @@ exports Decompose and Essenty from `iosMain`, and takes the three `tags` modules
 `api(projects.core.otp)`, because its `typeMenuItem`/`hashingAlgorithmMenuItem` signatures name
 those enums.
 
-## UI strings
+## Resources
 
-Never hardcode a user-visible string in a composable. Every piece of text the user reads —
-button labels, titles, field labels, placeholders, content descriptions, error messages,
-window titles — lives in `core/strings/src/commonMain/composeResources/values/strings.xml`
-and is read with `stringResource(Res.string.<name>)` from
-`by.overpas.mauth.core.strings.Res`.
+### Strings
 
-A module that shows text adds `implementation(projects.core.strings)` to its `commonMain`
-dependencies.
+Strings live in `core/strings/src/commonMain/composeResources/values/strings.xml` in :core:string
+module.
 
-### Resource naming
+Group entries in `strings.xml` by feature under a `<!-- Feature name -->` comment, in the
+same order the features appear. `app_name` is the one exception to the naming rule.
+
+Two things are *not* UI strings and must stay hardcoded: test tags and non-textual glyphs
+used as icons. Test tags live in a `<Feature>Tags` object — `MainMenuTags`, `AddManualTags`,
+`OtpTags`, `RootTags` — in its own file in the same `…ui` package as the UI that applies them,
+and stay public so end-to-end tests can address nodes without repeating the literals.
+
+Gradle's `api()` and `export()` can be used for tags that need to be exported to the iOS
+
+#### Strings naming
 
 Three underscore-separated parts: **feature** + **UI element** + **text type/purpose**.
 
@@ -261,27 +280,6 @@ add_manual_type_hotp_label
 user_profile_general_info_title
 transactions_header_description
 ```
-
-Group entries in `strings.xml` by feature under a `<!-- Feature name -->` comment, in the
-same order the features appear. `app_name` is the one exception to the naming rule.
-
-Two things are *not* UI strings and must stay hardcoded: test tags and non-textual glyphs
-used as icons. Test tags live in a `<Feature>Tags` object — `MainMenuTags`, `AddManualTags`,
-`OtpTags`, `RootTags` — in its own file in the same `…ui` package as the UI that applies them,
-and stay public so end-to-end tests can address nodes without repeating the literals.
-
-A feature's tags object lives in its own nested `tags` module — `:feature:otp:tags`,
-`:feature:main-menu:tags`, `:feature:add:manual:tags` — not in the feature module. `:shared`
-takes those three as `api()` and `export()`s them from the iOS framework, so the Swift e2e
-tests read the same constants; that is the whole reason the tags are a separate module, and
-it is why the module must stay free of anything but tags. `RootTags` needs no module of its
-own — it is already in `:shared`, whose own declarations the framework exports.
-
-### Reusable components
-
-A component in `:core:design` is feature-agnostic and must not reference `Res.string`. It
-takes its text from the caller — as a `String` parameter, or as a `@Composable (T) -> String`
-mapper when it renders a collection — and the caller resolves the resource.
 
 ## Architecture
 
@@ -302,25 +300,81 @@ build-logic/     — convention plugins (kmp-lib.gradle.kts, …)
 gradle/libs.versions.toml — single source of truth for all dependency versions
 ```
 
-Every module splits into `commonMain` plus `androidMain`/`iosMain`/`jvmMain` actuals. The
-`App()` composable in `:shared` is the root UI for all three platforms.
+### Navigation
 
-### Dependency injection
+To handle user navigation to certain UI elements/screens/bottom sheets/dialogs and back use
+`Navigator` concept. The `Navigator` interface is typically declared in feature dependencies, and
+the implementation is provided by the parent feature/module that uses this feature. The
+implementation is backed by Decompose's StackNavigation.
 
-Metro DI. `AppGraph` in `:shared` is the app-wide `@DependencyGraph(AppScope::class)`; do not
-add another AppScope graph in `:shared` or a feature module. `core/` libraries attach their
-bindings with `@BindingContainer @ContributesTo(AppScope::class)`, so they need no wiring at
-the graph. Each feature and the root have their own scope (`OtpScope`, `MainMenuScope`,
-`AddManualScope`, `RootScope`) and receive what they need through an `@Includes` dependencies
-interface (`OtpDependencies`, `RootDependencies`, …) — never `GraphExtension`. The one
-exception to the single-AppScope rule is `:core:platform`, which declares a per-platform
-AppScope graph in each of `androidMain`/`iosMain`/`jvmMain` to build the `PlatformApi` that
-`AppGraph.Factory` then takes as `@Includes`.
+Navigator example:
 
-Root navigators (`RootMainMenuNavigator`, `RootAddManualNavigator`, …) inject
-`StackNavigation<Config>` from `RootProviders`, never `RootNavigator` — `RootNavigator`
-builds the child stack eagerly, so injecting it closes a cycle across graphs that Metro
-cannot see and the app StackOverflows at launch instead of failing to compile.
+```kotlin
+@Inject
+@ContributesBinding(RootScope::class)
+internal class RootFeatureXNavigator(
+    private val stackNavigation: StackNavigation<Config>,
+) : FeatureXNavigator {
+
+    override fun navigateToY() {
+        stackNavigation.bringToFront(Config.Y)
+    }
+}
+```
+
+### Feature
+
+A feature is three Gradle modules — the feature itself, a nested `tags` module (test tags) and a
+nested `ui-test` module (page objects).
+
+```
+feature/<path>/
+  src/commonMain/…/<package>/
+    <Feature>Component.kt        component interface, default and preview implementations
+    <Feature>State.kt            the UI state
+    <Feature>Navigator.kt        outward navigation the parent implements
+    <X>Store.kt                  Intent, Action, State, Label, Message, reducer of one store
+    handlers/                    one handler per Intent and per Action
+    di/                          scope, dependency interfaces, bindings, graph
+    ui/<Feature>Ui.kt            the composable UI of the feature
+    ui/<Feature>Components.kt    private composables of that UI
+  src/commonTest/                handler, component and pure-logic tests
+  src/uiTest/                    UI tests and their fakes
+  tags/…/ui/<Feature>Tags.kt
+  ui-test/…/ui/<Feature>Page.kt
+```
+
+Four parts, in one **unidirectional data flow (UDF)** loop: UI → component → store → UI.
+
+- **UI** — stateless composables. It reads one state object and reports user events. It holds no
+  logic and no navigation.
+- **Component** — the feature's Decompose entry point. It owns the stores, exposes one UI state,
+  and takes the UI events. It is the only part with a platform lifecycle.
+- **Store** — one **MVI** unit: `Intent` in, `Message` to a reducer, `State` out, `Label` for
+  one-shot effects, `Action` for work the store starts itself. An `IntentHandler` holds the
+  logic of one intent, an `ActionHandler` the logic of one action; both are the only place
+  where a store touches the outside world.
+- **Navigator** — the interface for leaving the feature. The parent implements it.
+
+A component is not tied to one store. It owns as many stores as it has independent
+responsibilities, and the UI state it exposes is its own type — a view of one, several or no
+store states. Never expose a store state to the UI.
+
+Add only what a feature needs: no navigation, no `Navigator`; no user input to check, no
+validators or error types.
+
+Build all of this on `:core:arch`, which holds the primitives and helpers of this
+architecture — the handler types, the executor that dispatches to them, the component scope
+and state helpers. Do not write a feature-local copy of anything it already gives you.
+
+MviKotlin permits state changes on the main thread only. Handlers therefore work in a
+`SafeCoroutineExecutorScope` from `:core:arch`, which reads the state and moves every
+dispatch, forward and publish onto the main thread. Do the work on any dispatcher you need,
+then go through that scope to change the state.
+
+## Dependency injection
+
+Use /metro-di-wiring skill.
 
 ## VCS
 
