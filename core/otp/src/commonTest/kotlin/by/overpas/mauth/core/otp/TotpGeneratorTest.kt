@@ -19,39 +19,12 @@ private val SHA512_SEED =
 
 private data class TestData(
     val hashingAlgorithm: HashingAlgorithm,
-    val key: ByteArray,
+    val secret: Secret,
     val digits: Int,
     val period: Duration,
     val epochSeconds: Long,
     val expected: String,
-) {
-
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        if (other == null || this::class != other::class) return false
-
-        other as TestData
-
-        if (digits != other.digits) return false
-        if (epochSeconds != other.epochSeconds) return false
-        if (hashingAlgorithm != other.hashingAlgorithm) return false
-        if (!key.contentEquals(other.key)) return false
-        if (period != other.period) return false
-        if (expected != other.expected) return false
-
-        return true
-    }
-
-    override fun hashCode(): Int {
-        var result = digits
-        result = 31 * result + epochSeconds.hashCode()
-        result = 31 * result + hashingAlgorithm.hashCode()
-        result = 31 * result + key.contentHashCode()
-        result = 31 * result + period.hashCode()
-        result = 31 * result + expected.hashCode()
-        return result
-    }
-}
+)
 
 internal class TotpGeneratorTest {
 
@@ -60,7 +33,7 @@ internal class TotpGeneratorTest {
         listOf(
             TestData(
                 hashingAlgorithm = HashingAlgorithm.SHA1,
-                key = SHA1_SEED,
+                secret = Secret(SHA1_SEED),
                 digits = 8,
                 period = 30.seconds,
                 epochSeconds = 59L,
@@ -68,7 +41,7 @@ internal class TotpGeneratorTest {
             ),
             TestData(
                 hashingAlgorithm = HashingAlgorithm.SHA256,
-                key = SHA256_SEED,
+                secret = Secret(SHA256_SEED),
                 digits = 8,
                 period = 30.seconds,
                 epochSeconds = 59L,
@@ -76,7 +49,7 @@ internal class TotpGeneratorTest {
             ),
             TestData(
                 hashingAlgorithm = HashingAlgorithm.SHA512,
-                key = SHA512_SEED,
+                secret = Secret(SHA512_SEED),
                 digits = 8,
                 period = 30.seconds,
                 epochSeconds = 59L,
@@ -84,7 +57,7 @@ internal class TotpGeneratorTest {
             ),
             TestData(
                 hashingAlgorithm = HashingAlgorithm.SHA1,
-                key = SHA1_SEED,
+                secret = Secret(SHA1_SEED),
                 digits = 8,
                 period = 30.seconds,
                 epochSeconds = 1111111109L,
@@ -92,7 +65,7 @@ internal class TotpGeneratorTest {
             ),
             TestData(
                 hashingAlgorithm = HashingAlgorithm.SHA256,
-                key = SHA256_SEED,
+                secret = Secret(SHA256_SEED),
                 digits = 8,
                 period = 30.seconds,
                 epochSeconds = 1111111109L,
@@ -100,7 +73,7 @@ internal class TotpGeneratorTest {
             ),
             TestData(
                 hashingAlgorithm = HashingAlgorithm.SHA512,
-                key = SHA512_SEED,
+                secret = Secret(SHA512_SEED),
                 digits = 8,
                 period = 30.seconds,
                 epochSeconds = 1111111109L,
@@ -108,7 +81,7 @@ internal class TotpGeneratorTest {
             ),
             TestData(
                 hashingAlgorithm = HashingAlgorithm.SHA1,
-                key = SHA1_SEED,
+                secret = Secret(SHA1_SEED),
                 digits = 8,
                 period = 30.seconds,
                 epochSeconds = 1111111111L,
@@ -116,7 +89,7 @@ internal class TotpGeneratorTest {
             ),
             TestData(
                 hashingAlgorithm = HashingAlgorithm.SHA256,
-                key = SHA256_SEED,
+                secret = Secret(SHA256_SEED),
                 digits = 8,
                 period = 30.seconds,
                 epochSeconds = 1111111111L,
@@ -124,7 +97,7 @@ internal class TotpGeneratorTest {
             ),
             TestData(
                 hashingAlgorithm = HashingAlgorithm.SHA512,
-                key = SHA512_SEED,
+                secret = Secret(SHA512_SEED),
                 digits = 8,
                 period = 30.seconds,
                 epochSeconds = 1111111111L,
@@ -132,7 +105,7 @@ internal class TotpGeneratorTest {
             ),
             TestData(
                 hashingAlgorithm = HashingAlgorithm.SHA1,
-                key = SHA1_SEED,
+                secret = Secret(SHA1_SEED),
                 digits = 8,
                 period = 30.seconds,
                 epochSeconds = 1234567890L,
@@ -140,7 +113,7 @@ internal class TotpGeneratorTest {
             ),
             TestData(
                 hashingAlgorithm = HashingAlgorithm.SHA256,
-                key = SHA256_SEED,
+                secret = Secret(SHA256_SEED),
                 digits = 8,
                 period = 30.seconds,
                 epochSeconds = 1234567890L,
@@ -148,7 +121,7 @@ internal class TotpGeneratorTest {
             ),
             TestData(
                 hashingAlgorithm = HashingAlgorithm.SHA512,
-                key = SHA512_SEED,
+                secret = Secret(SHA512_SEED),
                 digits = 8,
                 period = 30.seconds,
                 epochSeconds = 1234567890L,
@@ -156,7 +129,7 @@ internal class TotpGeneratorTest {
             ),
             TestData(
                 hashingAlgorithm = HashingAlgorithm.SHA1,
-                key = SHA1_SEED,
+                secret = Secret(SHA1_SEED),
                 digits = 8,
                 period = 30.seconds,
                 epochSeconds = 2000000000L,
@@ -164,7 +137,7 @@ internal class TotpGeneratorTest {
             ),
             TestData(
                 hashingAlgorithm = HashingAlgorithm.SHA256,
-                key = SHA256_SEED,
+                secret = Secret(SHA256_SEED),
                 digits = 8,
                 period = 30.seconds,
                 epochSeconds = 2000000000L,
@@ -172,7 +145,7 @@ internal class TotpGeneratorTest {
             ),
             TestData(
                 hashingAlgorithm = HashingAlgorithm.SHA512,
-                key = SHA512_SEED,
+                secret = Secret(SHA512_SEED),
                 digits = 8,
                 period = 30.seconds,
                 epochSeconds = 2000000000L,
@@ -180,7 +153,7 @@ internal class TotpGeneratorTest {
             ),
             TestData(
                 hashingAlgorithm = HashingAlgorithm.SHA1,
-                key = SHA1_SEED,
+                secret = Secret(SHA1_SEED),
                 digits = 8,
                 period = 30.seconds,
                 epochSeconds = 20000000000L,
@@ -188,7 +161,7 @@ internal class TotpGeneratorTest {
             ),
             TestData(
                 hashingAlgorithm = HashingAlgorithm.SHA256,
-                key = SHA256_SEED,
+                secret = Secret(SHA256_SEED),
                 digits = 8,
                 period = 30.seconds,
                 epochSeconds = 20000000000L,
@@ -196,7 +169,7 @@ internal class TotpGeneratorTest {
             ),
             TestData(
                 hashingAlgorithm = HashingAlgorithm.SHA512,
-                key = SHA512_SEED,
+                secret = Secret(SHA512_SEED),
                 digits = 8,
                 period = 30.seconds,
                 epochSeconds = 20000000000L,
@@ -204,7 +177,7 @@ internal class TotpGeneratorTest {
             ),
             TestData(
                 hashingAlgorithm = HashingAlgorithm.SHA1,
-                key = SHA1_SEED,
+                secret = Secret(SHA1_SEED),
                 digits = 6,
                 period = 30.seconds,
                 epochSeconds = 59L,
@@ -212,7 +185,7 @@ internal class TotpGeneratorTest {
             ),
             TestData(
                 hashingAlgorithm = HashingAlgorithm.SHA1,
-                key = SHA1_SEED,
+                secret = Secret(SHA1_SEED),
                 digits = 6,
                 period = 30.seconds,
                 epochSeconds = 1111111109L,
@@ -220,7 +193,7 @@ internal class TotpGeneratorTest {
             ),
             TestData(
                 hashingAlgorithm = HashingAlgorithm.SHA256,
-                key = SHA256_SEED,
+                secret = Secret(SHA256_SEED),
                 digits = 6,
                 period = 30.seconds,
                 epochSeconds = 30L,
@@ -228,7 +201,7 @@ internal class TotpGeneratorTest {
             ),
             TestData(
                 hashingAlgorithm = HashingAlgorithm.SHA1,
-                key = SHA1_SEED,
+                secret = Secret(SHA1_SEED),
                 digits = 6,
                 period = 30.seconds,
                 epochSeconds = 0L,
@@ -236,7 +209,7 @@ internal class TotpGeneratorTest {
             ),
             TestData(
                 hashingAlgorithm = HashingAlgorithm.SHA1,
-                key = SHA1_SEED,
+                secret = Secret(SHA1_SEED),
                 digits = 6,
                 period = 30.seconds,
                 epochSeconds = 29L,
@@ -244,7 +217,7 @@ internal class TotpGeneratorTest {
             ),
             TestData(
                 hashingAlgorithm = HashingAlgorithm.SHA1,
-                key = SHA1_SEED,
+                secret = Secret(SHA1_SEED),
                 digits = 7,
                 period = 30.seconds,
                 epochSeconds = 1234567890L,
@@ -252,7 +225,7 @@ internal class TotpGeneratorTest {
             ),
             TestData(
                 hashingAlgorithm = HashingAlgorithm.SHA512,
-                key = SHA512_SEED,
+                secret = Secret(SHA512_SEED),
                 digits = 7,
                 period = 15.seconds,
                 epochSeconds = 59L,
@@ -260,7 +233,7 @@ internal class TotpGeneratorTest {
             ),
             TestData(
                 hashingAlgorithm = HashingAlgorithm.SHA256,
-                key = SHA256_SEED,
+                secret = Secret(SHA256_SEED),
                 digits = 8,
                 period = 90.seconds,
                 epochSeconds = 2000000000L,
@@ -268,7 +241,7 @@ internal class TotpGeneratorTest {
             ),
             TestData(
                 hashingAlgorithm = HashingAlgorithm.SHA1,
-                key = SHA1_SEED,
+                secret = Secret(SHA1_SEED),
                 digits = 6,
                 period = 60.seconds,
                 epochSeconds = 59L,
@@ -276,7 +249,7 @@ internal class TotpGeneratorTest {
             ),
             TestData(
                 hashingAlgorithm = HashingAlgorithm.SHA1,
-                key = SHA1_SEED,
+                secret = Secret(SHA1_SEED),
                 digits = 8,
                 period = 60.seconds,
                 epochSeconds = 1111111111L,
@@ -284,7 +257,7 @@ internal class TotpGeneratorTest {
             ),
             TestData(
                 hashingAlgorithm = HashingAlgorithm.SHA256,
-                key = SHA256_SEED,
+                secret = Secret(SHA256_SEED),
                 digits = 6,
                 period = 15.seconds,
                 epochSeconds = 1111111109L,
@@ -292,7 +265,7 @@ internal class TotpGeneratorTest {
             ),
             TestData(
                 hashingAlgorithm = HashingAlgorithm.SHA512,
-                key = SHA512_SEED,
+                secret = Secret(SHA512_SEED),
                 digits = 6,
                 period = 45.seconds,
                 epochSeconds = 1234567890L,
@@ -302,7 +275,7 @@ internal class TotpGeneratorTest {
             val config = TotpConfig(
                 hashingAlgorithm = testData.hashingAlgorithm,
                 digits = testData.digits,
-                key = testData.key,
+                secret = testData.secret,
                 period = testData.period,
             )
             val generator = createDynamicGraph<TotpGeneratorTestGraph>(

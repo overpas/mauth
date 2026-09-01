@@ -22,29 +22,29 @@ object OtpBindingContainer {
     @Hotp
     @Provides
     @SingleIn(AppScope::class)
-    fun hOtpGenerator(): OtpGenerator<HotpConfig> =
+    fun hotpGenerator(): OtpGenerator<HotpConfig> =
         HotpGenerator()
 
     @Totp
     @Provides
     @SingleIn(AppScope::class)
-    fun tOtpGenerator(
-        @Hotp hOtpGenerator: OtpGenerator<HotpConfig>,
+    fun totpGenerator(
+        @Hotp hotpGenerator: OtpGenerator<HotpConfig>,
         currentTimeProvider: () -> Instant,
     ): OtpGenerator<TotpConfig> =
         TotpGenerator(
-            hOtpGenerator = hOtpGenerator,
+            hotpGenerator = hotpGenerator,
             currentTimeProvider = currentTimeProvider,
         )
 
     @Provides
     @SingleIn(AppScope::class)
     fun commonOtpGenerator(
-        @Hotp hOtpGenerator: OtpGenerator<HotpConfig>,
-        @Totp tOtpGenerator: OtpGenerator<TotpConfig>,
+        @Hotp hotpGenerator: OtpGenerator<HotpConfig>,
+        @Totp totpGenerator: OtpGenerator<TotpConfig>,
     ): CommonOtpGenerator =
         DispatchingCommonOtpGenerator(
-            hOtpGenerator = hOtpGenerator,
-            tOtpGenerator = tOtpGenerator,
+            hotpGenerator = hotpGenerator,
+            totpGenerator = totpGenerator,
         )
 }

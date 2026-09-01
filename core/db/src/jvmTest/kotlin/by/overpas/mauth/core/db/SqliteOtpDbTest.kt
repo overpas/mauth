@@ -3,6 +3,7 @@ package by.overpas.mauth.core.db
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import by.overpas.mauth.core.otp.HashingAlgorithm
 import by.overpas.mauth.core.otp.OtpInfo
+import by.overpas.mauth.core.otp.Secret
 import by.overpas.mauth.core.otp.TotpConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -59,7 +60,7 @@ class SqliteOtpDbTest {
             config = TotpConfig(
                 hashingAlgorithm = HashingAlgorithm.SHA1,
                 digits = 6,
-                key = byteArrayOf(0),
+                secret = Secret(byteArrayOf(0)),
                 period = 30.seconds,
             ),
             name = "test",
@@ -72,6 +73,91 @@ class SqliteOtpDbTest {
         val actual = db.getAll()
 
         assertContentEquals(listOf(codeEntry), actual)
+    }
+
+    @Test
+    fun `an unreadable row does not deny the readable ones`() = runTest {
+        queries.insertOtpEntry(
+            id = "readable-one",
+            otpType = "TOTP",
+            name = "first",
+            issuer = "issuer",
+            note = null,
+            secret = byteArrayOf(0),
+            digits = 6,
+            hashingAlgorithm = "SHA1",
+            counter = null,
+            period = 30,
+            usageCount = 0,
+        ).await()
+        queries.insertOtpEntry(
+            id = "unreadable",
+            otpType = "STEAM",
+            name = "second",
+            issuer = "issuer",
+            note = null,
+            secret = byteArrayOf(0),
+            digits = 6,
+            hashingAlgorithm = "SHA1",
+            counter = null,
+            period = 30,
+            usageCount = 0,
+        ).await()
+        queries.insertOtpEntry(
+            id = "readable-two",
+            otpType = "HOTP",
+            name = "third",
+            issuer = "issuer",
+            note = null,
+            secret = byteArrayOf(0),
+            digits = 6,
+            hashingAlgorithm = "SHA1",
+            counter = 0,
+            period = null,
+            usageCount = 0,
+        ).await()
+
+        val observed = db.all().first()
+        val fetched = db.getAll()
+
+        assertEquals(listOf("readable-one", "readable-two"), observed.map(OtpInfo::id))
+        assertEquals(listOf("readable-one", "readable-two"), fetched.map(OtpInfo::id))
+    }
+
+    @Test
+    fun `a row with an unknown hashing algorithm does not deny the readable ones`() = runTest {
+        queries.insertOtpEntry(
+            id = "readable",
+            otpType = "TOTP",
+            name = "first",
+            issuer = "issuer",
+            note = null,
+            secret = byteArrayOf(0),
+            digits = 6,
+            hashingAlgorithm = "SHA1",
+            counter = null,
+            period = 30,
+            usageCount = 0,
+        ).await()
+        queries.insertOtpEntry(
+            id = "unreadable",
+            otpType = "TOTP",
+            name = "second",
+            issuer = "issuer",
+            note = null,
+            secret = byteArrayOf(0),
+            digits = 6,
+            hashingAlgorithm = "MD5",
+            counter = null,
+            period = 30,
+            usageCount = 0,
+        ).await()
+
+        val observed = db.all().first()
+        val fetched = db.getAll()
+
+        assertEquals(listOf("readable"), observed.map(OtpInfo::id))
+        assertEquals(listOf("readable"), fetched.map(OtpInfo::id))
     }
 
     @AfterTest

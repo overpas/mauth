@@ -1,5 +1,6 @@
 package by.overpas.mauth.di
 
+import by.overpas.mauth.DefaultRootComponent
 import by.overpas.mauth.DefaultRootChildFactory
 import by.overpas.mauth.RootChildFactory
 import by.overpas.mauth.feature.add.manual.di.AddManualAppDependencies
@@ -16,8 +17,8 @@ internal interface AppGraphProviders : RootDependencies,
 
     @Provides
     @SingleIn(AppScope::class)
-    fun rootChildFactory(): RootChildFactory<Any> =
-        DefaultRootChildFactory(this) as RootChildFactory<Any>
+    fun rootChildFactory(): RootChildFactory<DefaultRootComponent.Config> =
+        DefaultRootChildFactory(this)
 
     @Provides
     @SingleIn(AppScope::class)

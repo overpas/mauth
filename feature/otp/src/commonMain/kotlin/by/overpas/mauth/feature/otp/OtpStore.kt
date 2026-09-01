@@ -9,7 +9,7 @@ import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.CoroutineDispatcher
 
-object OtpStore {
+internal object OtpStore {
 
     data class State(
         val otp: String,

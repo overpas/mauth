@@ -4,16 +4,16 @@ import by.overpas.mauth.core.otp.di.Hotp
 import kotlin.time.Instant
 
 internal class TotpGenerator(
-    @Hotp private val hOtpGenerator: OtpGenerator<HotpConfig>,
+    @Hotp private val hotpGenerator: OtpGenerator<HotpConfig>,
     private val currentTimeProvider: () -> Instant,
 ) : OtpGenerator<TotpConfig> {
 
     override fun generate(config: TotpConfig): String {
-        return hOtpGenerator.generate(
+        return hotpGenerator.generate(
             HotpConfig(
                 hashingAlgorithm = config.hashingAlgorithm,
                 digits = config.digits,
-                key = config.key,
+                secret = config.secret,
                 counter = currentTimeProvider().toEpochMilliseconds() / config.period.inWholeMilliseconds
             )
         )

@@ -3,11 +3,12 @@ package by.overpas.mauth.core.db
 import by.overpas.mauth.core.otp.HashingAlgorithm
 import by.overpas.mauth.core.otp.HotpConfig
 import by.overpas.mauth.core.otp.OtpInfo
+import by.overpas.mauth.core.otp.Secret
 import by.overpas.mauth.core.otp.TotpConfig
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -40,7 +41,7 @@ class OtpEntryMapperTest {
                 config = TotpConfig(
                     hashingAlgorithm = HashingAlgorithm.SHA1,
                     digits = 6,
-                    key = byteArrayOf(0),
+                    secret = Secret(byteArrayOf(0)),
                     period = 30.seconds,
                 ),
             ),
@@ -65,7 +66,7 @@ class OtpEntryMapperTest {
                 config = TotpConfig(
                     hashingAlgorithm = HashingAlgorithm.SHA1,
                     digits = 6,
-                    key = byteArrayOf(0),
+                    secret = Secret(byteArrayOf(0)),
                     period = 30.seconds,
                 ),
             ),
@@ -90,7 +91,7 @@ class OtpEntryMapperTest {
                 config = TotpConfig(
                     hashingAlgorithm = HashingAlgorithm.SHA1,
                     digits = 6,
-                    key = byteArrayOf(0),
+                    secret = Secret(byteArrayOf(0)),
                     period = 60.seconds,
                 ),
             ),
@@ -115,7 +116,7 @@ class OtpEntryMapperTest {
                 config = TotpConfig(
                     hashingAlgorithm = HashingAlgorithm.SHA1,
                     digits = 6,
-                    key = byteArrayOf(0),
+                    secret = Secret(byteArrayOf(0)),
                     period = 30.seconds,
                 ),
             ),
@@ -140,7 +141,7 @@ class OtpEntryMapperTest {
                 config = TotpConfig(
                     hashingAlgorithm = HashingAlgorithm.SHA256,
                     digits = 6,
-                    key = byteArrayOf(0),
+                    secret = Secret(byteArrayOf(0)),
                     period = 30.seconds,
                 ),
             ),
@@ -165,7 +166,7 @@ class OtpEntryMapperTest {
                 config = TotpConfig(
                     hashingAlgorithm = HashingAlgorithm.SHA512,
                     digits = 6,
-                    key = byteArrayOf(0),
+                    secret = Secret(byteArrayOf(0)),
                     period = 30.seconds,
                 ),
             ),
@@ -190,7 +191,7 @@ class OtpEntryMapperTest {
                 config = TotpConfig(
                     hashingAlgorithm = HashingAlgorithm.SHA1,
                     digits = 8,
-                    key = byteArrayOf(0),
+                    secret = Secret(byteArrayOf(0)),
                     period = 30.seconds,
                 ),
             ),
@@ -215,7 +216,7 @@ class OtpEntryMapperTest {
                 config = TotpConfig(
                     hashingAlgorithm = HashingAlgorithm.SHA1,
                     digits = 6,
-                    key = byteArrayOf(1, 2, 3, -128, 127),
+                    secret = Secret(byteArrayOf(1, 2, 3, -128, 127)),
                     period = 30.seconds,
                 ),
             ),
@@ -240,7 +241,7 @@ class OtpEntryMapperTest {
                 config = TotpConfig(
                     hashingAlgorithm = HashingAlgorithm.SHA1,
                     digits = 6,
-                    key = byteArrayOf(),
+                    secret = Secret(byteArrayOf()),
                     period = 30.seconds,
                 ),
             ),
@@ -265,7 +266,7 @@ class OtpEntryMapperTest {
                 config = TotpConfig(
                     hashingAlgorithm = HashingAlgorithm.SHA1,
                     digits = 6,
-                    key = byteArrayOf(0),
+                    secret = Secret(byteArrayOf(0)),
                     period = 30.seconds,
                 ),
             ),
@@ -290,7 +291,7 @@ class OtpEntryMapperTest {
                 config = TotpConfig(
                     hashingAlgorithm = HashingAlgorithm.SHA1,
                     digits = 6,
-                    key = byteArrayOf(0),
+                    secret = Secret(byteArrayOf(0)),
                     period = 30.seconds,
                 ),
             ),
@@ -325,7 +326,7 @@ class OtpEntryMapperTest {
                 config = HotpConfig(
                     hashingAlgorithm = HashingAlgorithm.SHA1,
                     digits = 6,
-                    key = byteArrayOf(0),
+                    secret = Secret(byteArrayOf(0)),
                     counter = 0,
                 ),
             ),
@@ -350,7 +351,7 @@ class OtpEntryMapperTest {
                 config = HotpConfig(
                     hashingAlgorithm = HashingAlgorithm.SHA1,
                     digits = 6,
-                    key = byteArrayOf(0),
+                    secret = Secret(byteArrayOf(0)),
                     counter = 15,
                 ),
             ),
@@ -375,7 +376,7 @@ class OtpEntryMapperTest {
                 config = HotpConfig(
                     hashingAlgorithm = HashingAlgorithm.SHA1,
                     digits = 6,
-                    key = byteArrayOf(0),
+                    secret = Secret(byteArrayOf(0)),
                     counter = 0,
                 ),
             ),
@@ -400,7 +401,7 @@ class OtpEntryMapperTest {
                 config = HotpConfig(
                     hashingAlgorithm = HashingAlgorithm.SHA1,
                     digits = 6,
-                    key = byteArrayOf(0),
+                    secret = Secret(byteArrayOf(0)),
                     counter = Long.MAX_VALUE,
                 ),
             ),
@@ -425,7 +426,7 @@ class OtpEntryMapperTest {
                 config = HotpConfig(
                     hashingAlgorithm = HashingAlgorithm.SHA1,
                     digits = 6,
-                    key = byteArrayOf(0),
+                    secret = Secret(byteArrayOf(0)),
                     counter = 1,
                 ),
             ),
@@ -450,7 +451,7 @@ class OtpEntryMapperTest {
                 config = HotpConfig(
                     hashingAlgorithm = HashingAlgorithm.SHA256,
                     digits = 6,
-                    key = byteArrayOf(0),
+                    secret = Secret(byteArrayOf(0)),
                     counter = 1,
                 ),
             ),
@@ -475,7 +476,7 @@ class OtpEntryMapperTest {
                 config = HotpConfig(
                     hashingAlgorithm = HashingAlgorithm.SHA512,
                     digits = 6,
-                    key = byteArrayOf(0),
+                    secret = Secret(byteArrayOf(0)),
                     counter = 1,
                 ),
             ),
@@ -500,7 +501,7 @@ class OtpEntryMapperTest {
                 config = HotpConfig(
                     hashingAlgorithm = HashingAlgorithm.SHA1,
                     digits = 8,
-                    key = byteArrayOf(0),
+                    secret = Secret(byteArrayOf(0)),
                     counter = 1,
                 ),
             ),
@@ -525,7 +526,7 @@ class OtpEntryMapperTest {
                 config = HotpConfig(
                     hashingAlgorithm = HashingAlgorithm.SHA1,
                     digits = 6,
-                    key = byteArrayOf(9, 8),
+                    secret = Secret(byteArrayOf(9, 8)),
                     counter = 1,
                 ),
             ),
@@ -550,7 +551,7 @@ class OtpEntryMapperTest {
                 config = HotpConfig(
                     hashingAlgorithm = HashingAlgorithm.SHA1,
                     digits = 6,
-                    key = byteArrayOf(0),
+                    secret = Secret(byteArrayOf(0)),
                     counter = 1,
                 ),
             ),
@@ -575,7 +576,7 @@ class OtpEntryMapperTest {
                 config = HotpConfig(
                     hashingAlgorithm = HashingAlgorithm.SHA1,
                     digits = 6,
-                    key = byteArrayOf(0),
+                    secret = Secret(byteArrayOf(0)),
                     counter = 1,
                 ),
             ),
@@ -587,7 +588,7 @@ class OtpEntryMapperTest {
     }
 
     @Test
-    fun `unknown otp type mapped to otp info fails`() {
+    fun `an unknown otp type yields no otp info`() {
         listOf(
             OtpEntry(
                 id = "id",
@@ -668,14 +669,12 @@ class OtpEntryMapperTest {
                 usageCount = 0,
             ),
         ).forEach { entry ->
-            assertFailsWith<IllegalStateException> {
-                mapper.map(entry)
-            }
+            assertNull(mapper.map(entry))
         }
     }
 
     @Test
-    fun `unknown hashing algorithm mapped to otp info fails`() {
+    fun `an unknown hashing algorithm yields no otp info`() {
         listOf(
             OtpEntry(
                 id = "id",
@@ -730,9 +729,7 @@ class OtpEntryMapperTest {
                 usageCount = 0,
             ),
         ).forEach { entry ->
-            assertFailsWith<IllegalArgumentException> {
-                mapper.map(entry)
-            }
+            assertNull(mapper.map(entry))
         }
     }
 
@@ -748,7 +745,7 @@ class OtpEntryMapperTest {
                 config = TotpConfig(
                     hashingAlgorithm = HashingAlgorithm.SHA1,
                     digits = 6,
-                    key = byteArrayOf(0),
+                    secret = Secret(byteArrayOf(0)),
                     period = 30.seconds,
                 ),
             ) to OtpEntry(
@@ -773,7 +770,7 @@ class OtpEntryMapperTest {
                 config = TotpConfig(
                     hashingAlgorithm = HashingAlgorithm.SHA1,
                     digits = 6,
-                    key = byteArrayOf(0),
+                    secret = Secret(byteArrayOf(0)),
                     period = 60.seconds,
                 ),
             ) to OtpEntry(
@@ -798,7 +795,7 @@ class OtpEntryMapperTest {
                 config = TotpConfig(
                     hashingAlgorithm = HashingAlgorithm.SHA1,
                     digits = 6,
-                    key = byteArrayOf(0),
+                    secret = Secret(byteArrayOf(0)),
                     period = 2.minutes,
                 ),
             ) to OtpEntry(
@@ -823,7 +820,7 @@ class OtpEntryMapperTest {
                 config = TotpConfig(
                     hashingAlgorithm = HashingAlgorithm.SHA1,
                     digits = 6,
-                    key = byteArrayOf(0),
+                    secret = Secret(byteArrayOf(0)),
                     period = 30_500.milliseconds,
                 ),
             ) to OtpEntry(
@@ -848,7 +845,7 @@ class OtpEntryMapperTest {
                 config = TotpConfig(
                     hashingAlgorithm = HashingAlgorithm.SHA256,
                     digits = 6,
-                    key = byteArrayOf(0),
+                    secret = Secret(byteArrayOf(0)),
                     period = 30.seconds,
                 ),
             ) to OtpEntry(
@@ -873,7 +870,7 @@ class OtpEntryMapperTest {
                 config = TotpConfig(
                     hashingAlgorithm = HashingAlgorithm.SHA512,
                     digits = 6,
-                    key = byteArrayOf(0),
+                    secret = Secret(byteArrayOf(0)),
                     period = 30.seconds,
                 ),
             ) to OtpEntry(
@@ -898,7 +895,7 @@ class OtpEntryMapperTest {
                 config = TotpConfig(
                     hashingAlgorithm = HashingAlgorithm.SHA1,
                     digits = 8,
-                    key = byteArrayOf(0),
+                    secret = Secret(byteArrayOf(0)),
                     period = 30.seconds,
                 ),
             ) to OtpEntry(
@@ -923,7 +920,7 @@ class OtpEntryMapperTest {
                 config = TotpConfig(
                     hashingAlgorithm = HashingAlgorithm.SHA1,
                     digits = 6,
-                    key = byteArrayOf(1, 2, 3, -128, 127),
+                    secret = Secret(byteArrayOf(1, 2, 3, -128, 127)),
                     period = 30.seconds,
                 ),
             ) to OtpEntry(
@@ -948,7 +945,7 @@ class OtpEntryMapperTest {
                 config = TotpConfig(
                     hashingAlgorithm = HashingAlgorithm.SHA1,
                     digits = 6,
-                    key = byteArrayOf(),
+                    secret = Secret(byteArrayOf()),
                     period = 30.seconds,
                 ),
             ) to OtpEntry(
@@ -973,7 +970,7 @@ class OtpEntryMapperTest {
                 config = TotpConfig(
                     hashingAlgorithm = HashingAlgorithm.SHA1,
                     digits = 6,
-                    key = byteArrayOf(0),
+                    secret = Secret(byteArrayOf(0)),
                     period = 30.seconds,
                 ),
             ) to OtpEntry(
@@ -998,7 +995,7 @@ class OtpEntryMapperTest {
                 config = TotpConfig(
                     hashingAlgorithm = HashingAlgorithm.SHA1,
                     digits = 6,
-                    key = byteArrayOf(0),
+                    secret = Secret(byteArrayOf(0)),
                     period = 30.seconds,
                 ),
             ) to OtpEntry(
@@ -1034,7 +1031,7 @@ class OtpEntryMapperTest {
                 config = HotpConfig(
                     hashingAlgorithm = HashingAlgorithm.SHA1,
                     digits = 6,
-                    key = byteArrayOf(0),
+                    secret = Secret(byteArrayOf(0)),
                     counter = 0,
                 ),
             ) to OtpEntry(
@@ -1059,7 +1056,7 @@ class OtpEntryMapperTest {
                 config = HotpConfig(
                     hashingAlgorithm = HashingAlgorithm.SHA1,
                     digits = 6,
-                    key = byteArrayOf(0),
+                    secret = Secret(byteArrayOf(0)),
                     counter = 15,
                 ),
             ) to OtpEntry(
@@ -1084,7 +1081,7 @@ class OtpEntryMapperTest {
                 config = HotpConfig(
                     hashingAlgorithm = HashingAlgorithm.SHA1,
                     digits = 6,
-                    key = byteArrayOf(0),
+                    secret = Secret(byteArrayOf(0)),
                     counter = Long.MAX_VALUE,
                 ),
             ) to OtpEntry(
@@ -1109,7 +1106,7 @@ class OtpEntryMapperTest {
                 config = HotpConfig(
                     hashingAlgorithm = HashingAlgorithm.SHA256,
                     digits = 6,
-                    key = byteArrayOf(0),
+                    secret = Secret(byteArrayOf(0)),
                     counter = 0,
                 ),
             ) to OtpEntry(
@@ -1134,7 +1131,7 @@ class OtpEntryMapperTest {
                 config = HotpConfig(
                     hashingAlgorithm = HashingAlgorithm.SHA512,
                     digits = 6,
-                    key = byteArrayOf(0),
+                    secret = Secret(byteArrayOf(0)),
                     counter = 0,
                 ),
             ) to OtpEntry(
@@ -1159,7 +1156,7 @@ class OtpEntryMapperTest {
                 config = HotpConfig(
                     hashingAlgorithm = HashingAlgorithm.SHA1,
                     digits = 8,
-                    key = byteArrayOf(0),
+                    secret = Secret(byteArrayOf(0)),
                     counter = 0,
                 ),
             ) to OtpEntry(
@@ -1184,7 +1181,7 @@ class OtpEntryMapperTest {
                 config = HotpConfig(
                     hashingAlgorithm = HashingAlgorithm.SHA1,
                     digits = 6,
-                    key = byteArrayOf(9, 8),
+                    secret = Secret(byteArrayOf(9, 8)),
                     counter = 0,
                 ),
             ) to OtpEntry(
@@ -1209,7 +1206,7 @@ class OtpEntryMapperTest {
                 config = HotpConfig(
                     hashingAlgorithm = HashingAlgorithm.SHA1,
                     digits = 6,
-                    key = byteArrayOf(0),
+                    secret = Secret(byteArrayOf(0)),
                     counter = 0,
                 ),
             ) to OtpEntry(
@@ -1234,7 +1231,7 @@ class OtpEntryMapperTest {
                 config = HotpConfig(
                     hashingAlgorithm = HashingAlgorithm.SHA1,
                     digits = 6,
-                    key = byteArrayOf(0),
+                    secret = Secret(byteArrayOf(0)),
                     counter = 0,
                 ),
             ) to OtpEntry(

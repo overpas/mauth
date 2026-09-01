@@ -29,13 +29,13 @@ internal class SqliteOtpDb(
         otpEntriesQueries.getAllOtpEntries()
             .asFlow()
             .mapToList(ioDispatcher)
-            .map { list -> list.map(mapper::map) }
+            .map { list -> list.mapNotNull(mapper::map) }
             .flowOn(computationDispatcher)
 
     override suspend fun getAll(): List<OtpInfo> = withContext(ioDispatcher) {
         otpEntriesQueries.getAllOtpEntries()
             .executeAsList()
-            .map(mapper::map)
+            .mapNotNull(mapper::map)
     }
 
     override suspend fun insert(otpInfo: OtpInfo): Long = withContext(ioDispatcher) {

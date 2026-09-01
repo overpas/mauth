@@ -17,7 +17,7 @@ internal interface RootGraphProviders : MainMenuRootDependencies, AddManualRootD
     @SingleIn(RootScope::class)
     fun rootNavigator(
         componentContext: ComponentContext,
-        childFactory: RootChildFactory<Any>,
+        childFactory: RootChildFactory<DefaultRootComponent.Config>,
         stackNavigation: StackNavigation<DefaultRootComponent.Config>,
     ): RootNavigator =
         RootStackNavigator(

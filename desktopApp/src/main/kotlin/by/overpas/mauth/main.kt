@@ -2,7 +2,7 @@ package by.overpas.mauth
 
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
-import by.overpas.mauth.core.platform.di.JvmPlatformApiGraph
+import by.overpas.mauth.core.platform.di.JvmPlatformGraph
 import by.overpas.mauth.core.strings.Res
 import by.overpas.mauth.core.strings.app_name
 import by.overpas.mauth.di.createAppEntryPoint
@@ -15,7 +15,7 @@ import org.jetbrains.compose.resources.stringResource
 
 fun main() {
     val lifecycle = LifecycleRegistry()
-    val platformApi = createGraphFactory<JvmPlatformApiGraph.Factory>()
+    val platformApi = createGraphFactory<JvmPlatformGraph.Factory>()
         .create(
             properties = System.getProperties(),
             savedStateFile = File("saved_state.dat"),

@@ -19,7 +19,7 @@ fun RootUi(component: RootComponent, modifier: Modifier = Modifier) {
         when (val child = createdChild.instance) {
             is RootComponent.Child.MainMenu -> {
                 MainMenuUi(
-                    component = child.mainMenuComponent,
+                    component = child.component,
                     modifier = Modifier.fillMaxSize(),
                 ) {
                     OtpUi(

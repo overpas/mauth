@@ -16,7 +16,7 @@ internal interface RootNavigator {
 internal class RootStackNavigator(
     componentContext: ComponentContext,
     rootGraphProviders: RootGraphProviders,
-    private val childFactory: RootChildFactory<Any>,
+    private val childFactory: RootChildFactory<Config>,
     stackNavigation: StackNavigation<Config>,
 ) : RootNavigator {
 

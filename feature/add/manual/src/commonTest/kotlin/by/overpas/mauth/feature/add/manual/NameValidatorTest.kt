@@ -6,7 +6,7 @@ import kotlin.test.assertNull
 
 class NameValidatorTest {
 
-    private val validator = NameValidator.Impl()
+    private val validator = NameValidator()
 
     @Test
     fun `name is valid`() {

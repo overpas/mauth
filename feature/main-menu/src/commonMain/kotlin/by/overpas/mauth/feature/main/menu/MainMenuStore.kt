@@ -6,7 +6,7 @@ import com.arkivanov.mvikotlin.core.store.StoreFactory
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 
-object MainMenuStore {
+internal object MainMenuStore {
 
     sealed class Intent {
 

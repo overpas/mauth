@@ -6,5 +6,5 @@ sealed interface OtpConfig {
 
     val digits: Int
 
-    val key: ByteArray
+    val secret: Secret
 }

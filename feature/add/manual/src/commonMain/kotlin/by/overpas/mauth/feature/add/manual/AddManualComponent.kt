@@ -60,7 +60,7 @@ internal class DefaultAddManualComponent(
 ) : AddManualComponent, ComponentContext by componentContext {
 
     @AssistedFactory
-    abstract class Factory : AddManualComponent.Factory {
+    internal abstract class Factory : AddManualComponent.Factory {
 
         abstract override fun create(componentContext: ComponentContext): DefaultAddManualComponent
     }
@@ -104,7 +104,7 @@ internal class DefaultAddManualComponent(
     }
 
     override fun onAdditionalPropertiesClick() {
-        store.accept(AddManualStore.Intent.OnAdditionalPropsClick)
+        store.accept(AddManualStore.Intent.OnAdditionalPropertiesClick)
     }
 
     override fun onSelectType(type: OtpType) {
@@ -136,47 +136,25 @@ class PreviewAddManualComponent : AddManualComponent {
 
     override val state: StateFlow<AddManualState> = MutableStateFlow(AddManualState())
 
-    override fun onNameChanged(name: String) {
-        TODO("Not yet implemented")
-    }
+    override fun onNameChanged(name: String) = Unit
 
-    override fun onIssuerChanged(issuer: String) {
-        TODO("Not yet implemented")
-    }
+    override fun onIssuerChanged(issuer: String) = Unit
 
-    override fun onSecretChanged(secret: String) {
-        TODO("Not yet implemented")
-    }
+    override fun onSecretChanged(secret: String) = Unit
 
-    override fun onNoteChanged(note: String) {
-        TODO("Not yet implemented")
-    }
+    override fun onNoteChanged(note: String) = Unit
 
-    override fun onAdditionalPropertiesClick() {
-        TODO("Not yet implemented")
-    }
+    override fun onAdditionalPropertiesClick() = Unit
 
-    override fun onSelectType(type: OtpType) {
-        TODO("Not yet implemented")
-    }
+    override fun onSelectType(type: OtpType) = Unit
 
-    override fun onSelectHashingAlgorithm(hashingAlgorithm: HashingAlgorithm) {
-        TODO("Not yet implemented")
-    }
+    override fun onSelectHashingAlgorithm(hashingAlgorithm: HashingAlgorithm) = Unit
 
-    override fun onPeriodChanged(period: Duration) {
-        TODO("Not yet implemented")
-    }
+    override fun onPeriodChanged(period: Duration) = Unit
 
-    override fun onCounterChanged(counter: Long?) {
-        TODO("Not yet implemented")
-    }
+    override fun onCounterChanged(counter: Long?) = Unit
 
-    override fun onDigitsChanged(digits: Int) {
-        TODO("Not yet implemented")
-    }
+    override fun onDigitsChanged(digits: Int) = Unit
 
-    override fun onSaveClick() {
-        TODO("Not yet implemented")
-    }
+    override fun onSaveClick() = Unit
 }

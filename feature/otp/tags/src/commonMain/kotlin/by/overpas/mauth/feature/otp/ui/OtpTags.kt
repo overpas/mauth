@@ -4,5 +4,5 @@ object OtpTags {
 
     private const val TAG_PREFIX = "otp"
 
-    const val OTP_TEXT = "$TAG_PREFIX-text"
+    const val TEXT = "$TAG_PREFIX-text"
 }

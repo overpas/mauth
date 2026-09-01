@@ -51,5 +51,5 @@ internal class DefaultOtpComponent(
 
 class PreviewOtpComponent : OtpComponent {
 
-    override val state = MutableStateFlow(OtpState("123456"))
+    override val state: StateFlow<OtpState> = MutableStateFlow(OtpState("123456"))
 }

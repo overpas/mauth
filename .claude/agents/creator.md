@@ -244,7 +244,16 @@ it as needed. A test case must be readable top to bottom without jumping to anot
 function to learn what the data actually is. Verbosity and duplication are the accepted
 cost; do not "clean it up" into helpers later.
 
-### Gradle: implementation() by default
+### Where tests are not needed
+
+- Generated code, DI setup code, and other code excluded from test coverage
+- Simple classes that serve the purpose of a "Factory", which simply redirects to other creator class or function
+- Top level and `object` variables and constants
+- Classes that fulfill the "helper" role for testing or previewing UI
+
+## Gradle configs
+
+### Use implementation() by default
 
 Use `implementation()` everywhere. Both exceptions exist to feed the iOS framework: `:shared`
 exports Decompose and Essenty from `iosMain`, and takes the three `tags` modules as `api()` in

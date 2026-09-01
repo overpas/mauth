@@ -11,7 +11,7 @@ import dev.zacsweers.metro.Inject
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
-object AddManualStore {
+internal object AddManualStore {
 
     data class State(
         val name: String = "",
@@ -48,7 +48,7 @@ object AddManualStore {
 
         data class OnNoteChange(val note: String) : Intent()
 
-        data object OnAdditionalPropsClick : Intent()
+        data object OnAdditionalPropertiesClick : Intent()
 
         data class OnTypeChange(val type: OtpType): Intent()
 
@@ -82,7 +82,7 @@ object AddManualStore {
 
         data class NoteChanged(val note: String) : Message()
 
-        data object ToggleAdditionalProps : Message()
+        data object ToggleAdditionalProperties : Message()
 
         data class TypeChanged(val type: OtpType): Message()
 
@@ -105,7 +105,7 @@ object AddManualStore {
             is Message.SecretChanged -> copy(secret = msg.secret)
             is Message.SecretErrorChanged -> copy(secretError = msg.error)
             is Message.NoteChanged -> copy(note = msg.note)
-            is Message.ToggleAdditionalProps -> copy(showAdditionalProperties = !showAdditionalProperties)
+            is Message.ToggleAdditionalProperties -> copy(showAdditionalProperties = !showAdditionalProperties)
             is Message.TypeChanged -> copy(type = msg.type)
             is Message.HashingAlgorithmChanged -> copy(hashingAlgorithm = msg.hashingAlgorithm)
             is Message.PeriodChanged -> copy(period = msg.period)

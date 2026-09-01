@@ -28,7 +28,7 @@ internal class DefaultMainMenuComponent(
 ) : MainMenuComponent, ComponentContext by componentContext {
 
     @AssistedFactory
-    abstract class Factory : MainMenuComponent.Factory {
+    internal abstract class Factory : MainMenuComponent.Factory {
 
         abstract override fun create(componentContext: ComponentContext): DefaultMainMenuComponent
     }
@@ -58,7 +58,5 @@ internal class DefaultMainMenuComponent(
 
 class PreviewMainMenuComponent : MainMenuComponent {
 
-    override fun onAddClick() {
-        TODO("Not yet implemented")
-    }
+    override fun onAddClick() = Unit
 }

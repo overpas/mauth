@@ -41,7 +41,7 @@ internal class DefaultRootChildFactory(
                         dependencies = appGraphProviders,
                     )
                 MainMenu(
-                    mainMenuComponent = mainMenuGraph.componentFactory.create(componentContext),
+                    component = mainMenuGraph.componentFactory.create(componentContext),
                     otpComponent = otpGraph.componentFactory.create(componentContext),
                 )
             }

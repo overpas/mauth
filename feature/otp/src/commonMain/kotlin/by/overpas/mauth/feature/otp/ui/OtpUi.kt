@@ -37,7 +37,7 @@ private fun OtpContent(
             textAlign = TextAlign.Center,
             modifier = Modifier
                 .align(Alignment.Center)
-                .testTag(OtpTags.OTP_TEXT),
+                .testTag(OtpTags.TEXT),
         )
     }
 }

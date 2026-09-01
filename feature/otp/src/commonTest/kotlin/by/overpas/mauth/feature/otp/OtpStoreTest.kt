@@ -3,6 +3,7 @@ package by.overpas.mauth.feature.otp
 import by.overpas.mauth.core.otp.HashingAlgorithm
 import by.overpas.mauth.core.otp.HotpConfig
 import by.overpas.mauth.core.otp.OtpInfo
+import by.overpas.mauth.core.otp.Secret
 import com.arkivanov.mvikotlin.extensions.coroutines.stateFlow
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.createGraphFactory
@@ -29,7 +30,7 @@ class OtpStoreTest {
                 config = HotpConfig(
                     hashingAlgorithm = HashingAlgorithm.SHA1,
                     digits = 6,
-                    key = "Hello, world!".encodeToByteArray(),
+                    secret = Secret("Hello, world!".encodeToByteArray()),
                     counter = 42L,
                 ),
             ),

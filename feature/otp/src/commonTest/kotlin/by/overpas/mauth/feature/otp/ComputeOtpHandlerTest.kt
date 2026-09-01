@@ -4,6 +4,7 @@ import by.overpas.mauth.core.arch.mvi.TestSafeCoroutineExecutorScope
 import by.overpas.mauth.core.otp.HashingAlgorithm
 import by.overpas.mauth.core.otp.HotpConfig
 import by.overpas.mauth.core.otp.OtpInfo
+import by.overpas.mauth.core.otp.Secret
 import by.overpas.mauth.feature.otp.OtpStore.Action
 import by.overpas.mauth.feature.otp.OtpStore.Message
 import by.overpas.mauth.feature.otp.OtpStore.State
@@ -23,7 +24,7 @@ class ComputeOtpHandlerTest {
                 config = HotpConfig(
                     hashingAlgorithm = HashingAlgorithm.SHA1,
                     digits = 6,
-                    key = "Hello, world!".encodeToByteArray(),
+                    secret = Secret("Hello, world!".encodeToByteArray()),
                     counter = 42L,
                 ),
             ),

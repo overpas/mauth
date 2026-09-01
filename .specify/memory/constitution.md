@@ -16,11 +16,12 @@ Names carry the meaning that comments would. A name MUST state intent, not type,
 implementation. One concept MUST have one word across the whole codebase; two words for one
 concept, or one word for two concepts, MUST be corrected on sight. Abbreviations MUST NOT be
 invented — only ones already standard in the domain are allowed. A name MUST also be short: length
-is counted in words, a standard abbreviation counting as one, and the range is 1–3 words for a
-variable, 1–4 for a function, 1–3 for an interface, and 1–5 for a class or object that implements
-one. Test function names are exempt. A name MUST NOT repeat what its enclosing type, file, or
-module already states — `PdfRenderer.render()`, never `PdfRenderer.renderPdf()` — and a name that
-cannot fit its range names more than one concept, so the declaration MUST be split. A declaration
+is counted in words, a standard abbreviation counting as one and a feature or module name used as a
+prefix counting as one, and the range is 1–3 words for a variable, 1–4 for a function, 1–3 for an
+interface, and 1–5 for a class or object that implements one. Test function names are exempt. A
+name MUST NOT repeat what its enclosing type, file, or module already states —
+`PdfRenderer.render()`, never `PdfRenderer.renderPdf()` — and a name that cannot fit its range
+names more than one concept, so the declaration MUST be split. A declaration
 that needs prose to be understood MUST be renamed or split, never commented.
 
 **Check**: a reader who knows the domain can say what a declaration does from its name and
@@ -220,4 +221,4 @@ convention plugins.
 - Compliance is reviewed at every plan approval and every code review; unjustified complexity is
   cause for rejection.
 
-**Version**: 5.3.0 | **Ratified**: 2026-08-28 | **Last Amended**: 2026-08-30
+**Version**: 5.3.1 | **Ratified**: 2026-08-28 | **Last Amended**: 2026-09-01

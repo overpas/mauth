@@ -246,7 +246,7 @@ class AddManualComponentTest {
         advanceUntilIdle()
         val actual = component.state.value.counterError
 
-        assertEquals(CounterError.OutOfRange, actual)
+        assertEquals(CounterError.OutOfRange(min = 0L, max = 2147483647L), actual)
     }
 
     @Test

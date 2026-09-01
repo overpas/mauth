@@ -19,7 +19,7 @@ interface RootComponent {
     sealed class Child {
 
         class MainMenu(
-            val mainMenuComponent: MainMenuComponent,
+            val component: MainMenuComponent,
             val otpComponent: OtpComponent,
         ) : Child()
 

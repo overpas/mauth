@@ -6,13 +6,13 @@ interface CommonOtpGenerator {
 }
 
 internal class DispatchingCommonOtpGenerator(
-    private val hOtpGenerator: OtpGenerator<HotpConfig>,
-    private val tOtpGenerator: OtpGenerator<TotpConfig>,
+    private val hotpGenerator: OtpGenerator<HotpConfig>,
+    private val totpGenerator: OtpGenerator<TotpConfig>,
 ) : CommonOtpGenerator {
 
     override fun generate(config: OtpConfig): String =
         when (config) {
-            is HotpConfig -> hOtpGenerator.generate(config)
-            is TotpConfig -> tOtpGenerator.generate(config)
+            is HotpConfig -> hotpGenerator.generate(config)
+            is TotpConfig -> totpGenerator.generate(config)
         }
 }

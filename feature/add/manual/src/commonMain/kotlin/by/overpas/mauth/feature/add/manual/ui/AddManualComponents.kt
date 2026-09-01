@@ -25,7 +25,6 @@ import by.overpas.mauth.core.strings.add_manual_type_totp_label
 import by.overpas.mauth.feature.add.manual.CounterError
 import by.overpas.mauth.feature.add.manual.CounterInput
 import by.overpas.mauth.feature.add.manual.CounterInputSanitizer
-import by.overpas.mauth.feature.add.manual.CounterValidator
 import by.overpas.mauth.feature.add.manual.NameError
 import by.overpas.mauth.feature.add.manual.SecretError
 import org.jetbrains.compose.resources.stringResource
@@ -73,10 +72,10 @@ val CounterError.text: String
     get() =
         when (this) {
             CounterError.Empty -> stringResource(Res.string.add_manual_counter_error_empty_message)
-            CounterError.OutOfRange -> stringResource(
+            is CounterError.OutOfRange -> stringResource(
                 Res.string.add_manual_counter_error_out_of_range_message,
-                CounterValidator.MIN_COUNTER,
-                CounterValidator.MAX_COUNTER,
+                min,
+                max,
             )
         }
 

@@ -15,5 +15,11 @@ kotlin {
             implementation(libs.compose.foundation)
             implementation(libs.compose.material3)
         }
+
+        commonTest.dependencies {
+            implementation(projects.core.uiTest)
+
+            implementation(libs.ultron.compose)
+        }
     }
 }

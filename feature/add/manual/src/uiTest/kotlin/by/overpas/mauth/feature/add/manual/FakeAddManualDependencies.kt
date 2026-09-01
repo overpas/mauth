@@ -34,17 +34,22 @@ class FakeAddManualNavigator : AddManualNavigator {
 }
 
 class FakeOtpDb(
-    val otpInfos: MutableList<OtpInfo> = mutableListOf(),
+    entries: List<OtpInfo> = emptyList(),
 ) : OtpDb {
 
+    private val entries = entries.toMutableList()
+
+    val otpInfos: List<OtpInfo>
+        get() = entries
+
     override fun all(): Flow<List<OtpInfo>> =
-        flow { emit(otpInfos) }
+        flow { emit(entries) }
 
     override suspend fun getAll(): List<OtpInfo> =
-        otpInfos
+        entries
 
     override suspend fun insert(otpInfo: OtpInfo): Long {
-        otpInfos += otpInfo
+        entries += otpInfo
         return 1L
     }
 }

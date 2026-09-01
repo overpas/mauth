@@ -1,35 +1,49 @@
-This is a Kotlin Multiplatform project targeting Android, iOS, Desktop (JVM).
+# mauth
 
-* [/iosApp](./iosApp/iosApp) contains an iOS application. Even if you’re sharing your UI with Compose Multiplatform,
-  you need this entry point for your iOS app. This is also where you should add SwiftUI code for your project.
+A one-time-password authenticator for Android, iOS and desktop. Entries are added by hand, kept in a
+local database, and shown as codes that refresh as time passes. Nothing leaves the device.
 
-* [/shared](./shared/src) is for code that will be shared across your Compose Multiplatform applications.
-  It contains several subfolders:
-  - [commonMain](./shared/src/commonMain/kotlin) is for code that’s common for all targets.
-  - Other folders are for Kotlin code that will be compiled for only the platform indicated in the folder name.
-    For example, if you want to use Apple’s CoreCrypto for the iOS part of your Kotlin app,
-    the [iosMain](./shared/src/iosMain/kotlin) folder would be the right place for such calls.
-    Similarly, if you want to edit the Desktop (JVM) specific part, the [jvmMain](./shared/src/jvmMain/kotlin)
-    folder is the appropriate location.
+The user interface is shared across all three targets with Compose Multiplatform. Navigation is
+Decompose, each feature is a unidirectional data flow over MviKotlin, dependencies are wired with
+Metro, and entries are stored through SQLDelight.
 
-### Running the apps
+## Layout
 
-Use the run configurations provided by the run widget in your IDE's toolbar. You can also use these commands and options:
+| Path | Holds |
+|---|---|
+| `shared/` | the application shell: root composable, root navigation, the aggregating graph |
+| `core/` | capabilities several features share — see each module's own README |
+| `feature/` | one screen or flow each, with its test tags and page objects beside it |
+| `androidApp/`, `desktopApp/`, `iosApp/` | the three entry points |
+| `build-logic/` | the convention plugins every module applies |
 
-- Android app: `./gradlew :androidApp:assembleDebug`
-- Desktop app:
-  - Hot reload: `./gradlew :desktopApp:hotRun --auto`
-  - Standard run: `./gradlew :desktopApp:run`
-- iOS app: open the [/iosApp](./iosApp) directory in Xcode and run it from there.
+Every module carries a README saying what it holds and who calls it. The principles all of this is
+held to are in `.specify/memory/constitution.md`.
 
-### Running tests
+## Running
 
-Use the run button in your IDE's editor gutter, or run tests using Gradle tasks:
+```bash
+./gradlew :androidApp:installDebug     # Android, onto a running device or emulator
+./gradlew :desktopApp:run              # desktop
+./gradlew :desktopApp:hotRun --auto    # desktop, with hot reload
+```
 
-- Android tests: `./gradlew :shared:testAndroidHostTest`
-- Desktop tests: `./gradlew :shared:jvmTest`
-- iOS tests: `./gradlew :shared:iosSimulatorArm64Test`
+For iOS, open `iosApp` in Xcode and run it there.
 
----
+## Testing
 
-Learn more about [Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-multiplatform-dev/get-started.html)…
+```bash
+./gradlew allTests                     # every module, every runnable target
+./gradlew :shared:jvmTest              # fastest feedback on shared logic
+./gradlew koverVerify                  # fails under 80% line coverage
+
+./gradlew connectedAndroidTest         # UI tests on a running emulator or device
+./scripts/android-e2e-test.sh          # Android end-to-end tests, with an Allure report
+./scripts/ios-e2e.sh                   # iOS end-to-end tests, with an Allure report
+```
+
+## Security
+
+Secrets never leave the device and are excluded from platform backup. They are held unencrypted at
+rest on all three targets; encrypting them, keyed by the platform secure store, is tracked work and
+is not yet done.

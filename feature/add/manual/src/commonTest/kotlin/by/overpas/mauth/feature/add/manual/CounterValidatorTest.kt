@@ -6,7 +6,7 @@ import kotlin.test.assertNull
 
 class CounterValidatorTest {
 
-    private val validator = CounterValidator.Impl()
+    private val validator = CounterValidator()
 
     @Test
     fun `counter is valid`() {
@@ -41,7 +41,16 @@ class CounterValidatorTest {
 
         val error = validator.validate(counter)
 
-        assertEquals(CounterError.OutOfRange, error)
+        assertEquals(CounterError.OutOfRange(min = 0L, max = 2147483647L), error)
+    }
+
+    @Test
+    fun `an out of range counter carries the bounds it was judged against`() {
+        val counter = 2147483648L
+
+        val error = validator.validate(counter)
+
+        assertEquals(CounterError.OutOfRange(min = 0L, max = 2147483647L), error)
     }
 
     @Test
@@ -59,6 +68,6 @@ class CounterValidatorTest {
 
         val error = validator.validate(counter)
 
-        assertEquals(CounterError.OutOfRange, error)
+        assertEquals(CounterError.OutOfRange(min = 0L, max = 2147483647L), error)
     }
 }

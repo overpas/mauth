@@ -22,13 +22,13 @@ internal class FakeDefaultRootChildFactory : RootChildFactory<Config> {
             }
 
             is Config.MainMenu -> RootComponent.Child.MainMenu(
-                mainMenuComponent = PreviewMainMenuComponent(),
+                component = PreviewMainMenuComponent(),
                 otpComponent = PreviewOtpComponent(),
             )
         }
 
     companion object {
 
-        fun create(): RootChildFactory<Any> = FakeDefaultRootChildFactory() as RootChildFactory<Any>
+        fun create(): RootChildFactory<Config> = FakeDefaultRootChildFactory()
     }
 }

@@ -24,7 +24,7 @@ data class AddManualState(
     val canSave: Boolean = false,
 ) {
 
-    constructor(state: AddManualStore.State) : this(
+    internal constructor(state: AddManualStore.State) : this(
         name = state.name,
         nameError = state.nameError,
         issuer = state.issuer,

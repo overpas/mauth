@@ -1,6 +1,6 @@
 package by.overpas.mauth.core.platform
 
-import by.overpas.mauth.core.platform.di.JvmPlatformApiGraph
+import by.overpas.mauth.core.platform.di.JvmPlatformGraph
 import dev.zacsweers.metro.createGraphFactory
 import java.io.File
 import java.util.Properties
@@ -13,11 +13,11 @@ class JvmPlatformApiTest {
     private val props = Properties()
     private val savedStateFile = File("test_saved_state.dat")
 
-    private lateinit var graph: JvmPlatformApiGraph
+    private lateinit var graph: JvmPlatformGraph
 
     @BeforeTest
     fun setup() {
-        graph = createGraphFactory<JvmPlatformApiGraph.Factory>()
+        graph = createGraphFactory<JvmPlatformGraph.Factory>()
             .create(
                 properties = props,
                 savedStateFile = savedStateFile,

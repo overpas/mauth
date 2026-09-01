@@ -6,7 +6,7 @@ import kotlin.test.assertNull
 
 class SecretValidatorTest {
 
-    private val validator = SecretValidator.Impl()
+    private val validator = SecretValidator()
 
     @Test
     fun `secret is valid`() {
