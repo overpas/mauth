@@ -1,18 +1,17 @@
 package by.overpas.mauth.core.otp
 
+import kotlin.reflect.KClass
+
 interface CommonOtpGenerator {
 
     fun generate(config: OtpConfig): String
 }
 
 internal class DispatchingCommonOtpGenerator(
-    private val hotpGenerator: OtpGenerator<HotpConfig>,
-    private val totpGenerator: OtpGenerator<TotpConfig>,
+    private val generators: Map<KClass<*>, OtpGenerator<OtpConfig>>,
 ) : CommonOtpGenerator {
 
     override fun generate(config: OtpConfig): String =
-        when (config) {
-            is HotpConfig -> hotpGenerator.generate(config)
-            is TotpConfig -> totpGenerator.generate(config)
-        }
+        generators.getValue(config::class)
+            .generate(config)
 }

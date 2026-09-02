@@ -4,15 +4,18 @@ import by.overpas.mauth.core.otp.CommonOtpGenerator
 import by.overpas.mauth.core.otp.DispatchingCommonOtpGenerator
 import by.overpas.mauth.core.otp.HotpConfig
 import by.overpas.mauth.core.otp.HotpGenerator
+import by.overpas.mauth.core.otp.OtpConfig
 import by.overpas.mauth.core.otp.OtpGenerator
 import by.overpas.mauth.core.otp.TotpConfig
 import by.overpas.mauth.core.otp.TotpGenerator
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
+import dev.zacsweers.metro.ClassKey
 import dev.zacsweers.metro.ContributesTo
-import dev.zacsweers.metro.GraphPrivate
+import dev.zacsweers.metro.IntoMap
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
+import kotlin.reflect.KClass
 import kotlin.time.Instant
 
 @BindingContainer
@@ -38,13 +41,29 @@ object OtpBindingContainer {
         )
 
     @Provides
+    @IntoMap
+    @ClassKey(HotpConfig::class)
+    @SingleIn(AppScope::class)
+    fun hotpConfigGenerator(
+        @Hotp hotpGenerator: OtpGenerator<HotpConfig>,
+    ): OtpGenerator<OtpConfig> =
+        OtpGenerator { config -> hotpGenerator.generate(config as HotpConfig) }
+
+    @Provides
+    @IntoMap
+    @ClassKey(TotpConfig::class)
+    @SingleIn(AppScope::class)
+    fun totpConfigGenerator(
+        @Totp totpGenerator: OtpGenerator<TotpConfig>,
+    ): OtpGenerator<OtpConfig> =
+        OtpGenerator { config -> totpGenerator.generate(config as TotpConfig) }
+
+    @Provides
     @SingleIn(AppScope::class)
     fun commonOtpGenerator(
-        @Hotp hotpGenerator: OtpGenerator<HotpConfig>,
-        @Totp totpGenerator: OtpGenerator<TotpConfig>,
+        generators: Map<KClass<*>, OtpGenerator<OtpConfig>>,
     ): CommonOtpGenerator =
         DispatchingCommonOtpGenerator(
-            hotpGenerator = hotpGenerator,
-            totpGenerator = totpGenerator,
+            generators = generators,
         )
 }
