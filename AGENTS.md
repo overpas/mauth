@@ -13,18 +13,21 @@ amendment - do not work around it.
 
 ## Spec-kit
 
-Core path, every feature: `/speckit-specify`, `/speckit-plan`, `/speckit-tasks`,
-`/speckit-implement`, `/speckit-converge`. Repeat implement and converge until converge reports
-Converged.
+Every feature runs the full path, and no stage is skipped: `/speckit-specify`, `/speckit-clarify`,
+`/speckit-plan`, `/speckit-checklist`, `/speckit-tasks`, `/speckit-analyze`, `/speckit-implement`,
+`/speckit-converge`. Repeat implement and converge until converge reports Converged.
 
-Optional gates, each attaching at one point: `/speckit-clarify` after specify and before plan,
-`/speckit-checklist` after plan, `/speckit-analyze` after tasks and before implement.
+The constitution names the stages and this file names the commands, so upgrading spec-kit changes
+this list and not the rule.
 
 Two stages leave no artifact to check. `/speckit-specify` writes `checklists/requirements.md`
 itself, so that file never proves `/speckit-checklist` ran, and `/speckit-analyze` writes no file
 at all. Read the transcript, not the feature directory, to tell what ran.
 
 A completed `specs/` directory is an immutable record. New work opens a new numbered directory.
+
+Debt against a constitution constraint is recorded as a file under `.debt/`, and closing it deletes
+the file.
 
 ## General style
 

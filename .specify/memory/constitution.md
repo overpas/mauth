@@ -147,8 +147,7 @@ command that verifies it, and completion MUST NOT be claimed without that comman
 requirement that cannot be phrased as a check MUST be rewritten until it can. Partial work MUST be
 reported as partial, with the unfinished part named.
 
-**Check**: every requirement in the spec names a command, and that command has been run. No CI
-runs it; the check is manual.
+**Check**: every requirement in the spec names a command, and that command has been run.
 
 **Rationale**: "done" without evidence is a guess, and a guess in a checklist is worse than a
 blank.
@@ -160,8 +159,7 @@ that works, and its reason MUST be stated in the change description — never as
 Dead code, unused parameters, unused imports, and commented-out blocks MUST be deleted in the same
 change that orphans them. A change MUST NOT leave a `TODO` that no tracked issue covers.
 
-**Check**: the build output for the changed modules carries no warning the change introduced. No
-CI runs it; the check is manual.
+**Check**: the build output for the changed modules carries no warning the change introduced.
 
 **Rationale**: rot that ships once is rot every later reader must first rule out.
 
@@ -192,7 +190,8 @@ not secure.
   the keystore on Android, the keychain on iOS. Desktop has no equivalent, so its protection is
   weaker by design, and a spec that touches secret storage MUST state what desktop does instead.
   The code does not meet this yet: secrets are held unencrypted at rest on all three targets.
-  Principle XI governs the gap as tracked debt — a change MUST NOT deepen it.
+  Principle XI governs the gap as tracked debt, recorded in
+  `.debt/001-secrets-unencrypted-at-rest.md` — a change MUST NOT deepen it.
 
 ## Build Infrastructure Constraints
 
@@ -206,12 +205,17 @@ convention plugins.
 
 ## Development Workflow
 
-- A change MUST follow the spec-kit core path: specify → plan → tasks → implement → converge,
-  repeating implement and converge until converge reports Converged. The optional gates — clarify
-  before the plan, checklist after it, analyze before implementation — are recommended and MAY be
-  skipped. Code written ahead of its spec MUST be reverted or retro-specified before review.
-- Before completion is claimed, the build and the tests covering the change MUST be run, and their
-  result MUST be reported truthfully, including failures.
+- A change MUST follow the full path: specify, clarify, plan, checklist, tasks, analyze,
+  implement, converge — repeating implement and converge until converge reports Converged. No
+  stage may be skipped. Code written ahead of its spec MUST be reverted or retro-specified before
+  review. `AGENTS.md` names the commands that carry out each stage; this file names the stages, so
+  that a change of tooling cannot silently change the rule.
+
+  **Check**: `./gradlew allTests`, `./gradlew koverVerify`, `./scripts/android-e2e-test.sh` and
+  `./scripts/ios-e2e.sh` have all been run, and their output reported, before completion is
+  claimed.
+- The result of every command named in that check MUST be reported truthfully, including failures
+  and any suite that did not run.
 - Any new file MUST be added to git in the same turn that creates it.
 - A review MUST run the check named under every principle above. A violation blocks the merge; the
   fix is either compliance or an amendment, never a workaround.
@@ -229,4 +233,4 @@ convention plugins.
 - A completed feature directory under `specs/` is an immutable record. New work opens a new
   directory; a closed one is never edited.
 
-**Version**: 5.4.0 | **Ratified**: 2026-08-28 | **Last Amended**: 2026-09-02
+**Version**: 5.5.0 | **Ratified**: 2026-08-28 | **Last Amended**: 2026-09-03
