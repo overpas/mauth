@@ -11,6 +11,21 @@ overrules this file.
 Read it before you write a spec, a plan, or code. When a task conflicts with a principle, propose an
 amendment - do not work around it.
 
+## Spec-kit
+
+Core path, every feature: `/speckit-specify`, `/speckit-plan`, `/speckit-tasks`,
+`/speckit-implement`, `/speckit-converge`. Repeat implement and converge until converge reports
+Converged.
+
+Optional gates, each attaching at one point: `/speckit-clarify` after specify and before plan,
+`/speckit-checklist` after plan, `/speckit-analyze` after tasks and before implement.
+
+Two stages leave no artifact to check. `/speckit-specify` writes `checklists/requirements.md`
+itself, so that file never proves `/speckit-checklist` ran, and `/speckit-analyze` writes no file
+at all. Read the transcript, not the feature directory, to tell what ran.
+
+A completed `specs/` directory is an immutable record. New work opens a new numbered directory.
+
 ## General style
 
 ### Do
