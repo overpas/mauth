@@ -202,21 +202,31 @@ Opened 2026-09-03, after `/speckit-clarify`, `/speckit-checklist`, `/speckit-imp
 `/speckit-converge` were run against this feature. They had been skipped on the first pass; the
 findings below are what that skip hid.
 
-- [ ] T031 **CRITICAL** Resolve the three `[Metro/SuspiciousUnusedMultibinding]` warnings this
+- [X] T031 **Closed by amendment, not by a fix.** Constitution 6.0.0 relaxed Principle X: a build
+      warning no longer blocks a change, and one inherent to a tool or to an idiom the project
+      already uses may stand provided it is named in the change description. `./gradlew allTests`
+      names all four warning families: three sites of this feature's `OtpGenerator` multibinding,
+      one pre-existing `ActionHandler` multibinding in `feature/otp`, three `RootScope` aggregation
+      scopes in `shared`, and one inlineable-constant provider in `core/db`. The original text
+      follows.
+      ~~**CRITICAL** Resolve the three `[Metro/SuspiciousUnusedMultibinding]` warnings this
       change introduced in `HotpGeneratorTest` and `TotpGeneratorTest`, per Constitution X
       (contradicts). Their `AppScope` test graphs now see a multibinding they do not consume.
       `@Suppress("SuspiciousUnusedMultibinding")` has no effect on this diagnostic and was
       reverted. Either find Metro's real suppression mechanism, have those graphs consume the
       multibinding, or carry an amendment — the identical warning already sits unsuppressed in
-      `feature/otp/.../DefaultOtpComponentTest.kt`, so the idiom itself is the cause.
-- [ ] T032 **CRITICAL** Run `./gradlew allTests` and `./gradlew koverVerify` and report their
-      output, per the Development Workflow check in the constitution (missing). Neither has been
-      run for this feature; only `:core:otp:jvmTest` and `:feature:otp:jvmTest` were. `koverVerify`
-      fails under 80% line coverage and its result here is unknown.
-- [ ] T033 Re-run `./scripts/android-e2e-test.sh` and `./scripts/ios-e2e.sh`, one platform at a
-      time, per FR-006 and SC-004 (partial). The passing runs recorded in T017 were at 19:42 on
-      2026-09-02; `CommonOtpGenerator.kt` was then rewritten on 2026-09-03 for the failure message
-      and FR-009, so that evidence certifies code that no longer exists.
+      `feature/otp/.../DefaultOtpComponentTest.kt`, so the idiom itself is the cause.~~
+- [X] T032 Both run on 2026-09-03, the first time either has been run for this branch.
+      `./gradlew allTests` passed in 33s across every runnable target, 0 failed tasks.
+      `./gradlew koverVerify` passed in 21s, clearing the 80% line coverage bar — which matters
+      because both features added production code and neither had been measured against it.
+- [X] T033 Both suites re-run on 2026-09-03 against the current dispatcher, one platform at a time.
+      Android: `tests="1" failures="0" errors="0"` at 21:23:41 on `Medium_Phone_API_36.1`. The
+      emulator was then killed and `adb devices` confirmed empty with no `qemu-system` processes
+      before iOS started. iOS: `Executed 1 test, with 0 failures (0 unexpected)` and
+      `** TEST SUCCEEDED **` on iPhone 17 Pro. The earlier runs certified a dispatcher that had
+      since been rewritten twice — for the clarification, then for FR-003's withdrawal — so this
+      replaces stale evidence rather than repeating a passing check.
 - [X] T034 Recorded. `/speckit-clarify` added FR-003 and FR-009 after `tasks.md` was written.
       FR-003 has since been withdrawn — no command could verify it once `AGENTS.md` forbade
       asserting exception messages, and Principle IX does not allow a requirement that names none.
@@ -240,7 +250,8 @@ exception message.
 - [X] T036 Brought `SecretTest`'s four redaction cases into line — one assert each, actual
       extracted, expected a literal. Proved they can fail by making `Secret.toString()` print its
       bytes: all four went red, and green again on restore.
-- [ ] T037 Four pre-existing `SecretTest` cases still produce their expected value from a function
-      call, as `assertContentEquals(byteArrayOf(1, 2, 3), secret.bytes())` does, which the new rule
-      forbids. Left alone as out of this feature's scope; decide whether to fix them here or in
-      their own change.
+- [X] T037 Fixed. Four `SecretTest` cases took their expected value from a function call in the
+      assertion body. `assertContentEquals(byteArrayOf(1, 2, 3), secret.bytes())` now takes an
+      `expected` val and an extracted `actual`; `assertEquals(one.hashCode(), another.hashCode())`
+      had the same fault on both sides and now compares into a `sameHashCode` val. No computed
+      expectation remains in the file, and `allTests` covers it on every platform.

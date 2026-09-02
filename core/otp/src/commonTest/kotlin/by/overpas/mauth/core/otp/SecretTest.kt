@@ -22,7 +22,9 @@ class SecretTest {
         val one = Secret(byteArrayOf(1, 2, 3))
         val another = Secret(byteArrayOf(1, 2, 3))
 
-        assertEquals(one.hashCode(), another.hashCode())
+        val sameHashCode = one.hashCode() == another.hashCode()
+
+        assertTrue(sameHashCode)
     }
 
     @Test
@@ -43,28 +45,35 @@ class SecretTest {
 
     @Test
     fun `a secret gives its bytes back`() {
+        val expected = byteArrayOf(1, 2, 3)
         val secret = Secret(byteArrayOf(1, 2, 3))
 
-        assertContentEquals(byteArrayOf(1, 2, 3), secret.bytes())
+        val actual = secret.bytes()
+
+        assertContentEquals(expected, actual)
     }
 
     @Test
     fun `changing the array given to a secret leaves it unchanged`() {
+        val expected = byteArrayOf(1, 2, 3)
         val bytes = byteArrayOf(1, 2, 3)
         val secret = Secret(bytes)
 
         bytes[0] = 9
+        val actual = secret.bytes()
 
-        assertContentEquals(byteArrayOf(1, 2, 3), secret.bytes())
+        assertContentEquals(expected, actual)
     }
 
     @Test
     fun `changing the array a secret gives back leaves it unchanged`() {
+        val expected = byteArrayOf(1, 2, 3)
         val secret = Secret(byteArrayOf(1, 2, 3))
 
         secret.bytes()[0] = 9
+        val actual = secret.bytes()
 
-        assertContentEquals(byteArrayOf(1, 2, 3), secret.bytes())
+        assertContentEquals(expected, actual)
     }
 
     @Test
