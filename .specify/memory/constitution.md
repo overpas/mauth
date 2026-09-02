@@ -154,12 +154,17 @@ blank.
 
 ### X. Clean Change
 
-Every change MUST leave the build free of new warnings. A suppression MUST be the narrowest scope
-that works, and its reason MUST be stated in the change description — never as a code comment.
-Dead code, unused parameters, unused imports, and commented-out blocks MUST be deleted in the same
-change that orphans them. A change MUST NOT leave a `TODO` that no tracked issue covers.
+A build warning MUST NOT block a change. A change SHOULD leave the build free of new warnings, and
+a warning that reveals a defect MUST be fixed as that defect; a warning inherent to a tool or to an
+idiom the project already uses MAY stand, and MUST be named in the change description rather than
+hidden. A suppression MUST be the narrowest scope that works, and its reason MUST be stated in the
+change description — never as a code comment. Dead code, unused parameters, unused imports, and
+commented-out blocks MUST be deleted in the same change that orphans them. A change MUST NOT leave
+a `TODO` that no tracked issue covers.
 
-**Check**: the build output for the changed modules carries no warning the change introduced.
+**Check**: the change leaves no dead code, unused parameter, unused import, commented-out block, or
+untracked `TODO`. New build warnings are reported in the change description, not treated as a
+blocker.
 
 **Rationale**: rot that ships once is rot every later reader must first rule out.
 
@@ -233,4 +238,4 @@ convention plugins.
 - A completed feature directory under `specs/` is an immutable record. New work opens a new
   directory; a closed one is never edited.
 
-**Version**: 5.5.0 | **Ratified**: 2026-08-28 | **Last Amended**: 2026-09-03
+**Version**: 6.0.0 | **Ratified**: 2026-08-28 | **Last Amended**: 2026-09-03
