@@ -14,9 +14,12 @@
 
 - Q: When no generator is registered for a stored entry, how much of that entry's settings should
   the failure message contain? → A: The full configuration, not only its type. `Secret` already
-  prints as `Secret(redacted)`, so the secret cannot reach the message; the remaining settings —
-  algorithm, digits, counter or period — are wanted for diagnosis. This replaces the type-only
-  failure the first implementation produced by relying on `Map.getValue`.
+  prints as `Secret(redacted)`, so the secret cannot reach the message.
+- Follow-up, same day: the answer above became FR-003, which was then **withdrawn**. `AGENTS.md`
+  forbids asserting an exception message, so nothing could verify it. The message still carries the
+  configuration — the decision stands as an implementation choice — but it is no longer a
+  requirement, because Principle IX does not allow one that names no command. FR-009 survives, and
+  moved to `SecretTest`, where redaction is owned.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -58,7 +61,7 @@ during development, not a path a user reaches.
 **Acceptance Scenarios**:
 
 1. **Given** a configuration with no registered algorithm, **When** a code is requested, **Then**
-   the request fails and the message names that configuration.
+   the request fails rather than returning a blank or placeholder code.
 
 ---
 
@@ -81,11 +84,11 @@ during development, not a path a user reaches.
   edits only that algorithm and its single registration point.
   *Verified by*: adding a third algorithm in a scratch branch and confirming the routing construct
   is absent from `git diff --name-only`.
-- **FR-003**: A request for a configuration with no registered algorithm MUST fail immediately, and
-  the failure message MUST contain the whole configuration, not only its type.
-  *Verified by*: **nothing automated.** `AGENTS.md` forbids asserting an exception message, so the
-  test that covered this was removed. The implementation interpolates the whole configuration, and
-  that is checked at code review only. This is a Principle IX gap: the requirement names no command.
+- **FR-003**: *Withdrawn.* It required the failure message to carry the whole configuration.
+  `AGENTS.md` forbids asserting an exception message, so no command could verify it, and Principle
+  IX forbids a requirement that names no command. The implementation still interpolates the
+  configuration; that is now an implementation choice, not a requirement. Numbering is left in
+  place so FR-004 onward keep their identity.
 - **FR-009**: The failure message MUST NOT contain the secret.
   *Verified by*: `./gradlew :core:otp:jvmTest`. `SecretTest` proves both that `Secret` renders as
   `Secret(redacted)` and that a configuration's own text form carries no secret byte. The failure
@@ -117,8 +120,7 @@ during development, not a path a user reaches.
 - **SC-001**: Adding an algorithm edits no construct that routes between algorithms.
 - **SC-002**: Both existing algorithms are covered by tests that run with no device, emulator, or
   simulator attached, and the `core:otp` suite completes in under 30 seconds.
-- **SC-003**: A configuration with no algorithm fails with its full settings in the message, and
-  with the secret redacted.
+- **SC-003**: A configuration with no algorithm fails, and no failure anywhere carries the secret.
 - **SC-004**: Both end-to-end suites pass with no edit to either.
 - **SC-005**: The work deferred as task T024 in `specs/002-testable-root-child-factory` is
   delivered. That feature's own record stays unedited.

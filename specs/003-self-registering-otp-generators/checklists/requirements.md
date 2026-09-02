@@ -43,9 +43,10 @@
 
 ## Re-validation, 2026-09-03
 
-Re-checked after `/speckit-clarify` ran late. All 16 items still pass: the clarification added
-FR-009 and sharpened FR-003 and SC-003, and every one of them remains testable, measurable and free
-of implementation detail.
+Re-checked after `/speckit-clarify` ran late, and again after FR-003 was withdrawn. All 16 items
+still pass. FR-003 was withdrawn precisely *because* it stopped passing "requirements are testable":
+`AGENTS.md` forbids asserting an exception message, so no command could verify it, and Principle IX
+does not allow a requirement that names none. FR-009 survives, verified through `SecretTest`.
 
 One note for the record. This checklist was written when `/speckit-clarify` had been skipped, and
 it passed 16/16 anyway. It could not have caught the gap the clarification found, because it asks

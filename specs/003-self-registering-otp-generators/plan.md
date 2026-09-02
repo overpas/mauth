@@ -98,8 +98,9 @@ but wrong code. Three things keep that from being possible.
 
 1. The registration key is the configuration type itself, so a lookup cannot reach another
    algorithm's entry.
-2. A configuration with no entry fails loudly and carries its whole configuration (FR-003), with
-   the secret redacted (FR-009), instead of falling back to a blank or placeholder code.
+2. A configuration with no entry fails loudly instead of falling back to a blank or placeholder
+   code, and no failure carries the secret (FR-009), because `Secret` redacts itself and
+   `SecretTest` proves it.
 3. The narrowing inside each registration is a checked downcast from `OtpConfig` to its subtype,
    which throws rather than mis-reads if it were ever wrong. It cannot be, because the key
    guarantees the type — see [research.md](./research.md) Decision 2.

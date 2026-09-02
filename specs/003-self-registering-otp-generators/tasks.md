@@ -215,13 +215,32 @@ findings below are what that skip hid.
       fails under 80% line coverage and its result here is unknown.
 - [ ] T033 Re-run `./scripts/android-e2e-test.sh` and `./scripts/ios-e2e.sh`, one platform at a
       time, per FR-006 and SC-004 (partial). The passing runs recorded in T017 were at 19:42 on
-      2026-09-02; `CommonOtpGenerator.kt` was then rewritten at 00:26:59 on 2026-09-03 for FR-003
+      2026-09-02; `CommonOtpGenerator.kt` was then rewritten on 2026-09-03 for the failure message
       and FR-009, so that evidence certifies code that no longer exists.
-- [ ] T034 Record the work done for the rewritten FR-003 and the new FR-009 as tasks (missing).
-      Both were implemented after `/speckit-clarify` changed the spec, and `tasks.md` was written
-      before it, so the task list does not cover them. The work itself is done and tested — this is
-      a record gap, not a build gap.
+- [X] T034 Recorded. `/speckit-clarify` added FR-003 and FR-009 after `tasks.md` was written.
+      FR-003 has since been withdrawn — no command could verify it once `AGENTS.md` forbade
+      asserting exception messages, and Principle IX does not allow a requirement that names none.
+      FR-009 stands and is verified by `SecretTest` through `./gradlew :core:otp:jvmTest`.
 
 > Numbering resumes at T031 rather than T022. `T024` appears in the Notes above as a cross-reference
 > to a task in `specs/002-testable-root-child-factory`, and reusing that number here would let any
 > tool that matches task IDs by pattern conflate the two.
+
+---
+
+## Phase 7: Test rules applied
+
+`AGENTS.md` gained assert rules mid-feature: one assert per test, the actual extracted to a
+variable, no compound calls or computed expectations in the assertion, and no asserting an
+exception message.
+
+- [X] T035 Rewrote `CommonOtpGeneratorTest` to full literals with no helper functions, per the
+      standing "No helper functions in tests" rule an earlier refactor had broken. Three tests
+      remain: two routing, one `assertFailsWith` and nothing more.
+- [X] T036 Brought `SecretTest`'s four redaction cases into line — one assert each, actual
+      extracted, expected a literal. Proved they can fail by making `Secret.toString()` print its
+      bytes: all four went red, and green again on restore.
+- [ ] T037 Four pre-existing `SecretTest` cases still produce their expected value from a function
+      call, as `assertContentEquals(byteArrayOf(1, 2, 3), secret.bytes())` does, which the new rule
+      forbids. Left alone as out of this feature's scope; decide whether to fix them here or in
+      their own change.
