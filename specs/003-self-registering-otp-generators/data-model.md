@@ -37,7 +37,7 @@ Existing, `internal`, in
 | Before | After |
 |---|---|
 | Takes `OtpGenerator<HotpConfig>` and `OtpGenerator<TotpConfig>`, told apart by `@Hotp` / `@Totp` | Takes the registry |
-| `when` over `OtpConfig`, one branch per algorithm | One lookup, then delegation. No branch |
+| `when` over `OtpConfig`, one branch per algorithm | One lookup, then delegation. No branch over configuration types; the only conditional is the dispatcher enforcing its own invariant |
 
 ## Unchanged
 

@@ -3,8 +3,8 @@ package by.overpas.mauth.core.otp
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
+import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
 class SecretTest {
@@ -73,9 +73,7 @@ class SecretTest {
 
         val text = secret.toString()
 
-        assertFalse(text.contains("11"))
-        assertFalse(text.contains("22"))
-        assertFalse(text.contains("33"))
+        assertEquals("Secret(redacted)", text)
     }
 
     @Test
@@ -83,7 +81,9 @@ class SecretTest {
         val one = Secret(byteArrayOf(1, 2, 3))
         val another = Secret(byteArrayOf(9, 8, 7))
 
-        assertEquals(one.toString(), another.toString())
+        val sameText = one.toString() == another.toString()
+
+        assertTrue(sameText)
     }
 
     @Test
@@ -96,10 +96,9 @@ class SecretTest {
         )
 
         val text = config.toString()
+        val redacted = text.contains("Secret(redacted)")
 
-        assertFalse(text.contains("101"))
-        assertFalse(text.contains("102"))
-        assertFalse(text.contains("103"))
+        assertTrue(redacted)
     }
 
     @Test
@@ -112,9 +111,8 @@ class SecretTest {
         )
 
         val text = config.toString()
+        val redacted = text.contains("Secret(redacted)")
 
-        assertFalse(text.contains("101"))
-        assertFalse(text.contains("102"))
-        assertFalse(text.contains("103"))
+        assertTrue(redacted)
     }
 }

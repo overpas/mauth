@@ -8,6 +8,16 @@
 
 **Input**: User description: "Remove the configuration branch from the OTP code dispatcher so a new OTP algorithm registers itself instead of editing a when."
 
+## Clarifications
+
+### Session 2026-09-03
+
+- Q: When no generator is registered for a stored entry, how much of that entry's settings should
+  the failure message contain? → A: The full configuration, not only its type. `Secret` already
+  prints as `Secret(redacted)`, so the secret cannot reach the message; the remaining settings —
+  algorithm, digits, counter or period — are wanted for diagnosis. This replaces the type-only
+  failure the first implementation produced by relying on `Map.getValue`.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A new algorithm joins without touching the dispatcher (Priority: P1)
@@ -72,8 +82,15 @@ during development, not a path a user reaches.
   *Verified by*: adding a third algorithm in a scratch branch and confirming the routing construct
   is absent from `git diff --name-only`.
 - **FR-003**: A request for a configuration with no registered algorithm MUST fail immediately, and
-  the failure MUST name the configuration.
-  *Verified by*: a test asserting the failure message contains the configuration's name.
+  the failure message MUST contain the whole configuration, not only its type.
+  *Verified by*: **nothing automated.** `AGENTS.md` forbids asserting an exception message, so the
+  test that covered this was removed. The implementation interpolates the whole configuration, and
+  that is checked at code review only. This is a Principle IX gap: the requirement names no command.
+- **FR-009**: The failure message MUST NOT contain the secret.
+  *Verified by*: `./gradlew :core:otp:jvmTest`. `SecretTest` proves both that `Secret` renders as
+  `Secret(redacted)` and that a configuration's own text form carries no secret byte. The failure
+  message interpolates the configuration, so redaction at that level is what settles this — the
+  concern belongs to `Secret`, not to the dispatcher's test.
 - **FR-004**: The codes produced for counter-based and time-based configurations MUST be unchanged.
   *Verified by*: the existing `HotpGeneratorTest` and `TotpGeneratorTest` passing unedited, plus a
   new dispatcher test asserting each configuration reaches its own algorithm.
@@ -100,7 +117,8 @@ during development, not a path a user reaches.
 - **SC-001**: Adding an algorithm edits no construct that routes between algorithms.
 - **SC-002**: Both existing algorithms are covered by tests that run with no device, emulator, or
   simulator attached, and the `core:otp` suite completes in under 30 seconds.
-- **SC-003**: A configuration with no algorithm fails with its name in the message.
+- **SC-003**: A configuration with no algorithm fails with its full settings in the message, and
+  with the secret redacted.
 - **SC-004**: Both end-to-end suites pass with no edit to either.
 - **SC-005**: The work deferred as task T024 in `specs/002-testable-root-child-factory` is
   delivered. That feature's own record stays unedited.

@@ -41,6 +41,17 @@
 - The growth assumption is attributed to the project owner rather than asserted, since Principle
   VI's applicability rests entirely on it and Principle IV forbids a seam built for one member.
 
+## Re-validation, 2026-09-03
+
+Re-checked after `/speckit-clarify` ran late. All 16 items still pass: the clarification added
+FR-009 and sharpened FR-003 and SC-003, and every one of them remains testable, measurable and free
+of implementation detail.
+
+One note for the record. This checklist was written when `/speckit-clarify` had been skipped, and
+it passed 16/16 anyway. It could not have caught the gap the clarification found, because it asks
+whether requirements are well written, not whether a requirement is missing on a dimension nobody
+considered. A spec-quality checklist is not a substitute for the clarify stage.
+
 ## Validation Result
 
-All items pass on the first iteration. Ready for `/speckit-plan`.
+16/16 → 16/16. Ready for `/speckit-implement`.

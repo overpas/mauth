@@ -53,6 +53,7 @@ navigation, FocusRequester, focusProperties, key events, or initial focus behavi
 
 ## Tests
 
+Arrange-Act-Assert pattern. newlines between the blocks in unit tests
 Load /testing-on-the-toilet skill.
 When testing compose code also load /compose-ui-testing-patterns skill.
 
@@ -247,9 +248,18 @@ cost; do not "clean it up" into helpers later.
 ### Where tests are not needed
 
 - Generated code, DI setup code, and other code excluded from test coverage
-- Simple classes that serve the purpose of a "Factory", which simply redirects to other creator class or function
+- Simple classes that serve the purpose of a "Factory", which simply redirects to other creator
+  class or function
 - Top level and `object` variables and constants
 - Classes that fulfill the "helper" role for testing or previewing UI
+
+### Asserts
+
+- Unit tests must have only 1 assert per test
+- Assertion must be as simple as possible. Do not compound function calls in it, extract the actual
+  to a variable
+- Expected value must never be calculated/produced by function calls in the assertion body
+- When an exception is expected to be thrown - do not assert the exception message
 
 ## Gradle configs
 

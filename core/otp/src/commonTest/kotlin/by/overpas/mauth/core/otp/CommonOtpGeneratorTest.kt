@@ -4,48 +4,62 @@ import kotlin.reflect.KClass
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
-class CommonOtpGeneratorTest {
-
-    private val hotpConfig = HotpConfig(
-        hashingAlgorithm = HashingAlgorithm.SHA1,
-        digits = 6,
-        secret = Secret("secret".encodeToByteArray()),
-        counter = 42L,
-    )
-    private val totpConfig = TotpConfig(
-        hashingAlgorithm = HashingAlgorithm.SHA1,
-        digits = 6,
-        secret = Secret("secret".encodeToByteArray()),
-        period = 30.seconds,
-    )
-
-    private val generators = mapOf<KClass<*>, OtpGenerator<OtpConfig>>(
-        HotpConfig::class to OtpGenerator { "counter-based" },
-        TotpConfig::class to OtpGenerator { "time-based" },
-    )
-    private val generator = DispatchingCommonOtpGenerator(generators)
+internal class CommonOtpGeneratorTest {
 
     @Test
-    fun `counter based config reaches its own generator`() {
-        assertEquals("counter-based", generator.generate(hotpConfig))
+    fun `a counter based config reaches the counter based generator`() {
+        val generator = DispatchingCommonOtpGenerator(
+            mapOf<KClass<*>, OtpGenerator<OtpConfig>>(
+                HotpConfig::class to OtpGenerator { "11111111" },
+                TotpConfig::class to OtpGenerator { "222222" },
+            ),
+        )
+        val config = HotpConfig(
+            hashingAlgorithm = HashingAlgorithm.SHA256,
+            digits = 8,
+            secret = Secret(byteArrayOf(1, 2, 3)),
+            counter = 42L,
+        )
+
+        val actual = generator.generate(config)
+
+        assertEquals("11111111", actual)
     }
 
     @Test
-    fun `time based config reaches its own generator`() {
-        assertEquals("time-based", generator.generate(totpConfig))
+    fun `a time based config reaches the time based generator`() {
+        val generator = DispatchingCommonOtpGenerator(
+            mapOf<KClass<*>, OtpGenerator<OtpConfig>>(
+                HotpConfig::class to OtpGenerator { "11111111" },
+                TotpConfig::class to OtpGenerator { "222222" },
+            ),
+        )
+        val config = TotpConfig(
+            hashingAlgorithm = HashingAlgorithm.SHA512,
+            digits = 6,
+            secret = Secret(byteArrayOf(1, 2, 3)),
+            period = 30.seconds,
+        )
+
+        val actual = generator.generate(config)
+
+        assertEquals("222222", actual)
     }
 
     @Test
-    fun `an unregistered config fails and names it`() {
-        val empty = DispatchingCommonOtpGenerator(emptyMap())
+    fun `an unregistered config fails`() {
+        val generator = DispatchingCommonOtpGenerator(emptyMap())
+        val config = HotpConfig(
+            hashingAlgorithm = HashingAlgorithm.SHA256,
+            digits = 8,
+            secret = Secret(byteArrayOf(1, 2, 3)),
+            counter = 42L,
+        )
 
-        val error = assertFailsWith<NoSuchElementException> {
-            empty.generate(hotpConfig)
+        assertFailsWith<IllegalStateException> {
+            generator.generate(config)
         }
-
-        assertTrue(error.message.orEmpty().contains("HotpConfig"))
     }
 }

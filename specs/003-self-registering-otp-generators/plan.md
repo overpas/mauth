@@ -42,7 +42,7 @@ dispatcher.
 | Principle | Gate | Verdict |
 |---|---|---|
 | I. Naming | Names state intent, within their word ranges | PASS — no new type is introduced, so no new name |
-| II. Encapsulation | A caller is not made responsible for checking | PASS — the dispatcher writes no check; the collection fails on its own behalf |
+| II. Encapsulation | A construct holds its own invariants | PASS — the dispatcher owns routing, so enforcing "every configuration has a generator" is its own invariant, not a caller re-checking another construct's work |
 | III. Isolation | Narrowest visibility that compiles | PASS — the dispatcher stays `internal`; only `CommonOtpGenerator` and `OtpGenerator` remain public, as today |
 | IV. Simplicity | An abstraction needs two live implementations or call sites | PASS — no abstraction is added; the registry reuses the existing `OtpGenerator` |
 | V. Reusability | Widest scope its meaning allows | PASS — `commonMain` only, and the idiom is the repo's existing one |
@@ -98,7 +98,8 @@ but wrong code. Three things keep that from being possible.
 
 1. The registration key is the configuration type itself, so a lookup cannot reach another
    algorithm's entry.
-2. A configuration with no entry fails loudly and names itself (FR-003) instead of falling back.
+2. A configuration with no entry fails loudly and carries its whole configuration (FR-003), with
+   the secret redacted (FR-009), instead of falling back to a blank or placeholder code.
 3. The narrowing inside each registration is a checked downcast from `OtpConfig` to its subtype,
    which throws rather than mis-reads if it were ever wrong. It cannot be, because the key
    guarantees the type — see [research.md](./research.md) Decision 2.

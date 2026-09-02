@@ -11,7 +11,9 @@ internal class DispatchingCommonOtpGenerator(
     private val generators: Map<KClass<*>, OtpGenerator<OtpConfig>>,
 ) : CommonOtpGenerator {
 
-    override fun generate(config: OtpConfig): String =
-        generators.getValue(config::class)
-            .generate(config)
+    override fun generate(config: OtpConfig): String {
+        val generator = generators[config::class]
+            ?: error("No OTP generator registered for $config")
+        return generator.generate(config)
+    }
 }

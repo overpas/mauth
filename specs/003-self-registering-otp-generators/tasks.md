@@ -193,3 +193,35 @@ is the evidence Principle IX requires.
 - This feature does **not** make a third algorithm cost one file. `OtpType`, `OtpEntryMapper` and
   the add-manually screen still enumerate algorithm kinds; that boundary is stated in the spec's
   Assumptions and in [contracts/algorithm-registration.md](./contracts/algorithm-registration.md).
+
+---
+
+## Phase 6: Convergence
+
+Opened 2026-09-03, after `/speckit-clarify`, `/speckit-checklist`, `/speckit-implement` and
+`/speckit-converge` were run against this feature. They had been skipped on the first pass; the
+findings below are what that skip hid.
+
+- [ ] T031 **CRITICAL** Resolve the three `[Metro/SuspiciousUnusedMultibinding]` warnings this
+      change introduced in `HotpGeneratorTest` and `TotpGeneratorTest`, per Constitution X
+      (contradicts). Their `AppScope` test graphs now see a multibinding they do not consume.
+      `@Suppress("SuspiciousUnusedMultibinding")` has no effect on this diagnostic and was
+      reverted. Either find Metro's real suppression mechanism, have those graphs consume the
+      multibinding, or carry an amendment — the identical warning already sits unsuppressed in
+      `feature/otp/.../DefaultOtpComponentTest.kt`, so the idiom itself is the cause.
+- [ ] T032 **CRITICAL** Run `./gradlew allTests` and `./gradlew koverVerify` and report their
+      output, per the Development Workflow check in the constitution (missing). Neither has been
+      run for this feature; only `:core:otp:jvmTest` and `:feature:otp:jvmTest` were. `koverVerify`
+      fails under 80% line coverage and its result here is unknown.
+- [ ] T033 Re-run `./scripts/android-e2e-test.sh` and `./scripts/ios-e2e.sh`, one platform at a
+      time, per FR-006 and SC-004 (partial). The passing runs recorded in T017 were at 19:42 on
+      2026-09-02; `CommonOtpGenerator.kt` was then rewritten at 00:26:59 on 2026-09-03 for FR-003
+      and FR-009, so that evidence certifies code that no longer exists.
+- [ ] T034 Record the work done for the rewritten FR-003 and the new FR-009 as tasks (missing).
+      Both were implemented after `/speckit-clarify` changed the spec, and `tasks.md` was written
+      before it, so the task list does not cover them. The work itself is done and tested — this is
+      a record gap, not a build gap.
+
+> Numbering resumes at T031 rather than T022. `T024` appears in the Notes above as a cross-reference
+> to a task in `specs/002-testable-root-child-factory`, and reusing that number here would let any
+> tool that matches task IDs by pattern conflate the two.
