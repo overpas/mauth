@@ -99,7 +99,8 @@ share a type MUST arrive as one collection that the construct iterates or looks 
 named parameters selected by a branch. A member MUST join by registering itself, and adding one MUST
 touch only that member and the single place it registers. A `when` over a sealed type is correct
 where each branch holds distinct logic, and wrong where it only picks a collaborator behind a shared
-interface. This rule reaches only a kind that grows: a collaborator that is the sole one of its kind,
+interface. This rule reaches only a kind that grows: a collaborator that is the sole one of its
+kind,
 and is not expected to gain siblings, MUST be taken as a named parameter, because a collection built
 to hold one member is a speculative seam that Principle IV forbids.
 
@@ -129,11 +130,11 @@ every module has a `README.md` of at most five sentences that matches what the m
 
 ### VIII. Testability
 
-Every behaviour change MUST arrive with a test that fails without it. Logic MUST live where
-`commonTest` can reach it: platform code is confined to `expect`/`actual` declarations thin enough
-to need no test of their own. A unit MUST be testable without a device, an emulator, or a network.
-Test doubles MUST be fakes owned by the module under test, not mocks of types the module does not
-own. A test MUST assert observable behaviour, never an implementation detail.
+Every behaviour change MUST arrive with a test that fails without it. If a change is behavioral or
+not is decided by the creator of the checklist. A unit MUST be testable without a device, an
+emulator, or a network. Test doubles MUST be fakes owned by the module under test, not mocks of
+types the module does not own. A test MUST assert observable behaviour, never an implementation
+detail.
 
 **Check**: the new test fails against the old code and passes against the new code.
 
@@ -238,4 +239,4 @@ convention plugins.
 - A completed feature directory under `specs/` is an immutable record. New work opens a new
   directory; a closed one is never edited.
 
-**Version**: 6.0.0 | **Ratified**: 2026-08-28 | **Last Amended**: 2026-09-03
+**Version**: 6.1.0 | **Ratified**: 2026-08-28 | **Last Amended**: 2026-09-03
