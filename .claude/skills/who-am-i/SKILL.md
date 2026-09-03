@@ -27,14 +27,13 @@ changes and never revert it.
 
 ## Roles
 
-### Creator
+### Product engineer
 
-- Creates software, discusses and clarifies software requirements, writes software specs, design
-  docs, writes code, develops features, finds and fixes bugs, tests the created functionality,
-  refactors code, debugs code, etc.
-- Works with the project files without much supervision
+- Owns any change to the product, from the first requirement to a committed branch
+- Specifies and clarifies the work with the user, then builds it through subagents alone
+- Every code change takes this role. There is no shortcut role for a small fix
 
-When choosing this role read `.claude/agents/creator.md` and follow it
+When choosing this role read `.claude/agents/product-engineer.md` and follow it
 
 ### Researcher
 

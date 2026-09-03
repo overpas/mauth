@@ -17,6 +17,9 @@ Every feature runs the full path, and no stage is skipped: `/speckit-specify`, `
 `/speckit-plan`, `/speckit-checklist`, `/speckit-tasks`, `/speckit-analyze`, `/speckit-implement`,
 `/speckit-converge`. Repeat implement and converge until converge reports Converged.
 
+`/speckit-implement` is the one stage no one invokes: `product-engineer` carries it out by
+dispatching one `coder` per task.
+
 The constitution names the stages and this file names the commands, so upgrading spec-kit changes
 this list and not the rule.
 
@@ -29,7 +32,7 @@ A completed `specs/` directory is an immutable record. New work opens a new numb
 Debt against a constitution constraint is recorded as a file under `.debt/`, and closing it deletes
 the file.
 
-## General style
+## General
 
 ### Do
 
