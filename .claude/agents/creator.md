@@ -76,6 +76,11 @@ When testing compose code also load /compose-ui-testing-patterns skill.
 Prefer `:shared:jvmTest` for rapid feedback on shared logic changes; run `allTests`
 before pushing.
 
+Never run `./gradlew build`. It compiles every iOS target and exhausts the daemon heap on this
+machine, so it does not finish; run the narrow per-target tasks instead, one at a time. The Android
+emulator and the iOS simulator must never run at the same time — shut one down and confirm it is
+gone before the other starts.
+
 ### Where a test goes
 
 Two test directories per module, split by whether the test is dexed onto a device:
