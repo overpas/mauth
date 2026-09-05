@@ -44,6 +44,9 @@ the file.
   which in their turn can be expanded or broken down further, if prompted or required.
 - Reinvoke /who-am-i when the work changes kind. An informational thread that turns into code, a
   spec, or a refactor needs the role reselected before the first edit.
+- In a git worktree, search with `codegraph explore -p <worktree> "..."`. The
+  `codegraph_explore` MCP tool is bound to the main tree and never sees the worktree. Reach for
+  it before `cat`, `find` or `grep`.
 - If you do create new files, always git add them
 
 ### Don't
