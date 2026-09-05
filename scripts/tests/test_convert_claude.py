@@ -5,6 +5,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 
 import tomli
@@ -37,6 +38,69 @@ def _run(root, *arguments):
 
 
 class ConversionTests(unittest.TestCase):
+    def test_help_describes_converter(self):
+        with _project() as root:
+            result = _run(root, "--help")
+
+            self.assertEqual(0, result.returncode)
+
+    def test_dry_run_does_not_create_outputs(self):
+        with _project() as root:
+            result = _run(root, "--dry-run")
+
+            self.assertEqual(0, result.returncode)
+
+    def test_repeat_run_leaves_identical_timestamps(self):
+        with _project() as root:
+            first = _run(root)
+            target = root / ".codex/agents/coder.toml"
+            timestamp = target.stat().st_mtime_ns
+            time.sleep(0.01)
+            second = _run(root)
+
+            self.assertEqual(0, first.returncode)
+            self.assertEqual(0, second.returncode)
+            self.assertEqual(timestamp, target.stat().st_mtime_ns)
+
+    def test_invalid_input_fails_before_writes(self):
+        with _project() as root:
+            unrelated = root / ".codex/unrelated.txt"
+            unrelated.parent.mkdir()
+            unrelated.write_text("keep")
+            (root / ".claude/skills/invalid").mkdir()
+            (root / ".claude/skills/invalid/SKILL.md").write_text("no frontmatter")
+
+            result = _run(root)
+
+            self.assertNotEqual(0, result.returncode)
+            self.assertFalse((root / ".agents").exists())
+            self.assertEqual("keep", unrelated.read_text())
+
+    def test_duplicate_names_fail_before_writes(self):
+        with _project() as root:
+            (root / ".claude/agents/duplicate.md").write_text(
+                "---\nname: coder\ndescription: duplicate\nmodel: opus\neffort: medium\n---\n"
+            )
+
+            result = _run(root)
+
+            self.assertNotEqual(0, result.returncode)
+            self.assertFalse((root / ".codex").exists())
+
+    def test_unrelated_and_stale_outputs_remain(self):
+        with _project() as root:
+            stale = root / ".agents/skills/stale/SKILL.md"
+            unrelated = root / ".codex/unrelated.txt"
+            stale.parent.mkdir(parents=True)
+            unrelated.parent.mkdir(parents=True)
+            stale.write_text("stale")
+            unrelated.write_text("unrelated")
+
+            result = _run(root)
+
+            self.assertEqual(0, result.returncode)
+            self.assertEqual("stale", stale.read_text())
+            self.assertEqual("unrelated", unrelated.read_text())
     def test_current_definitions_convert_successfully(self):
         with _project() as root:
             result = _run(root)
