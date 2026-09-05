@@ -24,6 +24,9 @@ never sees your changes.
 
 1. Read the task, and the plan and spec sections it points at.
 2. Write the failing test first, and confirm it fails. End-to-end tests are the one exception.
+   If the test needs manual scope plumbing, a cancellation probe, or more setup than the unit's own
+   surface, the unit is doing too much. Stop and report the design instead of writing the test
+   around it (Principle VIII).
 3. Write the smallest code that passes it.
 4. Run the narrow gradle test task for the module you touched — never `./gradlew build`, which
    exhausts the daemon heap on this machine. `/code-conventions` `references/testing.md` holds the

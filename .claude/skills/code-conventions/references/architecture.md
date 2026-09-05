@@ -66,12 +66,17 @@ Four parts, in one **unidirectional data flow (UDF)** loop: UI → component →
 - **UI** — stateless composables. It reads one state object and reports user events. It holds no
   logic and no navigation.
 - **Component** — the feature's Decompose entry point. It owns the stores, exposes one UI state,
-  and takes the UI events. It is the only part with a platform lifecycle.
+  and takes the UI events. It is the only part with a platform lifecycle. No feature logic here, it
+  belongs to Store. A component constructor takes only its `ComponentContext`, store factories,
+  navigators and dispatchers. A collaborator of any other type is feature logic that belongs in the
+  store or in one of its handlers.
 - **Store** — one **MVI** unit: `Intent` in, `Message` to a reducer, `State` out, `Label` for
   one-shot effects, `Action` for work the store starts itself. An `IntentHandler` holds the
   logic of one intent, an `ActionHandler` the logic of one action; both are the only place
-  where a store touches the outside world.
-- **Navigator** — the interface for leaving the feature. The parent implements it.
+  where a store touches the outside world. All feature logic must be implemented in the Store and
+  the dependencies it uses.
+- **Navigator** — the interface for leaving the feature. The parent implements it. Used by
+  Component.
 
 A component is not tied to one store. It owns as many stores as it has independent
 responsibilities, and the UI state it exposes is its own type — a view of one, several or no

@@ -20,6 +20,11 @@ everything you need here, because you get no second chance.
 
 The phase ends when the spec holds no open clarification.
 
+Every Clarifications entry names its source. An answer the user gave is written `A:`; an answer you
+supplied is written `A (assumed):` and states what it rests on. A dispatch never presents an
+assumption as a decision the owner took, and never tells an agent that an assumed answer may not be
+reopened.
+
 ## Phase 2 — Isolate
 
 In this order, from the main working tree:

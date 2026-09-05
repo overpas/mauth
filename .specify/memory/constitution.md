@@ -68,10 +68,15 @@ no plugin point for one implementation. A test fake counts as a second implement
 that is the only way to keep its single implementation `internal` is required, not speculative;
 Principle III overrules this one there. Configuration flags, indirection layers, and dependencies
 MUST NOT be introduced for anticipated needs. A dependency MUST be justified in the plan against
-writing the code directly.
+writing the code directly. An operation MUST NOT be added to a type that already serves one
+purpose. Where a caller needs a second behaviour, the default is a new construct that uses the
+existing type; widening it is permitted only where the plan names the composition alternative and
+states why it is worse. A type that gains a second operation MUST be re-checked against Principle I,
+and a name that now covers two concepts MUST be split.
 
 **Check**: every interface in the change has a second implementation, a second caller, or an
-`internal` implementation that only it can hide, and every new dependency is named in the plan.
+`internal` implementation that only it can hide, every new dependency is named in the plan, and
+every operation added to an existing type names the rejected composition alternative.
 
 **Rationale**: every speculative seam carries cost with no delivery behind it.
 
@@ -239,4 +244,4 @@ convention plugins.
 - A completed feature directory under `specs/` is an immutable record. New work opens a new
   directory; a closed one is never edited.
 
-**Version**: 6.1.0 | **Ratified**: 2026-08-28 | **Last Amended**: 2026-09-03
+**Version**: 6.2.0 | **Ratified**: 2026-08-28 | **Last Amended**: 2026-09-05

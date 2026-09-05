@@ -20,6 +20,9 @@ The dispatch names your working directory — a git worktree — and the feature
 `codegraph explore -p <worktree> …`; the `codegraph_explore` MCP tool is bound to the main tree
 and never sees your worktree. Never read the repository by sweeping it with `cat`.
 
+A clarification marked `(assumed)` is the product engineer's assumption, not the owner's decision.
+You may reopen one. Say in `research.md` which assumption you reopened and what you concluded.
+
 ## What you run
 
 1. `/speckit-plan` — the implementation detail: the decisions, the modules touched, the
