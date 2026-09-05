@@ -148,6 +148,16 @@ def render_skill(path, outputs, names):
     name = safe_name(metadata.get("name"), source)
     if not isinstance(metadata.get("description"), str):
         raise Error(f"{source}: description is required")
+    if "compatibility" in metadata and not isinstance(metadata["compatibility"], str):
+        raise Error(f"{source}: compatibility must be a string")
+    if "metadata" in metadata and not isinstance(metadata["metadata"], dict):
+        raise Error(f"{source}: metadata must be a mapping")
+    if "argument-hint" in metadata and not isinstance(metadata["argument-hint"], str):
+        raise Error(f"{source}: argument-hint must be a string")
+    if "user-invocable" in metadata and not isinstance(metadata["user-invocable"], bool):
+        raise Error(f"{source}: user-invocable must be boolean")
+    if "disable-model-invocation" in metadata and not isinstance(metadata["disable-model-invocation"], bool):
+        raise Error(f"{source}: disable-model-invocation must be boolean")
     if metadata.get("user-invocable", True) is not True or metadata.get("disable-model-invocation", False) is not False:
         raise Error(f"{source}: unsupported invocation defaults")
     result = {key: metadata[key] for key in ("name", "description", "compatibility", "metadata") if key in metadata}
