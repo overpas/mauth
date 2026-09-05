@@ -44,6 +44,9 @@ the file.
   which in their turn can be expanded or broken down further, if prompted or required.
 - Reinvoke /who-am-i when the work changes kind. An informational thread that turns into code, a
   spec, or a refactor needs the role reselected before the first edit.
+- In a git worktree, search with `codegraph explore -p <worktree> "..."`. The
+  `codegraph_explore` MCP tool is bound to the main tree and never sees the worktree. Reach for
+  it before `cat`, `find` or `grep`.
 - If you do create new files, always git add them
 
 ### Don't
@@ -61,4 +64,7 @@ When editing .md files, including this file:
   check for templates
 - Only make additions to the agentic setup docs if: 1) it is required by the current setup
   explicitly; 2) you can provide strong arguments that not having them will hinder or disrupt the
-  project in any way 
+  project in any way
+- After editing .md files of agents or skills, run
+  `uv run --with pyyaml python scripts/convert-claude.py` to generate equivalent config for .codex,
+  and stage the files
