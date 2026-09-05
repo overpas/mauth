@@ -1,113 +1,62 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Synchronize Codex definitions
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `005-sync-codex-definitions` | **Date**: 2026-09-05 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Extend the current converter with an editable model mapping and deletion of project Codex definitions absent from Claude. Build one fully validated operation set before mutation, retain atomic file replacement, and delete stale definitions only after updates succeed.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: Python 3.9+; verify compatibility with `/usr/bin/python3` (3.9.6).
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Dependencies**: Existing PyYAML for safe YAML parsing and test-only tomli for Python 3.9 TOML validation; no added dependency is needed. Reuse the duplicate-key-rejecting safe loader instead of writing a YAML parser.
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage and platform**: Local project files, exercised through subprocess CLI tests in isolated temporary directories on macOS. No network, app behavior, Gradle module, or global configuration changes.
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale and constraints**: Current project agent/skill definitions; deterministic traversal, no performance threshold, no whole-run rollback. Source definitions and affected destination paths are untrusted; validate them before writes and deletions.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principles | Before research and after design |
+|---|---|
+| I–III: naming, ownership, isolation | Keep names concise, no code comments, and place mapping validation and filesystem operation ownership in the existing converter; publish no new module API. |
+| IV–VII: simplicity, reuse, growth, modules | Use a data-driven mapping, shared preflight, and standard filesystem operations; no interfaces, flags, manifest, dependency, or Gradle module is added. |
+| VIII–IX: testability and evidence | Mapping, deletion, and validation are behavioral changes requiring failing CLI tests first; each task names its proof command and every FR has task coverage. |
+| X–XI: clean change and security | Replace obsolete inheritance/stale-output expectations, remove orphaned logic, validate symlinks and input shapes, and report warnings and failures truthfully. |
 
-[Gates determined based on constitution file]
+Both design checks pass without an amendment; implementation compliance and test evidence remain review gates. Product engineer records all eight stage executions and runs the four constitution commands after convergence, with device platforms strictly sequential.
 
 ## Project Structure
 
-### Documentation (this feature)
+`scripts/convert-claude.py` remains the converter; `scripts/claude-model-map.yaml` holds mapping data, and `scripts/tests/test_convert_claude.py` owns CLI scenarios. Generated files remain in `.codex/agents/` and `.agents/skills/`; this feature directory holds plan, research, data model, CLI contract, quickstart, checklist, and tasks.
 
-```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
-```
+## Design
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+### Mapping and rendering
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+Load `scripts/claude-model-map.yaml` relative to the script before rendering any agent; validate its entire nested model/effort mapping, including unused entries. Each target contains exactly `model` and `model_reasoning_effort` as nonempty strings, all mapping keys are nonempty strings, and malformed structures, duplicate keys, unknown target fields, or unavailable source pairs are file-specific errors.
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+Emit the mapped target model and effort in every agent, preserving current instructions, identity, reviewer restrictions, and unsupported-tool reporting. Require agent source model and effort strings, and use line-delimited frontmatter so embedded `---` inside YAML strings cannot terminate the header.
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
+Preserve ordinary filesystem paths while rewriting skill invocations; a reported existing `/dev/null` corruption requires a narrow regression and correction before generated definitions are committed. Do not add a Markdown parser or change unrelated conversion rules.
 
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
+### Inventory and preflight
 
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
+Require both Claude source roots as real directories; enumerate immediate agent Markdown files and immediate source skill directories with a present `SKILL.md`. A directory without that entry is not a skill and can cause its old destination to be deleted; a present but malformed entry is an error.
 
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
+Validate selected source entries, their bundled resources, and ancestors without following symlinks, including dangling entry links. Render desired outputs, then inventory immediate destination agent TOML files and immediate skill directories containing `SKILL.md`; stale agent paths become file deletions and stale skill directories become tree deletions, including Codex-only definitions.
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+Validate output roots, ancestors, target file types, source resources, and complete stale skill trees before mutation; reject dangling/ancestor links and file/directory conflicts. Existing empty source roots yield empty desired sets, absent source roots are errors, and unrelated files plus extra resources in retained skill directories remain untouched.
 
-## Complexity Tracking
+### Application and reports
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
+Compute created/updated/unchanged outputs and stale deletion targets in deterministic path order; dry-run performs the same full preflight and only reports the operation set. Apply changed files with the existing same-directory temporary-file, flush, fsync, and replace sequence, then remove stale agent files and stale skill trees without following links.
 
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+Print the existing unsupported warnings and operation reports, adding `deleted <relative-path>` once per stale definition; print updates before deletions and sort paths within each group. On validation failure change nothing; on later filesystem failure return nonzero with its path, without claiming rollback or success.
+
+## Verification
+
+Use the existing subprocess test fixture with a copied mapping file and inline scenario data; assert observable TOML, YAML, reports, exit status, bytes, timestamps, directories, and link targets. New/touched tests use one simple assertion each, no helpers inside test classes, no mocks, and an explicit `os.utime` timestamp sentinel rather than sleeps.
+
+Run `uv run --with pyyaml --with tomli python -m unittest discover -s scripts/tests` for each increment, capturing red then green results; run the same command with `--python /usr/bin/python3` before delivery. Product engineer owns `allTests`, `koverVerify`, Android E2E, iOS E2E, clean-branch checks, and final evidence as defined in [quickstart.md](quickstart.md).
