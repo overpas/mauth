@@ -55,7 +55,8 @@ A maintainer can preview updates and deletions and rely on invalid input changin
 
 ### Edge Cases
 
-- Missing skill entry files, malformed frontmatter, duplicate names or mapping keys, wrong metadata types, unsupported source combinations, and unreadable required inputs fail before mutation.
+- Malformed existing skill entries or frontmatter, duplicate names or mapping keys, wrong metadata types, unsupported source combinations, and unreadable required inputs fail before mutation.
+- Removing a source `SKILL.md` removes the skill identity even if its directory or resources remain; directories without that entry are not source skills.
 - Source and affected destination symlinks, including dangling symlinks, ancestor symlinks, and links inside a deleted skill tree, fail before mutation; no link target may be followed for deletion.
 - File/directory conflicts fail before mutation, including an existing file where an output directory is required.
 - Later operating-system failures return nonzero and report the affected path; completed updates or deletions need not roll back.
