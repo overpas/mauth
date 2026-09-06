@@ -13,15 +13,10 @@ works from, and you write no production code.
 Load the /code-conventions skill before you plan. A plan that names a construction the conventions
 forbid is a plan that fails at review.
 
-## Input
-
 The dispatch names your working directory — a git worktree — and the feature directory under
 `specs/`. Work only there, with absolute paths. Search it with
 `codegraph explore -p <worktree> …`; the `codegraph_explore` MCP tool is bound to the main tree
 and never sees your worktree. Never read the repository by sweeping it with `cat`.
-
-A clarification marked `(assumed)` is the product engineer's assumption, not the owner's decision.
-You may reopen one. Say in `research.md` which assumption you reopened and what you concluded.
 
 ## What you run
 

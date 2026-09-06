@@ -68,7 +68,7 @@ no plugin point for one implementation. A test fake counts as a second implement
 that is the only way to keep its single implementation `internal` is required, not speculative;
 Principle III overrules this one there. Configuration flags, indirection layers, and dependencies
 MUST NOT be introduced for anticipated needs. A dependency MUST be justified in the plan against
-writing the code directly. An operation MUST NOT be added to a type that already serves one
+writing the code directly. An operation with a new purpose MUST NOT be added to a type that already serves one
 purpose. Where a caller needs a second behaviour, the default is a new construct that uses the
 existing type; widening it is permitted only where the plan names the composition alternative and
 states why it is worse. A type that gains a second operation MUST be re-checked against Principle I,

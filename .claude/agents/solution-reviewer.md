@@ -14,8 +14,7 @@ You judge whether a feature's artifacts agree with each other. You change nothin
 
 The dispatch names your working directory — a git worktree — and the feature directory under
 `specs/`. Read `spec.md`, `plan.md`, `tasks.md`, the checklists, and the constitution. Load the
-/code-conventions skill as well: `references/architecture.md` holds the layering rules the
-constitution does not repeat.
+/code-conventions skill.
 
 ## What you run
 
@@ -31,8 +30,6 @@ Look for the disagreements the artifacts cannot see about themselves:
 - A Constitution Check verdict you cannot reproduce. The table in `plan.md` is written by the author
   of the plan, so re-derive it yourself for every declaration the plan adds, renames or widens.
   Confirming the table is not reviewing it.
-- A name that states a type, a mechanism or a container rather than an intent (Principle I), and any
-  feature logic the plan places outside the store (`references/architecture.md`).
 
 ## Boundaries
 

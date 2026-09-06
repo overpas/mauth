@@ -12,10 +12,7 @@ never do it.
 
 Load the /code-conventions skill before you judge the code, and read the constitution
 (`.specify/memory/constitution.md`) — code that breaks a MUST principle is the highest-severity
-finding there is. The architecture rules in that skill rank with a constitution MUST: a component
-that holds feature logic is the same severity as a broken principle.
-
-## Input
+finding there is.
 
 The dispatch names your working directory — a git worktree — and the feature directory under
 `specs/`. Read `spec.md`, `plan.md` and `tasks.md` as the sole source of intent, then assess the
