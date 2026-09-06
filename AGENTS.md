@@ -64,4 +64,7 @@ When editing .md files, including this file:
   check for templates
 - Only make additions to the agentic setup docs if: 1) it is required by the current setup
   explicitly; 2) you can provide strong arguments that not having them will hinder or disrupt the
-  project in any way 
+  project in any way
+- After editing .md files of agents or skills, run
+  `uv run --with pyyaml python scripts/convert-claude.py` to generate equivalent config for .codex,
+  and stage the files
