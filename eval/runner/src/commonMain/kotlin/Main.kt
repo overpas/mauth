@@ -5,7 +5,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
@@ -59,7 +58,7 @@ private fun runCase(outputFilePath: String, case: Case, rep: Int): CaseRunResult
         CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 claude -p "$${case.input}" --output-format json --no-session-persistence > "$$outputFilePath"
     """.trimIndent().exec()
     val output = FileSystem.SYSTEM.read(outputFilePath.toPath()) { readUtf8() }
-    val outputElement = json.encodeToJsonElement(output).jsonObject
+    val outputElement = json.parseToJsonElement(output).jsonObject
     val durationElement = outputElement["duration_ms"]!!
     val usageElement = outputElement["usage"]!!.jsonObject
     return CaseRunResult(
