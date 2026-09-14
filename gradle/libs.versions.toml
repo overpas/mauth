@@ -30,6 +30,7 @@ mvikotlin = "4.4.0"
 encoding = "2.6.0"
 ultron = "2.6.5"
 kover = "0.9.9"
+okio = "3.18.2"
 
 [libraries]
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
@@ -82,6 +83,7 @@ mvikotlin-extensions-coroutines = { module = "com.arkivanov.mvikotlin:mvikotlin-
 encoding-base32 = { module = "io.matthewnelson.encoding:base32", version.ref = "encoding" }
 ultron-compose = { module = "com.atiurin:ultron-compose", version.ref = "ultron" }
 ultron-allure = { module = "com.atiurin:ultron-allure", version.ref = "ultron" }
+okio = { module = "com.squareup.okio:okio", version.ref = "okio" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
