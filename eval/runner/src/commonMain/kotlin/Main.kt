@@ -29,16 +29,17 @@ fun main(args: Array<String>) {
     val logDir = "build/eval/claude-logs/$runId"
     runBlocking {
         withContext(Dispatchers.IO) {
-            CaseReportBuilder(this, logDir, reps).apply {
+            val results = CaseResultBuilder(this, logDir, reps).apply {
                 cases.forEach { case ->
                     evaluateCase(case)
                 }
             }.build()
+            generateReport(logDir, results)
         }
     }
 }
 
-private suspend fun CaseResulAggregator.evaluateCase(case: Case) {
+private suspend fun CaseResultAggregator.evaluateCase(case: Case) {
     val outputPath = "$logDir/${case.id}"
     "mkdir -p \"$outputPath\"".exec()
     (1..reps).map { rep ->
@@ -68,6 +69,18 @@ private fun runCase(outputFilePath: String, case: Case, rep: Int): CaseRunResult
         inputTokens = usageElement["input_tokens"]!!.jsonPrimitive.long,
         outputTokens = usageElement["output_tokens"]!!.jsonPrimitive.long,
     )
+}
+
+private fun generateReport(logDir: String, results: List<CaseAvgResult>) {
+    val outputFilePath = "$logDir/report.csv"
+    FileSystem.SYSTEM.write(outputFilePath.toPath()) {
+        writeUtf8("Case,Time (ms),Input Tokens,Output Tokens\n")
+        results.forEach { result ->
+            with(result) {
+                writeUtf8("${case.id},${time.inWholeMilliseconds},$inputTokens,$outputTokens\n")
+            }
+        }
+    }
 }
 
 expect fun String.exec(
