@@ -23,6 +23,9 @@ kotlin {
                         goldenSetDefault.asFile.absolutePath,
                         config["repetitions"].toString(),
                     )
+                    if (project.hasProperty("baseline")) {
+                        args("--baseline")
+                    }
                 }
             }
         }

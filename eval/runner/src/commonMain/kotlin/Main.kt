@@ -13,13 +13,17 @@ import okio.Path.Companion.toPath
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.uuid.Uuid
 
-private const val USAGE_MESSAGE = "usage: runner <golden_set.json> <repetitions>"
+private const val USAGE_MESSAGE = "usage: runner <golden_set.json> <repetitions> [--baseline]"
+private const val BASELINE_FLAG = "--baseline"
+private const val BASELINE_FILE_PATH = "baseline.csv"
 
 private val json = Json
 
 fun main(args: Array<String>) {
-    val goldenSet = args.firstOrNull() ?: error(USAGE_MESSAGE)
-    val reps = runCatching { args[1].toInt() }.getOrNull() ?: error(USAGE_MESSAGE)
+    val positionalArgs = args.filterNot { it.startsWith("--") }
+    val baseline = BASELINE_FLAG in args
+    val goldenSet = positionalArgs.firstOrNull() ?: error(USAGE_MESSAGE)
+    val reps = runCatching { positionalArgs[1].toInt() }.getOrNull() ?: error(USAGE_MESSAGE)
     val cases: List<Case> = FileSystem.SYSTEM
         .read(goldenSet.toPath()) {
             readUtf8()
@@ -34,7 +38,7 @@ fun main(args: Array<String>) {
                     evaluateCase(case)
                 }
             }.build()
-            generateReport(logDir, results)
+            generateReport(logDir, results, baseline)
         }
     }
 }
@@ -71,8 +75,8 @@ private fun runCase(outputFilePath: String, case: Case, rep: Int): CaseRunResult
     )
 }
 
-private fun generateReport(logDir: String, results: List<CaseAvgResult>) {
-    val outputFilePath = "$logDir/report.csv"
+private fun generateReport(logDir: String, results: List<CaseAvgResult>, baseline: Boolean) {
+    val outputFilePath = if (baseline) BASELINE_FILE_PATH else "$logDir/report.csv"
     FileSystem.SYSTEM.write(outputFilePath.toPath()) {
         writeUtf8("Case,Time (ms),Input Tokens,Output Tokens\n")
         results.forEach { result ->
