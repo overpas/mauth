@@ -4,18 +4,18 @@
 
 ### Do
 
-- Use ASD-STE100
-- Be concise
+- Use ASD-STE100.
+- Be concise.
 - When presenting any information to the user, when breaking it down, you should use 1-4 base
   elements/points. It pertains to explaining what you did, explaining different options to choose,
   or anything else. Any complex piece of information should consist of 1-4 root level elements,
   which in their turn can be expanded or broken down further, if prompted or required.
-- Reinvoke /who-am-i when the work changes kind. An informational thread that turns into code, a
-  spec, or a refactor needs the role reselected before the first edit.
+- Always start work in a new git worktree and a new git branch from the current branch.
+- Don't leave any files unstaged and uncommitted. Either stage and commit or add to `.gitignore` if
+  it makes sense.
 - In a git worktree, search with `codegraph explore -p <worktree> "..."`. The
   `codegraph_explore` MCP tool is bound to the main tree and never sees the worktree. Reach for
   it before `cat`, `find` or `grep`.
-- If you do create new files, always git add them
 
 ### Don't
 
