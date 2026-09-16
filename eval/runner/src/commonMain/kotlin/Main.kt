@@ -76,12 +76,20 @@ private fun runCase(outputFilePath: String, case: Case, rep: Int): CaseRunResult
 }
 
 private fun generateReport(logDir: String, results: List<CaseAvgResult>, baseline: Boolean) {
+    val previous = readBaseline(BASELINE_FILE_PATH)
     val outputFilePath = if (baseline) BASELINE_FILE_PATH else "$logDir/report.csv"
     FileSystem.SYSTEM.write(outputFilePath.toPath()) {
-        writeUtf8("Case,Time (ms),Input Tokens,Output Tokens\n")
+        writeUtf8("$REPORT_HEADER\n")
         results.forEach { result ->
             with(result) {
-                writeUtf8("${case.id},${time.inWholeMilliseconds},$inputTokens,$outputTokens\n")
+                val previousEntry = previous[case.id]
+                val timeMillis = time.inWholeMilliseconds
+                writeUtf8(
+                    "${case.id}," +
+                        "$timeMillis,${formatDelta(timeMillis, previousEntry?.time)}," +
+                        "$inputTokens,${formatDelta(inputTokens, previousEntry?.inputTokens)}," +
+                        "$outputTokens,${formatDelta(outputTokens, previousEntry?.outputTokens)}\n"
+                )
             }
         }
     }
