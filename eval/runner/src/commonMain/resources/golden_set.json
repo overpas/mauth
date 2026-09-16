@@ -2,5 +2,17 @@
   {
     "id": "case_1",
     "input": "Summarize README.md"
+  },
+  {
+    "id": "case_2",
+    "input": "Do all the work in the eval directory. Create a Kotlin Multiplatform application for Android and iOS in eval/numbers. The application has one screen, which shows a vertical list of the numbers from 1 to 1000."
+  },
+  {
+    "id": "case_3",
+    "input": "Do all the work in the eval directory. In eval/sample, add a back button to the note view and edit screen."
+  },
+  {
+    "id": "case_4",
+    "input": "Do all the work in the eval directory. In eval/sample, migrate the note storage from SQLite to Jetpack DataStore."
   }
 ]
