@@ -10,6 +10,8 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
 import okio.FileSystem
 import okio.Path.Companion.toPath
+import kotlin.math.absoluteValue
+import kotlin.math.roundToLong
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.uuid.Uuid
 
@@ -93,6 +95,15 @@ private fun generateReport(logDir: String, results: List<CaseAvgResult>, baselin
             }
         }
     }
+}
+
+private fun formatDelta(current: Long, baseline: Long?): String {
+    if (baseline == null || baseline == 0L) return ""
+    val tenths = ((current - baseline) * 1000.0 / baseline).roundToLong()
+    if (tenths == 0L) return "0.0%"
+    val sign = if (tenths < 0) "-" else "+"
+    val magnitude = tenths.absoluteValue
+    return "$sign${magnitude / 10}.${magnitude % 10}%"
 }
 
 expect fun String.exec(

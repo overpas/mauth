@@ -1,7 +1,5 @@
 import okio.FileSystem
 import okio.Path.Companion.toPath
-import kotlin.math.absoluteValue
-import kotlin.math.roundToLong
 
 private const val CASE_COLUMN = "Case"
 private const val TIME_COLUMN = "Time (ms)"
@@ -48,13 +46,4 @@ fun readBaseline(path: String): Map<String, BaselineEntry> {
             (id ?: return@mapNotNull null) to entry
         }
         .toMap()
-}
-
-fun formatDelta(current: Long, baseline: Long?): String {
-    if (baseline == null || baseline == 0L) return ""
-    val tenths = ((current - baseline) * 1000.0 / baseline).roundToLong()
-    if (tenths == 0L) return "0.0%"
-    val sign = if (tenths < 0) "-" else "+"
-    val magnitude = tenths.absoluteValue
-    return "$sign${magnitude / 10}.${magnitude % 10}%"
 }
