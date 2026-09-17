@@ -5,8 +5,12 @@ import platform.posix.fgets
 import platform.posix.pclose
 import platform.posix.popen
 
+private const val WAIT_STATUS_SIGNAL_MASK = 0x7F
+private const val WAIT_STATUS_EXIT_SHIFT = 8
+private const val WAIT_STATUS_EXIT_MASK = 0xFF
+
 @OptIn(ExperimentalForeignApi::class)
-actual fun String.exec(trim: Boolean, redirectStderr: Boolean): String {
+actual fun String.exec(trim: Boolean, redirectStderr: Boolean): ExecResult {
     val commandToExecute = if (redirectStderr) "$this 2>&1" else this
     val fp = popen(commandToExecute, "r") ?: error("Failed to run command: $this")
     val stdout = buildString {
@@ -16,9 +20,15 @@ actual fun String.exec(trim: Boolean, redirectStderr: Boolean): String {
             append(input.toKString())
         }
     }
-    val status = pclose(fp)
-    if (status != 0) {
-        error("Command `$this` failed with status $status: $stdout")
-    }
-    return if (trim) stdout.trim() else stdout
+    return ExecResult(
+        status = pclose(fp).toExitCode(),
+        output = if (trim) stdout.trim() else stdout,
+    )
 }
+
+private fun Int.toExitCode(): Int =
+    if (this and WAIT_STATUS_SIGNAL_MASK == 0) {
+        (this shr WAIT_STATUS_EXIT_SHIFT) and WAIT_STATUS_EXIT_MASK
+    } else {
+        this
+    }

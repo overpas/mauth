@@ -47,7 +47,7 @@ fun main(args: Array<String>) {
         withContext(Dispatchers.IO) {
             val caseMetricResults = cases.associateWith { case ->
                 val outputPath = "$logDir/${case.id}"
-                "mkdir -p \"$outputPath\"".exec()
+                "mkdir -p \"$outputPath\"".execOrThrow()
                 val executionOutputs = (1..reps)
                     .map { rep ->
                         async {
@@ -81,8 +81,8 @@ fun main(args: Array<String>) {
 private val JsonObject.isError: Boolean
     get() = this["is_error"]?.jsonPrimitive?.booleanOrNull != false
 
-private fun succeededOutputs(case: Case, executionOutputs: List<JsonObject>): List<JsonObject> {
-    val succeeded = executionOutputs.filterNot(JsonObject::isError)
+private fun succeededOutputs(case: Case, executionOutputs: List<JsonObject?>): List<JsonObject> {
+    val succeeded = executionOutputs.filterNotNull().filterNot(JsonObject::isError)
     val failedCount = executionOutputs.size - succeeded.size
     if (succeeded.isEmpty()) error("Every repetition of ${case.id} failed")
     if (failedCount > 0) {
@@ -91,12 +91,18 @@ private fun succeededOutputs(case: Case, executionOutputs: List<JsonObject>): Li
     return succeeded
 }
 
-private fun runCase(outputFilePath: String, errorFilePath: String, case: Case): JsonObject {
-    val output = $$"""
+private fun runCase(outputFilePath: String, errorFilePath: String, case: Case): JsonObject? {
+    val result = $$"""
         CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 claude -p "$${case.input}" --output-format json --no-session-persistence 2> "$$errorFilePath"
     """.trimIndent().exec(redirectStderr = false)
-    FileSystem.SYSTEM.write(outputFilePath.toPath()) { writeUtf8(output) }
-    return json.parseToJsonElement(output).jsonObject
+    FileSystem.SYSTEM.write(outputFilePath.toPath()) { writeUtf8(result.output) }
+    if (result.status != 0) {
+        println("${case.id}: the command exited with status ${result.status}, see $errorFilePath")
+        return null
+    }
+    return runCatching { json.parseToJsonElement(result.output).jsonObject }
+        .onFailure { println("${case.id}: $outputFilePath is not a result object, see $errorFilePath") }
+        .getOrNull()
 }
 
 private fun generateReport(
@@ -116,7 +122,20 @@ private fun generateReport(
     }
 }
 
+private fun String.execOrThrow(): String {
+    val result = exec()
+    if (result.status != 0) {
+        error("Command `$this` failed with status ${result.status}: ${result.output}")
+    }
+    return result.output
+}
+
+data class ExecResult(
+    val status: Int,
+    val output: String,
+)
+
 expect fun String.exec(
     trim: Boolean = true,
     redirectStderr: Boolean = true
-): String
+): ExecResult
