@@ -9,5 +9,5 @@ interface Measurement {
         case: Case,
         rep: Int,
         output: JsonObject,
-    ): Long
+    ): Long?
 }

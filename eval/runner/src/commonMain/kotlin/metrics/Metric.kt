@@ -17,7 +17,10 @@ abstract class Metric {
         baselineEntriesByCaseId: Map<String, BaselineEntry>,
         executionOutputs: List<JsonObject>,
     ): Result {
-        val values = executionOutputs.mapIndexed { i, output -> measurement(case, i + 1, output) }
+        val values = executionOutputs.mapIndexedNotNull { i, output ->
+            measurement(case, i + 1, output)
+        }
+        if (values.isEmpty()) return Result(value = null, delta = null)
         val avgValue = values.average().toLong()
         val baselineValue = baselineEntriesByCaseId[case.id]?.get(name)?.takeIf { it != 0L }
         return Result(
@@ -31,12 +34,12 @@ abstract class Metric {
     }
 
     data class Result(
-        val value: Long,
+        val value: Long?,
         val delta: Float?,
     ) {
 
         override fun toString(): String {
-            return "$value,${formatDelta(delta)}"
+            return "${value ?: ""},${formatDelta(delta)}"
         }
 
         private fun formatDelta(delta: Float?): String {

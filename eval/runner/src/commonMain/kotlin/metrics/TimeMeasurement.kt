@@ -2,8 +2,8 @@ package metrics
 
 import Case
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.jsonPrimitive
-import kotlinx.serialization.json.long
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.longOrNull
 
 class TimeMeasurement : Measurement {
 
@@ -11,6 +11,6 @@ class TimeMeasurement : Measurement {
         case: Case,
         rep: Int,
         output: JsonObject,
-    ): Long =
-        output["duration_ms"]!!.jsonPrimitive.long
+    ): Long? =
+        (output["duration_ms"] as? JsonPrimitive)?.longOrNull
 }

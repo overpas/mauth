@@ -2,9 +2,8 @@ package metrics
 
 import Case
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
-import kotlinx.serialization.json.long
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.longOrNull
 
 private val INPUT_TOKEN_FIELDS = listOf(
     "input_tokens",
@@ -18,10 +17,11 @@ class InputTokensMeasurement : Measurement {
         case: Case,
         rep: Int,
         output: JsonObject,
-    ): Long {
-        val usage = output["usage"]!!.jsonObject
-        return INPUT_TOKEN_FIELDS.sumOf { field ->
-            usage[field]?.jsonPrimitive?.long ?: 0L
+    ): Long? {
+        val usage = output["usage"] as? JsonObject ?: return null
+        val values = INPUT_TOKEN_FIELDS.mapNotNull { field ->
+            (usage[field] as? JsonPrimitive)?.longOrNull
         }
+        return values.takeIf { it.isNotEmpty() }?.sum()
     }
 }

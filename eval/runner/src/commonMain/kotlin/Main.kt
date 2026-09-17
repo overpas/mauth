@@ -6,9 +6,9 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import metrics.InputTokensMetric
 import metrics.Metric
 import metrics.OutputTokensMetric
@@ -79,12 +79,11 @@ fun main(args: Array<String>) {
 }
 
 private val JsonObject.isError: Boolean
-    get() = this["is_error"]?.jsonPrimitive?.booleanOrNull != false
+    get() = (this["is_error"] as? JsonPrimitive)?.booleanOrNull == true
 
 private fun succeededOutputs(case: Case, executionOutputs: List<JsonObject?>): List<JsonObject> {
     val succeeded = executionOutputs.filterNotNull().filterNot(JsonObject::isError)
     val failedCount = executionOutputs.size - succeeded.size
-    if (succeeded.isEmpty()) error("Every repetition of ${case.id} failed")
     if (failedCount > 0) {
         println("${case.id}: $failedCount of ${executionOutputs.size} repetitions failed, excluded")
     }

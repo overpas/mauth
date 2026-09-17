@@ -2,9 +2,8 @@ package metrics
 
 import Case
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
-import kotlinx.serialization.json.long
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.longOrNull
 
 class OutputTokensMeasurement : Measurement {
 
@@ -12,6 +11,8 @@ class OutputTokensMeasurement : Measurement {
         case: Case,
         rep: Int,
         output: JsonObject,
-    ): Long =
-        output["usage"]!!.jsonObject["output_tokens"]!!.jsonPrimitive.long
+    ): Long? {
+        val usage = output["usage"] as? JsonObject ?: return null
+        return (usage["output_tokens"] as? JsonPrimitive)?.longOrNull
+    }
 }
