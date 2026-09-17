@@ -21,6 +21,12 @@ private const val USAGE_MESSAGE = "usage: runner <golden_set.json> <repetitions>
 private const val BASELINE_FLAG = "--baseline"
 private const val BASELINE_FILE_PATH = "baseline.csv"
 private const val WORKSPACES_DIR_PREFIX = "mauth-eval"
+private const val WORKSPACE_REPO_DIR = "repo"
+
+private val LOCAL_PROPERTIES_PATHS = listOf(
+    "local.properties",
+    "eval/sample/local.properties",
+)
 
 private val json = Json
 
@@ -70,6 +76,7 @@ fun main(args: Array<String>) {
                                     errorFilePath = "$absoluteLogDir/${case.id}/$rep.stderr.log",
                                     workspacePath = "$workspacesDir/${case.id}_$rep",
                                     branch = "${case.id}_$rep",
+                                    rep = rep,
                                     sourceRepo = sourceRepo,
                                     case = case,
                                 )
@@ -95,7 +102,6 @@ fun main(args: Array<String>) {
         }
     } finally {
         "rm -rf \"$workspacesDir\"".exec()
-        sourceRepo.git("worktree prune").exec()
     }
 }
 
@@ -116,40 +122,55 @@ private fun runCase(
     errorFilePath: String,
     workspacePath: String,
     branch: String,
+    rep: Int,
     sourceRepo: SourceRepo,
     case: Case,
 ): JsonObject? {
+    val repoPath = "$workspacePath/$WORKSPACE_REPO_DIR"
     val result = try {
-        createWorkspace(workspacePath, branch, sourceRepo)
+        if (!createWorkspace(repoPath, branch, sourceRepo)) return null
         $$"""
-            cd "$$workspacePath" && CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 claude -p "$${case.input}" --output-format json --no-session-persistence 2> "$$errorFilePath"
+            cd "$$repoPath" && CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 claude -p "$${case.input}" --output-format json --no-session-persistence 2> "$$errorFilePath"
         """.trimIndent().exec(redirectStderr = false)
     } finally {
-        removeWorkspace(workspacePath, branch, sourceRepo)
+        "rm -rf \"$workspacePath\"".exec()
     }
     FileSystem.SYSTEM.write(outputFilePath.toPath()) { writeUtf8(result.output) }
     if (result.status != 0) {
-        println("${case.id}: the command exited with status ${result.status}, see $errorFilePath")
+        println("${case.id} rep $rep: the command exited with status ${result.status}, see $errorFilePath")
         return null
     }
     return runCatching { json.parseToJsonElement(result.output).jsonObject }
-        .onFailure { println("${case.id}: $outputFilePath is not a result object, see $errorFilePath") }
+        .onFailure { println("${case.id} rep $rep: $outputFilePath is not a result object") }
         .getOrNull()
 }
 
-private fun createWorkspace(workspacePath: String, branch: String, sourceRepo: SourceRepo) {
-    sourceRepo.git("worktree add --quiet -B $branch \"$workspacePath\" ${sourceRepo.commit}")
-        .execOrThrow()
-    "cp \"${sourceRepo.root}/local.properties\" \"$workspacePath\"".exec()
+private fun createWorkspace(repoPath: String, branch: String, sourceRepo: SourceRepo): Boolean {
+    val steps = listOf(
+        "git clone --quiet \"${sourceRepo.root}\" \"$repoPath\"",
+        "git -C \"$repoPath\" remote remove origin",
+        "git -C \"$repoPath\" checkout --quiet -B $branch ${sourceRepo.commit}",
+    )
+    steps.forEach { step ->
+        val result = step.exec()
+        if (result.status != 0) {
+            println("$branch: `$step` failed with status ${result.status}: ${result.output}")
+            return false
+        }
+    }
+    copyLocalProperties(repoPath, sourceRepo)
+    return true
 }
 
-private fun removeWorkspace(workspacePath: String, branch: String, sourceRepo: SourceRepo) {
-    sourceRepo.git("worktree remove --force \"$workspacePath\"").exec()
-    sourceRepo.git("branch -D $branch").exec()
+private fun copyLocalProperties(repoPath: String, sourceRepo: SourceRepo) {
+    LOCAL_PROPERTIES_PATHS.forEach { path ->
+        val sourcePath = "${sourceRepo.root}/$path"
+        val result = "cp \"$sourcePath\" \"$repoPath/$path\"".exec()
+        if (result.status != 0) {
+            println("$sourcePath is not copied into the workspace: ${result.output}")
+        }
+    }
 }
-
-private fun SourceRepo.git(command: String): String =
-    "git -C \"$root\" $command"
 
 private fun generateReport(
     logDir: String,
