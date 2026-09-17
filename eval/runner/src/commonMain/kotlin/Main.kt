@@ -54,6 +54,7 @@ fun main(args: Array<String>) {
         commit = "git rev-parse HEAD".execOrThrow(),
     )
     val workspacesDir = "${sourceRepo.root.parentDir()}/$WORKSPACES_DIR_PREFIX-$runId"
+    "mkdir -p \"$workspacesDir\"".execOrThrow()
     val baseline = readBaseline(BASELINE_FILE_PATH, metrics)
     try {
         runBlocking {
@@ -67,7 +68,8 @@ fun main(args: Array<String>) {
                                 runCase(
                                     outputFilePath = "$outputPath/$rep.json",
                                     errorFilePath = "$absoluteLogDir/${case.id}/$rep.stderr.log",
-                                    workspacePath = "$workspacesDir/${case.id}-$rep",
+                                    workspacePath = "$workspacesDir/${case.id}_$rep",
+                                    branch = "${case.id}_$rep",
                                     sourceRepo = sourceRepo,
                                     case = case,
                                 )
@@ -93,6 +95,7 @@ fun main(args: Array<String>) {
         }
     } finally {
         "rm -rf \"$workspacesDir\"".exec()
+        sourceRepo.git("worktree prune").exec()
     }
 }
 
@@ -112,16 +115,17 @@ private fun runCase(
     outputFilePath: String,
     errorFilePath: String,
     workspacePath: String,
+    branch: String,
     sourceRepo: SourceRepo,
     case: Case,
 ): JsonObject? {
     val result = try {
-        createWorkspace(workspacePath, sourceRepo)
+        createWorkspace(workspacePath, branch, sourceRepo)
         $$"""
             cd "$$workspacePath" && CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 claude -p "$${case.input}" --output-format json --no-session-persistence 2> "$$errorFilePath"
         """.trimIndent().exec(redirectStderr = false)
     } finally {
-        "rm -rf \"$workspacePath\"".exec()
+        removeWorkspace(workspacePath, branch, sourceRepo)
     }
     FileSystem.SYSTEM.write(outputFilePath.toPath()) { writeUtf8(result.output) }
     if (result.status != 0) {
@@ -133,11 +137,19 @@ private fun runCase(
         .getOrNull()
 }
 
-private fun createWorkspace(workspacePath: String, sourceRepo: SourceRepo) {
-    "git clone --quiet \"${sourceRepo.root}\" \"$workspacePath\"".execOrThrow()
-    "git -C \"$workspacePath\" checkout --quiet --detach ${sourceRepo.commit}".execOrThrow()
+private fun createWorkspace(workspacePath: String, branch: String, sourceRepo: SourceRepo) {
+    sourceRepo.git("worktree add --quiet -B $branch \"$workspacePath\" ${sourceRepo.commit}")
+        .execOrThrow()
     "cp \"${sourceRepo.root}/local.properties\" \"$workspacePath\"".exec()
 }
+
+private fun removeWorkspace(workspacePath: String, branch: String, sourceRepo: SourceRepo) {
+    sourceRepo.git("worktree remove --force \"$workspacePath\"").exec()
+    sourceRepo.git("branch -D $branch").exec()
+}
+
+private fun SourceRepo.git(command: String): String =
+    "git -C \"$root\" $command"
 
 private fun generateReport(
     logDir: String,
