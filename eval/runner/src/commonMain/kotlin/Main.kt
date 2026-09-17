@@ -6,7 +6,9 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import metrics.InputTokensMetric
 import metrics.Metric
 import metrics.OutputTokensMetric
@@ -31,7 +33,8 @@ fun main(args: Array<String>) {
     val positionalArgs = args.filterNot { it.startsWith("--") }
     val baselineEnabled = BASELINE_FLAG in args
     val goldenSet = positionalArgs.firstOrNull() ?: error(USAGE_MESSAGE)
-    val reps = runCatching { positionalArgs[1].toInt() }.getOrNull() ?: error(USAGE_MESSAGE)
+    val reps = runCatching { positionalArgs[1].toInt() }.getOrNull()?.takeIf { it > 0 }
+        ?: error(USAGE_MESSAGE)
     val cases: List<Case> = FileSystem.SYSTEM
         .read(goldenSet.toPath()) {
             readUtf8()
@@ -48,16 +51,20 @@ fun main(args: Array<String>) {
                 val executionOutputs = (1..reps)
                     .map { rep ->
                         async {
-                            val outputFilePath = "$outputPath/$rep.json"
-                            runCase(outputFilePath, case)
+                            runCase(
+                                outputFilePath = "$outputPath/$rep.json",
+                                errorFilePath = "$outputPath/$rep.stderr.log",
+                                case = case,
+                            )
                         }
                     }
                     .awaitAll()
+                val succeededOutputs = succeededOutputs(case, executionOutputs)
                 metrics.map { metric ->
                     metric.evaluate(
                         case = case,
                         baselineEntriesByCaseId = baseline,
-                        executionOutputs = executionOutputs,
+                        executionOutputs = succeededOutputs,
                     )
                 }
             }
@@ -71,11 +78,24 @@ fun main(args: Array<String>) {
     }
 }
 
-private fun runCase(outputFilePath: String, case: Case): JsonObject {
-    $$"""
-        CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 claude -p "$${case.input}" --output-format json --no-session-persistence > "$$outputFilePath"
-    """.trimIndent().exec()
-    val output = FileSystem.SYSTEM.read(outputFilePath.toPath()) { readUtf8() }
+private val JsonObject.isError: Boolean
+    get() = this["is_error"]?.jsonPrimitive?.booleanOrNull != false
+
+private fun succeededOutputs(case: Case, executionOutputs: List<JsonObject>): List<JsonObject> {
+    val succeeded = executionOutputs.filterNot(JsonObject::isError)
+    val failedCount = executionOutputs.size - succeeded.size
+    if (succeeded.isEmpty()) error("Every repetition of ${case.id} failed")
+    if (failedCount > 0) {
+        println("${case.id}: $failedCount of ${executionOutputs.size} repetitions failed, excluded")
+    }
+    return succeeded
+}
+
+private fun runCase(outputFilePath: String, errorFilePath: String, case: Case): JsonObject {
+    val output = $$"""
+        CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 claude -p "$${case.input}" --output-format json --no-session-persistence 2> "$$errorFilePath"
+    """.trimIndent().exec(redirectStderr = false)
+    FileSystem.SYSTEM.write(outputFilePath.toPath()) { writeUtf8(output) }
     return json.parseToJsonElement(output).jsonObject
 }
 

@@ -18,7 +18,7 @@ actual fun String.exec(trim: Boolean, redirectStderr: Boolean): String {
     }
     val status = pclose(fp)
     if (status != 0) {
-        error("Command `$this` failed with status $status${if (redirectStderr) ": $stdout" else ""}")
+        error("Command `$this` failed with status $status: $stdout")
     }
     return if (trim) stdout.trim() else stdout
 }
