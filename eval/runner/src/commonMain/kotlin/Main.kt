@@ -20,6 +20,7 @@ import kotlin.uuid.Uuid
 private const val USAGE_MESSAGE = "usage: runner <golden_set.json> <repetitions> [--baseline]"
 private const val BASELINE_FLAG = "--baseline"
 private const val BASELINE_FILE_PATH = "baseline.csv"
+private const val WORKSPACES_DIR_PREFIX = "mauth-eval"
 
 private val json = Json
 
@@ -27,6 +28,11 @@ private val metrics = listOf(
     TimeMetric(),
     InputTokensMetric(),
     OutputTokensMetric(),
+)
+
+private data class SourceRepo(
+    val root: String,
+    val commit: String,
 )
 
 fun main(args: Array<String>) {
@@ -42,39 +48,51 @@ fun main(args: Array<String>) {
         .let(json::decodeFromString)
     val runId = Uuid.random().toHexString()
     val logDir = "build/eval/claude-logs/$runId"
+    val absoluteLogDir = "${"pwd".execOrThrow()}/$logDir"
+    val sourceRepo = SourceRepo(
+        root = "git rev-parse --show-toplevel".execOrThrow(),
+        commit = "git rev-parse HEAD".execOrThrow(),
+    )
+    val workspacesDir = "${sourceRepo.root.parentDir()}/$WORKSPACES_DIR_PREFIX-$runId"
     val baseline = readBaseline(BASELINE_FILE_PATH, metrics)
-    runBlocking {
-        withContext(Dispatchers.IO) {
-            val caseMetricResults = cases.associateWith { case ->
-                val outputPath = "$logDir/${case.id}"
-                "mkdir -p \"$outputPath\"".execOrThrow()
-                val executionOutputs = (1..reps)
-                    .map { rep ->
-                        async {
-                            runCase(
-                                outputFilePath = "$outputPath/$rep.json",
-                                errorFilePath = "$outputPath/$rep.stderr.log",
-                                case = case,
-                            )
+    try {
+        runBlocking {
+            withContext(Dispatchers.IO) {
+                val caseMetricResults = cases.associateWith { case ->
+                    val outputPath = "$logDir/${case.id}"
+                    "mkdir -p \"$outputPath\"".execOrThrow()
+                    val executionOutputs = (1..reps)
+                        .map { rep ->
+                            async {
+                                runCase(
+                                    outputFilePath = "$outputPath/$rep.json",
+                                    errorFilePath = "$absoluteLogDir/${case.id}/$rep.stderr.log",
+                                    workspacePath = "$workspacesDir/${case.id}-$rep",
+                                    sourceRepo = sourceRepo,
+                                    case = case,
+                                )
+                            }
                         }
+                        .awaitAll()
+                    val succeededOutputs = succeededOutputs(case, executionOutputs)
+                    metrics.map { metric ->
+                        metric.evaluate(
+                            case = case,
+                            baselineEntriesByCaseId = baseline,
+                            executionOutputs = succeededOutputs,
+                        )
                     }
-                    .awaitAll()
-                val succeededOutputs = succeededOutputs(case, executionOutputs)
-                metrics.map { metric ->
-                    metric.evaluate(
-                        case = case,
-                        baselineEntriesByCaseId = baseline,
-                        executionOutputs = succeededOutputs,
-                    )
                 }
+                generateReport(
+                    logDir = logDir,
+                    metrics = metrics,
+                    caseMetricResults = caseMetricResults,
+                    baseline = baselineEnabled,
+                )
             }
-            generateReport(
-                logDir = logDir,
-                metrics = metrics,
-                caseMetricResults = caseMetricResults,
-                baseline = baselineEnabled,
-            )
         }
+    } finally {
+        "rm -rf \"$workspacesDir\"".exec()
     }
 }
 
@@ -90,10 +108,21 @@ private fun succeededOutputs(case: Case, executionOutputs: List<JsonObject?>): L
     return succeeded
 }
 
-private fun runCase(outputFilePath: String, errorFilePath: String, case: Case): JsonObject? {
-    val result = $$"""
-        CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 claude -p "$${case.input}" --output-format json --no-session-persistence 2> "$$errorFilePath"
-    """.trimIndent().exec(redirectStderr = false)
+private fun runCase(
+    outputFilePath: String,
+    errorFilePath: String,
+    workspacePath: String,
+    sourceRepo: SourceRepo,
+    case: Case,
+): JsonObject? {
+    val result = try {
+        createWorkspace(workspacePath, sourceRepo)
+        $$"""
+            cd "$$workspacePath" && CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 claude -p "$${case.input}" --output-format json --no-session-persistence 2> "$$errorFilePath"
+        """.trimIndent().exec(redirectStderr = false)
+    } finally {
+        "rm -rf \"$workspacePath\"".exec()
+    }
     FileSystem.SYSTEM.write(outputFilePath.toPath()) { writeUtf8(result.output) }
     if (result.status != 0) {
         println("${case.id}: the command exited with status ${result.status}, see $errorFilePath")
@@ -102,6 +131,12 @@ private fun runCase(outputFilePath: String, errorFilePath: String, case: Case): 
     return runCatching { json.parseToJsonElement(result.output).jsonObject }
         .onFailure { println("${case.id}: $outputFilePath is not a result object, see $errorFilePath") }
         .getOrNull()
+}
+
+private fun createWorkspace(workspacePath: String, sourceRepo: SourceRepo) {
+    "git clone --quiet \"${sourceRepo.root}\" \"$workspacePath\"".execOrThrow()
+    "git -C \"$workspacePath\" checkout --quiet --detach ${sourceRepo.commit}".execOrThrow()
+    "cp \"${sourceRepo.root}/local.properties\" \"$workspacePath\"".exec()
 }
 
 private fun generateReport(
@@ -120,6 +155,9 @@ private fun generateReport(
         }
     }
 }
+
+private fun String.parentDir(): String =
+    "dirname \"$this\"".execOrThrow()
 
 private fun String.execOrThrow(): String {
     val result = exec()
