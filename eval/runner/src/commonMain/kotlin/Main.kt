@@ -1,5 +1,7 @@
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -37,20 +39,25 @@ fun main(args: Array<String>) {
         .let(json::decodeFromString)
     val runId = Uuid.random().toHexString()
     val logDir = "build/eval/claude-logs/$runId"
-    val baseline = readBaseline(BASELINE_FILE_PATH)
+    val baseline = readBaseline(BASELINE_FILE_PATH, metrics)
     runBlocking {
         withContext(Dispatchers.IO) {
             val caseMetricResults = cases.associateWith { case ->
                 val outputPath = "$logDir/${case.id}"
                 "mkdir -p \"$outputPath\"".exec()
+                val executionOutputs = (1..reps)
+                    .map { rep ->
+                        async {
+                            val outputFilePath = "$outputPath/$rep.json"
+                            runCase(outputFilePath, case)
+                        }
+                    }
+                    .awaitAll()
                 metrics.map { metric ->
                     metric.evaluate(
                         case = case,
                         baselineEntriesByCaseId = baseline,
-                        executionOutputs = (1..reps).map { rep ->
-                            val outputFilePath = "$outputPath/$rep.json"
-                            runCase(outputFilePath, case)
-                        }
+                        executionOutputs = executionOutputs,
                     )
                 }
             }
@@ -80,7 +87,7 @@ private fun generateReport(
 ) {
     val outputFilePath = if (baseline) BASELINE_FILE_PATH else "$logDir/report.csv"
     FileSystem.SYSTEM.write(outputFilePath.toPath()) {
-        val header = (listOf("Case") + metrics.map(Any::toString)).joinToString(",")
+        val header = (listOf(CASE_COLUMN) + metrics.map(Any::toString)).joinToString(",")
         writeUtf8("$header\n")
         caseMetricResults.forEach { (case, metricResults) ->
             val line = (listOf(case.id) + metricResults.map(Any::toString)).joinToString(",")

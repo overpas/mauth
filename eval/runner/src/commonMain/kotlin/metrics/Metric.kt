@@ -6,17 +6,29 @@ import kotlinx.serialization.json.JsonObject
 import kotlin.math.absoluteValue
 import kotlin.math.roundToLong
 
-interface Metric {
+abstract class Metric {
 
-    val name: String
+    abstract val name: String
 
-    val measurement: Measurement
+    abstract val measurement: Measurement
 
     fun evaluate(
         case: Case,
         baselineEntriesByCaseId: Map<String, BaselineEntry>,
         executionOutputs: List<JsonObject>,
-    ): Result
+    ): Result {
+        val values = executionOutputs.mapIndexed { i, output -> measurement(case, i + 1, output) }
+        val avgValue = values.average().toLong()
+        val baselineValue = baselineEntriesByCaseId[case.id]?.get(name)?.takeIf { it != 0L }
+        return Result(
+            value = avgValue,
+            delta = baselineValue?.let { (avgValue - it).toFloat() / it },
+        )
+    }
+
+    override fun toString(): String {
+        return "$name,$name Δ%"
+    }
 
     data class Result(
         val value: Long,
@@ -35,12 +47,5 @@ interface Metric {
             val magnitude = tenths.absoluteValue
             return "$sign${magnitude / 10}.${magnitude % 10}%"
         }
-    }
-}
-
-abstract class PrintableMetric : Metric {
-
-    override fun toString(): String {
-        return "$name,$name Δ%"
     }
 }
