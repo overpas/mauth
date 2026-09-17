@@ -1,7 +1,7 @@
 [
   {
     "id": "case_1",
-    "input": "Summarize README.md"
+    "input": "Summarize /eval/sample project"
   },
   {
     "id": "case_2",
