@@ -1,13 +1,9 @@
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
-import org.jetbrains.kotlin.konan.properties.loadProperties
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.kotlinx.serialization)
 }
-
-val goldenSetDefault = layout.projectDirectory.file("src/commonMain/resources/golden_set.json")
-val config = loadProperties(layout.projectDirectory.file("src/commonMain/resources/config.properties").asFile.path)
 
 kotlin {
     macosArm64()
@@ -18,15 +14,6 @@ kotlin {
         binaries {
             executable {
                 entryPoint = "main"
-                runTaskProvider?.configure {
-                    args(
-                        goldenSetDefault.asFile.absolutePath,
-                        config["repetitions"].toString(),
-                    )
-                    if (project.hasProperty("baseline")) {
-                        args("--baseline")
-                    }
-                }
             }
         }
     }
