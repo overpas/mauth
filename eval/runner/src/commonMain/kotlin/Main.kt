@@ -15,6 +15,7 @@ private const val USAGE_MESSAGE = "usage: runner <golden_set.json> <repetitions>
 private const val BASELINE_FLAG = "--baseline"
 private const val BASELINE_FILE_PATH = "baseline.csv"
 private const val WORKTREE_PREFIX = "mauth-"
+private const val BRANCH_INSTRUCTION = "Name the branch"
 
 private val DENIED_TOOLS = listOf(
     "Edit",
@@ -102,14 +103,17 @@ private fun runCase(
     rep: Int,
     case: Case,
 ): JsonObject? {
+    val branch = "${case.id}_$rep"
+    val input = "${case.input} $BRANCH_INSTRUCTION $branch."
     val worktreesBefore = worktrees(repoRoot)
     val branchesBefore = branches(repoRoot)
     val statusBefore = status(repoRoot)
     val result = try {
         $$"""
-            cd "$$repoRoot" && CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 claude -p "$${case.input}" --output-format json --no-session-persistence --settings '$$settings' < /dev/null 2> "$$errorFilePath"
+            cd "$$repoRoot" && CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 claude -p "$$input" --output-format json --no-session-persistence --settings '$$settings' < /dev/null 2> "$$errorFilePath"
         """.trimIndent().exec(redirectStderr = false)
     } finally {
+        removeBranch(repoRoot, branch, case, rep)
         removeNewWorktrees(repoRoot, worktreesBefore, case, rep)
         reportNewBranches(repoRoot, branchesBefore, case, rep)
         reportDrift(repoRoot, statusBefore, case, rep)
@@ -141,6 +145,15 @@ private fun worktrees(repoRoot: String): List<Worktree> {
             ?.removePrefix("branch ")
             ?.removePrefix("refs/heads/")
         Worktree(path = path, branch = branch)
+    }
+}
+
+private fun removeBranch(repoRoot: String, branch: String, case: Case, rep: Int) {
+    val worktreePath = "${repoRoot.parentDir()}/$WORKTREE_PREFIX$branch"
+    "git -C \"$repoRoot\" worktree remove --force \"$worktreePath\"".exec()
+    val deletion = "git -C \"$repoRoot\" branch -D $branch".exec()
+    if (deletion.status == 0) {
+        println("${case.id} rep $rep: deleted the branch $branch")
     }
 }
 
