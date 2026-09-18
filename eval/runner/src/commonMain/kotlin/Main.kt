@@ -1,9 +1,3 @@
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.IO
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -20,12 +14,12 @@ import kotlin.uuid.Uuid
 private const val USAGE_MESSAGE = "usage: runner <golden_set.json> <repetitions> [--baseline]"
 private const val BASELINE_FLAG = "--baseline"
 private const val BASELINE_FILE_PATH = "baseline.csv"
-private const val WORKSPACES_DIR_PREFIX = "mauth-eval"
-private const val WORKSPACE_REPO_DIR = "repo"
+private const val WORKTREE_PREFIX = "mauth-"
 
-private val LOCAL_PROPERTIES_PATHS = listOf(
-    "local.properties",
-    "eval/sample/local.properties",
+private val DENIED_TOOLS = listOf(
+    "Edit",
+    "Write",
+    "NotebookEdit",
 )
 
 private val json = Json
@@ -36,9 +30,9 @@ private val metrics = listOf(
     OutputTokensMetric(),
 )
 
-private data class SourceRepo(
-    val root: String,
-    val commit: String,
+private data class Worktree(
+    val path: String,
+    val branch: String?,
 )
 
 fun main(args: Array<String>) {
@@ -55,54 +49,37 @@ fun main(args: Array<String>) {
     val runId = Uuid.random().toHexString()
     val logDir = "build/eval/claude-logs/$runId"
     val absoluteLogDir = "${"pwd".execOrThrow()}/$logDir"
-    val sourceRepo = SourceRepo(
-        root = "git rev-parse --show-toplevel".execOrThrow(),
-        commit = "git rev-parse HEAD".execOrThrow(),
-    )
-    val workspacesDir = "${sourceRepo.root.parentDir()}/$WORKSPACES_DIR_PREFIX-$runId"
-    "mkdir -p \"$workspacesDir\"".execOrThrow()
+    val repoRoot = "git rev-parse --show-toplevel".execOrThrow()
+    val settings = denySettings(repoRoot)
     val baseline = readBaseline(BASELINE_FILE_PATH, metrics)
-    try {
-        runBlocking {
-            withContext(Dispatchers.IO) {
-                val caseMetricResults = cases.associateWith { case ->
-                    val outputPath = "$logDir/${case.id}"
-                    "mkdir -p \"$outputPath\"".execOrThrow()
-                    val executionOutputs = (1..reps)
-                        .map { rep ->
-                            async {
-                                runCase(
-                                    outputFilePath = "$outputPath/$rep.json",
-                                    errorFilePath = "$absoluteLogDir/${case.id}/$rep.stderr.log",
-                                    workspacePath = "$workspacesDir/${case.id}_$rep",
-                                    branch = "${case.id}_$rep",
-                                    rep = rep,
-                                    sourceRepo = sourceRepo,
-                                    case = case,
-                                )
-                            }
-                        }
-                        .awaitAll()
-                    val succeededOutputs = succeededOutputs(case, executionOutputs)
-                    metrics.map { metric ->
-                        metric.evaluate(
-                            case = case,
-                            baselineEntriesByCaseId = baseline,
-                            executionOutputs = succeededOutputs,
-                        )
-                    }
-                }
-                generateReport(
-                    logDir = logDir,
-                    metrics = metrics,
-                    caseMetricResults = caseMetricResults,
-                    baseline = baselineEnabled,
-                )
-            }
+    val caseMetricResults = cases.associateWith { case ->
+        val outputPath = "$logDir/${case.id}"
+        "mkdir -p \"$outputPath\"".execOrThrow()
+        val executionOutputs = (1..reps).map { rep ->
+            runCase(
+                outputFilePath = "$outputPath/$rep.json",
+                errorFilePath = "$absoluteLogDir/${case.id}/$rep.stderr.log",
+                repoRoot = repoRoot,
+                settings = settings,
+                rep = rep,
+                case = case,
+            )
         }
-    } finally {
-        "rm -rf \"$workspacesDir\"".exec()
+        val succeededOutputs = succeededOutputs(case, executionOutputs)
+        metrics.map { metric ->
+            metric.evaluate(
+                case = case,
+                baselineEntriesByCaseId = baseline,
+                executionOutputs = succeededOutputs,
+            )
+        }
     }
+    generateReport(
+        logDir = logDir,
+        metrics = metrics,
+        caseMetricResults = caseMetricResults,
+        baseline = baselineEnabled,
+    )
 }
 
 private val JsonObject.isError: Boolean
@@ -120,20 +97,22 @@ private fun succeededOutputs(case: Case, executionOutputs: List<JsonObject?>): L
 private fun runCase(
     outputFilePath: String,
     errorFilePath: String,
-    workspacePath: String,
-    branch: String,
+    repoRoot: String,
+    settings: String,
     rep: Int,
-    sourceRepo: SourceRepo,
     case: Case,
 ): JsonObject? {
-    val repoPath = "$workspacePath/$WORKSPACE_REPO_DIR"
+    val worktreesBefore = worktrees(repoRoot)
+    val branchesBefore = branches(repoRoot)
+    val statusBefore = status(repoRoot)
     val result = try {
-        if (!createWorkspace(repoPath, branch, sourceRepo)) return null
         $$"""
-            cd "$$repoPath" && CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 claude -p "$${case.input}" --output-format json --no-session-persistence 2> "$$errorFilePath"
+            cd "$$repoRoot" && CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 claude -p "$${case.input}" --output-format json --no-session-persistence --settings '$$settings' < /dev/null 2> "$$errorFilePath"
         """.trimIndent().exec(redirectStderr = false)
     } finally {
-        "rm -rf \"$workspacePath\"".exec()
+        removeNewWorktrees(repoRoot, worktreesBefore, case, rep)
+        reportNewBranches(repoRoot, branchesBefore, case, rep)
+        reportDrift(repoRoot, statusBefore, case, rep)
     }
     FileSystem.SYSTEM.write(outputFilePath.toPath()) { writeUtf8(result.output) }
     if (result.status != 0) {
@@ -145,31 +124,82 @@ private fun runCase(
         .getOrNull()
 }
 
-private fun createWorkspace(repoPath: String, branch: String, sourceRepo: SourceRepo): Boolean {
-    val steps = listOf(
-        "git clone --quiet \"${sourceRepo.root}\" \"$repoPath\"",
-        "git -C \"$repoPath\" remote remove origin",
-        "git -C \"$repoPath\" checkout --quiet -B $branch ${sourceRepo.commit}",
-    )
-    steps.forEach { step ->
-        val result = step.exec()
-        if (result.status != 0) {
-            println("$branch: `$step` failed with status ${result.status}: ${result.output}")
-            return false
-        }
-    }
-    copyLocalProperties(repoPath, sourceRepo)
-    return true
+private fun denySettings(repoRoot: String): String {
+    val rules = DENIED_TOOLS.joinToString(",") { tool -> "\"$tool(//$repoRoot/**)\"" }
+    return "{\"permissions\":{\"deny\":[$rules]}}"
 }
 
-private fun copyLocalProperties(repoPath: String, sourceRepo: SourceRepo) {
-    LOCAL_PROPERTIES_PATHS.forEach { path ->
-        val sourcePath = "${sourceRepo.root}/$path"
-        val result = "cp \"$sourcePath\" \"$repoPath/$path\"".exec()
-        if (result.status != 0) {
-            println("$sourcePath is not copied into the workspace: ${result.output}")
-        }
+private fun worktrees(repoRoot: String): List<Worktree> {
+    val result = "git -C \"$repoRoot\" worktree list --porcelain".exec()
+    if (result.status != 0) return emptyList()
+    return result.output.split("\n\n").mapNotNull { record ->
+        val lines = record.lines()
+        val path = lines.firstOrNull { it.startsWith("worktree ") }
+            ?.removePrefix("worktree ")
+            ?: return@mapNotNull null
+        val branch = lines.firstOrNull { it.startsWith("branch ") }
+            ?.removePrefix("branch ")
+            ?.removePrefix("refs/heads/")
+        Worktree(path = path, branch = branch)
     }
+}
+
+private fun removeNewWorktrees(
+    repoRoot: String,
+    worktreesBefore: List<Worktree>,
+    case: Case,
+    rep: Int,
+) {
+    val knownPaths = worktreesBefore.map(Worktree::path).toSet()
+    val siblingPrefix = "${repoRoot.parentDir()}/$WORKTREE_PREFIX"
+    worktrees(repoRoot)
+        .filter { it.path !in knownPaths && it.path.startsWith(siblingPrefix) }
+        .forEach { worktree -> removeWorktree(repoRoot, worktree, case, rep) }
+    "git -C \"$repoRoot\" worktree prune".exec()
+}
+
+private fun removeWorktree(repoRoot: String, worktree: Worktree, case: Case, rep: Int) {
+    println("${case.id} rep $rep: removing ${worktree.path}")
+    val removal = "git -C \"$repoRoot\" worktree remove --force \"${worktree.path}\"".exec()
+    if (removal.status != 0) {
+        println("${case.id} rep $rep: ${worktree.path} is not removed: ${removal.output}")
+    }
+    val branch = worktree.branch ?: return
+    val deletion = "git -C \"$repoRoot\" branch -D $branch".exec()
+    if (deletion.status != 0) {
+        println("${case.id} rep $rep: the branch $branch is not deleted: ${deletion.output}")
+    }
+}
+
+private fun branches(repoRoot: String): Set<String> {
+    val result = "git -C \"$repoRoot\" branch --format='%(refname:short)'".exec()
+    if (result.status != 0) return emptySet()
+    return result.output.lines().filter { it.isNotBlank() }.toSet()
+}
+
+private fun reportNewBranches(
+    repoRoot: String,
+    branchesBefore: Set<String>,
+    case: Case,
+    rep: Int,
+) {
+    val left = branches(repoRoot) - branchesBefore
+    if (left.isEmpty()) return
+    println("${case.id} rep $rep: the run kept branches, delete them when they are not needed:")
+    left.forEach { branch -> println("  git -C \"$repoRoot\" branch -D $branch") }
+}
+
+private fun status(repoRoot: String): Set<String> {
+    val result = "git -C \"$repoRoot\" status --porcelain".exec()
+    if (result.status != 0) return emptySet()
+    return result.output.lines().filter { it.isNotBlank() }.toSet()
+}
+
+private fun reportDrift(repoRoot: String, statusBefore: Set<String>, case: Case, rep: Int) {
+    val drift = status(repoRoot) - statusBefore
+    if (drift.isEmpty()) return
+    println("${case.id} rep $rep: the repository changed outside a worktree, left as it is:")
+    drift.forEach { entry -> println("  $entry") }
 }
 
 private fun generateReport(
