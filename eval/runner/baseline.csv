@@ -1,0 +1,5 @@
+Case,Time (ms),Time (ms) Δ%,Input Tokens,Input Tokens Δ%,Output Tokens,Output Tokens Δ%
+case_1,27320,,250972,,3399,
+case_2,129504,,1628801,,14712,
+case_3,88716,,785032,,7608,
+case_4,213413,,2219955,,22151,
