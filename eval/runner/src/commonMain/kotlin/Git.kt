@@ -1,0 +1,88 @@
+private const val WORKTREE_PREFIX = "mauth-"
+
+internal data class Worktree(
+    val path: String,
+    val branch: String?,
+)
+
+internal fun worktrees(project: String): List<Worktree> {
+    val result = "git -C \"$project\" worktree list --porcelain".exec()
+    if (result.status != 0) return emptyList()
+    return result.output.split("\n\n").mapNotNull { record ->
+        val lines = record.lines()
+        val path = lines.firstOrNull { it.startsWith("worktree ") }
+            ?.removePrefix("worktree ")
+            ?: return@mapNotNull null
+        val branch = lines.firstOrNull { it.startsWith("branch ") }
+            ?.removePrefix("branch ")
+            ?.removePrefix("refs/heads/")
+        Worktree(path = path, branch = branch)
+    }
+}
+
+internal fun removeBranch(project: String, branch: String, case: Case, rep: Int) {
+    val worktreePath = "${project.parentDir()}/$WORKTREE_PREFIX$branch"
+    "git -C \"$project\" worktree remove --force \"$worktreePath\"".exec()
+    val deletion = "git -C \"$project\" branch -D $branch".exec()
+    if (deletion.status == 0) {
+        println("${case.id} rep $rep: deleted the branch $branch")
+    }
+}
+
+internal fun removeNewWorktrees(
+    project: String,
+    worktreesBefore: List<Worktree>,
+    case: Case,
+    rep: Int,
+) {
+    val knownPaths = worktreesBefore.map(Worktree::path).toSet()
+    val siblingPrefix = "${project.parentDir()}/$WORKTREE_PREFIX"
+    worktrees(project)
+        .filter { it.path !in knownPaths && it.path.startsWith(siblingPrefix) }
+        .forEach { worktree -> removeWorktree(project, worktree, case, rep) }
+    "git -C \"$project\" worktree prune".exec()
+}
+
+private fun removeWorktree(project: String, worktree: Worktree, case: Case, rep: Int) {
+    println("${case.id} rep $rep: removing ${worktree.path}")
+    val removal = "git -C \"$project\" worktree remove --force \"${worktree.path}\"".exec()
+    if (removal.status != 0) {
+        println("${case.id} rep $rep: ${worktree.path} is not removed: ${removal.output}")
+    }
+    val branch = worktree.branch ?: return
+    val deletion = "git -C \"$project\" branch -D $branch".exec()
+    if (deletion.status != 0) {
+        println("${case.id} rep $rep: the branch $branch is not deleted: ${deletion.output}")
+    }
+}
+
+internal fun branches(project: String): Set<String> {
+    val result = "git -C \"$project\" branch --format='%(refname:short)'".exec()
+    if (result.status != 0) return emptySet()
+    return result.output.lines().filter { it.isNotBlank() }.toSet()
+}
+
+internal fun reportNewBranches(
+    project: String,
+    branchesBefore: Set<String>,
+    case: Case,
+    rep: Int,
+) {
+    val left = branches(project) - branchesBefore
+    if (left.isEmpty()) return
+    println("${case.id} rep $rep: the run kept branches, delete them when they are not needed:")
+    left.forEach { branch -> println("  git -C \"$project\" branch -D $branch") }
+}
+
+internal fun status(project: String): Set<String> {
+    val result = "git -C \"$project\" status --porcelain".exec()
+    if (result.status != 0) return emptySet()
+    return result.output.lines().filter { it.isNotBlank() }.toSet()
+}
+
+internal fun reportDrift(project: String, statusBefore: Set<String>, case: Case, rep: Int) {
+    val drift = status(project) - statusBefore
+    if (drift.isEmpty()) return
+    println("${case.id} rep $rep: the repository changed outside a worktree, left as it is:")
+    drift.forEach { entry -> println("  $entry") }
+}

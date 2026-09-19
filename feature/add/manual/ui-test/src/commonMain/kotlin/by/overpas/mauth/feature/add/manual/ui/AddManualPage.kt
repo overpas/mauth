@@ -48,7 +48,8 @@ object AddManualPage {
     private val hotpTypeMenuItem = hasTestTag(AddManualTags.typeMenuItem(OtpType.HOTP))
     private val hashingAlgorithmField = hasTestTag(AddManualTags.HASHING_ALGORITHM_FIELD)
     private val hashingAlgorithmMenu = hasTestTag(AddManualTags.HASHING_ALGORITHM_MENU)
-    private val sha256HashingAlgorithmMenuItem = hasTestTag(AddManualTags.hashingAlgorithmMenuItem(HashingAlgorithm.SHA256))
+    private val sha256HashingAlgorithmMenuItem =
+        hasTestTag(AddManualTags.hashingAlgorithmMenuItem(HashingAlgorithm.SHA256))
     private val digitsField = hasTestTag(AddManualTags.DIGITS_FIELD)
     private val digitsMenu = hasTestTag(AddManualTags.DIGITS_MENU)
     private val eightDigitsMenuItem = hasTestTag(AddManualTags.digitsMenuItem(8))

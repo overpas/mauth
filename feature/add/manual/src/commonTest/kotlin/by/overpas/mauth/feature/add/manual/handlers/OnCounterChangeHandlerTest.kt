@@ -12,7 +12,7 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlin.test.Test
 import kotlin.test.assertContains
 
-internal class OnCounterChangeIntentHandlerTest {
+internal class OnCounterChangeHandlerTest {
 
     private val stateFlow = MutableStateFlow(State())
     private val testDispatcher = StandardTestDispatcher()
@@ -58,10 +58,14 @@ internal class OnCounterChangeIntentHandlerTest {
     }
 
     @Test
-    fun `Message CounterErrorChanged OutOfRange dispatched when counter does not fit into Int`() = with(testSafeCoroutineExecutorScope) {
-        handler.runWith(Intent.OnCounterChange(2147483648L))
-        testDispatcher.scheduler.runCurrent()
+    fun `Message CounterErrorChanged OutOfRange dispatched when counter does not fit into Int`() =
+        with(testSafeCoroutineExecutorScope) {
+            handler.runWith(Intent.OnCounterChange(2147483648L))
+            testDispatcher.scheduler.runCurrent()
 
-        assertContains(dispatchedMessages, Message.CounterErrorChanged(CounterError.OutOfRange(min = 0L, max = 2147483647L)))
-    }
+            assertContains(
+                dispatchedMessages,
+                Message.CounterErrorChanged(CounterError.OutOfRange(min = 0L, max = 2147483647L)),
+            )
+        }
 }

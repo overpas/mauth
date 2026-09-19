@@ -15,7 +15,7 @@ import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.time.Duration.Companion.seconds
 
-class OnSaveClickIntentHandlerTest {
+class OnSaveClickHandlerTest {
 
     private val otpDb = FakeOtpDb()
     private val idGenerator = IdGenerator {

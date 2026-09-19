@@ -10,7 +10,7 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlin.test.Test
 import kotlin.test.assertContains
 
-class OnAdditionalPropertiesClickIntentHandlerTest {
+class OnAdditionalPropertiesClickHandlerTest {
 
     private val stateFlow = MutableStateFlow(State())
     private val testDispatcher = StandardTestDispatcher()

@@ -7,6 +7,8 @@ import com.arkivanov.decompose.ExperimentalDecomposeApi
 import com.arkivanov.decompose.extensions.compose.stack.animation.predictiveback.PredictiveBackGestureOverlay
 import com.arkivanov.essenty.backhandler.BackDispatcher
 
+// Swift calls this factory as a type-like constructor in ContentView.swift, so it keeps PascalCase.
+@Suppress("FunctionNaming")
 @OptIn(ExperimentalDecomposeApi::class)
 fun MainViewController(
     rootComponent: RootComponent,

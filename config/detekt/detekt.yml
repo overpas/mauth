@@ -53,7 +53,7 @@ Compose:
   PreviewNaming:
     active: false
   PreviewPublic:
-    active: true
+    active: false
   RememberContentMissing:
     active: true
   RememberMissing:

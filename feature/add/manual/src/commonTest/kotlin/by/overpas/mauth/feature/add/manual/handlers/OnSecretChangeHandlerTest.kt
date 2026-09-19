@@ -12,7 +12,7 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlin.test.Test
 import kotlin.test.assertContains
 
-internal class OnSecretChangeIntentHandlerTest {
+internal class OnSecretChangeHandlerTest {
 
     private val stateFlow = MutableStateFlow(State())
     private val testDispatcher = StandardTestDispatcher()
@@ -42,10 +42,11 @@ internal class OnSecretChangeIntentHandlerTest {
     }
 
     @Test
-    fun `Message OnSecretErrorChange InvalidBase32 dispatched when secret is invalid`() = with(testSafeCoroutineExecutorScope) {
-        handler.runWith(Intent.OnSecretChange("Hello, World!"))
-        testDispatcher.scheduler.runCurrent()
+    fun `Message OnSecretErrorChange InvalidBase32 dispatched when secret is invalid`() =
+        with(testSafeCoroutineExecutorScope) {
+            handler.runWith(Intent.OnSecretChange("Hello, World!"))
+            testDispatcher.scheduler.runCurrent()
 
-        assertContains(dispatchedMessages, Message.SecretErrorChanged(SecretError.InvalidBase32))
-    }
+            assertContains(dispatchedMessages, Message.SecretErrorChanged(SecretError.InvalidBase32))
+        }
 }

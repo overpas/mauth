@@ -13,14 +13,8 @@ data class BaselineEntry(
 }
 
 fun readBaseline(path: String, metrics: List<Metric>): Map<String, BaselineEntry> {
-    val baselinePath = path.toPath()
-    if (!FileSystem.SYSTEM.exists(baselinePath)) return emptyMap()
-    val lines = runCatching { FileSystem.SYSTEM.read(baselinePath) { readUtf8() } }
-        .getOrNull()
-        ?.lines()
-        ?.filter { it.isNotBlank() }
-        ?: return emptyMap()
-    val header = lines.firstOrNull()?.split(",") ?: return emptyMap()
+    val lines = baselineLines(path)
+    val header = lines.firstOrNull()?.split(",").orEmpty()
     val caseIndex = header.indexOf(CASE_COLUMN)
     val indicesByMetricName = metrics.associate { metric ->
         metric.name to header.indexOf(metric.name)
@@ -37,4 +31,14 @@ fun readBaseline(path: String, metrics: List<Metric>): Map<String, BaselineEntry
             id to BaselineEntry(values)
         }
         .toMap()
+}
+
+private fun baselineLines(path: String): List<String> {
+    val baselinePath = path.toPath()
+    if (!FileSystem.SYSTEM.exists(baselinePath)) return emptyList()
+    return runCatching { FileSystem.SYSTEM.read(baselinePath) { readUtf8() } }
+        .getOrNull()
+        ?.lines()
+        ?.filter { it.isNotBlank() }
+        .orEmpty()
 }

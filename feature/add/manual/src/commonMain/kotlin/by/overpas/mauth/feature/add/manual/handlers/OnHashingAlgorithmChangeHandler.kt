@@ -13,7 +13,9 @@ import kotlinx.coroutines.launch
 internal class OnHashingAlgorithmChangeHandler :
     IntentHandler<State, Message, Nothing, Label, Intent.OnHashingAlgorithmChange> {
 
-    override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(event: Intent.OnHashingAlgorithmChange) {
+    override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(
+        event: Intent.OnHashingAlgorithmChange,
+    ) {
         launch {
             safeDispatch(Message.HashingAlgorithmChanged(event.hashingAlgorithm))
         }

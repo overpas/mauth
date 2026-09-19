@@ -1,0 +1,19 @@
+import kotlin.system.exitProcess
+
+private const val USAGE_MESSAGE =
+    "usage: runner --project <dir> --golden-set <file> --repetitions <n> " +
+        "[--output <dir>] [--baseline <file>] [--write-baseline]"
+
+internal fun usageError(): Nothing {
+    println(USAGE_MESSAGE)
+    exitProcess(1)
+}
+
+internal fun Array<String>.option(name: String): String? {
+    val index = indexOf("--$name")
+    if (index < 0 || index + 1 >= size) return null
+    return this[index + 1].takeUnless { it.startsWith("--") }
+}
+
+internal fun String.toAbsolutePath(workingDir: String): String =
+    if (startsWith("/")) this else "$workingDir/$this"

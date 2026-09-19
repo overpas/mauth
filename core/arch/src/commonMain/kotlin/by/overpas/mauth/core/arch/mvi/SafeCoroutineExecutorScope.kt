@@ -4,7 +4,8 @@ import com.arkivanov.mvikotlin.extensions.coroutines.CoroutineExecutorScope
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 
-interface SafeCoroutineExecutorScope<State : Any, Message : Any, Action : Any, Label : Any> : CoroutineExecutorScope<State, Message, Action, Label> {
+interface SafeCoroutineExecutorScope<State : Any, Message : Any, Action : Any, Label : Any> :
+    CoroutineExecutorScope<State, Message, Action, Label> {
 
     val state: State
 
@@ -38,7 +39,8 @@ internal class DispatcherSafeCoroutineExecutorScope<State : Any, Message : Any, 
     }
 }
 
-fun <State : Any, Message : Any, Action : Any, Label : Any> CoroutineExecutorScope<State, Message, Action, Label>.safeIn(
+fun <State : Any, Message : Any, Action : Any, Label : Any>
+    CoroutineExecutorScope<State, Message, Action, Label>.safeIn(
     dispatcher: CoroutineDispatcher,
 ): SafeCoroutineExecutorScope<State, Message, Action, Label> =
     DispatcherSafeCoroutineExecutorScope(

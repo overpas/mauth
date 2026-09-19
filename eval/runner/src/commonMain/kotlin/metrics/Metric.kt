@@ -43,12 +43,16 @@ abstract class Metric {
         }
 
         private fun formatDelta(delta: Float?): String {
-            if (delta == null) return ""
-            val tenths = (delta * 1000.0).roundToLong()
-            if (tenths == 0L) return "0.0%"
-            val sign = if (tenths < 0) "-" else "+"
-            val magnitude = tenths.absoluteValue
-            return "$sign${magnitude / 10}.${magnitude % 10}%"
+            val tenths = delta?.let { (it * 1000.0).roundToLong() }
+            return when {
+                tenths == null -> ""
+                tenths == 0L -> "0.0%"
+                else -> {
+                    val sign = if (tenths < 0) "-" else "+"
+                    val magnitude = tenths.absoluteValue
+                    "$sign${magnitude / 10}.${magnitude % 10}%"
+                }
+            }
         }
     }
 }

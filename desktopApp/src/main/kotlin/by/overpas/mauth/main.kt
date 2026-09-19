@@ -43,6 +43,8 @@ fun main() {
     }
 }
 
+// Anything the block throws on the event dispatch thread has to reach the caller, errors included.
+@Suppress("TooGenericExceptionCaught")
 internal fun <T> runOnUiThread(block: () -> T): T {
     if (SwingUtilities.isEventDispatchThread()) {
         return block()

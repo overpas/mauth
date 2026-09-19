@@ -9,11 +9,12 @@ import by.overpas.mauth.ui.RootUi
 @Composable
 fun App(
     rootComponent: RootComponent,
+    modifier: Modifier = Modifier,
 ) {
     MaterialTheme {
         RootUi(
             component = rootComponent,
-            modifier = Modifier.fillMaxSize(),
+            modifier = modifier.fillMaxSize(),
         )
     }
 }

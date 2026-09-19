@@ -18,11 +18,11 @@ class InputTokensMeasurement : Measurement {
         case: Case,
         rep: Int,
         output: JsonObject,
-    ): Long? {
-        val usage = output["usage"] as? JsonObject ?: return null
-        val uncached = usage.tokens(UNCACHED_FIELD) ?: return null
-        return uncached + CACHED_FIELDS.sumOf { field -> usage.tokens(field) ?: 0L }
-    }
+    ): Long? =
+        (output["usage"] as? JsonObject)?.let { usage ->
+            usage.tokens(UNCACHED_FIELD)
+                ?.plus(CACHED_FIELDS.sumOf { field -> usage.tokens(field) ?: 0L })
+        }
 
     private fun JsonObject.tokens(field: String): Long? =
         (this[field] as? JsonPrimitive)?.longOrNull

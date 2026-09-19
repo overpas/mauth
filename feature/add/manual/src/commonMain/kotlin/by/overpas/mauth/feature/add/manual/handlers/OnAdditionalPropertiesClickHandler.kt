@@ -13,7 +13,9 @@ import kotlinx.coroutines.launch
 internal class OnAdditionalPropertiesClickHandler :
     IntentHandler<State, Message, Nothing, Label, Intent.OnAdditionalPropertiesClick> {
 
-    override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(event: Intent.OnAdditionalPropertiesClick) {
+    override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(
+        event: Intent.OnAdditionalPropertiesClick,
+    ) {
         launch {
             safeDispatch(Message.ToggleAdditionalProperties)
         }

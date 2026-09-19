@@ -37,6 +37,7 @@ internal class CurrentTimeProviderTest {
         val time1 = currentTimeProvider()
         val threshold = time1 + 1.milliseconds
         while (Clock.System.now() < threshold) {
+            // Spin until the clock passes the threshold, so the second reading differs from the first.
         }
         val time2 = currentTimeProvider()
 
