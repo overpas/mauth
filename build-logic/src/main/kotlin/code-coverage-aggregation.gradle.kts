@@ -5,11 +5,13 @@ plugins {
 }
 
 val noTestCoverageModules = setOf("tags", "ui-test")
+val noTestCoveragePaths = setOf(":eval:runner")
 
 dependencies {
     subprojects
         .filter { it.buildFile.exists() }
         .filterNot { it.name in noTestCoverageModules }
+        .filterNot { it.path in noTestCoveragePaths }
         .forEach { kover(it) }
 }
 
