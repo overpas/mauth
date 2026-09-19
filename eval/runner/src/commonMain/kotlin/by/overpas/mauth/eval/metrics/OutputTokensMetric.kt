@@ -1,4 +1,4 @@
-package metrics
+package by.overpas.mauth.eval.metrics
 
 class OutputTokensMetric : Metric() {
 

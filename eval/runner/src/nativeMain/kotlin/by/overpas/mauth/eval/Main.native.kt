@@ -1,3 +1,5 @@
+package by.overpas.mauth.eval
+
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.refTo
 import kotlinx.cinterop.toKString

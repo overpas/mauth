@@ -8,16 +8,16 @@ import dev.zacsweers.metro.createGraphFactory
 
 class App : Application() {
 
-    companion object {
-
-        lateinit var appEntryPoint: AppEntryPoint
-    }
-
     override fun onCreate() {
         super.onCreate()
         appEntryPoint = createAppEntryPoint(
             platformApi = createGraphFactory<AndroidPlatformGraph.Factory>()
                 .create(applicationContext),
         )
+    }
+
+    companion object {
+
+        lateinit var appEntryPoint: AppEntryPoint
     }
 }

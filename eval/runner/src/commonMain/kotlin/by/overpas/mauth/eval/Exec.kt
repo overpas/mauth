@@ -1,3 +1,5 @@
+package by.overpas.mauth.eval
+
 expect fun String.exec(
     trim: Boolean = true,
     redirectStderr: Boolean = true,
@@ -11,4 +13,6 @@ internal fun String.execOrThrow(): String {
     return result.output
 }
 
-internal fun String.parentDir(): String = "dirname \"$this\"".execOrThrow()
+internal fun String.parentDir(): String = "dirname ${quoted()}".execOrThrow()
+
+internal fun String.quoted(): String = "\"$this\""

@@ -60,7 +60,7 @@ internal class TotpGeneratorTest {
                 secret = Secret(SHA1_SEED),
                 digits = 8,
                 period = 30.seconds,
-                epochSeconds = 1111111109L,
+                epochSeconds = 1_111_111_109L,
                 expected = "07081804",
             ),
             TestData(
@@ -68,7 +68,7 @@ internal class TotpGeneratorTest {
                 secret = Secret(SHA256_SEED),
                 digits = 8,
                 period = 30.seconds,
-                epochSeconds = 1111111109L,
+                epochSeconds = 1_111_111_109L,
                 expected = "68084774",
             ),
             TestData(
@@ -76,7 +76,7 @@ internal class TotpGeneratorTest {
                 secret = Secret(SHA512_SEED),
                 digits = 8,
                 period = 30.seconds,
-                epochSeconds = 1111111109L,
+                epochSeconds = 1_111_111_109L,
                 expected = "25091201",
             ),
             TestData(
@@ -84,7 +84,7 @@ internal class TotpGeneratorTest {
                 secret = Secret(SHA1_SEED),
                 digits = 8,
                 period = 30.seconds,
-                epochSeconds = 1111111111L,
+                epochSeconds = 1_111_111_111L,
                 expected = "14050471",
             ),
             TestData(
@@ -92,7 +92,7 @@ internal class TotpGeneratorTest {
                 secret = Secret(SHA256_SEED),
                 digits = 8,
                 period = 30.seconds,
-                epochSeconds = 1111111111L,
+                epochSeconds = 1_111_111_111L,
                 expected = "67062674",
             ),
             TestData(
@@ -100,7 +100,7 @@ internal class TotpGeneratorTest {
                 secret = Secret(SHA512_SEED),
                 digits = 8,
                 period = 30.seconds,
-                epochSeconds = 1111111111L,
+                epochSeconds = 1_111_111_111L,
                 expected = "99943326",
             ),
             TestData(
@@ -108,7 +108,7 @@ internal class TotpGeneratorTest {
                 secret = Secret(SHA1_SEED),
                 digits = 8,
                 period = 30.seconds,
-                epochSeconds = 1234567890L,
+                epochSeconds = 1_234_567_890L,
                 expected = "89005924",
             ),
             TestData(
@@ -116,7 +116,7 @@ internal class TotpGeneratorTest {
                 secret = Secret(SHA256_SEED),
                 digits = 8,
                 period = 30.seconds,
-                epochSeconds = 1234567890L,
+                epochSeconds = 1_234_567_890L,
                 expected = "91819424",
             ),
             TestData(
@@ -124,7 +124,7 @@ internal class TotpGeneratorTest {
                 secret = Secret(SHA512_SEED),
                 digits = 8,
                 period = 30.seconds,
-                epochSeconds = 1234567890L,
+                epochSeconds = 1_234_567_890L,
                 expected = "93441116",
             ),
             TestData(
@@ -132,7 +132,7 @@ internal class TotpGeneratorTest {
                 secret = Secret(SHA1_SEED),
                 digits = 8,
                 period = 30.seconds,
-                epochSeconds = 2000000000L,
+                epochSeconds = 2_000_000_000L,
                 expected = "69279037",
             ),
             TestData(
@@ -140,7 +140,7 @@ internal class TotpGeneratorTest {
                 secret = Secret(SHA256_SEED),
                 digits = 8,
                 period = 30.seconds,
-                epochSeconds = 2000000000L,
+                epochSeconds = 2_000_000_000L,
                 expected = "90698825",
             ),
             TestData(
@@ -148,7 +148,7 @@ internal class TotpGeneratorTest {
                 secret = Secret(SHA512_SEED),
                 digits = 8,
                 period = 30.seconds,
-                epochSeconds = 2000000000L,
+                epochSeconds = 2_000_000_000L,
                 expected = "38618901",
             ),
             TestData(
@@ -156,7 +156,7 @@ internal class TotpGeneratorTest {
                 secret = Secret(SHA1_SEED),
                 digits = 8,
                 period = 30.seconds,
-                epochSeconds = 20000000000L,
+                epochSeconds = 20_000_000_000L,
                 expected = "65353130",
             ),
             TestData(
@@ -164,7 +164,7 @@ internal class TotpGeneratorTest {
                 secret = Secret(SHA256_SEED),
                 digits = 8,
                 period = 30.seconds,
-                epochSeconds = 20000000000L,
+                epochSeconds = 20_000_000_000L,
                 expected = "77737706",
             ),
             TestData(
@@ -172,7 +172,7 @@ internal class TotpGeneratorTest {
                 secret = Secret(SHA512_SEED),
                 digits = 8,
                 period = 30.seconds,
-                epochSeconds = 20000000000L,
+                epochSeconds = 20_000_000_000L,
                 expected = "47863826",
             ),
             TestData(
@@ -188,7 +188,7 @@ internal class TotpGeneratorTest {
                 secret = Secret(SHA1_SEED),
                 digits = 6,
                 period = 30.seconds,
-                epochSeconds = 1111111109L,
+                epochSeconds = 1_111_111_109L,
                 expected = "081804",
             ),
             TestData(
@@ -220,7 +220,7 @@ internal class TotpGeneratorTest {
                 secret = Secret(SHA1_SEED),
                 digits = 7,
                 period = 30.seconds,
-                epochSeconds = 1234567890L,
+                epochSeconds = 1_234_567_890L,
                 expected = "9005924",
             ),
             TestData(
@@ -236,7 +236,7 @@ internal class TotpGeneratorTest {
                 secret = Secret(SHA256_SEED),
                 digits = 8,
                 period = 90.seconds,
-                epochSeconds = 2000000000L,
+                epochSeconds = 2_000_000_000L,
                 expected = "58698954",
             ),
             TestData(
@@ -252,7 +252,7 @@ internal class TotpGeneratorTest {
                 secret = Secret(SHA1_SEED),
                 digits = 8,
                 period = 60.seconds,
-                epochSeconds = 1111111111L,
+                epochSeconds = 1_111_111_111L,
                 expected = "19360094",
             ),
             TestData(
@@ -260,7 +260,7 @@ internal class TotpGeneratorTest {
                 secret = Secret(SHA256_SEED),
                 digits = 6,
                 period = 15.seconds,
-                epochSeconds = 1111111109L,
+                epochSeconds = 1_111_111_109L,
                 expected = "878183",
             ),
             TestData(
@@ -268,7 +268,7 @@ internal class TotpGeneratorTest {
                 secret = Secret(SHA512_SEED),
                 digits = 6,
                 period = 45.seconds,
-                epochSeconds = 1234567890L,
+                epochSeconds = 1_234_567_890L,
                 expected = "877482",
             ),
         ).forEach { testData ->

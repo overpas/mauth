@@ -107,7 +107,7 @@ internal class HotpGeneratorTest {
                 hashingAlgorithm = HashingAlgorithm.SHA256,
                 digits = 8,
                 secret = Secret("12345678901234567890123456789012".encodeToByteArray()),
-                counter = 41152263L,
+                counter = 41_152_263L,
             ) to "91819424",
             HotpConfig(
                 hashingAlgorithm = HashingAlgorithm.SHA512,
@@ -119,7 +119,7 @@ internal class HotpGeneratorTest {
                 hashingAlgorithm = HashingAlgorithm.SHA512,
                 digits = 8,
                 secret = Secret("1234567890123456789012345678901234567890123456789012345678901234".encodeToByteArray()),
-                counter = 41152263L,
+                counter = 41_152_263L,
             ) to "93441116",
         ).forEach { (config, expected) ->
             val actual = generator.generate(config)

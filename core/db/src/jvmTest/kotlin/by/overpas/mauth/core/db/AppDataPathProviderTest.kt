@@ -11,7 +11,7 @@ class AppDataPathProviderTest {
         val properties = Properties()
         properties.setProperty("os.name", "Windows 10")
         properties.setProperty("user.home", "home")
-        val expected = "home\\AppData\\Local\\mAuth"
+        val expected = """home\AppData\Local\mAuth"""
 
         val actual = AppDataPathProvider(properties).invoke()
 

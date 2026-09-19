@@ -11,7 +11,7 @@ internal class AppDataPathProvider(private val properties: Properties) : () -> S
         val home = properties.getProperty("user.home")
         return when {
             osName.startsWith("win") -> {
-                "$home\\AppData\\Local\\mAuth"
+                """$home\AppData\Local\mAuth"""
             }
 
             osName.startsWith("mac") -> {

@@ -1,3 +1,5 @@
+package by.overpas.mauth.eval
+
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 

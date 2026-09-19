@@ -1,7 +1,7 @@
-package metrics
+package by.overpas.mauth.eval.metrics
 
-import BaselineEntry
-import Case
+import by.overpas.mauth.eval.BaselineEntry
+import by.overpas.mauth.eval.Case
 import kotlinx.serialization.json.JsonObject
 import kotlin.math.absoluteValue
 import kotlin.math.roundToLong
@@ -37,20 +37,24 @@ abstract class Metric {
     ) {
 
         override fun toString(): String = "${value ?: ""},${formatDelta(delta)}"
+    }
+}
 
-        private fun formatDelta(delta: Float?): String {
-            val tenths = delta?.let { (it * 1000.0).roundToLong() }
-            return when {
-                tenths == null -> ""
+private fun formatDelta(delta: Float?): String {
+    val tenths = delta?.let { (it * 1000.0).roundToLong() }
+    return when {
+        tenths == null -> {
+            ""
+        }
 
-                tenths == 0L -> "0.0%"
+        tenths == 0L -> {
+            "0.0%"
+        }
 
-                else -> {
-                    val sign = if (tenths < 0) "-" else "+"
-                    val magnitude = tenths.absoluteValue
-                    "$sign${magnitude / 10}.${magnitude % 10}%"
-                }
-            }
+        else -> {
+            val sign = if (tenths < 0) "-" else "+"
+            val magnitude = tenths.absoluteValue
+            "$sign${magnitude / 10}.${magnitude % 10}%"
         }
     }
 }

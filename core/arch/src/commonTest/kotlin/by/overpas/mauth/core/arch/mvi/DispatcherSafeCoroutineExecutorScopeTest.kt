@@ -14,6 +14,9 @@ class DispatcherSafeCoroutineExecutorScopeTest {
 
         val methodCalls = mutableMapOf<String, Int>()
 
+        override val coroutineContext: CoroutineContext =
+            testDispatcher
+
         override fun dispatch(message: Unit) {
             methodCalls["dispatch"] = (methodCalls["dispatch"] ?: 0) + 1
         }
@@ -27,9 +30,6 @@ class DispatcherSafeCoroutineExecutorScopeTest {
         }
 
         override fun state() = Unit
-
-        override val coroutineContext: CoroutineContext =
-            testDispatcher
     }
 
     private val scope: SafeCoroutineExecutorScope<Unit, Unit, Unit, Unit> = delegate.safeIn(testDispatcher)

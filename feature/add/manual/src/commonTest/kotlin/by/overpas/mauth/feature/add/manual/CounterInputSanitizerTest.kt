@@ -30,14 +30,14 @@ class CounterInputSanitizerTest {
     fun `number above the allowed range is still a number`() {
         val input = CounterInputSanitizer.sanitize("2147483648")
 
-        assertEquals(CounterInput.Accepted(2147483648L), input)
+        assertEquals(CounterInput.Accepted(2_147_483_648L), input)
     }
 
     @Test
     fun `largest Long is a number`() {
         val input = CounterInputSanitizer.sanitize("9223372036854775807")
 
-        assertEquals(CounterInput.Accepted(9223372036854775807L), input)
+        assertEquals(CounterInput.Accepted(9_223_372_036_854_775_807L), input)
     }
 
     @Test

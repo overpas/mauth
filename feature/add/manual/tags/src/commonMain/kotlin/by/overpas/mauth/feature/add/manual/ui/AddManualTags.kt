@@ -23,18 +23,11 @@ object AddManualTags {
     const val TYPE_FIELD = "$TAG_PREFIX-type-field"
     const val TYPE_MENU = "$TAG_PREFIX-type-menu"
 
-    fun typeMenuItem(type: OtpType) = "$TAG_PREFIX-type-menu-item-${type.name}"
-
     const val HASHING_ALGORITHM_FIELD = "$TAG_PREFIX-hashing-algorithm-field"
     const val HASHING_ALGORITHM_MENU = "$TAG_PREFIX-hashing-algorithm-menu"
 
-    fun hashingAlgorithmMenuItem(hashingAlgorithm: HashingAlgorithm) =
-        "$TAG_PREFIX-hashing-algorithm-menu-item-${hashingAlgorithm.name}"
-
     const val PERIOD_FIELD = "$TAG_PREFIX-period-field"
     const val PERIOD_MENU = "$TAG_PREFIX-period-menu"
-
-    fun periodMenuItem(period: Duration) = "$TAG_PREFIX-period-menu-item-${period.inWholeSeconds}"
 
     const val COUNTER_FIELD = "$TAG_PREFIX-counter-field"
     const val COUNTER_FIELD_ERROR = "$TAG_PREFIX-counter-field-error"
@@ -42,7 +35,14 @@ object AddManualTags {
     const val DIGITS_FIELD = "$TAG_PREFIX-digits-field"
     const val DIGITS_MENU = "$TAG_PREFIX-digits-menu"
 
-    fun digitsMenuItem(digits: Int) = "$TAG_PREFIX-digits-menu-item-$digits"
-
     const val SAVE_BUTTON = "$TAG_PREFIX-save-button"
+
+    fun typeMenuItem(type: OtpType) = "$TAG_PREFIX-type-menu-item-${type.name}"
+
+    fun hashingAlgorithmMenuItem(hashingAlgorithm: HashingAlgorithm) =
+        "$TAG_PREFIX-hashing-algorithm-menu-item-${hashingAlgorithm.name}"
+
+    fun periodMenuItem(period: Duration) = "$TAG_PREFIX-period-menu-item-${period.inWholeSeconds}"
+
+    fun digitsMenuItem(digits: Int) = "$TAG_PREFIX-digits-menu-item-$digits"
 }

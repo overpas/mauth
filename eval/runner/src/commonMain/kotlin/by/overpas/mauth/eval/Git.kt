@@ -1,3 +1,5 @@
+package by.overpas.mauth.eval
+
 private const val WORKTREE_PREFIX = "mauth-"
 
 internal data class Worktree(
@@ -6,7 +8,7 @@ internal data class Worktree(
 )
 
 internal fun worktrees(project: String): List<Worktree> {
-    val result = "git -C \"$project\" worktree list --porcelain".exec()
+    val result = "git -C ${project.quoted()} worktree list --porcelain".exec()
     if (result.status != 0) return emptyList()
     return result.output.split("\n\n").mapNotNull(::worktree)
 }
@@ -29,8 +31,8 @@ internal fun removeBranch(
     rep: Int,
 ) {
     val worktreePath = "${project.parentDir()}/$WORKTREE_PREFIX$branch"
-    "git -C \"$project\" worktree remove --force \"$worktreePath\"".exec()
-    val deletion = "git -C \"$project\" branch -D $branch".exec()
+    "git -C ${project.quoted()} worktree remove --force ${worktreePath.quoted()}".exec()
+    val deletion = "git -C ${project.quoted()} branch -D $branch".exec()
     if (deletion.status == 0) {
         println("${case.id} rep $rep: deleted the branch $branch")
     }
@@ -47,7 +49,7 @@ internal fun removeNewWorktrees(
     worktrees(project)
         .filter { it.path !in knownPaths && it.path.startsWith(siblingPrefix) }
         .forEach { worktree -> removeWorktree(project, worktree, case, rep) }
-    "git -C \"$project\" worktree prune".exec()
+    "git -C ${project.quoted()} worktree prune".exec()
 }
 
 private fun removeWorktree(
@@ -57,19 +59,19 @@ private fun removeWorktree(
     rep: Int,
 ) {
     println("${case.id} rep $rep: removing ${worktree.path}")
-    val removal = "git -C \"$project\" worktree remove --force \"${worktree.path}\"".exec()
+    val removal = "git -C ${project.quoted()} worktree remove --force ${worktree.path.quoted()}".exec()
     if (removal.status != 0) {
         println("${case.id} rep $rep: ${worktree.path} is not removed: ${removal.output}")
     }
     val branch = worktree.branch ?: return
-    val deletion = "git -C \"$project\" branch -D $branch".exec()
+    val deletion = "git -C ${project.quoted()} branch -D $branch".exec()
     if (deletion.status != 0) {
         println("${case.id} rep $rep: the branch $branch is not deleted: ${deletion.output}")
     }
 }
 
 internal fun branches(project: String): Set<String> {
-    val result = "git -C \"$project\" branch --format='%(refname:short)'".exec()
+    val result = "git -C ${project.quoted()} branch --format='%(refname:short)'".exec()
     if (result.status != 0) return emptySet()
     return result.output.lines().filter { it.isNotBlank() }.toSet()
 }
@@ -83,11 +85,11 @@ internal fun reportNewBranches(
     val left = branches(project) - branchesBefore
     if (left.isEmpty()) return
     println("${case.id} rep $rep: the run kept branches, delete them when they are not needed:")
-    left.forEach { branch -> println("  git -C \"$project\" branch -D $branch") }
+    left.forEach { branch -> println("  git -C ${project.quoted()} branch -D $branch") }
 }
 
 internal fun status(project: String): Set<String> {
-    val result = "git -C \"$project\" status --porcelain".exec()
+    val result = "git -C ${project.quoted()} status --porcelain".exec()
     if (result.status != 0) return emptySet()
     return result.output.lines().filter { it.isNotBlank() }.toSet()
 }

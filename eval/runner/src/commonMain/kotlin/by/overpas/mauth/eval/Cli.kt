@@ -1,3 +1,5 @@
+package by.overpas.mauth.eval
+
 import kotlin.system.exitProcess
 
 private const val USAGE_MESSAGE =

@@ -28,6 +28,9 @@ class TestSafeCoroutineExecutorScope<State : Any, Message : Any, Action : Any, L
         get() =
             state()
 
+    override val coroutineContext: CoroutineContext =
+        context
+
     override fun state(): State = stateFlow.value
 
     override fun dispatch(message: Message) {
@@ -41,9 +44,6 @@ class TestSafeCoroutineExecutorScope<State : Any, Message : Any, Action : Any, L
     override fun publish(label: Label) {
         labels += label
     }
-
-    override val coroutineContext: CoroutineContext =
-        context
 
     override suspend fun safeDispatch(message: Message) = withContext(context) {
         dispatch(message)

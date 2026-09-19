@@ -28,7 +28,7 @@ class CounterValidatorTest {
 
     @Test
     fun `largest allowed counter is valid`() {
-        val counter = 2147483647L
+        val counter = 2_147_483_647L
 
         val error = validator.validate(counter)
 
@@ -37,20 +37,20 @@ class CounterValidatorTest {
 
     @Test
     fun `counter just above the range is out of range`() {
-        val counter = 2147483648L
+        val counter = 2_147_483_648L
 
         val error = validator.validate(counter)
 
-        assertEquals(CounterError.OutOfRange(min = 0L, max = 2147483647L), error)
+        assertEquals(CounterError.OutOfRange(min = 0L, max = 2_147_483_647L), error)
     }
 
     @Test
     fun `an out of range counter carries the bounds it was judged against`() {
-        val counter = 2147483648L
+        val counter = 2_147_483_648L
 
         val error = validator.validate(counter)
 
-        assertEquals(CounterError.OutOfRange(min = 0L, max = 2147483647L), error)
+        assertEquals(CounterError.OutOfRange(min = 0L, max = 2_147_483_647L), error)
     }
 
     @Test
@@ -68,6 +68,6 @@ class CounterValidatorTest {
 
         val error = validator.validate(counter)
 
-        assertEquals(CounterError.OutOfRange(min = 0L, max = 2147483647L), error)
+        assertEquals(CounterError.OutOfRange(min = 0L, max = 2_147_483_647L), error)
     }
 }

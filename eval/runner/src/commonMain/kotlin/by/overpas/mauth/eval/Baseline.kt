@@ -1,10 +1,12 @@
-import metrics.Metric
+package by.overpas.mauth.eval
+
+import by.overpas.mauth.eval.metrics.Metric
 import okio.FileSystem
 import okio.Path.Companion.toPath
 
 const val CASE_COLUMN = "Case"
 
-data class BaselineEntry(private val valuesByMetricName: Map<String, Long>) {
+class BaselineEntry(private val valuesByMetricName: Map<String, Long>) {
 
     operator fun get(metricName: String): Long? = valuesByMetricName[metricName]
 }

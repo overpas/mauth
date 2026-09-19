@@ -242,11 +242,11 @@ class AddManualComponentTest {
         backgroundScope.launch { component.state.collect { } }
         runCurrent()
 
-        component.onCounterChanged(2147483648L)
+        component.onCounterChanged(2_147_483_648L)
         advanceUntilIdle()
         val actual = component.state.value.counterError
 
-        assertEquals(CounterError.OutOfRange(min = 0L, max = 2147483647L), actual)
+        assertEquals(CounterError.OutOfRange(min = 0L, max = 2_147_483_647L), actual)
     }
 
     @Test
@@ -254,7 +254,7 @@ class AddManualComponentTest {
         backgroundScope.launch { component.state.collect { } }
         runCurrent()
 
-        component.onCounterChanged(2147483648L)
+        component.onCounterChanged(2_147_483_648L)
         advanceUntilIdle()
         component.onCounterChanged(5L)
         advanceUntilIdle()

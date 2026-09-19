@@ -14,7 +14,7 @@ kotlin {
     targets.withType<KotlinNativeTarget>().configureEach {
         binaries {
             executable {
-                entryPoint = "main"
+                entryPoint = "by.overpas.mauth.eval.main"
             }
         }
     }

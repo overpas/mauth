@@ -1,12 +1,14 @@
+package by.overpas.mauth.eval
+
+import by.overpas.mauth.eval.metrics.InputTokensMetric
+import by.overpas.mauth.eval.metrics.Metric
+import by.overpas.mauth.eval.metrics.OutputTokensMetric
+import by.overpas.mauth.eval.metrics.TimeMetric
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.jsonObject
-import metrics.InputTokensMetric
-import metrics.Metric
-import metrics.OutputTokensMetric
-import metrics.TimeMetric
 import okio.FileSystem
 import okio.Path.Companion.toPath
 import kotlin.uuid.Uuid
@@ -51,7 +53,7 @@ fun main(args: Array<String>) {
     val baseline = readBaseline(baselineFile, metrics)
     val caseMetricResults = cases.associateWith { case ->
         val outputPath = "$logDir/${case.id}"
-        "mkdir -p \"$outputPath\"".execOrThrow()
+        "mkdir -p ${outputPath.quoted()}".execOrThrow()
         val executionOutputs = (1..reps).map { rep ->
             runCase(
                 outputFilePath = "$outputPath/$rep.json",
@@ -126,15 +128,15 @@ private fun runCase(
         .getOrNull()
 }
 private fun denySettings(project: String): String {
-    val rules = DENIED_TOOLS.joinToString(",") { tool -> "\"$tool(//$project/**)\"" }
-    return "{\"permissions\":{\"deny\":[$rules]}}"
+    val rules = DENIED_TOOLS.joinToString(",") { tool -> "$tool(//$project/**)".quoted() }
+    return """{"permissions":{"deny":[$rules]}}"""
 }
 private fun generateReport(
     outputFilePath: String,
     metrics: List<Metric>,
     caseMetricResults: Map<Case, List<Metric.Result>>,
 ) {
-    "mkdir -p \"${outputFilePath.parentDir()}\"".execOrThrow()
+    "mkdir -p ${outputFilePath.parentDir().quoted()}".execOrThrow()
     FileSystem.SYSTEM.write(outputFilePath.toPath()) {
         val header = (listOf(CASE_COLUMN) + metrics.map(Any::toString)).joinToString(",")
         writeUtf8("$header\n")

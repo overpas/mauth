@@ -60,12 +60,12 @@ internal class OnCounterChangeHandlerTest {
     @Test
     fun `Message CounterErrorChanged OutOfRange dispatched when counter does not fit into Int`() =
         with(testSafeCoroutineExecutorScope) {
-            handler.runWith(Intent.OnCounterChange(2147483648L))
+            handler.runWith(Intent.OnCounterChange(2_147_483_648L))
             testDispatcher.scheduler.runCurrent()
 
             assertContains(
                 dispatchedMessages,
-                Message.CounterErrorChanged(CounterError.OutOfRange(min = 0L, max = 2147483647L)),
+                Message.CounterErrorChanged(CounterError.OutOfRange(min = 0L, max = 2_147_483_647L)),
             )
         }
 }

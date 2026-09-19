@@ -1,6 +1,6 @@
-package metrics
+package by.overpas.mauth.eval.metrics
 
-import Case
+import by.overpas.mauth.eval.Case
 import kotlinx.serialization.json.JsonObject
 
 interface Measurement {

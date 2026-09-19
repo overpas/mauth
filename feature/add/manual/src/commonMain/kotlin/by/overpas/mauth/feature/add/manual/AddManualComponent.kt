@@ -19,29 +19,11 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlin.time.Duration
 
-interface AddManualComponent {
+interface AddManualComponent : AddManualFieldEditing {
 
     val state: StateFlow<AddManualState>
 
-    fun onNameChanged(name: String)
-
-    fun onIssuerChanged(issuer: String)
-
-    fun onSecretChanged(secret: String)
-
-    fun onNoteChanged(note: String)
-
     fun onAdditionalPropertiesClick()
-
-    fun onSelectType(type: OtpType)
-
-    fun onSelectHashingAlgorithm(hashingAlgorithm: HashingAlgorithm)
-
-    fun onPeriodChanged(period: Duration)
-
-    fun onCounterChanged(counter: Long?)
-
-    fun onDigitsChanged(digits: Int)
 
     fun onSaveClick()
 
