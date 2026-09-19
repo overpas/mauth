@@ -5,6 +5,7 @@ plugins {
     id("org.jetbrains.kotlin.multiplatform")
     id("com.android.kotlin.multiplatform.library")
     id("code-coverage")
+    id("static-analysis")
 }
 
 val libs = the<LibrariesForLibs>()

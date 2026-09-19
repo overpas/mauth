@@ -31,6 +31,8 @@ encoding = "2.6.0"
 ultron = "2.6.5"
 kover = "0.9.9"
 okio = "3.18.2"
+detekt = "2.0.0-alpha.6"
+compose-rules = "0.6.6"
 
 [libraries]
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
@@ -84,6 +86,7 @@ encoding-base32 = { module = "io.matthewnelson.encoding:base32", version.ref = "
 ultron-compose = { module = "com.atiurin:ultron-compose", version.ref = "ultron" }
 ultron-allure = { module = "com.atiurin:ultron-allure", version.ref = "ultron" }
 okio = { module = "com.squareup.okio:okio", version.ref = "okio" }
+detekt-compose-rules = { module = "io.nlopez.compose.rules:detekt", version.ref = "compose-rules" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
@@ -96,3 +99,4 @@ metro = { id = "dev.zacsweers.metro", version.ref = "metro" }
 kotlinx-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 sqldelight = { id = "app.cash.sqldelight", version.ref = "sqldelight" }
 kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }
+detekt = { id = "dev.detekt", version.ref = "detekt" }

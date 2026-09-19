@@ -7,6 +7,7 @@ plugins {
     alias(libs.plugins.metro)
     alias(libs.plugins.kotlinx.serialization)
     id("code-coverage")
+    id("static-analysis")
 }
 
 dependencies {

@@ -6,6 +6,7 @@ plugins {
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.metro)
     id("code-coverage")
+    id("static-analysis")
 }
 
 kotlin {
