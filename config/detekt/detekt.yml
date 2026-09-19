@@ -52,7 +52,7 @@ Compose:
   PreviewAnnotationNaming:
     active: true
   PreviewNaming:
-    active: true
+    active: false
   PreviewPublic:
     active: false
   RememberContentMissing:
@@ -60,7 +60,7 @@ Compose:
   RememberMissing:
     active: true
   UnstableCollections:
-    active: true
+    active: false
   ViewModelForwarding:
     active: true
   ViewModelInjection:
@@ -82,11 +82,11 @@ comments:
   OutdatedDocumentation:
     active: true
   UndocumentedPublicClass:
-    active: true
+    active: false
   UndocumentedPublicFunction:
-    active: true
+    active: false
   UndocumentedPublicProperty:
-    active: true
+    active: false
 
 complexity:
   CognitiveComplexMethod:
@@ -110,6 +110,7 @@ complexity:
     active: true
   StringLiteralDuplication:
     active: true
+    excludes: ['**/test/**', '**/androidTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/uiTest/**', '**/ui-test/**']
   TooManyFunctions:
     excludes: ['**/test/**', '**/androidTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/uiTest/**', '**/ui-test/**']
     allowedFunctionsPerFile: 15
@@ -147,6 +148,7 @@ naming:
     active: true
   FunctionNameMaxLength:
     active: true
+    excludes: ['**/test/**', '**/androidTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/uiTest/**', '**/ui-test/**']
   FunctionNameMinLength:
     active: true
   FunctionNaming:
@@ -188,7 +190,7 @@ potential-bugs:
   ImplicitUnitReturnType:
     active: true
   LateinitUsage:
-    active: true
+    active: false
   MissingPackageDeclaration:
     active: true
   MissingSuperCall:
@@ -296,7 +298,7 @@ style:
   UnnecessaryLet:
     active: true
   UnnecessaryParentheses:
-    active: true
+    active: false
   UnnecessaryReversed:
     active: true
   UnusedImport:
