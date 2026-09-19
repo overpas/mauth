@@ -66,6 +66,8 @@ Compose:
     active: true
 
 complexity:
+  LabeledExpression:
+    active: true
   LargeClass:
     excludes: ['**/test/**', '**/androidTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/uiTest/**', '**/ui-test/**']
   LongMethod:
