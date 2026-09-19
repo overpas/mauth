@@ -4,9 +4,7 @@ import dev.zacsweers.metro.Inject
 import java.util.Properties
 
 @Inject
-internal class AppDataPathProvider(
-    private val properties: Properties,
-) : () -> String {
+internal class AppDataPathProvider(private val properties: Properties) : () -> String {
 
     override fun invoke(): String {
         val osName = properties.getProperty("os.name").lowercase()

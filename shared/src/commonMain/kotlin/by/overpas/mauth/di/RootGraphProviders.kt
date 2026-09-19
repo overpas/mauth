@@ -11,7 +11,9 @@ import com.arkivanov.decompose.router.stack.StackNavigation
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 
-internal interface RootGraphProviders : MainMenuRootDependencies, AddManualRootDependencies {
+internal interface RootGraphProviders :
+    MainMenuRootDependencies,
+    AddManualRootDependencies {
 
     @Provides
     @SingleIn(RootScope::class)
@@ -19,11 +21,10 @@ internal interface RootGraphProviders : MainMenuRootDependencies, AddManualRootD
         componentContext: ComponentContext,
         childFactory: RootChildFactory<DefaultRootComponent.Config>,
         stackNavigation: StackNavigation<DefaultRootComponent.Config>,
-    ): RootNavigator =
-        RootStackNavigator(
-            componentContext = componentContext,
-            rootGraphProviders = this,
-            childFactory = childFactory,
-            stackNavigation = stackNavigation,
-        )
+    ): RootNavigator = RootStackNavigator(
+        componentContext = componentContext,
+        rootGraphProviders = this,
+        childFactory = childFactory,
+        stackNavigation = stackNavigation,
+    )
 }

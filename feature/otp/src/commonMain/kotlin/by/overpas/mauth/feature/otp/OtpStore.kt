@@ -11,9 +11,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 
 internal object OtpStore {
 
-    data class State(
-        val otp: String,
-    )
+    data class State(val otp: String)
 
     internal sealed interface Action {
 
@@ -22,9 +20,7 @@ internal object OtpStore {
 
     internal sealed interface Message {
 
-        data class OtpUpdated(
-            val otp: String,
-        ) : Message
+        data class OtpUpdated(val otp: String) : Message
     }
 
     internal val reducer: State.(Message) -> State = { message ->
@@ -42,19 +38,17 @@ internal object OtpStore {
         @MainDispatcher
         private val mainDispatcher: CoroutineDispatcher,
         private val executorFactory: OtpExecutorFactory,
-    ): OtpStoreFactory {
+    ) : OtpStoreFactory {
 
-        override fun create(): Store<Nothing, State, Nothing> {
-            return storeFactory.create(
-                name = OtpStore::class.qualifiedName,
-                initialState = State(""),
-                bootstrapper = coroutineBootstrapper(mainDispatcher) {
-                    dispatch(Action.ComputeOtp)
-                },
-                executorFactory = executorFactory,
-                reducer = reducer,
-            )
-        }
+        override fun create(): Store<Nothing, State, Nothing> = storeFactory.create(
+            name = OtpStore::class.qualifiedName,
+            initialState = State(""),
+            bootstrapper = coroutineBootstrapper(mainDispatcher) {
+                dispatch(Action.ComputeOtp)
+            },
+            executorFactory = executorFactory,
+            reducer = reducer,
+        )
     }
 }
 

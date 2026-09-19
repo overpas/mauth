@@ -6,13 +6,13 @@ import dev.zacsweers.metro.DependencyGraph
 import dev.zacsweers.metro.Includes
 
 @DependencyGraph(AppScope::class)
-internal interface AppGraph : AppEntryPoint, AppGraphProviders {
+internal interface AppGraph :
+    AppEntryPoint,
+    AppGraphProviders {
 
     @DependencyGraph.Factory
     interface Factory {
 
-        fun create(
-            @Includes platformApi: PlatformApi,
-        ): AppGraph
+        fun create(@Includes platformApi: PlatformApi): AppGraph
     }
 }

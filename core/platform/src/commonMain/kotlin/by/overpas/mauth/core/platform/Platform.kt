@@ -4,7 +4,7 @@ enum class Platform {
 
     Android,
     Ios,
-    Jvm
+    Jvm,
 }
 
 expect val currentPlatform: Platform

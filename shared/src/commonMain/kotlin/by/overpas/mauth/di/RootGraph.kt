@@ -6,7 +6,9 @@ import dev.zacsweers.metro.Includes
 import dev.zacsweers.metro.Provides
 
 @DependencyGraph(RootScope::class, bindingContainers = [RootProviders::class])
-internal interface RootGraph : RootEntryPoint, RootGraphProviders {
+internal interface RootGraph :
+    RootEntryPoint,
+    RootGraphProviders {
 
     @DependencyGraph.Factory
     interface Factory {

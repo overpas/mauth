@@ -86,3 +86,18 @@ naming:
 style:
   MagicNumber:
     active: false
+
+ktlint:
+  ClassSignature:
+    forceMultilineWhenParameterCountGreaterOrEqualThan: '2'
+  Filename:
+    active: false
+  FunctionSignature:
+    excludes: ['**/SafeCoroutineExecutorScope.kt']
+    forceMultilineWhenParameterCountGreaterOrEqualThan: 2
+  Indentation:
+    excludes: ['**/SafeCoroutineExecutorScope.kt']
+  MaximumLineLength:
+    active: false
+  TypeParameterListSpacing:
+    excludes: ['**/SafeCoroutineExecutorScope.kt']

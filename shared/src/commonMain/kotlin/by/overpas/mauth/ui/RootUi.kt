@@ -11,7 +11,10 @@ import by.overpas.mauth.feature.otp.ui.OtpUi
 import com.arkivanov.decompose.extensions.compose.stack.Children
 
 @Composable
-fun RootUi(component: RootComponent, modifier: Modifier = Modifier) {
+fun RootUi(
+    component: RootComponent,
+    modifier: Modifier = Modifier,
+) {
     Children(
         stack = component.stack,
         modifier = modifier.testTag(RootTags.CHILDREN),
@@ -24,7 +27,7 @@ fun RootUi(component: RootComponent, modifier: Modifier = Modifier) {
                 ) {
                     OtpUi(
                         component = child.otpComponent,
-                        modifier = Modifier.fillMaxSize()
+                        modifier = Modifier.fillMaxSize(),
                     )
                 }
             }

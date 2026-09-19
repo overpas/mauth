@@ -25,12 +25,11 @@ internal class SqliteOtpDb(
     private val computationDispatcher: CoroutineDispatcher,
 ) : OtpDb {
 
-    override fun all(): Flow<List<OtpInfo>> =
-        otpEntriesQueries.getAllOtpEntries()
-            .asFlow()
-            .mapToList(ioDispatcher)
-            .map { list -> list.mapNotNull(mapper::map) }
-            .flowOn(computationDispatcher)
+    override fun all(): Flow<List<OtpInfo>> = otpEntriesQueries.getAllOtpEntries()
+        .asFlow()
+        .mapToList(ioDispatcher)
+        .map { list -> list.mapNotNull(mapper::map) }
+        .flowOn(computationDispatcher)
 
     override suspend fun getAll(): List<OtpInfo> = withContext(ioDispatcher) {
         otpEntriesQueries.getAllOtpEntries()

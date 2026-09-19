@@ -25,11 +25,10 @@ internal object MainMenuStore {
         private val executorFactory: MainMenuExecutorFactory,
     ) : MainMenuStoreFactory {
 
-        override fun create(): Store<Intent, Unit, Label> =
-            storeFactory.create(
-                name = "MainMenuStore",
-                initialState = Unit,
-                executorFactory = executorFactory,
-            )
+        override fun create(): Store<Intent, Unit, Label> = storeFactory.create(
+            name = "MainMenuStore",
+            initialState = Unit,
+            executorFactory = executorFactory,
+        )
     }
 }

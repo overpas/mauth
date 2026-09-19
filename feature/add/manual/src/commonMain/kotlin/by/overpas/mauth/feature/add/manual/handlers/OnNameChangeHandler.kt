@@ -11,9 +11,8 @@ import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.launch
 
 @Inject
-internal class OnNameChangeHandler(
-    private val nameValidator: NameValidator,
-) : IntentHandler<State, Message, Nothing, Label, Intent.OnNameChange> {
+internal class OnNameChangeHandler(private val nameValidator: NameValidator) :
+    IntentHandler<State, Message, Nothing, Label, Intent.OnNameChange> {
 
     override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(event: Intent.OnNameChange) {
         launch {

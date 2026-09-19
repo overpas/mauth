@@ -12,8 +12,6 @@ interface AndroidPlatformGraph : PlatformApi {
     @DependencyGraph.Factory
     fun interface Factory {
 
-        fun create(
-            @Provides context: Context
-        ): AndroidPlatformGraph
+        fun create(@Provides context: Context): AndroidPlatformGraph
     }
 }

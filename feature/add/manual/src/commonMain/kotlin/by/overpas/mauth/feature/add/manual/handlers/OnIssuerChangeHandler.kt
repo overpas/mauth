@@ -10,7 +10,7 @@ import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.launch
 
 @Inject
-internal class OnIssuerChangeHandler :  IntentHandler<State, Message, Nothing, Label, Intent.OnIssuerChange> {
+internal class OnIssuerChangeHandler : IntentHandler<State, Message, Nothing, Label, Intent.OnIssuerChange> {
 
     override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(event: Intent.OnIssuerChange) {
         launch {

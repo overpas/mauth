@@ -4,15 +4,15 @@ import okio.Path.Companion.toPath
 
 const val CASE_COLUMN = "Case"
 
-data class BaselineEntry(
-    private val valuesByMetricName: Map<String, Long>,
-) {
+data class BaselineEntry(private val valuesByMetricName: Map<String, Long>) {
 
-    operator fun get(metricName: String): Long? =
-        valuesByMetricName[metricName]
+    operator fun get(metricName: String): Long? = valuesByMetricName[metricName]
 }
 
-fun readBaseline(path: String, metrics: List<Metric>): Map<String, BaselineEntry> {
+fun readBaseline(
+    path: String,
+    metrics: List<Metric>,
+): Map<String, BaselineEntry> {
     val lines = baselineLines(path)
     val header = lines.firstOrNull()?.split(",").orEmpty()
     val caseIndex = header.indexOf(CASE_COLUMN)

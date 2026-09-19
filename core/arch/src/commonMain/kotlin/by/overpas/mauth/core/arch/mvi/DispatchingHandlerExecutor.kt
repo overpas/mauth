@@ -29,21 +29,17 @@ internal class DispatchingHandlerExecutor<in Intent : Any, Action : Any, State :
     override val state: State
         get() = safeCoroutineExecutorScope.state
 
-    override suspend fun safeDispatch(message: Message) =
-        safeCoroutineExecutorScope.safeDispatch(message)
+    override suspend fun safeDispatch(message: Message) = safeCoroutineExecutorScope.safeDispatch(message)
 
-    override suspend fun safeForward(action: Action) =
-        safeCoroutineExecutorScope.safeForward(action)
+    override suspend fun safeForward(action: Action) = safeCoroutineExecutorScope.safeForward(action)
 
-    override suspend fun safePublish(label: Label) =
-        safeCoroutineExecutorScope.safePublish(label)
+    override suspend fun safePublish(label: Label) = safeCoroutineExecutorScope.safePublish(label)
 
     override fun init(callbacks: Executor.Callbacks<State, Message, Action, Label>) {
         this.callbacks.initialize(callbacks)
     }
 
-    override fun state(): State =
-        callbacks.requireValue().state
+    override fun state(): State = callbacks.requireValue().state
 
     override fun executeAction(action: Action) {
         actionHandlers[action::class]?.handleInScope(this, action)
@@ -75,10 +71,9 @@ fun <Intent : Any, Action : Any, State : Any, Message : Any, Label : Any> dispat
     mainDispatcher: CoroutineDispatcher = Dispatchers.Main.immediate,
     intentHandlers: Map<KClass<*>, IntentHandler<State, Message, Action, Label, Intent>> = emptyMap(),
     actionHandlers: Map<KClass<*>, ActionHandler<State, Message, Action, Label, Action>> = emptyMap(),
-): Executor<Intent, Action, State, Message, Label> =
-    DispatchingHandlerExecutor(
-        executionScope = executionScope,
-        mainDispatcher = mainDispatcher,
-        intentHandlers = intentHandlers,
-        actionHandlers = actionHandlers,
-    )
+): Executor<Intent, Action, State, Message, Label> = DispatchingHandlerExecutor(
+    executionScope = executionScope,
+    mainDispatcher = mainDispatcher,
+    intentHandlers = intentHandlers,
+    actionHandlers = actionHandlers,
+)

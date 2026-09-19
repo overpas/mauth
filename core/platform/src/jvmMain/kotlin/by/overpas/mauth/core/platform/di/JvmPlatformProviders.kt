@@ -15,17 +15,15 @@ internal object JvmPlatformProviders {
 
     @Provides
     @SingleIn(AppScope::class)
-    fun json(): Json =
-        Json
+    fun json(): Json = Json
 
     @Provides
     @SingleIn(AppScope::class)
     fun stateSaver(
         savedStateFile: File,
         savedStateFileSerializer: SavedStateFileSerializer,
-    ): StateSaver =
-        FileStateSaver(
-            file = savedStateFile,
-            savedStateFileSerializer = savedStateFileSerializer,
-        )
+    ): StateSaver = FileStateSaver(
+        file = savedStateFile,
+        savedStateFileSerializer = savedStateFileSerializer,
+    )
 }

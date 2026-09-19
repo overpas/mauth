@@ -30,32 +30,27 @@ object DbProviders {
     @Provides
     @GraphPrivate
     @SingleIn(AppScope::class)
-    internal fun schema(): SqlSchema<QueryResult.Value<Unit>> =
-        OtpEntriesDatabase.Schema
+    internal fun schema(): SqlSchema<QueryResult.Value<Unit>> = OtpEntriesDatabase.Schema
 
     @Provides
     @GraphPrivate
     @SingleIn(AppScope::class)
-    internal fun dbFileName(): String =
-        DB_FILE_NAME
+    internal fun dbFileName(): String = DB_FILE_NAME
 
     @Provides
     @GraphPrivate
     @SingleIn(AppScope::class)
-    internal fun sqlDriver(driverFactory: DriverFactory): SqlDriver =
-        driverFactory.create()
+    internal fun sqlDriver(driverFactory: DriverFactory): SqlDriver = driverFactory.create()
 
     @Provides
     @GraphPrivate
     @SingleIn(AppScope::class)
-    internal fun database(sqlDriver: SqlDriver): OtpEntriesDatabase =
-        OtpEntriesDatabase(sqlDriver)
+    internal fun database(sqlDriver: SqlDriver): OtpEntriesDatabase = OtpEntriesDatabase(sqlDriver)
 
     @Provides
     @GraphPrivate
     @SingleIn(AppScope::class)
-    internal fun codeEntriesQueries(database: OtpEntriesDatabase): OtpEntriesQueries =
-        database.otpEntriesQueries
+    internal fun codeEntriesQueries(database: OtpEntriesDatabase): OtpEntriesQueries = database.otpEntriesQueries
 
     @Provides
     @SingleIn(AppScope::class)
@@ -64,16 +59,14 @@ object DbProviders {
         mapper: OtpEntryMapper,
         @IoDispatcher ioDispatcher: CoroutineDispatcher,
         @ComputationDispatcher computationDispatcher: CoroutineDispatcher,
-    ): OtpDb =
-        SqliteOtpDb(
-            otpEntriesQueries = queries,
-            mapper = mapper,
-            ioDispatcher = ioDispatcher,
-            computationDispatcher = computationDispatcher,
-        )
+    ): OtpDb = SqliteOtpDb(
+        otpEntriesQueries = queries,
+        mapper = mapper,
+        ioDispatcher = ioDispatcher,
+        computationDispatcher = computationDispatcher,
+    )
 
     @Provides
     @SingleIn(AppScope::class)
-    fun idGenerator(): IdGenerator =
-        UuidIdGenerator()
+    fun idGenerator(): IdGenerator = UuidIdGenerator()
 }

@@ -87,6 +87,7 @@ ultron-compose = { module = "com.atiurin:ultron-compose", version.ref = "ultron"
 ultron-allure = { module = "com.atiurin:ultron-allure", version.ref = "ultron" }
 okio = { module = "com.squareup.okio:okio", version.ref = "okio" }
 detekt-compose-rules = { module = "io.nlopez.compose.rules:detekt", version.ref = "compose-rules" }
+detekt-ktlint-wrapper = { module = "dev.detekt:detekt-rules-ktlint-wrapper", version.ref = "detekt" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

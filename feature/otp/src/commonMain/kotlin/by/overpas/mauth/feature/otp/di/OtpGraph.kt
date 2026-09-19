@@ -15,8 +15,6 @@ interface OtpGraph {
     @DependencyGraph.Factory
     interface Factory {
 
-        fun create(
-            @Includes dependencies: OtpDependencies,
-        ): OtpGraph
+        fun create(@Includes dependencies: OtpDependencies): OtpGraph
     }
 }

@@ -72,6 +72,7 @@ val CounterError.text: String
     get() =
         when (this) {
             CounterError.Empty -> stringResource(Res.string.add_manual_counter_error_empty_message)
+
             is CounterError.OutOfRange -> stringResource(
                 Res.string.add_manual_counter_error_out_of_range_message,
                 min,

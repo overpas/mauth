@@ -18,10 +18,9 @@ class OnAddClickHandlerTest {
     private val handler = OnAddClickHandler()
 
     @Test
-    fun `OnNavigateToAddManually Label is published on OnAddClicked Intent`() =
-        with(testSafeCoroutineExecutorScope) {
-            handler.runWith(MainMenuStore.Intent.OnAddClicked)
+    fun `OnNavigateToAddManually Label is published on OnAddClicked Intent`() = with(testSafeCoroutineExecutorScope) {
+        handler.runWith(MainMenuStore.Intent.OnAddClicked)
 
-            assertContains(publishedLabels, MainMenuStore.Label.OnNavigateToAddManually)
-        }
+        assertContains(publishedLabels, MainMenuStore.Label.OnNavigateToAddManually)
+    }
 }

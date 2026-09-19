@@ -28,8 +28,7 @@ class TestSafeCoroutineExecutorScope<State : Any, Message : Any, Action : Any, L
         get() =
             state()
 
-    override fun state(): State =
-        stateFlow.value
+    override fun state(): State = stateFlow.value
 
     override fun dispatch(message: Message) {
         messages += message

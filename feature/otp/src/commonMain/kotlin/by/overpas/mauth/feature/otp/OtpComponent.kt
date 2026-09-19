@@ -31,7 +31,8 @@ internal class DefaultOtpComponent(
     @Assisted componentContext: ComponentContext,
     otpStoreFactory: OtpStoreFactory,
     @ComputationDispatcher computationDispatcher: CoroutineDispatcher,
-) : OtpComponent, ComponentContext by componentContext {
+) : OtpComponent,
+    ComponentContext by componentContext {
 
     @AssistedFactory
     internal abstract class Factory : OtpComponent.Factory {

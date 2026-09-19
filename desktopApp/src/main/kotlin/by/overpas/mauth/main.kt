@@ -9,9 +9,9 @@ import by.overpas.mauth.di.createAppEntryPoint
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import dev.zacsweers.metro.createGraphFactory
+import org.jetbrains.compose.resources.stringResource
 import java.io.File
 import javax.swing.SwingUtilities
-import org.jetbrains.compose.resources.stringResource
 
 fun main() {
     val lifecycle = LifecycleRegistry()

@@ -19,10 +19,7 @@ import dev.zacsweers.metro.Provides
 internal object OtpProviders {
 
     @Provides
-    fun otpComponentFactory(
-        factory: DefaultOtpComponent.Factory,
-    ): OtpComponent.Factory =
-        factory
+    fun otpComponentFactory(factory: DefaultOtpComponent.Factory): OtpComponent.Factory = factory
 }
 
 @BindingContainer

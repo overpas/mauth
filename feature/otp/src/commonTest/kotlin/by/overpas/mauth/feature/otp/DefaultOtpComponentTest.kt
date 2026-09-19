@@ -73,13 +73,12 @@ internal class DefaultOtpComponentTest {
     ) {
 
         @Provides
-        fun testOtpStoreFactory(): OtpStoreFactory =
-            OtpStoreFactory {
-                storeFactory.create(
-                    name = "TestOtpStore",
-                    initialState = state,
-                    executorFactory = coroutineExecutorFactory { },
-                )
-            }
+        fun testOtpStoreFactory(): OtpStoreFactory = OtpStoreFactory {
+            storeFactory.create(
+                name = "TestOtpStore",
+                initialState = state,
+                executorFactory = coroutineExecutorFactory { },
+            )
+        }
     }
 }

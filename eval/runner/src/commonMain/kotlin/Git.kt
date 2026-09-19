@@ -20,7 +20,12 @@ internal fun worktrees(project: String): List<Worktree> {
     }
 }
 
-internal fun removeBranch(project: String, branch: String, case: Case, rep: Int) {
+internal fun removeBranch(
+    project: String,
+    branch: String,
+    case: Case,
+    rep: Int,
+) {
     val worktreePath = "${project.parentDir()}/$WORKTREE_PREFIX$branch"
     "git -C \"$project\" worktree remove --force \"$worktreePath\"".exec()
     val deletion = "git -C \"$project\" branch -D $branch".exec()
@@ -43,7 +48,12 @@ internal fun removeNewWorktrees(
     "git -C \"$project\" worktree prune".exec()
 }
 
-private fun removeWorktree(project: String, worktree: Worktree, case: Case, rep: Int) {
+private fun removeWorktree(
+    project: String,
+    worktree: Worktree,
+    case: Case,
+    rep: Int,
+) {
     println("${case.id} rep $rep: removing ${worktree.path}")
     val removal = "git -C \"$project\" worktree remove --force \"${worktree.path}\"".exec()
     if (removal.status != 0) {
@@ -80,7 +90,12 @@ internal fun status(project: String): Set<String> {
     return result.output.lines().filter { it.isNotBlank() }.toSet()
 }
 
-internal fun reportDrift(project: String, statusBefore: Set<String>, case: Case, rep: Int) {
+internal fun reportDrift(
+    project: String,
+    statusBefore: Set<String>,
+    case: Case,
+    rep: Int,
+) {
     val drift = status(project) - statusBefore
     if (drift.isEmpty()) return
     println("${case.id} rep $rep: the repository changed outside a worktree, left as it is:")

@@ -51,7 +51,7 @@ internal class OnSaveClickHandler(
                             )
                         }
                     },
-                )
+                ),
             )
             safePublish(Label.OnSaved)
         }

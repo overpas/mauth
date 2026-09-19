@@ -20,10 +20,9 @@ internal class MainMenuExecutorFactory(
     private val intentHandlers: Map<KClass<*>, IntentHandler<Unit, Nothing, Nothing, Label, Intent>>,
 ) : () -> Executor<Intent, Nothing, Unit, Nothing, Label> {
 
-    override fun invoke(): Executor<Intent, Nothing, Unit, Nothing, Label> =
-        dispatchingHandlerExecutor(
-            executionScope = CoroutineScope(mainDispatcher),
-            mainDispatcher = mainDispatcher,
-            intentHandlers = intentHandlers,
-        )
+    override fun invoke(): Executor<Intent, Nothing, Unit, Nothing, Label> = dispatchingHandlerExecutor(
+        executionScope = CoroutineScope(mainDispatcher),
+        mainDispatcher = mainDispatcher,
+        intentHandlers = intentHandlers,
+    )
 }

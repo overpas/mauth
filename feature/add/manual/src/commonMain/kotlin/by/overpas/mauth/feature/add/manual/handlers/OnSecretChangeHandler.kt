@@ -11,9 +11,8 @@ import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.launch
 
 @Inject
-internal class OnSecretChangeHandler(
-    private val secretValidator: SecretValidator,
-) : IntentHandler<State, Message, Nothing, Label, Intent.OnSecretChange> {
+internal class OnSecretChangeHandler(private val secretValidator: SecretValidator) :
+    IntentHandler<State, Message, Nothing, Label, Intent.OnSecretChange> {
 
     override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(event: Intent.OnSecretChange) {
         launch {

@@ -10,7 +10,10 @@ private const val WAIT_STATUS_EXIT_SHIFT = 8
 private const val WAIT_STATUS_EXIT_MASK = 0xFF
 
 @OptIn(ExperimentalForeignApi::class)
-actual fun String.exec(trim: Boolean, redirectStderr: Boolean): ExecResult {
+actual fun String.exec(
+    trim: Boolean,
+    redirectStderr: Boolean,
+): ExecResult {
     val commandToExecute = if (redirectStderr) "$this 2>&1" else this
     val fp = popen(commandToExecute, "r") ?: error("Failed to run command: $this")
     val stdout = buildString {
@@ -26,9 +29,8 @@ actual fun String.exec(trim: Boolean, redirectStderr: Boolean): ExecResult {
     )
 }
 
-private fun Int.toExitCode(): Int =
-    if (this and WAIT_STATUS_SIGNAL_MASK == 0) {
-        (this shr WAIT_STATUS_EXIT_SHIFT) and WAIT_STATUS_EXIT_MASK
-    } else {
-        this
-    }
+private fun Int.toExitCode(): Int = if (this and WAIT_STATUS_SIGNAL_MASK == 0) {
+    (this shr WAIT_STATUS_EXIT_SHIFT) and WAIT_STATUS_EXIT_MASK
+} else {
+    this
+}

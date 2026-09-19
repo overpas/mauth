@@ -57,7 +57,8 @@ internal class DefaultAddManualComponent(
     @Assisted componentContext: ComponentContext,
     storeFactory: AddManualStoreFactory,
     private val navigator: AddManualNavigator,
-) : AddManualComponent, ComponentContext by componentContext {
+) : AddManualComponent,
+    ComponentContext by componentContext {
 
     @AssistedFactory
     internal abstract class Factory : AddManualComponent.Factory {

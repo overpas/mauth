@@ -25,7 +25,8 @@ internal class DefaultMainMenuComponent(
     @Assisted componentContext: ComponentContext,
     private val mainMenuStoreFactory: MainMenuStoreFactory,
     private val navigator: MainMenuNavigator,
-) : MainMenuComponent, ComponentContext by componentContext {
+) : MainMenuComponent,
+    ComponentContext by componentContext {
 
     @AssistedFactory
     internal abstract class Factory : MainMenuComponent.Factory {

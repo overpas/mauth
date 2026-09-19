@@ -9,6 +9,5 @@ fun interface IdGenerator {
 
 internal class UuidIdGenerator : IdGenerator {
 
-    override fun generate(): String =
-        Uuid.random().toHexString()
+    override fun generate(): String = Uuid.random().toHexString()
 }

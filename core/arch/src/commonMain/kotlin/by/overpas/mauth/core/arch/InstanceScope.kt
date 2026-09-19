@@ -9,9 +9,9 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlin.coroutines.CoroutineContext
 
-internal class InstanceScope(
-    override val coroutineContext: CoroutineContext,
-) : CoroutineScope, InstanceKeeper.Instance {
+internal class InstanceScope(override val coroutineContext: CoroutineContext) :
+    CoroutineScope,
+    InstanceKeeper.Instance {
 
     override fun onDestroy() {
         cancel("Instance is destroyed")

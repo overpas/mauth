@@ -29,24 +29,22 @@ abstract class Metric {
         )
     }
 
-    override fun toString(): String {
-        return "$name,$name Δ%"
-    }
+    override fun toString(): String = "$name,$name Δ%"
 
     data class Result(
         val value: Long?,
         val delta: Float?,
     ) {
 
-        override fun toString(): String {
-            return "${value ?: ""},${formatDelta(delta)}"
-        }
+        override fun toString(): String = "${value ?: ""},${formatDelta(delta)}"
 
         private fun formatDelta(delta: Float?): String {
             val tenths = delta?.let { (it * 1000.0).roundToLong() }
             return when {
                 tenths == null -> ""
+
                 tenths == 0L -> "0.0%"
+
                 else -> {
                     val sign = if (tenths < 0) "-" else "+"
                     val magnitude = tenths.absoluteValue

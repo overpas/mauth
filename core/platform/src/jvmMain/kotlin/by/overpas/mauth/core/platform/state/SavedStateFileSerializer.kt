@@ -11,28 +11,30 @@ import java.io.File
 
 internal interface SavedStateFileSerializer {
 
-    fun serialize(container: SerializableContainer, file: File)
+    fun serialize(
+        container: SerializableContainer,
+        file: File,
+    )
 
     fun deserialize(file: File): SerializableContainer?
 }
 
 @ContributesBinding(AppScope::class)
 @OptIn(ExperimentalSerializationApi::class)
-internal class JsonSavedStateFileSerializer(
-    private val json: Json,
-) : SavedStateFileSerializer {
+internal class JsonSavedStateFileSerializer(private val json: Json) : SavedStateFileSerializer {
 
-    override fun deserialize(file: File): SerializableContainer? {
-        return file.takeIf(File::exists)
-            ?.inputStream()
-            ?.use { input ->
-                runCatching {
-                    json.decodeFromStream(SerializableContainer.serializer(), input)
-                }.getOrNull()
-            }
-    }
+    override fun deserialize(file: File): SerializableContainer? = file.takeIf(File::exists)
+        ?.inputStream()
+        ?.use { input ->
+            runCatching {
+                json.decodeFromStream(SerializableContainer.serializer(), input)
+            }.getOrNull()
+        }
 
-    override fun serialize(container: SerializableContainer, file: File) {
+    override fun serialize(
+        container: SerializableContainer,
+        file: File,
+    ) {
         file.outputStream().use { output ->
             json.encodeToStream(SerializableContainer.serializer(), container, output)
         }

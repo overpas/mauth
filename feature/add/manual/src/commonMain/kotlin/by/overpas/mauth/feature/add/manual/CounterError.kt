@@ -4,5 +4,8 @@ sealed class CounterError {
 
     data object Empty : CounterError()
 
-    data class OutOfRange(val min: Long, val max: Long) : CounterError()
+    data class OutOfRange(
+        val min: Long,
+        val max: Long,
+    ) : CounterError()
 }

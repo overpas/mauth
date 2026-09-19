@@ -11,7 +11,9 @@ import dev.zacsweers.metro.Includes
 import dev.zacsweers.metro.Provides
 
 @DependencyGraph(RootScope::class, bindingContainers = [RootProviders::class])
-internal interface TestRootNavigationGraph : RootEntryPoint, RootGraphProviders {
+internal interface TestRootNavigationGraph :
+    RootEntryPoint,
+    RootGraphProviders {
 
     fun inject(test: RootAddManualNavigatorTest)
 

@@ -31,7 +31,7 @@ class ComputeOtpHandlerTest {
         ),
     )
     private val otpGenerator = FakeOtpGenerator(
-        otp = "123456"
+        otp = "123456",
     )
     private val stateFlow = MutableStateFlow(State(""))
     private val testDispatcher = StandardTestDispatcher()

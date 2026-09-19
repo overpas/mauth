@@ -10,9 +10,7 @@ import dev.zacsweers.metro.Inject
 
 @Inject
 @ContributesBinding(RootScope::class)
-internal class RootMainMenuNavigator(
-    private val stackNavigation: StackNavigation<Config>,
-) : MainMenuNavigator {
+internal class RootMainMenuNavigator(private val stackNavigation: StackNavigation<Config>) : MainMenuNavigator {
 
     override fun navigateToAddManually() {
         stackNavigation.bringToFront(Config.AddManual)

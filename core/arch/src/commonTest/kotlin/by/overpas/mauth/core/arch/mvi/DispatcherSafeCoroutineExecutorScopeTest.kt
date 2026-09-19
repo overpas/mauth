@@ -26,8 +26,7 @@ class DispatcherSafeCoroutineExecutorScopeTest {
             methodCalls["publish"] = (methodCalls["publish"] ?: 0) + 1
         }
 
-        override fun state() =
-            Unit
+        override fun state() = Unit
 
         override val coroutineContext: CoroutineContext =
             testDispatcher

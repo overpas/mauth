@@ -12,6 +12,5 @@ import kotlin.time.Instant
 object SystemProviders {
 
     @Provides
-    fun currentTimeInstant(): Instant =
-        Clock.System.now()
+    fun currentTimeInstant(): Instant = Clock.System.now()
 }

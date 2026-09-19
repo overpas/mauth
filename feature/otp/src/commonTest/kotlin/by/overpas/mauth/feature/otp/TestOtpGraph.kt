@@ -13,8 +13,6 @@ interface TestOtpGraph {
     @DependencyGraph.Factory
     fun interface Factory {
 
-        fun create(
-            @Includes dependencies: OtpDependencies,
-        ): TestOtpGraph
+        fun create(@Includes dependencies: OtpDependencies): TestOtpGraph
     }
 }

@@ -81,7 +81,10 @@ fun main(args: Array<String>) {
 private val JsonObject.isError: Boolean
     get() = (this["is_error"] as? JsonPrimitive)?.booleanOrNull == true
 
-private fun succeededOutputs(case: Case, executionOutputs: List<JsonObject?>): List<JsonObject> {
+private fun succeededOutputs(
+    case: Case,
+    executionOutputs: List<JsonObject?>,
+): List<JsonObject> {
     val succeeded = executionOutputs.filterNotNull().filterNot(JsonObject::isError)
     val failedCount = executionOutputs.size - succeeded.size
     if (failedCount > 0) {

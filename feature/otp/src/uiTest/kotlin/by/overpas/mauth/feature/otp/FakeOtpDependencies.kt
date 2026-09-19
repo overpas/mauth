@@ -20,24 +20,16 @@ class FakeOtpDependencies(
     override val computationDispatcher: CoroutineDispatcher = Dispatchers.Unconfined,
 ) : OtpDependencies
 
-class FakeOtpGenerator(
-    private val otp: String = "123456",
-) : CommonOtpGenerator {
+class FakeOtpGenerator(private val otp: String = "123456") : CommonOtpGenerator {
 
-    override fun generate(config: OtpConfig): String =
-        otp
+    override fun generate(config: OtpConfig): String = otp
 }
 
-class FakeOtpDb(
-    private val entries: List<OtpInfo> = emptyList(),
-) : OtpDb {
+class FakeOtpDb(private val entries: List<OtpInfo> = emptyList()) : OtpDb {
 
-    override fun all(): Flow<List<OtpInfo>> =
-        flowOf(entries)
+    override fun all(): Flow<List<OtpInfo>> = flowOf(entries)
 
-    override suspend fun getAll(): List<OtpInfo> =
-        entries
+    override suspend fun getAll(): List<OtpInfo> = entries
 
-    override suspend fun insert(otpInfo: OtpInfo): Long =
-        entries.size.toLong()
+    override suspend fun insert(otpInfo: OtpInfo): Long = entries.size.toLong()
 }

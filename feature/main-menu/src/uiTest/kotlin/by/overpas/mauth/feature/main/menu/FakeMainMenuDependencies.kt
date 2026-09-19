@@ -11,9 +11,8 @@ internal class FakeMainMenuAppDependencies(
     override val storeFactory: StoreFactory = DefaultStoreFactory(),
 ) : MainMenuAppDependencies
 
-internal class FakeMainMenuRootDependencies(
-    override val navigator: MainMenuNavigator = FakeMainMenuNavigator(),
-) : MainMenuRootDependencies
+internal class FakeMainMenuRootDependencies(override val navigator: MainMenuNavigator = FakeMainMenuNavigator()) :
+    MainMenuRootDependencies
 
 internal class FakeMainMenuNavigator : MainMenuNavigator {
 

@@ -11,9 +11,8 @@ import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.launch
 
 @Inject
-internal class OnCounterChangeHandler(
-    private val counterValidator: CounterValidator,
-) : IntentHandler<State, Message, Nothing, Label, Intent.OnCounterChange> {
+internal class OnCounterChangeHandler(private val counterValidator: CounterValidator) :
+    IntentHandler<State, Message, Nothing, Label, Intent.OnCounterChange> {
 
     override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(event: Intent.OnCounterChange) {
         launch {

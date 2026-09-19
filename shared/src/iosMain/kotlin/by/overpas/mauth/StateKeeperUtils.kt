@@ -13,7 +13,10 @@ private const val STATE_KEY = "state"
 
 private val json = Json
 
-fun save(coder: NSCoder, state: SerializableContainer) {
+fun save(
+    coder: NSCoder,
+    state: SerializableContainer,
+) {
     coder.encodeObject(
         `object` = json.encodeToString(SerializableContainer.serializer(), state),
         forKey = STATE_KEY,

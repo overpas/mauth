@@ -20,9 +20,8 @@ class FakeAddManualAppDependencies(
     override val idGenerator: IdGenerator = FakeIdGenerator(),
 ) : AddManualAppDependencies
 
-class FakeAddManualRootDependencies(
-    override val addManualNavigator: AddManualNavigator = FakeAddManualNavigator(),
-) : AddManualRootDependencies
+class FakeAddManualRootDependencies(override val addManualNavigator: AddManualNavigator = FakeAddManualNavigator()) :
+    AddManualRootDependencies
 
 class FakeAddManualNavigator : AddManualNavigator {
 
@@ -33,20 +32,16 @@ class FakeAddManualNavigator : AddManualNavigator {
     }
 }
 
-class FakeOtpDb(
-    entries: List<OtpInfo> = emptyList(),
-) : OtpDb {
+class FakeOtpDb(entries: List<OtpInfo> = emptyList()) : OtpDb {
 
     private val entries = entries.toMutableList()
 
     val otpInfos: List<OtpInfo>
         get() = entries
 
-    override fun all(): Flow<List<OtpInfo>> =
-        flow { emit(entries) }
+    override fun all(): Flow<List<OtpInfo>> = flow { emit(entries) }
 
-    override suspend fun getAll(): List<OtpInfo> =
-        entries
+    override suspend fun getAll(): List<OtpInfo> = entries
 
     override suspend fun insert(otpInfo: OtpInfo): Long {
         entries += otpInfo
@@ -54,10 +49,7 @@ class FakeOtpDb(
     }
 }
 
-class FakeIdGenerator(
-    private val id: String = "test_id",
-) : IdGenerator {
+class FakeIdGenerator(private val id: String = "test_id") : IdGenerator {
 
-    override fun generate(): String =
-        id
+    override fun generate(): String = id
 }

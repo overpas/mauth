@@ -15,5 +15,4 @@ internal fun Array<String>.option(name: String): String? {
     return this[index + 1].takeUnless { it.startsWith("--") }
 }
 
-internal fun String.toAbsolutePath(workingDir: String): String =
-    if (startsWith("/")) this else "$workingDir/$this"
+internal fun String.toAbsolutePath(workingDir: String): String = if (startsWith("/")) this else "$workingDir/$this"

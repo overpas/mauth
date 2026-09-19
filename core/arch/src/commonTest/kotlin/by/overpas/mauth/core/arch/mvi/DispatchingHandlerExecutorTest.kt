@@ -23,9 +23,8 @@ private sealed interface TestAction {
     data object Second : TestAction
 }
 
-private class FakeCallbacks(
-    override val state: String = "state",
-) : Executor.Callbacks<String, String, TestAction, String> {
+private class FakeCallbacks(override val state: String = "state") :
+    Executor.Callbacks<String, String, TestAction, String> {
 
     val messages = mutableListOf<String>()
     val actions = mutableListOf<TestAction>()

@@ -1,6 +1,6 @@
 expect fun String.exec(
     trim: Boolean = true,
-    redirectStderr: Boolean = true
+    redirectStderr: Boolean = true,
 ): ExecResult
 
 internal fun String.execOrThrow(): String {
@@ -11,5 +11,4 @@ internal fun String.execOrThrow(): String {
     return result.output
 }
 
-internal fun String.parentDir(): String =
-    "dirname \"$this\"".execOrThrow()
+internal fun String.parentDir(): String = "dirname \"$this\"".execOrThrow()

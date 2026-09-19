@@ -23,9 +23,7 @@ interface RootComponent {
             val otpComponent: OtpComponent,
         ) : Child()
 
-        class AddManual(
-            val component: AddManualComponent,
-        ) : Child()
+        class AddManual(val component: AddManualComponent) : Child()
     }
 }
 
@@ -34,7 +32,8 @@ interface RootComponent {
 internal class DefaultRootComponent(
     context: ComponentContext,
     rootNavigator: RootNavigator,
-) : RootComponent, ComponentContext by context {
+) : RootComponent,
+    ComponentContext by context {
 
     override val stack: Value<ChildStack<*, RootComponent.Child>> =
         rootNavigator.stack

@@ -31,7 +31,7 @@ class OnSaveClickHandlerTest {
             digits = 6,
             hashingAlgorithm = HashingAlgorithm.SHA1,
             period = 30.seconds,
-        )
+        ),
     )
     private val testDispatcher = StandardTestDispatcher()
     private val testSafeCoroutineExecutorScope =
@@ -56,7 +56,7 @@ class OnSaveClickHandlerTest {
                 digits = 6,
                 secret = Secret(byteArrayOf(72, 101, 108, 108, 111, 44, 32, 87, 111, 114, 108, 100, 33)),
                 period = 30.seconds,
-            )
+            ),
         )
 
         handler.runWith(AddManualStore.Intent.OnSaveClick)

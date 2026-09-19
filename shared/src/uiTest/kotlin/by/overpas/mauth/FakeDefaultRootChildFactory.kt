@@ -13,19 +13,18 @@ internal class FakeDefaultRootChildFactory : RootChildFactory<Config> {
         config: Config,
         componentContext: ComponentContext,
         rootGraphProviders: RootGraphProviders,
-    ): RootComponent.Child =
-        when (config) {
-            is Config.AddManual -> {
-                RootComponent.Child.AddManual(
-                    component = PreviewAddManualComponent(),
-                )
-            }
-
-            is Config.MainMenu -> RootComponent.Child.MainMenu(
-                component = PreviewMainMenuComponent(),
-                otpComponent = PreviewOtpComponent(),
+    ): RootComponent.Child = when (config) {
+        is Config.AddManual -> {
+            RootComponent.Child.AddManual(
+                component = PreviewAddManualComponent(),
             )
         }
+
+        is Config.MainMenu -> RootComponent.Child.MainMenu(
+            component = PreviewMainMenuComponent(),
+            otpComponent = PreviewOtpComponent(),
+        )
+    }
 
     companion object {
 

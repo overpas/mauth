@@ -50,15 +50,15 @@ internal object AddManualStore {
 
         data object OnAdditionalPropertiesClick : Intent()
 
-        data class OnTypeChange(val type: OtpType): Intent()
+        data class OnTypeChange(val type: OtpType) : Intent()
 
-        data class OnHashingAlgorithmChange(val hashingAlgorithm: HashingAlgorithm): Intent()
+        data class OnHashingAlgorithmChange(val hashingAlgorithm: HashingAlgorithm) : Intent()
 
-        data class OnPeriodChange(val period: Duration): Intent()
+        data class OnPeriodChange(val period: Duration) : Intent()
 
-        data class OnCounterChange(val counter: Long?): Intent()
+        data class OnCounterChange(val counter: Long?) : Intent()
 
-        data class OnDigitsChange(val digits: Int): Intent()
+        data class OnDigitsChange(val digits: Int) : Intent()
 
         data object OnSaveClick : Intent()
     }
@@ -84,17 +84,17 @@ internal object AddManualStore {
 
         data object ToggleAdditionalProperties : Message()
 
-        data class TypeChanged(val type: OtpType): Message()
+        data class TypeChanged(val type: OtpType) : Message()
 
-        data class HashingAlgorithmChanged(val hashingAlgorithm: HashingAlgorithm): Message()
+        data class HashingAlgorithmChanged(val hashingAlgorithm: HashingAlgorithm) : Message()
 
-        data class PeriodChanged(val period: Duration): Message()
+        data class PeriodChanged(val period: Duration) : Message()
 
-        data class CounterChanged(val counter: Long?): Message()
+        data class CounterChanged(val counter: Long?) : Message()
 
-        data class CounterErrorChanged(val error: CounterError?): Message()
+        data class CounterErrorChanged(val error: CounterError?) : Message()
 
-        data class DigitsChanged(val digits: Int): Message()
+        data class DigitsChanged(val digits: Int) : Message()
     }
 
     internal val reducer = Reducer<State, Message> { msg ->
@@ -122,13 +122,11 @@ internal object AddManualStore {
         private val executorFactory: AddManualExecutorFactory,
     ) : AddManualStoreFactory {
 
-        override fun create(): Store<Intent, State, Label> {
-            return storeFactory.create(
-                name = "AddManualStore",
-                initialState = State(),
-                executorFactory = executorFactory,
-                reducer = reducer,
-            )
-        }
+        override fun create(): Store<Intent, State, Label> = storeFactory.create(
+            name = "AddManualStore",
+            initialState = State(),
+            executorFactory = executorFactory,
+            reducer = reducer,
+        )
     }
 }

@@ -25,8 +25,7 @@ object OtpBindingContainer {
     @Hotp
     @Provides
     @SingleIn(AppScope::class)
-    fun hotpGenerator(): OtpGenerator<HotpConfig> =
-        HotpGenerator()
+    fun hotpGenerator(): OtpGenerator<HotpConfig> = HotpGenerator()
 
     @Totp
     @Provides
@@ -34,35 +33,28 @@ object OtpBindingContainer {
     fun totpGenerator(
         @Hotp hotpGenerator: OtpGenerator<HotpConfig>,
         currentTimeProvider: () -> Instant,
-    ): OtpGenerator<TotpConfig> =
-        TotpGenerator(
-            hotpGenerator = hotpGenerator,
-            currentTimeProvider = currentTimeProvider,
-        )
+    ): OtpGenerator<TotpConfig> = TotpGenerator(
+        hotpGenerator = hotpGenerator,
+        currentTimeProvider = currentTimeProvider,
+    )
 
     @Provides
     @IntoMap
     @ClassKey(HotpConfig::class)
     @SingleIn(AppScope::class)
-    fun hotpConfigGenerator(
-        @Hotp hotpGenerator: OtpGenerator<HotpConfig>,
-    ): OtpGenerator<OtpConfig> =
+    fun hotpConfigGenerator(@Hotp hotpGenerator: OtpGenerator<HotpConfig>): OtpGenerator<OtpConfig> =
         OtpGenerator { config -> hotpGenerator.generate(config as HotpConfig) }
 
     @Provides
     @IntoMap
     @ClassKey(TotpConfig::class)
     @SingleIn(AppScope::class)
-    fun totpConfigGenerator(
-        @Totp totpGenerator: OtpGenerator<TotpConfig>,
-    ): OtpGenerator<OtpConfig> =
+    fun totpConfigGenerator(@Totp totpGenerator: OtpGenerator<TotpConfig>): OtpGenerator<OtpConfig> =
         OtpGenerator { config -> totpGenerator.generate(config as TotpConfig) }
 
     @Provides
     @SingleIn(AppScope::class)
-    fun commonOtpGenerator(
-        generators: Map<KClass<*>, OtpGenerator<OtpConfig>>,
-    ): CommonOtpGenerator =
+    fun commonOtpGenerator(generators: Map<KClass<*>, OtpGenerator<OtpConfig>>): CommonOtpGenerator =
         DispatchingCommonOtpGenerator(
             generators = generators,
         )

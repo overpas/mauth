@@ -26,10 +26,12 @@ internal class HotpGenerator : OtpGenerator<HotpConfig> {
         val signatureGenerator = hMacKey.signatureGenerator()
         val mac = signatureGenerator.generateSignatureBlocking(counterBytes)
         val offset = mac.last().and(0x0f).toInt()
-        val truncatedMac = (mac[offset].toInt() and 0x7f shl 24
-            or (mac[offset + 1].toInt() and 0xff shl 16)
-            or (mac[offset + 2].toInt() and 0xff shl 8)
-            or (mac[offset + 3].toInt() and 0xff))
+        val truncatedMac = (
+            mac[offset].toInt() and 0x7f shl 24
+                or (mac[offset + 1].toInt() and 0xff shl 16)
+                or (mac[offset + 2].toInt() and 0xff shl 8)
+                or (mac[offset + 3].toInt() and 0xff)
+            )
         val codeLength = config.digits
         val code = truncatedMac.rem(10.0.pow(codeLength.toDouble())).toInt()
         return code.toString().padStart(codeLength, '0')

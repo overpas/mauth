@@ -11,6 +11,5 @@ class TimeMeasurement : Measurement {
         case: Case,
         rep: Int,
         output: JsonObject,
-    ): Long? =
-        (output["duration_ms"] as? JsonPrimitive)?.longOrNull
+    ): Long? = (output["duration_ms"] as? JsonPrimitive)?.longOrNull
 }
