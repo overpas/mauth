@@ -8,16 +8,18 @@ internal data class Worktree(
 internal fun worktrees(project: String): List<Worktree> {
     val result = "git -C \"$project\" worktree list --porcelain".exec()
     if (result.status != 0) return emptyList()
-    return result.output.split("\n\n").mapNotNull { record ->
-        val lines = record.lines()
-        val path = lines.firstOrNull { it.startsWith("worktree ") }
-            ?.removePrefix("worktree ")
-            ?: return@mapNotNull null
-        val branch = lines.firstOrNull { it.startsWith("branch ") }
-            ?.removePrefix("branch ")
-            ?.removePrefix("refs/heads/")
-        Worktree(path = path, branch = branch)
-    }
+    return result.output.split("\n\n").mapNotNull(::worktree)
+}
+
+private fun worktree(record: String): Worktree? {
+    val lines = record.lines()
+    val path = lines.firstOrNull { it.startsWith("worktree ") }
+        ?.removePrefix("worktree ")
+        ?: return null
+    val branch = lines.firstOrNull { it.startsWith("branch ") }
+        ?.removePrefix("branch ")
+        ?.removePrefix("refs/heads/")
+    return Worktree(path = path, branch = branch)
 }
 
 internal fun removeBranch(
