@@ -12,7 +12,6 @@ import kotlin.reflect.KClass
 import kotlin.test.Test
 import kotlin.test.assertFailsWith
 import kotlin.test.assertSame
-import kotlin.test.assertTrue
 
 internal class DefaultRootChildFactoryTest {
 
@@ -61,20 +60,17 @@ internal class DefaultRootChildFactoryTest {
     }
 
     @Test
-    fun `an unregistered config fails and names it`() {
+    fun `an unregistered config fails`() {
         val emptyFactory = DefaultRootChildFactory(
             childBuilders = emptyMap(),
         )
 
-        val error = assertFailsWith<NoSuchElementException> {
+        assertFailsWith<NoSuchElementException> {
             emptyFactory.createChild(
                 config = Config.AddManual,
                 componentContext = DefaultComponentContext(LifecycleRegistry()),
                 rootGraphProviders = rootGraphProviders,
             )
         }
-        val namesTheConfig = error.message.orEmpty().contains("AddManual")
-
-        assertTrue(namesTheConfig)
     }
 }

@@ -72,6 +72,11 @@ mauth:
     excludes: ['**/androidTest/**', '**/androidDeviceTest/**', '**/androidInstrumentedTest/**', '**/uiTest/**', '**/ui-test/**']
     testAnnotations: ['Test']
     assertionPrefixes: ['assert', 'verify', 'fail']
+  ExceptionMessageAssertion:
+    active: true
+    excludes: ['**/androidTest/**', '**/androidDeviceTest/**', '**/androidInstrumentedTest/**', '**/uiTest/**', '**/ui-test/**']
+    testAnnotations: ['Test']
+    exceptionAccessors: ['message', 'localizedMessage', 'stackTraceToString']
   IncorrectUnitTestFormat:
     active: true
     excludes: ['**/androidTest/**', '**/androidDeviceTest/**', '**/androidInstrumentedTest/**', '**/uiTest/**', '**/ui-test/**']
