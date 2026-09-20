@@ -1,6 +1,7 @@
 package by.overpas.mauth.eval
 
 import by.overpas.mauth.eval.metrics.InputTokensMetric
+import by.overpas.mauth.eval.metrics.LocMetric
 import by.overpas.mauth.eval.metrics.Metric
 import by.overpas.mauth.eval.metrics.OutputTokensMetric
 import by.overpas.mauth.eval.metrics.TimeMetric
@@ -30,6 +31,7 @@ private val metrics = listOf(
     TimeMetric(),
     InputTokensMetric(),
     OutputTokensMetric(),
+    LocMetric(),
 )
 
 fun main(args: Array<String>) {
@@ -64,12 +66,12 @@ fun main(args: Array<String>) {
                 case = case,
             )
         }
-        val succeededOutputs = succeededOutputs(case, executionOutputs)
+        val succeededExecutions = succeededExecutions(case, executionOutputs)
         metrics.map { metric ->
             metric.evaluate(
                 case = case,
                 baselineEntriesByCaseId = baseline,
-                executionOutputs = succeededOutputs,
+                executions = succeededExecutions,
             )
         }
     }
@@ -83,11 +85,11 @@ fun main(args: Array<String>) {
 private val JsonObject.isError: Boolean
     get() = (this["is_error"] as? JsonPrimitive)?.booleanOrNull == true
 
-private fun succeededOutputs(
+private fun succeededExecutions(
     case: Case,
-    executionOutputs: List<JsonObject?>,
-): List<JsonObject> {
-    val succeeded = executionOutputs.filterNotNull().filterNot(JsonObject::isError)
+    executionOutputs: List<Execution?>,
+): List<Execution> {
+    val succeeded = executionOutputs.filterNotNull().filterNot { it.output.isError }
     val failedCount = executionOutputs.size - succeeded.size
     if (failedCount > 0) {
         println("${case.id}: $failedCount of ${executionOutputs.size} repetitions failed, excluded")
@@ -102,17 +104,19 @@ private fun runCase(
     settings: String,
     rep: Int,
     case: Case,
-): JsonObject? {
+): Execution? {
     val branch = "${case.id}_$rep"
     val input = "${case.input} $BRANCH_INSTRUCTION $branch."
     val worktreesBefore = worktrees(project)
     val branchesBefore = branches(project)
     val statusBefore = status(project)
+    var loc = 0L
     val result = try {
         $$"""
             cd "$$project" && CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 claude -p "$$input" --output-format json --no-session-persistence --settings '$$settings' < /dev/null 2> "$$errorFilePath"
         """.trimIndent().exec(redirectStderr = false)
     } finally {
+        loc = changedLines(project, branch)
         removeBranch(project, branch, case, rep)
         removeNewWorktrees(project, worktreesBefore, case, rep)
         reportNewBranches(project, branchesBefore, case, rep)
@@ -126,6 +130,7 @@ private fun runCase(
     return runCatching { json.parseToJsonElement(result.output).jsonObject }
         .onFailure { println("${case.id} rep $rep: $outputFilePath is not a result object") }
         .getOrNull()
+        ?.let { output -> Execution(output = output, changedLines = loc) }
 }
 private fun denySettings(project: String): String {
     val rules = DENIED_TOOLS.joinToString(",") { tool -> "$tool(//$project/**)".quoted() }

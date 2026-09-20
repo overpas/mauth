@@ -2,7 +2,7 @@ package by.overpas.mauth.eval.metrics
 
 import by.overpas.mauth.eval.BaselineEntry
 import by.overpas.mauth.eval.Case
-import kotlinx.serialization.json.JsonObject
+import by.overpas.mauth.eval.Execution
 import kotlin.math.absoluteValue
 import kotlin.math.roundToLong
 
@@ -15,10 +15,10 @@ abstract class Metric {
     fun evaluate(
         case: Case,
         baselineEntriesByCaseId: Map<String, BaselineEntry>,
-        executionOutputs: List<JsonObject>,
+        executions: List<Execution>,
     ): Result {
-        val values = executionOutputs.mapIndexedNotNull { i, output ->
-            measurement(case, i + 1, output)
+        val values = executions.mapIndexedNotNull { i, execution ->
+            measurement(case, i + 1, execution)
         }
         if (values.isEmpty()) return Result(value = null, delta = null)
         val avgValue = values.average().toLong()
