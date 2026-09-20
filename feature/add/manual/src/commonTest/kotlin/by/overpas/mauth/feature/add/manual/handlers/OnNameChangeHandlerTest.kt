@@ -27,25 +27,31 @@ internal class OnNameChangeHandlerTest {
 
     @Test
     fun `Message NameChanged is dispatched`() = with(testSafeCoroutineExecutorScope) {
+        val expected = Message.NameChanged("GitHub")
+
         handler.runWith(Intent.OnNameChange("GitHub"))
         testDispatcher.scheduler.runCurrent()
 
-        assertContains(dispatchedMessages, Message.NameChanged("GitHub"))
+        assertContains(dispatchedMessages, expected)
     }
 
     @Test
     fun `Message NameErrorChanged null dispatched when name is valid`() = with(testSafeCoroutineExecutorScope) {
+        val expected = Message.NameErrorChanged(null)
+
         handler.runWith(Intent.OnNameChange("GitHub"))
         testDispatcher.scheduler.runCurrent()
 
-        assertContains(dispatchedMessages, Message.NameErrorChanged(null))
+        assertContains(dispatchedMessages, expected)
     }
 
     @Test
     fun `Message NameErrorChanged Empty dispatched when name is empty`() = with(testSafeCoroutineExecutorScope) {
+        val expected = Message.NameErrorChanged(NameError.Empty)
+
         handler.runWith(Intent.OnNameChange(""))
         testDispatcher.scheduler.runCurrent()
 
-        assertContains(dispatchedMessages, Message.NameErrorChanged(NameError.Empty))
+        assertContains(dispatchedMessages, expected)
     }
 }

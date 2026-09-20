@@ -7,65 +7,83 @@ class CounterInputSanitizerTest {
 
     @Test
     fun `single digit is a number`() {
+        val expected = CounterInput.Accepted(5L)
+
         val input = CounterInputSanitizer.sanitize("5")
 
-        assertEquals(CounterInput.Accepted(5L), input)
+        assertEquals(expected, input)
     }
 
     @Test
     fun `several digits are a number`() {
+        val expected = CounterInput.Accepted(123L)
+
         val input = CounterInputSanitizer.sanitize("123")
 
-        assertEquals(CounterInput.Accepted(123L), input)
+        assertEquals(expected, input)
     }
 
     @Test
     fun `lone zero is a number`() {
+        val expected = CounterInput.Accepted(0L)
+
         val input = CounterInputSanitizer.sanitize("0")
 
-        assertEquals(CounterInput.Accepted(0L), input)
+        assertEquals(expected, input)
     }
 
     @Test
     fun `number above the allowed range is still a number`() {
+        val expected = CounterInput.Accepted(2_147_483_648L)
+
         val input = CounterInputSanitizer.sanitize("2147483648")
 
-        assertEquals(CounterInput.Accepted(2_147_483_648L), input)
+        assertEquals(expected, input)
     }
 
     @Test
     fun `largest Long is a number`() {
+        val expected = CounterInput.Accepted(9_223_372_036_854_775_807L)
+
         val input = CounterInputSanitizer.sanitize("9223372036854775807")
 
-        assertEquals(CounterInput.Accepted(9_223_372_036_854_775_807L), input)
+        assertEquals(expected, input)
     }
 
     @Test
     fun `empty input empties the field`() {
+        val expected = CounterInput.Accepted(null)
+
         val input = CounterInputSanitizer.sanitize("")
 
-        assertEquals(CounterInput.Accepted(null), input)
+        assertEquals(expected, input)
     }
 
     @Test
     fun `digit typed after a lone zero replaces it`() {
+        val expected = CounterInput.Accepted(5L)
+
         val input = CounterInputSanitizer.sanitize("05")
 
-        assertEquals(CounterInput.Accepted(5L), input)
+        assertEquals(expected, input)
     }
 
     @Test
     fun `several leading zeroes are absorbed`() {
+        val expected = CounterInput.Accepted(7L)
+
         val input = CounterInputSanitizer.sanitize("007")
 
-        assertEquals(CounterInput.Accepted(7L), input)
+        assertEquals(expected, input)
     }
 
     @Test
     fun `repeated zeroes are a zero`() {
+        val expected = CounterInput.Accepted(0L)
+
         val input = CounterInputSanitizer.sanitize("00")
 
-        assertEquals(CounterInput.Accepted(0L), input)
+        assertEquals(expected, input)
     }
 
     @Test

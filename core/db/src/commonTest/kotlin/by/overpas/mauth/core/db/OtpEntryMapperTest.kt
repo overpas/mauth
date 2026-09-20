@@ -1017,9 +1017,10 @@ class OtpEntryMapperTest {
             ),
         ).forEach { (info, expected) ->
             val actual = mapper.map(info)
+            val expectedWithActualSecret = expected.copy(secret = actual.secret)
 
             assertContentEquals(expected.secret, actual.secret)
-            assertEquals(expected.copy(secret = actual.secret), actual)
+            assertEquals(expectedWithActualSecret, actual)
         }
     }
 
@@ -1253,9 +1254,10 @@ class OtpEntryMapperTest {
             ),
         ).forEach { (info, expected) ->
             val actual = mapper.map(info)
+            val expectedWithActualSecret = expected.copy(secret = actual.secret)
 
             assertContentEquals(expected.secret, actual.secret)
-            assertEquals(expected.copy(secret = actual.secret), actual)
+            assertEquals(expectedWithActualSecret, actual)
         }
     }
 }

@@ -22,9 +22,11 @@ internal class OnDigitsChangeHandlerTest {
 
     @Test
     fun `Message DigitsChanged is dispatched`() = with(testSafeCoroutineExecutorScope) {
+        val expected = Message.DigitsChanged(8)
+
         handler.runWith(Intent.OnDigitsChange(8))
         testDispatcher.scheduler.runCurrent()
 
-        assertContains(dispatchedMessages, Message.DigitsChanged(8))
+        assertContains(dispatchedMessages, expected)
     }
 }

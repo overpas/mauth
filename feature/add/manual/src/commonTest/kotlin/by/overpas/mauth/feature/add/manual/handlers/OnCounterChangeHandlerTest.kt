@@ -27,45 +27,53 @@ internal class OnCounterChangeHandlerTest {
 
     @Test
     fun `Message CounterChanged is dispatched`() = with(testSafeCoroutineExecutorScope) {
+        val expected = Message.CounterChanged(5L)
+
         handler.runWith(Intent.OnCounterChange(5L))
         testDispatcher.scheduler.runCurrent()
 
-        assertContains(dispatchedMessages, Message.CounterChanged(5L))
+        assertContains(dispatchedMessages, expected)
     }
 
     @Test
     fun `Message CounterErrorChanged null dispatched when counter is valid`() = with(testSafeCoroutineExecutorScope) {
+        val expected = Message.CounterErrorChanged(null)
+
         handler.runWith(Intent.OnCounterChange(5L))
         testDispatcher.scheduler.runCurrent()
 
-        assertContains(dispatchedMessages, Message.CounterErrorChanged(null))
+        assertContains(dispatchedMessages, expected)
     }
 
     @Test
     fun `Message CounterChanged null is dispatched when field is emptied`() = with(testSafeCoroutineExecutorScope) {
+        val expected = Message.CounterChanged(null)
+
         handler.runWith(Intent.OnCounterChange(null))
         testDispatcher.scheduler.runCurrent()
 
-        assertContains(dispatchedMessages, Message.CounterChanged(null))
+        assertContains(dispatchedMessages, expected)
     }
 
     @Test
     fun `Message CounterErrorChanged Empty dispatched when field is emptied`() = with(testSafeCoroutineExecutorScope) {
+        val expected = Message.CounterErrorChanged(CounterError.Empty)
+
         handler.runWith(Intent.OnCounterChange(null))
         testDispatcher.scheduler.runCurrent()
 
-        assertContains(dispatchedMessages, Message.CounterErrorChanged(CounterError.Empty))
+        assertContains(dispatchedMessages, expected)
     }
 
     @Test
     fun `Message CounterErrorChanged OutOfRange dispatched when counter does not fit into Int`() =
         with(testSafeCoroutineExecutorScope) {
+            val error = CounterError.OutOfRange(min = 0L, max = 2_147_483_647L)
+            val expected = Message.CounterErrorChanged(error)
+
             handler.runWith(Intent.OnCounterChange(2_147_483_648L))
             testDispatcher.scheduler.runCurrent()
 
-            assertContains(
-                dispatchedMessages,
-                Message.CounterErrorChanged(CounterError.OutOfRange(min = 0L, max = 2_147_483_647L)),
-            )
+            assertContains(dispatchedMessages, expected)
         }
 }

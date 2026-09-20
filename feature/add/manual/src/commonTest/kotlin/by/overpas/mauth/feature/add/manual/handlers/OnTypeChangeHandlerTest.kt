@@ -23,9 +23,11 @@ internal class OnTypeChangeHandlerTest {
 
     @Test
     fun `Message TypeChanged is dispatched`() = with(testSafeCoroutineExecutorScope) {
+        val expected = Message.TypeChanged(OtpType.HOTP)
+
         handler.runWith(Intent.OnTypeChange(OtpType.HOTP))
         testDispatcher.scheduler.runCurrent()
 
-        assertContains(dispatchedMessages, Message.TypeChanged(OtpType.HOTP))
+        assertContains(dispatchedMessages, expected)
     }
 }

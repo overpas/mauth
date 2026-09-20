@@ -59,9 +59,11 @@ class OtpStoreTest {
 
     @Test
     fun `initial state empty`() {
+        val expected = OtpStore.State("")
+
         val actual = store.stateFlow.value
 
-        assertEquals(OtpStore.State(""), actual)
+        assertEquals(expected, actual)
     }
 
     @Test

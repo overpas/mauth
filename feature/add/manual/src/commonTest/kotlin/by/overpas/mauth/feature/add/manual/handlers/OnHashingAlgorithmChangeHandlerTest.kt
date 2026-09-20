@@ -23,9 +23,11 @@ internal class OnHashingAlgorithmChangeHandlerTest {
 
     @Test
     fun `Message HashingAlgorithmChanged is dispatched`() = with(testSafeCoroutineExecutorScope) {
+        val expected = Message.HashingAlgorithmChanged(HashingAlgorithm.SHA256)
+
         handler.runWith(Intent.OnHashingAlgorithmChange(HashingAlgorithm.SHA256))
         testDispatcher.scheduler.runCurrent()
 
-        assertContains(dispatchedMessages, Message.HashingAlgorithmChanged(HashingAlgorithm.SHA256))
+        assertContains(dispatchedMessages, expected)
     }
 }

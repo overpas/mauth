@@ -73,7 +73,8 @@ internal class DefaultRootChildFactoryTest {
                 rootGraphProviders = rootGraphProviders,
             )
         }
+        val namesTheConfig = error.message.orEmpty().contains("AddManual")
 
-        assertTrue(error.message.orEmpty().contains("AddManual"))
+        assertTrue(namesTheConfig)
     }
 }

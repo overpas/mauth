@@ -22,9 +22,11 @@ internal class OnIssuerChangeHandlerTest {
 
     @Test
     fun `Message OnIssuerChange is dispatched`() = with(testSafeCoroutineExecutorScope) {
+        val expected = Message.IssuerChanged("issuer")
+
         handler.runWith(Intent.OnIssuerChange("issuer"))
         testDispatcher.scheduler.runCurrent()
 
-        assertContains(dispatchedMessages, Message.IssuerChanged("issuer"))
+        assertContains(dispatchedMessages, expected)
     }
 }

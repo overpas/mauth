@@ -22,9 +22,11 @@ internal class OnNoteChangeHandlerTest {
 
     @Test
     fun `Message OnNoteChange is dispatched`() = with(testSafeCoroutineExecutorScope) {
+        val expected = Message.NoteChanged("note")
+
         handler.runWith(Intent.OnNoteChange("note"))
         testDispatcher.scheduler.runCurrent()
 
-        assertContains(dispatchedMessages, Message.NoteChanged("note"))
+        assertContains(dispatchedMessages, expected)
     }
 }

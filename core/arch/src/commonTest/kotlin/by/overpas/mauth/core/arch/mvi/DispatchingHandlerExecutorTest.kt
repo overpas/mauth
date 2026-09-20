@@ -71,10 +71,11 @@ class DispatchingHandlerExecutorTest {
         )
         val callbacks = FakeCallbacks()
         executor.init(callbacks)
+        val expected = listOf("from second")
 
         executor.executeIntent(TestIntent.Second)
 
-        assertEquals(listOf("from second"), callbacks.messages)
+        assertEquals(expected, callbacks.messages)
     }
 
     @Test
@@ -85,10 +86,11 @@ class DispatchingHandlerExecutorTest {
         )
         val callbacks = FakeCallbacks()
         executor.init(callbacks)
+        val expected = emptyList<String>()
 
         executor.executeIntent(TestIntent.First)
 
-        assertEquals<List<String>>(emptyList(), callbacks.messages)
+        assertEquals(expected, callbacks.messages)
     }
 
     @Test
@@ -103,10 +105,11 @@ class DispatchingHandlerExecutorTest {
         )
         val callbacks = FakeCallbacks()
         executor.init(callbacks)
+        val expected = listOf("from second")
 
         executor.executeAction(TestAction.Second)
 
-        assertEquals(listOf("from second"), callbacks.messages)
+        assertEquals(expected, callbacks.messages)
     }
 
     @Test
@@ -117,10 +120,11 @@ class DispatchingHandlerExecutorTest {
         )
         val callbacks = FakeCallbacks()
         executor.init(callbacks)
+        val expected = emptyList<String>()
 
         executor.executeAction(TestAction.First)
 
-        assertEquals<List<String>>(emptyList(), callbacks.messages)
+        assertEquals(expected, callbacks.messages)
     }
 
     @Test
@@ -134,10 +138,11 @@ class DispatchingHandlerExecutorTest {
         )
         val callbacks = FakeCallbacks()
         executor.init(callbacks)
+        val expected = listOf<TestAction>(TestAction.Second)
 
         executor.executeAction(TestAction.First)
 
-        assertEquals(listOf<TestAction>(TestAction.Second), callbacks.actions)
+        assertEquals(expected, callbacks.actions)
     }
 
     @Test
@@ -151,10 +156,11 @@ class DispatchingHandlerExecutorTest {
         )
         val callbacks = FakeCallbacks()
         executor.init(callbacks)
+        val expected = listOf("published")
 
         executor.executeAction(TestAction.First)
 
-        assertEquals(listOf("published"), callbacks.labels)
+        assertEquals(expected, callbacks.labels)
     }
 
     @Test
@@ -168,10 +174,11 @@ class DispatchingHandlerExecutorTest {
         )
         val callbacks = FakeCallbacks(state = "held state")
         executor.init(callbacks)
+        val expected = listOf("held state")
 
         executor.executeAction(TestAction.First)
 
-        assertEquals(listOf("held state"), callbacks.messages)
+        assertEquals(expected, callbacks.messages)
     }
 
     @Test

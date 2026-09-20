@@ -68,11 +68,12 @@ class SqliteOtpDbTest {
             note = "test",
             usageCount = 0,
         )
+        val expected = listOf(codeEntry)
 
         db.insert(codeEntry)
         val actual = db.getAll()
 
-        assertContentEquals(listOf(codeEntry), actual)
+        assertContentEquals(expected, actual)
     }
 
     @Test
@@ -116,12 +117,13 @@ class SqliteOtpDbTest {
             period = null,
             usageCount = 0,
         ).await()
+        val expected = listOf("readable-one", "readable-two")
 
-        val observed = db.all().first()
-        val fetched = db.getAll()
+        val observedIds = db.all().first().map(OtpInfo::id)
+        val fetchedIds = db.getAll().map(OtpInfo::id)
 
-        assertEquals(listOf("readable-one", "readable-two"), observed.map(OtpInfo::id))
-        assertEquals(listOf("readable-one", "readable-two"), fetched.map(OtpInfo::id))
+        assertEquals(expected, observedIds)
+        assertEquals(expected, fetchedIds)
     }
 
     @Test
@@ -152,12 +154,13 @@ class SqliteOtpDbTest {
             period = 30,
             usageCount = 0,
         ).await()
+        val expected = listOf("readable")
 
-        val observed = db.all().first()
-        val fetched = db.getAll()
+        val observedIds = db.all().first().map(OtpInfo::id)
+        val fetchedIds = db.getAll().map(OtpInfo::id)
 
-        assertEquals(listOf("readable"), observed.map(OtpInfo::id))
-        assertEquals(listOf("readable"), fetched.map(OtpInfo::id))
+        assertEquals(expected, observedIds)
+        assertEquals(expected, fetchedIds)
     }
 
     @AfterTest

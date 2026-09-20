@@ -67,6 +67,11 @@ Compose:
     active: true
 
 mauth:
+  ComplexAssertion:
+    active: true
+    excludes: ['**/androidTest/**', '**/androidDeviceTest/**', '**/androidInstrumentedTest/**', '**/uiTest/**', '**/ui-test/**']
+    testAnnotations: ['Test']
+    assertionPrefixes: ['assert', 'verify', 'fail']
   IncorrectUnitTestFormat:
     active: true
     excludes: ['**/androidTest/**', '**/androidDeviceTest/**', '**/androidInstrumentedTest/**', '**/uiTest/**', '**/ui-test/**']

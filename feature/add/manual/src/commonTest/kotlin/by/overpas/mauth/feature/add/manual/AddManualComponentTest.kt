@@ -239,6 +239,7 @@ class AddManualComponentTest {
 
     @Test
     fun `counter error is set when counter does not fit into Int`() = runTest(testDispatcher) {
+        val expected = CounterError.OutOfRange(min = 0L, max = 2_147_483_647L)
         backgroundScope.launch { component.state.collect { } }
         runCurrent()
 
@@ -246,7 +247,7 @@ class AddManualComponentTest {
         advanceUntilIdle()
         val actual = component.state.value.counterError
 
-        assertEquals(CounterError.OutOfRange(min = 0L, max = 2_147_483_647L), actual)
+        assertEquals(expected, actual)
     }
 
     @Test
@@ -370,8 +371,9 @@ class AddManualComponentTest {
 
         component.onSaveClick()
         advanceUntilIdle()
+        val actual = otpDb.otpInfos.isEmpty()
 
-        assertFalse(otpDb.otpInfos.isEmpty())
+        assertFalse(actual)
     }
 
     @Test

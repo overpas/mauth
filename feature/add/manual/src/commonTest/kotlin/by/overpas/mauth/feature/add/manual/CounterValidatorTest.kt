@@ -37,20 +37,22 @@ class CounterValidatorTest {
 
     @Test
     fun `counter just above the range is out of range`() {
+        val expected = CounterError.OutOfRange(min = 0L, max = 2_147_483_647L)
         val counter = 2_147_483_648L
 
         val error = validator.validate(counter)
 
-        assertEquals(CounterError.OutOfRange(min = 0L, max = 2_147_483_647L), error)
+        assertEquals(expected, error)
     }
 
     @Test
     fun `an out of range counter carries the bounds it was judged against`() {
+        val expected = CounterError.OutOfRange(min = 0L, max = 2_147_483_647L)
         val counter = 2_147_483_648L
 
         val error = validator.validate(counter)
 
-        assertEquals(CounterError.OutOfRange(min = 0L, max = 2_147_483_647L), error)
+        assertEquals(expected, error)
     }
 
     @Test
@@ -64,10 +66,11 @@ class CounterValidatorTest {
 
     @Test
     fun `counter is negative`() {
+        val expected = CounterError.OutOfRange(min = 0L, max = 2_147_483_647L)
         val counter = -1L
 
         val error = validator.validate(counter)
 
-        assertEquals(CounterError.OutOfRange(min = 0L, max = 2_147_483_647L), error)
+        assertEquals(expected, error)
     }
 }
