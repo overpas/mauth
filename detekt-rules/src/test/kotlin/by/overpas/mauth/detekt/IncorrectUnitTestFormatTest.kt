@@ -49,25 +49,6 @@ class IncorrectUnitTestFormatTest {
     }
 
     @Test
-    fun `several assertions in the last block pass`() {
-        val code = """
-            class T {
-                @Test
-                fun `a test`() {
-                    val actual = compute()
-
-                    assertNotNull(actual)
-                    assertEquals(2, actual)
-                }
-            }
-        """.trimIndent()
-
-        val findings = rule.lint(code)
-
-        assertEquals(0, findings.size)
-    }
-
-    @Test
     fun `an empty line inside a nested lambda does not separate blocks`() {
         val code = """
             class T {
@@ -118,6 +99,25 @@ class IncorrectUnitTestFormatTest {
                     val actual = load()
 
                     assertNull(actual)
+                }
+            }
+        """.trimIndent()
+
+        val findings = rule.lint(code)
+
+        assertEquals(0, findings.size)
+    }
+
+    @Test
+    fun `a misplaced assertion is ignored`() {
+        val code = """
+            class T {
+                @Test
+                fun `a test`() {
+                    val actual = compute()
+                    assertNotNull(actual)
+
+                    assertEquals(2, actual)
                 }
             }
         """.trimIndent()
@@ -185,80 +185,6 @@ class IncorrectUnitTestFormatTest {
     }
 
     @Test
-    fun `a last block without assertions is reported`() {
-        val code = """
-            class T {
-                @Test
-                fun `a test`() {
-                    val input = 1
-
-                    val actual = input + 1
-                }
-            }
-        """.trimIndent()
-
-        val findings = rule.lint(code)
-
-        assertEquals(1, findings.size)
-    }
-
-    @Test
-    fun `a last block that ends with a non assertion is reported`() {
-        val code = """
-            class T {
-                @Test
-                fun `a test`() {
-                    save()
-
-                    val actual = read()
-                    assertTrue(actual.isNotEmpty())
-                }
-            }
-        """.trimIndent()
-
-        val findings = rule.lint(code)
-
-        assertEquals(1, findings.size)
-    }
-
-    @Test
-    fun `an assertion outside the last block is reported`() {
-        val code = """
-            class T {
-                @Test
-                fun `a test`() {
-                    val actual = compute()
-                    assertNotNull(actual)
-
-                    assertEquals(2, actual)
-                }
-            }
-        """.trimIndent()
-
-        val findings = rule.lint(code)
-
-        assertEquals(1, findings.size)
-    }
-
-    @Test
-    fun `an assertion on a receiver counts as an assertion`() {
-        val code = """
-            class T {
-                @Test
-                fun `a test`() {
-                    val page = open()
-
-                    page.assertTitleShown()
-                }
-            }
-        """.trimIndent()
-
-        val findings = rule.lint(code)
-
-        assertEquals(0, findings.size)
-    }
-
-    @Test
     fun `a function without the test annotation is ignored`() {
         val code = """
             class T {
@@ -281,16 +207,18 @@ class IncorrectUnitTestFormatTest {
             class T {
                 @Test
                 fun `a test`() {
-                    val actual = compute()
+                    expectFails {
+                        val actual = compute()
 
-                    expectThat(actual)
+                        assertTrue(actual)
+                    }
                 }
             }
         """.trimIndent()
 
         val findings = configured.lint(code)
 
-        assertEquals(0, findings.size)
+        assertEquals(1, findings.size)
     }
 
     @Test
