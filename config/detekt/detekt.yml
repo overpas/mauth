@@ -77,6 +77,11 @@ mauth:
     excludes: ['**/androidTest/**', '**/androidDeviceTest/**', '**/androidInstrumentedTest/**', '**/uiTest/**', '**/ui-test/**']
     testAnnotations: ['Test']
     assertionPrefixes: ['assert', 'verify', 'fail']
+  MisplacedAssertion:
+    active: true
+    excludes: ['**/androidTest/**', '**/androidDeviceTest/**', '**/androidInstrumentedTest/**', '**/uiTest/**', '**/ui-test/**']
+    testAnnotations: ['Test']
+    assertionPrefixes: ['assert', 'verify', 'fail']
 
 comments:
   AbsentOrWrongFileLicense:
