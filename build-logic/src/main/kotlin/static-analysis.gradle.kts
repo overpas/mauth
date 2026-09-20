@@ -20,17 +20,8 @@ dependencies {
     detektPlugins(libs.detekt.ktlint.wrapper)
 }
 
-tasks.register<Detekt>("detektFormat") {
-    description = "Rewrites the sources with the auto-correctable detekt rules."
-    group = "formatting"
-    source(layout.projectDirectory.dir("src"))
-    setIncludes(listOf("**/*.kt", "**/*.kts"))
-    setExcludes(listOf("build/"))
-    autoCorrect = true
-    ignoreFailures = true
-}
-
 tasks.withType<Detekt>().configureEach {
+    autoCorrect = true
     reports {
         html.required = true
         markdown.required = true

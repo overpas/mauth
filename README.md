@@ -42,6 +42,16 @@ For iOS, open `iosApp` in Xcode and run it there.
 ./scripts/ios-e2e.sh                   # iOS end-to-end tests, with an Allure report
 ```
 
+## Formatting
+
+`./gradlew detekt` corrects every finding the rules can correct and reports the rest.
+`config/git-hooks/pre-commit` runs it before each commit and stops the commit when a finding
+remains. Enable the hook once per clone:
+
+```bash
+git config core.hooksPath config/git-hooks
+```
+
 ## Security
 
 Secrets never leave the device and are excluded from platform backup. They are held unencrypted at
