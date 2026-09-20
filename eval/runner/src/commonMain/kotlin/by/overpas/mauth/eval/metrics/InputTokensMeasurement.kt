@@ -1,6 +1,7 @@
 package by.overpas.mauth.eval.metrics
 
 import by.overpas.mauth.eval.Case
+import by.overpas.mauth.eval.Execution
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.longOrNull
@@ -17,8 +18,8 @@ class InputTokensMeasurement : Measurement {
     override operator fun invoke(
         case: Case,
         rep: Int,
-        output: JsonObject,
-    ): Long? = (output["usage"] as? JsonObject)?.let { usage ->
+        execution: Execution,
+    ): Long? = (execution.output["usage"] as? JsonObject)?.let { usage ->
         usage.tokens(UNCACHED_FIELD)
             ?.plus(CACHED_FIELDS.sumOf { field -> usage.tokens(field) ?: 0L })
     }

@@ -24,6 +24,24 @@ private fun worktree(record: String): Worktree? {
     return Worktree(path = path, branch = branch)
 }
 
+internal fun changedLines(
+    project: String,
+    branch: String,
+): Long {
+    val result = "git -C ${project.quoted()} diff --numstat HEAD...$branch".exec()
+    if (result.status != 0) return 0L
+    return result.output.lines()
+        .filter { it.isNotBlank() }
+        .sumOf { line -> line.lineCount() }
+}
+
+private fun String.lineCount(): Long {
+    val columns = split("\t")
+    return columns.getOrNull(0).toLineCount() + columns.getOrNull(1).toLineCount()
+}
+
+private fun String?.toLineCount(): Long = this?.toLongOrNull() ?: 0L
+
 internal fun removeBranch(
     project: String,
     branch: String,
