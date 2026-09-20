@@ -66,6 +66,13 @@ Compose:
   ViewModelInjection:
     active: true
 
+mauth:
+  IncorrectUnitTestFormat:
+    active: true
+    excludes: ['**/androidTest/**', '**/androidDeviceTest/**', '**/androidInstrumentedTest/**', '**/uiTest/**', '**/ui-test/**']
+    testAnnotations: ['Test']
+    assertionPrefixes: ['assert', 'verify', 'fail']
+
 comments:
   AbsentOrWrongFileLicense:
     active: true

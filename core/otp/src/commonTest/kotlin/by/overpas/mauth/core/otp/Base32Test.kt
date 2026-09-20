@@ -2,7 +2,7 @@ package by.overpas.mauth.core.otp
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFails
+import kotlin.test.assertTrue
 
 class Base32Test {
 
@@ -18,8 +18,8 @@ class Base32Test {
 
     @Test
     fun `fails to base32 decode invalid string`() {
-        assertFails {
-            "Hello, World!".base32DecodeNoPadding()
-        }
+        val actual = runCatching { "Hello, World!".base32DecodeNoPadding() }
+
+        assertTrue(actual.isFailure)
     }
 }

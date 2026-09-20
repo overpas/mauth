@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.toCollection
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlin.test.AfterTest
@@ -36,13 +37,14 @@ class StateInComponentTest {
                 emit(1)
             }.stateInComponent(initial = 0)
             val expected = listOf(0, 1)
+            val actual = mutableListOf<Int>()
 
             backgroundScope.launch {
-                val values = mutableListOf<Int>()
-                stateFlow.toCollection(values)
-
-                assertContentEquals(expected, values)
+                stateFlow.toCollection(actual)
             }
+            runCurrent()
+
+            assertContentEquals(expected, actual)
         }
     }
 }

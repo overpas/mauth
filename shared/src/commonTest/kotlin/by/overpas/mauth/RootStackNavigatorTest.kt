@@ -62,7 +62,6 @@ internal class RootStackNavigatorTest {
         stackNavigation.bringToFront(Config.AddManual)
 
         stackNavigation.pop()
-
         val actual = navigator.stack.value
             .active
             .instance

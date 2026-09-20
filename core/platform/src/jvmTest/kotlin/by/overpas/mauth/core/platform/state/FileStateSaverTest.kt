@@ -27,8 +27,8 @@ internal class FileStateSaverTest {
         }
 
         stateSaver.saveState()
-
         val actual = savedStateFile.readText()
+
         assertTrue { actual.isNotEmpty() }
     }
 

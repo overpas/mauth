@@ -7,6 +7,7 @@ import java.util.Properties
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 
 class JvmPlatformApiTest {
 
@@ -26,11 +27,15 @@ class JvmPlatformApiTest {
 
     @Test
     fun `properties received`() {
-        assertEquals(props, graph.properties)
+        val actual = graph.properties
+
+        assertEquals(props, actual)
     }
 
     @Test
     fun `StateSaver received`() {
-        graph.stateSaver
+        val actual = graph.stateSaver
+
+        assertNotNull(actual)
     }
 }

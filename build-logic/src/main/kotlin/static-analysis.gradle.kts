@@ -18,6 +18,7 @@ detekt {
 dependencies {
     detektPlugins(libs.detekt.compose.rules)
     detektPlugins(libs.detekt.ktlint.wrapper)
+    detektPlugins(project(":detekt-rules"))
 }
 
 tasks.withType<Detekt>().configureEach {

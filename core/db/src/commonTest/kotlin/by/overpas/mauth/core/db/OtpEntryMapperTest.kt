@@ -669,7 +669,9 @@ class OtpEntryMapperTest {
                 usageCount = 0,
             ),
         ).forEach { entry ->
-            assertNull(mapper.map(entry))
+            val actual = mapper.map(entry)
+
+            assertNull(actual)
         }
     }
 
@@ -729,7 +731,9 @@ class OtpEntryMapperTest {
                 usageCount = 0,
             ),
         ).forEach { entry ->
-            assertNull(mapper.map(entry))
+            val actual = mapper.map(entry)
+
+            assertNull(actual)
         }
     }
 

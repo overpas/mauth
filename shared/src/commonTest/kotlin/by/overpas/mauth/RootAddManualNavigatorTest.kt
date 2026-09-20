@@ -39,7 +39,6 @@ internal class RootAddManualNavigatorTest {
         mainMenuNavigator.navigateToAddManually()
 
         navigator.navigateToMainMenu()
-
         val actual = rootNavigator.stack.value
             .active
             .instance
@@ -52,7 +51,6 @@ internal class RootAddManualNavigatorTest {
         mainMenuNavigator.navigateToAddManually()
 
         navigator.navigateToMainMenu()
-
         val actual = rootNavigator.stack.value
             .items
             .size
