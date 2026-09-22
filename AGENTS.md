@@ -23,7 +23,7 @@
 - Be verbose
 - Write any comments in the code
 
-## Git worktrees
+## Git
 
 While the work continues, the user workspace must not change. When the work is done, it is a branch
 that the user checks out and merges on demand.
@@ -35,6 +35,49 @@ that the user checks out and merges on demand.
 - Copy `local.properties` into the worktree before an Android build.
 - At the end commit all the work, then `git worktree remove <path>` and `git worktree prune`. Keep
   the branch, do not merge it, and report its name.
+
+## Verification
+
+### L1: Static analysis
+
+```shell
+./gradlew detekt # runs automatically on pre-commit
+```
+
+### L2: Unit tests
+
+For quick feedback run specific tests instead of all tests.
+
+```shell
+./gradlew allTests # unit tests on all targets. no need to run per platform if this passes
+./gradlew testAndroidHostTest # android tests
+./gradlew jvmTest # jvm tests
+./gradlew iosSimulatorArm64Test # ios tests
+```
+
+### L3: UI tests
+
+Compose UI tests are required when a UI functionality is added or modified.
+
+Compose UI tests are run with the same commands as the unit tests.
+
+### L4: Test coverage
+
+```shell
+./gradlew koverVerify
+```
+
+### L5: E2E tests
+
+E2E tests are required when a UI functionality is added or modified.
+
+```shell
+./android-e2e-test.sh # needs a connected emulator or a device
+./ios-e2e.sh # runs on iOS simulator
+```
+
+Warning: do not run platform e2e tests in parallel because of RAM constraints. Free the resources by
+closing the emulator/simulator before executing the other platform e2e tests.
 
 ## Self-editing
 
