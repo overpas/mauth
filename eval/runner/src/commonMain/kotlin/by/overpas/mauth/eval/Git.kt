@@ -53,7 +53,7 @@ internal fun removeBranch(
     "git -C ${project.quoted()} worktree remove --force ${worktreePath.quoted()}".exec()
     val deletion = "git -C ${project.quoted()} branch -D $branch".exec()
     if (deletion.status == 0) {
-        println("${case.id} rep $rep: deleted the branch $branch")
+        printLine("${case.id} rep $rep: deleted the branch $branch")
     }
 }
 
@@ -88,7 +88,7 @@ private fun removeWorktree(
     val branch = worktree.branch ?: return
     val deletion = "git -C ${project.quoted()} branch -D $branch".exec()
     if (deletion.status != 0) {
-        println("$RUN_LABEL: the branch $branch is not deleted: ${deletion.output}")
+        printLine("$RUN_LABEL: the branch $branch is not deleted: ${deletion.output}")
     }
 }
 
@@ -97,10 +97,10 @@ private fun removeWorktreeDir(
     path: String,
     label: String,
 ) {
-    println("$label: removing $path")
+    printLine("$label: removing $path")
     val removal = "git -C ${project.quoted()} worktree remove --force ${path.quoted()}".exec()
     if (removal.status != 0) {
-        println("$label: $path is not removed: ${removal.output}")
+        printLine("$label: $path is not removed: ${removal.output}")
     }
 }
 
@@ -116,8 +116,8 @@ internal fun reportNewBranches(
 ) {
     val left = branches(project) - branchesBefore
     if (left.isEmpty()) return
-    println("$RUN_LABEL kept branches, delete them when they are not needed:")
-    left.forEach { branch -> println("  git -C ${project.quoted()} branch -D $branch") }
+    printLine("$RUN_LABEL kept branches, delete them when they are not needed:")
+    left.forEach { branch -> printLine("  git -C ${project.quoted()} branch -D $branch") }
 }
 
 internal fun status(project: String): Set<String> {
@@ -132,6 +132,6 @@ internal fun reportDrift(
 ) {
     val drift = status(project) - statusBefore
     if (drift.isEmpty()) return
-    println("$RUN_LABEL changed the repository outside a worktree, left as it is:")
-    drift.forEach { entry -> println("  $entry") }
+    printLine("$RUN_LABEL changed the repository outside a worktree, left as it is:")
+    drift.forEach { entry -> printLine("  $entry") }
 }

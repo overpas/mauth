@@ -1,0 +1,84 @@
+package by.overpas.mauth.eval
+
+import by.overpas.mauth.eval.metrics.Metric
+import by.overpas.mauth.eval.metrics.formatDelta
+
+internal expect fun printLine(message: String)
+
+internal fun printRunStart(
+    caseCount: Int,
+    reps: Int,
+    logDir: String,
+) {
+    printLine("Cases: $caseCount. Repetitions: $reps each. Logs: $logDir")
+}
+
+internal fun printRunSummary(
+    caseCount: Int,
+    reps: Int,
+    reportPath: String,
+    baselineState: BaselineState,
+) {
+    printLine("Done. Cases: $caseCount. Repetitions: ${caseCount * reps}.")
+    printLine("Report: $reportPath")
+    printLine(baselineState.description)
+}
+
+internal class CaseProgress(
+    case: Case,
+    index: Int,
+    total: Int,
+) {
+
+    private val prefix: String = "[$index/$total] ${case.id}"
+
+    fun start() {
+        printLine("$prefix: start")
+    }
+
+    fun repStart(
+        rep: Int,
+        reps: Int,
+    ) {
+        printLine("$prefix rep $rep/$reps: start")
+    }
+
+    fun metrics(
+        metrics: List<Metric>,
+        results: List<Metric.Result>,
+    ) {
+        val lines = metrics.zip(results).map { (metric, result) ->
+            "  ${metric.name}: ${result.description()}"
+        }
+        printLine((listOf("$prefix: metrics") + lines).joinToString("\n"))
+    }
+}
+
+internal sealed class BaselineState {
+
+    abstract val description: String
+
+    class Updated(path: String) : BaselineState() {
+
+        override val description: String =
+            "The baseline is updated: $path"
+    }
+
+    class Kept(path: String) : BaselineState() {
+
+        override val description: String =
+            "The baseline is not updated. Add --write-baseline to update $path"
+    }
+
+    object KeptForOneCase : BaselineState() {
+
+        override val description: String =
+            "The baseline is not updated, because --case ignores --write-baseline"
+    }
+}
+
+private fun Metric.Result.description(): String {
+    val value = value?.toString() ?: "n/a"
+    val delta = formatDelta(delta)
+    return if (delta.isEmpty()) value else "$value ($delta)"
+}
