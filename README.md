@@ -17,6 +17,14 @@ Metro, and entries are stored through SQLDelight.
 | `androidApp/`, `desktopApp/`, `iosApp/` | the three entry points |
 | `build-logic/` | the convention plugins every module applies |
 
+## Prerequisites
+
+Set the git hooks path to `config/git-hooks` for git hooks to work:
+
+```bash
+git config --local core.hooksPath config/git-hooks
+```
+
 ## Running
 
 ```bash
