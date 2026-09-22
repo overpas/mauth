@@ -52,7 +52,7 @@ internal fun removeBranch(
     "git -C ${project.quoted()} worktree remove --force ${worktreePath.quoted()}".exec()
     val deletion = "git -C ${project.quoted()} branch -D $branch".exec()
     if (deletion.status == 0) {
-        println("${case.id} rep $rep: deleted the branch $branch")
+        printLine("${case.id} rep $rep: deleted the branch $branch")
     }
 }
 
@@ -76,15 +76,15 @@ private fun removeWorktree(
     case: Case,
     rep: Int,
 ) {
-    println("${case.id} rep $rep: removing ${worktree.path}")
+    printLine("${case.id} rep $rep: removing ${worktree.path}")
     val removal = "git -C ${project.quoted()} worktree remove --force ${worktree.path.quoted()}".exec()
     if (removal.status != 0) {
-        println("${case.id} rep $rep: ${worktree.path} is not removed: ${removal.output}")
+        printLine("${case.id} rep $rep: ${worktree.path} is not removed: ${removal.output}")
     }
     val branch = worktree.branch ?: return
     val deletion = "git -C ${project.quoted()} branch -D $branch".exec()
     if (deletion.status != 0) {
-        println("${case.id} rep $rep: the branch $branch is not deleted: ${deletion.output}")
+        printLine("${case.id} rep $rep: the branch $branch is not deleted: ${deletion.output}")
     }
 }
 
@@ -102,8 +102,8 @@ internal fun reportNewBranches(
 ) {
     val left = branches(project) - branchesBefore
     if (left.isEmpty()) return
-    println("${case.id} rep $rep: the run kept branches, delete them when they are not needed:")
-    left.forEach { branch -> println("  git -C ${project.quoted()} branch -D $branch") }
+    printLine("${case.id} rep $rep: the run kept branches, delete them when they are not needed:")
+    left.forEach { branch -> printLine("  git -C ${project.quoted()} branch -D $branch") }
 }
 
 internal fun status(project: String): Set<String> {
@@ -120,6 +120,6 @@ internal fun reportDrift(
 ) {
     val drift = status(project) - statusBefore
     if (drift.isEmpty()) return
-    println("${case.id} rep $rep: the repository changed outside a worktree, left as it is:")
-    drift.forEach { entry -> println("  $entry") }
+    printLine("${case.id} rep $rep: the repository changed outside a worktree, left as it is:")
+    drift.forEach { entry -> printLine("  $entry") }
 }

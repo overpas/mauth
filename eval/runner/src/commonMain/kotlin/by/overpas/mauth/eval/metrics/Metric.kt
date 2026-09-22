@@ -40,7 +40,7 @@ abstract class Metric {
     }
 }
 
-private fun formatDelta(delta: Float?): String {
+internal fun formatDelta(delta: Float?): String {
     val tenths = delta?.let { (it * 1000.0).roundToLong() }
     return when {
         tenths == null -> {

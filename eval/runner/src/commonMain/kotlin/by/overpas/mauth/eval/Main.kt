@@ -59,36 +59,99 @@ fun main(args: Array<String>) {
         ?.let { id -> cases.filter { it.id == id }.ifEmpty { unknownCaseError(id, cases) } }
         ?: cases
     val runId = Uuid.random().toHexString()
-    val logDir = "$outputDir/claude-logs/$runId"
-    val settings = denySettings(project)
-    val baseline = readBaseline(baselineFile, metrics)
-    val caseMetricResults = selectedCases.associateWith { case ->
-        val outputPath = "$logDir/${case.id}"
-        "mkdir -p ${outputPath.quoted()}".execOrThrow()
-        val executionOutputs = (1..reps).map { rep ->
-            runCase(
-                outputFilePath = "$outputPath/$rep.json",
-                errorFilePath = "$outputPath/$rep.stderr.log",
-                project = project,
-                settings = settings,
-                rep = rep,
-                case = case,
-            )
-        }
-        val succeededExecutions = succeededExecutions(case, executionOutputs)
-        metrics.map { metric ->
-            metric.evaluate(
-                case = case,
-                baselineEntriesByCaseId = baseline,
-                executions = succeededExecutions,
-            )
-        }
-    }
+    val run = Run(
+        project = project,
+        settings = denySettings(project),
+        logDir = "$outputDir/claude-logs/$runId",
+        reps = reps,
+        caseCount = selectedCases.size,
+        baseline = readBaseline(baselineFile, metrics),
+    )
+    printRunStart(caseCount = selectedCases.size, reps = reps, logDir = run.logDir)
+    val caseMetricResults = selectedCases
+        .mapIndexed { index, case -> case to evaluateCase(run, case, index + 1) }
+        .toMap()
+    val reportPath = if (writeBaseline) baselineFile else "${run.logDir}/report.csv"
     generateReport(
-        outputFilePath = if (writeBaseline) baselineFile else "$logDir/report.csv",
+        outputFilePath = reportPath,
         metrics = metrics,
         caseMetricResults = caseMetricResults,
     )
+    printRunSummary(
+        caseCount = selectedCases.size,
+        reps = reps,
+        reportPath = reportPath,
+        baselineState = baselineState(
+            writeBaseline = writeBaseline,
+            caseId = caseId,
+            baselinePath = baselineFile,
+        ),
+    )
+}
+
+private fun baselineState(
+    writeBaseline: Boolean,
+    caseId: String?,
+    baselinePath: String,
+): BaselineState = when {
+    writeBaseline -> {
+        BaselineState.Updated(baselinePath)
+    }
+
+    caseId != null -> {
+        BaselineState.KeptForOneCase
+    }
+
+    else -> {
+        BaselineState.Kept(baselinePath)
+    }
+}
+
+private class Run(
+    val project: String,
+    val settings: String,
+    val logDir: String,
+    val reps: Int,
+    val baseline: Map<String, BaselineEntry>,
+    private val caseCount: Int,
+) {
+
+    fun progress(
+        case: Case,
+        index: Int,
+    ): CaseProgress = CaseProgress(case = case, index = index, total = caseCount)
+}
+
+private fun evaluateCase(
+    run: Run,
+    case: Case,
+    index: Int,
+): List<Metric.Result> {
+    val progress = run.progress(case = case, index = index)
+    progress.start()
+    val outputPath = "${run.logDir}/${case.id}"
+    "mkdir -p ${outputPath.quoted()}".execOrThrow()
+    val executionOutputs = (1..run.reps).map { rep ->
+        progress.repStart(rep = rep, reps = run.reps)
+        runCase(
+            outputFilePath = "$outputPath/$rep.json",
+            errorFilePath = "$outputPath/$rep.stderr.log",
+            project = run.project,
+            settings = run.settings,
+            rep = rep,
+            case = case,
+        )
+    }
+    val succeededExecutions = succeededExecutions(case, executionOutputs)
+    val results = metrics.map { metric ->
+        metric.evaluate(
+            case = case,
+            baselineEntriesByCaseId = run.baseline,
+            executions = succeededExecutions,
+        )
+    }
+    progress.metrics(metrics = metrics, results = results)
+    return results
 }
 
 private val JsonObject.isError: Boolean
@@ -101,7 +164,7 @@ private fun succeededExecutions(
     val succeeded = executionOutputs.filterNotNull().filterNot { it.output.isError }
     val failedCount = executionOutputs.size - succeeded.size
     if (failedCount > 0) {
-        println("${case.id}: $failedCount of ${executionOutputs.size} repetitions failed, excluded")
+        printLine("${case.id}: $failedCount of ${executionOutputs.size} repetitions failed, excluded")
     }
     return succeeded
 }
@@ -133,11 +196,11 @@ private fun runCase(
     }
     FileSystem.SYSTEM.write(outputFilePath.toPath()) { writeUtf8(result.output) }
     if (result.status != 0) {
-        println("${case.id} rep $rep: the command exited with status ${result.status}, see $errorFilePath")
+        printLine("${case.id} rep $rep: the command exited with status ${result.status}, see $errorFilePath")
         return null
     }
     return runCatching { json.parseToJsonElement(result.output).jsonObject }
-        .onFailure { println("${case.id} rep $rep: $outputFilePath is not a result object") }
+        .onFailure { printLine("${case.id} rep $rep: $outputFilePath is not a result object") }
         .getOrNull()
         ?.let { output -> Execution(output = output, changedLines = loc) }
 }
