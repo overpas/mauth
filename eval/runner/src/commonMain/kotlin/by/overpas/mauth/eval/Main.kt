@@ -16,6 +16,7 @@ import kotlin.uuid.Uuid
 
 private const val WRITE_BASELINE_FLAG = "--write-baseline"
 private const val DEFAULT_OUTPUT_DIR = "build/eval"
+private const val SINGLE_REPETITION = 1
 private const val DEFAULT_BASELINE_FILE = "baseline.csv"
 private const val BRANCH_INSTRUCTION = "Name the branch"
 
@@ -38,22 +39,30 @@ fun main(args: Array<String>) {
     val workingDir = "pwd".execOrThrow()
     val project = args.option("project")?.toAbsolutePath(workingDir) ?: usageError()
     val goldenSet = args.option("golden-set")?.toAbsolutePath(workingDir) ?: usageError()
-    val reps = args.option("repetitions")?.toIntOrNull()?.takeIf { it > 0 } ?: usageError()
+    val caseId = args.option("case")
+    val reps = if (caseId == null) {
+        args.option("repetitions")?.toIntOrNull()?.takeIf { it > 0 } ?: usageError()
+    } else {
+        SINGLE_REPETITION
+    }
     val outputDir = (args.option("output") ?: "$project/$DEFAULT_OUTPUT_DIR")
         .toAbsolutePath(workingDir)
     val baselineFile = (args.option("baseline") ?: "$outputDir/$DEFAULT_BASELINE_FILE")
         .toAbsolutePath(workingDir)
-    val writeBaseline = WRITE_BASELINE_FLAG in args
+    val writeBaseline = caseId == null && WRITE_BASELINE_FLAG in args
     val cases: List<Case> = FileSystem.SYSTEM
         .read(goldenSet.toPath()) {
             readUtf8()
         }
         .let(json::decodeFromString)
+    val selectedCases = caseId
+        ?.let { id -> cases.filter { it.id == id }.ifEmpty { unknownCaseError(id, cases) } }
+        ?: cases
     val runId = Uuid.random().toHexString()
     val logDir = "$outputDir/claude-logs/$runId"
     val settings = denySettings(project)
     val baseline = readBaseline(baselineFile, metrics)
-    val caseMetricResults = cases.associateWith { case ->
+    val caseMetricResults = selectedCases.associateWith { case ->
         val outputPath = "$logDir/${case.id}"
         "mkdir -p ${outputPath.quoted()}".execOrThrow()
         val executionOutputs = (1..reps).map { rep ->
