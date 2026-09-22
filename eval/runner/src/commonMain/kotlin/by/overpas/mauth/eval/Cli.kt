@@ -23,8 +23,8 @@ internal fun unknownCaseError(
 
 internal fun Array<String>.option(name: String): String? {
     val index = indexOf("--$name")
-    if (index < 0 || index + 1 >= size) return null
-    return this[index + 1].takeUnless { it.startsWith("--") }
+    if (index < 0) return null
+    return getOrNull(index + 1)?.takeUnless { it.startsWith("--") } ?: usageError()
 }
 
 internal fun String.toAbsolutePath(workingDir: String): String = if (startsWith("/")) this else "$workingDir/$this"
