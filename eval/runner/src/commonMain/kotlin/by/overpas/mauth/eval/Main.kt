@@ -5,6 +5,11 @@ import by.overpas.mauth.eval.metrics.LocMetric
 import by.overpas.mauth.eval.metrics.Metric
 import by.overpas.mauth.eval.metrics.OutputTokensMetric
 import by.overpas.mauth.eval.metrics.TimeMetric
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -60,35 +65,80 @@ fun main(args: Array<String>) {
         ?: cases
     val runId = Uuid.random().toHexString()
     val logDir = "$outputDir/claude-logs/$runId"
-    val settings = denySettings(project)
-    val baseline = readBaseline(baselineFile, metrics)
-    val caseMetricResults = selectedCases.associateWith { case ->
-        val outputPath = "$logDir/${case.id}"
-        "mkdir -p ${outputPath.quoted()}".execOrThrow()
-        val executionOutputs = (1..reps).map { rep ->
-            runCase(
-                outputFilePath = "$outputPath/$rep.json",
-                errorFilePath = "$outputPath/$rep.stderr.log",
-                project = project,
-                settings = settings,
-                rep = rep,
-                case = case,
-            )
-        }
-        val succeededExecutions = succeededExecutions(case, executionOutputs)
-        metrics.map { metric ->
-            metric.evaluate(
-                case = case,
-                baselineEntriesByCaseId = baseline,
-                executions = succeededExecutions,
-            )
-        }
-    }
+    val worktreesBefore = worktrees(project)
+    val branchesBefore = branches(project)
+    val statusBefore = status(project)
+    val caseMetricResults = evaluateCases(
+        cases = selectedCases,
+        project = project,
+        settings = denySettings(project),
+        logDir = logDir,
+        reps = reps,
+        baseline = readBaseline(baselineFile, metrics),
+    )
+    removeNewWorktrees(project, worktreesBefore)
+    reportNewBranches(project, branchesBefore)
+    reportDrift(project, statusBefore)
     generateReport(
         outputFilePath = if (writeBaseline) baselineFile else "$logDir/report.csv",
         metrics = metrics,
         caseMetricResults = caseMetricResults,
     )
+}
+
+private fun evaluateCases(
+    cases: List<Case>,
+    project: String,
+    settings: String,
+    logDir: String,
+    reps: Int,
+    baseline: Map<String, BaselineEntry>,
+): Map<Case, List<Metric.Result>> = runBlocking {
+    cases
+        .map { case ->
+            async(Dispatchers.IO) {
+                case to evaluateCase(
+                    case = case,
+                    project = project,
+                    settings = settings,
+                    logDir = logDir,
+                    reps = reps,
+                    baseline = baseline,
+                )
+            }
+        }
+        .awaitAll()
+        .toMap()
+}
+
+private fun evaluateCase(
+    case: Case,
+    project: String,
+    settings: String,
+    logDir: String,
+    reps: Int,
+    baseline: Map<String, BaselineEntry>,
+): List<Metric.Result> {
+    val outputPath = "$logDir/${case.id}"
+    "mkdir -p ${outputPath.quoted()}".execOrThrow()
+    val executionOutputs = (1..reps).map { rep ->
+        runCase(
+            outputFilePath = "$outputPath/$rep.json",
+            errorFilePath = "$outputPath/$rep.stderr.log",
+            project = project,
+            settings = settings,
+            rep = rep,
+            case = case,
+        )
+    }
+    val succeededExecutions = succeededExecutions(case, executionOutputs)
+    return metrics.map { metric ->
+        metric.evaluate(
+            case = case,
+            baselineEntriesByCaseId = baseline,
+            executions = succeededExecutions,
+        )
+    }
 }
 
 private val JsonObject.isError: Boolean
@@ -116,9 +166,6 @@ private fun runCase(
 ): Execution? {
     val branch = "${case.id}_$rep"
     val input = "${case.input} $BRANCH_INSTRUCTION $branch."
-    val worktreesBefore = worktrees(project)
-    val branchesBefore = branches(project)
-    val statusBefore = status(project)
     var loc = 0L
     val result = try {
         $$"""
@@ -126,10 +173,8 @@ private fun runCase(
         """.trimIndent().exec(redirectStderr = false)
     } finally {
         loc = changedLines(project, branch)
+        removeCaseWorktrees(project, branch, case, rep)
         removeBranch(project, branch, case, rep)
-        removeNewWorktrees(project, worktreesBefore, case, rep)
-        reportNewBranches(project, branchesBefore, case, rep)
-        reportDrift(project, statusBefore, case, rep)
     }
     FileSystem.SYSTEM.write(outputFilePath.toPath()) { writeUtf8(result.output) }
     if (result.status != 0) {
