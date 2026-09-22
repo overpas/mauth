@@ -54,7 +54,7 @@ fun main(args: Array<String>) {
         .toAbsolutePath(workingDir)
     val baselineFile = (args.option("baseline") ?: "$outputDir/$DEFAULT_BASELINE_FILE")
         .toAbsolutePath(workingDir)
-    val writeBaseline = caseId == null && WRITE_BASELINE_FLAG in args
+    val writeBaseline = caseId == null && WRITE_BASELINE_FLAG in args.toSet()
     val cases: List<Case> = FileSystem.SYSTEM
         .read(goldenSet.toPath()) {
             readUtf8()
