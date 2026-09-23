@@ -1,5 +1,6 @@
 package by.overpas.mauth.feature.otp
 
+import by.overpas.mauth.core.test.collectCurrentOnBackground
 import by.overpas.mauth.feature.otp.di.OtpGraph
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
@@ -11,11 +12,8 @@ import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.createDynamicGraphFactory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.toCollection
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlin.test.AfterTest
@@ -57,11 +55,7 @@ internal class DefaultOtpComponentTest {
     fun `state contains otp from store`() = runTest(testDispatcher) {
         val expected = listOf(OtpState(""), OtpState("123456"))
 
-        val actual = mutableListOf<OtpState>()
-        backgroundScope.launch {
-            sut.state.toCollection(actual)
-        }
-        runCurrent()
+        val actual = sut.state.collectCurrentOnBackground()
 
         assertEquals(expected, actual)
     }

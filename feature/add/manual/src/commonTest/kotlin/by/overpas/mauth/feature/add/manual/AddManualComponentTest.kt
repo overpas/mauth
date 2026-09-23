@@ -2,17 +2,16 @@ package by.overpas.mauth.feature.add.manual
 
 import by.overpas.mauth.core.otp.HashingAlgorithm
 import by.overpas.mauth.core.otp.OtpType
+import by.overpas.mauth.core.test.collectCurrentOnBackground
 import by.overpas.mauth.feature.add.manual.di.AddManualGraph
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import dev.zacsweers.metro.createGraphFactory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlin.test.AfterTest
@@ -66,8 +65,7 @@ class AddManualComponentTest {
     @Test
     fun `name is updated`() = runTest(testDispatcher) {
         val expected = "name"
-        backgroundScope.launch { sut.state.collect { } }
-        runCurrent()
+        sut.state.collectCurrentOnBackground()
 
         sut.onNameChanged("name")
         advanceUntilIdle()
@@ -79,8 +77,7 @@ class AddManualComponentTest {
     @Test
     fun `issuer is updated`() = runTest(testDispatcher) {
         val expected = "issuer"
-        backgroundScope.launch { sut.state.collect { } }
-        runCurrent()
+        sut.state.collectCurrentOnBackground()
 
         sut.onIssuerChanged("issuer")
         advanceUntilIdle()
@@ -92,8 +89,7 @@ class AddManualComponentTest {
     @Test
     fun `note is updated`() = runTest(testDispatcher) {
         val expected = "note"
-        backgroundScope.launch { sut.state.collect { } }
-        runCurrent()
+        sut.state.collectCurrentOnBackground()
 
         sut.onNoteChanged("note")
         advanceUntilIdle()
@@ -105,8 +101,7 @@ class AddManualComponentTest {
     @Test
     fun `secret is updated`() = runTest(testDispatcher) {
         val expected = "secret"
-        backgroundScope.launch { sut.state.collect { } }
-        runCurrent()
+        sut.state.collectCurrentOnBackground()
 
         sut.onSecretChanged("secret")
         advanceUntilIdle()
@@ -117,8 +112,7 @@ class AddManualComponentTest {
 
     @Test
     fun `additional fields are shown when additional properties clicked`() = runTest(testDispatcher) {
-        backgroundScope.launch { sut.state.collect { } }
-        runCurrent()
+        sut.state.collectCurrentOnBackground()
 
         sut.onAdditionalPropertiesClick()
         advanceUntilIdle()
@@ -129,8 +123,7 @@ class AddManualComponentTest {
 
     @Test
     fun `type is updated`() = runTest(testDispatcher) {
-        backgroundScope.launch { sut.state.collect { } }
-        runCurrent()
+        sut.state.collectCurrentOnBackground()
 
         sut.onSelectType(OtpType.HOTP)
         advanceUntilIdle()
@@ -141,8 +134,7 @@ class AddManualComponentTest {
 
     @Test
     fun `hashing algorithm is updated`() = runTest(testDispatcher) {
-        backgroundScope.launch { sut.state.collect { } }
-        runCurrent()
+        sut.state.collectCurrentOnBackground()
 
         sut.onSelectHashingAlgorithm(HashingAlgorithm.SHA256)
         advanceUntilIdle()
@@ -153,8 +145,7 @@ class AddManualComponentTest {
 
     @Test
     fun `period is updated`() = runTest(testDispatcher) {
-        backgroundScope.launch { sut.state.collect { } }
-        runCurrent()
+        sut.state.collectCurrentOnBackground()
 
         sut.onPeriodChanged(60.seconds)
         advanceUntilIdle()
@@ -165,8 +156,7 @@ class AddManualComponentTest {
 
     @Test
     fun `counter is updated`() = runTest(testDispatcher) {
-        backgroundScope.launch { sut.state.collect { } }
-        runCurrent()
+        sut.state.collectCurrentOnBackground()
 
         sut.onCounterChanged(5L)
         advanceUntilIdle()
@@ -177,8 +167,7 @@ class AddManualComponentTest {
 
     @Test
     fun `digits is updated`() = runTest(testDispatcher) {
-        backgroundScope.launch { sut.state.collect { } }
-        runCurrent()
+        sut.state.collectCurrentOnBackground()
 
         sut.onDigitsChanged(8)
         advanceUntilIdle()
@@ -189,8 +178,7 @@ class AddManualComponentTest {
 
     @Test
     fun `name error is set when name is empty`() = runTest(testDispatcher) {
-        backgroundScope.launch { sut.state.collect { } }
-        runCurrent()
+        sut.state.collectCurrentOnBackground()
 
         sut.onNameChanged("")
         advanceUntilIdle()
@@ -201,8 +189,7 @@ class AddManualComponentTest {
 
     @Test
     fun `name error is cleared when name becomes valid`() = runTest(testDispatcher) {
-        backgroundScope.launch { sut.state.collect { } }
-        runCurrent()
+        sut.state.collectCurrentOnBackground()
 
         sut.onNameChanged("")
         advanceUntilIdle()
@@ -215,8 +202,7 @@ class AddManualComponentTest {
 
     @Test
     fun `counter is emptied`() = runTest(testDispatcher) {
-        backgroundScope.launch { sut.state.collect { } }
-        runCurrent()
+        sut.state.collectCurrentOnBackground()
 
         sut.onCounterChanged(null)
         advanceUntilIdle()
@@ -227,8 +213,7 @@ class AddManualComponentTest {
 
     @Test
     fun `counter error is set when counter is emptied`() = runTest(testDispatcher) {
-        backgroundScope.launch { sut.state.collect { } }
-        runCurrent()
+        sut.state.collectCurrentOnBackground()
 
         sut.onCounterChanged(null)
         advanceUntilIdle()
@@ -240,8 +225,7 @@ class AddManualComponentTest {
     @Test
     fun `counter error is set when counter does not fit into Int`() = runTest(testDispatcher) {
         val expected = CounterError.OutOfRange(min = 0L, max = 2_147_483_647L)
-        backgroundScope.launch { sut.state.collect { } }
-        runCurrent()
+        sut.state.collectCurrentOnBackground()
 
         sut.onCounterChanged(2_147_483_648L)
         advanceUntilIdle()
@@ -252,8 +236,7 @@ class AddManualComponentTest {
 
     @Test
     fun `counter error is cleared when counter becomes valid`() = runTest(testDispatcher) {
-        backgroundScope.launch { sut.state.collect { } }
-        runCurrent()
+        sut.state.collectCurrentOnBackground()
 
         sut.onCounterChanged(2_147_483_648L)
         advanceUntilIdle()
@@ -266,8 +249,7 @@ class AddManualComponentTest {
 
     @Test
     fun `save is disabled initially`() = runTest(testDispatcher) {
-        backgroundScope.launch { sut.state.collect { } }
-        runCurrent()
+        sut.state.collectCurrentOnBackground()
 
         val actual = sut.state.value.canSave
 
@@ -276,8 +258,7 @@ class AddManualComponentTest {
 
     @Test
     fun `save is disabled when only name is entered`() = runTest(testDispatcher) {
-        backgroundScope.launch { sut.state.collect { } }
-        runCurrent()
+        sut.state.collectCurrentOnBackground()
 
         sut.onNameChanged("GitHub")
         advanceUntilIdle()
@@ -288,8 +269,7 @@ class AddManualComponentTest {
 
     @Test
     fun `save is disabled when only secret is entered`() = runTest(testDispatcher) {
-        backgroundScope.launch { sut.state.collect { } }
-        runCurrent()
+        sut.state.collectCurrentOnBackground()
 
         sut.onSecretChanged("JBSWY3DPFQQHO33SNRSCC")
         advanceUntilIdle()
@@ -300,8 +280,7 @@ class AddManualComponentTest {
 
     @Test
     fun `save is disabled when secret is not a valid Base32 string`() = runTest(testDispatcher) {
-        backgroundScope.launch { sut.state.collect { } }
-        runCurrent()
+        sut.state.collectCurrentOnBackground()
 
         sut.onNameChanged("GitHub")
         advanceUntilIdle()
@@ -314,8 +293,7 @@ class AddManualComponentTest {
 
     @Test
     fun `save is enabled when name and valid secret are entered`() = runTest(testDispatcher) {
-        backgroundScope.launch { sut.state.collect { } }
-        runCurrent()
+        sut.state.collectCurrentOnBackground()
 
         sut.onNameChanged("GitHub")
         advanceUntilIdle()
@@ -328,8 +306,7 @@ class AddManualComponentTest {
 
     @Test
     fun `save is disabled when HOTP counter is emptied`() = runTest(testDispatcher) {
-        backgroundScope.launch { sut.state.collect { } }
-        runCurrent()
+        sut.state.collectCurrentOnBackground()
 
         sut.onNameChanged("GitHub")
         advanceUntilIdle()
@@ -346,8 +323,7 @@ class AddManualComponentTest {
 
     @Test
     fun `save is enabled when TOTP is selected after HOTP counter was emptied`() = runTest(testDispatcher) {
-        backgroundScope.launch { sut.state.collect { } }
-        runCurrent()
+        sut.state.collectCurrentOnBackground()
 
         sut.onNameChanged("GitHub")
         advanceUntilIdle()
@@ -366,8 +342,7 @@ class AddManualComponentTest {
 
     @Test
     fun `DB is not empty when save button is clicked`() = runTest(testDispatcher) {
-        backgroundScope.launch { sut.state.collect { } }
-        runCurrent()
+        sut.state.collectCurrentOnBackground()
 
         sut.onSaveClick()
         advanceUntilIdle()
@@ -378,8 +353,7 @@ class AddManualComponentTest {
 
     @Test
     fun `navigator is invoked when save button is clicked`() = runTest(testDispatcher) {
-        backgroundScope.launch { sut.state.collect { } }
-        runCurrent()
+        sut.state.collectCurrentOnBackground()
 
         sut.onSaveClick()
         advanceUntilIdle()

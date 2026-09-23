@@ -1,5 +1,6 @@
 package by.overpas.mauth.core.platform.state
 
+import by.overpas.mauth.core.test.assertOn
 import com.arkivanov.essenty.statekeeper.StateKeeperDispatcher
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
@@ -25,13 +26,17 @@ class JsonSavedStateFileSerializerTest {
 
         sut.serialize(container, file)
         val restored = StateKeeperDispatcher(savedState = sut.deserialize(file))
-        val value1 = restored.consume("key1", String.serializer())
-        val value2 = restored.consume("key2", Boolean.serializer())
-        val value3 = restored.consume("key3", Double.serializer())
+        val actual = object {
+            val value1 = restored.consume("key1", String.serializer())
+            val value2 = restored.consume("key2", Boolean.serializer())
+            val value3 = restored.consume("key3", Double.serializer())
+        }
 
-        assertEquals("value1", value1)
-        assertEquals(false, value2)
-        assertEquals(0.003, value3)
+        assertOn(actual) {
+            assertEquals("value1", value1)
+            assertEquals(false, value2)
+            assertEquals(0.003, value3)
+        }
     }
 
     @AfterTest
