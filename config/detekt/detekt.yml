@@ -107,6 +107,9 @@ mauth:
     excludes: ['**/androidTest/**', '**/androidDeviceTest/**', '**/androidInstrumentedTest/**', '**/uiTest/**', '**/ui-test/**']
     testAnnotations: ['Test']
     assertionPrefixes: ['assert', 'verify', 'fail']
+  ReturnInComposable:
+    active: true
+    composableAnnotations: ['Composable']
 
 comments:
   AbsentOrWrongFileLicense:
