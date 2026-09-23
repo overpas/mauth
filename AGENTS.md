@@ -11,7 +11,7 @@
   or anything else. Any complex piece of information should consist of 1-4 root level elements,
   which in their turn can be expanded or broken down further, if prompted or required.
 - Always start work in a new git worktree and a new git branch from the current branch. Obey
-  "Git worktrees".
+  "Git".
 - Don't leave any files unstaged and uncommitted. Either stage and commit or add to `.gitignore` if
   it makes sense.
 - In a git worktree, search with `codegraph explore -p <worktree> "..."`. The
@@ -20,7 +20,6 @@
 
 ### Don't
 
-- Be verbose
 - Write any comments in the code
 
 ## Git
@@ -72,8 +71,8 @@ Compose UI tests are run with the same commands as the unit tests.
 E2E tests are required when a UI functionality is added or modified.
 
 ```shell
-./android-e2e-test.sh # needs a connected emulator or a device
-./ios-e2e.sh # runs on iOS simulator
+./scripts/android-e2e-test.sh # needs a connected emulator or a device
+./scripts/ios-e2e.sh # runs on iOS simulator
 ```
 
 Warning: do not run platform e2e tests in parallel because of RAM constraints. Free the resources by
@@ -83,8 +82,8 @@ closing the emulator/simulator before executing the other platform e2e tests.
 
 When editing .md files, including this file:
 
-- Use 1-3 sentences per entry: the gist of the matter, not the reasoning. When a change sets a
-  convention, propose the edit unprompted, in the same turn.
+- Use 1-3 sentences per entry: the rule, plus a short reason when the reason is not obvious. When
+  a change sets a convention, propose the edit unprompted, in the same turn.
 - Never write in the first person. Use "the user", "the workspace" or the imperative.
 - When creating a new skill, a subagent description, or whatever related to the agentic setup, first
   check for templates
