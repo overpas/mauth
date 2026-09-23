@@ -1,5 +1,7 @@
 package by.overpas.mauth.eval
 
+import kotlin.system.exitProcess
+
 actual fun String.exec(
     trim: Boolean,
     redirectStderr: Boolean,
@@ -12,4 +14,8 @@ actual fun String.exec(
         status = process.waitFor(),
         output = if (trim) stdout.trim() else stdout,
     )
+}
+
+fun main(args: Array<String>) {
+    exitProcess(runEvaluation(args))
 }

@@ -6,6 +6,7 @@ import kotlinx.cinterop.toKString
 import platform.posix.fgets
 import platform.posix.pclose
 import platform.posix.popen
+import kotlin.system.exitProcess
 
 private const val WAIT_STATUS_SIGNAL_MASK = 0x7F
 private const val WAIT_STATUS_EXIT_SHIFT = 8
@@ -35,4 +36,8 @@ private fun Int.toExitCode(): Int = if (this and WAIT_STATUS_SIGNAL_MASK == 0) {
     (this shr WAIT_STATUS_EXIT_SHIFT) and WAIT_STATUS_EXIT_MASK
 } else {
     this
+}
+
+fun main(args: Array<String>) {
+    exitProcess(runEvaluation(args))
 }

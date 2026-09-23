@@ -1,7 +1,6 @@
 package by.overpas.mauth.eval
 
 import by.overpas.mauth.eval.metrics.Metric
-import okio.FileSystem
 import okio.Path.Companion.toPath
 
 const val CASE_COLUMN = "Case"
@@ -51,8 +50,8 @@ private fun metricValues(
 
 private fun baselineLines(path: String): List<String> {
     val baselinePath = path.toPath()
-    if (!FileSystem.SYSTEM.exists(baselinePath)) return emptyList()
-    return runCatching { FileSystem.SYSTEM.read(baselinePath) { readUtf8() } }
+    if (!systemFileSystem.exists(baselinePath)) return emptyList()
+    return runCatching { systemFileSystem.read(baselinePath) { readUtf8() } }
         .getOrNull()
         ?.let { text -> text.lines().filter { it.isNotBlank() } }
         .orEmpty()

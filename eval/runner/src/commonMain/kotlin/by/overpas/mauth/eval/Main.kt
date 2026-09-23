@@ -16,10 +16,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.jsonObject
-import okio.FileSystem
 import okio.Path.Companion.toPath
-import okio.SYSTEM
-import kotlin.system.exitProcess
 import kotlin.uuid.Uuid
 
 private const val WRITE_BASELINE_FLAG = "--write-baseline"
@@ -43,13 +40,12 @@ private val metrics = listOf(
     LocMetric(),
 )
 
-fun main(args: Array<String>) {
-    try {
-        evaluate(args)
-    } catch (exception: UsageException) {
-        printLine(exception.message.orEmpty())
-        exitProcess(1)
-    }
+internal fun runEvaluation(args: Array<String>): Int = try {
+    evaluate(args)
+    0
+} catch (exception: UsageException) {
+    printLine(exception.message.orEmpty())
+    1
 }
 
 private fun evaluate(args: Array<String>) {
@@ -67,7 +63,7 @@ private fun evaluate(args: Array<String>) {
     val baselineFile = (args.option("baseline") ?: "$outputDir/$DEFAULT_BASELINE_FILE")
         .toAbsolutePath(workingDir)
     val isBaselineUpdate = caseId == null && WRITE_BASELINE_FLAG in args.toSet()
-    val cases: List<Case> = FileSystem.SYSTEM
+    val cases: List<Case> = systemFileSystem
         .read(goldenSet.toPath()) {
             readUtf8()
         }
@@ -225,7 +221,7 @@ private fun runCase(
         removeCaseWorktrees(project, branch, label)
         removeBranch(project, branch, label)
     }
-    FileSystem.SYSTEM.write(outputFilePath.toPath()) { writeUtf8(result.output) }
+    systemFileSystem.write(outputFilePath.toPath()) { writeUtf8(result.output) }
     if (result.status != 0) {
         printLine("$label: the command exited with status ${result.status}, see $errorFilePath")
         return null
@@ -247,7 +243,7 @@ private fun generateReport(
     caseMetricResults: Map<Case, List<Metric.Result>>,
 ) {
     "mkdir -p ${outputFilePath.parentDir().quoted()}".execOrThrow()
-    FileSystem.SYSTEM.write(outputFilePath.toPath()) {
+    systemFileSystem.write(outputFilePath.toPath()) {
         val header = (listOf(CASE_COLUMN) + metrics.map(Any::toString)).joinToString(",")
         writeUtf8("$header\n")
         caseMetricResults.forEach { (case, metricResults) ->
