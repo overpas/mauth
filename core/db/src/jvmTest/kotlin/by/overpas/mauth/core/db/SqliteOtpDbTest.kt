@@ -5,6 +5,7 @@ import by.overpas.mauth.core.otp.HashingAlgorithm
 import by.overpas.mauth.core.otp.OtpInfo
 import by.overpas.mauth.core.otp.Secret
 import by.overpas.mauth.core.otp.TotpConfig
+import by.overpas.mauth.core.test.assertOn
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -119,11 +120,12 @@ class SqliteOtpDbTest {
         ).await()
         val expected = listOf("readable-one", "readable-two")
 
-        val observedIds = sut.all().first().map(OtpInfo::id)
-        val fetchedIds = sut.getAll().map(OtpInfo::id)
+        val actual = sut.all().first().map(OtpInfo::id) to sut.getAll().map(OtpInfo::id)
 
-        assertEquals(expected, observedIds)
-        assertEquals(expected, fetchedIds)
+        assertOn(actual) {
+            assertEquals(expected, first)
+            assertEquals(expected, second)
+        }
     }
 
     @Test
@@ -156,11 +158,12 @@ class SqliteOtpDbTest {
         ).await()
         val expected = listOf("readable")
 
-        val observedIds = sut.all().first().map(OtpInfo::id)
-        val fetchedIds = sut.getAll().map(OtpInfo::id)
+        val actual = sut.all().first().map(OtpInfo::id) to sut.getAll().map(OtpInfo::id)
 
-        assertEquals(expected, observedIds)
-        assertEquals(expected, fetchedIds)
+        assertOn(actual) {
+            assertEquals(expected, first)
+            assertEquals(expected, second)
+        }
     }
 
     @AfterTest

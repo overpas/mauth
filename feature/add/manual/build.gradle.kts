@@ -37,6 +37,7 @@ kotlin {
             implementation(libs.mvikotlin.extensions.coroutines)
         }
         commonTest.dependencies {
+            implementation(projects.core.test)
             implementation(projects.core.uiTest)
             implementation(projects.feature.add.manual.uiTest)
 

@@ -4,12 +4,12 @@ import by.overpas.mauth.core.otp.HashingAlgorithm
 import by.overpas.mauth.core.otp.HotpConfig
 import by.overpas.mauth.core.otp.OtpInfo
 import by.overpas.mauth.core.otp.Secret
+import by.overpas.mauth.core.test.collectOnBackground
+import com.arkivanov.mvikotlin.core.store.Store
 import com.arkivanov.mvikotlin.extensions.coroutines.stateFlow
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.createGraphFactory
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.toCollection
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -41,7 +41,7 @@ class OtpStoreTest {
 
     @Inject
     private lateinit var factory: OtpStore.Factory
-    private val sut by lazy { factory.create() }
+    private lateinit var sut: Store<Nothing, OtpStore.State, Nothing>
 
     @BeforeTest
     fun setup() {
@@ -55,6 +55,7 @@ class OtpStoreTest {
                     ),
             )
             .inject(this)
+        sut = factory.create(autoInit = false)
     }
 
     @Test
@@ -73,11 +74,10 @@ class OtpStoreTest {
             OtpStore.State("439256"),
         )
 
-        val actual = mutableListOf<OtpStore.State>()
-        backgroundScope.launch {
-            sut.stateFlow.toCollection(actual)
+        val actual = sut.stateFlow.collectOnBackground {
+            sut.init()
+            runCurrent()
         }
-        runCurrent()
 
         assertContentEquals(expected, actual)
     }

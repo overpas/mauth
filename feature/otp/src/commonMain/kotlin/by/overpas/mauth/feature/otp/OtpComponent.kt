@@ -41,7 +41,7 @@ internal class DefaultOtpComponent(
     }
 
     private val otpStore = instanceKeeper.getStore {
-        otpStoreFactory.create()
+        otpStoreFactory.create(autoInit = true)
     }
 
     override val state: StateFlow<OtpState> = otpStore.stateFlow

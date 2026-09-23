@@ -40,8 +40,9 @@ internal object OtpStore {
         private val executorFactory: OtpExecutorFactory,
     ) : OtpStoreFactory {
 
-        override fun create(): Store<Nothing, State, Nothing> = storeFactory.create(
+        override fun create(autoInit: Boolean): Store<Nothing, State, Nothing> = storeFactory.create(
             name = OtpStore::class.qualifiedName,
+            autoInit = autoInit,
             initialState = State(""),
             bootstrapper = coroutineBootstrapper(mainDispatcher) {
                 dispatch(Action.ComputeOtp)
@@ -54,5 +55,5 @@ internal object OtpStore {
 
 internal fun interface OtpStoreFactory {
 
-    fun create(): Store<Nothing, OtpStore.State, Nothing>
+    fun create(autoInit: Boolean): Store<Nothing, OtpStore.State, Nothing>
 }

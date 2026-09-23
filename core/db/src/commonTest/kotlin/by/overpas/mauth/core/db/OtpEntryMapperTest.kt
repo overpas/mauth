@@ -5,6 +5,7 @@ import by.overpas.mauth.core.otp.HotpConfig
 import by.overpas.mauth.core.otp.OtpInfo
 import by.overpas.mauth.core.otp.Secret
 import by.overpas.mauth.core.otp.TotpConfig
+import by.overpas.mauth.core.test.assertOn
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -1019,8 +1020,10 @@ class OtpEntryMapperTest {
             val actual = sut.map(info)
             val expectedWithActualSecret = expected.copy(secret = actual.secret)
 
-            assertContentEquals(expected.secret, actual.secret)
-            assertEquals(expectedWithActualSecret, actual)
+            assertOn(actual) {
+                assertContentEquals(expected.secret, secret)
+                assertEquals(expectedWithActualSecret, this)
+            }
         }
     }
 
@@ -1256,8 +1259,10 @@ class OtpEntryMapperTest {
             val actual = sut.map(info)
             val expectedWithActualSecret = expected.copy(secret = actual.secret)
 
-            assertContentEquals(expected.secret, actual.secret)
-            assertEquals(expectedWithActualSecret, actual)
+            assertOn(actual) {
+                assertContentEquals(expected.secret, secret)
+                assertEquals(expectedWithActualSecret, this)
+            }
         }
     }
 }

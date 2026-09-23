@@ -1,15 +1,13 @@
 package by.overpas.mauth.core.arch
 
+import by.overpas.mauth.core.test.collectCurrentOnBackground
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.toCollection
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlin.test.AfterTest
@@ -37,12 +35,8 @@ class StateInComponentTest {
                 emit(1)
             }.stateInComponent(initial = 0)
             val expected = listOf(0, 1)
-            val actual = mutableListOf<Int>()
 
-            backgroundScope.launch {
-                sut.toCollection(actual)
-            }
-            runCurrent()
+            val actual = sut.collectCurrentOnBackground()
 
             assertContentEquals(expected, actual)
         }
