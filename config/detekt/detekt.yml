@@ -107,6 +107,10 @@ mauth:
     excludes: ['**/androidTest/**', '**/androidDeviceTest/**', '**/androidInstrumentedTest/**', '**/uiTest/**', '**/ui-test/**']
     testAnnotations: ['Test']
     assertionPrefixes: ['assert', 'verify', 'fail']
+  MutableVariable:
+    active: true
+    severity: 'warning'
+    composableAnnotations: ['Composable']
   ReturnInComposable:
     active: true
     composableAnnotations: ['Composable']
