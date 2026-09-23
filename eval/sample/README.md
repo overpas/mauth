@@ -15,6 +15,9 @@ Notes are plain text, stored in a local SQLite database through SQLDelight.
 ./gradlew :androidApp:assembleDebug
 ./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64
 ./gradlew :composeApp:testAndroidHostTest
+./gradlew detekt
 ```
+
+Detekt uses the main project config in `../../config/detekt` and the custom rules of `:detekt-rules`.
 
 Open `iosApp/iosApp.xcodeproj` in Xcode to run on iOS.

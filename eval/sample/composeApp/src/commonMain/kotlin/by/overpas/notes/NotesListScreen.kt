@@ -25,8 +25,10 @@ fun NotesListScreen(
     notes: List<Note>,
     onNoteClick: (Note) -> Unit,
     onAddClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Scaffold(
+        modifier = modifier,
         topBar = { TopAppBar(title = { Text("Notes") }) },
         floatingActionButton = {
             FloatingActionButton(

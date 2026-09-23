@@ -9,5 +9,8 @@ interface NotesRepository {
 
     suspend fun add(content: String)
 
-    suspend fun update(id: Long, content: String)
+    suspend fun update(
+        id: Long,
+        content: String,
+    )
 }

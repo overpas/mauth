@@ -24,10 +24,12 @@ fun NoteDetailScreen(
     note: Note,
     onContentChange: (String) -> Unit,
     onBack: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     var draft by remember(note.id) { mutableStateOf(note.content) }
 
     Scaffold(
+        modifier = modifier,
         topBar = {
             TopAppBar(
                 title = { Text("Note") },
@@ -44,9 +46,9 @@ fun NoteDetailScreen(
     ) { padding ->
         TextField(
             value = draft,
-            onValueChange = {
-                draft = it
-                onContentChange(it)
+            onValueChange = { content ->
+                draft = content
+                onContentChange(content)
             },
             modifier = Modifier
                 .fillMaxSize()

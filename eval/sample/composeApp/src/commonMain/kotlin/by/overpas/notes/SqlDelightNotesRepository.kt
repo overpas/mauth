@@ -17,14 +17,16 @@ class SqlDelightNotesRepository(
 
     private val queries = NotesDatabase(driver).notesQueries
 
-    override fun notes(): Flow<List<Note>> =
-        queries.selectAll().asFlow().mapToList(dispatcher)
+    override fun notes(): Flow<List<Note>> = queries.selectAll().asFlow().mapToList(dispatcher)
 
     override suspend fun add(content: String) {
         withContext(dispatcher) { queries.insertNote(content) }
     }
 
-    override suspend fun update(id: Long, content: String) {
+    override suspend fun update(
+        id: Long,
+        content: String,
+    ) {
         withContext(dispatcher) { queries.updateNote(content = content, id = id) }
     }
 }

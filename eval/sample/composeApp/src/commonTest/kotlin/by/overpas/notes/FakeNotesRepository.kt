@@ -15,7 +15,10 @@ class FakeNotesRepository(initial: List<Note> = emptyList()) : NotesRepository {
         state.value = listOf(Note(id = id, content = content)) + state.value
     }
 
-    override suspend fun update(id: Long, content: String) {
+    override suspend fun update(
+        id: Long,
+        content: String,
+    ) {
         state.value = state.value.map { if (it.id == id) it.copy(content = content) else it }
     }
 }
