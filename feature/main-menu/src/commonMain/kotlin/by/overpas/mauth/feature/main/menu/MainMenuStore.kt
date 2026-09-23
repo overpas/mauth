@@ -8,14 +8,14 @@ import dev.zacsweers.metro.Inject
 
 internal object MainMenuStore {
 
-    sealed class Intent {
+    sealed interface Intent {
 
-        data object OnAddClicked : Intent()
+        data object OnAddClicked : Intent
     }
 
-    sealed class Label {
+    sealed interface Label {
 
-        data object OnNavigateToAddManually : Label()
+        data object OnNavigateToAddManually : Label
     }
 
     @Inject

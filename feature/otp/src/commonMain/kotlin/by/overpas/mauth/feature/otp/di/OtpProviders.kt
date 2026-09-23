@@ -24,10 +24,10 @@ internal object OtpProviders {
 
 @BindingContainer
 @ContributesTo(OtpScope::class)
-internal abstract class OtpBindings {
+internal interface OtpBindings {
 
     @Binds
     @IntoMap
     @ClassKey(Action.ComputeOtp::class)
-    abstract val ComputeOtpHandler.bind: ActionHandler<State, Message, Action, Nothing, Action>
+    val ComputeOtpHandler.bind: ActionHandler<State, Message, Action, Nothing, Action>
 }

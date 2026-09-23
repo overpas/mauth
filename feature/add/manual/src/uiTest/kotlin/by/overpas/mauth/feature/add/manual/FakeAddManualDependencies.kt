@@ -25,10 +25,10 @@ class FakeAddManualRootDependencies(override val addManualNavigator: AddManualNa
 
 class FakeAddManualNavigator : AddManualNavigator {
 
-    var navigateToMainMenuCalled = false
+    var isNavigateToMainMenuCalled = false
 
     override fun navigateToMainMenu() {
-        navigateToMainMenuCalled = true
+        isNavigateToMainMenuCalled = true
     }
 }
 

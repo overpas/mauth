@@ -56,11 +56,13 @@ object AddManualPage {
     private val saveButton = hasTestTag(AddManualTags.SAVE_BUTTON)
 
     @OptIn(ExperimentalTestApi::class)
-    fun ComposeUiTest.setContent(component: AddManualComponent) = setContent {
-        AddManualUi(
-            component = component,
-            modifier = Modifier.fillMaxSize(),
-        )
+    fun ComposeUiTest.setContent(component: AddManualComponent) {
+        setContent {
+            AddManualUi(
+                component = component,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
     }
 
     fun typeName(name: String) {

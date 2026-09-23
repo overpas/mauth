@@ -1,6 +1,6 @@
 package by.overpas.mauth.feature.add.manual
 
-sealed class NameError {
+sealed interface NameError {
 
-    data object Empty : NameError()
+    data object Empty : NameError
 }

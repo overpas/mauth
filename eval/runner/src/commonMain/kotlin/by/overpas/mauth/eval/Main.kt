@@ -1,3 +1,5 @@
+@file:Suppress("UnusedImport")
+
 package by.overpas.mauth.eval
 
 import by.overpas.mauth.eval.metrics.InputTokensMetric
@@ -5,6 +7,7 @@ import by.overpas.mauth.eval.metrics.LocMetric
 import by.overpas.mauth.eval.metrics.Metric
 import by.overpas.mauth.eval.metrics.OutputTokensMetric
 import by.overpas.mauth.eval.metrics.TimeMetric
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.async
@@ -17,6 +20,7 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.jsonObject
 import okio.FileSystem
 import okio.Path.Companion.toPath
+import kotlin.system.exitProcess
 import kotlin.uuid.Uuid
 
 private const val WRITE_BASELINE_FLAG = "--write-baseline"
@@ -41,6 +45,15 @@ private val metrics = listOf(
 )
 
 fun main(args: Array<String>) {
+    try {
+        evaluate(args)
+    } catch (exception: UsageException) {
+        printLine(exception.message.orEmpty())
+        exitProcess(1)
+    }
+}
+
+private fun evaluate(args: Array<String>) {
     val workingDir = "pwd".execOrThrow()
     val project = args.option("project")?.toAbsolutePath(workingDir) ?: usageError()
     val goldenSet = args.option("golden-set")?.toAbsolutePath(workingDir) ?: usageError()
@@ -54,7 +67,7 @@ fun main(args: Array<String>) {
         .toAbsolutePath(workingDir)
     val baselineFile = (args.option("baseline") ?: "$outputDir/$DEFAULT_BASELINE_FILE")
         .toAbsolutePath(workingDir)
-    val writeBaseline = caseId == null && WRITE_BASELINE_FLAG in args.toSet()
+    val isBaselineUpdate = caseId == null && WRITE_BASELINE_FLAG in args.toSet()
     val cases: List<Case> = FileSystem.SYSTEM
         .read(goldenSet.toPath()) {
             readUtf8()
@@ -81,7 +94,7 @@ fun main(args: Array<String>) {
     removeNewWorktrees(project, worktreesBefore)
     reportNewBranches(project, branchesBefore)
     reportDrift(project, statusBefore)
-    val reportPath = if (writeBaseline) baselineFile else "$logDir/report.csv"
+    val reportPath = if (isBaselineUpdate) baselineFile else "$logDir/report.csv"
     generateReport(
         outputFilePath = reportPath,
         metrics = metrics,
@@ -91,7 +104,7 @@ fun main(args: Array<String>) {
     printReport(
         reportPath = reportPath,
         baselineState = baselineState(
-            writeBaseline = writeBaseline,
+            writeBaseline = isBaselineUpdate,
             caseId = caseId,
             baselinePath = baselineFile,
         ),
@@ -164,10 +177,11 @@ private fun evaluateCase(
 private fun evaluateCases(
     cases: List<Case>,
     run: Run,
+    dispatcher: CoroutineDispatcher = Dispatchers.IO,
 ): Map<Case, List<Metric.Result>> = runBlocking {
     cases
         .mapIndexed { index, case ->
-            async(Dispatchers.IO) {
+            async(dispatcher) {
                 case to evaluateCase(run = run, case = case, index = index + 1)
             }
         }

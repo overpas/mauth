@@ -45,16 +45,22 @@ class TestSafeCoroutineExecutorScope<State : Any, Message : Any, Action : Any, L
         labels += label
     }
 
-    override suspend fun safeDispatch(message: Message) = withContext(context) {
-        dispatch(message)
+    override suspend fun safeDispatch(message: Message) {
+        withContext(context) {
+            dispatch(message)
+        }
     }
 
-    override suspend fun safeForward(action: Action) = withContext(context) {
-        forward(action)
+    override suspend fun safeForward(action: Action) {
+        withContext(context) {
+            forward(action)
+        }
     }
 
-    override suspend fun safePublish(label: Label) = withContext(context) {
-        publish(label)
+    override suspend fun safePublish(label: Label) {
+        withContext(context) {
+            publish(label)
+        }
     }
 
     fun <Event : Any> CoroutineHandler<State, Message, Action, Label, Event>.runWith(event: Event) {

@@ -7,5 +7,7 @@ interface CoroutineHandler<State : Any, Message : Any, Action : Any, Label : Any
     fun handleInScope(
         scope: SafeCoroutineExecutorScope<State, Message, Action, Label>,
         event: Event,
-    ) = scope.handle(event)
+    ) {
+        scope.handle(event)
+    }
 }

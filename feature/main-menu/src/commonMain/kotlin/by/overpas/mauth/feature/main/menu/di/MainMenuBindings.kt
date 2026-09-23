@@ -12,13 +12,13 @@ import dev.zacsweers.metro.ClassKey
 import dev.zacsweers.metro.IntoMap
 
 @BindingContainer
-internal abstract class MainMenuBindings {
+internal interface MainMenuBindings {
 
     @Binds
-    abstract val DefaultMainMenuComponent.Factory.bind: MainMenuComponent.Factory
+    val DefaultMainMenuComponent.Factory.bind: MainMenuComponent.Factory
 
     @Binds
     @IntoMap
     @ClassKey(Intent.OnAddClicked::class)
-    abstract val OnAddClickHandler.bind: IntentHandler<Unit, Nothing, Nothing, Label, Intent>
+    val OnAddClickHandler.bind: IntentHandler<Unit, Nothing, Nothing, Label, Intent>
 }

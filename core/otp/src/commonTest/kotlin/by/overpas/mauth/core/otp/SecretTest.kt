@@ -14,9 +14,9 @@ class SecretTest {
         val sut = Secret(byteArrayOf(1, 2, 3))
         val another = Secret(byteArrayOf(1, 2, 3))
 
-        val equal = sut == another
+        val areEqual = sut == another
 
-        assertTrue(equal)
+        assertTrue(areEqual)
     }
 
     @Test
@@ -24,9 +24,9 @@ class SecretTest {
         val sut = Secret(byteArrayOf(1, 2, 3))
         val another = Secret(byteArrayOf(1, 2, 3))
 
-        val sameHashCode = sut.hashCode() == another.hashCode()
+        val hasSameHashCode = sut.hashCode() == another.hashCode()
 
-        assertTrue(sameHashCode)
+        assertTrue(hasSameHashCode)
     }
 
     @Test
@@ -34,9 +34,9 @@ class SecretTest {
         val sut = Secret(byteArrayOf(1, 2, 3))
         val another = Secret(byteArrayOf(1, 2, 4))
 
-        val equal = sut == another
+        val areEqual = sut == another
 
-        assertFalse(equal)
+        assertFalse(areEqual)
     }
 
     @Test
@@ -44,9 +44,9 @@ class SecretTest {
         val sut = Secret(byteArrayOf(1, 2, 3))
         val another = Secret(byteArrayOf(1, 2))
 
-        val equal = sut == another
+        val areEqual = sut == another
 
-        assertFalse(equal)
+        assertFalse(areEqual)
     }
 
     @Test
@@ -96,9 +96,9 @@ class SecretTest {
         val sut = Secret(byteArrayOf(1, 2, 3))
         val another = Secret(byteArrayOf(9, 8, 7))
 
-        val sameText = sut.toString() == another.toString()
+        val hasSameText = sut.toString() == another.toString()
 
-        assertTrue(sameText)
+        assertTrue(hasSameText)
     }
 
     @Test
@@ -111,9 +111,9 @@ class SecretTest {
         )
 
         val text = sut.toString()
-        val redacted = text.contains("Secret(redacted)")
+        val isRedacted = text.contains("Secret(redacted)")
 
-        assertTrue(redacted)
+        assertTrue(isRedacted)
     }
 
     @Test
@@ -126,8 +126,8 @@ class SecretTest {
         )
 
         val text = sut.toString()
-        val redacted = text.contains("Secret(redacted)")
+        val isRedacted = text.contains("Secret(redacted)")
 
-        assertTrue(redacted)
+        assertTrue(isRedacted)
     }
 }

@@ -50,6 +50,6 @@ class DefaultMainMenuComponentTest {
         sut.onAddClick()
         advanceUntilIdle()
 
-        assertTrue(fakeMainMenuNavigator.navigateToAddManuallyCalled)
+        assertTrue(fakeMainMenuNavigator.isNavigateToAddManuallyCalled)
     }
 }

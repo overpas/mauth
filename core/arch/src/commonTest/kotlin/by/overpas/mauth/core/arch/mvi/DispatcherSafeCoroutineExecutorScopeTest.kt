@@ -37,7 +37,7 @@ class DispatcherSafeCoroutineExecutorScopeTest {
     @Test
     fun `post dispatch calls dispatch`() = runTest(testDispatcher) {
         sut.safeDispatch(Unit)
-        val actual = delegate.methodCalls["dispatch"]!!
+        val actual = delegate.methodCalls.getValue("dispatch")
 
         assertEquals(1, actual)
     }
@@ -45,7 +45,7 @@ class DispatcherSafeCoroutineExecutorScopeTest {
     @Test
     fun `post forward calls forward`() = runTest(testDispatcher) {
         sut.safeForward(Unit)
-        val actual = delegate.methodCalls["forward"]!!
+        val actual = delegate.methodCalls.getValue("forward")
 
         assertEquals(1, actual)
     }
@@ -53,7 +53,7 @@ class DispatcherSafeCoroutineExecutorScopeTest {
     @Test
     fun `post publish calls publish`() = runTest(testDispatcher) {
         sut.safePublish(Unit)
-        val actual = delegate.methodCalls["publish"]!!
+        val actual = delegate.methodCalls.getValue("publish")
 
         assertEquals(1, actual)
     }

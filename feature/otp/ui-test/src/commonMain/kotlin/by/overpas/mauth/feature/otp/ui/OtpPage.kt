@@ -15,11 +15,13 @@ object OtpPage {
     private val otpText = hasTestTag(OtpTags.TEXT)
 
     @OptIn(ExperimentalTestApi::class)
-    fun ComposeUiTest.setContent(component: OtpComponent) = setContent {
-        OtpUi(
-            component = component,
-            modifier = Modifier.fillMaxSize(),
-        )
+    fun ComposeUiTest.setContent(component: OtpComponent) {
+        setContent {
+            OtpUi(
+                component = component,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
     }
 
     fun assertDisplayedOtpEquals(value: String) {
