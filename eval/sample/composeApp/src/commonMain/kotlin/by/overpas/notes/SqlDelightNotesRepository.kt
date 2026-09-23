@@ -11,20 +11,27 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 
 class SqlDelightNotesRepository(
-    driver: SqlDriver,
+    private val driver: SqlDriver,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
-) : NotesRepository {
+) : NotesRepository,
+    AutoCloseable {
 
     private val queries = NotesDatabase(driver).notesQueries
 
-    override fun notes(): Flow<List<Note>> =
-        queries.selectAll().asFlow().mapToList(dispatcher)
+    override fun notes(): Flow<List<Note>> = queries.selectAll().asFlow().mapToList(dispatcher)
 
     override suspend fun add(content: String) {
         withContext(dispatcher) { queries.insertNote(content) }
     }
 
-    override suspend fun update(id: Long, content: String) {
+    override suspend fun update(
+        id: Long,
+        content: String,
+    ) {
         withContext(dispatcher) { queries.updateNote(content = content, id = id) }
+    }
+
+    override fun close() {
+        driver.close()
     }
 }

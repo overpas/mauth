@@ -1,3 +1,3 @@
 package by.overpas.notes
 
-expect abstract class NotesTestBase()
+expect abstract class NotesTestBase() : NotesTestSetup

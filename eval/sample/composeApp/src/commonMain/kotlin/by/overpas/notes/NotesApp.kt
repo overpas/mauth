@@ -34,8 +34,8 @@ fun NotesApp(repository: NotesRepository) {
         }
         if (isAddSheetVisible) {
             AddNoteSheet(
-                onSave = {
-                    scope.launch { repository.add(it) }
+                onSave = { content ->
+                    scope.launch { repository.add(content) }
                     isAddSheetVisible = false
                 },
                 onDismiss = { isAddSheetVisible = false },

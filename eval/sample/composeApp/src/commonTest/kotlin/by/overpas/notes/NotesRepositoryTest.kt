@@ -1,48 +1,60 @@
 package by.overpas.notes
 
+import by.overpas.notes.db.Note
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class NotesRepositoryTest : NotesTestBase() {
 
+    private val sut = SqlDelightNotesRepository(testDriver())
+
+    @AfterTest
+    fun tearDown() {
+        sut.close()
+    }
+
     @Test
     fun emptyByDefault() = runTest {
-        val repository = SqlDelightNotesRepository(testDriver())
+        val expected = emptyList<Note>()
 
-        assertEquals(emptyList(), repository.notes().first())
+        val actual = sut.notes().first()
+
+        assertEquals(expected, actual)
     }
 
     @Test
     fun addedNoteIsStored() = runTest {
-        val repository = SqlDelightNotesRepository(testDriver())
+        val expected = listOf("Buy milk")
 
-        repository.add("Buy milk")
+        sut.add("Buy milk")
+        val actual = sut.notes().first().map { it.content }
 
-        assertEquals(listOf("Buy milk"), repository.notes().first().map { it.content })
+        assertEquals(expected, actual)
     }
 
     @Test
     fun notesAreOrderedNewestFirst() = runTest {
-        val repository = SqlDelightNotesRepository(testDriver())
+        val expected = listOf("Second", "First")
 
-        repository.add("First")
-        repository.add("Second")
+        sut.add("First")
+        sut.add("Second")
+        val actual = sut.notes().first().map { it.content }
 
-        assertEquals(listOf("Second", "First"), repository.notes().first().map { it.content })
+        assertEquals(expected, actual)
     }
 
     @Test
     fun updatedNoteKeepsItsId() = runTest {
-        val repository = SqlDelightNotesRepository(testDriver())
-        repository.add("Draft")
-        val note = repository.notes().first().single()
+        sut.add("Draft")
+        val note = sut.notes().first().single()
+        val expected = note.copy(content = "Final")
 
-        repository.update(note.id, "Final")
+        sut.update(note.id, "Final")
+        val actual = sut.notes().first().single()
 
-        val updated = repository.notes().first().single()
-        assertEquals(note.id, updated.id)
-        assertEquals("Final", updated.content)
+        assertEquals(expected, actual)
     }
 }

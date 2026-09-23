@@ -56,6 +56,9 @@ kotlin {
         iosMain.dependencies {
             implementation(libs.sqldelight.driver.native)
         }
+        commonTest {
+            kotlin.srcDir("src/uiTest/kotlin")
+        }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
@@ -77,5 +80,4 @@ sqldelight {
             packageName.set("by.overpas.notes.db")
         }
     }
-    linkSqlite.set(false)
 }
