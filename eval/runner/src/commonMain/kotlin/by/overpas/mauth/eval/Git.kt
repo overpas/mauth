@@ -46,26 +46,24 @@ private fun String?.toLineCount(): Long = this?.toLongOrNull() ?: 0L
 internal fun removeBranch(
     project: String,
     branch: String,
-    case: Case,
-    rep: Int,
+    label: String,
 ) {
     val worktreePath = "${project.parentDir()}/$WORKTREE_PREFIX$branch"
     "git -C ${project.quoted()} worktree remove --force ${worktreePath.quoted()}".exec()
     val deletion = "git -C ${project.quoted()} branch -D $branch".exec()
     if (deletion.status == 0) {
-        printLine("${case.id} rep $rep: deleted the branch $branch")
+        printLine("$label: deleted the branch $branch")
     }
 }
 
 internal fun removeCaseWorktrees(
     project: String,
     branch: String,
-    case: Case,
-    rep: Int,
+    label: String,
 ) {
     worktrees(project)
         .filter { it.branch == branch }
-        .forEach { worktree -> removeWorktreeDir(project, worktree.path, "${case.id} rep $rep") }
+        .forEach { worktree -> removeWorktreeDir(project, worktree.path, label) }
 }
 
 internal fun removeNewWorktrees(

@@ -30,3 +30,18 @@ tasks.withType<Detekt>().configureEach {
         checkstyle.required = false
     }
 }
+
+val typeResolutionTasks = tasks.withType<Detekt>().matching {
+    it.name != "detekt" && !it.name.endsWith("SourceSet")
+}
+
+typeResolutionTasks.configureEach {
+    val buildDir = layout.buildDirectory.get().asFile
+    buildUponDefaultConfig = false
+    config.setFrom(rootProject.layout.projectDirectory.file("config/detekt/detekt-type-resolution.yml"))
+    exclude { it.file.startsWith(buildDir) }
+}
+
+tasks.named("detekt") {
+    dependsOn(typeResolutionTasks)
+}

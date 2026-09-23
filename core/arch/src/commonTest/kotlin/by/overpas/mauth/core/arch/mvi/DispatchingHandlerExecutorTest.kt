@@ -47,7 +47,7 @@ class DispatchingHandlerExecutorTest {
 
     @Test
     fun `an intent goes to the handler registered for its own class`() = runTest {
-        val sut = dispatchingHandlerExecutor<TestIntent, TestAction, String, String, String>(
+        val sut = DispatchingHandlerExecutor<TestIntent, TestAction, String, String, String>(
             executionScope = CoroutineScope(Dispatchers.Unconfined),
             mainDispatcher = Dispatchers.Unconfined,
             intentHandlers = mapOf(
@@ -80,7 +80,7 @@ class DispatchingHandlerExecutorTest {
 
     @Test
     fun `an intent with no handler registered changes nothing`() = runTest {
-        val sut = dispatchingHandlerExecutor<TestIntent, TestAction, String, String, String>(
+        val sut = DispatchingHandlerExecutor<TestIntent, TestAction, String, String, String>(
             executionScope = CoroutineScope(Dispatchers.Unconfined),
             mainDispatcher = Dispatchers.Unconfined,
         )
@@ -95,7 +95,7 @@ class DispatchingHandlerExecutorTest {
 
     @Test
     fun `an action goes to the handler registered for its own class`() = runTest {
-        val sut = dispatchingHandlerExecutor<TestIntent, TestAction, String, String, String>(
+        val sut = DispatchingHandlerExecutor<TestIntent, TestAction, String, String, String>(
             executionScope = CoroutineScope(Dispatchers.Unconfined),
             mainDispatcher = Dispatchers.Unconfined,
             actionHandlers = mapOf(
@@ -114,7 +114,7 @@ class DispatchingHandlerExecutorTest {
 
     @Test
     fun `an action with no handler registered changes nothing`() = runTest {
-        val sut = dispatchingHandlerExecutor<TestIntent, TestAction, String, String, String>(
+        val sut = DispatchingHandlerExecutor<TestIntent, TestAction, String, String, String>(
             executionScope = CoroutineScope(Dispatchers.Unconfined),
             mainDispatcher = Dispatchers.Unconfined,
         )
@@ -129,7 +129,7 @@ class DispatchingHandlerExecutorTest {
 
     @Test
     fun `an action a handler forwards reaches the callbacks`() = runTest {
-        val sut = dispatchingHandlerExecutor<TestIntent, TestAction, String, String, String>(
+        val sut = DispatchingHandlerExecutor<TestIntent, TestAction, String, String, String>(
             executionScope = CoroutineScope(Dispatchers.Unconfined),
             mainDispatcher = Dispatchers.Unconfined,
             actionHandlers = mapOf(
@@ -147,7 +147,7 @@ class DispatchingHandlerExecutorTest {
 
     @Test
     fun `a label a handler publishes reaches the callbacks`() = runTest {
-        val sut = dispatchingHandlerExecutor<TestIntent, TestAction, String, String, String>(
+        val sut = DispatchingHandlerExecutor<TestIntent, TestAction, String, String, String>(
             executionScope = CoroutineScope(Dispatchers.Unconfined),
             mainDispatcher = Dispatchers.Unconfined,
             actionHandlers = mapOf(
@@ -165,7 +165,7 @@ class DispatchingHandlerExecutorTest {
 
     @Test
     fun `a handler reads the state the callbacks hold`() = runTest {
-        val sut = dispatchingHandlerExecutor<TestIntent, TestAction, String, String, String>(
+        val sut = DispatchingHandlerExecutor<TestIntent, TestAction, String, String, String>(
             executionScope = CoroutineScope(Dispatchers.Unconfined),
             mainDispatcher = Dispatchers.Unconfined,
             actionHandlers = mapOf(
@@ -184,7 +184,7 @@ class DispatchingHandlerExecutorTest {
     @Test
     fun `disposing cancels the scope handlers run in`() = runTest {
         val executionScope = CoroutineScope(Dispatchers.Unconfined)
-        val sut = dispatchingHandlerExecutor<TestIntent, TestAction, String, String, String>(
+        val sut = DispatchingHandlerExecutor<TestIntent, TestAction, String, String, String>(
             executionScope = executionScope,
             mainDispatcher = Dispatchers.Unconfined,
         )
