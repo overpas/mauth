@@ -42,7 +42,7 @@ class AddManualComponentTest {
             ),
         )
 
-    private val component: AddManualComponent by lazy { graph.componentFactory.create(componentContext) }
+    private val sut: AddManualComponent by lazy { graph.componentFactory.create(componentContext) }
 
     @BeforeTest
     fun setup() {
@@ -58,7 +58,7 @@ class AddManualComponentTest {
     fun `initial state is empty`() {
         val expected = AddManualState()
 
-        val actual = component.state.value
+        val actual = sut.state.value
 
         assertEquals(expected, actual)
     }
@@ -66,12 +66,12 @@ class AddManualComponentTest {
     @Test
     fun `name is updated`() = runTest(testDispatcher) {
         val expected = "name"
-        backgroundScope.launch { component.state.collect { } }
+        backgroundScope.launch { sut.state.collect { } }
         runCurrent()
 
-        component.onNameChanged("name")
+        sut.onNameChanged("name")
         advanceUntilIdle()
-        val actual = component.state.value.name
+        val actual = sut.state.value.name
 
         assertEquals(expected, actual)
     }
@@ -79,12 +79,12 @@ class AddManualComponentTest {
     @Test
     fun `issuer is updated`() = runTest(testDispatcher) {
         val expected = "issuer"
-        backgroundScope.launch { component.state.collect { } }
+        backgroundScope.launch { sut.state.collect { } }
         runCurrent()
 
-        component.onIssuerChanged("issuer")
+        sut.onIssuerChanged("issuer")
         advanceUntilIdle()
-        val actual = component.state.value.issuer
+        val actual = sut.state.value.issuer
 
         assertEquals(expected, actual)
     }
@@ -92,12 +92,12 @@ class AddManualComponentTest {
     @Test
     fun `note is updated`() = runTest(testDispatcher) {
         val expected = "note"
-        backgroundScope.launch { component.state.collect { } }
+        backgroundScope.launch { sut.state.collect { } }
         runCurrent()
 
-        component.onNoteChanged("note")
+        sut.onNoteChanged("note")
         advanceUntilIdle()
-        val actual = component.state.value.note
+        val actual = sut.state.value.note
 
         assertEquals(expected, actual)
     }
@@ -105,134 +105,134 @@ class AddManualComponentTest {
     @Test
     fun `secret is updated`() = runTest(testDispatcher) {
         val expected = "secret"
-        backgroundScope.launch { component.state.collect { } }
+        backgroundScope.launch { sut.state.collect { } }
         runCurrent()
 
-        component.onSecretChanged("secret")
+        sut.onSecretChanged("secret")
         advanceUntilIdle()
-        val actual = component.state.value.secret
+        val actual = sut.state.value.secret
 
         assertEquals(expected, actual)
     }
 
     @Test
     fun `additional fields are shown when additional properties clicked`() = runTest(testDispatcher) {
-        backgroundScope.launch { component.state.collect { } }
+        backgroundScope.launch { sut.state.collect { } }
         runCurrent()
 
-        component.onAdditionalPropertiesClick()
+        sut.onAdditionalPropertiesClick()
         advanceUntilIdle()
-        val actual = component.state.value.showAdditionalProperties
+        val actual = sut.state.value.showAdditionalProperties
 
         assertEquals(true, actual)
     }
 
     @Test
     fun `type is updated`() = runTest(testDispatcher) {
-        backgroundScope.launch { component.state.collect { } }
+        backgroundScope.launch { sut.state.collect { } }
         runCurrent()
 
-        component.onSelectType(OtpType.HOTP)
+        sut.onSelectType(OtpType.HOTP)
         advanceUntilIdle()
-        val actual = component.state.value.type
+        val actual = sut.state.value.type
 
         assertEquals(OtpType.HOTP, actual)
     }
 
     @Test
     fun `hashing algorithm is updated`() = runTest(testDispatcher) {
-        backgroundScope.launch { component.state.collect { } }
+        backgroundScope.launch { sut.state.collect { } }
         runCurrent()
 
-        component.onSelectHashingAlgorithm(HashingAlgorithm.SHA256)
+        sut.onSelectHashingAlgorithm(HashingAlgorithm.SHA256)
         advanceUntilIdle()
-        val actual = component.state.value.hashingAlgorithm
+        val actual = sut.state.value.hashingAlgorithm
 
         assertEquals(HashingAlgorithm.SHA256, actual)
     }
 
     @Test
     fun `period is updated`() = runTest(testDispatcher) {
-        backgroundScope.launch { component.state.collect { } }
+        backgroundScope.launch { sut.state.collect { } }
         runCurrent()
 
-        component.onPeriodChanged(60.seconds)
+        sut.onPeriodChanged(60.seconds)
         advanceUntilIdle()
-        val actual = component.state.value.period
+        val actual = sut.state.value.period
 
         assertEquals(60.seconds, actual)
     }
 
     @Test
     fun `counter is updated`() = runTest(testDispatcher) {
-        backgroundScope.launch { component.state.collect { } }
+        backgroundScope.launch { sut.state.collect { } }
         runCurrent()
 
-        component.onCounterChanged(5L)
+        sut.onCounterChanged(5L)
         advanceUntilIdle()
-        val actual = component.state.value.counter
+        val actual = sut.state.value.counter
 
         assertEquals(5L, actual)
     }
 
     @Test
     fun `digits is updated`() = runTest(testDispatcher) {
-        backgroundScope.launch { component.state.collect { } }
+        backgroundScope.launch { sut.state.collect { } }
         runCurrent()
 
-        component.onDigitsChanged(8)
+        sut.onDigitsChanged(8)
         advanceUntilIdle()
-        val actual = component.state.value.digits
+        val actual = sut.state.value.digits
 
         assertEquals(8, actual)
     }
 
     @Test
     fun `name error is set when name is empty`() = runTest(testDispatcher) {
-        backgroundScope.launch { component.state.collect { } }
+        backgroundScope.launch { sut.state.collect { } }
         runCurrent()
 
-        component.onNameChanged("")
+        sut.onNameChanged("")
         advanceUntilIdle()
-        val actual = component.state.value.nameError
+        val actual = sut.state.value.nameError
 
         assertEquals(NameError.Empty, actual)
     }
 
     @Test
     fun `name error is cleared when name becomes valid`() = runTest(testDispatcher) {
-        backgroundScope.launch { component.state.collect { } }
+        backgroundScope.launch { sut.state.collect { } }
         runCurrent()
 
-        component.onNameChanged("")
+        sut.onNameChanged("")
         advanceUntilIdle()
-        component.onNameChanged("GitHub")
+        sut.onNameChanged("GitHub")
         advanceUntilIdle()
-        val actual = component.state.value.nameError
+        val actual = sut.state.value.nameError
 
         assertEquals(null, actual)
     }
 
     @Test
     fun `counter is emptied`() = runTest(testDispatcher) {
-        backgroundScope.launch { component.state.collect { } }
+        backgroundScope.launch { sut.state.collect { } }
         runCurrent()
 
-        component.onCounterChanged(null)
+        sut.onCounterChanged(null)
         advanceUntilIdle()
-        val actual = component.state.value.counter
+        val actual = sut.state.value.counter
 
         assertEquals(null, actual)
     }
 
     @Test
     fun `counter error is set when counter is emptied`() = runTest(testDispatcher) {
-        backgroundScope.launch { component.state.collect { } }
+        backgroundScope.launch { sut.state.collect { } }
         runCurrent()
 
-        component.onCounterChanged(null)
+        sut.onCounterChanged(null)
         advanceUntilIdle()
-        val actual = component.state.value.counterError
+        val actual = sut.state.value.counterError
 
         assertEquals(CounterError.Empty, actual)
     }
@@ -240,136 +240,136 @@ class AddManualComponentTest {
     @Test
     fun `counter error is set when counter does not fit into Int`() = runTest(testDispatcher) {
         val expected = CounterError.OutOfRange(min = 0L, max = 2_147_483_647L)
-        backgroundScope.launch { component.state.collect { } }
+        backgroundScope.launch { sut.state.collect { } }
         runCurrent()
 
-        component.onCounterChanged(2_147_483_648L)
+        sut.onCounterChanged(2_147_483_648L)
         advanceUntilIdle()
-        val actual = component.state.value.counterError
+        val actual = sut.state.value.counterError
 
         assertEquals(expected, actual)
     }
 
     @Test
     fun `counter error is cleared when counter becomes valid`() = runTest(testDispatcher) {
-        backgroundScope.launch { component.state.collect { } }
+        backgroundScope.launch { sut.state.collect { } }
         runCurrent()
 
-        component.onCounterChanged(2_147_483_648L)
+        sut.onCounterChanged(2_147_483_648L)
         advanceUntilIdle()
-        component.onCounterChanged(5L)
+        sut.onCounterChanged(5L)
         advanceUntilIdle()
-        val actual = component.state.value.counterError
+        val actual = sut.state.value.counterError
 
         assertEquals(null, actual)
     }
 
     @Test
     fun `save is disabled initially`() = runTest(testDispatcher) {
-        backgroundScope.launch { component.state.collect { } }
+        backgroundScope.launch { sut.state.collect { } }
         runCurrent()
 
-        val actual = component.state.value.canSave
+        val actual = sut.state.value.canSave
 
         assertFalse(actual)
     }
 
     @Test
     fun `save is disabled when only name is entered`() = runTest(testDispatcher) {
-        backgroundScope.launch { component.state.collect { } }
+        backgroundScope.launch { sut.state.collect { } }
         runCurrent()
 
-        component.onNameChanged("GitHub")
+        sut.onNameChanged("GitHub")
         advanceUntilIdle()
-        val actual = component.state.value.canSave
+        val actual = sut.state.value.canSave
 
         assertFalse(actual)
     }
 
     @Test
     fun `save is disabled when only secret is entered`() = runTest(testDispatcher) {
-        backgroundScope.launch { component.state.collect { } }
+        backgroundScope.launch { sut.state.collect { } }
         runCurrent()
 
-        component.onSecretChanged("JBSWY3DPFQQHO33SNRSCC")
+        sut.onSecretChanged("JBSWY3DPFQQHO33SNRSCC")
         advanceUntilIdle()
-        val actual = component.state.value.canSave
+        val actual = sut.state.value.canSave
 
         assertFalse(actual)
     }
 
     @Test
     fun `save is disabled when secret is not a valid Base32 string`() = runTest(testDispatcher) {
-        backgroundScope.launch { component.state.collect { } }
+        backgroundScope.launch { sut.state.collect { } }
         runCurrent()
 
-        component.onNameChanged("GitHub")
+        sut.onNameChanged("GitHub")
         advanceUntilIdle()
-        component.onSecretChanged("Hello, World!")
+        sut.onSecretChanged("Hello, World!")
         advanceUntilIdle()
-        val actual = component.state.value.canSave
+        val actual = sut.state.value.canSave
 
         assertFalse(actual)
     }
 
     @Test
     fun `save is enabled when name and valid secret are entered`() = runTest(testDispatcher) {
-        backgroundScope.launch { component.state.collect { } }
+        backgroundScope.launch { sut.state.collect { } }
         runCurrent()
 
-        component.onNameChanged("GitHub")
+        sut.onNameChanged("GitHub")
         advanceUntilIdle()
-        component.onSecretChanged("JBSWY3DPFQQHO33SNRSCC")
+        sut.onSecretChanged("JBSWY3DPFQQHO33SNRSCC")
         advanceUntilIdle()
-        val actual = component.state.value.canSave
+        val actual = sut.state.value.canSave
 
         assertTrue(actual)
     }
 
     @Test
     fun `save is disabled when HOTP counter is emptied`() = runTest(testDispatcher) {
-        backgroundScope.launch { component.state.collect { } }
+        backgroundScope.launch { sut.state.collect { } }
         runCurrent()
 
-        component.onNameChanged("GitHub")
+        sut.onNameChanged("GitHub")
         advanceUntilIdle()
-        component.onSecretChanged("JBSWY3DPFQQHO33SNRSCC")
+        sut.onSecretChanged("JBSWY3DPFQQHO33SNRSCC")
         advanceUntilIdle()
-        component.onSelectType(OtpType.HOTP)
+        sut.onSelectType(OtpType.HOTP)
         advanceUntilIdle()
-        component.onCounterChanged(null)
+        sut.onCounterChanged(null)
         advanceUntilIdle()
-        val actual = component.state.value.canSave
+        val actual = sut.state.value.canSave
 
         assertFalse(actual)
     }
 
     @Test
     fun `save is enabled when TOTP is selected after HOTP counter was emptied`() = runTest(testDispatcher) {
-        backgroundScope.launch { component.state.collect { } }
+        backgroundScope.launch { sut.state.collect { } }
         runCurrent()
 
-        component.onNameChanged("GitHub")
+        sut.onNameChanged("GitHub")
         advanceUntilIdle()
-        component.onSecretChanged("JBSWY3DPFQQHO33SNRSCC")
+        sut.onSecretChanged("JBSWY3DPFQQHO33SNRSCC")
         advanceUntilIdle()
-        component.onSelectType(OtpType.HOTP)
+        sut.onSelectType(OtpType.HOTP)
         advanceUntilIdle()
-        component.onCounterChanged(null)
+        sut.onCounterChanged(null)
         advanceUntilIdle()
-        component.onSelectType(OtpType.TOTP)
+        sut.onSelectType(OtpType.TOTP)
         advanceUntilIdle()
-        val actual = component.state.value.canSave
+        val actual = sut.state.value.canSave
 
         assertTrue(actual)
     }
 
     @Test
     fun `DB is not empty when save button is clicked`() = runTest(testDispatcher) {
-        backgroundScope.launch { component.state.collect { } }
+        backgroundScope.launch { sut.state.collect { } }
         runCurrent()
 
-        component.onSaveClick()
+        sut.onSaveClick()
         advanceUntilIdle()
         val actual = otpDb.otpInfos.isEmpty()
 
@@ -378,10 +378,10 @@ class AddManualComponentTest {
 
     @Test
     fun `navigator is invoked when save button is clicked`() = runTest(testDispatcher) {
-        backgroundScope.launch { component.state.collect { } }
+        backgroundScope.launch { sut.state.collect { } }
         runCurrent()
 
-        component.onSaveClick()
+        sut.onSaveClick()
         advanceUntilIdle()
 
         assertTrue(navigator.navigateToMainMenuCalled)

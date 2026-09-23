@@ -278,13 +278,13 @@ internal class TotpGeneratorTest {
                 secret = testData.secret,
                 period = testData.period,
             )
-            val generator = createDynamicGraph<TotpGeneratorTestGraph>(
+            val sut = createDynamicGraph<TotpGeneratorTestGraph>(
                 TotpGeneratorTestGraph.FakeBindings(
                     currentTimeInstant = Instant.fromEpochSeconds(testData.epochSeconds),
                 ),
             ).generator
 
-            val actual = generator.generate(config)
+            val actual = sut.generate(config)
 
             assertEquals(testData.expected, actual, "$config at ${testData.epochSeconds}")
         }

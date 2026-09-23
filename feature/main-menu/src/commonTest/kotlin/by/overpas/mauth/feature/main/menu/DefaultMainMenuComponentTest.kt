@@ -44,10 +44,10 @@ class DefaultMainMenuComponentTest {
 
     @Test
     fun `onAddClick invokes navigator`() = runTest(testDispatcher) {
-        val component = graph.componentFactory.create(DefaultComponentContext(LifecycleRegistry()))
+        val sut = graph.componentFactory.create(DefaultComponentContext(LifecycleRegistry()))
         runCurrent()
 
-        component.onAddClick()
+        sut.onAddClick()
         advanceUntilIdle()
 
         assertTrue(fakeMainMenuNavigator.navigateToAddManuallyCalled)

@@ -21,7 +21,7 @@ internal class OnSecretChangeHandlerTest {
         context = testDispatcher,
     )
     private val secretValidator = SecretValidator()
-    private val handler = OnSecretChangeHandler(
+    private val sut = OnSecretChangeHandler(
         secretValidator = secretValidator,
     )
 
@@ -29,7 +29,7 @@ internal class OnSecretChangeHandlerTest {
     fun `Message OnSecretChange is dispatched`() = with(testSafeCoroutineExecutorScope) {
         val expected = Message.SecretChanged("JBSWY3DPFQQHO33SNRSCC")
 
-        handler.runWith(Intent.OnSecretChange("JBSWY3DPFQQHO33SNRSCC"))
+        sut.runWith(Intent.OnSecretChange("JBSWY3DPFQQHO33SNRSCC"))
         testDispatcher.scheduler.runCurrent()
 
         assertContains(dispatchedMessages, expected)
@@ -39,7 +39,7 @@ internal class OnSecretChangeHandlerTest {
     fun `Message OnSecretErrorChange Empty dispatched when secret is empty`() = with(testSafeCoroutineExecutorScope) {
         val expected = Message.SecretErrorChanged(SecretError.Empty)
 
-        handler.runWith(Intent.OnSecretChange(""))
+        sut.runWith(Intent.OnSecretChange(""))
         testDispatcher.scheduler.runCurrent()
 
         assertContains(dispatchedMessages, expected)
@@ -50,7 +50,7 @@ internal class OnSecretChangeHandlerTest {
         with(testSafeCoroutineExecutorScope) {
             val expected = Message.SecretErrorChanged(SecretError.InvalidBase32)
 
-            handler.runWith(Intent.OnSecretChange("Hello, World!"))
+            sut.runWith(Intent.OnSecretChange("Hello, World!"))
             testDispatcher.scheduler.runCurrent()
 
             assertContains(dispatchedMessages, expected)

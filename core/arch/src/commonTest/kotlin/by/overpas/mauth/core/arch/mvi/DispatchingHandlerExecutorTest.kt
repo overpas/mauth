@@ -47,7 +47,7 @@ class DispatchingHandlerExecutorTest {
 
     @Test
     fun `an intent goes to the handler registered for its own class`() = runTest {
-        val executor = dispatchingHandlerExecutor<TestIntent, TestAction, String, String, String>(
+        val sut = dispatchingHandlerExecutor<TestIntent, TestAction, String, String, String>(
             executionScope = CoroutineScope(Dispatchers.Unconfined),
             mainDispatcher = Dispatchers.Unconfined,
             intentHandlers = mapOf(
@@ -70,32 +70,32 @@ class DispatchingHandlerExecutorTest {
             ),
         )
         val callbacks = FakeCallbacks()
-        executor.init(callbacks)
+        sut.init(callbacks)
         val expected = listOf("from second")
 
-        executor.executeIntent(TestIntent.Second)
+        sut.executeIntent(TestIntent.Second)
 
         assertEquals(expected, callbacks.messages)
     }
 
     @Test
     fun `an intent with no handler registered changes nothing`() = runTest {
-        val executor = dispatchingHandlerExecutor<TestIntent, TestAction, String, String, String>(
+        val sut = dispatchingHandlerExecutor<TestIntent, TestAction, String, String, String>(
             executionScope = CoroutineScope(Dispatchers.Unconfined),
             mainDispatcher = Dispatchers.Unconfined,
         )
         val callbacks = FakeCallbacks()
-        executor.init(callbacks)
+        sut.init(callbacks)
         val expected = emptyList<String>()
 
-        executor.executeIntent(TestIntent.First)
+        sut.executeIntent(TestIntent.First)
 
         assertEquals(expected, callbacks.messages)
     }
 
     @Test
     fun `an action goes to the handler registered for its own class`() = runTest {
-        val executor = dispatchingHandlerExecutor<TestIntent, TestAction, String, String, String>(
+        val sut = dispatchingHandlerExecutor<TestIntent, TestAction, String, String, String>(
             executionScope = CoroutineScope(Dispatchers.Unconfined),
             mainDispatcher = Dispatchers.Unconfined,
             actionHandlers = mapOf(
@@ -104,32 +104,32 @@ class DispatchingHandlerExecutorTest {
             ),
         )
         val callbacks = FakeCallbacks()
-        executor.init(callbacks)
+        sut.init(callbacks)
         val expected = listOf("from second")
 
-        executor.executeAction(TestAction.Second)
+        sut.executeAction(TestAction.Second)
 
         assertEquals(expected, callbacks.messages)
     }
 
     @Test
     fun `an action with no handler registered changes nothing`() = runTest {
-        val executor = dispatchingHandlerExecutor<TestIntent, TestAction, String, String, String>(
+        val sut = dispatchingHandlerExecutor<TestIntent, TestAction, String, String, String>(
             executionScope = CoroutineScope(Dispatchers.Unconfined),
             mainDispatcher = Dispatchers.Unconfined,
         )
         val callbacks = FakeCallbacks()
-        executor.init(callbacks)
+        sut.init(callbacks)
         val expected = emptyList<String>()
 
-        executor.executeAction(TestAction.First)
+        sut.executeAction(TestAction.First)
 
         assertEquals(expected, callbacks.messages)
     }
 
     @Test
     fun `an action a handler forwards reaches the callbacks`() = runTest {
-        val executor = dispatchingHandlerExecutor<TestIntent, TestAction, String, String, String>(
+        val sut = dispatchingHandlerExecutor<TestIntent, TestAction, String, String, String>(
             executionScope = CoroutineScope(Dispatchers.Unconfined),
             mainDispatcher = Dispatchers.Unconfined,
             actionHandlers = mapOf(
@@ -137,17 +137,17 @@ class DispatchingHandlerExecutorTest {
             ),
         )
         val callbacks = FakeCallbacks()
-        executor.init(callbacks)
+        sut.init(callbacks)
         val expected = listOf<TestAction>(TestAction.Second)
 
-        executor.executeAction(TestAction.First)
+        sut.executeAction(TestAction.First)
 
         assertEquals(expected, callbacks.actions)
     }
 
     @Test
     fun `a label a handler publishes reaches the callbacks`() = runTest {
-        val executor = dispatchingHandlerExecutor<TestIntent, TestAction, String, String, String>(
+        val sut = dispatchingHandlerExecutor<TestIntent, TestAction, String, String, String>(
             executionScope = CoroutineScope(Dispatchers.Unconfined),
             mainDispatcher = Dispatchers.Unconfined,
             actionHandlers = mapOf(
@@ -155,17 +155,17 @@ class DispatchingHandlerExecutorTest {
             ),
         )
         val callbacks = FakeCallbacks()
-        executor.init(callbacks)
+        sut.init(callbacks)
         val expected = listOf("published")
 
-        executor.executeAction(TestAction.First)
+        sut.executeAction(TestAction.First)
 
         assertEquals(expected, callbacks.labels)
     }
 
     @Test
     fun `a handler reads the state the callbacks hold`() = runTest {
-        val executor = dispatchingHandlerExecutor<TestIntent, TestAction, String, String, String>(
+        val sut = dispatchingHandlerExecutor<TestIntent, TestAction, String, String, String>(
             executionScope = CoroutineScope(Dispatchers.Unconfined),
             mainDispatcher = Dispatchers.Unconfined,
             actionHandlers = mapOf(
@@ -173,10 +173,10 @@ class DispatchingHandlerExecutorTest {
             ),
         )
         val callbacks = FakeCallbacks(state = "held state")
-        executor.init(callbacks)
+        sut.init(callbacks)
         val expected = listOf("held state")
 
-        executor.executeAction(TestAction.First)
+        sut.executeAction(TestAction.First)
 
         assertEquals(expected, callbacks.messages)
     }
@@ -184,13 +184,13 @@ class DispatchingHandlerExecutorTest {
     @Test
     fun `disposing cancels the scope handlers run in`() = runTest {
         val executionScope = CoroutineScope(Dispatchers.Unconfined)
-        val executor = dispatchingHandlerExecutor<TestIntent, TestAction, String, String, String>(
+        val sut = dispatchingHandlerExecutor<TestIntent, TestAction, String, String, String>(
             executionScope = executionScope,
             mainDispatcher = Dispatchers.Unconfined,
         )
-        executor.init(FakeCallbacks())
+        sut.init(FakeCallbacks())
 
-        executor.dispose()
+        sut.dispose()
 
         assertFalse(executionScope.isActive)
     }

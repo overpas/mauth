@@ -21,7 +21,7 @@ internal class OnCounterChangeHandlerTest {
         context = testDispatcher,
     )
     private val counterValidator = CounterValidator()
-    private val handler = OnCounterChangeHandler(
+    private val sut = OnCounterChangeHandler(
         counterValidator = counterValidator,
     )
 
@@ -29,7 +29,7 @@ internal class OnCounterChangeHandlerTest {
     fun `Message CounterChanged is dispatched`() = with(testSafeCoroutineExecutorScope) {
         val expected = Message.CounterChanged(5L)
 
-        handler.runWith(Intent.OnCounterChange(5L))
+        sut.runWith(Intent.OnCounterChange(5L))
         testDispatcher.scheduler.runCurrent()
 
         assertContains(dispatchedMessages, expected)
@@ -39,7 +39,7 @@ internal class OnCounterChangeHandlerTest {
     fun `Message CounterErrorChanged null dispatched when counter is valid`() = with(testSafeCoroutineExecutorScope) {
         val expected = Message.CounterErrorChanged(null)
 
-        handler.runWith(Intent.OnCounterChange(5L))
+        sut.runWith(Intent.OnCounterChange(5L))
         testDispatcher.scheduler.runCurrent()
 
         assertContains(dispatchedMessages, expected)
@@ -49,7 +49,7 @@ internal class OnCounterChangeHandlerTest {
     fun `Message CounterChanged null is dispatched when field is emptied`() = with(testSafeCoroutineExecutorScope) {
         val expected = Message.CounterChanged(null)
 
-        handler.runWith(Intent.OnCounterChange(null))
+        sut.runWith(Intent.OnCounterChange(null))
         testDispatcher.scheduler.runCurrent()
 
         assertContains(dispatchedMessages, expected)
@@ -59,7 +59,7 @@ internal class OnCounterChangeHandlerTest {
     fun `Message CounterErrorChanged Empty dispatched when field is emptied`() = with(testSafeCoroutineExecutorScope) {
         val expected = Message.CounterErrorChanged(CounterError.Empty)
 
-        handler.runWith(Intent.OnCounterChange(null))
+        sut.runWith(Intent.OnCounterChange(null))
         testDispatcher.scheduler.runCurrent()
 
         assertContains(dispatchedMessages, expected)
@@ -71,7 +71,7 @@ internal class OnCounterChangeHandlerTest {
             val error = CounterError.OutOfRange(min = 0L, max = 2_147_483_647L)
             val expected = Message.CounterErrorChanged(error)
 
-            handler.runWith(Intent.OnCounterChange(2_147_483_648L))
+            sut.runWith(Intent.OnCounterChange(2_147_483_648L))
             testDispatcher.scheduler.runCurrent()
 
             assertContains(dispatchedMessages, expected)

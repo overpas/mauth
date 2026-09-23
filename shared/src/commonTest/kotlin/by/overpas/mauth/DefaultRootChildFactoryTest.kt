@@ -10,7 +10,7 @@ import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import dev.zacsweers.metro.createGraphFactory
 import kotlin.reflect.KClass
 import kotlin.test.Test
-import kotlin.test.assertFailsWith
+import kotlin.test.assertIs
 import kotlin.test.assertSame
 
 internal class DefaultRootChildFactoryTest {
@@ -30,7 +30,7 @@ internal class DefaultRootChildFactoryTest {
         component = PreviewAddManualComponent(),
     )
 
-    private val factory = DefaultRootChildFactory(
+    private val sut = DefaultRootChildFactory(
         childBuilders = mapOf<KClass<*>, RootChildBuilder>(
             Config.MainMenu::class to RootChildBuilder { _, _ -> mainMenuChild },
             Config.AddManual::class to RootChildBuilder { _, _ -> addManualChild },
@@ -39,7 +39,7 @@ internal class DefaultRootChildFactoryTest {
 
     @Test
     fun `MainMenu config builds the main menu child`() {
-        val actual = factory.createChild(
+        val actual = sut.createChild(
             config = Config.MainMenu,
             componentContext = DefaultComponentContext(LifecycleRegistry()),
             rootGraphProviders = rootGraphProviders,
@@ -50,7 +50,7 @@ internal class DefaultRootChildFactoryTest {
 
     @Test
     fun `AddManual config builds the add manual child`() {
-        val actual = factory.createChild(
+        val actual = sut.createChild(
             config = Config.AddManual,
             componentContext = DefaultComponentContext(LifecycleRegistry()),
             rootGraphProviders = rootGraphProviders,
@@ -61,16 +61,18 @@ internal class DefaultRootChildFactoryTest {
 
     @Test
     fun `an unregistered config fails`() {
-        val emptyFactory = DefaultRootChildFactory(
+        val sut = DefaultRootChildFactory(
             childBuilders = emptyMap(),
         )
 
-        assertFailsWith<NoSuchElementException> {
-            emptyFactory.createChild(
+        val actual = runCatching {
+            sut.createChild(
                 config = Config.AddManual,
                 componentContext = DefaultComponentContext(LifecycleRegistry()),
                 rootGraphProviders = rootGraphProviders,
             )
-        }
+        }.exceptionOrNull()
+
+        assertIs<NoSuchElementException>(actual)
     }
 }

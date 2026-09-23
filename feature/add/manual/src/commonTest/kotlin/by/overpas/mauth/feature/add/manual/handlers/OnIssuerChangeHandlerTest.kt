@@ -18,13 +18,13 @@ internal class OnIssuerChangeHandlerTest {
         stateFlow = stateFlow,
         context = testDispatcher,
     )
-    private val handler = OnIssuerChangeHandler()
+    private val sut = OnIssuerChangeHandler()
 
     @Test
     fun `Message OnIssuerChange is dispatched`() = with(testSafeCoroutineExecutorScope) {
         val expected = Message.IssuerChanged("issuer")
 
-        handler.runWith(Intent.OnIssuerChange("issuer"))
+        sut.runWith(Intent.OnIssuerChange("issuer"))
         testDispatcher.scheduler.runCurrent()
 
         assertContains(dispatchedMessages, expected)

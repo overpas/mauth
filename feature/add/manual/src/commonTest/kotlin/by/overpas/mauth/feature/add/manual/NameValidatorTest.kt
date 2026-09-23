@@ -6,13 +6,13 @@ import kotlin.test.assertNull
 
 class NameValidatorTest {
 
-    private val validator = NameValidator()
+    private val sut = NameValidator()
 
     @Test
     fun `name is valid`() {
         val name = "GitHub"
 
-        val error = validator.validate(name)
+        val error = sut.validate(name)
 
         assertNull(error)
     }
@@ -21,7 +21,7 @@ class NameValidatorTest {
     fun `name is empty`() {
         val name = ""
 
-        val error = validator.validate(name)
+        val error = sut.validate(name)
 
         assertEquals(NameError.Empty, error)
     }
@@ -30,7 +30,7 @@ class NameValidatorTest {
     fun `name is blank`() {
         val name = "   "
 
-        val error = validator.validate(name)
+        val error = sut.validate(name)
 
         assertEquals(NameError.Empty, error)
     }

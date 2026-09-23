@@ -15,7 +15,7 @@ import kotlin.time.Duration.Companion.seconds
 
 class OtpEntryMapperTest {
 
-    private val mapper = OtpEntryMapper()
+    private val sut = OtpEntryMapper()
 
     @Test
     fun `totp entry mapped to otp info`() {
@@ -296,7 +296,7 @@ class OtpEntryMapperTest {
                 ),
             ),
         ).forEach { (entry, expected) ->
-            val actual = mapper.map(entry)
+            val actual = sut.map(entry)
 
             assertEquals(expected, actual)
         }
@@ -581,7 +581,7 @@ class OtpEntryMapperTest {
                 ),
             ),
         ).forEach { (entry, expected) ->
-            val actual = mapper.map(entry)
+            val actual = sut.map(entry)
 
             assertEquals(expected, actual)
         }
@@ -669,7 +669,7 @@ class OtpEntryMapperTest {
                 usageCount = 0,
             ),
         ).forEach { entry ->
-            val actual = mapper.map(entry)
+            val actual = sut.map(entry)
 
             assertNull(actual)
         }
@@ -731,7 +731,7 @@ class OtpEntryMapperTest {
                 usageCount = 0,
             ),
         ).forEach { entry ->
-            val actual = mapper.map(entry)
+            val actual = sut.map(entry)
 
             assertNull(actual)
         }
@@ -1016,7 +1016,7 @@ class OtpEntryMapperTest {
                 usageCount = 42,
             ),
         ).forEach { (info, expected) ->
-            val actual = mapper.map(info)
+            val actual = sut.map(info)
             val expectedWithActualSecret = expected.copy(secret = actual.secret)
 
             assertContentEquals(expected.secret, actual.secret)
@@ -1253,7 +1253,7 @@ class OtpEntryMapperTest {
                 usageCount = 42,
             ),
         ).forEach { (info, expected) ->
-            val actual = mapper.map(info)
+            val actual = sut.map(info)
             val expectedWithActualSecret = expected.copy(secret = actual.secret)
 
             assertContentEquals(expected.secret, actual.secret)

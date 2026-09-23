@@ -22,7 +22,7 @@ class DefaultRootComponentTest {
     private val rootGraph = createGraphFactory<RootGraph.Factory>()
         .create(context, FakeRootDependencies())
 
-    private val component by lazy {
+    private val sut by lazy {
         rootGraph.rootComponent
     }
 
@@ -38,7 +38,7 @@ class DefaultRootComponentTest {
 
     @Test
     fun `initial child equals main menu`() {
-        val actual = component.stack.value
+        val actual = sut.stack.value
             .items
             .first()
             .instance
