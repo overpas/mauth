@@ -22,7 +22,7 @@ import androidx.compose.ui.semantics.semantics
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun <T> EnumDropdownField(
+fun <T : Any> EnumDropdownField(
     selectedItem: T,
     allItems: List<T>,
     fieldTag: String,
@@ -32,11 +32,11 @@ fun <T> EnumDropdownField(
     toText: @Composable (T) -> String = { it.toString() },
     onSelectItem: (T) -> Unit = {},
 ) {
-    var expanded by remember { mutableStateOf(false) }
-    val iconRotation by animateFloatAsState(if (expanded) 180f else 0f)
+    var isExpanded by remember { mutableStateOf(false) }
+    val iconRotation by animateFloatAsState(if (isExpanded) 180f else 0f)
     ExposedDropdownMenuBox(
-        expanded = expanded,
-        onExpandedChange = { expanded = it },
+        expanded = isExpanded,
+        onExpandedChange = { isExpanded = it },
         modifier = modifier,
     ) {
         TextField(
@@ -57,19 +57,19 @@ fun <T> EnumDropdownField(
                 .testTag(fieldTag),
         )
         ExposedDropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false },
+            expanded = isExpanded,
+            onDismissRequest = { isExpanded = false },
             modifier = Modifier
                 .testTag(menuTag)
                 .semantics {
-                    if (expanded) {
+                    if (isExpanded) {
                         collapse {
-                            expanded = false
+                            isExpanded = false
                             true
                         }
                     } else {
                         expand {
-                            expanded = true
+                            isExpanded = true
                             true
                         }
                     }
@@ -79,7 +79,7 @@ fun <T> EnumDropdownField(
                 DropdownMenuItem(
                     onClick = {
                         onSelectItem(otpType)
-                        expanded = false
+                        isExpanded = false
                     },
                     text = {
                         Text(toText(otpType))

@@ -102,7 +102,7 @@ private fun AddManualContent(
         ) {
             Text(text = stringResource(Res.string.add_manual_additional_properties_title))
         }
-        if (state.showAdditionalProperties) {
+        if (state.areAdditionalPropertiesShown) {
             Column(
                 modifier = Modifier.fillMaxWidth().testTag(AddManualTags.ADDITIONAL_PROPERTIES_CONTAINER),
             ) {
@@ -143,7 +143,7 @@ private fun AddManualContent(
         }
         Button(
             onClick = onSaveClick,
-            enabled = state.canSave,
+            enabled = state.isSaveEnabled,
             modifier = Modifier.testTag(AddManualTags.SAVE_BUTTON),
         ) {
             Text(text = stringResource(Res.string.add_manual_save_button_label))

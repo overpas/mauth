@@ -24,11 +24,12 @@ internal interface SavedStateFileSerializer {
 internal class JsonSavedStateFileSerializer(private val json: Json) : SavedStateFileSerializer {
 
     override fun deserialize(file: File): SerializableContainer? = file.takeIf(File::exists)
-        ?.inputStream()
-        ?.use { input ->
-            runCatching {
-                json.decodeFromStream(SerializableContainer.serializer(), input)
-            }.getOrNull()
+        ?.let { existing ->
+            existing.inputStream().use { input ->
+                runCatching {
+                    json.decodeFromStream(SerializableContainer.serializer(), input)
+                }.getOrNull()
+            }
         }
 
     override fun serialize(

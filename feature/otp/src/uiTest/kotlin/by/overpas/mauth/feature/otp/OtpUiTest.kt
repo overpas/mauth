@@ -39,7 +39,7 @@ class OtpUiTest : ComposeUiTestBase() {
                         ),
                     ),
                     mainDispatcher = Dispatchers.Main,
-                    computationDispatcher = Dispatchers.Unconfined,
+                    computationDispatcher = Dispatchers.Main,
                 ),
         )
     private val component = graph.componentFactory.create(componentContext)

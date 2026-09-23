@@ -16,14 +16,14 @@ interface RootComponent {
 
     val stack: Value<ChildStack<*, Child>>
 
-    sealed class Child {
+    sealed interface Child {
 
         class MainMenu(
             val component: MainMenuComponent,
             val otpComponent: OtpComponent,
-        ) : Child()
+        ) : Child
 
-        class AddManual(val component: AddManualComponent) : Child()
+        class AddManual(val component: AddManualComponent) : Child
     }
 }
 

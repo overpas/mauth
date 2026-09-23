@@ -13,11 +13,13 @@ object RootPage {
     private val children = hasTestTag(RootTags.CHILDREN)
 
     @OptIn(ExperimentalTestApi::class)
-    fun ComposeUiTest.setContent(component: RootComponent) = setContent {
-        RootUi(
-            component = component,
-            modifier = Modifier.fillMaxSize(),
-        )
+    fun ComposeUiTest.setContent(component: RootComponent) {
+        setContent {
+            RootUi(
+                component = component,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
     }
 
     fun assertChildrenDisplayed() {

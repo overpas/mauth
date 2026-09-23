@@ -15,11 +15,13 @@ object MainMenuPage {
     private val addButton = hasTestTag(MainMenuTags.ADD_BUTTON)
 
     @OptIn(ExperimentalTestApi::class)
-    fun ComposeUiTest.setContent(component: MainMenuComponent) = setContent {
-        MainMenuUi(
-            component = component,
-            modifier = Modifier.fillMaxSize(),
-        )
+    fun ComposeUiTest.setContent(component: MainMenuComponent) {
+        setContent {
+            MainMenuUi(
+                component = component,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
     }
 
     fun clickAddButton() {

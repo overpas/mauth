@@ -57,7 +57,7 @@ class MainMenuUiTest : ComposeUiTestBase() {
             clickAddButton()
             awaitIdle()
 
-            assertTrue(fakeMainMenuNavigator.navigateToAddManuallyCalled)
+            assertTrue(fakeMainMenuNavigator.isNavigateToAddManuallyCalled)
         }
     }
 }

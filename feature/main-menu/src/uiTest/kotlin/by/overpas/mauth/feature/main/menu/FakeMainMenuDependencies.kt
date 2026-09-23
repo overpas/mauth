@@ -16,9 +16,9 @@ internal class FakeMainMenuRootDependencies(override val navigator: MainMenuNavi
 
 internal class FakeMainMenuNavigator : MainMenuNavigator {
 
-    var navigateToAddManuallyCalled = false
+    var isNavigateToAddManuallyCalled = false
 
     override fun navigateToAddManually() {
-        navigateToAddManuallyCalled = true
+        isNavigateToAddManuallyCalled = true
     }
 }

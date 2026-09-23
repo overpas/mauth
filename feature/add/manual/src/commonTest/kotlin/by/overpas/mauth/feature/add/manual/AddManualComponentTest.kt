@@ -116,9 +116,9 @@ class AddManualComponentTest {
 
         sut.onAdditionalPropertiesClick()
         advanceUntilIdle()
-        val actual = sut.state.value.showAdditionalProperties
+        val areAdditionalPropertiesShown = sut.state.value.areAdditionalPropertiesShown
 
-        assertEquals(true, actual)
+        assertEquals(true, areAdditionalPropertiesShown)
     }
 
     @Test
@@ -251,9 +251,9 @@ class AddManualComponentTest {
     fun `save is disabled initially`() = runTest(testDispatcher) {
         sut.state.collectCurrentOnBackground()
 
-        val actual = sut.state.value.canSave
+        val isSaveEnabled = sut.state.value.isSaveEnabled
 
-        assertFalse(actual)
+        assertFalse(isSaveEnabled)
     }
 
     @Test
@@ -262,9 +262,9 @@ class AddManualComponentTest {
 
         sut.onNameChanged("GitHub")
         advanceUntilIdle()
-        val actual = sut.state.value.canSave
+        val isSaveEnabled = sut.state.value.isSaveEnabled
 
-        assertFalse(actual)
+        assertFalse(isSaveEnabled)
     }
 
     @Test
@@ -273,9 +273,9 @@ class AddManualComponentTest {
 
         sut.onSecretChanged("JBSWY3DPFQQHO33SNRSCC")
         advanceUntilIdle()
-        val actual = sut.state.value.canSave
+        val isSaveEnabled = sut.state.value.isSaveEnabled
 
-        assertFalse(actual)
+        assertFalse(isSaveEnabled)
     }
 
     @Test
@@ -286,9 +286,9 @@ class AddManualComponentTest {
         advanceUntilIdle()
         sut.onSecretChanged("Hello, World!")
         advanceUntilIdle()
-        val actual = sut.state.value.canSave
+        val isSaveEnabled = sut.state.value.isSaveEnabled
 
-        assertFalse(actual)
+        assertFalse(isSaveEnabled)
     }
 
     @Test
@@ -299,9 +299,9 @@ class AddManualComponentTest {
         advanceUntilIdle()
         sut.onSecretChanged("JBSWY3DPFQQHO33SNRSCC")
         advanceUntilIdle()
-        val actual = sut.state.value.canSave
+        val isSaveEnabled = sut.state.value.isSaveEnabled
 
-        assertTrue(actual)
+        assertTrue(isSaveEnabled)
     }
 
     @Test
@@ -316,9 +316,9 @@ class AddManualComponentTest {
         advanceUntilIdle()
         sut.onCounterChanged(null)
         advanceUntilIdle()
-        val actual = sut.state.value.canSave
+        val isSaveEnabled = sut.state.value.isSaveEnabled
 
-        assertFalse(actual)
+        assertFalse(isSaveEnabled)
     }
 
     @Test
@@ -335,9 +335,9 @@ class AddManualComponentTest {
         advanceUntilIdle()
         sut.onSelectType(OtpType.TOTP)
         advanceUntilIdle()
-        val actual = sut.state.value.canSave
+        val isSaveEnabled = sut.state.value.isSaveEnabled
 
-        assertTrue(actual)
+        assertTrue(isSaveEnabled)
     }
 
     @Test
@@ -346,9 +346,9 @@ class AddManualComponentTest {
 
         sut.onSaveClick()
         advanceUntilIdle()
-        val actual = otpDb.otpInfos.isEmpty()
+        val isDbEmpty = otpDb.otpInfos.isEmpty()
 
-        assertFalse(actual)
+        assertFalse(isDbEmpty)
     }
 
     @Test
@@ -358,6 +358,6 @@ class AddManualComponentTest {
         sut.onSaveClick()
         advanceUntilIdle()
 
-        assertTrue(navigator.navigateToMainMenuCalled)
+        assertTrue(navigator.isNavigateToMainMenuCalled)
     }
 }

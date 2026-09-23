@@ -2,8 +2,8 @@ package by.overpas.mauth.core.arch.mvi
 
 import com.arkivanov.mvikotlin.core.store.Executor
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -48,8 +48,8 @@ class DispatchingHandlerExecutorTest {
     @Test
     fun `an intent goes to the handler registered for its own class`() = runTest {
         val sut = DispatchingHandlerExecutor<TestIntent, TestAction, String, String, String>(
-            executionScope = CoroutineScope(Dispatchers.Unconfined),
-            mainDispatcher = Dispatchers.Unconfined,
+            executionScope = CoroutineScope(UnconfinedTestDispatcher()),
+            mainDispatcher = UnconfinedTestDispatcher(),
             intentHandlers = mapOf(
                 TestIntent.First::class to object :
                     IntentHandler<String, String, TestAction, String, TestIntent> {
@@ -81,8 +81,8 @@ class DispatchingHandlerExecutorTest {
     @Test
     fun `an intent with no handler registered changes nothing`() = runTest {
         val sut = DispatchingHandlerExecutor<TestIntent, TestAction, String, String, String>(
-            executionScope = CoroutineScope(Dispatchers.Unconfined),
-            mainDispatcher = Dispatchers.Unconfined,
+            executionScope = CoroutineScope(UnconfinedTestDispatcher()),
+            mainDispatcher = UnconfinedTestDispatcher(),
         )
         val callbacks = FakeCallbacks()
         sut.init(callbacks)
@@ -96,8 +96,8 @@ class DispatchingHandlerExecutorTest {
     @Test
     fun `an action goes to the handler registered for its own class`() = runTest {
         val sut = DispatchingHandlerExecutor<TestIntent, TestAction, String, String, String>(
-            executionScope = CoroutineScope(Dispatchers.Unconfined),
-            mainDispatcher = Dispatchers.Unconfined,
+            executionScope = CoroutineScope(UnconfinedTestDispatcher()),
+            mainDispatcher = UnconfinedTestDispatcher(),
             actionHandlers = mapOf(
                 TestAction.First::class to ActionHandler { dispatch("from first") },
                 TestAction.Second::class to ActionHandler { dispatch("from second") },
@@ -115,8 +115,8 @@ class DispatchingHandlerExecutorTest {
     @Test
     fun `an action with no handler registered changes nothing`() = runTest {
         val sut = DispatchingHandlerExecutor<TestIntent, TestAction, String, String, String>(
-            executionScope = CoroutineScope(Dispatchers.Unconfined),
-            mainDispatcher = Dispatchers.Unconfined,
+            executionScope = CoroutineScope(UnconfinedTestDispatcher()),
+            mainDispatcher = UnconfinedTestDispatcher(),
         )
         val callbacks = FakeCallbacks()
         sut.init(callbacks)
@@ -130,8 +130,8 @@ class DispatchingHandlerExecutorTest {
     @Test
     fun `an action a handler forwards reaches the callbacks`() = runTest {
         val sut = DispatchingHandlerExecutor<TestIntent, TestAction, String, String, String>(
-            executionScope = CoroutineScope(Dispatchers.Unconfined),
-            mainDispatcher = Dispatchers.Unconfined,
+            executionScope = CoroutineScope(UnconfinedTestDispatcher()),
+            mainDispatcher = UnconfinedTestDispatcher(),
             actionHandlers = mapOf(
                 TestAction.First::class to ActionHandler { forward(TestAction.Second) },
             ),
@@ -148,8 +148,8 @@ class DispatchingHandlerExecutorTest {
     @Test
     fun `a label a handler publishes reaches the callbacks`() = runTest {
         val sut = DispatchingHandlerExecutor<TestIntent, TestAction, String, String, String>(
-            executionScope = CoroutineScope(Dispatchers.Unconfined),
-            mainDispatcher = Dispatchers.Unconfined,
+            executionScope = CoroutineScope(UnconfinedTestDispatcher()),
+            mainDispatcher = UnconfinedTestDispatcher(),
             actionHandlers = mapOf(
                 TestAction.First::class to ActionHandler { publish("published") },
             ),
@@ -166,8 +166,8 @@ class DispatchingHandlerExecutorTest {
     @Test
     fun `a handler reads the state the callbacks hold`() = runTest {
         val sut = DispatchingHandlerExecutor<TestIntent, TestAction, String, String, String>(
-            executionScope = CoroutineScope(Dispatchers.Unconfined),
-            mainDispatcher = Dispatchers.Unconfined,
+            executionScope = CoroutineScope(UnconfinedTestDispatcher()),
+            mainDispatcher = UnconfinedTestDispatcher(),
             actionHandlers = mapOf(
                 TestAction.First::class to ActionHandler { dispatch(state()) },
             ),
@@ -183,10 +183,10 @@ class DispatchingHandlerExecutorTest {
 
     @Test
     fun `disposing cancels the scope handlers run in`() = runTest {
-        val executionScope = CoroutineScope(Dispatchers.Unconfined)
+        val executionScope = CoroutineScope(UnconfinedTestDispatcher())
         val sut = DispatchingHandlerExecutor<TestIntent, TestAction, String, String, String>(
             executionScope = executionScope,
-            mainDispatcher = Dispatchers.Unconfined,
+            mainDispatcher = UnconfinedTestDispatcher(),
         )
         sut.init(FakeCallbacks())
 

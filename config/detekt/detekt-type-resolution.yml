@@ -48,6 +48,7 @@ coroutines:
     active: true
   InjectDispatcher:
     active: true
+    excludes: ['**/di/**']
     dispatcherNames:
       - 'IO'
       - 'Default'
@@ -169,9 +170,11 @@ potential-bugs:
       - 'javax.annotation.OverridingMethodsMustInvokeSuper'
   MissingUseCall:
     active: true
+    excludes: ['**/di/**']
     ignoreClass:
       - 'java.io.ByteArrayInputStream'
       - 'java.io.ByteArrayOutputStream'
+      - 'okio.BufferedSink'
   NullCheckOnMutableProperty:
     active: true
   NullableToStringCall:

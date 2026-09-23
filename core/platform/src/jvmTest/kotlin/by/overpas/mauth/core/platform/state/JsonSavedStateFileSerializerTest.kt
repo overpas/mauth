@@ -28,13 +28,13 @@ class JsonSavedStateFileSerializerTest {
         val restored = StateKeeperDispatcher(savedState = sut.deserialize(file))
         val actual = object {
             val value1 = restored.consume("key1", String.serializer())
-            val value2 = restored.consume("key2", Boolean.serializer())
+            val isValue2 = restored.consume("key2", Boolean.serializer())
             val value3 = restored.consume("key3", Double.serializer())
         }
 
         assertOn(actual) {
             assertEquals("value1", value1)
-            assertEquals(false, value2)
+            assertEquals(false, isValue2)
             assertEquals(0.003, value3)
         }
     }

@@ -20,7 +20,7 @@ internal object AddManualStore {
         val secret: String = "",
         val secretError: SecretError? = null,
         val note: String = "",
-        val showAdditionalProperties: Boolean = false,
+        val areAdditionalPropertiesShown: Boolean = false,
         val type: OtpType = OtpType.TOTP,
         val hashingAlgorithm: HashingAlgorithm = HashingAlgorithm.SHA1,
         val period: Duration = 30.seconds,
@@ -29,7 +29,7 @@ internal object AddManualStore {
         val digits: Int = 6,
     ) {
 
-        val canSave: Boolean
+        val isSaveEnabled: Boolean
             get() = name.isNotBlank() && nameError == null &&
                 secret.isNotBlank() && secretError == null &&
                 when (type) {
@@ -38,63 +38,63 @@ internal object AddManualStore {
                 }
     }
 
-    sealed class Intent {
+    sealed interface Intent {
 
-        data class OnNameChange(val name: String) : Intent()
+        data class OnNameChange(val name: String) : Intent
 
-        data class OnIssuerChange(val issuer: String) : Intent()
+        data class OnIssuerChange(val issuer: String) : Intent
 
-        data class OnSecretChange(val secret: String) : Intent()
+        data class OnSecretChange(val secret: String) : Intent
 
-        data class OnNoteChange(val note: String) : Intent()
+        data class OnNoteChange(val note: String) : Intent
 
-        data object OnAdditionalPropertiesClick : Intent()
+        data object OnAdditionalPropertiesClick : Intent
 
-        data class OnTypeChange(val type: OtpType) : Intent()
+        data class OnTypeChange(val type: OtpType) : Intent
 
-        data class OnHashingAlgorithmChange(val hashingAlgorithm: HashingAlgorithm) : Intent()
+        data class OnHashingAlgorithmChange(val hashingAlgorithm: HashingAlgorithm) : Intent
 
-        data class OnPeriodChange(val period: Duration) : Intent()
+        data class OnPeriodChange(val period: Duration) : Intent
 
-        data class OnCounterChange(val counter: Long?) : Intent()
+        data class OnCounterChange(val counter: Long?) : Intent
 
-        data class OnDigitsChange(val digits: Int) : Intent()
+        data class OnDigitsChange(val digits: Int) : Intent
 
-        data object OnSaveClick : Intent()
+        data object OnSaveClick : Intent
     }
 
-    sealed class Label {
+    sealed interface Label {
 
-        data object OnSaved : Label()
+        data object OnSaved : Label
     }
 
-    internal sealed class Message {
+    internal sealed interface Message {
 
-        data class NameChanged(val name: String) : Message()
+        data class NameChanged(val name: String) : Message
 
-        data class NameErrorChanged(val error: NameError?) : Message()
+        data class NameErrorChanged(val error: NameError?) : Message
 
-        data class IssuerChanged(val issuer: String) : Message()
+        data class IssuerChanged(val issuer: String) : Message
 
-        data class SecretChanged(val secret: String) : Message()
+        data class SecretChanged(val secret: String) : Message
 
-        data class SecretErrorChanged(val error: SecretError?) : Message()
+        data class SecretErrorChanged(val error: SecretError?) : Message
 
-        data class NoteChanged(val note: String) : Message()
+        data class NoteChanged(val note: String) : Message
 
-        data object ToggleAdditionalProperties : Message()
+        data object ToggleAdditionalProperties : Message
 
-        data class TypeChanged(val type: OtpType) : Message()
+        data class TypeChanged(val type: OtpType) : Message
 
-        data class HashingAlgorithmChanged(val hashingAlgorithm: HashingAlgorithm) : Message()
+        data class HashingAlgorithmChanged(val hashingAlgorithm: HashingAlgorithm) : Message
 
-        data class PeriodChanged(val period: Duration) : Message()
+        data class PeriodChanged(val period: Duration) : Message
 
-        data class CounterChanged(val counter: Long?) : Message()
+        data class CounterChanged(val counter: Long?) : Message
 
-        data class CounterErrorChanged(val error: CounterError?) : Message()
+        data class CounterErrorChanged(val error: CounterError?) : Message
 
-        data class DigitsChanged(val digits: Int) : Message()
+        data class DigitsChanged(val digits: Int) : Message
     }
 
     internal val reducer = Reducer<State, Message> { msg ->
@@ -105,7 +105,7 @@ internal object AddManualStore {
             is Message.SecretChanged -> copy(secret = msg.secret)
             is Message.SecretErrorChanged -> copy(secretError = msg.error)
             is Message.NoteChanged -> copy(note = msg.note)
-            is Message.ToggleAdditionalProperties -> copy(showAdditionalProperties = !showAdditionalProperties)
+            is Message.ToggleAdditionalProperties -> copy(areAdditionalPropertiesShown = !areAdditionalPropertiesShown)
             is Message.TypeChanged -> copy(type = msg.type)
             is Message.HashingAlgorithmChanged -> copy(hashingAlgorithm = msg.hashingAlgorithm)
             is Message.PeriodChanged -> copy(period = msg.period)

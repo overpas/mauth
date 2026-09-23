@@ -20,8 +20,7 @@ private fun worktree(record: String): Worktree? {
         ?.removePrefix("worktree ")
         ?: return null
     val branch = lines.firstOrNull { it.startsWith("branch ") }
-        ?.removePrefix("branch ")
-        ?.removePrefix("refs/heads/")
+        ?.let { line -> line.removePrefix("branch ").removePrefix("refs/heads/") }
     return Worktree(path = path, branch = branch)
 }
 

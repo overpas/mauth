@@ -20,12 +20,9 @@ internal class ComputeOtpHandler(
         launch {
             otpDb.all()
                 .collect { otpInfos ->
-                    otpInfos.firstOrNull()
-                        ?.config
-                        ?.let(otpGenerator::generate)
-                        ?.let { otp ->
-                            safeDispatch(Message.OtpUpdated(otp))
-                        }
+                    otpInfos.firstOrNull()?.let { otpInfo ->
+                        safeDispatch(Message.OtpUpdated(otpGenerator.generate(otpInfo.config)))
+                    }
                 }
         }
     }

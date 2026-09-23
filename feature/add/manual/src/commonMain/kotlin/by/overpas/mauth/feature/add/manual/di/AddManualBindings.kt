@@ -24,63 +24,63 @@ import dev.zacsweers.metro.ClassKey
 import dev.zacsweers.metro.IntoMap
 
 @BindingContainer
-internal abstract class AddManualBindings {
+internal interface AddManualBindings {
 
     @Binds
-    abstract val DefaultAddManualComponent.Factory.bind: AddManualComponent.Factory
+    val DefaultAddManualComponent.Factory.bind: AddManualComponent.Factory
 
     @Binds
     @IntoMap
     @ClassKey(Intent.OnNameChange::class)
-    abstract val OnNameChangeHandler.bind: IntentHandler<State, Message, Nothing, Label, Intent>
+    val OnNameChangeHandler.bind: IntentHandler<State, Message, Nothing, Label, Intent>
 
     @Binds
     @IntoMap
     @ClassKey(Intent.OnIssuerChange::class)
-    abstract val OnIssuerChangeHandler.bind: IntentHandler<State, Message, Nothing, Label, Intent>
+    val OnIssuerChangeHandler.bind: IntentHandler<State, Message, Nothing, Label, Intent>
 
     @Binds
     @IntoMap
     @ClassKey(Intent.OnSecretChange::class)
-    abstract val OnSecretChangeHandler.bind: IntentHandler<State, Message, Nothing, Label, Intent>
+    val OnSecretChangeHandler.bind: IntentHandler<State, Message, Nothing, Label, Intent>
 
     @Binds
     @IntoMap
     @ClassKey(Intent.OnNoteChange::class)
-    abstract val OnNoteChangeHandler.bind: IntentHandler<State, Message, Nothing, Label, Intent>
+    val OnNoteChangeHandler.bind: IntentHandler<State, Message, Nothing, Label, Intent>
 
     @Binds
     @IntoMap
     @ClassKey(Intent.OnAdditionalPropertiesClick::class)
-    abstract val OnAdditionalPropertiesClickHandler.bind: IntentHandler<State, Message, Nothing, Label, Intent>
+    val OnAdditionalPropertiesClickHandler.bind: IntentHandler<State, Message, Nothing, Label, Intent>
 
     @Binds
     @IntoMap
     @ClassKey(Intent.OnTypeChange::class)
-    abstract val OnTypeChangeHandler.bind: IntentHandler<State, Message, Nothing, Label, Intent>
+    val OnTypeChangeHandler.bind: IntentHandler<State, Message, Nothing, Label, Intent>
 
     @Binds
     @IntoMap
     @ClassKey(Intent.OnHashingAlgorithmChange::class)
-    abstract val OnHashingAlgorithmChangeHandler.bind: IntentHandler<State, Message, Nothing, Label, Intent>
+    val OnHashingAlgorithmChangeHandler.bind: IntentHandler<State, Message, Nothing, Label, Intent>
 
     @Binds
     @IntoMap
     @ClassKey(Intent.OnPeriodChange::class)
-    abstract val OnPeriodChangeHandler.bind: IntentHandler<State, Message, Nothing, Label, Intent>
+    val OnPeriodChangeHandler.bind: IntentHandler<State, Message, Nothing, Label, Intent>
 
     @Binds
     @IntoMap
     @ClassKey(Intent.OnCounterChange::class)
-    abstract val OnCounterChangeHandler.bind: IntentHandler<State, Message, Nothing, Label, Intent>
+    val OnCounterChangeHandler.bind: IntentHandler<State, Message, Nothing, Label, Intent>
 
     @Binds
     @IntoMap
     @ClassKey(Intent.OnDigitsChange::class)
-    abstract val OnDigitsChangeHandler.bind: IntentHandler<State, Message, Nothing, Label, Intent>
+    val OnDigitsChangeHandler.bind: IntentHandler<State, Message, Nothing, Label, Intent>
 
     @Binds
     @IntoMap
     @ClassKey(Intent.OnSaveClick::class)
-    abstract val OnSaveClickHandler.bind: IntentHandler<State, Message, Nothing, Label, Intent>
+    val OnSaveClickHandler.bind: IntentHandler<State, Message, Nothing, Label, Intent>
 }

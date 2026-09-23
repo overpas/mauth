@@ -58,23 +58,23 @@ internal class CaseProgress(
     }
 }
 
-internal sealed class BaselineState {
+internal sealed interface BaselineState {
 
-    abstract val description: String
+    val description: String
 
-    class Updated(path: String) : BaselineState() {
+    class Updated(path: String) : BaselineState {
 
         override val description: String =
             "The baseline is updated: $path"
     }
 
-    class Kept(path: String) : BaselineState() {
+    class Kept(path: String) : BaselineState {
 
         override val description: String =
             "The baseline is not updated. Add --write-baseline to update $path"
     }
 
-    object KeptForOneCase : BaselineState() {
+    object KeptForOneCase : BaselineState {
 
         override val description: String =
             "The baseline is not updated, because --case ignores --write-baseline"

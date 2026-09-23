@@ -14,14 +14,14 @@ data class AddManualState(
     val secret: String = "",
     val secretError: SecretError? = null,
     val note: String = "",
-    val showAdditionalProperties: Boolean = false,
+    val areAdditionalPropertiesShown: Boolean = false,
     val type: OtpType = OtpType.TOTP,
     val hashingAlgorithm: HashingAlgorithm = HashingAlgorithm.SHA1,
     val period: Duration = 30.seconds,
     val counter: Long? = 0L,
     val counterError: CounterError? = null,
     val digits: Int = 6,
-    val canSave: Boolean = false,
+    val isSaveEnabled: Boolean = false,
 ) {
 
     internal constructor(state: AddManualStore.State) : this(
@@ -31,13 +31,13 @@ data class AddManualState(
         secret = state.secret,
         secretError = state.secretError,
         note = state.note,
-        showAdditionalProperties = state.showAdditionalProperties,
+        areAdditionalPropertiesShown = state.areAdditionalPropertiesShown,
         type = state.type,
         hashingAlgorithm = state.hashingAlgorithm,
         period = state.period,
         counter = state.counter,
         counterError = state.counterError,
         digits = state.digits,
-        canSave = state.canSave,
+        isSaveEnabled = state.isSaveEnabled,
     )
 }

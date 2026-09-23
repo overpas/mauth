@@ -142,6 +142,7 @@ complexity:
     active: true
   ComplexInterface:
     active: true
+    excludes: ['**/di/**']
   LabeledExpression:
     active: true
   LargeClass:

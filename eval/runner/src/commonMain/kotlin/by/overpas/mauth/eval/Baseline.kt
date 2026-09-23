@@ -54,7 +54,6 @@ private fun baselineLines(path: String): List<String> {
     if (!FileSystem.SYSTEM.exists(baselinePath)) return emptyList()
     return runCatching { FileSystem.SYSTEM.read(baselinePath) { readUtf8() } }
         .getOrNull()
-        ?.lines()
-        ?.filter { it.isNotBlank() }
+        ?.let { text -> text.lines().filter { it.isNotBlank() } }
         .orEmpty()
 }

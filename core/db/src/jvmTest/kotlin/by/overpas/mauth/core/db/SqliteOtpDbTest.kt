@@ -6,8 +6,8 @@ import by.overpas.mauth.core.otp.OtpInfo
 import by.overpas.mauth.core.otp.Secret
 import by.overpas.mauth.core.otp.TotpConfig
 import by.overpas.mauth.core.test.assertOn
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import java.io.File
@@ -28,17 +28,18 @@ class SqliteOtpDbTest {
     )
     private val queries = OtpEntriesQueries(sqlDriver)
     private val mapper = OtpEntryMapper()
+    private val testDispatcher = UnconfinedTestDispatcher()
 
     private val sut = SqliteOtpDb(
         otpEntriesQueries = queries,
         mapper = mapper,
-        ioDispatcher = Dispatchers.IO,
-        computationDispatcher = Dispatchers.Default,
+        ioDispatcher = testDispatcher,
+        computationDispatcher = testDispatcher,
     )
 
     @Test
-    fun `observe all otp empty`() = runTest {
-        val expected = listOf<OtpInfo>()
+    fun `observe all otp empty`() = runTest(testDispatcher) {
+        val expected = emptyList<OtpInfo>()
 
         val actual = sut.all().first()
 
@@ -46,8 +47,8 @@ class SqliteOtpDbTest {
     }
 
     @Test
-    fun `get all otp empty`() = runTest {
-        val expected = listOf<OtpInfo>()
+    fun `get all otp empty`() = runTest(testDispatcher) {
+        val expected = emptyList<OtpInfo>()
 
         val actual = sut.getAll()
 
@@ -55,7 +56,7 @@ class SqliteOtpDbTest {
     }
 
     @Test
-    fun `otp inserted`() = runTest {
+    fun `otp inserted`() = runTest(testDispatcher) {
         val codeEntry = OtpInfo(
             id = Uuid.random().toHexString(),
             config = TotpConfig(
@@ -78,7 +79,7 @@ class SqliteOtpDbTest {
     }
 
     @Test
-    fun `an unreadable row does not deny the readable ones`() = runTest {
+    fun `an unreadable row does not deny the readable ones`() = runTest(testDispatcher) {
         queries.insertOtpEntry(
             id = "readable-one",
             otpType = "TOTP",
@@ -129,7 +130,7 @@ class SqliteOtpDbTest {
     }
 
     @Test
-    fun `a row with an unknown hashing algorithm does not deny the readable ones`() = runTest {
+    fun `a row with an unknown hashing algorithm does not deny the readable ones`() = runTest(testDispatcher) {
         queries.insertOtpEntry(
             id = "readable",
             otpType = "TOTP",
