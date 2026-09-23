@@ -289,7 +289,7 @@ style:
   UnnecessaryReversed:
     active: true
   UnusedImport:
-    active: true
+    active: false
     additionalOperatorSet: []
   UnusedPrivateFunction:
     active: true
