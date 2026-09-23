@@ -41,7 +41,7 @@ class ComputeOtpHandlerTest {
             context = testDispatcher,
         )
 
-    private val handler = ComputeOtpHandler(
+    private val sut = ComputeOtpHandler(
         otpDb = otpDb,
         otpGenerator = otpGenerator,
     )
@@ -50,7 +50,7 @@ class ComputeOtpHandlerTest {
     fun `Message OtpUpdated dispatched`() = with(testSafeCoroutineExecutorScope) {
         val expected = Message.OtpUpdated("123456")
 
-        handler.runWith(Action.ComputeOtp)
+        sut.runWith(Action.ComputeOtp)
         testDispatcher.scheduler.runCurrent()
 
         assertContains(dispatchedMessages, expected)

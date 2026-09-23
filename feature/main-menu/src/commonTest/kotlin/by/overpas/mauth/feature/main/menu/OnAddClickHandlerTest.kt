@@ -15,11 +15,11 @@ class OnAddClickHandlerTest {
             stateFlow = stateFlow,
             context = testDispatcher,
         )
-    private val handler = OnAddClickHandler()
+    private val sut = OnAddClickHandler()
 
     @Test
     fun `OnNavigateToAddManually Label is published on OnAddClicked Intent`() = with(testSafeCoroutineExecutorScope) {
-        handler.runWith(MainMenuStore.Intent.OnAddClicked)
+        sut.runWith(MainMenuStore.Intent.OnAddClicked)
 
         assertContains(publishedLabels, MainMenuStore.Label.OnNavigateToAddManually)
     }

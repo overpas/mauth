@@ -27,7 +27,7 @@ internal class RootAddManualNavigatorTest {
     private lateinit var mainMenuNavigator: MainMenuNavigator
 
     @Inject
-    private lateinit var navigator: AddManualNavigator
+    private lateinit var sut: AddManualNavigator
 
     @BeforeTest
     fun setup() {
@@ -38,7 +38,7 @@ internal class RootAddManualNavigatorTest {
     fun `navigateToMainMenu returns to MainMenu in RootNavigator`() {
         mainMenuNavigator.navigateToAddManually()
 
-        navigator.navigateToMainMenu()
+        sut.navigateToMainMenu()
         val actual = rootNavigator.stack.value
             .active
             .instance
@@ -50,7 +50,7 @@ internal class RootAddManualNavigatorTest {
     fun `navigateToMainMenu leaves a single entry on the stack`() {
         mainMenuNavigator.navigateToAddManually()
 
-        navigator.navigateToMainMenu()
+        sut.navigateToMainMenu()
         val actual = rootNavigator.stack.value
             .items
             .size

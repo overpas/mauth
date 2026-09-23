@@ -13,20 +13,20 @@ internal class FileStateSaverTest {
     private val savedStateFile = File("test_saved_state.dat")
     private val savedStateFileSerializer = JsonSavedStateFileSerializer(json)
 
-    private val stateSaver = FileStateSaver(
+    private val sut = FileStateSaver(
         file = savedStateFile,
         savedStateFileSerializer = savedStateFileSerializer,
     )
 
     @Test
     fun `state is saved to file`() {
-        stateSaver.apply {
+        sut.apply {
             register("key1", String.serializer()) { "value1" }
             register("key2", Boolean.serializer()) { false }
             register("key3", Double.serializer()) { 0.003 }
         }
 
-        stateSaver.saveState()
+        sut.saveState()
         val actual = savedStateFile.readText()
 
         assertTrue { actual.isNotEmpty() }

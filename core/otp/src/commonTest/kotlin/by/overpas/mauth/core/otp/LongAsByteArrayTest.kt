@@ -16,7 +16,9 @@ internal class LongAsByteArrayTest {
             Long.MAX_VALUE to byteArrayOf(127, -1, -1, -1, -1, -1, -1, -1),
             Long.MIN_VALUE to byteArrayOf(-128, 0, 0, 0, 0, 0, 0, 0),
         ).forEach { (long, expected) ->
-            val actual = long.asByteArray()
+            val sut = Long::asByteArray
+
+            val actual = long.sut()
 
             assertContentEquals(expected, actual)
         }

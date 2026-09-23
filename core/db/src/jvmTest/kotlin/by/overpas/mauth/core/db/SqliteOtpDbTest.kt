@@ -28,7 +28,7 @@ class SqliteOtpDbTest {
     private val queries = OtpEntriesQueries(sqlDriver)
     private val mapper = OtpEntryMapper()
 
-    private val db = SqliteOtpDb(
+    private val sut = SqliteOtpDb(
         otpEntriesQueries = queries,
         mapper = mapper,
         ioDispatcher = Dispatchers.IO,
@@ -39,7 +39,7 @@ class SqliteOtpDbTest {
     fun `observe all otp empty`() = runTest {
         val expected = listOf<OtpInfo>()
 
-        val actual = db.all().first()
+        val actual = sut.all().first()
 
         assertEquals(expected, actual)
     }
@@ -48,7 +48,7 @@ class SqliteOtpDbTest {
     fun `get all otp empty`() = runTest {
         val expected = listOf<OtpInfo>()
 
-        val actual = db.getAll()
+        val actual = sut.getAll()
 
         assertEquals(expected, actual)
     }
@@ -70,8 +70,8 @@ class SqliteOtpDbTest {
         )
         val expected = listOf(codeEntry)
 
-        db.insert(codeEntry)
-        val actual = db.getAll()
+        sut.insert(codeEntry)
+        val actual = sut.getAll()
 
         assertContentEquals(expected, actual)
     }
@@ -119,8 +119,8 @@ class SqliteOtpDbTest {
         ).await()
         val expected = listOf("readable-one", "readable-two")
 
-        val observedIds = db.all().first().map(OtpInfo::id)
-        val fetchedIds = db.getAll().map(OtpInfo::id)
+        val observedIds = sut.all().first().map(OtpInfo::id)
+        val fetchedIds = sut.getAll().map(OtpInfo::id)
 
         assertEquals(expected, observedIds)
         assertEquals(expected, fetchedIds)
@@ -156,8 +156,8 @@ class SqliteOtpDbTest {
         ).await()
         val expected = listOf("readable")
 
-        val observedIds = db.all().first().map(OtpInfo::id)
-        val fetchedIds = db.getAll().map(OtpInfo::id)
+        val observedIds = sut.all().first().map(OtpInfo::id)
+        val fetchedIds = sut.getAll().map(OtpInfo::id)
 
         assertEquals(expected, observedIds)
         assertEquals(expected, fetchedIds)

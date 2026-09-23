@@ -13,7 +13,7 @@ class JsonSavedStateFileSerializerTest {
     private val file = File("test_saved_state.dat")
     private val json = Json
 
-    private val serializer = JsonSavedStateFileSerializer(json)
+    private val sut = JsonSavedStateFileSerializer(json)
 
     @Test
     fun `state is serialized and deserialized`() {
@@ -23,8 +23,8 @@ class JsonSavedStateFileSerializerTest {
             register("key3", Double.serializer()) { 0.003 }
         }.save()
 
-        serializer.serialize(container, file)
-        val restored = StateKeeperDispatcher(savedState = serializer.deserialize(file))
+        sut.serialize(container, file)
+        val restored = StateKeeperDispatcher(savedState = sut.deserialize(file))
         val value1 = restored.consume("key1", String.serializer())
         val value2 = restored.consume("key2", Boolean.serializer())
         val value3 = restored.consume("key3", Double.serializer())

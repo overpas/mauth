@@ -39,7 +39,7 @@ class OnSaveClickHandlerTest {
             stateFlow = stateFlow,
             context = testDispatcher,
         )
-    private val handler = OnSaveClickHandler(
+    private val sut = OnSaveClickHandler(
         otpDb = otpDb,
         idGenerator = idGenerator,
     )
@@ -59,7 +59,7 @@ class OnSaveClickHandlerTest {
             ),
         )
 
-        handler.runWith(AddManualStore.Intent.OnSaveClick)
+        sut.runWith(AddManualStore.Intent.OnSaveClick)
         testDispatcher.scheduler.advanceUntilIdle()
 
         assertContains(otpDb.otpInfos, otpInfo)
@@ -67,7 +67,7 @@ class OnSaveClickHandlerTest {
 
     @Test
     fun `OnSaved Label is published`() = with(testSafeCoroutineExecutorScope) {
-        handler.runWith(AddManualStore.Intent.OnSaveClick)
+        sut.runWith(AddManualStore.Intent.OnSaveClick)
         testDispatcher.scheduler.advanceUntilIdle()
 
         assertContains(publishedLabels, AddManualStore.Label.OnSaved)

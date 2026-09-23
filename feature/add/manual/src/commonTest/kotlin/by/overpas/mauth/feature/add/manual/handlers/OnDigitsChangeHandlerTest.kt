@@ -18,13 +18,13 @@ internal class OnDigitsChangeHandlerTest {
         stateFlow = stateFlow,
         context = testDispatcher,
     )
-    private val handler = OnDigitsChangeHandler()
+    private val sut = OnDigitsChangeHandler()
 
     @Test
     fun `Message DigitsChanged is dispatched`() = with(testSafeCoroutineExecutorScope) {
         val expected = Message.DigitsChanged(8)
 
-        handler.runWith(Intent.OnDigitsChange(8))
+        sut.runWith(Intent.OnDigitsChange(8))
         testDispatcher.scheduler.runCurrent()
 
         assertContains(dispatchedMessages, expected)

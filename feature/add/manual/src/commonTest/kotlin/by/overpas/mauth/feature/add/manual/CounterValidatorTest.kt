@@ -6,13 +6,13 @@ import kotlin.test.assertNull
 
 class CounterValidatorTest {
 
-    private val validator = CounterValidator()
+    private val sut = CounterValidator()
 
     @Test
     fun `counter is valid`() {
         val counter = 42L
 
-        val error = validator.validate(counter)
+        val error = sut.validate(counter)
 
         assertNull(error)
     }
@@ -21,7 +21,7 @@ class CounterValidatorTest {
     fun `smallest allowed counter is valid`() {
         val counter = 0L
 
-        val error = validator.validate(counter)
+        val error = sut.validate(counter)
 
         assertNull(error)
     }
@@ -30,7 +30,7 @@ class CounterValidatorTest {
     fun `largest allowed counter is valid`() {
         val counter = 2_147_483_647L
 
-        val error = validator.validate(counter)
+        val error = sut.validate(counter)
 
         assertNull(error)
     }
@@ -40,7 +40,7 @@ class CounterValidatorTest {
         val expected = CounterError.OutOfRange(min = 0L, max = 2_147_483_647L)
         val counter = 2_147_483_648L
 
-        val error = validator.validate(counter)
+        val error = sut.validate(counter)
 
         assertEquals(expected, error)
     }
@@ -50,7 +50,7 @@ class CounterValidatorTest {
         val expected = CounterError.OutOfRange(min = 0L, max = 2_147_483_647L)
         val counter = 2_147_483_648L
 
-        val error = validator.validate(counter)
+        val error = sut.validate(counter)
 
         assertEquals(expected, error)
     }
@@ -59,7 +59,7 @@ class CounterValidatorTest {
     fun `counter is empty`() {
         val counter = null
 
-        val error = validator.validate(counter)
+        val error = sut.validate(counter)
 
         assertEquals(CounterError.Empty, error)
     }
@@ -69,7 +69,7 @@ class CounterValidatorTest {
         val expected = CounterError.OutOfRange(min = 0L, max = 2_147_483_647L)
         val counter = -1L
 
-        val error = validator.validate(counter)
+        val error = sut.validate(counter)
 
         assertEquals(expected, error)
     }

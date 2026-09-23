@@ -14,7 +14,7 @@ internal class HotpGeneratorTest {
 
     @Hotp
     @Inject
-    private lateinit var generator: OtpGenerator<HotpConfig>
+    private lateinit var sut: OtpGenerator<HotpConfig>
 
     @BeforeTest
     fun setup() {
@@ -122,7 +122,7 @@ internal class HotpGeneratorTest {
                 counter = 41_152_263L,
             ) to "93441116",
         ).forEach { (config, expected) ->
-            val actual = generator.generate(config)
+            val actual = sut.generate(config)
 
             assertEquals(expected, actual)
         }

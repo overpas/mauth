@@ -19,13 +19,13 @@ internal class OnPeriodChangeHandlerTest {
         stateFlow = stateFlow,
         context = testDispatcher,
     )
-    private val handler = OnPeriodChangeHandler()
+    private val sut = OnPeriodChangeHandler()
 
     @Test
     fun `Message PeriodChanged is dispatched`() = with(testSafeCoroutineExecutorScope) {
         val expected = Message.PeriodChanged(60.seconds)
 
-        handler.runWith(Intent.OnPeriodChange(60.seconds))
+        sut.runWith(Intent.OnPeriodChange(60.seconds))
         testDispatcher.scheduler.runCurrent()
 
         assertContains(dispatchedMessages, expected)

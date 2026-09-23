@@ -8,17 +8,24 @@ class Base32Test {
 
     @Test
     fun `string base32 encoded and decoded correctly`() {
+        val sut = { string: String ->
+            string.encodeToByteArray()
+                .base32EncodeNoPadding()
+                .base32DecodeNoPadding()
+                .decodeToString()
+        }
         val string = "Hello, World!"
 
-        val encoded = string.encodeToByteArray().base32EncodeNoPadding()
-        val decoded = encoded.base32DecodeNoPadding().decodeToString()
+        val actual = sut(string)
 
-        assertEquals(string, decoded)
+        assertEquals(string, actual)
     }
 
     @Test
     fun `fails to base32 decode invalid string`() {
-        val actual = runCatching { "Hello, World!".base32DecodeNoPadding() }
+        val sut = String::base32DecodeNoPadding
+
+        val actual = runCatching { "Hello, World!".sut() }
 
         assertTrue(actual.isFailure)
     }

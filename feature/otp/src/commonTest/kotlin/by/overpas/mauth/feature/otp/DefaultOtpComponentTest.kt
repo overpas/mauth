@@ -41,7 +41,7 @@ internal class DefaultOtpComponentTest {
                 computationDispatcher = testDispatcher,
             ),
         )
-    private val component by lazy { graph.componentFactory.create(componentContext) }
+    private val sut by lazy { graph.componentFactory.create(componentContext) }
 
     @BeforeTest
     fun setUpMainDispatcher() {
@@ -59,7 +59,7 @@ internal class DefaultOtpComponentTest {
 
         val actual = mutableListOf<OtpState>()
         backgroundScope.launch {
-            component.state.toCollection(actual)
+            sut.state.toCollection(actual)
         }
         runCurrent()
 

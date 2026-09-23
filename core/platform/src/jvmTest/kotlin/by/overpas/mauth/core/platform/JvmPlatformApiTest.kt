@@ -14,11 +14,11 @@ class JvmPlatformApiTest {
     private val props = Properties()
     private val savedStateFile = File("test_saved_state.dat")
 
-    private lateinit var graph: JvmPlatformGraph
+    private lateinit var sut: JvmPlatformGraph
 
     @BeforeTest
     fun setup() {
-        graph = createGraphFactory<JvmPlatformGraph.Factory>()
+        sut = createGraphFactory<JvmPlatformGraph.Factory>()
             .create(
                 properties = props,
                 savedStateFile = savedStateFile,
@@ -27,14 +27,14 @@ class JvmPlatformApiTest {
 
     @Test
     fun `properties received`() {
-        val actual = graph.properties
+        val actual = sut.properties
 
         assertEquals(props, actual)
     }
 
     @Test
     fun `StateSaver received`() {
-        val actual = graph.stateSaver
+        val actual = sut.stateSaver
 
         assertNotNull(actual)
     }

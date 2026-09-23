@@ -33,14 +33,14 @@ class StateInComponentTest {
     @Test
     fun `state flow created`() = runTest {
         with(DefaultComponentContext(LifecycleRegistry())) {
-            val stateFlow = flow {
+            val sut = flow {
                 emit(1)
             }.stateInComponent(initial = 0)
             val expected = listOf(0, 1)
             val actual = mutableListOf<Int>()
 
             backgroundScope.launch {
-                stateFlow.toCollection(actual)
+                sut.toCollection(actual)
             }
             runCurrent()
 

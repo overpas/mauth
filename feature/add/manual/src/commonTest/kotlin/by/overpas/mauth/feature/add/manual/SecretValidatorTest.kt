@@ -6,13 +6,13 @@ import kotlin.test.assertNull
 
 class SecretValidatorTest {
 
-    private val validator = SecretValidator()
+    private val sut = SecretValidator()
 
     @Test
     fun `secret is valid`() {
         val secret = "JBSWY3DPFQQHO33SNRSCC"
 
-        val error = validator.validate(secret)
+        val error = sut.validate(secret)
 
         assertNull(error)
     }
@@ -21,7 +21,7 @@ class SecretValidatorTest {
     fun `secret is empty`() {
         val secret = ""
 
-        val error = validator.validate(secret)
+        val error = sut.validate(secret)
 
         assertEquals(SecretError.Empty, error)
     }
@@ -30,7 +30,7 @@ class SecretValidatorTest {
     fun `secret is invalid base32`() {
         val secret = "Hello, World!"
 
-        val error = validator.validate(secret)
+        val error = sut.validate(secret)
 
         assertEquals(SecretError.InvalidBase32, error)
     }

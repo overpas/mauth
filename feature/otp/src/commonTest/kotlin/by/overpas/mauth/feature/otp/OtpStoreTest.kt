@@ -41,7 +41,7 @@ class OtpStoreTest {
 
     @Inject
     private lateinit var factory: OtpStore.Factory
-    private val store by lazy { factory.create() }
+    private val sut by lazy { factory.create() }
 
     @BeforeTest
     fun setup() {
@@ -61,7 +61,7 @@ class OtpStoreTest {
     fun `initial state empty`() {
         val expected = OtpStore.State("")
 
-        val actual = store.stateFlow.value
+        val actual = sut.stateFlow.value
 
         assertEquals(expected, actual)
     }
@@ -75,7 +75,7 @@ class OtpStoreTest {
 
         val actual = mutableListOf<OtpStore.State>()
         backgroundScope.launch {
-            store.stateFlow.toCollection(actual)
+            sut.stateFlow.toCollection(actual)
         }
         runCurrent()
 

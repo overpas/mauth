@@ -14,7 +14,7 @@ import kotlin.time.Instant
 internal class CurrentTimeProviderTest {
 
     @Inject
-    private lateinit var currentTimeProvider: () -> Instant
+    private lateinit var sut: () -> Instant
 
     @BeforeTest
     fun setup() {
@@ -24,7 +24,7 @@ internal class CurrentTimeProviderTest {
 
     @Test
     fun `current time provided`() {
-        val actual = currentTimeProvider()
+        val actual = sut()
 
         assertTrue {
             val currentTimeInstant = Clock.System.now()
@@ -34,12 +34,12 @@ internal class CurrentTimeProviderTest {
 
     @Test
     fun `different time provided`() {
-        val time1 = currentTimeProvider()
+        val time1 = sut()
         val threshold = time1 + 1.milliseconds
         while (Clock.System.now() < threshold) {
             // Spin until the clock passes the threshold, so the second reading differs from the first.
         }
-        val time2 = currentTimeProvider()
+        val time2 = sut()
 
         assertTrue(time2 > time1)
     }

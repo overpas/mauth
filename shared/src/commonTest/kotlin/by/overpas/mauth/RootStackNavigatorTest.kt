@@ -21,7 +21,7 @@ internal class RootStackNavigatorTest {
         )
 
     private val stackNavigation = StackNavigation<Config>()
-    private val navigator = RootStackNavigator(
+    private val sut = RootStackNavigator(
         componentContext = DefaultComponentContext(LifecycleRegistry()),
         rootGraphProviders = graph,
         childFactory = FakeDefaultRootChildFactory.create(),
@@ -30,7 +30,7 @@ internal class RootStackNavigatorTest {
 
     @Test
     fun `the stack starts on MainMenu`() {
-        val actual = navigator.stack.value
+        val actual = sut.stack.value
             .active
             .instance
 
@@ -39,7 +39,7 @@ internal class RootStackNavigatorTest {
 
     @Test
     fun `the stack starts with a single entry`() {
-        val actual = navigator.stack.value
+        val actual = sut.stack.value
             .items
             .size
 
@@ -50,7 +50,7 @@ internal class RootStackNavigatorTest {
     fun `bringing AddManual to front makes it the active child`() {
         stackNavigation.bringToFront(Config.AddManual)
 
-        val actual = navigator.stack.value
+        val actual = sut.stack.value
             .active
             .instance
 
@@ -62,7 +62,7 @@ internal class RootStackNavigatorTest {
         stackNavigation.bringToFront(Config.AddManual)
 
         stackNavigation.pop()
-        val actual = navigator.stack.value
+        val actual = sut.stack.value
             .active
             .instance
 
