@@ -3,7 +3,7 @@ package by.overpas.mauth.feature.otp
 import by.overpas.mauth.core.arch.di.ComputationDispatcher
 import by.overpas.mauth.core.arch.di.MainDispatcher
 import by.overpas.mauth.core.arch.mvi.ActionHandler
-import by.overpas.mauth.core.arch.mvi.dispatchingHandlerExecutor
+import by.overpas.mauth.core.arch.mvi.DispatchingHandlerExecutor
 import by.overpas.mauth.feature.otp.OtpStore.Action
 import by.overpas.mauth.feature.otp.OtpStore.Message
 import by.overpas.mauth.feature.otp.OtpStore.State
@@ -25,7 +25,7 @@ internal class OtpExecutorFactory(
     private val actionHandlers: Map<KClass<*>, ActionHandler<State, Message, Action, Nothing, Action>>,
 ) : () -> Executor<Nothing, Action, State, Message, Nothing> {
 
-    override fun invoke(): Executor<Nothing, Action, State, Message, Nothing> = dispatchingHandlerExecutor(
+    override fun invoke(): Executor<Nothing, Action, State, Message, Nothing> = DispatchingHandlerExecutor(
         executionScope = CoroutineScope(computationDispatcher),
         mainDispatcher = mainDispatcher,
         actionHandlers = actionHandlers,

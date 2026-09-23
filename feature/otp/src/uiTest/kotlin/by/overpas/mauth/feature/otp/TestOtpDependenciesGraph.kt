@@ -4,6 +4,7 @@ import by.overpas.mauth.core.arch.di.ComputationDispatcher
 import by.overpas.mauth.core.arch.di.DispatcherProviders
 import by.overpas.mauth.core.arch.di.MainDispatcher
 import by.overpas.mauth.core.db.OtpDb
+import by.overpas.mauth.core.db.SqliteOtpDb
 import by.overpas.mauth.core.db.di.DbProviders
 import by.overpas.mauth.feature.otp.di.OtpDependencies
 import dev.zacsweers.metro.AppScope
@@ -13,7 +14,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 
 @DependencyGraph(
     scope = AppScope::class,
-    excludes = [DbProviders::class, DispatcherProviders::class],
+    excludes = [DbProviders::class, DispatcherProviders::class, SqliteOtpDb::class],
 )
 internal interface TestOtpDependenciesGraph : OtpDependencies {
 

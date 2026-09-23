@@ -1,0 +1,5 @@
+complexity:
+  LongParameterList:
+    active: true
+    allowedFunctionParameters: 3
+    ignoreAnnotated: ['Composable']
