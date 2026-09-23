@@ -3,3 +3,4 @@ complexity:
     active: true
     allowedFunctionParameters: 3
     ignoreAnnotated: ['Composable']
+    excludes: ['**/di/**']
