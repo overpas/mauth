@@ -80,5 +80,4 @@ sqldelight {
             packageName.set("by.overpas.notes.db")
         }
     }
-    linkSqlite.set(false)
 }
