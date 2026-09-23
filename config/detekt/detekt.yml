@@ -98,6 +98,11 @@ mauth:
     testAnnotations: ['Test']
     assertionPrefixes: ['assert', 'verify', 'fail']
     subjectName: 'sut'
+  MultipleAssertions:
+    active: true
+    excludes: ['**/androidTest/**', '**/androidDeviceTest/**', '**/androidInstrumentedTest/**', '**/uiTest/**', '**/ui-test/**']
+    testAnnotations: ['Test']
+    assertionPrefixes: ['assert', 'verify', 'fail']
 
 comments:
   AbsentOrWrongFileLicense:
