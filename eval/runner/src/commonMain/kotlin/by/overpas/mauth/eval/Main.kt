@@ -87,9 +87,8 @@ fun main(args: Array<String>) {
         metrics = metrics,
         caseMetricResults = caseMetricResults,
     )
-    printRunSummary(
-        caseCount = selectedCases.size,
-        reps = reps,
+    printRunDone(caseCount = selectedCases.size, reps = reps)
+    printReport(
         reportPath = reportPath,
         baselineState = baselineState(
             writeBaseline = writeBaseline,
@@ -126,6 +125,8 @@ private class Run(
     private val caseCount: Int,
 ) {
 
+    fun caseLogDir(case: Case): String = "$logDir/${case.id}"
+
     fun progress(
         case: Case,
         index: Int,
@@ -139,17 +140,13 @@ private fun evaluateCase(
 ): List<Metric.Result> {
     val progress = run.progress(case = case, index = index)
     progress.start()
-    val outputPath = "${run.logDir}/${case.id}"
-    "mkdir -p ${outputPath.quoted()}".execOrThrow()
+    "mkdir -p ${run.caseLogDir(case).quoted()}".execOrThrow()
     val executionOutputs = (1..run.reps).map { rep ->
         progress.repStart(rep = rep, reps = run.reps)
         runCase(
-            outputFilePath = "$outputPath/$rep.json",
-            errorFilePath = "$outputPath/$rep.stderr.log",
-            project = run.project,
-            settings = run.settings,
-            rep = rep,
+            run = run,
             case = case,
+            rep = rep,
         )
     }
     val succeededExecutions = succeededExecutions(case, executionOutputs)
@@ -194,13 +191,15 @@ private fun succeededExecutions(
 }
 
 private fun runCase(
-    outputFilePath: String,
-    errorFilePath: String,
-    project: String,
-    settings: String,
-    rep: Int,
+    run: Run,
     case: Case,
+    rep: Int,
 ): Execution? {
+    val project = run.project
+    val settings = run.settings
+    val outputFilePath = "${run.caseLogDir(case)}/$rep.json"
+    val errorFilePath = "${run.caseLogDir(case)}/$rep.stderr.log"
+    val label = "${case.id} rep $rep"
     val branch = "${case.id}_$rep"
     val input = "${case.input} $BRANCH_INSTRUCTION $branch."
     var loc = 0L
@@ -210,16 +209,16 @@ private fun runCase(
         """.trimIndent().exec(redirectStderr = false)
     } finally {
         loc = changedLines(project, branch)
-        removeCaseWorktrees(project, branch, case, rep)
-        removeBranch(project, branch, case, rep)
+        removeCaseWorktrees(project, branch, label)
+        removeBranch(project, branch, label)
     }
     FileSystem.SYSTEM.write(outputFilePath.toPath()) { writeUtf8(result.output) }
     if (result.status != 0) {
-        printLine("${case.id} rep $rep: the command exited with status ${result.status}, see $errorFilePath")
+        printLine("$label: the command exited with status ${result.status}, see $errorFilePath")
         return null
     }
     return runCatching { json.parseToJsonElement(result.output).jsonObject }
-        .onFailure { printLine("${case.id} rep $rep: $outputFilePath is not a result object") }
+        .onFailure { printLine("$label: $outputFilePath is not a result object") }
         .getOrNull()
         ?.let { output -> Execution(output = output, changedLines = loc) }
 }

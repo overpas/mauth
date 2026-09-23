@@ -13,13 +13,17 @@ internal fun printRunStart(
     printLine("Cases: $caseCount. Repetitions: $reps each. Logs: $logDir")
 }
 
-internal fun printRunSummary(
+internal fun printRunDone(
     caseCount: Int,
     reps: Int,
+) {
+    printLine("Done. Cases: $caseCount. Repetitions: ${caseCount * reps}.")
+}
+
+internal fun printReport(
     reportPath: String,
     baselineState: BaselineState,
 ) {
-    printLine("Done. Cases: $caseCount. Repetitions: ${caseCount * reps}.")
     printLine("Report: $reportPath")
     printLine(baselineState.description)
 }
