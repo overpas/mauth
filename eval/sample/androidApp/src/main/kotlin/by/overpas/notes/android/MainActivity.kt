@@ -11,7 +11,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        val repository = (application as NotesApplication).repository
+        val repository = (application as NotesApplication).container.repository
         setContent {
             NotesApp(repository = repository)
         }

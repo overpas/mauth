@@ -11,9 +11,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 
 class SqlDelightNotesRepository(
-    driver: SqlDriver,
+    private val driver: SqlDriver,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
-) : NotesRepository {
+) : NotesRepository,
+    AutoCloseable {
 
     private val queries = NotesDatabase(driver).notesQueries
 
@@ -28,5 +29,9 @@ class SqlDelightNotesRepository(
         content: String,
     ) {
         withContext(dispatcher) { queries.updateNote(content = content, id = id) }
+    }
+
+    override fun close() {
+        driver.close()
     }
 }

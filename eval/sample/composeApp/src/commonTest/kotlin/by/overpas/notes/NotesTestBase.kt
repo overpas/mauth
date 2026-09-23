@@ -1,4 +1,3 @@
 package by.overpas.notes
 
-@Suppress("AbstractClassCanBeInterface")
-expect abstract class NotesTestBase()
+expect abstract class NotesTestBase() : NotesTestSetup

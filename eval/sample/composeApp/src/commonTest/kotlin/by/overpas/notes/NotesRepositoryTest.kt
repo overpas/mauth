@@ -9,12 +9,11 @@ import kotlin.test.assertEquals
 
 class NotesRepositoryTest : NotesTestBase() {
 
-    private val driver = testDriver()
-    private val sut = SqlDelightNotesRepository(driver)
+    private val sut = SqlDelightNotesRepository(testDriver())
 
     @AfterTest
     fun tearDown() {
-        driver.close()
+        sut.close()
     }
 
     @Test

@@ -1,10 +1,9 @@
 package by.overpas.notes.android
 
 import android.app.Application
-import by.overpas.notes.NotesRepository
-import by.overpas.notes.createNotesRepository
+import by.overpas.notes.android.di.AppContainer
 
 class NotesApplication : Application() {
 
-    val repository: NotesRepository by lazy { createNotesRepository(this) }
+    val container: AppContainer by lazy { AppContainer(this) }
 }
