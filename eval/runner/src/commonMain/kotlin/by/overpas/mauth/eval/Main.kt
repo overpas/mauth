@@ -1,5 +1,3 @@
-@file:Suppress("UnusedImport")
-
 package by.overpas.mauth.eval
 
 import by.overpas.mauth.eval.metrics.InputTokensMetric
@@ -20,6 +18,7 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.jsonObject
 import okio.FileSystem
 import okio.Path.Companion.toPath
+import okio.SYSTEM
 import kotlin.system.exitProcess
 import kotlin.uuid.Uuid
 
@@ -236,10 +235,12 @@ private fun runCase(
         .getOrNull()
         ?.let { output -> Execution(output = output, changedLines = loc) }
 }
+
 private fun denySettings(project: String): String {
     val rules = DENIED_TOOLS.joinToString(",") { tool -> "$tool(//$project/**)".quoted() }
     return """{"permissions":{"deny":[$rules]}}"""
 }
+
 private fun generateReport(
     outputFilePath: String,
     metrics: List<Metric>,
