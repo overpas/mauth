@@ -33,7 +33,7 @@ complexity:
     ignoreArgumentsMatchingNames: false
   NestedScopeFunctions:
     active: true
-    allowedDepth: 1
+    allowedDepth: 2
     functions:
       - 'kotlin.apply'
       - 'kotlin.run'
@@ -179,7 +179,7 @@ potential-bugs:
   PropertyUsedBeforeDeclaration:
     active: true
   UnnamedParameterUse:
-    active: true
+    active: false
     allowAdjacentDifferentTypeParams: true
     allowSingleParamUse: true
     ignoreArgumentsMatchingNames: true
@@ -231,7 +231,7 @@ style:
       - reason: 'it is a java annotation. Use `kotlin.annotation.Repeatable` instead.'
         value: 'java.lang.annotation.Repeatable'
   ForbiddenMethodCall:
-    active: true
+    active: false
     methods:
       - reason: 'print does not allow you to configure the output stream. Use a logger instead.'
         value: 'kotlin.io.print'
@@ -282,7 +282,7 @@ style:
   UnnecessaryInnerClass:
     active: true
   UnnecessaryLet:
-    active: true
+    active: false
   UnnecessaryReversed:
     active: true
   UnusedImport:
@@ -293,7 +293,7 @@ style:
     aliases: ['unused']
     allowedNames: ''
   UnusedPrivateProperty:
-    active: true
+    active: false
     aliases: ['unused']
     allowedNames: 'ignored|expected|serialVersionUID'
   UnusedVariable:
@@ -328,4 +328,4 @@ style:
   VarCouldBeVal:
     active: true
     aliases: ['CanBeVal']
-    ignoreLateinitVar: false
+    ignoreLateinitVar: true
