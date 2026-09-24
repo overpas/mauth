@@ -1,9 +1,11 @@
 package by.overpas.mauth.eval
 
+import by.overpas.mauth.eval.metrics.DetektWarningsMetric
 import by.overpas.mauth.eval.metrics.InputTokensMetric
 import by.overpas.mauth.eval.metrics.LocMetric
 import by.overpas.mauth.eval.metrics.Metric
 import by.overpas.mauth.eval.metrics.OutputTokensMetric
+import by.overpas.mauth.eval.metrics.SuppressedIssuesMetric
 import by.overpas.mauth.eval.metrics.TimeMetric
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -23,7 +25,6 @@ private const val WRITE_BASELINE_FLAG = "--write-baseline"
 private const val DEFAULT_OUTPUT_DIR = "build/eval"
 private const val SINGLE_REPETITION = 1
 private const val DEFAULT_BASELINE_FILE = "baseline.csv"
-private const val BRANCH_INSTRUCTION = "Name the branch"
 
 private val DENIED_TOOLS = listOf(
     "Edit",
@@ -33,11 +34,13 @@ private val DENIED_TOOLS = listOf(
 
 private val json = Json
 
-private val metrics = listOf(
+private fun metrics(detekt: Detekt): List<Metric> = listOf(
     TimeMetric(),
     InputTokensMetric(),
     OutputTokensMetric(),
     LocMetric(),
+    DetektWarningsMetric(detekt),
+    SuppressedIssuesMetric(),
 )
 
 internal fun runEvaluation(args: Array<String>): Int = try {
@@ -73,19 +76,25 @@ private fun evaluate(args: Array<String>) {
         ?: cases
     val runId = Uuid.random().toHexString()
     val logDir = "$outputDir/claude-logs/$runId"
+    val detekt = Detekt(project = project, logDir = logDir)
+    val metrics = metrics(detekt)
     val run = Run(
         project = project,
-        settings = denySettings(project),
         logDir = logDir,
         reps = reps,
         baseline = readBaseline(baselineFile, metrics),
+        metrics = metrics,
         caseCount = selectedCases.size,
     )
     val worktreesBefore = worktrees(project)
     val branchesBefore = branches(project)
     val statusBefore = status(project)
     printRunStart(caseCount = selectedCases.size, reps = reps, logDir = logDir)
-    val caseMetricResults = evaluateCases(cases = selectedCases, run = run)
+    val caseMetricResults = try {
+        evaluateCases(cases = selectedCases, run = run)
+    } finally {
+        detekt.close()
+    }
     removeNewWorktrees(project, worktreesBefore)
     reportNewBranches(project, branchesBefore)
     reportDrift(project, statusBefore)
@@ -126,12 +135,16 @@ private fun baselineState(
 
 private class Run(
     val project: String,
-    val settings: String,
     val logDir: String,
     val reps: Int,
     val baseline: Map<String, BaselineEntry>,
+    val metrics: List<Metric>,
     private val caseCount: Int,
 ) {
+
+    val settings = denySettings(project)
+
+    val base = headCommit(project)
 
     fun caseLogDir(case: Case): String = "$logDir/${case.id}"
 
@@ -149,23 +162,19 @@ private fun evaluateCase(
     val progress = run.progress(case = case, index = index)
     progress.start()
     "mkdir -p ${run.caseLogDir(case).quoted()}".execOrThrow()
-    val executionOutputs = (1..run.reps).map { rep ->
+    val repValues = (1..run.reps).mapNotNull { rep ->
         progress.repStart(rep = rep, reps = run.reps)
-        runCase(
-            run = run,
-            case = case,
-            rep = rep,
-        )
+        runCase(run = run, repetition = Repetition(case = case, number = rep))
     }
-    val succeededExecutions = succeededExecutions(case, executionOutputs)
-    val results = metrics.map { metric ->
+    reportFailedReps(case = case, succeeded = repValues.size, total = run.reps)
+    val results = run.metrics.mapIndexed { metricIndex, metric ->
         metric.evaluate(
             case = case,
             baselineEntriesByCaseId = run.baseline,
-            executions = succeededExecutions,
+            values = repValues.mapNotNull { values -> values[metricIndex] },
         )
     }
-    progress.metrics(metrics = metrics, results = results)
+    progress.metrics(metrics = run.metrics, results = results)
     return results
 }
 
@@ -187,40 +196,58 @@ private fun evaluateCases(
 private val JsonObject.isError: Boolean
     get() = (this["is_error"] as? JsonPrimitive)?.booleanOrNull == true
 
-private fun succeededExecutions(
+private fun reportFailedReps(
     case: Case,
-    executionOutputs: List<Execution?>,
-): List<Execution> {
-    val succeeded = executionOutputs.filterNotNull().filterNot { it.output.isError }
-    val failedCount = executionOutputs.size - succeeded.size
+    succeeded: Int,
+    total: Int,
+) {
+    val failedCount = total - succeeded
     if (failedCount > 0) {
-        printLine("${case.id}: $failedCount of ${executionOutputs.size} repetitions failed, excluded")
+        printLine("${case.id}: $failedCount of $total repetitions failed, excluded")
     }
-    return succeeded
+}
+
+private data class Repetition(
+    val case: Case,
+    val number: Int,
+) {
+
+    val label: String = "${case.id} rep $number"
+
+    val branch: String = "${case.id}_$number"
 }
 
 private fun runCase(
     run: Run,
-    case: Case,
-    rep: Int,
-): Execution? {
+    repetition: Repetition,
+): List<Long?>? {
     val project = run.project
-    val settings = run.settings
-    val outputFilePath = "${run.caseLogDir(case)}/$rep.json"
-    val errorFilePath = "${run.caseLogDir(case)}/$rep.stderr.log"
-    val label = "${case.id} rep $rep"
-    val branch = "${case.id}_$rep"
-    val input = "${case.input} $BRANCH_INSTRUCTION $branch."
-    var loc = 0L
-    val result = try {
-        $$"""
-            cd "$$project" && CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 claude -p "$$input" --output-format json --no-session-persistence --settings '$$settings' < /dev/null 2> "$$errorFilePath"
-        """.trimIndent().exec(redirectStderr = false)
+    val worktree = addWorktree(project = project, branch = repetition.branch, base = run.base)
+    return try {
+        execute(run = run, repetition = repetition, worktree = worktree)
+            ?.let { execution ->
+                run.metrics.map { metric -> metric.measurement(repetition.case, repetition.number, execution) }
+            }
     } finally {
-        loc = changedLines(project, branch)
-        removeCaseWorktrees(project, branch, label)
-        removeBranch(project, branch, label)
+        removeBranch(project, repetition.branch, repetition.label)
     }
+}
+
+private fun execute(
+    run: Run,
+    repetition: Repetition,
+    worktree: String,
+): Execution? {
+    val settings = run.settings
+    val caseLogDir = run.caseLogDir(repetition.case)
+    val outputFilePath = "$caseLogDir/${repetition.number}.json"
+    val errorFilePath = "$caseLogDir/${repetition.number}.stderr.log"
+    val label = repetition.label
+    val input = repetition.case.input
+    val instruction = worktreeInstruction(repetition.branch)
+    val result = $$"""
+        cd "$$worktree" && CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 claude -p "$$input" --append-system-prompt "$$instruction" --output-format json --no-session-persistence --settings '$$settings' < /dev/null 2> "$$errorFilePath"
+    """.trimIndent().exec(redirectStderr = false)
     systemFileSystem.write(outputFilePath.toPath()) { writeUtf8(result.output) }
     if (result.status != 0) {
         printLine("$label: the command exited with status ${result.status}, see $errorFilePath")
@@ -229,8 +256,13 @@ private fun runCase(
     return runCatching { json.parseToJsonElement(result.output).jsonObject }
         .onFailure { printLine("$label: $outputFilePath is not a result object") }
         .getOrNull()
-        ?.let { output -> Execution(output = output, changedLines = loc) }
+        ?.takeUnless { output -> output.isError }
+        ?.let { output -> Execution(output = output, worktree = worktree, base = run.base) }
 }
+
+private fun worktreeInstruction(branch: String): String =
+    "The current directory is a git worktree on the branch $branch. It is made for this task. " +
+        "Do the work and commit in it. Do not create, switch or remove worktrees or branches."
 
 private fun denySettings(project: String): String {
     val rules = DENIED_TOOLS.joinToString(",") { tool -> "$tool(//$project/**)".quoted() }

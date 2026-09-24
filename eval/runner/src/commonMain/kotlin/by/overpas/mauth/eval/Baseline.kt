@@ -17,10 +17,10 @@ fun readBaseline(
     val lines = baselineLines(path)
     val header = lines.firstOrNull()?.split(",").orEmpty()
     val caseIndex = header.indexOf(CASE_COLUMN)
-    val indicesByMetricName = metrics.associate { metric ->
-        metric.name to header.indexOf(metric.name)
-    }
-    if (caseIndex < 0 || indicesByMetricName.values.any { it < 0 }) return emptyMap()
+    val indicesByMetricName = metrics
+        .associate { metric -> metric.name to header.indexOf(metric.name) }
+        .filterValues { it >= 0 }
+    if (caseIndex < 0) return emptyMap()
     return lines.drop(1)
         .mapNotNull { line -> baselineEntry(line, caseIndex, indicesByMetricName) }
         .toMap()
@@ -33,20 +33,15 @@ private fun baselineEntry(
 ): Pair<String, BaselineEntry>? {
     val columns = line.split(",")
     val id = columns.getOrNull(caseIndex)?.takeIf { it.isNotBlank() }
-    val values = metricValues(columns, indicesByMetricName)
-    return if (id == null || values == null) null else id to BaselineEntry(values)
+    return id?.let { it to BaselineEntry(metricValues(columns, indicesByMetricName)) }
 }
 
 private fun metricValues(
     columns: List<String>,
     indicesByMetricName: Map<String, Int>,
-): Map<String, Long>? {
-    val values = mutableMapOf<String, Long>()
-    for ((name, index) in indicesByMetricName) {
-        values[name] = columns.getOrNull(index)?.toLongOrNull() ?: return null
-    }
-    return values
-}
+): Map<String, Long> = indicesByMetricName
+    .mapNotNull { (name, index) -> columns.getOrNull(index)?.toLongOrNull()?.let { name to it } }
+    .toMap()
 
 private fun baselineLines(path: String): List<String> {
     val baselinePath = path.toPath()
