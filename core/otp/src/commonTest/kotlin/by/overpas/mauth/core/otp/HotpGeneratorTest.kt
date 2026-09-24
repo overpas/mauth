@@ -10,6 +10,12 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
+@DependencyGraph(AppScope::class)
+internal interface HotpGeneratorTestGraph {
+
+    fun inject(test: HotpGeneratorTest)
+}
+
 internal class HotpGeneratorTest {
 
     @Hotp
@@ -127,10 +133,4 @@ internal class HotpGeneratorTest {
             assertEquals(expected, actual)
         }
     }
-}
-
-@DependencyGraph(AppScope::class)
-internal interface HotpGeneratorTestGraph {
-
-    fun inject(test: HotpGeneratorTest)
 }

@@ -28,12 +28,6 @@ internal class DefaultMainMenuComponent(
 ) : MainMenuComponent,
     ComponentContext by componentContext {
 
-    @AssistedFactory
-    internal abstract class Factory : MainMenuComponent.Factory {
-
-        abstract override fun create(componentContext: ComponentContext): DefaultMainMenuComponent
-    }
-
     private val store = instanceKeeper.getStore {
         mainMenuStoreFactory.create()
     }
@@ -55,9 +49,10 @@ internal class DefaultMainMenuComponent(
     override fun onAddClick() {
         store.accept(MainMenuStore.Intent.OnAddClicked)
     }
-}
 
-class PreviewMainMenuComponent : MainMenuComponent {
+    @AssistedFactory
+    internal abstract class Factory : MainMenuComponent.Factory {
 
-    override fun onAddClick() = Unit
+        abstract override fun create(componentContext: ComponentContext): DefaultMainMenuComponent
+    }
 }

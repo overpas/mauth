@@ -3,29 +3,27 @@ package by.overpas.mauth.eval
 import by.overpas.mauth.eval.metrics.Metric
 import by.overpas.mauth.eval.metrics.formatDelta
 
-internal expect fun printLine(message: String)
+internal sealed interface BaselineState {
 
-internal fun printRunStart(
-    caseCount: Int,
-    reps: Int,
-    logDir: String,
-) {
-    printLine("Cases: $caseCount. Repetitions: $reps each. Logs: $logDir")
-}
+    val description: String
 
-internal fun printRunDone(
-    caseCount: Int,
-    reps: Int,
-) {
-    printLine("Done. Cases: $caseCount. Repetitions: ${caseCount * reps}.")
-}
+    class Updated(path: String) : BaselineState {
 
-internal fun printReport(
-    reportPath: String,
-    baselineState: BaselineState,
-) {
-    printLine("Report: $reportPath")
-    printLine(baselineState.description)
+        override val description: String =
+            "The baseline is updated: $path"
+    }
+
+    class Kept(path: String) : BaselineState {
+
+        override val description: String =
+            "The baseline is not updated. Add --write-baseline to update $path"
+    }
+
+    object KeptForOneCase : BaselineState {
+
+        override val description: String =
+            "The baseline is not updated, because --case ignores --write-baseline"
+    }
 }
 
 internal class CaseProgress(
@@ -58,27 +56,29 @@ internal class CaseProgress(
     }
 }
 
-internal sealed interface BaselineState {
+internal expect fun printLine(message: String)
 
-    val description: String
+internal fun printRunStart(
+    caseCount: Int,
+    reps: Int,
+    logDir: String,
+) {
+    printLine("Cases: $caseCount. Repetitions: $reps each. Logs: $logDir")
+}
 
-    class Updated(path: String) : BaselineState {
+internal fun printRunDone(
+    caseCount: Int,
+    reps: Int,
+) {
+    printLine("Done. Cases: $caseCount. Repetitions: ${caseCount * reps}.")
+}
 
-        override val description: String =
-            "The baseline is updated: $path"
-    }
-
-    class Kept(path: String) : BaselineState {
-
-        override val description: String =
-            "The baseline is not updated. Add --write-baseline to update $path"
-    }
-
-    object KeptForOneCase : BaselineState {
-
-        override val description: String =
-            "The baseline is not updated, because --case ignores --write-baseline"
-    }
+internal fun printReport(
+    reportPath: String,
+    baselineState: BaselineState,
+) {
+    printLine("Report: $reportPath")
+    printLine(baselineState.description)
 }
 
 private fun Metric.Result.description(): String {
