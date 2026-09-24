@@ -12,9 +12,11 @@ class FakeOtpDb(entries: List<OtpInfo> = emptyList()) : OtpDb {
     val otpInfos: List<OtpInfo>
         get() = entries
 
-    override fun all(): Flow<List<OtpInfo>> = flow { emit(entries) }
+    override fun all(): Flow<List<OtpInfo>> =
+        flow { emit(entries) }
 
-    override suspend fun getAll(): List<OtpInfo> = entries
+    override suspend fun getAll(): List<OtpInfo> =
+        entries
 
     override suspend fun insert(otpInfo: OtpInfo): Long {
         entries += otpInfo

@@ -11,5 +11,6 @@ internal object RootProviders {
 
     @Provides
     @SingleIn(RootScope::class)
-    fun stackNavigation(): StackNavigation<Config> = StackNavigation()
+    fun stackNavigation(): StackNavigation<Config> =
+        StackNavigation()
 }

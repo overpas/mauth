@@ -7,9 +7,10 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 
 context(testScope: TestScope)
-inline fun <reified T> Flow<T>.collectCurrentOnBackground(): List<T> = collectOnBackground {
-    runCurrent()
-}
+inline fun <reified T> Flow<T>.collectCurrentOnBackground(): List<T> =
+    collectOnBackground {
+        runCurrent()
+    }
 
 context(testScope: TestScope)
 inline fun <reified T> Flow<T>.collectOnBackground(block: TestScope.() -> Unit = {}): List<T> {

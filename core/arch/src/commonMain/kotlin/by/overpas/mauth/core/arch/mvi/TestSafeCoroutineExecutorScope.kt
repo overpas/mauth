@@ -31,7 +31,8 @@ class TestSafeCoroutineExecutorScope<State : Any, Message : Any, Action : Any, L
     override val coroutineContext: CoroutineContext =
         context
 
-    override fun state(): State = stateFlow.value
+    override fun state(): State =
+        stateFlow.value
 
     override fun dispatch(message: Message) {
         messages += message

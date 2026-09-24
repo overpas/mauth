@@ -26,32 +26,35 @@ internal class OnNameChangeHandlerTest {
     )
 
     @Test
-    fun `Message NameChanged is dispatched`() = with(testSafeCoroutineExecutorScope) {
-        val expected = Message.NameChanged("GitHub")
+    fun `Message NameChanged is dispatched`() =
+        with(testSafeCoroutineExecutorScope) {
+            val expected = Message.NameChanged("GitHub")
 
-        sut.runWith(Intent.OnNameChange("GitHub"))
-        testDispatcher.scheduler.runCurrent()
+            sut.runWith(Intent.OnNameChange("GitHub"))
+            testDispatcher.scheduler.runCurrent()
 
-        assertContains(dispatchedMessages, expected)
-    }
-
-    @Test
-    fun `Message NameErrorChanged null dispatched when name is valid`() = with(testSafeCoroutineExecutorScope) {
-        val expected = Message.NameErrorChanged(null)
-
-        sut.runWith(Intent.OnNameChange("GitHub"))
-        testDispatcher.scheduler.runCurrent()
-
-        assertContains(dispatchedMessages, expected)
-    }
+            assertContains(dispatchedMessages, expected)
+        }
 
     @Test
-    fun `Message NameErrorChanged Empty dispatched when name is empty`() = with(testSafeCoroutineExecutorScope) {
-        val expected = Message.NameErrorChanged(NameError.Empty)
+    fun `Message NameErrorChanged null dispatched when name is valid`() =
+        with(testSafeCoroutineExecutorScope) {
+            val expected = Message.NameErrorChanged(null)
 
-        sut.runWith(Intent.OnNameChange(""))
-        testDispatcher.scheduler.runCurrent()
+            sut.runWith(Intent.OnNameChange("GitHub"))
+            testDispatcher.scheduler.runCurrent()
 
-        assertContains(dispatchedMessages, expected)
-    }
+            assertContains(dispatchedMessages, expected)
+        }
+
+    @Test
+    fun `Message NameErrorChanged Empty dispatched when name is empty`() =
+        with(testSafeCoroutineExecutorScope) {
+            val expected = Message.NameErrorChanged(NameError.Empty)
+
+            sut.runWith(Intent.OnNameChange(""))
+            testDispatcher.scheduler.runCurrent()
+
+            assertContains(dispatchedMessages, expected)
+        }
 }

@@ -22,6 +22,7 @@ internal class DefaultRootChildFactory(private val childBuilders: Map<KClass<*>,
         config: Config,
         componentContext: ComponentContext,
         rootGraphProviders: RootGraphProviders,
-    ): RootComponent.Child = childBuilders.getValue(config::class)
-        .build(componentContext, rootGraphProviders)
+    ): RootComponent.Child =
+        childBuilders.getValue(config::class)
+            .build(componentContext, rootGraphProviders)
 }

@@ -34,22 +34,24 @@ private val DENIED_TOOLS = listOf(
 
 private val json = Json
 
-private fun metrics(detekt: Detekt): List<Metric> = listOf(
-    TimeMetric(),
-    InputTokensMetric(),
-    OutputTokensMetric(),
-    LocMetric(),
-    DetektWarningsMetric(detekt),
-    SuppressedIssuesMetric(),
-)
+private fun metrics(detekt: Detekt): List<Metric> =
+    listOf(
+        TimeMetric(),
+        InputTokensMetric(),
+        OutputTokensMetric(),
+        LocMetric(),
+        DetektWarningsMetric(detekt),
+        SuppressedIssuesMetric(),
+    )
 
-internal fun runEvaluation(args: Array<String>): Int = try {
-    evaluate(args)
-    0
-} catch (exception: UsageException) {
-    printLine(exception.message.orEmpty())
-    1
-}
+internal fun runEvaluation(args: Array<String>): Int =
+    try {
+        evaluate(args)
+        0
+    } catch (exception: UsageException) {
+        printLine(exception.message.orEmpty())
+        1
+    }
 
 private fun evaluate(args: Array<String>) {
     val workingDir = "pwd".execOrThrow()
@@ -119,19 +121,20 @@ private fun baselineState(
     writeBaseline: Boolean,
     caseId: String?,
     baselinePath: String,
-): BaselineState = when {
-    writeBaseline -> {
-        BaselineState.Updated(baselinePath)
-    }
+): BaselineState =
+    when {
+        writeBaseline -> {
+            BaselineState.Updated(baselinePath)
+        }
 
-    caseId != null -> {
-        BaselineState.KeptForOneCase
-    }
+        caseId != null -> {
+            BaselineState.KeptForOneCase
+        }
 
-    else -> {
-        BaselineState.Kept(baselinePath)
+        else -> {
+            BaselineState.Kept(baselinePath)
+        }
     }
-}
 
 private fun evaluateCase(
     run: Run,
@@ -161,16 +164,17 @@ private fun evaluateCases(
     cases: List<Case>,
     run: Run,
     dispatcher: CoroutineDispatcher = Dispatchers.IO,
-): Map<Case, List<Metric.Result>> = runBlocking {
-    cases
-        .mapIndexed { index, case ->
-            async(dispatcher) {
-                case to evaluateCase(run = run, case = case, index = index + 1)
+): Map<Case, List<Metric.Result>> =
+    runBlocking {
+        cases
+            .mapIndexed { index, case ->
+                async(dispatcher) {
+                    case to evaluateCase(run = run, case = case, index = index + 1)
+                }
             }
-        }
-        .awaitAll()
-        .toMap()
-}
+            .awaitAll()
+            .toMap()
+    }
 
 private val JsonObject.isError: Boolean
     get() = (this["is_error"] as? JsonPrimitive)?.booleanOrNull == true

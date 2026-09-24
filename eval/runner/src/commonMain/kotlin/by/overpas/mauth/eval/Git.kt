@@ -27,7 +27,8 @@ private fun worktree(record: String): Worktree? {
 internal fun worktreePath(
     project: String,
     name: String,
-): String = "${project.parentDir()}/$WORKTREE_PREFIX$name"
+): String =
+    "${project.parentDir()}/$WORKTREE_PREFIX$name"
 
 internal fun removeDetachedWorktree(
     project: String,
@@ -52,7 +53,8 @@ private fun String.lineCount(): Long {
     return columns.getOrNull(0).toLineCount() + columns.getOrNull(1).toLineCount()
 }
 
-private fun String?.toLineCount(): Long = this?.toLongOrNull() ?: 0L
+private fun String?.toLineCount(): Long =
+    this?.toLongOrNull() ?: 0L
 
 internal fun removeBranch(
     project: String,

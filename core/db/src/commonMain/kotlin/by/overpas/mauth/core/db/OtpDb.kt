@@ -25,33 +25,36 @@ internal class SqliteOtpDb(
     private val computationDispatcher: CoroutineDispatcher,
 ) : OtpDb {
 
-    override fun all(): Flow<List<OtpInfo>> = otpEntriesQueries.getAllOtpEntries()
-        .asFlow()
-        .mapToList(ioDispatcher)
-        .map { list -> list.mapNotNull(mapper::map) }
-        .flowOn(computationDispatcher)
-
-    override suspend fun getAll(): List<OtpInfo> = withContext(ioDispatcher) {
+    override fun all(): Flow<List<OtpInfo>> =
         otpEntriesQueries.getAllOtpEntries()
-            .executeAsList()
-            .mapNotNull(mapper::map)
-    }
+            .asFlow()
+            .mapToList(ioDispatcher)
+            .map { list -> list.mapNotNull(mapper::map) }
+            .flowOn(computationDispatcher)
 
-    override suspend fun insert(otpInfo: OtpInfo): Long = withContext(ioDispatcher) {
-        with(mapper.map(otpInfo)) {
-            otpEntriesQueries.insertOtpEntry(
-                id = id,
-                otpType = otpType,
-                name = name,
-                issuer = issuer,
-                note = note,
-                secret = secret,
-                digits = digits,
-                hashingAlgorithm = hashingAlgorithm,
-                counter = counter,
-                period = period,
-                usageCount = usageCount,
-            ).await()
+    override suspend fun getAll(): List<OtpInfo> =
+        withContext(ioDispatcher) {
+            otpEntriesQueries.getAllOtpEntries()
+                .executeAsList()
+                .mapNotNull(mapper::map)
         }
-    }
+
+    override suspend fun insert(otpInfo: OtpInfo): Long =
+        withContext(ioDispatcher) {
+            with(mapper.map(otpInfo)) {
+                otpEntriesQueries.insertOtpEntry(
+                    id = id,
+                    otpType = otpType,
+                    name = name,
+                    issuer = issuer,
+                    note = note,
+                    secret = secret,
+                    digits = digits,
+                    hashingAlgorithm = hashingAlgorithm,
+                    counter = counter,
+                    period = period,
+                    usageCount = usageCount,
+                ).await()
+            }
+        }
 }

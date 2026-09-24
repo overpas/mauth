@@ -13,23 +13,24 @@ import org.junit.Test
 class AddOtpEntryE2eTest {
 
     @Test
-    fun otpCodeIsDisplayedAfterEntryIsAddedManually() = runE2eTest<MainActivity> {
-        step("Click Add button") {
-            MainMenuPage.clickAddButton()
-        }
+    fun otpCodeIsDisplayedAfterEntryIsAddedManually() =
+        runE2eTest<MainActivity> {
+            step("Click Add button") {
+                MainMenuPage.clickAddButton()
+            }
 
-        step("Enter OTP data") {
-            AddManualPage.typeName("alice@example.com")
-            AddManualPage.typeIssuer("Example")
-            AddManualPage.typeSecret("JBSWY3DPEHPK3PXP")
-        }
+            step("Enter OTP data") {
+                AddManualPage.typeName("alice@example.com")
+                AddManualPage.typeIssuer("Example")
+                AddManualPage.typeSecret("JBSWY3DPEHPK3PXP")
+            }
 
-        step("Click Save button") {
-            AddManualPage.clickSave()
-        }
+            step("Click Save button") {
+                AddManualPage.clickSave()
+            }
 
-        step("Assert non-empty OTP is displayed") {
-            OtpPage.assertOtpIsNotEmpty()
+            step("Assert non-empty OTP is displayed") {
+                OtpPage.assertOtpIsNotEmpty()
+            }
         }
-    }
 }

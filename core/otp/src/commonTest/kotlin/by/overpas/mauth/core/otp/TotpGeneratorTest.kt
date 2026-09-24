@@ -26,7 +26,8 @@ internal interface TotpGeneratorTestGraph {
     class FakeBindings(private val currentTimeInstant: Instant) {
 
         @Provides
-        fun currentTimeInstant(): Instant = currentTimeInstant
+        fun currentTimeInstant(): Instant =
+            currentTimeInstant
     }
 }
 

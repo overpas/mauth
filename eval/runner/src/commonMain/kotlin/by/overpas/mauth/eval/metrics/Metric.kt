@@ -23,13 +23,15 @@ abstract class Metric {
         )
     }
 
-    override fun toString(): String = "$name,$name Δ%"
+    override fun toString(): String =
+        "$name,$name Δ%"
 
     data class Result(
         val value: Long?,
         val delta: Float?,
     ) {
 
-        override fun toString(): String = "${value ?: ""},${formatDelta(delta)}"
+        override fun toString(): String =
+            "${value ?: ""},${formatDelta(delta)}"
     }
 }

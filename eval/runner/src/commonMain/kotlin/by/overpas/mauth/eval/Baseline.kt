@@ -7,7 +7,8 @@ const val CASE_COLUMN = "Case"
 
 class BaselineEntry(private val valuesByMetricName: Map<String, Long>) {
 
-    operator fun get(metricName: String): Long? = valuesByMetricName[metricName]
+    operator fun get(metricName: String): Long? =
+        valuesByMetricName[metricName]
 }
 
 fun readBaseline(
@@ -39,9 +40,10 @@ private fun baselineEntry(
 private fun metricValues(
     columns: List<String>,
     indicesByMetricName: Map<String, Int>,
-): Map<String, Long> = indicesByMetricName
-    .mapNotNull { (name, index) -> columns.getOrNull(index)?.toLongOrNull()?.let { name to it } }
-    .toMap()
+): Map<String, Long> =
+    indicesByMetricName
+        .mapNotNull { (name, index) -> columns.getOrNull(index)?.toLongOrNull()?.let { name to it } }
+        .toMap()
 
 private fun baselineLines(path: String): List<String> {
     val baselinePath = path.toPath()

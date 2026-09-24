@@ -26,44 +26,48 @@ internal class OnCounterChangeHandlerTest {
     )
 
     @Test
-    fun `Message CounterChanged is dispatched`() = with(testSafeCoroutineExecutorScope) {
-        val expected = Message.CounterChanged(5L)
+    fun `Message CounterChanged is dispatched`() =
+        with(testSafeCoroutineExecutorScope) {
+            val expected = Message.CounterChanged(5L)
 
-        sut.runWith(Intent.OnCounterChange(5L))
-        testDispatcher.scheduler.runCurrent()
+            sut.runWith(Intent.OnCounterChange(5L))
+            testDispatcher.scheduler.runCurrent()
 
-        assertContains(dispatchedMessages, expected)
-    }
-
-    @Test
-    fun `Message CounterErrorChanged null dispatched when counter is valid`() = with(testSafeCoroutineExecutorScope) {
-        val expected = Message.CounterErrorChanged(null)
-
-        sut.runWith(Intent.OnCounterChange(5L))
-        testDispatcher.scheduler.runCurrent()
-
-        assertContains(dispatchedMessages, expected)
-    }
+            assertContains(dispatchedMessages, expected)
+        }
 
     @Test
-    fun `Message CounterChanged null is dispatched when field is emptied`() = with(testSafeCoroutineExecutorScope) {
-        val expected = Message.CounterChanged(null)
+    fun `Message CounterErrorChanged null dispatched when counter is valid`() =
+        with(testSafeCoroutineExecutorScope) {
+            val expected = Message.CounterErrorChanged(null)
 
-        sut.runWith(Intent.OnCounterChange(null))
-        testDispatcher.scheduler.runCurrent()
+            sut.runWith(Intent.OnCounterChange(5L))
+            testDispatcher.scheduler.runCurrent()
 
-        assertContains(dispatchedMessages, expected)
-    }
+            assertContains(dispatchedMessages, expected)
+        }
 
     @Test
-    fun `Message CounterErrorChanged Empty dispatched when field is emptied`() = with(testSafeCoroutineExecutorScope) {
-        val expected = Message.CounterErrorChanged(CounterError.Empty)
+    fun `Message CounterChanged null is dispatched when field is emptied`() =
+        with(testSafeCoroutineExecutorScope) {
+            val expected = Message.CounterChanged(null)
 
-        sut.runWith(Intent.OnCounterChange(null))
-        testDispatcher.scheduler.runCurrent()
+            sut.runWith(Intent.OnCounterChange(null))
+            testDispatcher.scheduler.runCurrent()
 
-        assertContains(dispatchedMessages, expected)
-    }
+            assertContains(dispatchedMessages, expected)
+        }
+
+    @Test
+    fun `Message CounterErrorChanged Empty dispatched when field is emptied`() =
+        with(testSafeCoroutineExecutorScope) {
+            val expected = Message.CounterErrorChanged(CounterError.Empty)
+
+            sut.runWith(Intent.OnCounterChange(null))
+            testDispatcher.scheduler.runCurrent()
+
+            assertContains(dispatchedMessages, expected)
+        }
 
     @Test
     fun `Message CounterErrorChanged OutOfRange dispatched when counter does not fit into Int`() =

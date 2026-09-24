@@ -7,14 +7,16 @@ private const val USAGE_MESSAGE =
 
 internal class UsageException(message: String) : Exception(message)
 
-internal fun usageError(): Nothing = throw UsageException(USAGE_MESSAGE)
+internal fun usageError(): Nothing =
+    throw UsageException(USAGE_MESSAGE)
 
 internal fun unknownCaseError(
     id: String,
     cases: List<Case>,
-): Nothing = throw UsageException(
-    "unknown case: $id\nknown cases: ${cases.joinToString(", ") { it.id }}",
-)
+): Nothing =
+    throw UsageException(
+        "unknown case: $id\nknown cases: ${cases.joinToString(", ") { it.id }}",
+    )
 
 internal fun Array<String>.option(name: String): String? {
     val index = indexOf("--$name")
@@ -22,4 +24,5 @@ internal fun Array<String>.option(name: String): String? {
     return getOrNull(index + 1)?.takeUnless { it.startsWith("--") } ?: usageError()
 }
 
-internal fun String.toAbsolutePath(workingDir: String): String = if (startsWith("/")) this else "$workingDir/$this"
+internal fun String.toAbsolutePath(workingDir: String): String =
+    if (startsWith("/")) this else "$workingDir/$this"

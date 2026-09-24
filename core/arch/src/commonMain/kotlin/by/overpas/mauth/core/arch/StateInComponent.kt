@@ -10,4 +10,5 @@ context(componentContext: ComponentContext)
 fun <T> Flow<T>.stateInComponent(
     initial: T,
     sharingStarted: SharingStarted = SharingStarted.WhileSubscribed(5000L),
-): StateFlow<T> = stateIn(componentContext.instanceScope, sharingStarted, initial)
+): StateFlow<T> =
+    stateIn(componentContext.instanceScope, sharingStarted, initial)

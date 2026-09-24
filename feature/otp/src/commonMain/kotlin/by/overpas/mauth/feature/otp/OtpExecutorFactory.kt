@@ -25,9 +25,10 @@ internal class OtpExecutorFactory(
     private val actionHandlers: Map<KClass<*>, ActionHandler<State, Message, Action, Nothing, Action>>,
 ) : () -> Executor<Nothing, Action, State, Message, Nothing> {
 
-    override fun invoke(): Executor<Nothing, Action, State, Message, Nothing> = DispatchingHandlerExecutor(
-        executionScope = CoroutineScope(computationDispatcher),
-        mainDispatcher = mainDispatcher,
-        actionHandlers = actionHandlers,
-    )
+    override fun invoke(): Executor<Nothing, Action, State, Message, Nothing> =
+        DispatchingHandlerExecutor(
+            executionScope = CoroutineScope(computationDispatcher),
+            mainDispatcher = mainDispatcher,
+            actionHandlers = actionHandlers,
+        )
 }

@@ -10,25 +10,36 @@ class PreviewAddManualComponent : AddManualComponent {
 
     override val state: StateFlow<AddManualState> = MutableStateFlow(AddManualState())
 
-    override fun onNameChanged(name: String) = Unit
+    override fun onNameChanged(name: String) =
+        Unit
 
-    override fun onIssuerChanged(issuer: String) = Unit
+    override fun onIssuerChanged(issuer: String) =
+        Unit
 
-    override fun onSecretChanged(secret: String) = Unit
+    override fun onSecretChanged(secret: String) =
+        Unit
 
-    override fun onNoteChanged(note: String) = Unit
+    override fun onNoteChanged(note: String) =
+        Unit
 
-    override fun onAdditionalPropertiesClick() = Unit
+    override fun onAdditionalPropertiesClick() =
+        Unit
 
-    override fun onSelectType(type: OtpType) = Unit
+    override fun onSelectType(type: OtpType) =
+        Unit
 
-    override fun onSelectHashingAlgorithm(hashingAlgorithm: HashingAlgorithm) = Unit
+    override fun onSelectHashingAlgorithm(hashingAlgorithm: HashingAlgorithm) =
+        Unit
 
-    override fun onPeriodChanged(period: Duration) = Unit
+    override fun onPeriodChanged(period: Duration) =
+        Unit
 
-    override fun onCounterChanged(counter: Long?) = Unit
+    override fun onCounterChanged(counter: Long?) =
+        Unit
 
-    override fun onDigitsChanged(digits: Int) = Unit
+    override fun onDigitsChanged(digits: Int) =
+        Unit
 
-    override fun onSaveClick() = Unit
+    override fun onSaveClick() =
+        Unit
 }

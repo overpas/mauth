@@ -19,10 +19,12 @@ class InputTokensMeasurement : Measurement {
         case: Case,
         rep: Int,
         execution: Execution,
-    ): Long? = (execution.output["usage"] as? JsonObject)?.let { usage ->
-        usage.tokens(UNCACHED_FIELD)
-            ?.plus(CACHED_FIELDS.sumOf { field -> usage.tokens(field) ?: 0L })
-    }
+    ): Long? =
+        (execution.output["usage"] as? JsonObject)?.let { usage ->
+            usage.tokens(UNCACHED_FIELD)
+                ?.plus(CACHED_FIELDS.sumOf { field -> usage.tokens(field) ?: 0L })
+        }
 
-    private fun JsonObject.tokens(field: String): Long? = (this[field] as? JsonPrimitive)?.longOrNull
+    private fun JsonObject.tokens(field: String): Long? =
+        (this[field] as? JsonPrimitive)?.longOrNull
 }

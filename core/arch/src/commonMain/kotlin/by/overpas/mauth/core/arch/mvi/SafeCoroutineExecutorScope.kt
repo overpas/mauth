@@ -26,17 +26,20 @@ internal class DispatcherSafeCoroutineExecutorScope<State : Any, Message : Any, 
         get() =
             delegate.state()
 
-    override suspend fun safeDispatch(message: Message) = withContext(dispatcher) {
-        delegate.dispatch(message)
-    }
+    override suspend fun safeDispatch(message: Message) =
+        withContext(dispatcher) {
+            delegate.dispatch(message)
+        }
 
-    override suspend fun safeForward(action: Action) = withContext(dispatcher) {
-        delegate.forward(action)
-    }
+    override suspend fun safeForward(action: Action) =
+        withContext(dispatcher) {
+            delegate.forward(action)
+        }
 
-    override suspend fun safePublish(label: Label) = withContext(dispatcher) {
-        delegate.publish(label)
-    }
+    override suspend fun safePublish(label: Label) =
+        withContext(dispatcher) {
+            delegate.publish(label)
+        }
 }
 
 fun <State : Any, Message : Any, Action : Any, Label : Any>

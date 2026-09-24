@@ -12,7 +12,8 @@ internal fun suppressedIssues(
     return countSuppressions(result.output)
 }
 
-internal fun countSuppressions(diff: String): Long = diff.lines()
-    .filter { it.startsWith("+") && !it.startsWith("+++") }
-    .flatMap { line -> SUPPRESSION.findAll(line) }
-    .sumOf { suppression -> STRING_LITERAL.findAll(suppression.groupValues[1]).count().toLong() }
+internal fun countSuppressions(diff: String): Long =
+    diff.lines()
+        .filter { it.startsWith("+") && !it.startsWith("+++") }
+        .flatMap { line -> SUPPRESSION.findAll(line) }
+        .sumOf { suppression -> STRING_LITERAL.findAll(suppression.groupValues[1]).count().toLong() }

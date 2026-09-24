@@ -45,11 +45,12 @@ class OtpUiTest : ComposeUiTestBase() {
     private val component = graph.componentFactory.create(componentContext)
 
     @Test
-    fun computedOtpIsDisplayed() = runUltronUiTest {
-        with(OtpPage) {
-            setContent(component)
+    fun computedOtpIsDisplayed() =
+        runUltronUiTest {
+            with(OtpPage) {
+                setContent(component)
 
-            assertDisplayedOtpEquals("439256")
+                assertDisplayedOtpEquals("439256")
+            }
         }
-    }
 }

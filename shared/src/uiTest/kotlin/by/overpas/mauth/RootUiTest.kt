@@ -22,11 +22,12 @@ class RootUiTest : ComposeUiTestBase() {
     private val component = rootGraph.rootComponent
 
     @Test
-    fun testRootIsDisplayed() = runUltronUiTest {
-        with(RootPage) {
-            setContent(component)
+    fun testRootIsDisplayed() =
+        runUltronUiTest {
+            with(RootPage) {
+                setContent(component)
 
-            assertChildrenDisplayed()
+                assertChildrenDisplayed()
+            }
         }
-    }
 }

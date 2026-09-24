@@ -21,10 +21,11 @@ internal interface RootGraphProviders :
         componentContext: ComponentContext,
         childFactory: RootChildFactory<DefaultRootComponent.Config>,
         stackNavigation: StackNavigation<DefaultRootComponent.Config>,
-    ): RootNavigator = RootStackNavigator(
-        componentContext = componentContext,
-        rootGraphProviders = this,
-        childFactory = childFactory,
-        stackNavigation = stackNavigation,
-    )
+    ): RootNavigator =
+        RootStackNavigator(
+            componentContext = componentContext,
+            rootGraphProviders = this,
+            childFactory = childFactory,
+            stackNavigation = stackNavigation,
+        )
 }

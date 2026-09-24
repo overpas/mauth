@@ -13,6 +13,8 @@ internal fun String.execOrThrow(): String {
     return result.output
 }
 
-internal fun String.parentDir(): String = "dirname ${quoted()}".execOrThrow()
+internal fun String.parentDir(): String =
+    "dirname ${quoted()}".execOrThrow()
 
-internal fun String.quoted(): String = "\"$this\""
+internal fun String.quoted(): String =
+    "\"$this\""

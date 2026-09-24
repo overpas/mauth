@@ -68,17 +68,18 @@ class OtpStoreTest {
     }
 
     @Test
-    fun `otp is computed`() = runTest(testDispatcher) {
-        val expected = listOf(
-            OtpStore.State(""),
-            OtpStore.State("439256"),
-        )
+    fun `otp is computed`() =
+        runTest(testDispatcher) {
+            val expected = listOf(
+                OtpStore.State(""),
+                OtpStore.State("439256"),
+            )
 
-        val actual = sut.stateFlow.collectOnBackground {
-            sut.init()
-            runCurrent()
+            val actual = sut.stateFlow.collectOnBackground {
+                sut.init()
+                runCurrent()
+            }
+
+            assertContentEquals(expected, actual)
         }
-
-        assertContentEquals(expected, actual)
-    }
 }
