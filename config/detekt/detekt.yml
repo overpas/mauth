@@ -117,6 +117,9 @@ mauth:
     excludes: ['**/androidTest/**', '**/androidDeviceTest/**', '**/androidInstrumentedTest/**', '**/uiTest/**', '**/ui-test/**']
     testAnnotations: ['Test']
     assertionPrefixes: ['assert', 'verify', 'fail']
+  MutableCollectionInMutableState:
+    active: true
+    stateFactories: ['mutableStateOf']
   MutableVariable:
     active: true
     severity: 'warning'
