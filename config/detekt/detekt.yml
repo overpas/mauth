@@ -67,6 +67,9 @@ Compose:
     active: true
 
 mauth:
+  AnimatedContentTargetIgnored:
+    active: true
+    contentSwitchCalls: ['AnimatedContent', 'Crossfade']
   ComplexAssertion:
     active: true
     excludes: ['**/androidTest/**', '**/androidDeviceTest/**', '**/androidInstrumentedTest/**', '**/uiTest/**', '**/ui-test/**']
