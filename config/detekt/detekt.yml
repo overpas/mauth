@@ -121,6 +121,10 @@ mauth:
     active: true
     severity: 'warning'
     composableAnnotations: ['Composable']
+  RequestFocusInComposition:
+    active: true
+    composableAnnotations: ['Composable']
+    effectCalls: ['LaunchedEffect', 'DisposableEffect', 'SideEffect']
   ReturnInComposable:
     active: true
     composableAnnotations: ['Composable']
