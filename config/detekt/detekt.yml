@@ -77,6 +77,8 @@ mauth:
     excludes: ['**/androidTest/**', '**/androidDeviceTest/**', '**/androidInstrumentedTest/**', '**/uiTest/**', '**/ui-test/**']
     testAnnotations: ['Test']
     exceptionAccessors: ['message', 'localizedMessage', 'stackTraceToString']
+  ExpressionBodyOnNewLine:
+    active: true
   FileStructure:
     active: true
   HelperFunctionInTest:
@@ -276,6 +278,7 @@ ktlint:
   FunctionSignature:
     excludes: ['**/SafeCoroutineExecutorScope.kt']
     forceMultilineWhenParameterCountGreaterOrEqualThan: 2
+    functionBodyExpressionWrapping: 'always'
   Indentation:
     excludes: ['**/SafeCoroutineExecutorScope.kt']
   MaximumLineLength:
