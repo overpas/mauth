@@ -124,6 +124,10 @@ mauth:
   RunBlockingOutsideMain:
     active: true
     allowedFunctions: ['main']
+  SharingInFunction:
+    active: true
+    excludes: ['**/test/**', '**/androidTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/uiTest/**', '**/ui-test/**']
+    sharingCalls: ['stateIn', 'shareIn', 'stateInComponent']
 
 comments:
   AbsentOrWrongFileLicense:
