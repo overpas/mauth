@@ -150,6 +150,11 @@ mauth:
     active: true
     excludes: ['**/test/**', '**/androidTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/uiTest/**', '**/ui-test/**']
     sharingCalls: ['stateIn', 'shareIn', 'stateInComponent']
+  StoredCoroutineScope:
+    active: true
+    scopeTypes: ['CoroutineScope']
+    scopeFactories: ['CoroutineScope', 'MainScope']
+    allowedClasses: ['InstanceScope', 'DispatchingHandlerExecutor']
   SubjectlessWhenOnOneValue:
     active: true
 
