@@ -1,9 +1,11 @@
 package by.overpas.mauth.eval
 
+import by.overpas.mauth.eval.metrics.DetektWarningsMetric
 import by.overpas.mauth.eval.metrics.InputTokensMetric
 import by.overpas.mauth.eval.metrics.LocMetric
 import by.overpas.mauth.eval.metrics.Metric
 import by.overpas.mauth.eval.metrics.OutputTokensMetric
+import by.overpas.mauth.eval.metrics.SuppressedIssuesMetric
 import by.overpas.mauth.eval.metrics.TimeMetric
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -38,6 +40,8 @@ private val metrics = listOf(
     InputTokensMetric(),
     OutputTokensMetric(),
     LocMetric(),
+    DetektWarningsMetric(),
+    SuppressedIssuesMetric(),
 )
 
 internal fun runEvaluation(args: Array<String>): Int = try {
@@ -133,6 +137,8 @@ private class Run(
     private val caseCount: Int,
 ) {
 
+    val detekt = Detekt(project = project, logDir = logDir)
+
     fun caseLogDir(case: Case): String = "$logDir/${case.id}"
 
     fun progress(
@@ -211,25 +217,56 @@ private fun runCase(
     val label = "${case.id} rep $rep"
     val branch = "${case.id}_$rep"
     val input = "${case.input} $BRANCH_INSTRUCTION $branch."
-    var loc = 0L
-    val result = try {
+    val result = runCatching {
         $$"""
             cd "$$project" && CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 claude -p "$$input" --output-format json --no-session-persistence --settings '$$settings' < /dev/null 2> "$$errorFilePath"
         """.trimIndent().exec(redirectStderr = false)
-    } finally {
-        loc = changedLines(project, branch)
-        removeCaseWorktrees(project, branch, label)
-        removeBranch(project, branch, label)
     }
-    systemFileSystem.write(outputFilePath.toPath()) { writeUtf8(result.output) }
-    if (result.status != 0) {
-        printLine("$label: the command exited with status ${result.status}, see $errorFilePath")
+    val measures = measureBranch(run = run, branch = branch, label = label)
+    val commandResult = result.getOrThrow()
+    systemFileSystem.write(outputFilePath.toPath()) { writeUtf8(commandResult.output) }
+    if (commandResult.status != 0) {
+        printLine("$label: the command exited with status ${commandResult.status}, see $errorFilePath")
         return null
     }
-    return runCatching { json.parseToJsonElement(result.output).jsonObject }
+    return runCatching { json.parseToJsonElement(commandResult.output).jsonObject }
         .onFailure { printLine("$label: $outputFilePath is not a result object") }
         .getOrNull()
-        ?.let { output -> Execution(output = output, changedLines = loc) }
+        ?.let { resultObject -> measures.execution(resultObject) }
+}
+
+private class BranchMeasures(
+    val changedLines: Long,
+    val detektWarnings: Long?,
+    val suppressedIssues: Long,
+) {
+
+    fun execution(output: JsonObject): Execution = Execution(
+        output = output,
+        changedLines = changedLines,
+        detektWarnings = detektWarnings,
+        suppressedIssues = suppressedIssues,
+    )
+}
+
+private fun measureBranch(
+    run: Run,
+    branch: String,
+    label: String,
+): BranchMeasures {
+    val project = run.project
+    val changedLines = changedLines(project, branch)
+    val suppressedIssues = suppressedIssues(project, branch)
+    removeCaseWorktrees(project, branch, label)
+    return try {
+        BranchMeasures(
+            changedLines = changedLines,
+            detektWarnings = run.detekt.addedIssues(branch),
+            suppressedIssues = suppressedIssues,
+        )
+    } finally {
+        removeBranch(project, branch, label)
+    }
 }
 
 private fun denySettings(project: String): String {
