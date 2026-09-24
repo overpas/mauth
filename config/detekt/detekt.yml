@@ -120,6 +120,10 @@ mauth:
     testAnnotations: ['Test']
     assertionPrefixes: ['assert', 'verify', 'fail']
     subjectName: 'sut'
+  ModifierChainWrapping:
+    active: true
+    chainStarts: ['Modifier', 'modifier']
+    minCallCount: 3
   MultipleAssertions:
     active: true
     excludes: ['**/androidTest/**', '**/androidDeviceTest/**', '**/androidInstrumentedTest/**', '**/uiTest/**', '**/ui-test/**']
