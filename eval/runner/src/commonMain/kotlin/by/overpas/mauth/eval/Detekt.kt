@@ -65,6 +65,7 @@ internal class Detekt(
         baseWorktreesByCommit.clear()
     }
 
+    @Suppress("RunBlockingOutsideMain")
     private fun baseIssues(
         base: String,
         build: String,

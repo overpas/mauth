@@ -118,6 +118,9 @@ mauth:
   ReturnInComposable:
     active: true
     composableAnnotations: ['Composable']
+  RunBlockingOutsideMain:
+    active: true
+    allowedFunctions: ['main']
 
 comments:
   AbsentOrWrongFileLicense:
