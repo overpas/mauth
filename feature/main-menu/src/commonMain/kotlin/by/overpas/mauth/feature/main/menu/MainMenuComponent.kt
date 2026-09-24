@@ -2,6 +2,7 @@ package by.overpas.mauth.feature.main.menu
 
 import by.overpas.mauth.core.arch.instanceScope
 import com.arkivanov.decompose.ComponentContext
+import com.arkivanov.essenty.lifecycle.doOnCreate
 import com.arkivanov.mvikotlin.core.instancekeeper.getStore
 import com.arkivanov.mvikotlin.extensions.coroutines.labels
 import dev.zacsweers.metro.Assisted
@@ -33,9 +34,11 @@ internal class DefaultMainMenuComponent(
     }
 
     init {
-        store.labels
-            .onEach(::handleLabel)
-            .launchIn(instanceScope)
+        lifecycle.doOnCreate {
+            store.labels
+                .onEach(::handleLabel)
+                .launchIn(instanceScope)
+        }
     }
 
     private fun handleLabel(label: MainMenuStore.Label) {

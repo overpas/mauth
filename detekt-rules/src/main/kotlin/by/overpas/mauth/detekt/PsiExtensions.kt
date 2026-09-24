@@ -1,21 +1,66 @@
 package by.overpas.mauth.detekt
 
+import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiWhiteSpace
+import org.jetbrains.kotlin.psi.KtAnnotated
 import org.jetbrains.kotlin.psi.KtBlockExpression
 import org.jetbrains.kotlin.psi.KtCallExpression
 import org.jetbrains.kotlin.psi.KtExpression
+import org.jetbrains.kotlin.psi.KtFunction
 import org.jetbrains.kotlin.psi.KtNameReferenceExpression
 import org.jetbrains.kotlin.psi.KtNamedFunction
 import org.jetbrains.kotlin.psi.KtQualifiedExpression
 import org.jetbrains.kotlin.psi.psiUtil.allChildren
+import org.jetbrains.kotlin.psi.psiUtil.parents
 
 internal const val MIN_BLOCK_COUNT = 2
 internal const val MAX_BLOCK_COUNT = 3
+
+internal val MUTABLE_COLLECTION_TYPES = listOf(
+    "MutableList",
+    "MutableSet",
+    "MutableMap",
+    "MutableCollection",
+    "ArrayList",
+    "HashSet",
+    "HashMap",
+    "LinkedHashSet",
+    "LinkedHashMap",
+)
+
+internal val MUTABLE_COLLECTION_FACTORIES = listOf(
+    "mutableListOf",
+    "mutableSetOf",
+    "mutableMapOf",
+    "arrayListOf",
+    "hashSetOf",
+    "hashMapOf",
+    "linkedSetOf",
+    "linkedMapOf",
+    "toMutableList",
+    "toMutableSet",
+    "toMutableMap",
+    "ArrayList",
+    "HashSet",
+    "HashMap",
+    "LinkedHashSet",
+    "LinkedHashMap",
+)
 
 internal fun KtNamedFunction.isUnitTest(testAnnotations: Set<String>): Boolean =
     annotationEntries.any {
         it.shortName?.asString() in testAnnotations
     }
+
+internal fun KtAnnotated.hasAnnotation(names: Set<String>): Boolean =
+    annotationEntries.any {
+        it.shortName?.asString() in names
+    }
+
+internal fun PsiElement.isDeferredWithin(root: PsiElement): Boolean =
+    parents
+        .takeWhile { it != root }
+        .any { it is KtFunction }
 
 internal fun KtCallExpression.isAssertion(assertionPrefixes: List<String>): Boolean {
     val name = calleeName() ?: return false

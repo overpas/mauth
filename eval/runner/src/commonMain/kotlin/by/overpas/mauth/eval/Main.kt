@@ -12,7 +12,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.coroutineScope
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -44,7 +44,7 @@ private fun metrics(detekt: Detekt): List<Metric> =
         SuppressedIssuesMetric(),
     )
 
-internal fun runEvaluation(args: Array<String>): Int =
+internal suspend fun runEvaluation(args: Array<String>): Int =
     try {
         evaluate(args)
         0
@@ -53,7 +53,7 @@ internal fun runEvaluation(args: Array<String>): Int =
         1
     }
 
-private fun evaluate(args: Array<String>) {
+private suspend fun evaluate(args: Array<String>) {
     val workingDir = "pwd".execOrThrow()
     val project = args.option("project")?.toAbsolutePath(workingDir) ?: usageError()
     val goldenSet = args.option("golden-set")?.toAbsolutePath(workingDir) ?: usageError()
@@ -160,12 +160,12 @@ private fun evaluateCase(
     return results
 }
 
-private fun evaluateCases(
+private suspend fun evaluateCases(
     cases: List<Case>,
     run: Run,
     dispatcher: CoroutineDispatcher = Dispatchers.IO,
 ): Map<Case, List<Metric.Result>> =
-    runBlocking {
+    coroutineScope {
         cases
             .mapIndexed { index, case ->
                 async(dispatcher) {

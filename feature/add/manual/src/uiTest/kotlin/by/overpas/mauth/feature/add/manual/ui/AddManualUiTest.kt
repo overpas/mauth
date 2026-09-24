@@ -7,6 +7,7 @@ import by.overpas.mauth.feature.add.manual.FakeAddManualRootDependencies
 import by.overpas.mauth.feature.add.manual.FakeOtpDb
 import by.overpas.mauth.feature.add.manual.di.AddManualGraph
 import com.arkivanov.decompose.DefaultComponentContext
+import com.arkivanov.essenty.lifecycle.Lifecycle
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import com.atiurin.ultron.core.compose.runUltronUiTest
 import dev.zacsweers.metro.createGraphFactory
@@ -15,7 +16,7 @@ import kotlin.test.Test
 @OptIn(ExperimentalTestApi::class)
 class AddManualUiTest : ComposeUiTestBase() {
 
-    private val componentContext = DefaultComponentContext(LifecycleRegistry())
+    private val componentContext = DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED))
     private val otpDb = FakeOtpDb()
     private val graph = createGraphFactory<AddManualGraph.Factory>()
         .create(

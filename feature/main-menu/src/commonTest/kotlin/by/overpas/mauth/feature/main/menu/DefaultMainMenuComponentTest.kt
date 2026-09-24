@@ -2,6 +2,7 @@ package by.overpas.mauth.feature.main.menu
 
 import by.overpas.mauth.feature.main.menu.di.MainMenuGraph
 import com.arkivanov.decompose.DefaultComponentContext
+import com.arkivanov.essenty.lifecycle.Lifecycle
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import dev.zacsweers.metro.createGraphFactory
 import kotlinx.coroutines.Dispatchers
@@ -45,7 +46,9 @@ class DefaultMainMenuComponentTest {
     @Test
     fun `onAddClick invokes navigator`() =
         runTest(testDispatcher) {
-            val sut = graph.componentFactory.create(DefaultComponentContext(LifecycleRegistry()))
+            val sut = graph.componentFactory.create(
+                DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)),
+            )
             runCurrent()
 
             sut.onAddClick()

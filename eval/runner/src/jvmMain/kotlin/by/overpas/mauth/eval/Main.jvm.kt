@@ -1,5 +1,6 @@
 package by.overpas.mauth.eval
 
+import kotlinx.coroutines.runBlocking
 import kotlin.system.exitProcess
 
 actual fun String.exec(
@@ -17,5 +18,5 @@ actual fun String.exec(
 }
 
 fun main(args: Array<String>) {
-    exitProcess(runEvaluation(args))
+    exitProcess(runBlocking { runEvaluation(args) })
 }

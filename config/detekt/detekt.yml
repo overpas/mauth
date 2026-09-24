@@ -67,6 +67,13 @@ Compose:
     active: true
 
 mauth:
+  AnimatedContentTargetIgnored:
+    active: true
+    contentSwitchCalls: ['AnimatedContent', 'Crossfade']
+  CallerModifierNotFirst:
+    active: true
+    composableAnnotations: ['Composable']
+    modifierName: 'modifier'
   ComplexAssertion:
     active: true
     excludes: ['**/androidTest/**', '**/androidDeviceTest/**', '**/androidInstrumentedTest/**', '**/uiTest/**', '**/ui-test/**']
@@ -79,6 +86,10 @@ mauth:
     exceptionAccessors: ['message', 'localizedMessage', 'stackTraceToString']
   ExpressionBodyOnNewLine:
     active: true
+  FalseStabilityPromise:
+    active: true
+    immutableAnnotations: ['Immutable']
+    stableAnnotations: ['Stable']
   FileStructure:
     active: true
   HelperFunctionInTest:
@@ -90,6 +101,9 @@ mauth:
     excludes: ['**/androidTest/**', '**/androidDeviceTest/**', '**/androidInstrumentedTest/**', '**/uiTest/**', '**/ui-test/**']
     testAnnotations: ['Test']
     assertionPrefixes: ['assert', 'verify', 'fail']
+  LaunchInInitializer:
+    active: true
+    launchCalls: ['launch', 'async', 'launchIn']
   LinearContainsCheck:
     active: true
     severity: 'warning'
@@ -106,18 +120,43 @@ mauth:
     testAnnotations: ['Test']
     assertionPrefixes: ['assert', 'verify', 'fail']
     subjectName: 'sut'
+  ModifierChainWrapping:
+    active: true
+    chainStarts: ['Modifier', 'modifier']
+    minCallCount: 3
   MultipleAssertions:
     active: true
     excludes: ['**/androidTest/**', '**/androidDeviceTest/**', '**/androidInstrumentedTest/**', '**/uiTest/**', '**/ui-test/**']
     testAnnotations: ['Test']
     assertionPrefixes: ['assert', 'verify', 'fail']
+  MutableCollectionInMutableState:
+    active: true
+    stateFactories: ['mutableStateOf']
   MutableVariable:
     active: true
     severity: 'warning'
     composableAnnotations: ['Composable']
+  RequestFocusInComposition:
+    active: true
+    composableAnnotations: ['Composable']
+    effectCalls: ['LaunchedEffect', 'DisposableEffect', 'SideEffect']
   ReturnInComposable:
     active: true
     composableAnnotations: ['Composable']
+  RunBlockingOutsideMain:
+    active: true
+    allowedFunctions: ['main']
+  SharingInFunction:
+    active: true
+    excludes: ['**/test/**', '**/androidTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/uiTest/**', '**/ui-test/**']
+    sharingCalls: ['stateIn', 'shareIn', 'stateInComponent']
+  StoredCoroutineScope:
+    active: true
+    scopeTypes: ['CoroutineScope']
+    scopeFactories: ['CoroutineScope', 'MainScope']
+    allowedClasses: ['InstanceScope', 'DispatchingHandlerExecutor']
+  SubjectlessWhenOnOneValue:
+    active: true
 
 comments:
   AbsentOrWrongFileLicense:

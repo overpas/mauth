@@ -3,6 +3,7 @@ package by.overpas.mauth.eval
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.refTo
 import kotlinx.cinterop.toKString
+import kotlinx.coroutines.runBlocking
 import platform.posix.fgets
 import platform.posix.pclose
 import platform.posix.popen
@@ -40,5 +41,5 @@ private fun Int.toExitCode(): Int =
     }
 
 fun main(args: Array<String>) {
-    exitProcess(runEvaluation(args))
+    exitProcess(runBlocking { runEvaluation(args) })
 }

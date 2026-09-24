@@ -19,6 +19,7 @@ dependencies {
     implementation(libs.compose.components.resources)
     implementation(libs.kotlinx.coroutines.swing)
     implementation(libs.decompose)
+    implementation(libs.decompose.extensions.compose)
     implementation(libs.kotlinx.serialization.json)
 
     implementation(libs.compose.ui.tooling.preview)

@@ -5,6 +5,7 @@ import by.overpas.mauth.core.ui.test.ComposeUiTestBase
 import by.overpas.mauth.di.RootGraph
 import by.overpas.mauth.ui.RootPage
 import com.arkivanov.decompose.DefaultComponentContext
+import com.arkivanov.essenty.lifecycle.Lifecycle
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import com.atiurin.ultron.core.compose.runUltronUiTest
 import dev.zacsweers.metro.createGraphFactory
@@ -13,7 +14,7 @@ import kotlin.test.Test
 @OptIn(ExperimentalTestApi::class)
 class RootUiTest : ComposeUiTestBase() {
 
-    private val componentContext = DefaultComponentContext(LifecycleRegistry())
+    private val componentContext = DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED))
     private val rootGraph = createGraphFactory<RootGraph.Factory>()
         .create(
             componentContext = componentContext,
