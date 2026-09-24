@@ -82,6 +82,10 @@ mauth:
     exceptionAccessors: ['message', 'localizedMessage', 'stackTraceToString']
   ExpressionBodyOnNewLine:
     active: true
+  FalseStabilityPromise:
+    active: true
+    immutableAnnotations: ['Immutable']
+    stableAnnotations: ['Stable']
   FileStructure:
     active: true
   HelperFunctionInTest:
