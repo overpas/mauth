@@ -70,6 +70,10 @@ mauth:
   AnimatedContentTargetIgnored:
     active: true
     contentSwitchCalls: ['AnimatedContent', 'Crossfade']
+  CallerModifierNotFirst:
+    active: true
+    composableAnnotations: ['Composable']
+    modifierName: 'modifier'
   ComplexAssertion:
     active: true
     excludes: ['**/androidTest/**', '**/androidDeviceTest/**', '**/androidInstrumentedTest/**', '**/uiTest/**', '**/ui-test/**']
