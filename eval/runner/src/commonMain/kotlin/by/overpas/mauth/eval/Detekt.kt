@@ -8,9 +8,8 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import okio.Path.Companion.toPath
 
-private const val HEAD = "HEAD"
 private const val SETTINGS_FILE = "settings.gradle.kts"
-private const val DETEKT_WORKTREE_PREFIX = "mauth-eval-detekt-"
+private const val BASE_WORKTREE_PREFIX = "eval-base-"
 private const val INIT_SCRIPT_NAME = "detekt-init.gradle"
 
 private val KOTLIN_EXTENSIONS = listOf(".kt", ".kts")
@@ -38,77 +37,74 @@ internal class Detekt(
 
     private val initScript = "$logDir/$INIT_SCRIPT_NAME"
 
-    private val headIssuesByBuild = mutableMapOf<String, Long?>()
+    private val baseWorktreesByCommit = mutableMapOf<String, String>()
 
-    private val headMutex = Mutex()
+    private val baseIssuesByBuild = mutableMapOf<Pair<String, String>, Long?>()
+
+    private val baseMutex = Mutex()
 
     init {
         "mkdir -p ${logDir.quoted()}".execOrThrow()
         systemFileSystem.write(initScript.toPath()) { writeUtf8(INIT_SCRIPT) }
     }
 
-    fun addedIssues(branch: String): Long? {
-        val counts = changedBuilds(branch).map { build ->
-            val branchIssues = issues(treeish = branch, build = build, label = branch)
-            val headIssues = headIssues(build)
-            if (branchIssues == null || headIssues == null) null else branchIssues - headIssues
+    fun addedIssues(
+        worktree: String,
+        base: String,
+    ): Long? {
+        val counts = changedBuilds(worktree, base).map { build ->
+            val issues = issues(worktree.dir(build))
+            val baseIssues = baseIssues(base, build)
+            if (issues == null || baseIssues == null) null else issues - baseIssues
         }
         return if (counts.any { it == null }) null else counts.sumOf { it ?: 0L }
     }
 
-    private fun headIssues(build: String): Long? = runBlocking {
-        headMutex.withLock {
-            headIssuesByBuild.getOrPut(build) {
-                if (hasSettings(HEAD, build)) issues(treeish = HEAD, build = build, label = HEAD) else 0L
+    fun close() {
+        baseWorktreesByCommit.values.forEach { path -> removeDetachedWorktree(project, path) }
+        baseWorktreesByCommit.clear()
+    }
+
+    private fun baseIssues(
+        base: String,
+        build: String,
+    ): Long? = runBlocking {
+        baseMutex.withLock {
+            baseIssuesByBuild.getOrPut(base to build) {
+                val baseWorktree = baseWorktreesByCommit.getOrPut(base) {
+                    addDetachedWorktree(project = project, name = "$BASE_WORKTREE_PREFIX${base.take(8)}", base = base)
+                }
+                if (hasSettings(baseWorktree.dir(build))) issues(baseWorktree.dir(build)) else 0L
             }
         }
     }
 
-    private fun changedBuilds(branch: String): Set<String> {
-        val result = "git -C ${project.quoted()} diff --name-only HEAD...$branch".exec()
+    private fun changedBuilds(
+        worktree: String,
+        base: String,
+    ): Set<String> {
+        val result = "git -C ${worktree.quoted()} diff --name-only $base HEAD".exec()
         if (result.status != 0) return emptySet()
         return result.output.lines()
             .filter { path -> KOTLIN_EXTENSIONS.any(path::endsWith) }
-            .mapNotNull { path -> buildOf(branch, path) }
+            .mapNotNull { path -> buildOf(worktree, path) }
             .toSet()
     }
 
     private fun buildOf(
-        branch: String,
+        worktree: String,
         path: String,
     ): String? = generateSequence(path.substringBeforeLast("/", "")) { dir ->
         if (dir.isEmpty()) null else dir.substringBeforeLast("/", "")
-    }.firstOrNull { dir -> hasSettings(branch, dir) }
+    }.firstOrNull { dir -> hasSettings(worktree.dir(dir)) }
 
-    private fun hasSettings(
-        treeish: String,
-        dir: String,
-    ): Boolean = "git -C ${project.quoted()} cat-file -e $treeish:${dir.child(SETTINGS_FILE)}".exec().status == 0
+    private fun hasSettings(buildDir: String): Boolean = systemFileSystem.exists("$buildDir/$SETTINGS_FILE".toPath())
 
-    private fun issues(
-        treeish: String,
-        build: String,
-        label: String,
-    ): Long? {
-        val worktree = "${project.parentDir()}/$DETEKT_WORKTREE_PREFIX${"$label-$build".replace('/', '_')}"
-        "git -C ${project.quoted()} worktree add --detach ${worktree.quoted()} $treeish".exec()
-        return try {
-            detektIssues(build = build, buildDir = "$worktree/$build".removeSuffix("/"))
-        } finally {
-            "git -C ${project.quoted()} worktree remove --force ${worktree.quoted()}".exec()
-        }
-    }
-
-    private fun detektIssues(
-        build: String,
-        buildDir: String,
-    ): Long? {
-        val localProperties = "$project/${build.child("local.properties")}"
-        "[ -f ${localProperties.quoted()} ] && cp ${localProperties.quoted()} ${buildDir.quoted()}/".exec()
+    private fun issues(buildDir: String): Long? {
         val gradle = "cd ${buildDir.quoted()} && ./gradlew detekt --continue --no-daemon " +
             "--init-script ${initScript.quoted()}"
         if (gradle.exec().status != 0) {
-            printLine("detekt: the run in ${build.ifEmpty { "." }} failed, the warnings are not counted")
+            printLine("detekt: the run in $buildDir failed, the warnings are not counted")
             return null
         }
         val reports = "find ${buildDir.quoted()} -path '*/build/reports/detekt/*.sarif'".exec()
@@ -131,4 +127,4 @@ internal fun countSarifResults(sarif: String): Long = (json.parseToJsonElement(s
 
 private fun JsonObject.array(name: String): JsonArray? = this[name] as? JsonArray
 
-private fun String.child(name: String): String = if (isEmpty()) name else "$this/$name"
+private fun String.dir(relative: String): String = if (relative.isEmpty()) this else "$this/$relative"

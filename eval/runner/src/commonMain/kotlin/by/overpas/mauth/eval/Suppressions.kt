@@ -4,10 +4,10 @@ private val SUPPRESSION = Regex("""@(?:file:)?Suppress(?:Warnings)?\(([^)]*)\)""
 private val STRING_LITERAL = Regex(""""[^"]*"""")
 
 internal fun suppressedIssues(
-    project: String,
-    branch: String,
+    worktree: String,
+    base: String,
 ): Long {
-    val result = "git -C ${project.quoted()} diff -U0 HEAD...$branch -- '*.kt' '*.kts'".exec()
+    val result = "git -C ${worktree.quoted()} diff -U0 $base HEAD -- '*.kt' '*.kts'".exec()
     if (result.status != 0) return 0L
     return countSuppressions(result.output)
 }

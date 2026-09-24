@@ -24,11 +24,23 @@ private fun worktree(record: String): Worktree? {
     return Worktree(path = path, branch = branch)
 }
 
-internal fun changedLines(
+internal fun worktreePath(
     project: String,
-    branch: String,
+    name: String,
+): String = "${project.parentDir()}/$WORKTREE_PREFIX$name"
+
+internal fun removeDetachedWorktree(
+    project: String,
+    path: String,
+) {
+    removeWorktreeDir(project, path, RUN_LABEL)
+}
+
+internal fun changedLines(
+    worktree: String,
+    base: String,
 ): Long {
-    val result = "git -C ${project.quoted()} diff --numstat HEAD...$branch".exec()
+    val result = "git -C ${worktree.quoted()} diff --numstat $base HEAD".exec()
     if (result.status != 0) return 0L
     return result.output.lines()
         .filter { it.isNotBlank() }
@@ -47,22 +59,12 @@ internal fun removeBranch(
     branch: String,
     label: String,
 ) {
-    val worktreePath = "${project.parentDir()}/$WORKTREE_PREFIX$branch"
+    val worktreePath = worktreePath(project, branch)
     "git -C ${project.quoted()} worktree remove --force ${worktreePath.quoted()}".exec()
     val deletion = "git -C ${project.quoted()} branch -D $branch".exec()
     if (deletion.status == 0) {
         printLine("$label: deleted the branch $branch")
     }
-}
-
-internal fun removeCaseWorktrees(
-    project: String,
-    branch: String,
-    label: String,
-) {
-    worktrees(project)
-        .filter { it.branch == branch }
-        .forEach { worktree -> removeWorktreeDir(project, worktree.path, label) }
 }
 
 internal fun removeNewWorktrees(

@@ -2,6 +2,7 @@ package by.overpas.mauth.eval.metrics
 
 import by.overpas.mauth.eval.Case
 import by.overpas.mauth.eval.Execution
+import by.overpas.mauth.eval.suppressedIssues
 
 class SuppressedIssuesMeasurement : Measurement {
 
@@ -9,5 +10,5 @@ class SuppressedIssuesMeasurement : Measurement {
         case: Case,
         rep: Int,
         execution: Execution,
-    ): Long? = execution.suppressedIssues
+    ): Long? = suppressedIssues(worktree = execution.worktree, base = execution.base)
 }
