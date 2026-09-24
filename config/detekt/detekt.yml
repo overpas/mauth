@@ -90,6 +90,9 @@ mauth:
     excludes: ['**/androidTest/**', '**/androidDeviceTest/**', '**/androidInstrumentedTest/**', '**/uiTest/**', '**/ui-test/**']
     testAnnotations: ['Test']
     assertionPrefixes: ['assert', 'verify', 'fail']
+  LaunchInInitializer:
+    active: true
+    launchCalls: ['launch', 'async', 'launchIn']
   LinearContainsCheck:
     active: true
     severity: 'warning'

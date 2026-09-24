@@ -5,6 +5,7 @@ import by.overpas.mauth.core.ui.test.ComposeUiTestBase
 import by.overpas.mauth.feature.main.menu.di.MainMenuGraph
 import by.overpas.mauth.feature.main.menu.ui.MainMenuPage
 import com.arkivanov.decompose.DefaultComponentContext
+import com.arkivanov.essenty.lifecycle.Lifecycle
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import com.atiurin.ultron.core.compose.runUltronUiTest
 import dev.zacsweers.metro.createGraphFactory
@@ -16,7 +17,7 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalTestApi::class)
 class MainMenuUiTest : ComposeUiTestBase() {
 
-    private val componentContext = DefaultComponentContext(LifecycleRegistry())
+    private val componentContext = DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED))
     private val fakeMainMenuNavigator = FakeMainMenuNavigator()
 
     @OptIn(ExperimentalCoroutinesApi::class)

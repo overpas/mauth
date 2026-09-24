@@ -5,6 +5,7 @@ import by.overpas.mauth.core.arch.stateInComponent
 import by.overpas.mauth.core.otp.HashingAlgorithm
 import by.overpas.mauth.core.otp.OtpType
 import com.arkivanov.decompose.ComponentContext
+import com.arkivanov.essenty.lifecycle.doOnCreate
 import com.arkivanov.mvikotlin.core.instancekeeper.getStore
 import com.arkivanov.mvikotlin.extensions.coroutines.labels
 import com.arkivanov.mvikotlin.extensions.coroutines.stateFlow
@@ -50,9 +51,11 @@ internal class DefaultAddManualComponent(
         .stateInComponent(AddManualState())
 
     init {
-        store.labels
-            .onEach(::handleLabel)
-            .launchIn(instanceScope)
+        lifecycle.doOnCreate {
+            store.labels
+                .onEach(::handleLabel)
+                .launchIn(instanceScope)
+        }
     }
 
     private fun handleLabel(label: AddManualStore.Label) {

@@ -5,6 +5,7 @@ import by.overpas.mauth.core.otp.OtpType
 import by.overpas.mauth.core.test.collectCurrentOnBackground
 import by.overpas.mauth.feature.add.manual.di.AddManualGraph
 import com.arkivanov.decompose.DefaultComponentContext
+import com.arkivanov.essenty.lifecycle.Lifecycle
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import dev.zacsweers.metro.createGraphFactory
 import kotlinx.coroutines.Dispatchers
@@ -25,7 +26,7 @@ import kotlin.time.Duration.Companion.seconds
 @OptIn(ExperimentalCoroutinesApi::class)
 class AddManualComponentTest {
 
-    private val componentContext = DefaultComponentContext(LifecycleRegistry())
+    private val componentContext = DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED))
     private val testDispatcher = StandardTestDispatcher()
     private val otpDb = FakeOtpDb()
     private val navigator = FakeAddManualNavigator()
