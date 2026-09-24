@@ -1,10 +1,9 @@
 package by.overpas.mauth.feature.otp.ui
 
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
@@ -29,15 +28,15 @@ private fun OtpContent(
     state: OtpState,
     modifier: Modifier = Modifier,
 ) {
-    Box(
-        modifier = modifier,
+    Column(
+        modifier = modifier.testTag(OtpTags.LIST),
     ) {
-        Text(
-            text = state.otp,
-            textAlign = TextAlign.Center,
-            modifier = Modifier
-                .align(Alignment.Center)
-                .testTag(OtpTags.TEXT),
-        )
+        state.otps.forEachIndexed { index, otp ->
+            Text(
+                text = otp.code,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.testTag(OtpTags.code(index)),
+            )
+        }
     }
 }

@@ -3,7 +3,7 @@ package by.overpas.mauth.feature.otp.di
 import by.overpas.mauth.core.arch.di.ComputationDispatcher
 import by.overpas.mauth.core.arch.di.MainDispatcher
 import by.overpas.mauth.core.db.OtpDb
-import by.overpas.mauth.core.otp.CommonOtpGenerator
+import by.overpas.mauth.core.otp.RefreshingOtpGenerator
 import com.arkivanov.mvikotlin.core.store.StoreFactory
 import kotlinx.coroutines.CoroutineDispatcher
 
@@ -13,7 +13,7 @@ interface OtpDependencies {
 
     val otpDb: OtpDb
 
-    val otpGenerator: CommonOtpGenerator
+    val otpGenerator: RefreshingOtpGenerator
 
     @MainDispatcher
     val mainDispatcher: CoroutineDispatcher
