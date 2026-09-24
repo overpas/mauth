@@ -12,7 +12,6 @@ import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
@@ -41,12 +40,6 @@ internal class DefaultAddManualComponent(
     private val navigator: AddManualNavigator,
 ) : AddManualComponent,
     ComponentContext by componentContext {
-
-    @AssistedFactory
-    internal abstract class Factory : AddManualComponent.Factory {
-
-        abstract override fun create(componentContext: ComponentContext): DefaultAddManualComponent
-    }
 
     private val store = instanceKeeper.getStore {
         storeFactory.create()
@@ -113,31 +106,10 @@ internal class DefaultAddManualComponent(
     override fun onSaveClick() {
         store.accept(AddManualStore.Intent.OnSaveClick)
     }
-}
 
-class PreviewAddManualComponent : AddManualComponent {
+    @AssistedFactory
+    internal abstract class Factory : AddManualComponent.Factory {
 
-    override val state: StateFlow<AddManualState> = MutableStateFlow(AddManualState())
-
-    override fun onNameChanged(name: String) = Unit
-
-    override fun onIssuerChanged(issuer: String) = Unit
-
-    override fun onSecretChanged(secret: String) = Unit
-
-    override fun onNoteChanged(note: String) = Unit
-
-    override fun onAdditionalPropertiesClick() = Unit
-
-    override fun onSelectType(type: OtpType) = Unit
-
-    override fun onSelectHashingAlgorithm(hashingAlgorithm: HashingAlgorithm) = Unit
-
-    override fun onPeriodChanged(period: Duration) = Unit
-
-    override fun onCounterChanged(counter: Long?) = Unit
-
-    override fun onDigitsChanged(digits: Int) = Unit
-
-    override fun onSaveClick() = Unit
+        abstract override fun create(componentContext: ComponentContext): DefaultAddManualComponent
+    }
 }

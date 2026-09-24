@@ -77,6 +77,8 @@ mauth:
     excludes: ['**/androidTest/**', '**/androidDeviceTest/**', '**/androidInstrumentedTest/**', '**/uiTest/**', '**/ui-test/**']
     testAnnotations: ['Test']
     exceptionAccessors: ['message', 'localizedMessage', 'stackTraceToString']
+  FileStructure:
+    active: true
   HelperFunctionInTest:
     active: true
     testAnnotations: ['Test']
@@ -216,7 +218,7 @@ style:
   CascadingCallWrapping:
     active: true
   ClassOrdering:
-    active: true
+    active: false
   CollapsibleIfStatements:
     active: true
   DataClassContainsFunctions:

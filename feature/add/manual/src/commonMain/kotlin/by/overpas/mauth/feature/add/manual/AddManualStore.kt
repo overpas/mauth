@@ -13,29 +13,22 @@ import kotlin.time.Duration.Companion.seconds
 
 internal object AddManualStore {
 
-    data class State(
-        val name: String = "",
-        val nameError: NameError? = null,
-        val issuer: String = "",
-        val secret: String = "",
-        val secretError: SecretError? = null,
-        val note: String = "",
-        val areAdditionalPropertiesShown: Boolean = false,
-        val type: OtpType = OtpType.TOTP,
-        val hashingAlgorithm: HashingAlgorithm = HashingAlgorithm.SHA1,
-        val period: Duration = 30.seconds,
-        val counter: Long? = 0L,
-        val counterError: CounterError? = null,
-        val digits: Int = 6,
-    ) {
-
-        val isSaveEnabled: Boolean
-            get() = name.isNotBlank() && nameError == null &&
-                secret.isNotBlank() && secretError == null &&
-                when (type) {
-                    OtpType.HOTP -> counter != null && counterError == null
-                    OtpType.TOTP -> true
-                }
+    internal val reducer = Reducer<State, Message> { msg ->
+        when (msg) {
+            is Message.NameChanged -> copy(name = msg.name)
+            is Message.NameErrorChanged -> copy(nameError = msg.error)
+            is Message.IssuerChanged -> copy(issuer = msg.issuer)
+            is Message.SecretChanged -> copy(secret = msg.secret)
+            is Message.SecretErrorChanged -> copy(secretError = msg.error)
+            is Message.NoteChanged -> copy(note = msg.note)
+            is Message.ToggleAdditionalProperties -> copy(areAdditionalPropertiesShown = !areAdditionalPropertiesShown)
+            is Message.TypeChanged -> copy(type = msg.type)
+            is Message.HashingAlgorithmChanged -> copy(hashingAlgorithm = msg.hashingAlgorithm)
+            is Message.PeriodChanged -> copy(period = msg.period)
+            is Message.CounterChanged -> copy(counter = msg.counter)
+            is Message.CounterErrorChanged -> copy(counterError = msg.error)
+            is Message.DigitsChanged -> copy(digits = msg.digits)
+        }
     }
 
     sealed interface Intent {
@@ -97,22 +90,29 @@ internal object AddManualStore {
         data class DigitsChanged(val digits: Int) : Message
     }
 
-    internal val reducer = Reducer<State, Message> { msg ->
-        when (msg) {
-            is Message.NameChanged -> copy(name = msg.name)
-            is Message.NameErrorChanged -> copy(nameError = msg.error)
-            is Message.IssuerChanged -> copy(issuer = msg.issuer)
-            is Message.SecretChanged -> copy(secret = msg.secret)
-            is Message.SecretErrorChanged -> copy(secretError = msg.error)
-            is Message.NoteChanged -> copy(note = msg.note)
-            is Message.ToggleAdditionalProperties -> copy(areAdditionalPropertiesShown = !areAdditionalPropertiesShown)
-            is Message.TypeChanged -> copy(type = msg.type)
-            is Message.HashingAlgorithmChanged -> copy(hashingAlgorithm = msg.hashingAlgorithm)
-            is Message.PeriodChanged -> copy(period = msg.period)
-            is Message.CounterChanged -> copy(counter = msg.counter)
-            is Message.CounterErrorChanged -> copy(counterError = msg.error)
-            is Message.DigitsChanged -> copy(digits = msg.digits)
-        }
+    data class State(
+        val name: String = "",
+        val nameError: NameError? = null,
+        val issuer: String = "",
+        val secret: String = "",
+        val secretError: SecretError? = null,
+        val note: String = "",
+        val areAdditionalPropertiesShown: Boolean = false,
+        val type: OtpType = OtpType.TOTP,
+        val hashingAlgorithm: HashingAlgorithm = HashingAlgorithm.SHA1,
+        val period: Duration = 30.seconds,
+        val counter: Long? = 0L,
+        val counterError: CounterError? = null,
+        val digits: Int = 6,
+    ) {
+
+        val isSaveEnabled: Boolean
+            get() = name.isNotBlank() && nameError == null &&
+                secret.isNotBlank() && secretError == null &&
+                when (type) {
+                    OtpType.HOTP -> counter != null && counterError == null
+                    OtpType.TOTP -> true
+                }
     }
 
     @Inject

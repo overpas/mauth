@@ -1,6 +1,5 @@
 package by.overpas.mauth.core.arch.mvi
 
-import com.arkivanov.mvikotlin.core.store.Executor
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -8,40 +7,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-
-private sealed interface TestIntent {
-
-    data object First : TestIntent
-
-    data object Second : TestIntent
-}
-
-private sealed interface TestAction {
-
-    data object First : TestAction
-
-    data object Second : TestAction
-}
-
-private class FakeCallbacks(override val state: String = "state") :
-    Executor.Callbacks<String, String, TestAction, String> {
-
-    val messages = mutableListOf<String>()
-    val actions = mutableListOf<TestAction>()
-    val labels = mutableListOf<String>()
-
-    override fun onMessage(message: String) {
-        messages += message
-    }
-
-    override fun onAction(action: TestAction) {
-        actions += action
-    }
-
-    override fun onLabel(label: String) {
-        labels += label
-    }
-}
 
 class DispatchingHandlerExecutorTest {
 

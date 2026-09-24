@@ -133,27 +133,6 @@ private fun baselineState(
     }
 }
 
-private class Run(
-    val project: String,
-    val logDir: String,
-    val reps: Int,
-    val baseline: Map<String, BaselineEntry>,
-    val metrics: List<Metric>,
-    private val caseCount: Int,
-) {
-
-    val settings = denySettings(project)
-
-    val base = headCommit(project)
-
-    fun caseLogDir(case: Case): String = "$logDir/${case.id}"
-
-    fun progress(
-        case: Case,
-        index: Int,
-    ): CaseProgress = CaseProgress(case = case, index = index, total = caseCount)
-}
-
 private fun evaluateCase(
     run: Run,
     case: Case,
@@ -207,16 +186,6 @@ private fun reportFailedReps(
     }
 }
 
-private data class Repetition(
-    val case: Case,
-    val number: Int,
-) {
-
-    val label: String = "${case.id} rep $number"
-
-    val branch: String = "${case.id}_$number"
-}
-
 private fun runCase(
     run: Run,
     repetition: Repetition,
@@ -264,7 +233,7 @@ private fun worktreeInstruction(branch: String): String =
     "The current directory is a git worktree on the branch $branch. It is made for this task. " +
         "Do the work and commit in it. Do not create, switch or remove worktrees or branches."
 
-private fun denySettings(project: String): String {
+internal fun denySettings(project: String): String {
     val rules = DENIED_TOOLS.joinToString(",") { tool -> "$tool(//$project/**)".quoted() }
     return """{"permissions":{"deny":[$rules]}}"""
 }

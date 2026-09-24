@@ -16,18 +16,18 @@ import dev.zacsweers.metro.Provides
 
 @BindingContainer
 @ContributesTo(OtpScope::class)
-internal object OtpProviders {
-
-    @Provides
-    fun otpComponentFactory(factory: DefaultOtpComponent.Factory): OtpComponent.Factory = factory
-}
-
-@BindingContainer
-@ContributesTo(OtpScope::class)
 internal interface OtpBindings {
 
     @Binds
     @IntoMap
     @ClassKey(Action.ComputeOtp::class)
     val ComputeOtpHandler.bind: ActionHandler<State, Message, Action, Nothing, Action>
+}
+
+@BindingContainer
+@ContributesTo(OtpScope::class)
+internal object OtpProviders {
+
+    @Provides
+    fun otpComponentFactory(factory: DefaultOtpComponent.Factory): OtpComponent.Factory = factory
 }

@@ -11,6 +11,12 @@ import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 
+@DependencyGraph(AppScope::class)
+internal interface CurrentTimeProviderTestGraph {
+
+    fun inject(test: CurrentTimeProviderTest)
+}
+
 internal class CurrentTimeProviderTest {
 
     @Inject
@@ -43,10 +49,4 @@ internal class CurrentTimeProviderTest {
 
         assertTrue(time2 > time1)
     }
-}
-
-@DependencyGraph(AppScope::class)
-internal interface CurrentTimeProviderTestGraph {
-
-    fun inject(test: CurrentTimeProviderTest)
 }

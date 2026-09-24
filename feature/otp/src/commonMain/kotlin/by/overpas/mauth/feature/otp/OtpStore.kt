@@ -9,9 +9,20 @@ import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.CoroutineDispatcher
 
+internal fun interface OtpStoreFactory {
+
+    fun create(autoInit: Boolean): Store<Nothing, OtpStore.State, Nothing>
+}
+
 internal object OtpStore {
 
-    data class State(val otp: String)
+    internal val reducer: State.(Message) -> State = { message ->
+        when (message) {
+            is Message.OtpUpdated -> {
+                copy(otp = message.otp)
+            }
+        }
+    }
 
     internal sealed interface Action {
 
@@ -23,13 +34,7 @@ internal object OtpStore {
         data class OtpUpdated(val otp: String) : Message
     }
 
-    internal val reducer: State.(Message) -> State = { message ->
-        when (message) {
-            is Message.OtpUpdated -> {
-                copy(otp = message.otp)
-            }
-        }
-    }
+    data class State(val otp: String)
 
     @Inject
     @ContributesBinding(OtpScope::class)
@@ -51,9 +56,4 @@ internal object OtpStore {
             reducer = reducer,
         )
     }
-}
-
-internal fun interface OtpStoreFactory {
-
-    fun create(autoInit: Boolean): Store<Nothing, OtpStore.State, Nothing>
 }

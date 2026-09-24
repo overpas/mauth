@@ -8,7 +8,6 @@ import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.createDynamicGraph
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
@@ -17,21 +16,26 @@ private val SHA256_SEED = "12345678901234567890123456789012".encodeToByteArray()
 private val SHA512_SEED =
     "1234567890123456789012345678901234567890123456789012345678901234".encodeToByteArray()
 
-private data class TestData(
-    val hashingAlgorithm: HashingAlgorithm,
-    val secret: Secret,
-    val digits: Int,
-    val period: Duration,
-    val epochSeconds: Long,
-    val expected: String,
-)
+@DependencyGraph(AppScope::class)
+internal interface TotpGeneratorTestGraph {
+
+    @Totp
+    val generator: OtpGenerator<TotpConfig>
+
+    @BindingContainer
+    class FakeBindings(private val currentTimeInstant: Instant) {
+
+        @Provides
+        fun currentTimeInstant(): Instant = currentTimeInstant
+    }
+}
 
 internal class TotpGeneratorTest {
 
     @Test
     fun `totp generated`() {
         listOf(
-            TestData(
+            TotpTestData(
                 hashingAlgorithm = HashingAlgorithm.SHA1,
                 secret = Secret(SHA1_SEED),
                 digits = 8,
@@ -39,7 +43,7 @@ internal class TotpGeneratorTest {
                 epochSeconds = 59L,
                 expected = "94287082",
             ),
-            TestData(
+            TotpTestData(
                 hashingAlgorithm = HashingAlgorithm.SHA256,
                 secret = Secret(SHA256_SEED),
                 digits = 8,
@@ -47,7 +51,7 @@ internal class TotpGeneratorTest {
                 epochSeconds = 59L,
                 expected = "46119246",
             ),
-            TestData(
+            TotpTestData(
                 hashingAlgorithm = HashingAlgorithm.SHA512,
                 secret = Secret(SHA512_SEED),
                 digits = 8,
@@ -55,7 +59,7 @@ internal class TotpGeneratorTest {
                 epochSeconds = 59L,
                 expected = "90693936",
             ),
-            TestData(
+            TotpTestData(
                 hashingAlgorithm = HashingAlgorithm.SHA1,
                 secret = Secret(SHA1_SEED),
                 digits = 8,
@@ -63,7 +67,7 @@ internal class TotpGeneratorTest {
                 epochSeconds = 1_111_111_109L,
                 expected = "07081804",
             ),
-            TestData(
+            TotpTestData(
                 hashingAlgorithm = HashingAlgorithm.SHA256,
                 secret = Secret(SHA256_SEED),
                 digits = 8,
@@ -71,7 +75,7 @@ internal class TotpGeneratorTest {
                 epochSeconds = 1_111_111_109L,
                 expected = "68084774",
             ),
-            TestData(
+            TotpTestData(
                 hashingAlgorithm = HashingAlgorithm.SHA512,
                 secret = Secret(SHA512_SEED),
                 digits = 8,
@@ -79,7 +83,7 @@ internal class TotpGeneratorTest {
                 epochSeconds = 1_111_111_109L,
                 expected = "25091201",
             ),
-            TestData(
+            TotpTestData(
                 hashingAlgorithm = HashingAlgorithm.SHA1,
                 secret = Secret(SHA1_SEED),
                 digits = 8,
@@ -87,7 +91,7 @@ internal class TotpGeneratorTest {
                 epochSeconds = 1_111_111_111L,
                 expected = "14050471",
             ),
-            TestData(
+            TotpTestData(
                 hashingAlgorithm = HashingAlgorithm.SHA256,
                 secret = Secret(SHA256_SEED),
                 digits = 8,
@@ -95,7 +99,7 @@ internal class TotpGeneratorTest {
                 epochSeconds = 1_111_111_111L,
                 expected = "67062674",
             ),
-            TestData(
+            TotpTestData(
                 hashingAlgorithm = HashingAlgorithm.SHA512,
                 secret = Secret(SHA512_SEED),
                 digits = 8,
@@ -103,7 +107,7 @@ internal class TotpGeneratorTest {
                 epochSeconds = 1_111_111_111L,
                 expected = "99943326",
             ),
-            TestData(
+            TotpTestData(
                 hashingAlgorithm = HashingAlgorithm.SHA1,
                 secret = Secret(SHA1_SEED),
                 digits = 8,
@@ -111,7 +115,7 @@ internal class TotpGeneratorTest {
                 epochSeconds = 1_234_567_890L,
                 expected = "89005924",
             ),
-            TestData(
+            TotpTestData(
                 hashingAlgorithm = HashingAlgorithm.SHA256,
                 secret = Secret(SHA256_SEED),
                 digits = 8,
@@ -119,7 +123,7 @@ internal class TotpGeneratorTest {
                 epochSeconds = 1_234_567_890L,
                 expected = "91819424",
             ),
-            TestData(
+            TotpTestData(
                 hashingAlgorithm = HashingAlgorithm.SHA512,
                 secret = Secret(SHA512_SEED),
                 digits = 8,
@@ -127,7 +131,7 @@ internal class TotpGeneratorTest {
                 epochSeconds = 1_234_567_890L,
                 expected = "93441116",
             ),
-            TestData(
+            TotpTestData(
                 hashingAlgorithm = HashingAlgorithm.SHA1,
                 secret = Secret(SHA1_SEED),
                 digits = 8,
@@ -135,7 +139,7 @@ internal class TotpGeneratorTest {
                 epochSeconds = 2_000_000_000L,
                 expected = "69279037",
             ),
-            TestData(
+            TotpTestData(
                 hashingAlgorithm = HashingAlgorithm.SHA256,
                 secret = Secret(SHA256_SEED),
                 digits = 8,
@@ -143,7 +147,7 @@ internal class TotpGeneratorTest {
                 epochSeconds = 2_000_000_000L,
                 expected = "90698825",
             ),
-            TestData(
+            TotpTestData(
                 hashingAlgorithm = HashingAlgorithm.SHA512,
                 secret = Secret(SHA512_SEED),
                 digits = 8,
@@ -151,7 +155,7 @@ internal class TotpGeneratorTest {
                 epochSeconds = 2_000_000_000L,
                 expected = "38618901",
             ),
-            TestData(
+            TotpTestData(
                 hashingAlgorithm = HashingAlgorithm.SHA1,
                 secret = Secret(SHA1_SEED),
                 digits = 8,
@@ -159,7 +163,7 @@ internal class TotpGeneratorTest {
                 epochSeconds = 20_000_000_000L,
                 expected = "65353130",
             ),
-            TestData(
+            TotpTestData(
                 hashingAlgorithm = HashingAlgorithm.SHA256,
                 secret = Secret(SHA256_SEED),
                 digits = 8,
@@ -167,7 +171,7 @@ internal class TotpGeneratorTest {
                 epochSeconds = 20_000_000_000L,
                 expected = "77737706",
             ),
-            TestData(
+            TotpTestData(
                 hashingAlgorithm = HashingAlgorithm.SHA512,
                 secret = Secret(SHA512_SEED),
                 digits = 8,
@@ -175,7 +179,7 @@ internal class TotpGeneratorTest {
                 epochSeconds = 20_000_000_000L,
                 expected = "47863826",
             ),
-            TestData(
+            TotpTestData(
                 hashingAlgorithm = HashingAlgorithm.SHA1,
                 secret = Secret(SHA1_SEED),
                 digits = 6,
@@ -183,7 +187,7 @@ internal class TotpGeneratorTest {
                 epochSeconds = 59L,
                 expected = "287082",
             ),
-            TestData(
+            TotpTestData(
                 hashingAlgorithm = HashingAlgorithm.SHA1,
                 secret = Secret(SHA1_SEED),
                 digits = 6,
@@ -191,7 +195,7 @@ internal class TotpGeneratorTest {
                 epochSeconds = 1_111_111_109L,
                 expected = "081804",
             ),
-            TestData(
+            TotpTestData(
                 hashingAlgorithm = HashingAlgorithm.SHA256,
                 secret = Secret(SHA256_SEED),
                 digits = 6,
@@ -199,7 +203,7 @@ internal class TotpGeneratorTest {
                 epochSeconds = 30L,
                 expected = "119246",
             ),
-            TestData(
+            TotpTestData(
                 hashingAlgorithm = HashingAlgorithm.SHA1,
                 secret = Secret(SHA1_SEED),
                 digits = 6,
@@ -207,7 +211,7 @@ internal class TotpGeneratorTest {
                 epochSeconds = 0L,
                 expected = "755224",
             ),
-            TestData(
+            TotpTestData(
                 hashingAlgorithm = HashingAlgorithm.SHA1,
                 secret = Secret(SHA1_SEED),
                 digits = 6,
@@ -215,7 +219,7 @@ internal class TotpGeneratorTest {
                 epochSeconds = 29L,
                 expected = "755224",
             ),
-            TestData(
+            TotpTestData(
                 hashingAlgorithm = HashingAlgorithm.SHA1,
                 secret = Secret(SHA1_SEED),
                 digits = 7,
@@ -223,7 +227,7 @@ internal class TotpGeneratorTest {
                 epochSeconds = 1_234_567_890L,
                 expected = "9005924",
             ),
-            TestData(
+            TotpTestData(
                 hashingAlgorithm = HashingAlgorithm.SHA512,
                 secret = Secret(SHA512_SEED),
                 digits = 7,
@@ -231,7 +235,7 @@ internal class TotpGeneratorTest {
                 epochSeconds = 59L,
                 expected = "2628588",
             ),
-            TestData(
+            TotpTestData(
                 hashingAlgorithm = HashingAlgorithm.SHA256,
                 secret = Secret(SHA256_SEED),
                 digits = 8,
@@ -239,7 +243,7 @@ internal class TotpGeneratorTest {
                 epochSeconds = 2_000_000_000L,
                 expected = "58698954",
             ),
-            TestData(
+            TotpTestData(
                 hashingAlgorithm = HashingAlgorithm.SHA1,
                 secret = Secret(SHA1_SEED),
                 digits = 6,
@@ -247,7 +251,7 @@ internal class TotpGeneratorTest {
                 epochSeconds = 59L,
                 expected = "755224",
             ),
-            TestData(
+            TotpTestData(
                 hashingAlgorithm = HashingAlgorithm.SHA1,
                 secret = Secret(SHA1_SEED),
                 digits = 8,
@@ -255,7 +259,7 @@ internal class TotpGeneratorTest {
                 epochSeconds = 1_111_111_111L,
                 expected = "19360094",
             ),
-            TestData(
+            TotpTestData(
                 hashingAlgorithm = HashingAlgorithm.SHA256,
                 secret = Secret(SHA256_SEED),
                 digits = 6,
@@ -263,7 +267,7 @@ internal class TotpGeneratorTest {
                 epochSeconds = 1_111_111_109L,
                 expected = "878183",
             ),
-            TestData(
+            TotpTestData(
                 hashingAlgorithm = HashingAlgorithm.SHA512,
                 secret = Secret(SHA512_SEED),
                 digits = 6,
@@ -288,19 +292,5 @@ internal class TotpGeneratorTest {
 
             assertEquals(testData.expected, actual, "$config at ${testData.epochSeconds}")
         }
-    }
-}
-
-@DependencyGraph(AppScope::class)
-internal interface TotpGeneratorTestGraph {
-
-    @Totp
-    val generator: OtpGenerator<TotpConfig>
-
-    @BindingContainer
-    class FakeBindings(private val currentTimeInstant: Instant) {
-
-        @Provides
-        fun currentTimeInstant(): Instant = currentTimeInstant
     }
 }
