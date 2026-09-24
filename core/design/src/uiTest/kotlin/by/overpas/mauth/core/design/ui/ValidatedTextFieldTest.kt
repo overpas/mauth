@@ -15,66 +15,70 @@ import kotlin.test.assertEquals
 class ValidatedTextFieldTest : ComposeUiTestBase() {
 
     @Test
-    fun testValueIsDisplayed() = runUltronUiTest {
-        setContent {
-            ValidatedTextField(
-                value = "issuer",
-                errorText = null,
-                onValueChange = {},
-                fieldTag = "field",
-                errorTag = "error",
-            )
-        }
+    fun testValueIsDisplayed() =
+        runUltronUiTest {
+            setContent {
+                ValidatedTextField(
+                    value = "issuer",
+                    errorText = null,
+                    onValueChange = {},
+                    fieldTag = "field",
+                    errorTag = "error",
+                )
+            }
 
-        hasTestTag("field").assertTextEquals("issuer")
-    }
+            hasTestTag("field").assertTextEquals("issuer")
+        }
 
     @Test
-    fun testErrorIsNotDisplayedWhenThereIsNoError() = runUltronUiTest {
-        setContent {
-            ValidatedTextField(
-                value = "issuer",
-                errorText = null,
-                onValueChange = {},
-                fieldTag = "field",
-                errorTag = "error",
-            )
-        }
+    fun testErrorIsNotDisplayedWhenThereIsNoError() =
+        runUltronUiTest {
+            setContent {
+                ValidatedTextField(
+                    value = "issuer",
+                    errorText = null,
+                    onValueChange = {},
+                    fieldTag = "field",
+                    errorTag = "error",
+                )
+            }
 
-        hasTestTag("error").assertDoesNotExist()
-    }
+            hasTestTag("error").assertDoesNotExist()
+        }
 
     @Test
-    fun testErrorIsDisplayedWhenThereIsAnError() = runUltronUiTest {
-        setContent {
-            ValidatedTextField(
-                value = "",
-                errorText = "must not be empty",
-                onValueChange = {},
-                fieldTag = "field",
-                errorTag = "error",
-            )
-        }
+    fun testErrorIsDisplayedWhenThereIsAnError() =
+        runUltronUiTest {
+            setContent {
+                ValidatedTextField(
+                    value = "",
+                    errorText = "must not be empty",
+                    onValueChange = {},
+                    fieldTag = "field",
+                    errorTag = "error",
+                )
+            }
 
-        hasTestTag("error").assertIsDisplayed()
-        hasTestTag("error").assertTextEquals("must not be empty")
-    }
+            hasTestTag("error").assertIsDisplayed()
+            hasTestTag("error").assertTextEquals("must not be empty")
+        }
 
     @Test
-    fun testTypedTextIsReported() = runUltronUiTest {
-        val reported = mutableListOf<String>()
-        setContent {
-            ValidatedTextField(
-                value = "seed",
-                errorText = null,
-                onValueChange = { reported += it },
-                fieldTag = "field",
-                errorTag = "error",
-            )
+    fun testTypedTextIsReported() =
+        runUltronUiTest {
+            val reported = mutableListOf<String>()
+            setContent {
+                ValidatedTextField(
+                    value = "seed",
+                    errorText = null,
+                    onValueChange = { reported += it },
+                    fieldTag = "field",
+                    errorTag = "error",
+                )
+            }
+
+            hasTestTag("field").replaceText("issuer")
+
+            assertEquals(listOf("issuer"), reported)
         }
-
-        hasTestTag("field").replaceText("issuer")
-
-        assertEquals(listOf("issuer"), reported)
-    }
 }

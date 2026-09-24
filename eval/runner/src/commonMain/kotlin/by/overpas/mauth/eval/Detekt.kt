@@ -68,16 +68,21 @@ internal class Detekt(
     private fun baseIssues(
         base: String,
         build: String,
-    ): Long? = runBlocking {
-        baseMutex.withLock {
-            baseIssuesByBuild.getOrPut(base to build) {
-                val baseWorktree = baseWorktreesByCommit.getOrPut(base) {
-                    addDetachedWorktree(project = project, name = "$BASE_WORKTREE_PREFIX${base.take(8)}", base = base)
+    ): Long? =
+        runBlocking {
+            baseMutex.withLock {
+                baseIssuesByBuild.getOrPut(base to build) {
+                    val baseWorktree = baseWorktreesByCommit.getOrPut(base) {
+                        addDetachedWorktree(
+                            project = project,
+                            name = "$BASE_WORKTREE_PREFIX${base.take(8)}",
+                            base = base,
+                        )
+                    }
+                    if (hasSettings(baseWorktree.dir(build))) issues(baseWorktree.dir(build)) else 0L
                 }
-                if (hasSettings(baseWorktree.dir(build))) issues(baseWorktree.dir(build)) else 0L
             }
         }
-    }
 
     private fun changedBuilds(
         worktree: String,
@@ -94,11 +99,13 @@ internal class Detekt(
     private fun buildOf(
         worktree: String,
         path: String,
-    ): String? = generateSequence(path.substringBeforeLast("/", "")) { dir ->
-        if (dir.isEmpty()) null else dir.substringBeforeLast("/", "")
-    }.firstOrNull { dir -> hasSettings(worktree.dir(dir)) }
+    ): String? =
+        generateSequence(path.substringBeforeLast("/", "")) { dir ->
+            if (dir.isEmpty()) null else dir.substringBeforeLast("/", "")
+        }.firstOrNull { dir -> hasSettings(worktree.dir(dir)) }
 
-    private fun hasSettings(buildDir: String): Boolean = systemFileSystem.exists("$buildDir/$SETTINGS_FILE".toPath())
+    private fun hasSettings(buildDir: String): Boolean =
+        systemFileSystem.exists("$buildDir/$SETTINGS_FILE".toPath())
 
     private fun issues(buildDir: String): Long? {
         val gradle = "cd ${buildDir.quoted()} && ./gradlew detekt --continue --no-daemon " +
@@ -114,17 +121,20 @@ internal class Detekt(
     }
 }
 
-internal fun countSarifResults(sarif: String): Long = (json.parseToJsonElement(sarif) as? JsonObject)
-    ?.array("runs")
-    ?.sumOf { run ->
-        (run as? JsonObject)
-            ?.array("results")
-            .orEmpty()
-            .count { result -> (result as? JsonObject)?.array("suppressions").isNullOrEmpty() }
-            .toLong()
-    }
-    ?: 0L
+internal fun countSarifResults(sarif: String): Long =
+    (json.parseToJsonElement(sarif) as? JsonObject)
+        ?.array("runs")
+        ?.sumOf { run ->
+            (run as? JsonObject)
+                ?.array("results")
+                .orEmpty()
+                .count { result -> (result as? JsonObject)?.array("suppressions").isNullOrEmpty() }
+                .toLong()
+        }
+        ?: 0L
 
-private fun JsonObject.array(name: String): JsonArray? = this[name] as? JsonArray
+private fun JsonObject.array(name: String): JsonArray? =
+    this[name] as? JsonArray
 
-private fun String.dir(relative: String): String = if (relative.isEmpty()) this else "$this/$relative"
+private fun String.dir(relative: String): String =
+    if (relative.isEmpty()) this else "$this/$relative"

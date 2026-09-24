@@ -12,5 +12,6 @@ internal actual class DriverFactory(
     private val dbFileName: String,
 ) {
 
-    actual fun create(): SqlDriver = NativeSqliteDriver(schema, dbFileName)
+    actual fun create(): SqlDriver =
+        NativeSqliteDriver(schema, dbFileName)
 }

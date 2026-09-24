@@ -45,31 +45,33 @@ class OnSaveClickHandlerTest {
     )
 
     @Test
-    fun `OtpInfo is inserted into OtpDb`() = with(testSafeCoroutineExecutorScope) {
-        val otpInfo = OtpInfo(
-            id = "test_id",
-            name = "name",
-            issuer = "issuer",
-            note = "note",
-            config = TotpConfig(
-                hashingAlgorithm = HashingAlgorithm.SHA1,
-                digits = 6,
-                secret = Secret(byteArrayOf(72, 101, 108, 108, 111, 44, 32, 87, 111, 114, 108, 100, 33)),
-                period = 30.seconds,
-            ),
-        )
+    fun `OtpInfo is inserted into OtpDb`() =
+        with(testSafeCoroutineExecutorScope) {
+            val otpInfo = OtpInfo(
+                id = "test_id",
+                name = "name",
+                issuer = "issuer",
+                note = "note",
+                config = TotpConfig(
+                    hashingAlgorithm = HashingAlgorithm.SHA1,
+                    digits = 6,
+                    secret = Secret(byteArrayOf(72, 101, 108, 108, 111, 44, 32, 87, 111, 114, 108, 100, 33)),
+                    period = 30.seconds,
+                ),
+            )
 
-        sut.runWith(AddManualStore.Intent.OnSaveClick)
-        testDispatcher.scheduler.advanceUntilIdle()
+            sut.runWith(AddManualStore.Intent.OnSaveClick)
+            testDispatcher.scheduler.advanceUntilIdle()
 
-        assertContains(otpDb.otpInfos, otpInfo)
-    }
+            assertContains(otpDb.otpInfos, otpInfo)
+        }
 
     @Test
-    fun `OnSaved Label is published`() = with(testSafeCoroutineExecutorScope) {
-        sut.runWith(AddManualStore.Intent.OnSaveClick)
-        testDispatcher.scheduler.advanceUntilIdle()
+    fun `OnSaved Label is published`() =
+        with(testSafeCoroutineExecutorScope) {
+            sut.runWith(AddManualStore.Intent.OnSaveClick)
+            testDispatcher.scheduler.advanceUntilIdle()
 
-        assertContains(publishedLabels, AddManualStore.Label.OnSaved)
-    }
+            assertContains(publishedLabels, AddManualStore.Label.OnSaved)
+        }
 }

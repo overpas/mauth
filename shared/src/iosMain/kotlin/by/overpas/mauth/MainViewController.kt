@@ -13,14 +13,15 @@ import com.arkivanov.essenty.backhandler.BackDispatcher
 fun MainViewController(
     rootComponent: RootComponent,
     backDispatcher: BackDispatcher,
-) = ComposeUIViewController {
-    PredictiveBackGestureOverlay(
-        backDispatcher = backDispatcher,
-        backIcon = null,
-        modifier = Modifier.fillMaxSize(),
-    ) {
-        App(
-            rootComponent = rootComponent,
-        )
+) =
+    ComposeUIViewController {
+        PredictiveBackGestureOverlay(
+            backDispatcher = backDispatcher,
+            backIcon = null,
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            App(
+                rootComponent = rootComponent,
+            )
+        }
     }
-}

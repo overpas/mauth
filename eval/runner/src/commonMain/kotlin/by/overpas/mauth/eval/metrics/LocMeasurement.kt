@@ -10,5 +10,6 @@ class LocMeasurement : Measurement {
         case: Case,
         rep: Int,
         execution: Execution,
-    ): Long? = changedLines(worktree = execution.worktree, base = execution.base)
+    ): Long? =
+        changedLines(worktree = execution.worktree, base = execution.base)
 }

@@ -1,6 +1,7 @@
 package by.overpas.mauth.eval
 
-internal fun headCommit(project: String): String = "git -C ${project.quoted()} rev-parse HEAD".execOrThrow()
+internal fun headCommit(project: String): String =
+    "git -C ${project.quoted()} rev-parse HEAD".execOrThrow()
 
 internal fun addWorktree(
     project: String,

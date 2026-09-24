@@ -15,89 +15,94 @@ import kotlin.test.assertEquals
 class EnumDropdownFieldTest : ComposeUiTestBase() {
 
     @Test
-    fun testSelectedItemIsDisplayed() = runUltronUiTest {
-        setContent {
-            EnumDropdownField(
-                selectedItem = "SHA1",
-                allItems = listOf("SHA1", "SHA256", "SHA512"),
-                fieldTag = "field",
-                menuTag = "menu",
-                itemTag = { item -> "item-$item" },
-            )
-        }
+    fun testSelectedItemIsDisplayed() =
+        runUltronUiTest {
+            setContent {
+                EnumDropdownField(
+                    selectedItem = "SHA1",
+                    allItems = listOf("SHA1", "SHA256", "SHA512"),
+                    fieldTag = "field",
+                    menuTag = "menu",
+                    itemTag = { item -> "item-$item" },
+                )
+            }
 
-        hasTestTag("field").assertTextContains("SHA1")
-    }
+            hasTestTag("field").assertTextContains("SHA1")
+        }
 
     @Test
-    fun testMenuIsNotDisplayedBeforeTheFieldIsClicked() = runUltronUiTest {
-        setContent {
-            EnumDropdownField(
-                selectedItem = "SHA1",
-                allItems = listOf("SHA1", "SHA256", "SHA512"),
-                fieldTag = "field",
-                menuTag = "menu",
-                itemTag = { item -> "item-$item" },
-            )
-        }
+    fun testMenuIsNotDisplayedBeforeTheFieldIsClicked() =
+        runUltronUiTest {
+            setContent {
+                EnumDropdownField(
+                    selectedItem = "SHA1",
+                    allItems = listOf("SHA1", "SHA256", "SHA512"),
+                    fieldTag = "field",
+                    menuTag = "menu",
+                    itemTag = { item -> "item-$item" },
+                )
+            }
 
-        hasTestTag("item-SHA256").assertDoesNotExist()
-    }
+            hasTestTag("item-SHA256").assertDoesNotExist()
+        }
 
     @Test
-    fun testEveryItemIsDisplayedWhenTheFieldIsClicked() = runUltronUiTest {
-        setContent {
-            EnumDropdownField(
-                selectedItem = "SHA1",
-                allItems = listOf("SHA1", "SHA256", "SHA512"),
-                fieldTag = "field",
-                menuTag = "menu",
-                itemTag = { item -> "item-$item" },
-            )
+    fun testEveryItemIsDisplayedWhenTheFieldIsClicked() =
+        runUltronUiTest {
+            setContent {
+                EnumDropdownField(
+                    selectedItem = "SHA1",
+                    allItems = listOf("SHA1", "SHA256", "SHA512"),
+                    fieldTag = "field",
+                    menuTag = "menu",
+                    itemTag = { item -> "item-$item" },
+                )
+            }
+
+            hasTestTag("field").click()
+
+            hasTestTag("item-SHA1").assertIsDisplayed()
+            hasTestTag("item-SHA256").assertIsDisplayed()
+            hasTestTag("item-SHA512").assertIsDisplayed()
         }
-
-        hasTestTag("field").click()
-
-        hasTestTag("item-SHA1").assertIsDisplayed()
-        hasTestTag("item-SHA256").assertIsDisplayed()
-        hasTestTag("item-SHA512").assertIsDisplayed()
-    }
 
     @Test
-    fun testSelectingAnItemIsReported() = runUltronUiTest {
-        val selected = mutableListOf<String>()
-        setContent {
-            EnumDropdownField(
-                selectedItem = "SHA1",
-                allItems = listOf("SHA1", "SHA256", "SHA512"),
-                fieldTag = "field",
-                menuTag = "menu",
-                itemTag = { item -> "item-$item" },
-                onSelectItem = { selected += it },
-            )
+    fun testSelectingAnItemIsReported() =
+        runUltronUiTest {
+            val selected = mutableListOf<String>()
+            setContent {
+                EnumDropdownField(
+                    selectedItem = "SHA1",
+                    allItems = listOf("SHA1", "SHA256", "SHA512"),
+                    fieldTag = "field",
+                    menuTag = "menu",
+                    itemTag = { item -> "item-$item" },
+                    onSelectItem = { selected += it },
+                )
+            }
+
+            hasTestTag("field").click()
+            hasTestTag("item-SHA256").click()
+
+            assertEquals(listOf("SHA256"), selected)
         }
-
-        hasTestTag("field").click()
-        hasTestTag("item-SHA256").click()
-
-        assertEquals(listOf("SHA256"), selected)
-    }
 
     @Test
-    fun testMenuClosesAfterAnItemIsSelected() = runUltronUiTest {
-        setContent {
-            EnumDropdownField(
-                selectedItem = "SHA1",
-                allItems = listOf("SHA1", "SHA256", "SHA512"),
-                fieldTag = "field",
-                menuTag = "menu",
-                itemTag = { item -> "item-$item" },
-            )
+    fun testMenuClosesAfterAnItemIsSelected() =
+        runUltronUiTest {
+            setContent {
+                EnumDropdownField(
+                    selectedItem = "SHA1",
+                    allItems = listOf("SHA1", "SHA256", "SHA512"),
+                    fieldTag = "field",
+                    menuTag = "menu",
+                    itemTag = { item -> "item-$item" },
+                )
+            }
+
+            hasTestTag("field").click()
+            hasTestTag("item-SHA256").click()
+
+            hasTestTag("item-SHA256").assertDoesNotExist()
         }
-
-        hasTestTag("field").click()
-        hasTestTag("item-SHA256").click()
-
-        hasTestTag("item-SHA256").assertDoesNotExist()
-    }
 }

@@ -22,12 +22,13 @@ internal class OnHashingAlgorithmChangeHandlerTest {
     private val sut = OnHashingAlgorithmChangeHandler()
 
     @Test
-    fun `Message HashingAlgorithmChanged is dispatched`() = with(testSafeCoroutineExecutorScope) {
-        val expected = Message.HashingAlgorithmChanged(HashingAlgorithm.SHA256)
+    fun `Message HashingAlgorithmChanged is dispatched`() =
+        with(testSafeCoroutineExecutorScope) {
+            val expected = Message.HashingAlgorithmChanged(HashingAlgorithm.SHA256)
 
-        sut.runWith(Intent.OnHashingAlgorithmChange(HashingAlgorithm.SHA256))
-        testDispatcher.scheduler.runCurrent()
+            sut.runWith(Intent.OnHashingAlgorithmChange(HashingAlgorithm.SHA256))
+            testDispatcher.scheduler.runCurrent()
 
-        assertContains(dispatchedMessages, expected)
-    }
+            assertContains(dispatchedMessages, expected)
+        }
 }

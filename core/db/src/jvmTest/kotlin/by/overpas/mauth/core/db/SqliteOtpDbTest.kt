@@ -38,134 +38,139 @@ class SqliteOtpDbTest {
     )
 
     @Test
-    fun `observe all otp empty`() = runTest(testDispatcher) {
-        val expected = emptyList<OtpInfo>()
+    fun `observe all otp empty`() =
+        runTest(testDispatcher) {
+            val expected = emptyList<OtpInfo>()
 
-        val actual = sut.all().first()
+            val actual = sut.all().first()
 
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `get all otp empty`() = runTest(testDispatcher) {
-        val expected = emptyList<OtpInfo>()
-
-        val actual = sut.getAll()
-
-        assertEquals(expected, actual)
-    }
+            assertEquals(expected, actual)
+        }
 
     @Test
-    fun `otp inserted`() = runTest(testDispatcher) {
-        val codeEntry = OtpInfo(
-            id = Uuid.random().toHexString(),
-            config = TotpConfig(
-                hashingAlgorithm = HashingAlgorithm.SHA1,
+    fun `get all otp empty`() =
+        runTest(testDispatcher) {
+            val expected = emptyList<OtpInfo>()
+
+            val actual = sut.getAll()
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `otp inserted`() =
+        runTest(testDispatcher) {
+            val codeEntry = OtpInfo(
+                id = Uuid.random().toHexString(),
+                config = TotpConfig(
+                    hashingAlgorithm = HashingAlgorithm.SHA1,
+                    digits = 6,
+                    secret = Secret(byteArrayOf(0)),
+                    period = 30.seconds,
+                ),
+                name = "test",
+                issuer = "test",
+                note = "test",
+                usageCount = 0,
+            )
+            val expected = listOf(codeEntry)
+
+            sut.insert(codeEntry)
+            val actual = sut.getAll()
+
+            assertContentEquals(expected, actual)
+        }
+
+    @Test
+    fun `an unreadable row does not deny the readable ones`() =
+        runTest(testDispatcher) {
+            queries.insertOtpEntry(
+                id = "readable-one",
+                otpType = "TOTP",
+                name = "first",
+                issuer = "issuer",
+                note = null,
+                secret = byteArrayOf(0),
                 digits = 6,
-                secret = Secret(byteArrayOf(0)),
-                period = 30.seconds,
-            ),
-            name = "test",
-            issuer = "test",
-            note = "test",
-            usageCount = 0,
-        )
-        val expected = listOf(codeEntry)
+                hashingAlgorithm = "SHA1",
+                counter = null,
+                period = 30,
+                usageCount = 0,
+            ).await()
+            queries.insertOtpEntry(
+                id = "unreadable",
+                otpType = "STEAM",
+                name = "second",
+                issuer = "issuer",
+                note = null,
+                secret = byteArrayOf(0),
+                digits = 6,
+                hashingAlgorithm = "SHA1",
+                counter = null,
+                period = 30,
+                usageCount = 0,
+            ).await()
+            queries.insertOtpEntry(
+                id = "readable-two",
+                otpType = "HOTP",
+                name = "third",
+                issuer = "issuer",
+                note = null,
+                secret = byteArrayOf(0),
+                digits = 6,
+                hashingAlgorithm = "SHA1",
+                counter = 0,
+                period = null,
+                usageCount = 0,
+            ).await()
+            val expected = listOf("readable-one", "readable-two")
 
-        sut.insert(codeEntry)
-        val actual = sut.getAll()
+            val actual = sut.all().first().map(OtpInfo::id) to sut.getAll().map(OtpInfo::id)
 
-        assertContentEquals(expected, actual)
-    }
+            assertOn(actual) {
+                assertEquals(expected, first)
+                assertEquals(expected, second)
+            }
+        }
 
     @Test
-    fun `an unreadable row does not deny the readable ones`() = runTest(testDispatcher) {
-        queries.insertOtpEntry(
-            id = "readable-one",
-            otpType = "TOTP",
-            name = "first",
-            issuer = "issuer",
-            note = null,
-            secret = byteArrayOf(0),
-            digits = 6,
-            hashingAlgorithm = "SHA1",
-            counter = null,
-            period = 30,
-            usageCount = 0,
-        ).await()
-        queries.insertOtpEntry(
-            id = "unreadable",
-            otpType = "STEAM",
-            name = "second",
-            issuer = "issuer",
-            note = null,
-            secret = byteArrayOf(0),
-            digits = 6,
-            hashingAlgorithm = "SHA1",
-            counter = null,
-            period = 30,
-            usageCount = 0,
-        ).await()
-        queries.insertOtpEntry(
-            id = "readable-two",
-            otpType = "HOTP",
-            name = "third",
-            issuer = "issuer",
-            note = null,
-            secret = byteArrayOf(0),
-            digits = 6,
-            hashingAlgorithm = "SHA1",
-            counter = 0,
-            period = null,
-            usageCount = 0,
-        ).await()
-        val expected = listOf("readable-one", "readable-two")
+    fun `a row with an unknown hashing algorithm does not deny the readable ones`() =
+        runTest(testDispatcher) {
+            queries.insertOtpEntry(
+                id = "readable",
+                otpType = "TOTP",
+                name = "first",
+                issuer = "issuer",
+                note = null,
+                secret = byteArrayOf(0),
+                digits = 6,
+                hashingAlgorithm = "SHA1",
+                counter = null,
+                period = 30,
+                usageCount = 0,
+            ).await()
+            queries.insertOtpEntry(
+                id = "unreadable",
+                otpType = "TOTP",
+                name = "second",
+                issuer = "issuer",
+                note = null,
+                secret = byteArrayOf(0),
+                digits = 6,
+                hashingAlgorithm = "MD5",
+                counter = null,
+                period = 30,
+                usageCount = 0,
+            ).await()
+            val expected = listOf("readable")
 
-        val actual = sut.all().first().map(OtpInfo::id) to sut.getAll().map(OtpInfo::id)
+            val actual = sut.all().first().map(OtpInfo::id) to sut.getAll().map(OtpInfo::id)
 
-        assertOn(actual) {
-            assertEquals(expected, first)
-            assertEquals(expected, second)
+            assertOn(actual) {
+                assertEquals(expected, first)
+                assertEquals(expected, second)
+            }
         }
-    }
-
-    @Test
-    fun `a row with an unknown hashing algorithm does not deny the readable ones`() = runTest(testDispatcher) {
-        queries.insertOtpEntry(
-            id = "readable",
-            otpType = "TOTP",
-            name = "first",
-            issuer = "issuer",
-            note = null,
-            secret = byteArrayOf(0),
-            digits = 6,
-            hashingAlgorithm = "SHA1",
-            counter = null,
-            period = 30,
-            usageCount = 0,
-        ).await()
-        queries.insertOtpEntry(
-            id = "unreadable",
-            otpType = "TOTP",
-            name = "second",
-            issuer = "issuer",
-            note = null,
-            secret = byteArrayOf(0),
-            digits = 6,
-            hashingAlgorithm = "MD5",
-            counter = null,
-            period = 30,
-            usageCount = 0,
-        ).await()
-        val expected = listOf("readable")
-
-        val actual = sut.all().first().map(OtpInfo::id) to sut.getAll().map(OtpInfo::id)
-
-        assertOn(actual) {
-            assertEquals(expected, first)
-            assertEquals(expected, second)
-        }
-    }
 
     @AfterTest
     fun tearDown() {

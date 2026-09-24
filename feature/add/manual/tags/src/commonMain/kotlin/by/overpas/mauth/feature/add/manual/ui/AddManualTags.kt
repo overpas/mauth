@@ -37,12 +37,15 @@ object AddManualTags {
 
     const val SAVE_BUTTON = "$TAG_PREFIX-save-button"
 
-    fun typeMenuItem(type: OtpType) = "$TAG_PREFIX-type-menu-item-${type.name}"
+    fun typeMenuItem(type: OtpType) =
+        "$TAG_PREFIX-type-menu-item-${type.name}"
 
     fun hashingAlgorithmMenuItem(hashingAlgorithm: HashingAlgorithm) =
         "$TAG_PREFIX-hashing-algorithm-menu-item-${hashingAlgorithm.name}"
 
-    fun periodMenuItem(period: Duration) = "$TAG_PREFIX-period-menu-item-${period.inWholeSeconds}"
+    fun periodMenuItem(period: Duration) =
+        "$TAG_PREFIX-period-menu-item-${period.inWholeSeconds}"
 
-    fun digitsMenuItem(digits: Int) = "$TAG_PREFIX-digits-menu-item-$digits"
+    fun digitsMenuItem(digits: Int) =
+        "$TAG_PREFIX-digits-menu-item-$digits"
 }

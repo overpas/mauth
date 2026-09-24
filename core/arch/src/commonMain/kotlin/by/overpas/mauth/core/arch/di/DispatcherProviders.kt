@@ -18,15 +18,18 @@ object DispatcherProviders {
     @MainDispatcher
     @Provides
     @SingleIn(AppScope::class)
-    fun mainDispatcher(): CoroutineDispatcher = Dispatchers.Main.immediate
+    fun mainDispatcher(): CoroutineDispatcher =
+        Dispatchers.Main.immediate
 
     @ComputationDispatcher
     @Provides
     @SingleIn(AppScope::class)
-    fun computationDispatcher(): CoroutineDispatcher = Dispatchers.Default
+    fun computationDispatcher(): CoroutineDispatcher =
+        Dispatchers.Default
 
     @IoDispatcher
     @Provides
     @SingleIn(AppScope::class)
-    fun ioDispatcher(): CoroutineDispatcher = Dispatchers.IO
+    fun ioDispatcher(): CoroutineDispatcher =
+        Dispatchers.IO
 }

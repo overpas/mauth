@@ -45,7 +45,8 @@ class DispatchingHandlerExecutor<in Intent : Any, Action : Any, State : Any, Mes
         this.callbacks.initialize(callbacks)
     }
 
-    override fun state(): State = callbacks.requireValue().state
+    override fun state(): State =
+        callbacks.requireValue().state
 
     override fun executeAction(action: Action) {
         actionHandlers[action::class]?.handleInScope(this, action)

@@ -29,5 +29,6 @@ internal interface OtpBindings {
 internal object OtpProviders {
 
     @Provides
-    fun otpComponentFactory(factory: DefaultOtpComponent.Factory): OtpComponent.Factory = factory
+    fun otpComponentFactory(factory: DefaultOtpComponent.Factory): OtpComponent.Factory =
+        factory
 }

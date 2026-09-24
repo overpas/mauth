@@ -12,5 +12,6 @@ interface ArchProviders {
 
     @Provides
     @SingleIn(AppScope::class)
-    fun defaultStoreFactory(): StoreFactory = DefaultStoreFactory()
+    fun defaultStoreFactory(): StoreFactory =
+        DefaultStoreFactory()
 }

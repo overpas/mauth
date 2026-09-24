@@ -21,12 +21,13 @@ internal class OnDigitsChangeHandlerTest {
     private val sut = OnDigitsChangeHandler()
 
     @Test
-    fun `Message DigitsChanged is dispatched`() = with(testSafeCoroutineExecutorScope) {
-        val expected = Message.DigitsChanged(8)
+    fun `Message DigitsChanged is dispatched`() =
+        with(testSafeCoroutineExecutorScope) {
+            val expected = Message.DigitsChanged(8)
 
-        sut.runWith(Intent.OnDigitsChange(8))
-        testDispatcher.scheduler.runCurrent()
+            sut.runWith(Intent.OnDigitsChange(8))
+            testDispatcher.scheduler.runCurrent()
 
-        assertContains(dispatchedMessages, expected)
-    }
+            assertContains(dispatchedMessages, expected)
+        }
 }

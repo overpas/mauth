@@ -47,12 +47,13 @@ class ComputeOtpHandlerTest {
     )
 
     @Test
-    fun `Message OtpUpdated dispatched`() = with(testSafeCoroutineExecutorScope) {
-        val expected = Message.OtpUpdated("123456")
+    fun `Message OtpUpdated dispatched`() =
+        with(testSafeCoroutineExecutorScope) {
+            val expected = Message.OtpUpdated("123456")
 
-        sut.runWith(Action.ComputeOtp)
-        testDispatcher.scheduler.runCurrent()
+            sut.runWith(Action.ComputeOtp)
+            testDispatcher.scheduler.runCurrent()
 
-        assertContains(dispatchedMessages, expected)
-    }
+            assertContains(dispatchedMessages, expected)
+        }
 }

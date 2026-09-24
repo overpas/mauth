@@ -52,13 +52,14 @@ internal class DefaultOtpComponentTest {
     }
 
     @Test
-    fun `state contains otp from store`() = runTest(testDispatcher) {
-        val expected = listOf(OtpState(""), OtpState("123456"))
+    fun `state contains otp from store`() =
+        runTest(testDispatcher) {
+            val expected = listOf(OtpState(""), OtpState("123456"))
 
-        val actual = sut.state.collectCurrentOnBackground()
+            val actual = sut.state.collectCurrentOnBackground()
 
-        assertEquals(expected, actual)
-    }
+            assertEquals(expected, actual)
+        }
 
     @BindingContainer
     class FakeBindings(
@@ -67,12 +68,13 @@ internal class DefaultOtpComponentTest {
     ) {
 
         @Provides
-        fun testOtpStoreFactory(): OtpStoreFactory = OtpStoreFactory {
-            storeFactory.create(
-                name = "TestOtpStore",
-                initialState = state,
-                executorFactory = coroutineExecutorFactory { },
-            )
-        }
+        fun testOtpStoreFactory(): OtpStoreFactory =
+            OtpStoreFactory {
+                storeFactory.create(
+                    name = "TestOtpStore",
+                    initialState = state,
+                    executorFactory = coroutineExecutorFactory { },
+                )
+            }
     }
 }

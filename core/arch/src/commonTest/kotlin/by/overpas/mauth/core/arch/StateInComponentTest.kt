@@ -29,16 +29,17 @@ class StateInComponentTest {
     }
 
     @Test
-    fun `state flow created`() = runTest {
-        with(DefaultComponentContext(LifecycleRegistry())) {
-            val sut = flow {
-                emit(1)
-            }.stateInComponent(initial = 0)
-            val expected = listOf(0, 1)
+    fun `state flow created`() =
+        runTest {
+            with(DefaultComponentContext(LifecycleRegistry())) {
+                val sut = flow {
+                    emit(1)
+                }.stateInComponent(initial = 0)
+                val expected = listOf(0, 1)
 
-            val actual = sut.collectCurrentOnBackground()
+                val actual = sut.collectCurrentOnBackground()
 
-            assertContentEquals(expected, actual)
+                assertContentEquals(expected, actual)
+            }
         }
-    }
 }

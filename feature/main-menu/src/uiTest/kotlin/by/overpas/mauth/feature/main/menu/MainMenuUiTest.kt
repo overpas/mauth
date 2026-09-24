@@ -32,32 +32,35 @@ class MainMenuUiTest : ComposeUiTestBase() {
     private val component = graph.componentFactory.create(componentContext)
 
     @Test
-    fun testMainMenuContentIsDisplayed() = runUltronUiTest {
-        with(MainMenuPage) {
-            setContent(component)
+    fun testMainMenuContentIsDisplayed() =
+        runUltronUiTest {
+            with(MainMenuPage) {
+                setContent(component)
 
-            assertMainMenuRootContainerIsDisplayed()
+                assertMainMenuRootContainerIsDisplayed()
+            }
         }
-    }
 
     @Test
-    fun testAddButtonIsDisplayed() = runUltronUiTest {
-        with(MainMenuPage) {
-            setContent(component)
+    fun testAddButtonIsDisplayed() =
+        runUltronUiTest {
+            with(MainMenuPage) {
+                setContent(component)
 
-            assertAddButtonIsDisplayed()
+                assertAddButtonIsDisplayed()
+            }
         }
-    }
 
     @Test
-    fun testNavigateToAddManuallyWhenAddButtonClicked() = runUltronUiTest {
-        with(MainMenuPage) {
-            setContent(component)
+    fun testNavigateToAddManuallyWhenAddButtonClicked() =
+        runUltronUiTest {
+            with(MainMenuPage) {
+                setContent(component)
 
-            clickAddButton()
-            awaitIdle()
+                clickAddButton()
+                awaitIdle()
 
-            assertTrue(fakeMainMenuNavigator.isNavigateToAddManuallyCalled)
+                assertTrue(fakeMainMenuNavigator.isNavigateToAddManuallyCalled)
+            }
         }
-    }
 }

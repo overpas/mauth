@@ -122,11 +122,12 @@ internal object AddManualStore {
         private val executorFactory: AddManualExecutorFactory,
     ) : AddManualStoreFactory {
 
-        override fun create(): Store<Intent, State, Label> = storeFactory.create(
-            name = "AddManualStore",
-            initialState = State(),
-            executorFactory = executorFactory,
-            reducer = reducer,
-        )
+        override fun create(): Store<Intent, State, Label> =
+            storeFactory.create(
+                name = "AddManualStore",
+                initialState = State(),
+                executorFactory = executorFactory,
+                reducer = reducer,
+            )
     }
 }

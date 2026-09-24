@@ -29,39 +29,44 @@ class DispatcherSafeCoroutineExecutorScopeTest {
             methodCalls["publish"] = (methodCalls["publish"] ?: 0) + 1
         }
 
-        override fun state() = Unit
+        override fun state() =
+            Unit
     }
 
     private val sut: SafeCoroutineExecutorScope<Unit, Unit, Unit, Unit> = delegate.safeIn(testDispatcher)
 
     @Test
-    fun `post dispatch calls dispatch`() = runTest(testDispatcher) {
-        sut.safeDispatch(Unit)
-        val actual = delegate.methodCalls.getValue("dispatch")
+    fun `post dispatch calls dispatch`() =
+        runTest(testDispatcher) {
+            sut.safeDispatch(Unit)
+            val actual = delegate.methodCalls.getValue("dispatch")
 
-        assertEquals(1, actual)
-    }
-
-    @Test
-    fun `post forward calls forward`() = runTest(testDispatcher) {
-        sut.safeForward(Unit)
-        val actual = delegate.methodCalls.getValue("forward")
-
-        assertEquals(1, actual)
-    }
+            assertEquals(1, actual)
+        }
 
     @Test
-    fun `post publish calls publish`() = runTest(testDispatcher) {
-        sut.safePublish(Unit)
-        val actual = delegate.methodCalls.getValue("publish")
+    fun `post forward calls forward`() =
+        runTest(testDispatcher) {
+            sut.safeForward(Unit)
+            val actual = delegate.methodCalls.getValue("forward")
 
-        assertEquals(1, actual)
-    }
+            assertEquals(1, actual)
+        }
 
     @Test
-    fun `gets state`() = runTest(testDispatcher) {
-        val actual = sut.state
+    fun `post publish calls publish`() =
+        runTest(testDispatcher) {
+            sut.safePublish(Unit)
+            val actual = delegate.methodCalls.getValue("publish")
 
-        assertEquals(Unit, actual)
-    }
+            assertEquals(1, actual)
+        }
+
+    @Test
+    fun `gets state`() =
+        runTest(testDispatcher) {
+            val actual = sut.state
+
+            assertEquals(Unit, actual)
+        }
 }

@@ -23,14 +23,15 @@ internal interface SavedStateFileSerializer {
 @OptIn(ExperimentalSerializationApi::class)
 internal class JsonSavedStateFileSerializer(private val json: Json) : SavedStateFileSerializer {
 
-    override fun deserialize(file: File): SerializableContainer? = file.takeIf(File::exists)
-        ?.let { existing ->
-            existing.inputStream().use { input ->
-                runCatching {
-                    json.decodeFromStream(SerializableContainer.serializer(), input)
-                }.getOrNull()
+    override fun deserialize(file: File): SerializableContainer? =
+        file.takeIf(File::exists)
+            ?.let { existing ->
+                existing.inputStream().use { input ->
+                    runCatching {
+                        json.decodeFromStream(SerializableContainer.serializer(), input)
+                    }.getOrNull()
+                }
             }
-        }
 
     override fun serialize(
         container: SerializableContainer,

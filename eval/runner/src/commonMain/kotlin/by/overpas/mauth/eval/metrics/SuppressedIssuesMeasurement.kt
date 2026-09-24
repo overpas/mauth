@@ -10,5 +10,6 @@ class SuppressedIssuesMeasurement : Measurement {
         case: Case,
         rep: Int,
         execution: Execution,
-    ): Long? = suppressedIssues(worktree = execution.worktree, base = execution.base)
+    ): Long? =
+        suppressedIssues(worktree = execution.worktree, base = execution.base)
 }

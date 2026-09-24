@@ -22,10 +22,11 @@ class OnAdditionalPropertiesClickHandlerTest {
     private val sut = OnAdditionalPropertiesClickHandler()
 
     @Test
-    fun `Message ToggleAdditionalProperties dispatched`() = with(testSafeCoroutineExecutorScope) {
-        sut.runWith(Intent.OnAdditionalPropertiesClick)
-        testDispatcher.scheduler.runCurrent()
+    fun `Message ToggleAdditionalProperties dispatched`() =
+        with(testSafeCoroutineExecutorScope) {
+            sut.runWith(Intent.OnAdditionalPropertiesClick)
+            testDispatcher.scheduler.runCurrent()
 
-        assertContains(dispatchedMessages, Message.ToggleAdditionalProperties)
-    }
+            assertContains(dispatchedMessages, Message.ToggleAdditionalProperties)
+        }
 }

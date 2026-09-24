@@ -33,13 +33,14 @@ class InstanceScopeTest {
     }
 
     @Test
-    fun `instance scope cancelled on destroy`() = runTest {
-        val sut = InstanceScope(Job())
+    fun `instance scope cancelled on destroy`() =
+        runTest {
+            val sut = InstanceScope(Job())
 
-        sut.onDestroy()
+            sut.onDestroy()
 
-        assertFalse(sut.coroutineContext.isActive)
-    }
+            assertFalse(sut.coroutineContext.isActive)
+        }
 
     @Test
     fun `instance scope created once`() {
@@ -52,12 +53,13 @@ class InstanceScopeTest {
     }
 
     @Test
-    fun `instance scope has main dispatcher`() = runTest {
-        val sut = DefaultComponentContext(LifecycleRegistry())
+    fun `instance scope has main dispatcher`() =
+        runTest {
+            val sut = DefaultComponentContext(LifecycleRegistry())
 
-        val instanceScope = sut.instanceScope
-        val dispatcher = instanceScope.coroutineContext[ContinuationInterceptor]
+            val instanceScope = sut.instanceScope
+            val dispatcher = instanceScope.coroutineContext[ContinuationInterceptor]
 
-        assertIs<MainCoroutineDispatcher>(dispatcher)
-    }
+            assertIs<MainCoroutineDispatcher>(dispatcher)
+        }
 }

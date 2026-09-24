@@ -26,24 +26,26 @@ internal class OnSecretChangeHandlerTest {
     )
 
     @Test
-    fun `Message OnSecretChange is dispatched`() = with(testSafeCoroutineExecutorScope) {
-        val expected = Message.SecretChanged("JBSWY3DPFQQHO33SNRSCC")
+    fun `Message OnSecretChange is dispatched`() =
+        with(testSafeCoroutineExecutorScope) {
+            val expected = Message.SecretChanged("JBSWY3DPFQQHO33SNRSCC")
 
-        sut.runWith(Intent.OnSecretChange("JBSWY3DPFQQHO33SNRSCC"))
-        testDispatcher.scheduler.runCurrent()
+            sut.runWith(Intent.OnSecretChange("JBSWY3DPFQQHO33SNRSCC"))
+            testDispatcher.scheduler.runCurrent()
 
-        assertContains(dispatchedMessages, expected)
-    }
+            assertContains(dispatchedMessages, expected)
+        }
 
     @Test
-    fun `Message OnSecretErrorChange Empty dispatched when secret is empty`() = with(testSafeCoroutineExecutorScope) {
-        val expected = Message.SecretErrorChanged(SecretError.Empty)
+    fun `Message OnSecretErrorChange Empty dispatched when secret is empty`() =
+        with(testSafeCoroutineExecutorScope) {
+            val expected = Message.SecretErrorChanged(SecretError.Empty)
 
-        sut.runWith(Intent.OnSecretChange(""))
-        testDispatcher.scheduler.runCurrent()
+            sut.runWith(Intent.OnSecretChange(""))
+            testDispatcher.scheduler.runCurrent()
 
-        assertContains(dispatchedMessages, expected)
-    }
+            assertContains(dispatchedMessages, expected)
+        }
 
     @Test
     fun `Message OnSecretErrorChange InvalidBase32 dispatched when secret is invalid`() =
