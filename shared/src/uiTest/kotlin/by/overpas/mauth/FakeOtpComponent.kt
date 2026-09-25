@@ -7,5 +7,5 @@ import kotlinx.coroutines.flow.StateFlow
 
 internal class FakeOtpComponent : OtpComponent {
 
-    override val state: StateFlow<OtpState> = MutableStateFlow(OtpState(""))
+    override val state: StateFlow<OtpState> = MutableStateFlow(OtpState(emptyList()))
 }
