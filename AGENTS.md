@@ -10,13 +10,10 @@
   elements/points. It pertains to explaining what you did, explaining different options to choose,
   or anything else. Any complex piece of information should consist of 1-4 root level elements,
   which in their turn can be expanded or broken down further, if prompted or required.
-- Always start work in a new git worktree and a new git branch from `develop`, unless the user
-  names another base branch. Obey "Git".
+- Always start work in a new git branch from `develop`, unless the user names another base branch.
+  Obey "Git".
 - Don't leave any files unstaged and uncommitted. Either stage and commit or add to `.gitignore` if
   it makes sense.
-- In a git worktree, search with `codegraph explore -p <worktree> "..."`. The
-  `codegraph_explore` MCP tool is bound to the main tree and never sees the worktree. Reach for
-  it before `cat`, `find` or `grep`.
 
 ### Don't
 
@@ -24,16 +21,11 @@
 
 ## Git
 
-While the work continues, the user workspace must not change. When the work is done, it is a branch
-that the user checks out and merges on demand.
+When the work is done, it is a branch that the user checks out and merges on demand.
 
-- Create the worktree next to the workspace, on a new branch from `develop` (or the base branch
-  that the user names): `git worktree add -b <branch> ../mauth-<branch> develop`. A worktree in the
-  repository shows in the workspace `git status`, and `EnterWorktree` alone branches from
-  `origin/main`; enter it with the tool's `path` parameter.
-- Copy `local.properties` into the worktree before an Android build.
-- At the end commit all the work, then `git worktree remove <path>` and `git worktree prune`. Keep
-  the branch, do not merge it, and report its name.
+- Create a new branch from `develop` (or the base branch that the user names):
+  `git checkout -b <branch> develop`.
+- At the end commit all the work. Keep the branch, do not merge it, and report its name.
 
 ## Verification
 
