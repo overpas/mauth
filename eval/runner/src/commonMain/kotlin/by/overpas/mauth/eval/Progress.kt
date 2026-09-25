@@ -45,8 +45,11 @@ internal class CaseProgress(
         printLine("$prefix rep $rep/$reps: start")
     }
 
-    fun metrics(results: List<Pair<Metric, Metric.Result>>) {
-        val lines = results.map { (metric, result) ->
+    fun metrics(
+        metrics: List<Metric>,
+        results: List<Metric.Result>,
+    ) {
+        val lines = metrics.zip(results).map { (metric, result) ->
             "  ${metric.name}: ${result.description()}"
         }
         printLine((listOf("$prefix: metrics") + lines).joinToString("\n"))

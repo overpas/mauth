@@ -137,7 +137,7 @@ private fun Case.evaluate(
     index: Int,
     total: Int,
 ): List<Metric.Result> {
-    val progress = run.progress(case = this, index = index, total = total)
+    val progress = CaseProgress(case = this, index = index, total = total)
     progress.start()
     "mkdir -p ${run.caseLogDir(this).quoted()}".execOrThrow()
     val repValues = (1..run.reps).mapNotNull { rep ->
@@ -152,7 +152,7 @@ private fun Case.evaluate(
             values = repValues.mapNotNull { values -> values[metricIndex] },
         )
     }
-    progress.metrics(run.metrics.zip(results))
+    progress.metrics(metrics = run.metrics, results = results)
     return results
 }
 

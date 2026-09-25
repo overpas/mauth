@@ -14,7 +14,7 @@ import kotlin.time.Duration.Companion.seconds
 class OtpEntryMapper {
 
     fun map(otpEntry: OtpEntry): OtpInfo? =
-        otpEntry.run {
+        with(otpEntry) {
             val algorithm = HashingAlgorithm.entries.find { it.name == hashingAlgorithm }
             val otpConfig: OtpConfig? = when {
                 algorithm == null -> null
@@ -48,7 +48,7 @@ class OtpEntryMapper {
         }
 
     fun map(otpInfo: OtpInfo): OtpEntry =
-        otpInfo.run {
+        with(otpInfo) {
             val config = config
             OtpEntry(
                 id = id,

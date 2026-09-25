@@ -20,11 +20,4 @@ internal class Run(
 
     fun caseLogDir(case: Case): String =
         "$logDir/${case.id}"
-
-    fun progress(
-        case: Case,
-        index: Int,
-        total: Int,
-    ): CaseProgress =
-        CaseProgress(case = case, index = index, total = total)
 }
