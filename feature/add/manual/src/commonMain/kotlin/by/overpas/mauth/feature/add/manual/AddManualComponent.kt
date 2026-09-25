@@ -13,6 +13,7 @@ import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
@@ -115,4 +116,42 @@ internal class DefaultAddManualComponent(
 
         abstract override fun create(componentContext: ComponentContext): DefaultAddManualComponent
     }
+}
+
+class PreviewAddManualComponent : AddManualComponent {
+
+    override val state: StateFlow<AddManualState> = MutableStateFlow(AddManualState())
+
+    override fun onNameChanged(name: String) =
+        Unit
+
+    override fun onIssuerChanged(issuer: String) =
+        Unit
+
+    override fun onSecretChanged(secret: String) =
+        Unit
+
+    override fun onNoteChanged(note: String) =
+        Unit
+
+    override fun onAdditionalPropertiesClick() =
+        Unit
+
+    override fun onSelectType(type: OtpType) =
+        Unit
+
+    override fun onSelectHashingAlgorithm(hashingAlgorithm: HashingAlgorithm) =
+        Unit
+
+    override fun onPeriodChanged(period: Duration) =
+        Unit
+
+    override fun onCounterChanged(counter: Long?) =
+        Unit
+
+    override fun onDigitsChanged(digits: Int) =
+        Unit
+
+    override fun onSaveClick() =
+        Unit
 }
