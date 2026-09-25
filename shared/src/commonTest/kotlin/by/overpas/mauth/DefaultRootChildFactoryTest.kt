@@ -2,9 +2,6 @@ package by.overpas.mauth
 
 import by.overpas.mauth.DefaultRootComponent.Config
 import by.overpas.mauth.di.RootChildBuilder
-import by.overpas.mauth.feature.add.manual.PreviewAddManualComponent
-import by.overpas.mauth.feature.main.menu.PreviewMainMenuComponent
-import by.overpas.mauth.feature.otp.PreviewOtpComponent
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import dev.zacsweers.metro.createGraphFactory
@@ -23,11 +20,11 @@ internal class DefaultRootChildFactoryTest {
         )
 
     private val mainMenuChild = RootComponent.Child.MainMenu(
-        component = PreviewMainMenuComponent(),
-        otpComponent = PreviewOtpComponent(),
+        component = FakeMainMenuComponent(),
+        otpComponent = FakeOtpComponent(),
     )
     private val addManualChild = RootComponent.Child.AddManual(
-        component = PreviewAddManualComponent(),
+        component = FakeAddManualComponent(),
     )
 
     private val sut = DefaultRootChildFactory(

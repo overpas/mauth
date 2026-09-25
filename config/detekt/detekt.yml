@@ -136,6 +136,11 @@ mauth:
     active: true
     severity: 'warning'
     composableAnnotations: ['Composable']
+  PreviewInTest:
+    active: true
+    includes: ['**/test/**', '**/*Test/**', '**/ui-test/**']
+    excludes: ['**/detekt-rules/**']
+    namePattern: '[Pp]review'
   RequestFocusInComposition:
     active: true
     composableAnnotations: ['Composable']
