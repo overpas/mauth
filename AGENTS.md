@@ -18,6 +18,7 @@
 ### Don't
 
 - Write any comments in the code
+- Suppress any static analysis findings with `@Suppress` and don' baseline them
 
 ## Git
 
