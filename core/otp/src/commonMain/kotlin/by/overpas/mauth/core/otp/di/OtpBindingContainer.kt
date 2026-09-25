@@ -6,6 +6,8 @@ import by.overpas.mauth.core.otp.HotpConfig
 import by.overpas.mauth.core.otp.HotpGenerator
 import by.overpas.mauth.core.otp.OtpConfig
 import by.overpas.mauth.core.otp.OtpGenerator
+import by.overpas.mauth.core.otp.PeriodicRefreshingOtpGenerator
+import by.overpas.mauth.core.otp.RefreshingOtpGenerator
 import by.overpas.mauth.core.otp.TotpConfig
 import by.overpas.mauth.core.otp.TotpGenerator
 import dev.zacsweers.metro.AppScope
@@ -59,5 +61,16 @@ object OtpBindingContainer {
     fun commonOtpGenerator(generators: Map<KClass<*>, OtpGenerator<OtpConfig>>): CommonOtpGenerator =
         DispatchingCommonOtpGenerator(
             generators = generators,
+        )
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun refreshingOtpGenerator(
+        otpGenerator: CommonOtpGenerator,
+        currentTimeProvider: () -> Instant,
+    ): RefreshingOtpGenerator =
+        PeriodicRefreshingOtpGenerator(
+            otpGenerator = otpGenerator,
+            currentTimeProvider = currentTimeProvider,
         )
 }

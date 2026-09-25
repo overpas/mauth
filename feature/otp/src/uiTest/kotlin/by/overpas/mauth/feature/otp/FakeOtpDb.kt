@@ -3,16 +3,22 @@ package by.overpas.mauth.feature.otp
 import by.overpas.mauth.core.db.OtpDb
 import by.overpas.mauth.core.otp.OtpInfo
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.MutableStateFlow
 
-class FakeOtpDb(private val entries: List<OtpInfo> = emptyList()) : OtpDb {
+class FakeOtpDb(entries: List<OtpInfo> = emptyList()) : OtpDb {
+
+    private val entriesFlow = MutableStateFlow(entries)
+
+    fun update(entries: List<OtpInfo>) {
+        entriesFlow.value = entries
+    }
 
     override fun all(): Flow<List<OtpInfo>> =
-        flowOf(entries)
+        entriesFlow
 
     override suspend fun getAll(): List<OtpInfo> =
-        entries
+        entriesFlow.value
 
     override suspend fun insert(otpInfo: OtpInfo): Long =
-        entries.size.toLong()
+        entriesFlow.value.size.toLong()
 }

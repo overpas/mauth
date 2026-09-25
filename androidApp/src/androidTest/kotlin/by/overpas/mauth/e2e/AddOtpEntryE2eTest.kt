@@ -30,7 +30,7 @@ class AddOtpEntryE2eTest {
             }
 
             step("Assert non-empty OTP is displayed") {
-                OtpPage.assertOtpIsNotEmpty()
+                OtpPage.assertFirstOtpIsNotEmpty()
             }
         }
 }

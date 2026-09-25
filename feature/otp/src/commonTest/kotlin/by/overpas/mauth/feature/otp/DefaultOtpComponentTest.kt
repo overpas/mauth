@@ -30,7 +30,7 @@ internal class DefaultOtpComponentTest {
     private val graph = createDynamicGraphFactory<OtpGraph.Factory>(
         FakeBindings(
             storeFactory = storeFactory,
-            state = OtpStore.State("123456"),
+            state = OtpStore.State(listOf(OtpItem(id = "id", code = "123456"))),
         ),
     )
         .create(
@@ -54,7 +54,10 @@ internal class DefaultOtpComponentTest {
     @Test
     fun `state contains otp from store`() =
         runTest(testDispatcher) {
-            val expected = listOf(OtpState(""), OtpState("123456"))
+            val expected = listOf(
+                OtpState(emptyList()),
+                OtpState(listOf(OtpItem(id = "id", code = "123456"))),
+            )
 
             val actual = sut.state.collectCurrentOnBackground()
 

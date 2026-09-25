@@ -12,7 +12,7 @@ import com.atiurin.ultron.extensions.assertIsDisplayed
 
 object OtpPage {
 
-    private val otpText = hasTestTag(OtpTags.TEXT)
+    private val firstOtp = hasTestTag(OtpTags.code(0))
 
     @OptIn(ExperimentalTestApi::class)
     fun ComposeUiTest.setContent(component: OtpComponent) {
@@ -24,13 +24,13 @@ object OtpPage {
         }
     }
 
-    fun assertDisplayedOtpEquals(value: String) {
-        otpText
+    fun assertFirstOtpEquals(value: String) {
+        firstOtp
             .assertIsDisplayed()
             .assertTextEquals(value)
     }
 
-    fun assertOtpIsNotEmpty() {
-        (hasTestTag(OtpTags.TEXT) and textIsNotEmpty()).assertExists()
+    fun assertFirstOtpIsNotEmpty() {
+        (firstOtp and textIsNotEmpty()).assertExists()
     }
 }

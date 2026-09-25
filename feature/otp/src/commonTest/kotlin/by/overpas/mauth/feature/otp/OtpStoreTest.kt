@@ -60,7 +60,7 @@ class OtpStoreTest {
 
     @Test
     fun `initial state empty`() {
-        val expected = OtpStore.State("")
+        val expected = OtpStore.State(emptyList())
 
         val actual = sut.stateFlow.value
 
@@ -71,8 +71,8 @@ class OtpStoreTest {
     fun `otp is computed`() =
         runTest(testDispatcher) {
             val expected = listOf(
-                OtpStore.State(""),
-                OtpStore.State("439256"),
+                OtpStore.State(emptyList()),
+                OtpStore.State(listOf(OtpItem(id = "id", code = "439256"))),
             )
 
             val actual = sut.stateFlow.collectOnBackground {

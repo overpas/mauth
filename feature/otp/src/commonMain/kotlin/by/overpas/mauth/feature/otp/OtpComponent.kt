@@ -39,9 +39,9 @@ internal class DefaultOtpComponent(
     }
 
     override val state: StateFlow<OtpState> = otpStore.stateFlow
-        .map { state -> OtpState(otp = state.otp) }
+        .map { state -> OtpState(otps = state.otps) }
         .flowOn(computationDispatcher)
-        .stateInComponent(OtpState(""))
+        .stateInComponent(OtpState(emptyList()))
 
     @AssistedFactory
     internal abstract class Factory : OtpComponent.Factory {
@@ -52,5 +52,12 @@ internal class DefaultOtpComponent(
 
 class PreviewOtpComponent : OtpComponent {
 
-    override val state: StateFlow<OtpState> = MutableStateFlow(OtpState("123456"))
+    override val state: StateFlow<OtpState> = MutableStateFlow(
+        OtpState(
+            listOf(
+                OtpItem(id = "1", code = "123456"),
+                OtpItem(id = "2", code = "654321"),
+            ),
+        ),
+    )
 }

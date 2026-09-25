@@ -3,9 +3,9 @@ import XCTest
 
 enum OtpPage {
 
-    private static let otpText = Node(OtpTags.shared.TEXT)
+    private static let firstOtpText = Node(OtpTags.shared.code(index: 0))
 
-    static func assertOtpIsNotEmpty() {
-        otpText.assertTextIsNotEmpty()
+    static func assertFirstOtpIsNotEmpty() {
+        firstOtpText.assertTextIsNotEmpty()
     }
 }

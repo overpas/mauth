@@ -50,7 +50,7 @@ class OtpUiTest : ComposeUiTestBase() {
             with(OtpPage) {
                 setContent(component)
 
-                assertDisplayedOtpEquals("439256")
+                assertFirstOtpEquals("439256")
             }
         }
 }

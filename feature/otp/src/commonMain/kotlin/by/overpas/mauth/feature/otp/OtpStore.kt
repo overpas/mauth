@@ -18,8 +18,8 @@ internal object OtpStore {
 
     internal val reducer: State.(Message) -> State = { message ->
         when (message) {
-            is Message.OtpUpdated -> {
-                copy(otp = message.otp)
+            is Message.OtpsUpdated -> {
+                copy(otps = message.otps)
             }
         }
     }
@@ -31,10 +31,10 @@ internal object OtpStore {
 
     internal sealed interface Message {
 
-        data class OtpUpdated(val otp: String) : Message
+        data class OtpsUpdated(val otps: List<OtpItem>) : Message
     }
 
-    data class State(val otp: String)
+    data class State(val otps: List<OtpItem>)
 
     @Inject
     @ContributesBinding(OtpScope::class)
@@ -49,7 +49,7 @@ internal object OtpStore {
             storeFactory.create(
                 name = OtpStore::class.qualifiedName,
                 autoInit = autoInit,
-                initialState = State(""),
+                initialState = State(emptyList()),
                 bootstrapper = coroutineBootstrapper(mainDispatcher) {
                     dispatch(Action.ComputeOtp)
                 },
