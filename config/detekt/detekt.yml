@@ -92,6 +92,11 @@ mauth:
     stableAnnotations: ['Stable']
   FileStructure:
     active: true
+  ForwardedParameter:
+    active: true
+    severity: 'warning'
+    allowedTypes: ['Int', 'Long', 'Short', 'Byte', 'Float', 'Double', 'Boolean', 'Char', 'String', 'UInt', 'ULong', 'UShort', 'UByte']
+    composableAnnotations: ['Composable']
   HelperFunctionInTest:
     active: true
     testAnnotations: ['Test']
