@@ -1,7 +1,8 @@
 package by.overpas.mauth.feature.otp
 
+import by.overpas.mauth.core.arch.componentSharing
 import by.overpas.mauth.core.arch.di.ComputationDispatcher
-import by.overpas.mauth.core.arch.stateInComponent
+import by.overpas.mauth.core.arch.instanceScope
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.mvikotlin.core.instancekeeper.getStore
 import com.arkivanov.mvikotlin.extensions.coroutines.stateFlow
@@ -14,6 +15,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 
 interface OtpComponent {
 
@@ -41,7 +43,7 @@ internal class DefaultOtpComponent(
     override val state: StateFlow<OtpState> = otpStore.stateFlow
         .map { state -> OtpState(otps = state.otps) }
         .flowOn(computationDispatcher)
-        .stateInComponent(OtpState(emptyList()))
+        .stateIn(instanceScope, componentSharing, OtpState(emptyList()))
 
     @AssistedFactory
     internal abstract class Factory : OtpComponent.Factory {

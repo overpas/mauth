@@ -65,6 +65,6 @@ class TestSafeCoroutineExecutorScope<State : Any, Message : Any, Action : Any, L
     }
 
     fun <Event : Any> CoroutineHandler<State, Message, Action, Label, Event>.runWith(event: Event) {
-        handleInScope(this@TestSafeCoroutineExecutorScope, event)
+        event.handleIn(this@TestSafeCoroutineExecutorScope)
     }
 }

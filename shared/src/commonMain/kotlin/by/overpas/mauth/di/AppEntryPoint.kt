@@ -8,8 +8,8 @@ interface AppEntryPoint {
     val rootEntryPointFactory: RootEntryPoint.Factory
 }
 
-fun createAppEntryPoint(platformApi: PlatformApi): AppEntryPoint =
+fun PlatformApi.createAppEntryPoint(): AppEntryPoint =
     createGraphFactory<AppGraph.Factory>()
         .create(
-            platformApi = platformApi,
+            platformApi = this,
         )

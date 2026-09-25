@@ -159,7 +159,7 @@ mauth:
   SharingInFunction:
     active: true
     excludes: ['**/test/**', '**/androidTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/uiTest/**', '**/ui-test/**']
-    sharingCalls: ['stateIn', 'shareIn', 'stateInComponent']
+    sharingCalls: ['stateIn', 'shareIn']
   StoredCoroutineScope:
     active: true
     scopeTypes: ['CoroutineScope']

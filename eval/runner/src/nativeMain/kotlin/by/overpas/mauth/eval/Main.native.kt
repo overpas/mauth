@@ -41,5 +41,5 @@ private fun Int.toExitCode(): Int =
     }
 
 fun main(args: Array<String>) {
-    exitProcess(runBlocking { runEvaluation(args) })
+    exitProcess(runBlocking { args.runEvaluation() })
 }

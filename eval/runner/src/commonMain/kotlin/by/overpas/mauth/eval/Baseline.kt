@@ -23,26 +23,21 @@ fun readBaseline(
         .filterValues { it >= 0 }
     if (caseIndex < 0) return emptyMap()
     return lines.drop(1)
-        .mapNotNull { line -> baselineEntry(line, caseIndex, indicesByMetricName) }
+        .mapNotNull { line -> indicesByMetricName.baselineEntry(line, caseIndex) }
         .toMap()
 }
 
-private fun baselineEntry(
+private fun Map<String, Int>.baselineEntry(
     line: String,
     caseIndex: Int,
-    indicesByMetricName: Map<String, Int>,
 ): Pair<String, BaselineEntry>? {
     val columns = line.split(",")
     val id = columns.getOrNull(caseIndex)?.takeIf { it.isNotBlank() }
-    return id?.let { it to BaselineEntry(metricValues(columns, indicesByMetricName)) }
+    return id?.let { it to BaselineEntry(metricValues(columns)) }
 }
 
-private fun metricValues(
-    columns: List<String>,
-    indicesByMetricName: Map<String, Int>,
-): Map<String, Long> =
-    indicesByMetricName
-        .mapNotNull { (name, index) -> columns.getOrNull(index)?.toLongOrNull()?.let { name to it } }
+private fun Map<String, Int>.metricValues(columns: List<String>): Map<String, Long> =
+    mapNotNull { (name, index) -> columns.getOrNull(index)?.toLongOrNull()?.let { name to it } }
         .toMap()
 
 private fun baselineLines(path: String): List<String> {

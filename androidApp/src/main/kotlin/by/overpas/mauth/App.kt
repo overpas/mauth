@@ -10,10 +10,9 @@ class App : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        appEntryPoint = createAppEntryPoint(
-            platformApi = createGraphFactory<AndroidPlatformGraph.Factory>()
-                .create(applicationContext),
-        )
+        appEntryPoint = createGraphFactory<AndroidPlatformGraph.Factory>()
+            .create(applicationContext)
+            .createAppEntryPoint()
     }
 
     companion object {

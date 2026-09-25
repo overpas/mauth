@@ -23,9 +23,7 @@ fun main() {
             properties = System.getProperties(),
             savedStateFile = File("saved_state.dat"),
         )
-    val entryPoint = createAppEntryPoint(
-        platformApi = platformApi,
-    )
+    val entryPoint = platformApi.createAppEntryPoint()
     val rootComponent = runOnUiThread {
         val componentContext = DefaultComponentContext(
             lifecycle = lifecycle,
