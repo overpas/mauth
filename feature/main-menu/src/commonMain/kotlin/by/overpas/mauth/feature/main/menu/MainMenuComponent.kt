@@ -59,3 +59,9 @@ internal class DefaultMainMenuComponent(
         abstract override fun create(componentContext: ComponentContext): DefaultMainMenuComponent
     }
 }
+
+class PreviewMainMenuComponent : MainMenuComponent {
+
+    override fun onAddClick() =
+        Unit
+}
