@@ -23,12 +23,6 @@ private const val DEFAULT_OUTPUT_DIR = "build/eval"
 private const val SINGLE_REPETITION = 1
 private const val DEFAULT_BASELINE_FILE = "baseline.csv"
 
-private val DENIED_TOOLS = listOf(
-    "Edit",
-    "Write",
-    "NotebookEdit",
-)
-
 private val json = Json
 
 private fun metrics(detekt: Detekt): List<Metric> =
@@ -84,8 +78,6 @@ private suspend fun Array<String>.evaluate() {
         baseline = readBaseline(baselineFile, metrics),
         metrics = metrics,
     )
-    val worktreesBefore = worktrees(project)
-    val branchesBefore = branches(project)
     val statusBefore = status(project)
     printRunStart(caseCount = selectedCases.size, reps = reps, logDir = logDir)
     val caseMetricResults = try {
@@ -93,8 +85,8 @@ private suspend fun Array<String>.evaluate() {
     } finally {
         detekt.close()
     }
-    removeNewWorktrees(project, worktreesBefore)
-    reportNewBranches(project, branchesBefore)
+    pruneWorktrees(project)
+    reportNewBranches(project, run.branchesBefore)
     reportDrift(project, statusBefore)
     val reportPath = if (isBaselineUpdate) baselineFile else "$logDir/report.csv"
     generateReport(
@@ -183,15 +175,18 @@ private fun Case.reportFailedReps(
 
 context(run: Run)
 private fun Repetition.measure(): List<Long?>? {
-    val project = run.project
-    val worktree = addWorktree(project = project, branch = branch, base = run.base)
+    val worktree = run.worktreePath(this)
     return try {
         execute(worktree = worktree)
             ?.let { execution ->
                 run.metrics.map { metric -> metric.measurement(case, number, execution) }
             }
     } finally {
-        removeBranch(project, branch, label)
+        removeClaudeWorktree(
+            project = run.project,
+            path = worktree,
+            branchesBefore = run.branchesBefore,
+        )
     }
 }
 
@@ -202,9 +197,10 @@ private fun Repetition.execute(worktree: String): Execution? {
     val outputFilePath = "$caseLogDir/$number.json"
     val errorFilePath = "$caseLogDir/$number.stderr.log"
     val input = case.input
-    val instruction = worktreeInstruction(branch)
     val result = $$"""
-        cd "$$worktree" && CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 claude -p "$$input" --append-system-prompt "$$instruction" --output-format json --no-session-persistence --settings '$$settings' < /dev/null 2> "$$errorFilePath"
+        cd "$${run.project}" && CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 claude -p "$$input" --worktree "$${run.worktreeName(
+        this,
+    )}" --output-format json --no-session-persistence --settings '$$settings' < /dev/null 2> "$$errorFilePath"
     """.trimIndent().exec(redirectStderr = false)
     systemFileSystem.write(outputFilePath.toPath()) { writeUtf8(result.output) }
     if (result.status != 0) {
@@ -215,16 +211,7 @@ private fun Repetition.execute(worktree: String): Execution? {
         .onFailure { printLine("$label: $outputFilePath is not a result object") }
         .getOrNull()
         ?.takeUnless { output -> output.isError }
-        ?.let { output -> Execution(output = output, worktree = worktree, base = run.base) }
-}
-
-private fun worktreeInstruction(branch: String): String =
-    "The current directory is a git worktree on the branch $branch. It is made for this task. " +
-        "Do the work and commit in it. Do not create, switch or remove worktrees or branches."
-
-internal fun denySettings(project: String): String {
-    val rules = DENIED_TOOLS.joinToString(",") { tool -> "$tool(//$project/**)".quoted() }
-    return """{"permissions":{"deny":[$rules]}}"""
+        ?.let { output -> Execution(output = output, worktree = worktree, base = forkPoint(worktree, run.base)) }
 }
 
 private fun generateReport(

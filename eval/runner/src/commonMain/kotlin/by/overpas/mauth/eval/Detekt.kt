@@ -61,7 +61,7 @@ internal class Detekt(
     }
 
     fun close() {
-        baseWorktreesByCommit.values.forEach { path -> removeDetachedWorktree(project, path) }
+        baseWorktreesByCommit.values.forEach { path -> removeWorktree(project, path) }
         baseWorktreesByCommit.clear()
     }
 
