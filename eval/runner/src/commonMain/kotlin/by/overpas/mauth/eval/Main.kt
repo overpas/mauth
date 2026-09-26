@@ -69,7 +69,7 @@ private suspend fun Array<String>.evaluate() {
         ?: cases
     val runId = Uuid.random().toHexString()
     val logDir = "$outputDir/claude-logs/$runId"
-    val detekt = Detekt(project = project, logDir = logDir)
+    val detekt = Detekt(logDir = logDir)
     val metrics = metrics(detekt)
     val run = Run(
         project = project,
@@ -80,10 +80,11 @@ private suspend fun Array<String>.evaluate() {
     )
     val statusBefore = status(project)
     printRunStart(caseCount = selectedCases.size, reps = reps, logDir = logDir)
+    removeEmptyClaudeWorktreeDirs(project)
     val caseMetricResults = try {
         with(run) { selectedCases.evaluateAll() }
     } finally {
-        detekt.close()
+        removeEmptyClaudeWorktreeDirs(project)
     }
     pruneWorktrees(project)
     reportNewBranches(project, run.branchesBefore)

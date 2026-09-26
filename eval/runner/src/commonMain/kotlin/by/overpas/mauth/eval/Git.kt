@@ -1,13 +1,9 @@
 package by.overpas.mauth.eval
 
-private const val WORKTREE_PREFIX = "mauth-"
 internal const val RUN_LABEL = "the run"
 
-internal fun worktreePath(
-    project: String,
-    name: String,
-): String =
-    "${project.parentDir()}/$WORKTREE_PREFIX$name"
+internal fun headCommit(project: String): String =
+    "git -C ${project.quoted()} rev-parse HEAD".execOrThrow()
 
 internal fun changedLines(
     worktree: String,

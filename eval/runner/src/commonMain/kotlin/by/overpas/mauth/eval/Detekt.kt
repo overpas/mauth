@@ -1,15 +1,11 @@
 package by.overpas.mauth.eval
 
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import okio.Path.Companion.toPath
 
 private const val SETTINGS_FILE = "settings.gradle.kts"
-private const val BASE_WORKTREE_PREFIX = "eval-base-"
 private const val INIT_SCRIPT_NAME = "detekt-init.gradle"
 
 private val KOTLIN_EXTENSIONS = listOf(".kt", ".kts")
@@ -30,60 +26,22 @@ private val INIT_SCRIPT = """
 
 private val json = Json
 
-internal class Detekt(
-    private val project: String,
-    logDir: String,
-) {
+internal class Detekt(logDir: String) {
 
     private val initScript = "$logDir/$INIT_SCRIPT_NAME"
-
-    private val baseWorktreesByCommit = mutableMapOf<String, String>()
-
-    private val baseIssuesByBuild = mutableMapOf<Pair<String, String>, Long?>()
-
-    private val baseMutex = Mutex()
 
     init {
         "mkdir -p ${logDir.quoted()}".execOrThrow()
         systemFileSystem.write(initScript.toPath()) { writeUtf8(INIT_SCRIPT) }
     }
 
-    fun addedIssues(
+    fun issues(
         worktree: String,
         base: String,
     ): Long? {
-        val counts = changedBuilds(worktree, base).map { build ->
-            val issues = issues(worktree.dir(build))
-            val baseIssues = baseIssues(base, build)
-            if (issues == null || baseIssues == null) null else issues - baseIssues
-        }
+        val counts = changedBuilds(worktree, base).map { build -> issues(worktree.dir(build)) }
         return if (counts.any { it == null }) null else counts.sumOf { it ?: 0L }
     }
-
-    fun close() {
-        baseWorktreesByCommit.values.forEach { path -> removeWorktree(project, path) }
-        baseWorktreesByCommit.clear()
-    }
-
-    @Suppress("RunBlockingOutsideMain")
-    private fun baseIssues(
-        base: String,
-        build: String,
-    ): Long? =
-        runBlocking {
-            baseMutex.withLock {
-                baseIssuesByBuild.getOrPut(base to build) {
-                    val baseWorktree = baseWorktreesByCommit.getOrPut(base) {
-                        addDetachedWorktree(
-                            project = project,
-                            name = "$BASE_WORKTREE_PREFIX${base.take(8)}",
-                            base = base,
-                        )
-                    }
-                    if (hasSettings(baseWorktree.dir(build))) issues(baseWorktree.dir(build)) else 0L
-                }
-            }
-        }
 
     private fun changedBuilds(
         worktree: String,
