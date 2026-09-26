@@ -17,44 +17,48 @@ class NotesRepositoryTest : NotesTestBase() {
     }
 
     @Test
-    fun emptyByDefault() = runTest {
-        val expected = emptyList<Note>()
+    fun emptyByDefault() =
+        runTest {
+            val expected = emptyList<Note>()
 
-        val actual = sut.notes().first()
+            val actual = sut.notes().first()
 
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun addedNoteIsStored() = runTest {
-        val expected = listOf("Buy milk")
-
-        sut.add("Buy milk")
-        val actual = sut.notes().first().map { it.content }
-
-        assertEquals(expected, actual)
-    }
+            assertEquals(expected, actual)
+        }
 
     @Test
-    fun notesAreOrderedNewestFirst() = runTest {
-        val expected = listOf("Second", "First")
+    fun addedNoteIsStored() =
+        runTest {
+            val expected = listOf("Buy milk")
 
-        sut.add("First")
-        sut.add("Second")
-        val actual = sut.notes().first().map { it.content }
+            sut.add("Buy milk")
+            val actual = sut.notes().first().map { it.content }
 
-        assertEquals(expected, actual)
-    }
+            assertEquals(expected, actual)
+        }
 
     @Test
-    fun updatedNoteKeepsItsId() = runTest {
-        sut.add("Draft")
-        val note = sut.notes().first().single()
-        val expected = note.copy(content = "Final")
+    fun notesAreOrderedNewestFirst() =
+        runTest {
+            val expected = listOf("Second", "First")
 
-        sut.update(note.id, "Final")
-        val actual = sut.notes().first().single()
+            sut.add("First")
+            sut.add("Second")
+            val actual = sut.notes().first().map { it.content }
 
-        assertEquals(expected, actual)
-    }
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun updatedNoteKeepsItsId() =
+        runTest {
+            sut.add("Draft")
+            val note = sut.notes().first().single()
+            val expected = note.copy(content = "Final")
+
+            sut.update(note.id, "Final")
+            val actual = sut.notes().first().single()
+
+            assertEquals(expected, actual)
+        }
 }

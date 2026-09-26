@@ -11,5 +11,5 @@ internal class DetektWarningsMeasurement(private val detekt: Detekt) : Measureme
         rep: Int,
         execution: Execution,
     ): Long? =
-        detekt.addedIssues(worktree = execution.worktree, base = execution.base)
+        detekt.issues(worktree = execution.worktree, base = execution.base)
 }

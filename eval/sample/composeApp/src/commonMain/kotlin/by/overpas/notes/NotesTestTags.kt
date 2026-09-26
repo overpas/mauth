@@ -9,5 +9,6 @@ object NotesTestTags {
     const val NOTE_CONTENT_FIELD = "note_content_field"
     const val BACK_BUTTON = "back_button"
 
-    fun noteItem(id: Long): String = "note_item_$id"
+    fun noteItem(id: Long): String =
+        "note_item_$id"
 }

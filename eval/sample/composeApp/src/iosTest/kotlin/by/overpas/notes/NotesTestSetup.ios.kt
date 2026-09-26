@@ -6,9 +6,10 @@ import by.overpas.notes.db.NotesDatabase
 
 actual open class NotesTestSetup actual constructor() {
 
-    actual fun testDriver(): SqlDriver = NativeSqliteDriver(
-        schema = NotesDatabase.Schema,
-        name = "test.db",
-        onConfiguration = { it.copy(inMemory = true) },
-    )
+    actual fun testDriver(): SqlDriver =
+        NativeSqliteDriver(
+            schema = NotesDatabase.Schema,
+            name = "test.db",
+            onConfiguration = { it.copy(inMemory = true) },
+        )
 }

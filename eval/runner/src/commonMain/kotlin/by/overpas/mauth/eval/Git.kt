@@ -1,41 +1,9 @@
 package by.overpas.mauth.eval
 
-private const val WORKTREE_PREFIX = "mauth-"
-private const val RUN_LABEL = "the run"
+internal const val RUN_LABEL = "the run"
 
-internal data class Worktree(
-    val path: String,
-    val branch: String?,
-)
-
-internal fun worktrees(project: String): List<Worktree> {
-    val result = "git -C ${project.quoted()} worktree list --porcelain".exec()
-    if (result.status != 0) return emptyList()
-    return result.output.split("\n\n").mapNotNull(::worktree)
-}
-
-private fun worktree(record: String): Worktree? {
-    val lines = record.lines()
-    val path = lines.firstOrNull { it.startsWith("worktree ") }
-        ?.removePrefix("worktree ")
-        ?: return null
-    val branch = lines.firstOrNull { it.startsWith("branch ") }
-        ?.let { line -> line.removePrefix("branch ").removePrefix("refs/heads/") }
-    return Worktree(path = path, branch = branch)
-}
-
-internal fun worktreePath(
-    project: String,
-    name: String,
-): String =
-    "${project.parentDir()}/$WORKTREE_PREFIX$name"
-
-internal fun removeDetachedWorktree(
-    project: String,
-    path: String,
-) {
-    removeWorktreeDir(project, path, RUN_LABEL)
-}
+internal fun headCommit(project: String): String =
+    "git -C ${project.quoted()} rev-parse HEAD".execOrThrow()
 
 internal fun changedLines(
     worktree: String,
@@ -56,52 +24,26 @@ private fun String.lineCount(): Long {
 private fun String?.toLineCount(): Long =
     this?.toLongOrNull() ?: 0L
 
-internal fun removeBranch(
-    project: String,
-    branch: String,
-    label: String,
-) {
-    val worktreePath = worktreePath(project, branch)
-    "git -C ${project.quoted()} worktree remove --force ${worktreePath.quoted()}".exec()
-    val deletion = "git -C ${project.quoted()} branch -D $branch".exec()
-    if (deletion.status == 0) {
-        printLine("$label: deleted the branch $branch")
-    }
-}
-
-internal fun removeNewWorktrees(
-    project: String,
-    worktreesBefore: List<Worktree>,
-) {
-    val knownPaths = worktreesBefore.map(Worktree::path).toSet()
-    val siblingPrefix = "${project.parentDir()}/$WORKTREE_PREFIX"
-    worktrees(project)
-        .filter { it.path !in knownPaths && it.path.startsWith(siblingPrefix) }
-        .forEach { worktree -> removeWorktree(project, worktree) }
+internal fun pruneWorktrees(project: String) {
     "git -C ${project.quoted()} worktree prune".exec()
 }
 
-private fun removeWorktree(
-    project: String,
-    worktree: Worktree,
-) {
-    removeWorktreeDir(project, worktree.path, RUN_LABEL)
-    val branch = worktree.branch ?: return
-    val deletion = "git -C ${project.quoted()} branch -D $branch".exec()
-    if (deletion.status != 0) {
-        printLine("$RUN_LABEL: the branch $branch is not deleted: ${deletion.output}")
-    }
+internal fun forkPoint(
+    worktree: String,
+    base: String,
+): String {
+    val result = "git -C ${worktree.quoted()} merge-base $base HEAD".exec()
+    return if (result.status == 0) result.output else base
 }
 
-private fun removeWorktreeDir(
+internal fun removeWorktree(
     project: String,
     path: String,
-    label: String,
 ) {
-    printLine("$label: removing $path")
+    printLine("$RUN_LABEL: removing $path")
     val removal = "git -C ${project.quoted()} worktree remove --force ${path.quoted()}".exec()
     if (removal.status != 0) {
-        printLine("$label: $path is not removed: ${removal.output}")
+        printLine("$RUN_LABEL: $path is not removed: ${removal.output}")
     }
 }
 
@@ -133,6 +75,6 @@ internal fun reportDrift(
 ) {
     val drift = status(project) - statusBefore
     if (drift.isEmpty()) return
-    printLine("$RUN_LABEL changed the repository outside a worktree, left as it is:")
+    printLine("$RUN_LABEL changed the repository outside the eval worktrees, left as it is:")
     drift.forEach { entry -> printLine("  $entry") }
 }

@@ -6,6 +6,4 @@ internal data class Repetition(
 ) {
 
     val label: String = "${case.id} rep $number"
-
-    val branch: String = "${case.id}_$number"
 }
