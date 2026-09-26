@@ -8,7 +8,8 @@ class FakeNotesRepository(initial: List<Note> = emptyList()) : NotesRepository {
 
     private val state = MutableStateFlow(initial)
 
-    override fun notes(): Flow<List<Note>> = state
+    override fun notes(): Flow<List<Note>> =
+        state
 
     override suspend fun add(content: String) {
         val id = (state.value.maxOfOrNull { it.id } ?: 0L) + 1L

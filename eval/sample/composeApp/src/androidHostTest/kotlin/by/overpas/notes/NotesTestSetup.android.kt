@@ -7,9 +7,10 @@ import by.overpas.notes.db.NotesDatabase
 
 actual open class NotesTestSetup actual constructor() {
 
-    actual fun testDriver(): SqlDriver = AndroidSqliteDriver(
-        schema = NotesDatabase.Schema,
-        context = ApplicationProvider.getApplicationContext(),
-        name = null,
-    )
+    actual fun testDriver(): SqlDriver =
+        AndroidSqliteDriver(
+            schema = NotesDatabase.Schema,
+            context = ApplicationProvider.getApplicationContext(),
+            name = null,
+        )
 }
