@@ -18,15 +18,16 @@
 ### Don't
 
 - Write any comments in the code
-- Suppress any static analysis findings with `@Suppress` and don' baseline them
+- Suppress any static analysis findings with `@Suppress` and don't baseline them
 
 ## Git
 
-When the work is done, it is a branch that the user checks out and merges on demand.
-
 - Create a new branch from `develop` (or the base branch that the user names):
   `git checkout -b <branch> develop`.
+- One branch per session, unless the user deviates from initial topic - in this case ask the user if
+  you should continue working in the same branch or create a new one.
 - At the end commit all the work. Keep the branch, do not merge it, and report its name.
+- Fixes, corrections, improvements belong in the same branch.
 
 ## Verification
 
@@ -78,8 +79,6 @@ When editing .md files, including this file:
 - Use 1-3 sentences per entry: the rule, plus a short reason when the reason is not obvious. When
   a change sets a convention, propose the edit unprompted, in the same turn.
 - Never write in the first person. Use "the user", "the workspace" or the imperative.
-- When creating a new skill, a subagent description, or whatever related to the agentic setup, first
-  check for templates
 - Only make additions to the agentic setup docs if: 1) it is required by the current setup
   explicitly; 2) you can provide strong arguments that not having them will hinder or disrupt the
   project in any way
