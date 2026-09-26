@@ -35,7 +35,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         .rootComponent
 
     func application(_ application: UIApplication, shouldSaveSecureApplicationState coder: NSCoder) -> Bool {
-        StateKeeperUtilsKt.save(coder: coder, state: stateKeeper.save())
+        stateKeeper.save().saveTo(coder: coder)
         return true
     }
 

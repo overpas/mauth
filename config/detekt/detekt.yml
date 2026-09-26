@@ -92,6 +92,12 @@ mauth:
     stableAnnotations: ['Stable']
   FileStructure:
     active: true
+  ForwardedParameter:
+    active: true
+    severity: 'warning'
+    allowedTypes: ['Int', 'Long', 'Short', 'Byte', 'Float', 'Double', 'Boolean', 'Char', 'String', 'UInt', 'ULong', 'UShort', 'UByte']
+    composableAnnotations: ['Composable']
+    allowedCalls: ['with', 'run', 'let', 'also', 'apply', 'takeIf', 'takeUnless', 'contract', 'callsInPlace', 'returns', 'returnsNotNull', 'implies', 'require', 'requireNotNull', 'check', 'checkNotNull', 'error', 'assert', 'listOf', 'listOfNotNull', 'mutableListOf', 'setOf', 'mutableSetOf', 'mapOf', 'mutableMapOf', 'arrayOf', 'sequenceOf', 'zip', 'plus', 'minus', 'contains', 'containsAll', 'containsKey', 'containsValue', 'indexOf', 'lastIndexOf', 'getOrElse', 'getOrDefault', 'getOrPut', 'union', 'intersect', 'subtract', 'add', 'addAll', 'remove', 'removeAll', 'retainAll', 'put', 'putAll', 'joinTo', 'toCollection']
   HelperFunctionInTest:
     active: true
     testAnnotations: ['Test']
@@ -154,7 +160,7 @@ mauth:
   SharingInFunction:
     active: true
     excludes: ['**/test/**', '**/androidTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/uiTest/**', '**/ui-test/**']
-    sharingCalls: ['stateIn', 'shareIn', 'stateInComponent']
+    sharingCalls: ['stateIn', 'shareIn']
   StoredCoroutineScope:
     active: true
     scopeTypes: ['CoroutineScope']

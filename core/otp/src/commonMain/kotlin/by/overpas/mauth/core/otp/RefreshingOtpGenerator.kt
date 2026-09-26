@@ -18,18 +18,21 @@ internal class PeriodicRefreshingOtpGenerator(
 
     override fun generate(config: OtpConfig): Flow<String> =
         when (config) {
-            is TotpConfig -> periodic(config)
+            is TotpConfig -> config.periodic()
             is HotpConfig -> flowOf(otpGenerator.generate(config))
         }
 
-    private fun periodic(config: TotpConfig): Flow<String> =
+    private fun TotpConfig.periodic(): Flow<String> =
         flow {
-            val periodMillis = config.period.inWholeMilliseconds
-            check(periodMillis > 0) { "A TOTP period must be positive, but was ${config.period}" }
+            val periodMillis = period.inWholeMilliseconds
+            check(periodMillis > 0) { "A TOTP period must be positive, but was $period" }
             while (true) {
-                emit(otpGenerator.generate(config))
+                emit(currentCode())
                 val nowMillis = currentTimeProvider().toEpochMilliseconds()
                 delay(periodMillis - nowMillis.mod(periodMillis))
             }
         }
+
+    private fun TotpConfig.currentCode(): String =
+        otpGenerator.generate(this)
 }

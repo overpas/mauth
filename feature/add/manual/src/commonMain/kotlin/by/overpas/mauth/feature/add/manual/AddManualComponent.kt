@@ -1,7 +1,7 @@
 package by.overpas.mauth.feature.add.manual
 
+import by.overpas.mauth.core.arch.componentSharing
 import by.overpas.mauth.core.arch.instanceScope
-import by.overpas.mauth.core.arch.stateInComponent
 import by.overpas.mauth.core.otp.HashingAlgorithm
 import by.overpas.mauth.core.otp.OtpType
 import com.arkivanov.decompose.ComponentContext
@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.stateIn
 import kotlin.time.Duration
 
 interface AddManualComponent : AddManualFieldEditing {
@@ -49,7 +50,7 @@ internal class DefaultAddManualComponent(
 
     override val state: StateFlow<AddManualState> = store.stateFlow
         .map(::AddManualState)
-        .stateInComponent(AddManualState())
+        .stateIn(instanceScope, componentSharing, AddManualState())
 
     init {
         lifecycle.doOnCreate {

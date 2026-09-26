@@ -1,6 +1,9 @@
 package by.overpas.mauth.eval
 
 import by.overpas.mauth.eval.metrics.Metric
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 
 internal class Run(
     val project: String,
@@ -8,7 +11,7 @@ internal class Run(
     val reps: Int,
     val baseline: Map<String, BaselineEntry>,
     val metrics: List<Metric>,
-    private val caseCount: Int,
+    val dispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
 
     val settings = denySettings(project)
@@ -17,10 +20,4 @@ internal class Run(
 
     fun caseLogDir(case: Case): String =
         "$logDir/${case.id}"
-
-    fun progress(
-        case: Case,
-        index: Int,
-    ): CaseProgress =
-        CaseProgress(case = case, index = index, total = caseCount)
 }

@@ -49,11 +49,11 @@ class DispatchingHandlerExecutor<in Intent : Any, Action : Any, State : Any, Mes
         callbacks.requireValue().state
 
     override fun executeAction(action: Action) {
-        actionHandlers[action::class]?.handleInScope(this, action)
+        actionHandlers[action::class]?.run { handle(action) }
     }
 
     override fun executeIntent(intent: Intent) {
-        intentHandlers[intent::class]?.handleInScope(this, intent)
+        intentHandlers[intent::class]?.run { handle(intent) }
     }
 
     override fun dispose() {
