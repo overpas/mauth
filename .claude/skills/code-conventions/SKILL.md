@@ -16,8 +16,8 @@ The rules any work on this project must abide by.
 
 | If you are about to                                                              | Read                           |
 |----------------------------------------------------------------------------------|--------------------------------|
-| Write or change code                                                             | `references/coding.md`         |
+| Write or change code                                                             | `references/code.md`           |
 | Write, place, or run a test                                                      | `references/testing.md`        |
 | Add or wire a module, feature, or introduce a behavior impacting several modules | `references/architecture.md`   |
-| Edit a gradle config file                                                        | `references/gradle-configs.md` |
+| Edit a gradle config file                                                        | `references/gradle.md`         |
 | Add a string, a test tag, or an icon glyph, or other type of resources           | `references/resources.md`      |
