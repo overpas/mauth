@@ -9,8 +9,7 @@ Group entries in `strings.xml` by feature under a `<!-- Feature name -->` commen
 same order the features appear. `app_name` is the one exception to the naming rule.
 
 Two things are *not* UI strings and must stay hardcoded: test tags and non-textual glyphs
-used as icons. Test tags live in a `<Feature>Tags` object — `MainMenuTags`, `AddManualTags`,
-`OtpTags`, `RootTags` — in its own file in the same `…ui` package as the UI that applies them,
+used as icons. Test tags live in a `<Feature>Tags` object in its own file in the same `…ui` package as the UI that applies them,
 and stay public so end-to-end tests can address nodes without repeating the literals.
 
 Gradle's `api()` and `export()` can be used for tags that need to be exported to the iOS
