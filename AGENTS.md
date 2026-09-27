@@ -81,4 +81,6 @@ When editing .md files, including this file:
 - Never write in the first person. Use "the user", "the workspace" or the imperative.
 - Only make additions to the agentic setup docs if: 1) it is required by the current setup
   explicitly; 2) you can provide strong arguments that not having them will hinder or disrupt the
-  project in any way
+  project in any way.
+- Don't describe or reference the concrete modules, files, classes, functions currently present in
+  this project. Refer to them as generic abstractions.

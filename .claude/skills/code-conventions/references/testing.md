@@ -1,8 +1,8 @@
-## Tests
+## Testing
 
 Arrange-Act-Assert pattern. newlines between the blocks in unit tests
-Load /testing-on-the-toilet skill.
-When testing compose code also load /compose-ui-testing-patterns skill.
+Use /testing-on-the-toilet skill.
+When testing compose code also use /compose-ui-testing-patterns skill.
 
 ```bash
 ./gradlew allTests                           # every module, every runnable target
@@ -30,33 +30,19 @@ gone before the other starts.
 
 ### Where a test goes
 
-Two test directories per module, split by whether the test is dexed onto a device:
+Two test directories per module:
 
 - `src/uiTest/` — **Compose UI tests only**, plus their fakes. These run on JVM, iOS, the
   Android host (Robolectric) *and* on a device via `connectedAndroidTest`.
 - `src/commonTest/` — everything else. Never dexed, never runs on a device.
 
-Page objects do not live in either: they live in the feature's own `ui-test` module — see below.
-
 End-to-end tests are the exception and live outside both: `androidApp/src/androidTest/` on
 Android, `iosApp/iosAppUITests/` on iOS — see below.
 
-Add a file to either directory and it is picked up automatically; no build change is
-needed. Platform-specific test code still goes in `src/jvmTest/`, `src/androidHostTest/`,
-etc. as usual.
+### Page objects
 
-The wiring lives in `build-logic/src/main/kotlin/kmp-lib.gradle.kts`: the Android
-device-test compilation is a leaf of the `test` source set tree and always inherits that
-tree's root — the `commonTest` source set — so the root is pointed at `src/uiTest/` and
-ordinary tests get a `nonDeviceTest` child that only the non-device leaves depend on.
-
-### Page objects live in a `ui-test` module
-
-Each feature keeps its page objects in a nested module beside it — `:feature:otp:ui-test`,
-`:feature:main-menu:ui-test`, `:feature:add:manual:ui-test` — in `commonMain`, in the same
-`…ui` package as the UI they drive. They sit in a main source set because two source sets
-consume them: the feature's own `src/uiTest/` and `androidApp/src/androidTest/`, and Gradle
-cannot share test code across projects.
+Each feature keeps its page objects in a nested module beside it — `:feature:<feature>:ui-test` — in
+`commonMain`, in the same `…ui` package as the UI they drive.
 
 There is exactly one page object per piece of UI, used by both. Never write a second page
 object for the same UI. The Swift page objects under `iosApp/iosAppUITests/Pages/` are not a
@@ -82,34 +68,6 @@ object MainMenuPage {
     }
 }
 ```
-
-A page object never builds its own component: `setContent(component)` takes it as a parameter.
-A test calls it as `with(MainMenuPage) { setContent(component) }`, which puts both receivers in
-scope; an end-to-end test that drives the already-running app calls `MainMenuPage.clickAddButton()`
-directly and never calls `setContent`.
-
-`:shared` is the exception — `RootPage` has no end-to-end consumer and stays in
-`shared/src/uiTest/`.
-
-### The UI test base class
-
-Compose UI tests extend `ComposeUiTestBase` from `:core:ui-test`. Add
-`implementation(projects.core.uiTest)` to the module's `commonTest` dependencies and
-import `by.overpas.mauth.core.ui.test.ComposeUiTestBase`. Its common supertype
-`ComposeUiTestInitSetup` already sets MviKotlin's `isAssertOnMainThreadEnabled` to
-`false` and applies the Ultron config via `configureCompose()` — never set that flag or that
-timeout again in a test. A module whose tests use Ultron also needs
-`implementation(libs.ultron.compose)`, because `:core:ui-test` takes it as `implementation`.
-
-`:core:ui-test` is a published module, so its single `androidMain` actual serves both
-`androidHostTest` (Robolectric) and `androidDeviceTest` (dexed). That is why the Android
-actual carries `@RunWith(AndroidJUnit4::class)`, which delegates to `RobolectricTestRunner`
-off-device and `AndroidJUnit4ClassRunner` on-device — do not replace it with either runner
-directly. Its `@Config(sdk = [34])` and `@GraphicsMode` come from `libs.robolectric.annotations`
-on `androidMain`; that puts ~20 annotation classes into device test APKs but never
-Robolectric itself, so on-device delegation is unaffected. `sdk` is pinned below
-`compileSdk` because Robolectric cannot boot the current `compileSdk` — raise it only when
-Robolectric adds support, and never add `libs.robolectric` proper to `androidMain`.
 
 ### End-to-end tests
 
@@ -141,9 +99,7 @@ step — using the same step names as the Kotlin test.
 ### Test method naming
 
 Use `` `backticked names with spaces` `` freely — except in `src/uiTest/` and
-`androidApp/src/androidTest/`, where methods must be camelCase. D8 rejects space characters
-in method names below DEX version 040, and those two directories are the only test code
-that gets dexed.
+`androidApp/src/androidTest/`, where methods must be camelCase.
 
 A Swift test method carries the `test` prefix XCTest discovers it by, and keeps the Kotlin
 name after it: `otpCodeIsDisplayedAfterEntryIsAddedManually` becomes
@@ -172,15 +128,6 @@ fun assertNameErrorIsNotDisplayed() {
 }
 ```
 
-Every Ultron operation — actions included — retries until
-`UltronComposeConfig.params.operationTimeoutMs`, which `:core:ui-test` sets to
-`UI_TEST_TIMEOUT_MILLIS`. That is why **no `waitUntil…` call may appear anywhere in a test or a
-page object**, and why an assertion is written as what it means rather than as a wait:
-`assertTextEquals(v)`, not `waitUntilExactlyOneExists(hasTestTag(X) and hasTextExactly(v))`;
-`assertDoesNotExist()`, not `waitUntilDoesNotExist(...)`. Stores update on `Dispatchers.Default`,
-and the retry is what absorbs that race — as it also absorbs a real SQLite round trip when the
-same page object runs end to end on a device.
-
 Use the Ultron name for an operation, not the Compose one: `click`, `typeText`, `replaceText`,
 `clearText`, `scrollTo`, `setSelection`, `assertMatches`, `getNodeConfigProperty`.
 
@@ -191,24 +138,15 @@ e2e test enters through `runE2eTest<MainActivity> { }` from `:core:ui-test` inst
 ### No helper functions in tests
 
 Never define helper functions inside a test class — no builders/factories with default
-arguments, no custom `assertX` wrappers, no shared setup functions. Write every value as a
-full literal at the point of use, and inline assertion logic into each test body, repeating
-it as needed. A test case must be readable top to bottom without jumping to another
-function to learn what the data actually is. Verbosity and duplication are the accepted
+arguments, no shared setup functions. A test case must be readable top to bottom without jumping to
+another function to learn what the data actually is. Verbosity and duplication are the accepted
 cost; do not "clean it up" into helpers later.
 
 ### Where tests are not needed
 
-- Generated code, DI setup code, and other code excluded from test coverage
+- Generated code, DI setup code, and other code excluded from test coverage.
 - Simple classes that serve the purpose of a "Factory", which simply redirects to other creator
-  class or function
+  class or function.
+- Classes and functions made for preview, usually having "preview" in their name.
 - Top level and `object` variables and constants
-- Classes that fulfill the "helper" role for testing or previewing UI
-
-### Asserts
-
-- Unit tests must have only 1 assert per test
-- Assertion must be as simple as possible. Do not compound function calls in it, extract the actual
-  to a variable
-- Expected value must never be calculated/produced by function calls in the assertion body
-- When an exception is expected to be thrown - do not assert the exception message
+- Classes that fulfill the "helper" role for testing purposes.
