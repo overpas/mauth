@@ -4,18 +4,31 @@ This is a **Kotlin Multiplatform** project with **Compose Multiplatform** for sh
 Android, iOS, and Desktop.
 
 ```
-shared/                      app shell: App(), root navigation (Decompose), root DI graph
-core/                        reusable libraries: arch, db, design, otp, platform, strings,
-                             system, ui-test
-feature/                     one module per feature (otp, main-menu, add/manual) with its UI,
-                             a nested tags module (test tags, exported to the iOS framework)
-                             and a nested ui-test module (the feature's page objects)
-androidApp/                  Android entry point (MainActivity → App())
-desktopApp/                  Desktop entry point (main → Window → App())
-iosApp/                      Xcode project, entry point calls MainViewController()
-  iosAppUITests/             XCUITest e2e tests
-build-logic/                 convention plugins (kmp-lib.gradle.kts, …)
-gradle/libs.versions.toml    single source of truth for all dependency versions
+mauth/
+├── shared/                      # app shell: App(), root navigation (Decompose), root DI graph
+├── core/                        # reusable libraries
+│   ├── arch/
+│   ├── db/
+│   ├── design/
+│   ├── otp/
+│   ├── platform/
+│   ├── strings/
+│   ├── system/
+│   ├── test/
+│   ├── ui-test/
+│   └── ...
+│
+├── feature/                     # one module per feature: otp, main-menu, add/manual
+│   └── <feature>/               # the feature and its UI
+│       ├── tags/                # test tags, exported to the iOS framework
+│       └── ui-test/             # page objects of the feature
+├── androidApp/                  # Android entry point: MainActivity → App()
+├── desktopApp/                  # Desktop entry point: main → Window → App()
+├── iosApp/                      # Xcode project, entry point calls MainViewController()
+│   └── iosAppUITests/           # XCUITest e2e tests
+├── build-logic/                 # convention plugins: kmp-lib.gradle.kts, …
+└── gradle/
+    └── libs.versions.toml       # single source of truth for all dependency versions
 ```
 
 ### Navigation
