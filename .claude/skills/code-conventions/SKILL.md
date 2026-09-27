@@ -1,6 +1,6 @@
 ---
 name: code-conventions
-description: The conventions every change in this repo must meet - code, tests, architecture and resources. Use before writing or reviewing production code, a test, a module, a build file or a string in this project.
+description: MANDATORY for any work on this project. Invoke this skill FIRST, before reading code, planning or answering, whenever the task touches the project in any way - developing new functionality, fixing bugs, debugging, refactoring, writing or running tests, reviewing code or a PR, making architectural or design decisions, adding or wiring modules, editing build files, Gradle config, static analysis, CI, scripts or other project infrastructure, adding strings or resources, or discussing, explaining or planning any of these. It holds the conventions every change must meet - code, tests, architecture, Gradle and resources. If in doubt, invoke it.
 ---
 
 # Code conventions
