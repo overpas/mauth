@@ -2,7 +2,7 @@ package by.overpas.mauth.eval.metrics
 
 import by.overpas.mauth.eval.Case
 import by.overpas.mauth.eval.Execution
-import kotlinx.serialization.json.JsonPrimitive
+import by.overpas.mauth.eval.primitiveOrNull
 import kotlinx.serialization.json.longOrNull
 
 class TimeMeasurement : Measurement {
@@ -12,5 +12,5 @@ class TimeMeasurement : Measurement {
         rep: Int,
         execution: Execution,
     ): Long? =
-        (execution.output["duration_ms"] as? JsonPrimitive)?.longOrNull
+        execution.output["duration_ms"].primitiveOrNull?.longOrNull
 }

@@ -10,6 +10,7 @@ import by.overpas.mauth.core.otp.PeriodicRefreshingOtpGenerator
 import by.overpas.mauth.core.otp.RefreshingOtpGenerator
 import by.overpas.mauth.core.otp.TotpConfig
 import by.overpas.mauth.core.otp.TotpGenerator
+import by.overpas.mauth.core.otp.asCommon
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ClassKey
@@ -47,14 +48,14 @@ object OtpBindingContainer {
     @ClassKey(HotpConfig::class)
     @SingleIn(AppScope::class)
     fun hotpConfigGenerator(@Hotp hotpGenerator: OtpGenerator<HotpConfig>): OtpGenerator<OtpConfig> =
-        OtpGenerator { config -> hotpGenerator.generate(config as HotpConfig) }
+        hotpGenerator.asCommon()
 
     @Provides
     @IntoMap
     @ClassKey(TotpConfig::class)
     @SingleIn(AppScope::class)
     fun totpConfigGenerator(@Totp totpGenerator: OtpGenerator<TotpConfig>): OtpGenerator<OtpConfig> =
-        OtpGenerator { config -> totpGenerator.generate(config as TotpConfig) }
+        totpGenerator.asCommon()
 
     @Provides
     @SingleIn(AppScope::class)

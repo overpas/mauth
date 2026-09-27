@@ -81,19 +81,19 @@ internal class Detekt(logDir: String) {
 }
 
 internal fun countSarifResults(sarif: String): Long =
-    (json.parseToJsonElement(sarif) as? JsonObject)
+    json.parseToJsonElement(sarif).objectOrNull
         ?.array("runs")
         ?.sumOf { run ->
-            (run as? JsonObject)
+            run.objectOrNull
                 ?.array("results")
                 .orEmpty()
-                .count { result -> (result as? JsonObject)?.array("suppressions").isNullOrEmpty() }
+                .count { result -> result.objectOrNull?.array("suppressions").isNullOrEmpty() }
                 .toLong()
         }
         ?: 0L
 
 private fun JsonObject.array(name: String): JsonArray? =
-    this[name] as? JsonArray
+    this[name].arrayOrNull
 
 private fun String.dir(relative: String): String =
     if (relative.isEmpty()) this else "$this/$relative"

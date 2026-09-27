@@ -12,7 +12,6 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.jsonObject
 import okio.Path.Companion.toPath
@@ -162,7 +161,7 @@ private suspend fun List<Case>.evaluateAll(): Map<Case, List<Metric.Result>> =
     }
 
 private val JsonObject.isError: Boolean
-    get() = (this["is_error"] as? JsonPrimitive)?.booleanOrNull == true
+    get() = this["is_error"].primitiveOrNull?.booleanOrNull == true
 
 private fun Case.reportFailedReps(
     succeeded: Int,
