@@ -12,8 +12,8 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(libs.compose.runtime)
             implementation(libs.compose.components.resources)
+            implementation(libs.compose.runtime)
         }
     }
 }

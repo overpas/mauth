@@ -1,6 +1,6 @@
 plugins {
-    id("kmp-lib")
     id("kmp-di")
+    id("kmp-lib")
 }
 
 kotlin {
@@ -13,14 +13,15 @@ kotlin {
         commonMain.dependencies {
             implementation(libs.kotlinx.coroutines.core)
         }
+        commonTest.dependencies {
+            implementation(projects.core.test)
+
+            implementation(libs.kotlin.test)
+            implementation(libs.kotlinx.coroutines.test)
+        }
         jvmMain.dependencies {
             implementation(libs.decompose)
             implementation(libs.kotlinx.serialization.json)
-        }
-        commonTest.dependencies {
-            implementation(projects.core.test)
-            implementation(libs.kotlin.test)
-            implementation(libs.kotlinx.coroutines.test)
         }
         jvmTest.dependencies {
             implementation(libs.kotlinx.coroutines.swing)
