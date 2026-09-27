@@ -173,6 +173,9 @@ mauth:
     allowedClasses: ['InstanceScope', 'DispatchingHandlerExecutor']
   SubjectlessWhenOnOneValue:
     active: true
+  TypeCast:
+    active: true
+    severity: 'warning'
 
 comments:
   AbsentOrWrongFileLicense:
