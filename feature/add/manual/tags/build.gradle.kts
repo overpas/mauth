@@ -10,7 +10,7 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            api(projects.core.otp)
+            implementation(projects.core.otp)
         }
     }
 }

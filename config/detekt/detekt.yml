@@ -70,6 +70,8 @@ mauth:
   AnimatedContentTargetIgnored:
     active: true
     contentSwitchCalls: ['AnimatedContent', 'Crossfade']
+  ApiDependency:
+    active: true
   CallerModifierNotFirst:
     active: true
     composableAnnotations: ['Composable']

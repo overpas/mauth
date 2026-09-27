@@ -2,9 +2,9 @@
 
 ## Use implementation() by default
 
-Use `implementation()` instead of `api()`. Both exceptions exist to feed the iOS framework:
-`:shared` exports Decompose and Essenty from `iosMain`, and takes the `tags` modules as `api()` in
-`commonMain` so it can `export()` them.
+Use `implementation()` instead of `api()`. The only exception feeds the iOS framework: a dependency
+the same script passes to `export()` is declared with `api()`, as `:shared` does for the `tags`
+modules, Decompose and Essenty.
 
 ## Extract common configuration to convention plugins
 
