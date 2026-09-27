@@ -5,5 +5,4 @@ algorithm, digits, period and counter behind the additional properties, and save
 field is valid.
 
 It holds the component, its store, one handler per user event, and the validators that decide when
-the entry can be saved. It writes through `core:db` and leaves through a navigator interface
-`:shared` implements.
+the entry can be saved. It leaves through a navigator interface.

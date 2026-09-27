@@ -6,6 +6,5 @@ the desktop file-backed saver that keeps root navigation state across a restart.
 contributes its own graph so a caller reaches these through injection rather than through a target
 check.
 
-It is called by `:shared`, by the two application entry points, and by `core:db` for the desktop
-data location. Behaviour that is the same on every target does not belong here — it belongs in
-whichever `core:*` module owns the concept.
+Behaviour that is the same on every target does not belong here — it belongs in whichever module
+owns the concept.
