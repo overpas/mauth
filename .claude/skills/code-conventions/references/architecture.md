@@ -7,15 +7,15 @@ Android, iOS, and Desktop.
 mauth/
 ├── shared/                      # app shell: App(), root navigation (Decompose), root DI graph
 ├── core/                        # reusable libraries
-│   ├── arch/
-│   ├── db/
-│   ├── design/
-│   ├── otp/
-│   ├── platform/
-│   ├── strings/
-│   ├── system/
-│   ├── test/
-│   ├── ui-test/
+│   ├── arch/                    # UDF primitives: handler types, executor, main-thread state scope
+│   ├── db/                      # stored OTP entries: SQLite schema, drivers, entry store
+│   ├── design/                  # shared input controls: validated text field, enum dropdown
+│   ├── otp/                     # HOTP and TOTP generation, Secret, Base32 decoding
+│   ├── platform/                # current platform and per-target services
+│   ├── strings/                 # all user-visible strings as Compose resources
+│   ├── system/                  # current time provider, replaceable in tests
+│   ├── test/                    # unit-test helpers: assertions, flow collection
+│   ├── ui-test/                 # Compose UI test base, Ultron config, matchers, e2e entry point
 │   └── ...
 │
 ├── feature/                     # one module per feature: otp, main-menu, add/manual
@@ -96,7 +96,7 @@ A component is not tied to one store. It owns as many stores as it has independe
 responsibilities, and the UI state it exposes is its own type — a view of one, several or no
 store states. Never expose a store state to the UI.
 
-Add only what a feature needs: no navigation, no `Navigator`; no user input to check, no
+Add only what a feature needs: no navigation - no `Navigator`; no user input to check - no
 validators or error types.
 
 Build all of this on `:core:arch`, which holds the primitives and helpers of this
