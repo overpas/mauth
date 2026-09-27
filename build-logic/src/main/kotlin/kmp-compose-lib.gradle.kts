@@ -17,8 +17,8 @@ kotlin {
 
     sourceSets {
         commonTest.dependencies {
-            implementation(libs.kotlin.test)
             implementation(libs.compose.ui.test)
+            implementation(libs.kotlin.test)
         }
         val nonAndroidHostTest by creating {
             dependsOn(commonTest.get())
@@ -27,8 +27,8 @@ kotlin {
             getByName(it).dependsOn(nonAndroidHostTest)
         }
         getByName("androidHostTest").dependencies {
-            implementation(libs.robolectric)
             implementation(libs.androidx.compose.ui.test.manifest)
+            implementation(libs.robolectric)
         }
         jvmTest.dependencies {
             implementation(compose.desktop.currentOs)

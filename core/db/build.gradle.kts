@@ -1,7 +1,7 @@
 plugins {
+    id("kmp-di")
     id("kmp-lib")
     alias(libs.plugins.sqldelight)
-    id("kmp-di")
 }
 
 kotlin {
@@ -11,27 +11,29 @@ kotlin {
     }
 
     sourceSets {
+        androidMain.dependencies {
+            implementation(libs.sqldelight.driver.android)
+        }
         commonMain.dependencies {
             implementation(projects.core.arch)
-            implementation(projects.core.platform)
             implementation(projects.core.otp)
+            implementation(projects.core.platform)
+
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.sqldelight.coroutines.extensions)
         }
-        androidMain.dependencies {
-            implementation(libs.sqldelight.driver.android)
+        commonTest.dependencies {
+            implementation(projects.core.test)
+
+            implementation(libs.kotlin.test)
+            implementation(libs.kotlinx.coroutines.test)
         }
         iosMain.dependencies {
             implementation(libs.sqldelight.driver.native)
         }
         jvmMain.dependencies {
             implementation(libs.sqldelight.driver.jvm)
-        }
-        commonTest.dependencies {
-            implementation(projects.core.test)
-            implementation(libs.kotlin.test)
-            implementation(libs.kotlinx.coroutines.test)
         }
         jvmTest.dependencies {
             implementation(libs.kotlinx.coroutines.swing)

@@ -13,6 +13,7 @@ class MauthRuleSetProvider : RuleSetProvider {
             ruleSetId,
             listOf(
                 ::AnimatedContentTargetIgnored,
+                ::ApiDependency,
                 ::CallerModifierNotFirst,
                 ::ComplexAssertion,
                 ::ExceptionMessageAssertion,
@@ -20,6 +21,7 @@ class MauthRuleSetProvider : RuleSetProvider {
                 ::FalseStabilityPromise,
                 ::FileStructure,
                 ::ForwardedParameter,
+                ::GradleDeclarationOrder,
                 ::HelperFunctionInTest,
                 ::IncorrectUnitTestFormat,
                 ::LaunchInInitializer,

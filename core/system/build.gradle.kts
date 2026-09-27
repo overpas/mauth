@@ -1,6 +1,6 @@
 plugins {
-    id("kmp-lib")
     id("kmp-di")
+    id("kmp-lib")
 }
 
 kotlin {

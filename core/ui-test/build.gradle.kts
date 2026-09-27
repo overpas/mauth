@@ -9,15 +9,16 @@ kotlin {
     }
 
     sourceSets {
-        commonMain.dependencies {
-            implementation(libs.mvikotlin)
-            implementation(libs.compose.ui.test)
-            implementation(libs.ultron.compose)
-        }
         androidMain.dependencies {
             implementation(libs.androidx.test.ext.junit)
             implementation(libs.robolectric.annotations)
             implementation(libs.ultron.allure)
+        }
+        commonMain.dependencies {
+            implementation(libs.mvikotlin)
+
+            implementation(libs.compose.ui.test)
+            implementation(libs.ultron.compose)
         }
     }
 }

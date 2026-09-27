@@ -1,6 +1,6 @@
 plugins {
-    id("kmp-lib")
     id("kmp-di")
+    id("kmp-lib")
 }
 
 kotlin {
@@ -12,11 +12,12 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(projects.core.system)
-            implementation(libs.kotlinx.coroutines.core)
-            implementation(libs.kotlinx.datetime)
+
             implementation(libs.cryptography.core)
             implementation(libs.cryptography.provider.optimal)
             implementation(libs.encoding.base32)
+            implementation(libs.kotlinx.coroutines.core)
+            implementation(libs.kotlinx.datetime)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

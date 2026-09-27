@@ -1,45 +1,50 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
-    alias(libs.plugins.android.application)
-    alias(libs.plugins.compose.multiplatform)
-    alias(libs.plugins.compose.compiler)
-    alias(libs.plugins.metro)
     id("code-coverage")
     id("static-analysis")
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.compose.multiplatform)
+    alias(libs.plugins.metro)
 }
+
+val jdkVersion = properties["jdk.version"].toString()
 
 kotlin {
     compilerOptions {
-        jvmTarget = JvmTarget.fromTarget(properties["jdk.version"].toString())
+        jvmTarget = JvmTarget.fromTarget(jdkVersion)
     }
 }
 dependencies {
-    implementation(projects.shared)
     implementation(projects.core.platform)
+    implementation(projects.shared)
+
     implementation(libs.androidx.activity.compose)
-    implementation(libs.compose.ui.tooling.preview)
     implementation(libs.compose.foundation)
     implementation(libs.compose.runtime)
+    implementation(libs.compose.ui.tooling.preview)
     implementation(libs.decompose)
 
     debugImplementation(libs.compose.ui.tooling)
+
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 
     androidTestImplementation(projects.core.uiTest)
+    androidTestImplementation(projects.feature.add.manual)
+    androidTestImplementation(projects.feature.add.manual.uiTest)
     androidTestImplementation(projects.feature.mainMenu)
     androidTestImplementation(projects.feature.mainMenu.uiTest)
     androidTestImplementation(projects.feature.otp)
     androidTestImplementation(projects.feature.otp.uiTest)
-    androidTestImplementation(projects.feature.add.manual)
-    androidTestImplementation(projects.feature.add.manual.uiTest)
+
     androidTestImplementation(libs.androidx.compose.ui.test.junit)
-    androidTestImplementation(libs.ultron.compose)
-    androidTestImplementation(libs.ultron.allure)
-    androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.espresso.core)
-    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.rules)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.ultron.allure)
+    androidTestImplementation(libs.ultron.compose)
 
     androidTestUtil(libs.androidx.test.orchestrator)
     androidTestUtil(libs.androidx.test.services)
@@ -71,7 +76,7 @@ android {
         }
     }
     compileOptions {
-        sourceCompatibility = JavaVersion.toVersion(properties["jdk.version"].toString())
-        targetCompatibility = JavaVersion.toVersion(properties["jdk.version"].toString())
+        sourceCompatibility = JavaVersion.toVersion(jdkVersion)
+        targetCompatibility = JavaVersion.toVersion(jdkVersion)
     }
 }

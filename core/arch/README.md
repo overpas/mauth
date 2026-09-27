@@ -7,6 +7,5 @@ pieces of Decompose glue a component needs — an instance-scoped coroutine scop
 collection tied to a component's lifecycle — and it provides the named dispatchers through the
 graph.
 
-Every `feature:*` module depends on it. It knows nothing about any particular feature, and nothing
-about a platform: anything that names a screen, a store's state, or a target belongs in the feature
-or in `core:platform`, not here.
+It knows nothing about any particular feature, and nothing about a platform: anything that names a
+screen, a store's state, or a target belongs in the feature or in a platform module, not here.

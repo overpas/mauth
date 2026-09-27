@@ -12,13 +12,14 @@ detekt {
     buildUponDefaultConfig = true
     basePath = rootProject.layout.projectDirectory
     config.setFrom(rootProject.layout.projectDirectory.file("config/detekt/detekt.yml"))
-    source.setFrom(layout.projectDirectory.dir("src"))
+    source.setFrom(layout.projectDirectory.dir("src"), layout.projectDirectory.file("build.gradle.kts"))
 }
 
 dependencies {
+    detektPlugins(project(":detekt-rules"))
+
     detektPlugins(libs.detekt.compose.rules)
     detektPlugins(libs.detekt.ktlint.wrapper)
-    detektPlugins(project(":detekt-rules"))
 }
 
 tasks.withType<Detekt>().configureEach {
