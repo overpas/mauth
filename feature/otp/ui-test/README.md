@@ -1,4 +1,4 @@
-# feature:OTPi-test
+# feature:otp:ui-test
 
 Holds the page object for the otp UI: the one place that knows how to find and drive its nodes.
 
