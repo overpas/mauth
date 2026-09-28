@@ -108,4 +108,34 @@ class BashFilesReadTest {
 
         assertEquals(expected, files)
     }
+
+    @Test
+    fun `a shell variable expands inside a path`() {
+        val expected = listOf("/wt/refs/coding.md", "/wt/refs/testing.md")
+        val commands = listOf("S=refs; cat ${'$'}S/coding.md ${'$'}{S}/testing.md")
+
+        val files = sut(commands, "/wt")
+
+        assertEquals(expected, files)
+    }
+
+    @Test
+    fun `a shell variable does not outlive its Bash call`() {
+        val expected = emptyList<String>()
+        val commands = listOf("S=refs", "cat ${'$'}S/coding.md")
+
+        val files = sut(commands, "/wt")
+
+        assertEquals(expected, files)
+    }
+
+    @Test
+    fun `a for loop variable expands inside a path`() {
+        val expected = listOf("/wt/refs/a.md", "/wt/refs/b.md")
+        val commands = listOf("for f in a b; do cat refs/${'$'}f.md; done")
+
+        val files = sut(commands, "/wt")
+
+        assertEquals(expected, files)
+    }
 }

@@ -25,6 +25,8 @@ private val REDIRECT = Regex("""^\d*[<>]""")
 
 private val VARIABLE = Regex("""\$\{?(\w+)}?""")
 
+private val ASSIGNMENT = Regex("""([A-Za-z_]\w*)=(.*)""")
+
 private val NON_LITERAL = Regex("""[$*?\[~`(]""")
 
 private class BashSession(worktree: String) {
@@ -37,7 +39,7 @@ private class BashSession(worktree: String) {
         val variables = mutableMapOf<String, List<String>>()
         command.withoutHeredocBodies()
             .segments()
-            .map { words -> words.dropWhile { it in LEADING_KEYWORDS } }
+            .map { words -> words.dropWhile { it in LEADING_KEYWORDS }.withoutAssignments(variables) }
             .filter { words -> words.isNotEmpty() }
             .forEach { words -> run(name = words.first(), args = words.drop(1), variables = variables) }
     }
@@ -49,7 +51,7 @@ private class BashSession(worktree: String) {
     ) {
         when {
             name == CD_COMMAND -> {
-                cwd = args.singleOrNull()?.let(::resolve)
+                cwd = args.singleOrNull()?.expand(variables)?.singleOrNull()?.let(::resolve)
             }
 
             name == FOR_COMMAND && args.getOrNull(1) == IN_KEYWORD -> {
@@ -80,9 +82,19 @@ internal fun bashFilesRead(
         .filesRead
         .distinct()
 
+private fun List<String>.withoutAssignments(variables: MutableMap<String, List<String>>): List<String> =
+    dropWhile { word ->
+        ASSIGNMENT.matchEntire(word)
+            ?.also { match -> variables[match.groupValues[1]] = match.groupValues[2].expand(variables) } != null
+    }
+
 private fun String.expand(variables: Map<String, List<String>>): List<String> =
-    VARIABLE.matchEntire(this)
-        ?.let { match -> variables[match.groupValues[1]].orEmpty() }
+    VARIABLE.find(this)
+        ?.let { match ->
+            variables[match.groupValues[1]]
+                .orEmpty()
+                .flatMap { value -> replaceRange(match.range, value).expand(variables) }
+        }
         ?: listOf(this)
 
 private fun String.normalized(): String =
