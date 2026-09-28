@@ -1,5 +1,5 @@
-Case,Time (ms),Time (ms) Δ%,Input Tokens,Input Tokens Δ%,Output Tokens,Output Tokens Δ%,LoC,LoC Δ%,Detekt Warnings,Detekt Warnings Δ%,Suppressed Issues,Suppressed Issues Δ%
-case_1,17592,-5.5%,96037,-13.0%,1397,-4.6%,0,,0,,0,
-case_2,345519,-2.3%,2270542,+26.4%,22046,+8.8%,1289,+1.7%,0,,0,
-case_3,207589,-11.0%,665139,-14.7%,8133,-2.0%,248,+1.2%,0,-100.0%,0,
-case_4,405937,-19.0%,2130306,-31.1%,27731,-13.1%,467,+23.2%,1,-106.7%,0,
+Case,Time (ms),Time (ms) Δ%,Input Tokens,Input Tokens Δ%,Output Tokens,Output Tokens Δ%,LoC,LoC Δ%,Detekt Warnings,Detekt Warnings Δ%
+case_1,17592,-5.5%,96037,-13.0%,1397,-4.6%,0,,0,
+case_2,345519,-2.3%,2270542,+26.4%,22046,+8.8%,1289,+1.7%,0,
+case_3,207589,-11.0%,665139,-14.7%,8133,-2.0%,248,+1.2%,0,-100.0%
+case_4,405937,-19.0%,2130306,-31.1%,27731,-13.1%,467,+23.2%,1,-106.7%
