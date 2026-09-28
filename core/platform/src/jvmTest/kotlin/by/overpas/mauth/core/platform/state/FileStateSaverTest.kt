@@ -26,7 +26,7 @@ internal class FileStateSaverTest {
             register("key3", Double.serializer()) { 0.003 }
         }
 
-        sut.persist()
+        sut.invoke()
         val actual = savedStateFile.readText()
 
         assertTrue { actual.isNotEmpty() }
