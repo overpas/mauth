@@ -145,7 +145,13 @@ private fun Case.evaluate(
     "mkdir -p ${run.caseLogDir(this).quoted()}".execOrThrow()
     val repResults = (1..run.reps).mapNotNull { rep ->
         progress.repStart(rep = rep, reps = run.reps)
-        Repetition(case = this, number = rep).measure()
+        Repetition(case = this, number = rep)
+            .measure()
+            ?.also { result ->
+                result.expectation?.let { expectation ->
+                    progress.expectation(rep = rep, reps = run.reps, result = expectation)
+                }
+            }
     }
     reportFailedReps(succeeded = repResults.size, total = run.reps)
     val results = run.metrics.mapIndexed { metricIndex, metric ->

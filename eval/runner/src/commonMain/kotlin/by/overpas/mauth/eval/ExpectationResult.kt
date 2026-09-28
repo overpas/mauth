@@ -7,6 +7,8 @@ import kotlinx.serialization.Serializable
 internal data class ExpectationResult(
     @SerialName("rep")
     val rep: Int,
+    @SerialName("passed")
+    val isPassed: Boolean,
     @SerialName("skillsUsed")
     val skillsUsed: Comparison,
     @SerialName("filesRead")

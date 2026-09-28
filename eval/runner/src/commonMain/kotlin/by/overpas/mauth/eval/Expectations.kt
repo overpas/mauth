@@ -31,12 +31,16 @@ internal val List<JsonObject>.result: JsonObject?
 internal fun Expected.compare(
     rep: Int,
     execution: Execution,
-): ExpectationResult =
-    ExpectationResult(
+): ExpectationResult {
+    val skills = Comparison(expected = skillsUsed, actual = execution.skillsUsed())
+    val files = Comparison(expected = filesRead, actual = execution.filesRead())
+    return ExpectationResult(
         rep = rep,
-        skillsUsed = Comparison(expected = skillsUsed, actual = execution.skillsUsed()),
-        filesRead = Comparison(expected = filesRead, actual = execution.filesRead()),
+        isPassed = skills.missing.isEmpty() && files.missing.isEmpty(),
+        skillsUsed = skills,
+        filesRead = files,
     )
+}
 
 internal fun Execution.skillsUsed(): List<String> =
     toolInputs(tool = SKILL_TOOL, field = SKILL_FIELD)

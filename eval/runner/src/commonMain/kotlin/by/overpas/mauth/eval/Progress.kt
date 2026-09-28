@@ -45,6 +45,14 @@ internal class CaseProgress(
         printLine("$prefix rep $rep/$reps: start")
     }
 
+    fun expectation(
+        rep: Int,
+        reps: Int,
+        result: ExpectationResult,
+    ) {
+        printLine("$prefix rep $rep/$reps: ${result.description()}")
+    }
+
     fun metrics(
         metrics: List<Metric>,
         results: List<Metric.Result>,
@@ -82,6 +90,17 @@ internal fun printReport(
     expectationsPath?.let { path -> printLine("Expectations: $path") }
     printLine(baselineState.description)
 }
+
+private fun ExpectationResult.description(): String =
+    if (isPassed) {
+        "expectations passed"
+    } else {
+        listOf("skills" to skillsUsed.missing, "files" to filesRead.missing)
+            .filter { (_, missing) -> missing.isNotEmpty() }
+            .joinToString(separator = "; ", prefix = "expectations failed, missing ") { (kind, missing) ->
+                "$kind: ${missing.joinToString(", ")}"
+            }
+    }
 
 private fun Metric.Result.description(): String {
     val value = value?.toString() ?: "n/a"

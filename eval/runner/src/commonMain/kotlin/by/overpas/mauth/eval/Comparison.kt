@@ -9,4 +9,8 @@ internal data class Comparison(
     val expected: List<String>,
     @SerialName("actual")
     val actual: List<String>,
-)
+) {
+
+    val missing: List<String>
+        get() = expected - actual.toSet()
+}
