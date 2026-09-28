@@ -173,6 +173,10 @@ mauth:
     allowedClasses: ['InstanceScope', 'DispatchingHandlerExecutor']
   SubjectlessWhenOnOneValue:
     active: true
+  TypeCast:
+    active: true
+    severity: 'warning'
+    excludes: ['**/detekt-rules/**']
 
 comments:
   AbsentOrWrongFileLicense:

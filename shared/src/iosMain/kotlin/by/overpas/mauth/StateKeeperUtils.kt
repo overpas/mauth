@@ -21,10 +21,10 @@ fun SerializableContainer.saveTo(coder: NSCoder) {
 }
 
 @OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
-fun restore(coder: NSCoder): SerializableContainer? =
-    (coder.decodeTopLevelObjectOfClass(aClass = NSString, forKey = STATE_KEY, error = null) as String?)
-        ?.let { encoded ->
-            runCatching {
-                json.decodeFromString(SerializableContainer.serializer(), encoded)
-            }.getOrNull()
-        }
+fun restore(coder: NSCoder): SerializableContainer? {
+    val encoded = coder.decodeTopLevelObjectOfClass(aClass = NSString, forKey = STATE_KEY, error = null)
+    if (encoded !is String) return null
+    return runCatching {
+        json.decodeFromString(SerializableContainer.serializer(), encoded)
+    }.getOrNull()
+}

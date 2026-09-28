@@ -14,6 +14,8 @@ import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import dev.zacsweers.metro.createGraphFactory
 import org.jetbrains.compose.resources.stringResource
 import java.io.File
+import java.util.concurrent.ExecutionException
+import java.util.concurrent.FutureTask
 import javax.swing.SwingUtilities
 
 fun main() {
@@ -52,21 +54,15 @@ fun main() {
 }
 
 // Anything the block throws on the event dispatch thread has to reach the caller, errors included.
-@Suppress("TooGenericExceptionCaught")
 internal fun <T> runOnUiThread(block: () -> T): T {
     if (SwingUtilities.isEventDispatchThread()) {
         return block()
     }
-    var error: Throwable? = null
-    var result: T? = null
-    SwingUtilities.invokeAndWait {
-        try {
-            result = block()
-        } catch (e: Throwable) {
-            error = e
-        }
+    val task = FutureTask(block)
+    SwingUtilities.invokeAndWait(task)
+    return try {
+        task.get()
+    } catch (e: ExecutionException) {
+        throw e.cause ?: e
     }
-    error?.also { throw it }
-    @Suppress("UNCHECKED_CAST")
-    return result as T
 }
