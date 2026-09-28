@@ -176,6 +176,7 @@ mauth:
   TypeCast:
     active: true
     severity: 'warning'
+    excludes: ['**/detekt-rules/**']
 
 comments:
   AbsentOrWrongFileLicense:
