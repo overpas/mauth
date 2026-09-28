@@ -5,7 +5,7 @@ import java.io.File
 
 interface StateSaver : StateKeeperDispatcher {
 
-    fun saveState()
+    fun persist()
 }
 
 internal class FileStateSaver(
@@ -14,7 +14,7 @@ internal class FileStateSaver(
 ) : StateSaver,
     StateKeeperDispatcher by StateKeeperDispatcher(savedStateFileSerializer.deserialize(file)) {
 
-    override fun saveState() {
+    override fun persist() {
         savedStateFileSerializer.serialize(save(), file)
     }
 }

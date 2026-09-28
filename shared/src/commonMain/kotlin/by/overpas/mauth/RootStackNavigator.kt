@@ -27,7 +27,7 @@ internal class RootStackNavigator(
             initialStack = { listOf(Config.MainMenu) },
             handleBackButton = true,
             childFactory = { config, componentContext ->
-                childFactory.createChild(config, componentContext, rootGraphProviders)
+                childFactory.create(config, componentContext, rootGraphProviders)
             },
         )
 }

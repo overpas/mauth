@@ -36,7 +36,7 @@ internal class DefaultRootChildFactoryTest {
 
     @Test
     fun `MainMenu config builds the main menu child`() {
-        val actual = sut.createChild(
+        val actual = sut.create(
             config = Config.MainMenu,
             componentContext = DefaultComponentContext(LifecycleRegistry()),
             rootGraphProviders = rootGraphProviders,
@@ -47,7 +47,7 @@ internal class DefaultRootChildFactoryTest {
 
     @Test
     fun `AddManual config builds the add manual child`() {
-        val actual = sut.createChild(
+        val actual = sut.create(
             config = Config.AddManual,
             componentContext = DefaultComponentContext(LifecycleRegistry()),
             rootGraphProviders = rootGraphProviders,
@@ -63,7 +63,7 @@ internal class DefaultRootChildFactoryTest {
         )
 
         val actual = runCatching {
-            sut.createChild(
+            sut.create(
                 config = Config.AddManual,
                 componentContext = DefaultComponentContext(LifecycleRegistry()),
                 rootGraphProviders = rootGraphProviders,

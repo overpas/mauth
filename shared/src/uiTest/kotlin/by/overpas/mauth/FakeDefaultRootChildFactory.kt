@@ -6,7 +6,7 @@ import com.arkivanov.decompose.ComponentContext
 
 internal class FakeDefaultRootChildFactory : RootChildFactory<Config> {
 
-    override fun createChild(
+    override fun create(
         config: Config,
         componentContext: ComponentContext,
         rootGraphProviders: RootGraphProviders,
