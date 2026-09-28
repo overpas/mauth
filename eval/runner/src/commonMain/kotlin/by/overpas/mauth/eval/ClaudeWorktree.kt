@@ -13,7 +13,13 @@ internal fun claudeWorktreePath(
     project: String,
     name: String,
 ): String =
-    "$project/$CLAUDE_WORKTREES_DIR/$name"
+    "${claudeWorktreesDir(project)}/$name"
+
+private fun claudeWorktreesDir(project: String): String =
+    "${mainWorktree(project)}/$CLAUDE_WORKTREES_DIR"
+
+private fun mainWorktree(project: String): String =
+    "git -C ${project.quoted()} rev-parse --path-format=absolute --git-common-dir".execOrThrow().parentDir()
 
 internal fun removeClaudeWorktree(
     project: String,
@@ -31,7 +37,7 @@ internal fun removeClaudeWorktree(
 }
 
 internal fun removeEmptyClaudeWorktreeDirs(project: String) {
-    val dir = "$project/$CLAUDE_WORKTREES_DIR".toPath()
+    val dir = claudeWorktreesDir(project).toPath()
     val registered = registeredWorktrees(project)
     systemFileSystem.listOrNull(dir)
         .orEmpty()
