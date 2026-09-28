@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+source "$(dirname "${BASH_SOURCE[0]}")/device-lock.sh"
 # Clear old allure artifacts
 rm -rf .allure/android/results .allure/android/reports
 # Clear the app's data directory

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -uo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/device-lock.sh"
 
 DEVICE="${DEVICE:-iPhone 17 Pro}"
 BUNDLE_ID="by.overpas.mauth.mauth"

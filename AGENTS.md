@@ -22,7 +22,11 @@
 
 ## Git
 
-- Create a new branch from `develop` (or the base branch that the user names):
+- Work only in a linked worktree under `.claude/worktrees/`, never in the main checkout. Parallel
+  sessions in one checkout break each other's branches and uncommitted changes.
+- If the session is in the main checkout, call `EnterWorktree` first. If it is already in a
+  worktree, stay there and do not create a nested worktree.
+- In the worktree, create a new branch from `develop` (or the base branch that the user names):
   `git checkout -b <branch> develop`.
 - One branch per session, unless the user deviates from initial topic - in this case ask the user if
   you should continue working in the same branch or create a new one.
@@ -70,8 +74,9 @@ E2E tests are required when a UI functionality is added or modified.
 ./scripts/ios-e2e.sh # runs on iOS simulator
 ```
 
-Warning: do not run platform e2e tests in parallel because of RAM constraints. Free the resources by
-closing the emulator/simulator before executing the other platform e2e tests.
+The e2e scripts share one device lock across all worktrees, so a second run waits until the first
+one ends. Close the emulator/simulator before running the other platform e2e tests because of RAM
+constraints.
 
 ## Self-editing
 
