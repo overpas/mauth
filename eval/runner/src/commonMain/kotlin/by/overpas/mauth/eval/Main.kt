@@ -5,7 +5,6 @@ import by.overpas.mauth.eval.metrics.InputTokensMetric
 import by.overpas.mauth.eval.metrics.LocMetric
 import by.overpas.mauth.eval.metrics.Metric
 import by.overpas.mauth.eval.metrics.OutputTokensMetric
-import by.overpas.mauth.eval.metrics.SuppressedIssuesMetric
 import by.overpas.mauth.eval.metrics.TimeMetric
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -33,7 +32,6 @@ private fun metrics(detekt: Detekt): List<Metric> =
         OutputTokensMetric(),
         LocMetric(),
         DetektWarningsMetric(detekt),
-        SuppressedIssuesMetric(),
     )
 
 internal suspend fun Array<String>.runEvaluation(): Int =
