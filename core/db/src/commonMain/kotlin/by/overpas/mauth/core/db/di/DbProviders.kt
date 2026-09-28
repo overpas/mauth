@@ -36,7 +36,7 @@ object DbProviders {
     @Provides
     @GraphPrivate
     @SingleIn(AppScope::class)
-    internal fun dbFileName(): String =
+    internal fun fileName(): String =
         DB_FILE_NAME
 
     @Provides
@@ -59,7 +59,7 @@ object DbProviders {
 
     @Provides
     @SingleIn(AppScope::class)
-    fun codeEntriesDb(
+    fun otpEntries(
         queries: OtpEntriesQueries,
         mapper: OtpEntryMapper,
         @IoDispatcher ioDispatcher: CoroutineDispatcher,

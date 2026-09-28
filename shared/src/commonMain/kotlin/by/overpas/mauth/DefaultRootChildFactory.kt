@@ -8,7 +8,7 @@ import kotlin.reflect.KClass
 
 internal fun interface RootChildFactory<Config> {
 
-    fun createChild(
+    fun create(
         config: Config,
         componentContext: ComponentContext,
         rootGraphProviders: RootGraphProviders,
@@ -18,7 +18,7 @@ internal fun interface RootChildFactory<Config> {
 internal class DefaultRootChildFactory(private val childBuilders: Map<KClass<*>, RootChildBuilder>) :
     RootChildFactory<Config> {
 
-    override fun createChild(
+    override fun create(
         config: Config,
         componentContext: ComponentContext,
         rootGraphProviders: RootGraphProviders,

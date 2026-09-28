@@ -152,6 +152,10 @@ mauth:
     includes: ['**/test/**', '**/*Test/**', '**/ui-test/**']
     excludes: ['**/detekt-rules/**']
     namePattern: '[Pp]review'
+  RedundantFunctionName:
+    active: true
+    ignoredWords: ['And', 'At', 'By', 'For', 'From', 'In', 'Of', 'On', 'Or', 'To', 'With']
+    excludes: ['**/test/**', '**/androidTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/uiTest/**', '**/ui-test/**']
   RequestFocusInComposition:
     active: true
     composableAnnotations: ['Composable']
