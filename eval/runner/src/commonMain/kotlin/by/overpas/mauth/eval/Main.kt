@@ -10,12 +10,14 @@ import by.overpas.mauth.eval.metrics.TimeMetric
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.jsonObject
 import okio.Path.Companion.toPath
-import kotlin.uuid.Uuid
+import kotlin.time.Clock
 
 private const val WRITE_BASELINE_FLAG = "--write-baseline"
 private const val DEFAULT_OUTPUT_DIR = "build/eval"
@@ -66,7 +68,7 @@ private suspend fun Array<String>.evaluate() {
     val selectedCases = caseId
         ?.let { id -> cases.filter { it.id == id }.ifEmpty { unknownCaseError(id, cases) } }
         ?: cases
-    val runId = Uuid.random().toHexString()
+    val runId = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).toRunId()
     val logDir = "$outputDir/claude-logs/$runId"
     val detekt = Detekt(logDir = logDir)
     val metrics = metrics(detekt)
