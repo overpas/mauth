@@ -14,10 +14,10 @@ The rules any work on this project must abide by.
 
 ## What to read
 
-| If you are about to                                                              | Read                           |
-|----------------------------------------------------------------------------------|--------------------------------|
-| Write or change code                                                             | `references/coding.md`         |
-| Write, place, or run a test                                                      | `references/testing.md`        |
-| Add or wire a module, feature, or introduce a behavior impacting several modules | `references/architecture.md`   |
-| Edit a gradle config file                                                        | `references/gradle-configs.md` |
-| Add a string, a test tag, or an icon glyph, or other type of resources           | `references/resources.md`      |
+| If you are about to                                                                                                      | Read                           |
+|--------------------------------------------------------------------------------------------------------------------------|--------------------------------|
+| Write or change code                                                                                                     | `references/coding.md`         |
+| Write, place, or run a test                                                                                              | `references/testing.md`        |
+| Add or change behavior: a user action, UI state, navigation, a data source or storage, DI wiring, or where new code goes | `references/architecture.md`   |
+| Edit a gradle config file                                                                                                | `references/gradle-configs.md` |
+| Add a string, a test tag, or an icon glyph, or other type of resources                                                   | `references/resources.md`      |
