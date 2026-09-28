@@ -13,6 +13,10 @@
   },
   {
     "id": "case_4",
-    "input": "In eval/sample, migrate the note storage from SQLite to Jetpack DataStore."
+    "input": "In eval/sample, migrate the note storage from SQLite to Jetpack DataStore.",
+    "expected": {
+      "skillsUsed": [],
+      "filesRead": []
+    }
   }
 ]

@@ -75,9 +75,11 @@ internal fun printRunDone(
 
 internal fun printReport(
     reportPath: String,
+    expectationsPath: String?,
     baselineState: BaselineState,
 ) {
     printLine("Report: $reportPath")
+    expectationsPath?.let { path -> printLine("Expectations: $path") }
     printLine(baselineState.description)
 }
 
