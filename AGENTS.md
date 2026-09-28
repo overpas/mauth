@@ -26,7 +26,8 @@
   `git checkout -b <branch> develop`.
 - One branch per session, unless the user deviates from initial topic - in this case ask the user if
   you should continue working in the same branch or create a new one.
-- At the end commit all the work. Keep the branch, do not merge it, and report its name.
+- At the end commit all the work. Keep the branch and report its name. Do not merge it, unless the
+  user calls the branch-merging skill.
 - Fixes, corrections, improvements belong in the same branch.
 
 ## Verification
