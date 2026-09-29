@@ -17,26 +17,24 @@ The app follows the conventions in `.claude/skills/code-conventions` of the maut
 - `iosApp` — Xcode project; builds and embeds the `Shared` framework with Gradle, and holds the
   XCUITest e2e tests.
 
-## Parts taken from mauth
+## Place in the mauth build
 
-The build includes the mauth build (`includeBuild("../..")`) and uses:
-
-- `core:arch`, `core:platform`, `core:test` and `core:ui-test`, through the `mauth` version catalog.
-- The convention plugins of `build-logic` and the mauth version catalog as `libs`.
-- The detekt config in `../../config/detekt` and the custom rules of `:detekt-rules`.
+The modules are subprojects of the mauth root build, under `:eval:sample`. They use the mauth
+`core:arch`, `core:platform`, `core:test` and `core:ui-test` modules, the convention plugins of
+`build-logic`, the version catalog, detekt and kover of the root build.
 
 ## Build and test
 
+Run from the repository root:
+
 ```sh
-./gradlew allTests
-./gradlew :feature:note-list:jvmTest
-./gradlew :feature:note-list:testAndroidHostTest
-./gradlew :feature:note-list:iosSimulatorArm64Test
-./gradlew detekt
-./gradlew :androidApp:assembleDebug
-./gradlew :shared:linkDebugFrameworkIosSimulatorArm64
-./scripts/android-e2e-test.sh # needs a connected emulator or a device
-./scripts/ios-e2e.sh # runs on the iOS simulator
+./gradlew :eval:sample:feature:note-list:jvmTest
+./gradlew :eval:sample:feature:note-list:testAndroidHostTest
+./gradlew :eval:sample:feature:note-list:iosSimulatorArm64Test
+./gradlew :eval:sample:androidApp:assembleDebug
+./gradlew :eval:sample:shared:linkDebugFrameworkIosSimulatorArm64
+./eval/sample/scripts/android-e2e-test.sh # needs a connected emulator or a device
+./eval/sample/scripts/ios-e2e.sh # runs on the iOS simulator
 ```
 
 Never run `./gradlew build`: it compiles every iOS target and does not finish on the daily machine.

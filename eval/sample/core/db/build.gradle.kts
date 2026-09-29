@@ -15,9 +15,10 @@ kotlin {
             implementation(libs.sqldelight.driver.android)
         }
         commonMain.dependencies {
+            implementation(projects.core.arch)
+
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.sqldelight.coroutines.extensions)
-            implementation(mauth.core.arch)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

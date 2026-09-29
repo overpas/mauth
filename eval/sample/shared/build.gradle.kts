@@ -12,9 +12,9 @@ kotlin {
         iosTarget.binaries.framework {
             baseName = "Shared"
             isStatic = true
-            export(projects.feature.addNote.tags)
-            export(projects.feature.noteDetail.tags)
-            export(projects.feature.noteList.tags)
+            export(projects.eval.sample.feature.addNote.tags)
+            export(projects.eval.sample.feature.noteDetail.tags)
+            export(projects.eval.sample.feature.noteList.tags)
             export(libs.decompose)
             export(libs.essenty.lifecycle)
             export(libs.essenty.state.keeper)
@@ -29,10 +29,12 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(projects.core.db)
-            implementation(projects.feature.addNote)
-            implementation(projects.feature.noteDetail)
-            implementation(projects.feature.noteList)
+            implementation(projects.core.arch)
+            implementation(projects.core.platform)
+            implementation(projects.eval.sample.core.db)
+            implementation(projects.eval.sample.feature.addNote)
+            implementation(projects.eval.sample.feature.noteDetail)
+            implementation(projects.eval.sample.feature.noteList)
 
             implementation(libs.compose.foundation)
             implementation(libs.compose.material3)
@@ -42,22 +44,20 @@ kotlin {
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.mvikotlin)
-            implementation(mauth.core.arch)
-            implementation(mauth.core.platform)
 
-            api(projects.feature.addNote.tags)
-            api(projects.feature.noteDetail.tags)
-            api(projects.feature.noteList.tags)
+            api(projects.eval.sample.feature.addNote.tags)
+            api(projects.eval.sample.feature.noteDetail.tags)
+            api(projects.eval.sample.feature.noteList.tags)
 
             api(libs.decompose)
         }
         commonTest.dependencies {
-            implementation(projects.feature.addNote.uiTest)
-            implementation(projects.feature.noteDetail.uiTest)
-            implementation(projects.feature.noteList.uiTest)
+            implementation(projects.core.uiTest)
+            implementation(projects.eval.sample.feature.addNote.uiTest)
+            implementation(projects.eval.sample.feature.noteDetail.uiTest)
+            implementation(projects.eval.sample.feature.noteList.uiTest)
 
             implementation(libs.mvikotlin.main)
-            implementation(mauth.core.ui.test)
 
             implementation(libs.ultron.compose)
         }

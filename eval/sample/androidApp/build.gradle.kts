@@ -18,20 +18,19 @@ kotlin {
 }
 
 dependencies {
-    implementation(projects.shared)
+    implementation(projects.core.platform)
+    implementation(projects.eval.sample.shared)
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.compose.runtime)
     implementation(libs.decompose)
-    implementation(mauth.core.platform)
 
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 
-    androidTestImplementation(projects.feature.addNote.uiTest)
-    androidTestImplementation(projects.feature.noteDetail.uiTest)
-    androidTestImplementation(projects.feature.noteList.uiTest)
-
-    androidTestImplementation(mauth.core.ui.test)
+    androidTestImplementation(projects.core.uiTest)
+    androidTestImplementation(projects.eval.sample.feature.addNote.uiTest)
+    androidTestImplementation(projects.eval.sample.feature.noteDetail.uiTest)
+    androidTestImplementation(projects.eval.sample.feature.noteList.uiTest)
 
     androidTestImplementation(libs.androidx.compose.ui.test.junit)
     androidTestImplementation(libs.androidx.espresso.core)

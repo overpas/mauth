@@ -10,8 +10,8 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(projects.feature.noteDetail)
-            implementation(projects.feature.noteDetail.tags)
+            implementation(projects.eval.sample.feature.noteDetail)
+            implementation(projects.eval.sample.feature.noteDetail.tags)
 
             implementation(libs.compose.foundation)
             implementation(libs.compose.runtime)

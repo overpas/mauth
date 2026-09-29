@@ -11,9 +11,10 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(projects.core.db)
-            implementation(projects.core.strings)
-            implementation(projects.feature.addNote.tags)
+            implementation(projects.core.arch)
+            implementation(projects.eval.sample.core.db)
+            implementation(projects.eval.sample.core.strings)
+            implementation(projects.eval.sample.feature.addNote.tags)
 
             implementation(libs.androidx.lifecycle.runtime.compose)
             implementation(libs.compose.components.resources)
@@ -26,13 +27,11 @@ kotlin {
             implementation(libs.mvikotlin)
             implementation(libs.mvikotlin.extensions.coroutines)
             implementation(libs.mvikotlin.main)
-            implementation(mauth.core.arch)
         }
         commonTest.dependencies {
-            implementation(projects.feature.addNote.uiTest)
-
-            implementation(mauth.core.test)
-            implementation(mauth.core.ui.test)
+            implementation(projects.core.test)
+            implementation(projects.core.uiTest)
+            implementation(projects.eval.sample.feature.addNote.uiTest)
 
             implementation(libs.kotlinx.coroutines.test)
             implementation(libs.ultron.compose)

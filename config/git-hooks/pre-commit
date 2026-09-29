@@ -17,6 +17,3 @@ run_detekt() {
 }
 
 run_detekt .
-if git diff --cached --name-only | grep -q '^eval/sample/'; then
-  run_detekt eval/sample
-fi
