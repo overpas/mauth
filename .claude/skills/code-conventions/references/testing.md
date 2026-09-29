@@ -87,14 +87,23 @@ against the same app.
 ```bash
 ./scripts/ios-e2e.sh                                  # all iOS e2e tests, report in .allure/ios/reports
 DEVICE="iPhone 17e" ./scripts/ios-e2e.sh              # on another simulator
+OS_VERSION=27.0 DEVICE="iPhone 18 Pro" ./scripts/ios-e2e.sh  # on another iOS version
 ./scripts/ios-e2e.sh -only-testing:iosAppUITests/AddOtpEntryE2eTest
 ```
 
+The script pins the simulator to `DEVICE` on `OS_VERSION` (default iPhone 17 Pro on iOS 26.5) and
+fails if that pair is not installed; a device name alone makes `xcodebuild` pick the newest iOS.
 The script passes `-resultBundlePath` to `xcodebuild` and hands the resulting `.xcresult` to
 Allure 3, whose built-in xcresult reader needs no Allure dependency in the Xcode project.
 Name each phase of a test with `step("…") { }` from `iosAppUITests/Allure/Step.swift` — an
 `XCTContext.runActivity` shim mirroring Ultron's `step`, which the reader turns into an Allure
 step — using the same step names as the Kotlin test.
+
+### E2e scripts for other apps
+
+Both e2e scripts serve any app in the repository. `APP_DIR` (relative to the repository root)
+selects the app, `APP_ID` sets the Android application ID and `BUNDLE_ID` the iOS bundle ID. Add a
+thin wrapper that sets them, not a copy of the script.
 
 ### Test method naming
 
