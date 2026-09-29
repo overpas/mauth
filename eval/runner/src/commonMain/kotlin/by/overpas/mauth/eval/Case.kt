@@ -9,4 +9,6 @@ data class Case(
     val id: String,
     @SerialName("input")
     val input: String,
+    @SerialName("expected")
+    val expected: Expected? = null,
 )

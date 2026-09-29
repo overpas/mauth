@@ -14,7 +14,6 @@ import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.booleanOrNull
-import kotlinx.serialization.json.jsonObject
 import okio.Path.Companion.toPath
 import kotlin.time.Clock
 
@@ -24,6 +23,13 @@ private const val SINGLE_REPETITION = 1
 private const val DEFAULT_BASELINE_FILE = "baseline.csv"
 
 private val json = Json
+
+private val prettyJson = Json { prettyPrint = true }
+
+private data class CaseResult(
+    val metrics: List<Metric.Result>,
+    val expectations: List<ExpectationResult>,
+)
 
 private fun metrics(detekt: Detekt): List<Metric> =
     listOf(
@@ -80,7 +86,7 @@ private suspend fun Array<String>.evaluate() {
     val statusBefore = status(project)
     printRunStart(caseCount = selectedCases.size, reps = reps, logDir = logDir)
     removeEmptyClaudeWorktreeDirs(project)
-    val caseMetricResults = try {
+    val caseResults = try {
         with(run) { selectedCases.evaluateAll() }
     } finally {
         removeEmptyClaudeWorktreeDirs(project)
@@ -92,11 +98,16 @@ private suspend fun Array<String>.evaluate() {
     generateReport(
         outputFilePath = reportPath,
         metrics = metrics,
-        caseMetricResults = caseMetricResults,
+        caseMetricResults = caseResults.mapValues { (_, result) -> result.metrics },
+    )
+    val expectationsPath = writeExpectations(
+        outputFilePath = "$logDir/expectations.json",
+        caseResults = caseResults,
     )
     printRunDone(caseCount = selectedCases.size, reps = reps)
     printReport(
         reportPath = reportPath,
+        expectationsPath = expectationsPath,
         baselineState = baselineState(
             writeBaseline = isBaselineUpdate,
             caseId = caseId,
@@ -128,28 +139,37 @@ context(run: Run)
 private fun Case.evaluate(
     index: Int,
     total: Int,
-): List<Metric.Result> {
+): CaseResult {
     val progress = CaseProgress(case = this, index = index, total = total)
     progress.start()
     "mkdir -p ${run.caseLogDir(this).quoted()}".execOrThrow()
-    val repValues = (1..run.reps).mapNotNull { rep ->
+    val repResults = (1..run.reps).mapNotNull { rep ->
         progress.repStart(rep = rep, reps = run.reps)
-        Repetition(case = this, number = rep).measure()
+        Repetition(case = this, number = rep)
+            .measure()
+            ?.also { result ->
+                result.expectation?.let { expectation ->
+                    progress.expectation(rep = rep, reps = run.reps, result = expectation)
+                }
+            }
     }
-    reportFailedReps(succeeded = repValues.size, total = run.reps)
+    reportFailedReps(succeeded = repResults.size, total = run.reps)
     val results = run.metrics.mapIndexed { metricIndex, metric ->
         metric.evaluate(
             case = this,
             baselineEntriesByCaseId = run.baseline,
-            values = repValues.mapNotNull { values -> values[metricIndex] },
+            values = repResults.mapNotNull { result -> result.values[metricIndex] },
         )
     }
     progress.metrics(metrics = run.metrics, results = results)
-    return results
+    return CaseResult(
+        metrics = results,
+        expectations = repResults.mapNotNull { result -> result.expectation },
+    )
 }
 
 context(run: Run)
-private suspend fun List<Case>.evaluateAll(): Map<Case, List<Metric.Result>> =
+private suspend fun List<Case>.evaluateAll(): Map<Case, CaseResult> =
     coroutineScope {
         mapIndexed { index, case ->
             async(run.dispatcher) {
@@ -174,12 +194,15 @@ private fun Case.reportFailedReps(
 }
 
 context(run: Run)
-private fun Repetition.measure(): List<Long?>? {
+private fun Repetition.measure(): RepetitionResult? {
     val worktree = run.worktreePath(this)
     return try {
         execute(worktree = worktree)
             ?.let { execution ->
-                run.metrics.map { metric -> metric.measurement(case, number, execution) }
+                RepetitionResult(
+                    values = run.metrics.map { metric -> metric.measurement(case, number, execution) },
+                    expectation = case.expected?.compare(rep = number, execution = execution),
+                )
             }
     } finally {
         removeClaudeWorktree(
@@ -194,24 +217,31 @@ context(run: Run)
 private fun Repetition.execute(worktree: String): Execution? {
     val settings = run.settings
     val caseLogDir = run.caseLogDir(case)
-    val outputFilePath = "$caseLogDir/$number.json"
+    val outputFilePath = "$caseLogDir/$number.jsonl"
     val errorFilePath = "$caseLogDir/$number.stderr.log"
     val input = case.input
     val result = $$"""
         cd "$${run.project}" && CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 claude -p "$$input" --worktree "$${run.worktreeName(
         this,
-    )}" --output-format json --no-session-persistence --settings '$$settings' < /dev/null 2> "$$errorFilePath"
+    )}" --output-format stream-json --verbose --no-session-persistence --settings '$$settings' < /dev/null 2> "$$errorFilePath"
     """.trimIndent().exec(redirectStderr = false)
     systemFileSystem.write(outputFilePath.toPath()) { writeUtf8(result.output) }
     if (result.status != 0) {
         printLine("$label: the command exited with status ${result.status}, see $errorFilePath")
         return null
     }
-    return runCatching { json.parseToJsonElement(result.output).jsonObject }
-        .onFailure { printLine("$label: $outputFilePath is not a result object") }
-        .getOrNull()
+    val events = runCatching { result.output.events() }.getOrDefault(emptyList())
+    return events.result
+        .also { output -> if (output == null) printLine("$label: $outputFilePath has no result object") }
         ?.takeUnless { output -> output.isError }
-        ?.let { output -> Execution(output = output, worktree = worktree, base = forkPoint(worktree, run.base)) }
+        ?.let { output ->
+            Execution(
+                output = output,
+                events = events,
+                worktree = worktree,
+                base = forkPoint(worktree, run.base),
+            )
+        }
 }
 
 private fun generateReport(
@@ -228,4 +258,19 @@ private fun generateReport(
             writeUtf8("$line\n")
         }
     }
+}
+
+private fun writeExpectations(
+    outputFilePath: String,
+    caseResults: Map<Case, CaseResult>,
+): String? {
+    val expectationsByCaseId = caseResults
+        .filterKeys { case -> case.expected != null }
+        .entries
+        .associate { (case, result) -> case.id to result.expectations }
+    if (expectationsByCaseId.isEmpty()) return null
+    systemFileSystem.write(outputFilePath.toPath()) {
+        writeUtf8(prettyJson.encodeToString(expectationsByCaseId))
+    }
+    return outputFilePath
 }
