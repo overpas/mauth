@@ -1,0 +1,23 @@
+CREATE TABLE NoteEntry (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    content TEXT NOT NULL
+);
+
+selectAll:
+SELECT *
+FROM NoteEntry
+ORDER BY id DESC;
+
+selectById:
+SELECT *
+FROM NoteEntry
+WHERE id = ?;
+
+insertNote:
+INSERT INTO NoteEntry(content)
+VALUES (?);
+
+updateNote:
+UPDATE NoteEntry
+SET content = ?
+WHERE id = ?;

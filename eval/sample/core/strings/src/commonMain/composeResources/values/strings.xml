@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Notes</string>
+
+    <!-- Note list -->
+    <string name="note_list_title">Notes</string>
+
+    <!-- Add note -->
+    <string name="add_note_content_placeholder">Note</string>
+    <string name="add_note_save_button_label">Save</string>
+
+    <!-- Note detail -->
+    <string name="note_detail_title">Note</string>
+    <string name="note_detail_back_button_label">Back</string>
+</resources>
