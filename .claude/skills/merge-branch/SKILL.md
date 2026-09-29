@@ -1,31 +1,37 @@
 ---
 name: merge-branch
-description: Merge the current session branch into develop, delete the branch and its worktree, and return the session to the main worktree. Use only when the user calls /merge-branch or explicitly asks to merge the session branch and delete it.
-argument-hint: "[base branch, default develop]"
+description: Merge the current session branch, or a branch that the user names, into develop, then delete it, its worktree and other merged branches that the user names. For the session branch, return the session to the main worktree. Use only when the user calls /merge-branch or explicitly asks to merge a branch and delete it.
+argument-hint: "[branch to merge] [delete: branch...] [into: base, default develop]"
 ---
 
 # Merge branch
 
-Merge the branch of this session into the base branch, then delete the branch and the session
-worktree. Do all steps without questions to the user. When a step says "stop", delete nothing
-and report the reason.
+Merge a branch into the base branch, then delete the branch and its worktree. Do all steps
+without questions to the user. When a step says "stop", delete nothing and report the reason.
 
 ## Terms
 
-- `BASE`: the branch in the arguments, else `develop`.
-- `B`: the current branch of the session.
-- `S`: the session worktree, `git rev-parse --show-toplevel`.
+- `BASE`: the `into:` branch in the arguments, else `develop`.
+- `B`: the branch to merge in the arguments, else the current branch of the session.
+- `D`: the `delete:` branches in the arguments, else none.
 - `M`: the main worktree, the parent directory of
   `git rev-parse --path-format=absolute --git-common-dir`.
+- `S`: the worktree that has `B` checked out in `git worktree list --porcelain`. If there is no
+  such worktree, `S` is empty.
+- `OWN`: `S` is the worktree of this session, `git rev-parse --show-toplevel`, and `S` is not `M`.
+- `T`: a temporary worktree that step 2 creates. At the start, `T` is empty.
 
 ## Steps
 
 1. **Check.**
    - Stop if `B` is empty (detached HEAD) or `B` is `BASE`.
-   - Commit all uncommitted work in `S` first, as the Git rules of the project tell.
+   - Stop if `S` is `M`. The main checkout must stay on `BASE`.
+   - If `OWN`, commit all uncommitted work in `S` first, as the Git rules of the project tell.
+   - If not `OWN`, stop if `S` is not empty. A different session has `B` checked out.
    - Stop if `git rev-list --count BASE..B` is `0`: there is nothing to merge.
-2. **Update `B` in `S`.** If `git merge-base --is-ancestor BASE B` fails, `BASE` has new
-   commits:
+2. **Update `B`.** If `git merge-base --is-ancestor BASE B` fails, `BASE` has new commits:
+   - If `S` is empty, run `git -C M worktree add M/.claude/worktrees/merge-B B` and use this
+     worktree as `S` and `T`. Use absolute paths in `S`, because edits in `M` are blocked.
    - Run `git merge BASE` in `S`.
    - Resolve all conflicts in `S`, keeping the intent of both sides, and commit.
    - Run `./gradlew detekt` and the tests of the modules that the merge touched. Fix failures in
@@ -38,14 +44,21 @@ and report the reason.
    - If `git merge-base --is-ancestor BASE B` fails again, another session merged meanwhile:
      go back to step 2.
    - Run `git -C M merge --no-ff B -m "Merge branch 'B' into BASE"`.
-4. **Leave `S`.** Call `ExitWorktree` with `action: "remove"`. The session returns to `M`.
-   - If `ExitWorktree` reports that there is no worktree session, run
-     `git -C M worktree remove S`, use absolute paths in `M` from now on, and tell the user to
-     start the next session in `M`.
+4. **Remove the worktree of `B`.**
+   - If `OWN`, call `ExitWorktree` with `action: "remove"`. The session returns to `M`. If
+     `ExitWorktree` reports that there is no worktree session, run `git -C M worktree remove S`,
+     use absolute paths in `M` from now on, and tell the user to start the next session in `M`.
+   - If `T` is not empty, run `git -C M worktree remove T`.
+   - If `git worktree remove` refuses because the worktree is locked, run
+     `git -C M worktree unlock` on it first. Keep a worktree that has uncommitted changes and
+     report it.
 5. **Delete the branches** from `M`:
    - `git -C M branch -d B`.
-   - If `S` was made by `claude -w <name>` and the branch `worktree-<name>` still exists,
-     `git -C M branch -d worktree-<name>`.
+   - If `S` was made by `claude -w <name>` or `EnterWorktree` and the branch `worktree-<name>`
+     still exists, `git -C M branch -d worktree-<name>`.
+   - `git -C M branch -d` for each branch in `D`. Keep a branch in `D` that a worktree has
+     checked out.
    - Use `-d` only. If git refuses, keep the branch and report it.
 6. **Report** the merge commit (`git -C M log --oneline -1`), the deleted branches, the branches
-   kept, and that `M` is on `BASE`.
+   kept, and that `M` is on `BASE`. Tell that new edits need `EnterWorktree` first, because edits
+   in `M` are blocked.
