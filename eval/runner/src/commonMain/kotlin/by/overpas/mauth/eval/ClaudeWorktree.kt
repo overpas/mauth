@@ -24,16 +24,23 @@ private fun mainWorktree(project: String): String =
 internal fun removeClaudeWorktree(
     project: String,
     path: String,
-    branchesBefore: Set<String>,
-) {
+): Set<String> {
     val checkedOut = "git -C ${path.quoted()} branch --show-current".exec()
         .takeIf { it.status == 0 }
         ?.output
     "git -C ${project.quoted()} worktree unlock ${path.quoted()}".exec()
     removeWorktree(project, path)
-    setOfNotNull(claudeWorktreeBranch(path), checkedOut)
-        .filter { branch -> branch.isNotBlank() && branch !in branchesBefore }
-        .forEach { branch -> deleteBranch(project, branch) }
+    return setOfNotNull(claudeWorktreeBranch(path), checkedOut)
+        .filter { branch -> branch.isNotBlank() }
+        .toSet()
+}
+
+internal fun deleteNewBranches(
+    project: String,
+    branches: Set<String>,
+    branchesBefore: Set<String>,
+) {
+    (branches - branchesBefore).forEach { branch -> deleteBranch(project, branch) }
 }
 
 internal fun removeEmptyClaudeWorktreeDirs(project: String) {

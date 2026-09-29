@@ -6,6 +6,9 @@ import by.overpas.mauth.eval.metrics.LocMetric
 import by.overpas.mauth.eval.metrics.Metric
 import by.overpas.mauth.eval.metrics.OutputTokensMetric
 import by.overpas.mauth.eval.metrics.TimeMetric
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -18,6 +21,7 @@ import okio.Path.Companion.toPath
 import kotlin.time.Clock
 
 private const val WRITE_BASELINE_FLAG = "--write-baseline"
+private const val KEEP_BRANCHES_FLAG = "--keep-branches"
 private const val DEFAULT_OUTPUT_DIR = "build/eval"
 private const val SINGLE_REPETITION = 1
 private const val DEFAULT_BASELINE_FILE = "baseline.csv"
@@ -82,6 +86,7 @@ private suspend fun Array<String>.evaluate() {
         reps = reps,
         baseline = readBaseline(baselineFile, metrics),
         metrics = metrics,
+        areBranchesKept = KEEP_BRANCHES_FLAG in toSet(),
     )
     val statusBefore = status(project)
     printRunStart(caseCount = selectedCases.size, reps = reps, logDir = logDir)
@@ -169,10 +174,10 @@ private fun Case.evaluate(
 }
 
 context(run: Run)
-private suspend fun List<Case>.evaluateAll(): Map<Case, CaseResult> =
+private suspend fun List<Case>.evaluateAll(dispatcher: CoroutineDispatcher = Dispatchers.IO): Map<Case, CaseResult> =
     coroutineScope {
         mapIndexed { index, case ->
-            async(run.dispatcher) {
+            async(dispatcher) {
                 case to case.evaluate(index = index + 1, total = size)
             }
         }
@@ -205,11 +210,10 @@ private fun Repetition.measure(): RepetitionResult? {
                 )
             }
     } finally {
-        removeClaudeWorktree(
-            project = run.project,
-            path = worktree,
-            branchesBefore = run.branchesBefore,
-        )
+        val branches = removeClaudeWorktree(project = run.project, path = worktree)
+        if (!run.areBranchesKept) {
+            deleteNewBranches(project = run.project, branches = branches, branchesBefore = run.branchesBefore)
+        }
     }
 }
 
