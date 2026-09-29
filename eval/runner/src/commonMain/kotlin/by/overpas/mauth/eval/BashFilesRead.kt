@@ -25,6 +25,8 @@ private val REDIRECT = Regex("""^\d*[<>]""")
 
 private val VARIABLE = Regex("""\$\{?(\w+)}?""")
 
+private val BRACE = Regex("""(?<!\$)\{([^{}]*,[^{}]*)}""")
+
 private val ASSIGNMENT = Regex("""([A-Za-z_]\w*)=(.*)""")
 
 private val NON_LITERAL = Regex("""[$*?\[~`(]""")
@@ -55,12 +57,12 @@ private class BashSession(worktree: String) {
             }
 
             name == FOR_COMMAND && args.getOrNull(1) == IN_KEYWORD -> {
-                variables[args.first()] = args.drop(2)
+                variables[args.first()] = args.drop(2).flatMap { arg -> arg.withBracesExpanded() }
             }
 
             name in READ_COMMANDS -> {
                 filesRead += fileOperands(command = name, args = args)
-                    .flatMap { arg -> arg.expand(variables) }
+                    .flatMap { arg -> arg.withBracesExpanded().flatMap { word -> word.expand(variables) } }
                     .mapNotNull(::resolve)
             }
         }
@@ -87,6 +89,15 @@ private fun List<String>.withoutAssignments(variables: MutableMap<String, List<S
         ASSIGNMENT.matchEntire(word)
             ?.also { match -> variables[match.groupValues[1]] = match.groupValues[2].expand(variables) } != null
     }
+
+private fun String.withBracesExpanded(): List<String> =
+    BRACE.find(this)
+        ?.let { match ->
+            match.groupValues[1]
+                .split(",")
+                .flatMap { alternative -> replaceRange(match.range, alternative).withBracesExpanded() }
+        }
+        ?: listOf(this)
 
 private fun String.expand(variables: Map<String, List<String>>): List<String> =
     VARIABLE.find(this)

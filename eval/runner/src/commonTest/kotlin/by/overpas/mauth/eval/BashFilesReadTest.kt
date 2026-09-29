@@ -40,6 +40,46 @@ class BashFilesReadTest {
     }
 
     @Test
+    fun `a brace list expands to a file for each alternative`() {
+        val expected = listOf("/wt/refs/coding.md", "/wt/refs/testing.md")
+        val commands = listOf("cat refs/{coding,testing}.md")
+
+        val files = sut(commands, "/wt")
+
+        assertEquals(expected, files)
+    }
+
+    @Test
+    fun `a brace list expands before the variables in it`() {
+        val expected = listOf("/wt/refs/a.md", "/wt/refs/b.md", "/wt/refs/x/c.md")
+        val commands = listOf("D=refs; cat ${'$'}D/{a,b}.md ${'$'}{D}/x/c.md")
+
+        val files = sut(commands, "/wt")
+
+        assertEquals(expected, files)
+    }
+
+    @Test
+    fun `nested brace lists expand to every combination`() {
+        val expected = listOf("/wt/a.kt", "/wt/b1.kt", "/wt/b2.kt")
+        val commands = listOf("cat {a,b{1,2}}.kt")
+
+        val files = sut(commands, "/wt")
+
+        assertEquals(expected, files)
+    }
+
+    @Test
+    fun `a brace without a comma is a literal word`() {
+        val expected = listOf("/wt/{a}.kt")
+        val commands = listOf("cat {a}.kt")
+
+        val files = sut(commands, "/wt")
+
+        assertEquals(expected, files)
+    }
+
+    @Test
     fun `head and tail skip the value of a count option`() {
         val expected = listOf("/wt/a.kt", "/wt/b.kt")
         val commands = listOf("head -n 20 a.kt | tail -5 b.kt")
