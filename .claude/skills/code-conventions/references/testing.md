@@ -96,6 +96,12 @@ Name each phase of a test with `step("…") { }` from `iosAppUITests/Allure/Step
 `XCTContext.runActivity` shim mirroring Ultron's `step`, which the reader turns into an Allure
 step — using the same step names as the Kotlin test.
 
+### E2e scripts for other apps
+
+Both e2e scripts serve any app in the repository. `APP_DIR` (relative to the repository root)
+selects the app, `APP_ID` sets the Android application ID and `BUNDLE_ID` the iOS bundle ID. Add a
+thin wrapper that sets them, not a copy of the script.
+
 ### Test method naming
 
 Use `` `backticked names with spaces` `` freely — except in `src/uiTest/` and
