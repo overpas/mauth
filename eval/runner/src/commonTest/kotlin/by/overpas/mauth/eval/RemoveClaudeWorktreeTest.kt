@@ -24,16 +24,25 @@ class RemoveClaudeWorktreeTest {
     }
 
     @Test
-    fun `a removed worktree leaves only the branches from before`() {
-        sut(repo.path, worktree, setOf("main"))
+    fun `a removed worktree returns its branches`() {
+        val expected = setOf("worktree-eval-x", "agent-branch")
+
+        val branches = sut(repo.path, worktree)
+
+        assertEquals(expected, branches)
+    }
+
+    @Test
+    fun `a removed worktree keeps its branches`() {
+        sut(repo.path, worktree)
         val branches = repo.git(repo.path, "for-each-ref --format='%(refname:short)' refs/heads")
 
-        assertEquals("main", branches)
+        assertEquals("agent-branch\nmain\nworktree-eval-x", branches)
     }
 
     @Test
     fun `a removed worktree is not listed`() {
-        sut(repo.path, worktree, setOf("main"))
+        sut(repo.path, worktree)
         val worktrees = repo.git(repo.path, "worktree list --porcelain").lines().count { it.startsWith("worktree ") }
 
         assertEquals(1, worktrees)
@@ -41,17 +50,9 @@ class RemoveClaudeWorktreeTest {
 
     @Test
     fun `a removed worktree has no directory`() {
-        sut(repo.path, worktree, setOf("main"))
+        sut(repo.path, worktree)
         val status = "test -e ${worktree.quoted()}".exec().status
 
         assertEquals(1, status)
-    }
-
-    @Test
-    fun `a branch from before the run is kept`() {
-        sut(repo.path, worktree, setOf("main", "agent-branch"))
-        val branches = repo.git(repo.path, "for-each-ref --format='%(refname:short)' refs/heads")
-
-        assertEquals("agent-branch\nmain", branches)
     }
 }
