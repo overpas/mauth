@@ -29,7 +29,6 @@
       "filesRead": [
         ".claude/skills/code-conventions/references/architecture.md",
         ".claude/skills/code-conventions/references/coding.md",
-        ".claude/skills/code-conventions/references/gradle-configs.md",
         ".claude/skills/code-conventions/references/resources.md",
         ".claude/skills/code-conventions/references/testing.md"
       ]
