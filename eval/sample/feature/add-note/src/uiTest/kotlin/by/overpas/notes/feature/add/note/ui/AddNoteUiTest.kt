@@ -59,7 +59,7 @@ class AddNoteUiTest : ComposeUiTestBase() {
 
                 typeContent("Call mum")
                 clickSave()
-                waitUntil { navigator.isCloseCalled }
+                waitUntil { notesDb.insertedContents.isNotEmpty() }
 
                 assertEquals(listOf("Call mum"), notesDb.insertedContents)
             }
@@ -73,7 +73,7 @@ class AddNoteUiTest : ComposeUiTestBase() {
 
                 typeContent("Call mum")
                 clickSave()
-                awaitIdle()
+                waitUntil { navigator.isCloseCalled }
 
                 assertTrue(navigator.isCloseCalled)
             }

@@ -1,6 +1,6 @@
 package by.overpas.notes.feature.note.detail.ui
 
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
@@ -63,7 +63,7 @@ private fun NoteDetailContent(
             value = state.content,
             onValueChange = onContentChange,
             modifier = Modifier
-                .fillMaxSize()
+                .fillMaxWidth()
                 .padding(padding)
                 .padding(16.dp)
                 .testTag(NoteDetailTags.CONTENT_FIELD),
