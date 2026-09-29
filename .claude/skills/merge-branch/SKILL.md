@@ -29,6 +29,10 @@ without questions to the user. When a step says "stop", delete nothing and repor
    - If `OWN`, commit all uncommitted work in `S` first, as the Git rules of the project tell.
    - If not `OWN`, stop if `S` is not empty. A different session has `B` checked out.
    - Stop if `git rev-list --count BASE..B` is `0`: there is nothing to merge.
+   - If the session is in a worktree other than `M`, call `ExitWorktree` with `action: "keep"`.
+     The session returns to `M`. The worktree guard of the session refuses `git -C M` from a
+     worktree. If `ExitWorktree` reports that there is no worktree session, tell the user to
+     start the next session in `M`.
 2. **Update `B`.** If `git merge-base --is-ancestor BASE B` fails, `BASE` has new commits:
    - If `S` is empty, run `git -C M worktree add M/.claude/worktrees/merge-B B` and use this
      worktree as `S` and `T`. Use absolute paths in `S`, because edits in `M` are blocked.
@@ -45,9 +49,7 @@ without questions to the user. When a step says "stop", delete nothing and repor
      go back to step 2.
    - Run `git -C M merge --no-ff B -m "Merge branch 'B' into BASE"`.
 4. **Remove the worktree of `B`.**
-   - If `OWN`, call `ExitWorktree` with `action: "remove"`. The session returns to `M`. If
-     `ExitWorktree` reports that there is no worktree session, run `git -C M worktree remove S`,
-     use absolute paths in `M` from now on, and tell the user to start the next session in `M`.
+   - If `OWN`, run `git -C M worktree remove S`.
    - If `T` is not empty, run `git -C M worktree remove T`.
    - If `git worktree remove` refuses because the worktree is locked, run
      `git -C M worktree unlock` on it first. Keep a worktree that has uncommitted changes and
