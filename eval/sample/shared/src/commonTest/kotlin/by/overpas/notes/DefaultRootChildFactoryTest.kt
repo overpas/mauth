@@ -4,8 +4,10 @@ import by.overpas.notes.DefaultRootComponent.Config
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import dev.zacsweers.metro.createGraphFactory
+import kotlin.reflect.KClass
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 import kotlin.test.assertSame
 
 internal class DefaultRootChildFactoryTest {
@@ -17,14 +19,16 @@ internal class DefaultRootChildFactoryTest {
         )
     private val noteListChild = RootComponent.Child.NoteList(FakeNoteListComponent())
     private val noteDetailChild = RootComponent.Child.NoteDetail(FakeNoteDetailComponent())
-    private val builtNoteIds = mutableListOf<Long>()
+    private val builtConfigs = mutableListOf<Config>()
 
     private val sut = DefaultRootChildFactory(
-        noteListChildBuilder = RootChildBuilder { _, _, _ -> noteListChild },
-        noteDetailChildBuilder = RootChildBuilder { config, _, _ ->
-            builtNoteIds += config.noteId
-            noteDetailChild
-        },
+        childBuilders = mapOf<KClass<*>, RootChildBuilder>(
+            Config.NoteList::class to RootChildBuilder { _, _, _ -> noteListChild },
+            Config.NoteDetail::class to RootChildBuilder { config, _, _ ->
+                builtConfigs += config
+                noteDetailChild
+            },
+        ),
     )
 
     @Test
@@ -50,8 +54,8 @@ internal class DefaultRootChildFactoryTest {
     }
 
     @Test
-    fun `NoteDetail config passes its note id to the builder`() {
-        val expected = listOf(7L)
+    fun `NoteDetail config is passed to the builder`() {
+        val expected = listOf<Config>(Config.NoteDetail(noteId = 7L))
 
         sut.create(
             config = Config.NoteDetail(noteId = 7L),
@@ -59,6 +63,23 @@ internal class DefaultRootChildFactoryTest {
             rootGraphProviders = rootGraphProviders,
         )
 
-        assertEquals(expected, builtNoteIds)
+        assertEquals(expected, builtConfigs)
+    }
+
+    @Test
+    fun `an unregistered config fails`() {
+        val sut = DefaultRootChildFactory(
+            childBuilders = emptyMap(),
+        )
+
+        val actual = runCatching {
+            sut.create(
+                config = Config.NoteList,
+                componentContext = DefaultComponentContext(LifecycleRegistry()),
+                rootGraphProviders = rootGraphProviders,
+            )
+        }.exceptionOrNull()
+
+        assertIs<NoSuchElementException>(actual)
     }
 }

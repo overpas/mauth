@@ -43,8 +43,14 @@ object DbProviders {
     @Provides
     @GraphPrivate
     @SingleIn(AppScope::class)
-    internal fun queries(sqlDriver: SqlDriver): NoteEntriesQueries =
-        NotesDatabase(sqlDriver).noteEntriesQueries
+    internal fun database(sqlDriver: SqlDriver): NotesDatabase =
+        NotesDatabase(sqlDriver)
+
+    @Provides
+    @GraphPrivate
+    @SingleIn(AppScope::class)
+    internal fun queries(database: NotesDatabase): NoteEntriesQueries =
+        database.noteEntriesQueries
 
     @Provides
     @SingleIn(AppScope::class)

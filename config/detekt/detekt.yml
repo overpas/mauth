@@ -147,6 +147,9 @@ mauth:
     active: true
     severity: 'warning'
     composableAnnotations: ['Composable']
+  NonInjectedDependency:
+    active: true
+    providerAnnotations: ['Provides', 'Binds']
   PreviewInTest:
     active: true
     includes: ['**/test/**', '**/*Test/**', '**/ui-test/**']
