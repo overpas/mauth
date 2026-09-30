@@ -25,30 +25,43 @@ internal interface AppGraphProviders :
 
     @Provides
     @SingleIn(AppScope::class)
-    fun rootChildFactory(): RootChildFactory<Config> =
+    fun noteListChildBuilder(): RootChildBuilder<Config.NoteList> =
+        RootChildBuilder { _, componentContext, rootGraphProviders ->
+            RootComponent.Child.NoteList(
+                component = createGraphFactory<NoteListGraph.Factory>()
+                    .create(
+                        dependencies = this,
+                        rootDependencies = rootGraphProviders,
+                    )
+                    .componentFactory
+                    .create(componentContext),
+            )
+        }
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun noteDetailChildBuilder(): RootChildBuilder<Config.NoteDetail> =
+        RootChildBuilder { config, componentContext, rootGraphProviders ->
+            RootComponent.Child.NoteDetail(
+                component = createGraphFactory<NoteDetailGraph.Factory>()
+                    .create(
+                        dependencies = this,
+                        rootDependencies = rootGraphProviders,
+                    )
+                    .componentFactory
+                    .create(componentContext, config.noteId),
+            )
+        }
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun rootChildFactory(
+        noteListChildBuilder: RootChildBuilder<Config.NoteList>,
+        noteDetailChildBuilder: RootChildBuilder<Config.NoteDetail>,
+    ): RootChildFactory<Config> =
         DefaultRootChildFactory(
-            noteListChildBuilder = RootChildBuilder { _, componentContext, rootGraphProviders ->
-                RootComponent.Child.NoteList(
-                    component = createGraphFactory<NoteListGraph.Factory>()
-                        .create(
-                            dependencies = this,
-                            rootDependencies = rootGraphProviders,
-                        )
-                        .componentFactory
-                        .create(componentContext),
-                )
-            },
-            noteDetailChildBuilder = RootChildBuilder { config, componentContext, rootGraphProviders ->
-                RootComponent.Child.NoteDetail(
-                    component = createGraphFactory<NoteDetailGraph.Factory>()
-                        .create(
-                            dependencies = this,
-                            rootDependencies = rootGraphProviders,
-                        )
-                        .componentFactory
-                        .create(componentContext, config.noteId),
-                )
-            },
+            noteListChildBuilder = noteListChildBuilder,
+            noteDetailChildBuilder = noteDetailChildBuilder,
         )
 
     @Provides
