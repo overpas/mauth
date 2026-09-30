@@ -13,9 +13,12 @@ import by.overpas.notes.feature.note.detail.di.NoteDetailGraph
 import by.overpas.notes.feature.note.list.di.NoteListAppDependencies
 import by.overpas.notes.feature.note.list.di.NoteListGraph
 import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ClassKey
+import dev.zacsweers.metro.IntoMap
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import dev.zacsweers.metro.createGraphFactory
+import kotlin.reflect.KClass
 
 internal interface AppGraphProviders :
     RootDependencies,
@@ -24,8 +27,10 @@ internal interface AppGraphProviders :
     AddNoteAppDependencies {
 
     @Provides
+    @IntoMap
+    @ClassKey(Config.NoteList::class)
     @SingleIn(AppScope::class)
-    fun noteListChildBuilder(): RootChildBuilder<Config.NoteList> =
+    fun noteListChildBuilder(): RootChildBuilder =
         RootChildBuilder { _, componentContext, rootGraphProviders ->
             RootComponent.Child.NoteList(
                 component = createGraphFactory<NoteListGraph.Factory>()
@@ -39,9 +44,12 @@ internal interface AppGraphProviders :
         }
 
     @Provides
+    @IntoMap
+    @ClassKey(Config.NoteDetail::class)
     @SingleIn(AppScope::class)
-    fun noteDetailChildBuilder(): RootChildBuilder<Config.NoteDetail> =
+    fun noteDetailChildBuilder(): RootChildBuilder =
         RootChildBuilder { config, componentContext, rootGraphProviders ->
+            check(config is Config.NoteDetail)
             RootComponent.Child.NoteDetail(
                 component = createGraphFactory<NoteDetailGraph.Factory>()
                     .create(
@@ -55,13 +63,9 @@ internal interface AppGraphProviders :
 
     @Provides
     @SingleIn(AppScope::class)
-    fun rootChildFactory(
-        noteListChildBuilder: RootChildBuilder<Config.NoteList>,
-        noteDetailChildBuilder: RootChildBuilder<Config.NoteDetail>,
-    ): RootChildFactory<Config> =
+    fun rootChildFactory(childBuilders: Map<KClass<*>, RootChildBuilder>): RootChildFactory<Config> =
         DefaultRootChildFactory(
-            noteListChildBuilder = noteListChildBuilder,
-            noteDetailChildBuilder = noteDetailChildBuilder,
+            childBuilders = childBuilders,
         )
 
     @Provides

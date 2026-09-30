@@ -4,10 +4,10 @@ import by.overpas.notes.DefaultRootComponent.Config
 import by.overpas.notes.di.RootGraphProviders
 import com.arkivanov.decompose.ComponentContext
 
-internal fun interface RootChildBuilder<in C : Config> {
+internal fun interface RootChildBuilder {
 
     fun build(
-        config: C,
+        config: Config,
         componentContext: ComponentContext,
         rootGraphProviders: RootGraphProviders,
     ): RootComponent.Child
