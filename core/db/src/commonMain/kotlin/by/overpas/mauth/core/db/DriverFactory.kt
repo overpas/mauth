@@ -4,5 +4,5 @@ import app.cash.sqldelight.db.SqlDriver
 
 internal expect class DriverFactory {
 
-    fun create(): SqlDriver
+    suspend fun create(): SqlDriver
 }

@@ -5,6 +5,8 @@ import app.cash.sqldelight.coroutines.mapToList
 import by.overpas.mauth.core.otp.OtpInfo
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
@@ -19,22 +21,21 @@ interface OtpDb {
 }
 
 internal class SqliteOtpDb(
-    private val otpEntriesQueries: OtpEntriesQueries,
+    private val otpEntriesQueries: suspend () -> OtpEntriesQueries,
     private val mapper: OtpEntryMapper,
     private val ioDispatcher: CoroutineDispatcher,
     private val computationDispatcher: CoroutineDispatcher,
 ) : OtpDb {
 
     override fun all(): Flow<List<OtpInfo>> =
-        otpEntriesQueries.getAllOtpEntries()
-            .asFlow()
+        flow { emitAll(otpEntriesQueries().getAllOtpEntries().asFlow()) }
             .mapToList(ioDispatcher)
             .map { list -> list.mapNotNull(mapper::map) }
             .flowOn(computationDispatcher)
 
     override suspend fun getAll(): List<OtpInfo> =
         withContext(ioDispatcher) {
-            otpEntriesQueries.getAllOtpEntries()
+            otpEntriesQueries().getAllOtpEntries()
                 .executeAsList()
                 .mapNotNull(mapper::map)
         }
@@ -42,7 +43,7 @@ internal class SqliteOtpDb(
     override suspend fun insert(otpInfo: OtpInfo): Long =
         withContext(ioDispatcher) {
             with(mapper.map(otpInfo)) {
-                otpEntriesQueries.insertOtpEntry(
+                otpEntriesQueries().insertOtpEntry(
                     id = id,
                     otpType = otpType,
                     name = name,

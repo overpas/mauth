@@ -31,7 +31,7 @@ class SqliteOtpDbTest {
     private val testDispatcher = UnconfinedTestDispatcher()
 
     private val sut = SqliteOtpDb(
-        otpEntriesQueries = queries,
+        otpEntriesQueries = { queries },
         mapper = mapper,
         ioDispatcher = testDispatcher,
         computationDispatcher = testDispatcher,

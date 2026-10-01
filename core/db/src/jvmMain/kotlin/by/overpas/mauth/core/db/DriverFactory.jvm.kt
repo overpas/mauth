@@ -15,7 +15,7 @@ internal actual class DriverFactory(
     private val dbFileName: String,
 ) {
 
-    actual fun create(): SqlDriver {
+    actual suspend fun create(): SqlDriver {
         val appDataPath = appDataPathProvider()
         File(appDataPath).mkdirs()
         val dbPath = "$appDataPath${separator}$dbFileName"
