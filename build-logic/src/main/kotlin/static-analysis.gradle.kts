@@ -16,7 +16,7 @@ detekt {
 }
 
 dependencies {
-    detektPlugins(project(":detekt-rules"))
+    detektPlugins(fileTree(rootProject.layout.projectDirectory.dir("config/detekt/plugins")) { include("*.jar") })
 
     detektPlugins(libs.detekt.compose.rules)
     detektPlugins(libs.detekt.ktlint.wrapper)

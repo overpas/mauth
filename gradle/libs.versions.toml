@@ -96,10 +96,8 @@ encoding-base32 = { module = "io.matthewnelson.encoding:base32", version.ref = "
 ultron-compose = { module = "com.atiurin:ultron-compose", version.ref = "ultron" }
 ultron-allure = { module = "com.atiurin:ultron-allure", version.ref = "ultron" }
 okio = { module = "com.squareup.okio:okio", version.ref = "okio" }
-detekt-api = { module = "dev.detekt:detekt-api", version.ref = "detekt" }
 detekt-compose-rules = { module = "io.nlopez.compose.rules:detekt", version.ref = "compose-rules" }
 detekt-ktlint-wrapper = { module = "dev.detekt:detekt-rules-ktlint-wrapper", version.ref = "detekt" }
-detekt-test = { module = "dev.detekt:detekt-test", version.ref = "detekt" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
