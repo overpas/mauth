@@ -1,7 +1,6 @@
 package by.overpas.mauth.core.db.di
 
 import app.cash.sqldelight.db.QueryResult
-import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.db.SqlSchema
 import by.overpas.mauth.core.arch.di.ComputationDispatcher
 import by.overpas.mauth.core.arch.di.IoDispatcher
@@ -9,7 +8,6 @@ import by.overpas.mauth.core.db.DriverFactory
 import by.overpas.mauth.core.db.IdGenerator
 import by.overpas.mauth.core.db.OtpDb
 import by.overpas.mauth.core.db.OtpEntriesDatabase
-import by.overpas.mauth.core.db.OtpEntriesQueries
 import by.overpas.mauth.core.db.OtpEntryMapper
 import by.overpas.mauth.core.db.SqliteOtpDb
 import by.overpas.mauth.core.db.UuidIdGenerator
@@ -42,31 +40,25 @@ object DbProviders {
     @Provides
     @GraphPrivate
     @SingleIn(AppScope::class)
-    internal fun sqlDriver(driverFactory: DriverFactory): SqlDriver =
-        driverFactory.create()
-
-    @Provides
-    @GraphPrivate
-    @SingleIn(AppScope::class)
-    internal fun database(sqlDriver: SqlDriver): OtpEntriesDatabase =
-        OtpEntriesDatabase(sqlDriver)
-
-    @Provides
-    @GraphPrivate
-    @SingleIn(AppScope::class)
-    internal fun codeEntriesQueries(database: OtpEntriesDatabase): OtpEntriesQueries =
-        database.otpEntriesQueries
+    internal fun otpEntriesQueriesProvider(
+        driverFactory: DriverFactory,
+        @IoDispatcher ioDispatcher: CoroutineDispatcher,
+    ): OtpEntriesQueriesProvider =
+        OtpEntriesQueriesProvider(
+            driverFactory = driverFactory,
+            ioDispatcher = ioDispatcher,
+        )
 
     @Provides
     @SingleIn(AppScope::class)
-    fun otpEntries(
-        queries: OtpEntriesQueries,
+    internal fun otpEntries(
+        queriesProvider: OtpEntriesQueriesProvider,
         mapper: OtpEntryMapper,
         @IoDispatcher ioDispatcher: CoroutineDispatcher,
         @ComputationDispatcher computationDispatcher: CoroutineDispatcher,
     ): OtpDb =
         SqliteOtpDb(
-            otpEntriesQueries = queries,
+            otpEntriesQueries = queriesProvider::get,
             mapper = mapper,
             ioDispatcher = ioDispatcher,
             computationDispatcher = computationDispatcher,
