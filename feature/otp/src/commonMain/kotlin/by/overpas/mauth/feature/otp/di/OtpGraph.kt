@@ -6,7 +6,7 @@ import dev.zacsweers.metro.Includes
 
 @DependencyGraph(
     scope = OtpScope::class,
-    bindingContainers = [OtpProviders::class, OtpBindings::class],
+    bindingContainers = [OtpProviders::class, OtpBindings::class, DeleteOtpBindings::class],
 )
 interface OtpGraph {
 

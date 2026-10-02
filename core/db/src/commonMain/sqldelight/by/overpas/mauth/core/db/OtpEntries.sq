@@ -48,3 +48,7 @@ incrementOtpUsageCountById:
 UPDATE OtpEntry
 SET usageCount = ((SELECT usageCount FROM OtpEntry WHERE id = ?) + 1)
 WHERE id = ?;
+
+deleteOtpEntryById:
+DELETE FROM OtpEntry
+WHERE id = ?;

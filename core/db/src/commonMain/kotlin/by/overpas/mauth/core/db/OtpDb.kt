@@ -18,6 +18,8 @@ interface OtpDb {
     suspend fun getAll(): List<OtpInfo>
 
     suspend fun insert(otpInfo: OtpInfo): Long
+
+    suspend fun delete(id: String)
 }
 
 internal class SqliteOtpDb(
@@ -58,4 +60,10 @@ internal class SqliteOtpDb(
                 ).await()
             }
         }
+
+    override suspend fun delete(id: String) {
+        withContext(ioDispatcher) {
+            otpEntriesQueries().deleteOtpEntryById(id).await()
+        }
+    }
 }
