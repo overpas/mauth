@@ -18,6 +18,7 @@ kotlin {
             implementation(projects.core.db)
             implementation(projects.core.otp)
             implementation(projects.core.platform)
+            implementation(projects.core.strings)
             implementation(projects.feature.otp.tags)
 
             implementation(libs.androidx.lifecycle.runtime.compose)

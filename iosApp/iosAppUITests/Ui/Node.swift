@@ -21,6 +21,12 @@ struct Node {
     }
 
     @discardableResult
+    func longPress() -> Node {
+        awaitHittable().press(forDuration: 1)
+        return self
+    }
+
+    @discardableResult
     func typeText(_ text: String) -> Node {
         awaitHittable().tap()
         XCUIApplication().typeText(text)
@@ -36,6 +42,12 @@ struct Node {
     @discardableResult
     func assertTextIsNotEmpty() -> Node {
         awaitMatching(NSPredicate(format: "label.length > 0"), "never showed a non-empty text")
+        return self
+    }
+
+    @discardableResult
+    func assertDoesNotExist() -> Node {
+        awaitMatching(NSPredicate(format: "exists == false"), "still exists")
         return self
     }
 

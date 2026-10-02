@@ -36,6 +36,17 @@ class OtpUiTest : ComposeUiTestBase() {
                                     counter = 42L,
                                 ),
                             ),
+                            OtpInfo(
+                                id = "second-id",
+                                name = "second-name",
+                                issuer = "second-issuer",
+                                config = HotpConfig(
+                                    hashingAlgorithm = HashingAlgorithm.SHA1,
+                                    digits = 6,
+                                    secret = Secret("Hello, world!".encodeToByteArray()),
+                                    counter = 43L,
+                                ),
+                            ),
                         ),
                     ),
                     mainDispatcher = Dispatchers.Main,
@@ -51,6 +62,20 @@ class OtpUiTest : ComposeUiTestBase() {
                 setContent(component)
 
                 assertFirstOtpEquals("439256")
+            }
+        }
+
+    @Test
+    fun deletedOtpIsRemoved() =
+        runUltronUiTest {
+            with(OtpPage) {
+                setContent(component)
+
+                longClickFirstOtp()
+                clickDeleteMenuItem()
+                clickDeleteConfirmButton()
+
+                assertFirstOtpEquals("208805")
             }
         }
 }

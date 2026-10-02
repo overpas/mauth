@@ -22,4 +22,7 @@ class FakeOtpDb(entries: List<OtpInfo> = emptyList()) : OtpDb {
         entries += otpInfo
         return 1L
     }
+
+    override suspend fun delete(id: String) =
+        Unit
 }

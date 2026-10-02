@@ -15,4 +15,7 @@ class FakeOtpDb(private val entries: List<OtpInfo> = emptyList()) : OtpDb {
 
     override suspend fun insert(otpInfo: OtpInfo): Long =
         entries.size.toLong()
+
+    override suspend fun delete(id: String) =
+        Unit
 }

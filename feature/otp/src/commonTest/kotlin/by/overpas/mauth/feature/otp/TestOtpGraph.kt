@@ -10,6 +10,8 @@ interface TestOtpGraph {
 
     fun inject(test: OtpStoreTest)
 
+    fun inject(test: DeleteOtpStoreTest)
+
     @DependencyGraph.Factory
     fun interface Factory {
 

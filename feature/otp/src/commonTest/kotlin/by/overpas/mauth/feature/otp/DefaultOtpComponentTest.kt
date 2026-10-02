@@ -12,6 +12,8 @@ import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.createDynamicGraphFactory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -27,10 +29,12 @@ internal class DefaultOtpComponentTest {
     private val testDispatcher = StandardTestDispatcher()
     private val storeFactory = DefaultStoreFactory()
     private val componentContext = DefaultComponentContext(LifecycleRegistry())
+    private val deleteOtpState = MutableStateFlow<DeleteOtpStore.State>(DeleteOtpStore.State.Idle)
     private val graph = createDynamicGraphFactory<OtpGraph.Factory>(
         FakeBindings(
             storeFactory = storeFactory,
             state = OtpStore.State(listOf(OtpItem(id = "id", code = "123456"))),
+            deleteOtpState = deleteOtpState,
         ),
     )
         .create(
@@ -64,10 +68,39 @@ internal class DefaultOtpComponentTest {
             assertEquals(expected, actual)
         }
 
+    @Test
+    fun `state contains menu otp id from delete store`() =
+        runTest(testDispatcher) {
+            deleteOtpState.value = DeleteOtpStore.State.Menu(otpId = "id")
+            val expected = OtpState(
+                otps = listOf(OtpItem(id = "id", code = "123456")),
+                menuOtpId = "id",
+            )
+
+            val actual = sut.state.collectCurrentOnBackground().last()
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `state shows delete confirmation from delete store`() =
+        runTest(testDispatcher) {
+            deleteOtpState.value = DeleteOtpStore.State.Confirmation(otpId = "id")
+            val expected = OtpState(
+                otps = listOf(OtpItem(id = "id", code = "123456")),
+                isDeleteConfirmationShown = true,
+            )
+
+            val actual = sut.state.collectCurrentOnBackground().last()
+
+            assertEquals(expected, actual)
+        }
+
     @BindingContainer
     class FakeBindings(
         private val storeFactory: StoreFactory,
         private val state: OtpStore.State,
+        private val deleteOtpState: StateFlow<DeleteOtpStore.State>,
     ) {
 
         @Provides
@@ -76,6 +109,16 @@ internal class DefaultOtpComponentTest {
                 storeFactory.create(
                     name = "TestOtpStore",
                     initialState = state,
+                    executorFactory = coroutineExecutorFactory { },
+                )
+            }
+
+        @Provides
+        fun testDeleteOtpStoreFactory(): DeleteOtpStoreFactory =
+            DeleteOtpStoreFactory {
+                storeFactory.create(
+                    name = "TestDeleteOtpStore",
+                    initialState = deleteOtpState.value,
                     executorFactory = coroutineExecutorFactory { },
                 )
             }

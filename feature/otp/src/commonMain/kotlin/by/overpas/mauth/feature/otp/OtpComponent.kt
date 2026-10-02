@@ -13,13 +13,21 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
 interface OtpComponent {
 
     val state: StateFlow<OtpState>
+
+    fun onLongClick(otpId: String)
+
+    fun onDeleteClick()
+
+    fun onDeleteConfirm()
+
+    fun onDismiss()
 
     interface Factory {
 
@@ -32,6 +40,7 @@ interface OtpComponent {
 internal class DefaultOtpComponent(
     @Assisted componentContext: ComponentContext,
     otpStoreFactory: OtpStoreFactory,
+    deleteOtpStoreFactory: DeleteOtpStoreFactory,
     @ComputationDispatcher computationDispatcher: CoroutineDispatcher,
 ) : OtpComponent,
     ComponentContext by componentContext {
@@ -40,10 +49,39 @@ internal class DefaultOtpComponent(
         otpStoreFactory.create(autoInit = true)
     }
 
-    override val state: StateFlow<OtpState> = otpStore.stateFlow
-        .map { state -> OtpState(otps = state.otps) }
-        .flowOn(computationDispatcher)
-        .stateIn(instanceScope, componentSharing, OtpState(emptyList()))
+    private val deleteOtpStore = instanceKeeper.getStore {
+        deleteOtpStoreFactory.create()
+    }
+
+    override val state: StateFlow<OtpState> =
+        combine(otpStore.stateFlow, deleteOtpStore.stateFlow) { otpState, deleteOtpState ->
+            OtpState(
+                otps = otpState.otps,
+                menuOtpId = when (deleteOtpState) {
+                    is DeleteOtpStore.State.Menu -> deleteOtpState.otpId
+                    DeleteOtpStore.State.Idle, is DeleteOtpStore.State.Confirmation -> null
+                },
+                isDeleteConfirmationShown = deleteOtpState is DeleteOtpStore.State.Confirmation,
+            )
+        }
+            .flowOn(computationDispatcher)
+            .stateIn(instanceScope, componentSharing, OtpState(emptyList()))
+
+    override fun onLongClick(otpId: String) {
+        deleteOtpStore.accept(DeleteOtpStore.Intent.OnLongClick(otpId))
+    }
+
+    override fun onDeleteClick() {
+        deleteOtpStore.accept(DeleteOtpStore.Intent.OnDeleteClick)
+    }
+
+    override fun onDeleteConfirm() {
+        deleteOtpStore.accept(DeleteOtpStore.Intent.OnDeleteConfirm)
+    }
+
+    override fun onDismiss() {
+        deleteOtpStore.accept(DeleteOtpStore.Intent.OnDismiss)
+    }
 
     @AssistedFactory
     internal abstract class Factory : OtpComponent.Factory {
@@ -62,4 +100,16 @@ class PreviewOtpComponent : OtpComponent {
             ),
         ),
     )
+
+    override fun onLongClick(otpId: String) =
+        Unit
+
+    override fun onDeleteClick() =
+        Unit
+
+    override fun onDeleteConfirm() =
+        Unit
+
+    override fun onDismiss() =
+        Unit
 }

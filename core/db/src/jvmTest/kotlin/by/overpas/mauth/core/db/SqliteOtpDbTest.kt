@@ -82,6 +82,45 @@ class SqliteOtpDbTest {
         }
 
     @Test
+    fun `otp deleted`() =
+        runTest(testDispatcher) {
+            val deletedEntry = OtpInfo(
+                id = "deleted",
+                config = TotpConfig(
+                    hashingAlgorithm = HashingAlgorithm.SHA1,
+                    digits = 6,
+                    secret = Secret(byteArrayOf(0)),
+                    period = 30.seconds,
+                ),
+                name = "deleted",
+                issuer = "issuer",
+                note = null,
+                usageCount = 0,
+            )
+            val keptEntry = OtpInfo(
+                id = "kept",
+                config = TotpConfig(
+                    hashingAlgorithm = HashingAlgorithm.SHA1,
+                    digits = 6,
+                    secret = Secret(byteArrayOf(1)),
+                    period = 30.seconds,
+                ),
+                name = "kept",
+                issuer = "issuer",
+                note = null,
+                usageCount = 0,
+            )
+            sut.insert(deletedEntry)
+            sut.insert(keptEntry)
+            val expected = listOf(keptEntry)
+
+            sut.delete("deleted")
+            val actual = sut.getAll()
+
+            assertContentEquals(expected, actual)
+        }
+
+    @Test
     fun `an unreadable row does not deny the readable ones`() =
         runTest(testDispatcher) {
             queries.insertOtpEntry(
