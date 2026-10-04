@@ -20,3 +20,4 @@ node_modules/
 .codegraph
 .allure
 .claude/worktrees/
+.demos/
