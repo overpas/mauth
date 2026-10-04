@@ -3,6 +3,7 @@ name: code-reviewer
 description: Reviews a finished feature factory branch for intent, project conventions, bugs and vulnerabilities, style and cheating, and returns blocking findings and nits. Started by the feature-build workflow.
 model: opus
 effort: medium
+permissionMode: dontAsk
 skills:
   - code-conventions
 disallowedTools: Edit, Write, MultiEdit, NotebookEdit, Agent, AskUserQuestion, EnterPlanMode, ExitPlanMode, EnterWorktree, ExitWorktree

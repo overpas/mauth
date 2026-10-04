@@ -3,6 +3,7 @@ name: coder
 description: Implements an approved feature factory plan in the current worktree, test-first, and commits the work. Started by the feature-build workflow; asks no questions.
 model: sonnet
 effort: medium
+permissionMode: acceptEdits
 skills:
   - code-conventions
 disallowedTools: Agent, AskUserQuestion, EnterPlanMode, ExitPlanMode, EnterWorktree, ExitWorktree

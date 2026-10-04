@@ -3,6 +3,7 @@ name: verifier
 description: Runs the feature factory gate runner exactly as its prompt gives and returns the gate results without change. Started by the feature-build workflow.
 model: haiku
 effort: low
+permissionMode: dontAsk
 tools: Bash
 hooks:
   PreToolUse:

@@ -3,6 +3,7 @@ name: demo
 description: Builds the local HTML demo of a finished feature factory branch, with videos and screenshots from the Android emulator and the iOS simulator. Started by the feature-build workflow.
 model: sonnet
 effort: medium
+permissionMode: acceptEdits
 disallowedTools: Agent, AskUserQuestion, EnterPlanMode, ExitPlanMode, EnterWorktree, ExitWorktree
 hooks:
   PreToolUse:
