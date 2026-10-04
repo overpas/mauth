@@ -19,6 +19,7 @@
 
 - Write any comments in the code
 - Suppress any static analysis findings with `@Suppress` and don't baseline them
+- Weaken detekt rules configuration without explicit user request
 
 ## Git
 
