@@ -12,7 +12,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import by.overpas.mauth.core.strings.Res
 import by.overpas.mauth.core.strings.otp_delete_dialog_cancel_label
@@ -56,7 +55,6 @@ private fun OtpContent(
             Box {
                 Text(
                     text = otp.code,
-                    textAlign = TextAlign.Center,
                     modifier = Modifier
                         .testTag(OtpTags.code(index))
                         .combinedClickable(

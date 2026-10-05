@@ -10,8 +10,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
+import by.overpas.mauth.core.design.theme.Dimens
+import by.overpas.mauth.core.design.ui.SingleLineText
 
 private const val ADD_ICON = "+"
 
@@ -39,13 +39,11 @@ internal fun NoteRow(
             .fillMaxWidth()
             .clickable(onClick = onClick),
     ) {
-        Text(
+        SingleLineText(
             text = content,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .padding(Dimens.spacingMedium),
         )
         HorizontalDivider()
     }

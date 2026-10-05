@@ -12,8 +12,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import by.overpas.mauth.core.design.theme.Dimens
 import by.overpas.notes.core.strings.Res
 import by.overpas.notes.core.strings.add_note_content_placeholder
 import by.overpas.notes.core.strings.add_note_save_button_label
@@ -49,7 +49,7 @@ private fun AddNoteContent(
         onDismissRequest = onDismiss,
         modifier = modifier.testTag(AddNoteTags.ROOT_CONTAINER),
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(Dimens.spacingMedium)) {
             TextField(
                 value = state.content,
                 onValueChange = onContentChange,
@@ -62,7 +62,7 @@ private fun AddNoteContent(
                 onClick = onSaveClick,
                 enabled = state.isSaveEnabled,
                 modifier = Modifier
-                    .padding(top = 16.dp)
+                    .padding(top = Dimens.spacingMedium)
                     .testTag(AddNoteTags.SAVE_BUTTON),
             ) {
                 Text(text = stringResource(Res.string.add_note_save_button_label))
