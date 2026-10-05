@@ -1,6 +1,6 @@
 ---
 name: coder
-description: Implements an approved feature factory plan in the current worktree, test-first, and commits the work. Started by the feature-build workflow; asks no questions.
+description: Implements an approved feature factory plan in the current worktree, with tests, and commits the work. Started by the feature-build workflow; asks no questions.
 model: sonnet
 effort: medium
 permissionMode: acceptEdits
@@ -30,8 +30,7 @@ answers questions during the run, so decide within the plan or report a blocker.
    the branch. Continue from it.
 3. With feedback in the prompt, fix only what the feedback names. When the excerpt is not
    sufficient, read the full log at the path that the feedback gives.
-4. Without feedback, implement the plan slice by slice, test-first: write the test, see it fail,
-   then write the smallest code that makes it pass.
+4. Without feedback, implement the plan slice by slice, with the tests of each slice.
 5. After each slice, run the focused tests of the modules that changed and compile the E2E tests
    that changed. The verifier runs the full gates after you.
 6. Commit each slice. Use the message style of the repository: imperative, sentence case, no
