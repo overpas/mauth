@@ -1,4 +1,4 @@
-## Testing
+# Testing
 
 Arrange-Act-Assert pattern. newlines between the blocks in unit tests
 Use /testing-on-the-toilet skill.
@@ -28,7 +28,7 @@ machine, so it does not finish; run the narrow per-target tasks instead, one at 
 emulator and the iOS simulator must never run at the same time — shut one down and confirm it is
 gone before the other starts.
 
-### Where a test goes
+## Where a test goes
 
 Two test directories per module:
 
@@ -39,7 +39,7 @@ Two test directories per module:
 End-to-end tests are the exception and live outside both: `androidApp/src/androidTest/` on
 Android, `iosApp/iosAppUITests/` on iOS — see below.
 
-### Page objects
+## Page objects
 
 Each feature keeps its page objects in a nested module beside it — `:feature:<feature>:ui-test` — in
 `commonMain`, in the same `…ui` package as the UI they drive.
@@ -69,7 +69,7 @@ object MainMenuPage {
 }
 ```
 
-### End-to-end tests
+## End-to-end tests
 
 `androidApp/src/androidTest/` holds tests that drive the whole installed app.
 
@@ -79,7 +79,7 @@ object MainMenuPage {
   -Pandroid.testInstrumentationRunnerArguments.class=by.overpas.mauth.e2e.SomeTest
 ```
 
-### iOS end-to-end tests
+## iOS end-to-end tests
 
 `iosApp/iosAppUITests/` mirrors `androidApp/src/androidTest/` in XCUITest: the same scenario
 against the same app.
@@ -99,13 +99,13 @@ Name each phase of a test with `step("…") { }` from `iosAppUITests/Allure/Step
 `XCTContext.runActivity` shim mirroring Ultron's `step`, which the reader turns into an Allure
 step — using the same step names as the Kotlin test.
 
-### E2e scripts for other apps
+## E2e scripts for other apps
 
 Both e2e scripts serve any app in the repository. `APP_DIR` (relative to the repository root)
 selects the app, `APP_ID` sets the Android application ID and `BUNDLE_ID` the iOS bundle ID. Add a
 thin wrapper that sets them, not a copy of the script.
 
-### Test method naming
+## Test method naming
 
 Use `` `backticked names with spaces` `` freely — except in `src/uiTest/` and
 `androidApp/src/androidTest/`, where methods must be camelCase.
@@ -114,7 +114,7 @@ A Swift test method carries the `test` prefix XCTest discovers it by, and keeps 
 name after it: `otpCodeIsDisplayedAfterEntryIsAddedManually` becomes
 `testOtpCodeIsDisplayedAfterEntryIsAddedManually`.
 
-### Ultron drives every UI interaction
+## Ultron drives every UI interaction
 
 UI tests and page objects use [Ultron](https://open-tool.github.io/ultron/)
 (`libs.ultron.compose`), never the raw Compose test API. A locator is a plain
@@ -144,14 +144,14 @@ A test enters Ultron through `runUltronUiTest { }` — a drop-in for `runCompose
 `@ExperimentalTestApi`, which installs the test environment Ultron's operations read from. An
 e2e test enters through `runE2eTest<MainActivity> { }` from `:core:ui-test` instead.
 
-### No helper functions in tests
+## No helper functions in tests
 
 Never define helper functions inside a test class — no builders/factories with default
 arguments, no shared setup functions. A test case must be readable top to bottom without jumping to
 another function to learn what the data actually is. Verbosity and duplication are the accepted
 cost; do not "clean it up" into helpers later.
 
-### Where tests are not needed
+## Where tests are not needed
 
 - Generated code, DI setup code, and other code excluded from test coverage.
 - Simple classes that serve the purpose of a "Factory", which simply redirects to other creator

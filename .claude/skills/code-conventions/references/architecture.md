@@ -1,4 +1,4 @@
-## Architecture
+# Architecture
 
 This is a **Kotlin Multiplatform** project with **Compose Multiplatform** for shared UI across
 Android, iOS, and Desktop.
@@ -8,8 +8,8 @@ mauth/
 ├── shared/                      # app shell: App(), root navigation (Decompose), root DI graph
 ├── core/                        # reusable libraries
 │   ├── arch/                    # UDF primitives: handler types, executor, main-thread state scope
-│   ├── db/                      # stored OTP entries: SQLite schema, drivers, entry store
-│   ├── design/                  # shared input controls: validated text field, enum dropdown
+│   ├── db/                      # DB: SQLite schema, drivers, entry store
+│   ├── design/                  # design system: themes, typography, icons, reusable UI components
 │   ├── otp/                     # HOTP and TOTP generation, Secret, Base32 decoding
 │   ├── platform/                # current platform and per-target services
 │   ├── strings/                 # all user-visible strings as Compose resources
@@ -31,7 +31,7 @@ mauth/
     └── libs.versions.toml       # single source of truth for all dependency versions
 ```
 
-### Navigation
+## Navigation
 
 To handle user navigation to certain UI elements/screens/bottom sheets/dialogs and back use
 `Navigator` concept. The `Navigator` interface is typically declared in feature dependencies, and
@@ -53,7 +53,7 @@ internal class RootFeatureXNavigator(
 }
 ```
 
-### Feature
+## Feature
 
 A feature is three Gradle modules — the feature itself, a nested `tags` module (test tags) and a
 nested `ui-test` module (page objects).
@@ -107,3 +107,25 @@ MviKotlin permits state changes on the main thread only. Handlers therefore work
 `SafeCoroutineExecutorScope` from `:core:arch`, which reads the state and moves every
 dispatch, forward and publish onto the main thread. Do the work on any dispatcher you need,
 then go through that scope to change the state.
+
+### Feature UI
+
+Feature UI is typically implemented by 1-2 parts:
+
+- `<feature>Ui.kt` - the semantic skeleton of the feature, its layout.
+- `<feature>Components.kt` - the UI components comprising the feature layout.
+
+Important: the `<feature>Components.kt` only delegate to design system components and combine them,
+never implement the UI details, which is the design system responsibility.
+
+Distinguishing between feature UI and design system responsibilities:
+
+| Design system                    | Feature UI                                     |
+|----------------------------------|------------------------------------------------|
+| Colors                           | UI skeleton combining design system components |
+| Fonts                            | Handling callbacks, e.g. `onClick`             |
+| Dimensions                       | Supplying actual string resources              |
+| Styles                           | Supplying test tags                            |
+| `androidx.compose.ui.graphics.*` |                                                |
+| `androidx.compose.ui.draw.*`     |                                                |
+| `androidx.compose.ui.layout.*`   |                                                |
