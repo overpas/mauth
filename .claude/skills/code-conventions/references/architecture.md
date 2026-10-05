@@ -68,7 +68,7 @@ feature/<path>/
     handlers/                    one handler per Intent and per Action
     di/                          scope, dependency interfaces, bindings, graph
     ui/<Feature>Ui.kt            the composable UI of the feature
-    ui/<Feature>Components.kt    private composables of that UI
+    ui/<Feature>Components.kt    internal composables and type-to-text mappings of that UI
   src/commonTest/                handler, component and pure-logic tests
   src/uiTest/                    UI tests and their fakes
   tags/…/ui/<Feature>Tags.kt
@@ -110,22 +110,30 @@ then go through that scope to change the state.
 
 ### Feature UI
 
-Feature UI is typically implemented by 1-2 parts:
+Feature UI has one or two files in the `ui` package:
 
-- `<feature>Ui.kt` - the semantic skeleton of the feature, its layout.
-- `<feature>Components.kt` - the UI components comprising the feature layout.
+- `<Feature>Ui.kt` — the public entry composable. It collects the component state and gives it,
+  with the component callbacks, to one private stateless `<Feature>Content`, the layout skeleton.
+- `<Feature>Components.kt` — optional. `internal` composables that set up one design system
+  component with feature data (tags, texts, allowed values), and mappings from feature types to
+  text.
 
-Important: the `<feature>Components.kt` only delegate to design system components and combine them,
-never implement the UI details, which is the design system responsibility.
+The design system is Material3 plus `:core:design`. Feature UI calls and combines its components.
+It never sets how they look. When a feature needs a look that the design system does not give, add
+it to `:core:design`.
 
-Distinguishing between feature UI and design system responsibilities:
-
-| Design system                    | Feature UI                                     |
-|----------------------------------|------------------------------------------------|
-| Colors                           | UI skeleton combining design system components |
-| Fonts                            | Handling callbacks, e.g. `onClick`             |
-| Dimensions                       | Supplying actual string resources              |
-| Styles                           | Supplying test tags                            |
-| `androidx.compose.ui.graphics.*` |                                                |
-| `androidx.compose.ui.draw.*`     |                                                |
-| `androidx.compose.ui.layout.*`   |                                                |
+| Concern         | Design system                                                     | Feature UI                                                                 |
+|-----------------|-------------------------------------------------------------------|----------------------------------------------------------------------------|
+| Color           | Color scheme, `Color(…)`, component colors                        | Picks a component or variant (`Button` or `TextButton`), never a color     |
+| Typography      | `TextStyle`, `FontFamily`, `fontSize`, `TextAlign`                | Picks a typography role, never builds a style                              |
+| Dimensions      | dp and sp values as `object` properties in `:core:design`         | Uses those properties for padding and spacing, never a `dp`/`sp` literal   |
+| Shape           | `RoundedCornerShape`, `shadow`, `border`, `clip`                  | —                                                                          |
+| Drawing         | `androidx.compose.ui.graphics.*`, `androidx.compose.ui.draw.*`    | —                                                                          |
+| Layout          | Custom layouts from `androidx.compose.ui.layout.*`                | Arranges with `androidx.compose.foundation.layout.*` and `verticalScroll`  |
+| Icons           | Glyphs as XML resources in `:core:design`                         | Picks the icon, supplies its content description                           |
+| Animation       | Durations, easing, enter and exit transitions                     | Shows or hides content from state                                          |
+| Input kind      | Mask character, keyboard type, line limit, error look of a kind   | Picks the kind: secret, number, multiline                                  |
+| Text            | Takes text as `String` parameters, holds no strings               | Calls `stringResource`, maps feature types and errors to text              |
+| Test tags       | Takes a tag parameter for each inner node                         | Supplies values from `<Feature>Tags`, tags its own nodes                   |
+| Events          | Exposes callbacks: `onClick`, `onValueChange`                     | Connects them to component methods, with no logic inside                   |
+| Component state | Shows the state it gets: `enabled`, `isError`, `expanded`         | Supplies it from the UI state, e.g. `enabled = state.isSaveEnabled`        |
