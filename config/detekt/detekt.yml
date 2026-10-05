@@ -110,6 +110,8 @@ overpas-compose:
     allowedImports:
       - 'androidx.compose.ui.graphics.vector.ImageVector'
       - 'androidx.compose.ui.graphics.painter.Painter'
+      - 'androidx.compose.ui.text.style.TextAlign'
+      - 'androidx.compose.ui.text.style.TextOverflow'
   ModifierChainWrapping:
     active: true
     chainStarts: ['Modifier', 'modifier']

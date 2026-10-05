@@ -129,7 +129,7 @@ it to `:core:design`.
 | Concern         | Design system                                                     | Feature UI                                                                 |
 |-----------------|-------------------------------------------------------------------|----------------------------------------------------------------------------|
 | Color           | Color scheme, `Color(…)`, component colors                        | Picks a component or variant (`Button` or `TextButton`), never a color     |
-| Typography      | `TextStyle`, `FontFamily`, `fontSize`, `TextAlign`                | Picks a typography role, never builds a style                              |
+| Typography      | `TextStyle`, `FontFamily`, `fontSize`                             | Picks a typography role, sets `TextAlign` and `TextOverflow`, never builds a style |
 | Dimensions      | dp and sp values as `object` properties in `:core:design`         | Uses those properties for padding and spacing, never a `dp`/`sp` literal   |
 | Shape           | `RoundedCornerShape`, `shadow`, `border`, `clip`                  | —                                                                          |
 | Drawing         | `androidx.compose.ui.graphics.*`, `androidx.compose.ui.draw.*`    | —                                                                          |
