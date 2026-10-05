@@ -60,19 +60,23 @@ nested `ui-test` module (page objects).
 
 ```
 feature/<path>/
-  src/commonMain/…/<package>/
-    <Feature>Component.kt        component interface, default and preview implementations
-    <Feature>State.kt            the UI state
-    <Feature>Navigator.kt        outward navigation the parent implements
-    <X>Store.kt                  Intent, Action, State, Label, Message, reducer of one store
-    handlers/                    one handler per Intent and per Action
-    di/                          scope, dependency interfaces, bindings, graph
-    ui/<Feature>Ui.kt            the composable UI of the feature
-    ui/<Feature>Components.kt    internal composables and type-to-text mappings of that UI
-  src/commonTest/                handler, component and pure-logic tests
-  src/uiTest/                    UI tests and their fakes
-  tags/…/ui/<Feature>Tags.kt
-  ui-test/…/ui/<Feature>Page.kt
+├── src/
+│   ├── commonMain/…/<package>/
+│   │   ├── <Feature>Component.kt       # component interface, default and preview implementations
+│   │   ├── <Feature>State.kt           # the UI state
+│   │   ├── <Feature>Navigator.kt       # outward navigation the parent implements
+│   │   ├── <X>Store.kt                 # Intent, Action, State, Label, Message, reducer of one store
+│   │   ├── handlers/                   # one handler per Intent and per Action
+│   │   ├── di/                         # scope, dependency interfaces, bindings, graph
+│   │   └── ui/
+│   │       ├── <Feature>Ui.kt          # the composable UI of the feature
+│   │       └── <Feature>Components.kt  # internal composables and type-to-text mappings of that UI
+│   ├── commonTest/                     # handler, component and pure-logic tests
+│   └── uiTest/                         # UI tests and their fakes
+├── tags/…/ui/
+│   └── <Feature>Tags.kt                # test tags, exported to the iOS framework
+└── ui-test/…/ui/
+    └── <Feature>Page.kt                # page object of the feature
 ```
 
 Four parts, in one **unidirectional data flow (UDF)** loop: UI → component → store → UI.
