@@ -14,6 +14,8 @@
   Obey "Git".
 - Don't leave any files unstaged and uncommitted. Either stage and commit or add to `.gitignore` if
   it makes sense.
+- Before planning a change, read the decision records in `docs/decisions/` that concern it. Record
+  each impactful technical decision there as a new record, so later sessions do not reopen it.
 
 ### Don't
 
