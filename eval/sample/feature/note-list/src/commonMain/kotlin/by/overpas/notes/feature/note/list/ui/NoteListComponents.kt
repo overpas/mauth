@@ -11,7 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
+import by.overpas.mauth.core.design.theme.Dimens
 
 private const val ADD_ICON = "+"
 
@@ -45,7 +45,7 @@ internal fun NoteRow(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .padding(Dimens.spacingMedium),
         )
         HorizontalDivider()
     }

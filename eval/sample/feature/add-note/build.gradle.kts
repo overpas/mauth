@@ -12,6 +12,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(projects.core.arch)
+            implementation(projects.core.design)
             implementation(projects.eval.sample.core.db)
             implementation(projects.eval.sample.core.strings)
             implementation(projects.eval.sample.feature.addNote.tags)

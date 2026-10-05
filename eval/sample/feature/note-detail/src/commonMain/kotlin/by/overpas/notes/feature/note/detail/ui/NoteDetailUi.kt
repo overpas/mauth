@@ -12,8 +12,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import by.overpas.mauth.core.design.theme.Dimens
 import by.overpas.notes.core.strings.Res
 import by.overpas.notes.core.strings.note_detail_back_button_label
 import by.overpas.notes.core.strings.note_detail_title
@@ -65,7 +65,7 @@ private fun NoteDetailContent(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(padding)
-                .padding(16.dp)
+                .padding(Dimens.spacingMedium)
                 .testTag(NoteDetailTags.CONTENT_FIELD),
         )
     }
