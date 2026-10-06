@@ -52,14 +52,14 @@ class StepShotTests(unittest.TestCase):
             out = Path(directory) / "media"
             results.mkdir()
             out.mkdir()
-            (results / "a-attachment.png").write_bytes(b"first")
+            (results / "a-attachment.jpeg").write_bytes(b"first")
             (results / "b-attachment.png").write_bytes(b"second")
             (results / "c-attachment.txt").write_text("log", encoding="utf-8")
             (results / "1-result.json").write_text(json.dumps({
                 "name": "test",
                 "attachments": [{"name": "logcat", "source": "c-attachment.txt", "type": "text/plain"}],
                 "steps": [
-                    {"name": "Click Add button", "steps": [{"name": "Click on 'add'", "attachments": []}], "attachments": [{"name": "Click Add button.png", "source": "a-attachment.png", "type": "image/png"}]},
+                    {"name": "Click Add button", "steps": [{"name": "Click on 'add'", "attachments": []}], "attachments": [{"name": "Click Add button.jpeg", "source": "a-attachment.jpeg", "type": "image/jpeg"}]},
                     {"name": "Click Save button", "attachments": [{"name": "Click Save button.png", "source": "b-attachment.png", "type": "image/png"}]},
                 ],
             }), encoding="utf-8")
@@ -67,7 +67,7 @@ class StepShotTests(unittest.TestCase):
             shots = capture.allure_step_shots(results, out, "after-list-android")
 
             self.assertEqual(
-                [("after-list-android-step-01.png", "Click Add button"), ("after-list-android-step-02.png", "Click Save button")],
+                [("after-list-android-step-01.jpeg", "Click Add button"), ("after-list-android-step-02.png", "Click Save button")],
                 [(shot.name, caption) for shot, caption in shots],
             )
             self.assertEqual(b"second", (out / "after-list-android-step-02.png").read_bytes())
@@ -79,22 +79,22 @@ class StepShotTests(unittest.TestCase):
             exported.mkdir()
             out.mkdir()
             (exported / "late.png").write_bytes(b"late")
-            (exported / "early.png").write_bytes(b"early")
+            (exported / "early.jpeg").write_bytes(b"early")
             (exported / "manifest.json").write_text(json.dumps([{
                 "testIdentifier": "AddOtpEntryE2eTest/testOtpCodeIsDisplayedAfterEntryIsAddedManually()",
                 "attachments": [
                     {"exportedFileName": "late.png", "suggestedHumanReadableName": "Click Save button_0_0F6E2C1A-7B7D-4E43-9A7B-2B5C3E9D1A11.png", "timestamp": 20.0},
-                    {"exportedFileName": "early.png", "suggestedHumanReadableName": "Click Add button_0_9A1D3E5C-2B7B-4E43-9A7B-7D1A0F6E2C1A.png", "timestamp": 10.0},
+                    {"exportedFileName": "early.jpeg", "suggestedHumanReadableName": "Click Add button_0_9A1D3E5C-2B7B-4E43-9A7B-7D1A0F6E2C1A.jpeg", "timestamp": 10.0},
                 ],
             }]), encoding="utf-8")
 
             shots = capture.xcresult_step_shots(exported, out, "after-list-ios")
 
             self.assertEqual(
-                [("after-list-ios-step-01.png", "Click Add button"), ("after-list-ios-step-02.png", "Click Save button")],
+                [("after-list-ios-step-01.jpeg", "Click Add button"), ("after-list-ios-step-02.png", "Click Save button")],
                 [(shot.name, caption) for shot, caption in shots],
             )
-            self.assertEqual(b"early", (out / "after-list-ios-step-01.png").read_bytes())
+            self.assertEqual(b"early", (out / "after-list-ios-step-01.jpeg").read_bytes())
 
     def test_step_shots_replace_the_video_stills(self):
         with tempfile.TemporaryDirectory() as directory:

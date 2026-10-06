@@ -19,7 +19,9 @@ LABEL = re.compile(r"[a-z0-9][a-z0-9-]*")
 IOS_STARTED = re.compile(r"Test Case '.+' started")
 IOS_FINISHED = re.compile(r"Test Case '.+' (?:passed|failed)")
 STILLS = 8
-XCRESULT_SUFFIX = re.compile(r"_\d+_[0-9A-Fa-f-]{36}\.png$|\.png$")
+XCRESULT_SUFFIX = re.compile(r"(?:_\d+_[0-9A-Fa-f-]{36})?\.(?:png|jpe?g)$", re.IGNORECASE)
+IMAGE_TYPES = {"image/png", "image/jpeg"}
+IMAGE_SUFFIXES = {".png", ".jpeg", ".jpg"}
 TAIL_SECONDS = 0.8
 
 
@@ -68,7 +70,7 @@ def allure_step_shots(results, out, label):
     def walk(node):
         for child in node.get("steps", []):
             for attachment in child.get("attachments", []):
-                if attachment.get("type") == "image/png":
+                if attachment.get("type") in IMAGE_TYPES:
                     shots.append((results / attachment["source"], child["name"]))
             walk(child)
 
@@ -85,7 +87,7 @@ def xcresult_step_shots(exported, out, label):
         attachment
         for test in json.loads(manifest.read_text(encoding="utf-8"))
         for attachment in test.get("attachments", [])
-        if attachment["exportedFileName"].endswith(".png")
+        if Path(attachment["exportedFileName"]).suffix.lower() in IMAGE_SUFFIXES
     ]
     attachments.sort(key=lambda attachment: attachment.get("timestamp", 0))
     shots = [(exported / attachment["exportedFileName"], step_name(attachment["suggestedHumanReadableName"])) for attachment in attachments]
@@ -99,7 +101,7 @@ def step_name(readable):
 def keep_step_shots(shots, out, label):
     kept = []
     for index, (source, caption) in enumerate((shot for shot in shots if shot[0].exists()), start=1):
-        target = out / f"{label}-step-{index:02d}.png"
+        target = out / f"{label}-step-{index:02d}{source.suffix.lower()}"
         shutil.copyfile(source, target)
         kept.append((target, caption))
     return kept
