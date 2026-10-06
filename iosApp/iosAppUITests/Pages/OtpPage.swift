@@ -19,8 +19,16 @@ enum OtpPage {
         deleteMenuItem.click()
     }
 
+    static func assertDeleteMenuItemIsDisplayed() {
+        deleteMenuItem.assertIsDisplayed()
+    }
+
     static func clickDeleteConfirmButton() {
         deleteConfirmButton.click()
+    }
+
+    static func assertDeleteConfirmButtonIsDisplayed() {
+        deleteConfirmButton.assertIsDisplayed()
     }
 
     static func assertDeleteConfirmButtonDoesNotExist() {

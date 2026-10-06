@@ -82,7 +82,9 @@ object MainMenuPage {
 Name each phase of a test with `step("…") { }` from `:core:ui-test`, not Ultron's: with the
 instrumentation argument `stepScreenshots=true` it waits for Compose idle and a still screen and
 attaches a screenshot at the end of the phase. Only the demo capture sets the argument, because the wait slows
-regular runs.
+regular runs. End each action step with an assertion that waits for the action's visible result,
+such as the next screen, menu or dialog: the app reacts on background dispatchers that neither
+Compose idling nor XCUITest waits for, so a step without it can end, and be shot, too early.
 
 ## iOS end-to-end tests
 

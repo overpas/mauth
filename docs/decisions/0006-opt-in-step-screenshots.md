@@ -32,4 +32,5 @@ flag.
 ## Consequences
 
 Allure reports of regular E2E runs have no per-step screenshots; Ultron still attaches screenshots
-on failure. A screen that never stops changing costs the full timeout on every step of a capture.
+on failure. A screen that never stops changing costs the full timeout on every step of a capture. The still
+wait cannot see work on background dispatchers, so each action step also asserts its visible result.

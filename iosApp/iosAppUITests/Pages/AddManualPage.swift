@@ -25,6 +25,10 @@ enum AddManualPage {
         saveButton.click()
     }
 
+    static func assertSaveButtonIsEnabled() {
+        saveButton.assertIsEnabled()
+    }
+
     static func assertAddManualRootContainerIsDisplayed() {
         rootContainer.assertIsDisplayed()
     }
