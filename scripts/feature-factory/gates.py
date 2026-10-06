@@ -359,7 +359,7 @@ def android_up(root, env, log):
     known = set(adb_serials(env))
     log(f"booting the AVD {avd}")
     process = subprocess.Popen(
-        [str(sdk_dir(root) / "emulator" / "emulator"), "-avd", avd, "-no-snapshot-save", "-no-boot-anim"],
+        [str(sdk_dir(root) / "emulator" / "emulator"), "-avd", avd, "-no-snapshot-load", "-no-snapshot-save", "-no-boot-anim"],
         stdin=subprocess.DEVNULL,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
