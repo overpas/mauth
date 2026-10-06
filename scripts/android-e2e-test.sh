@@ -5,6 +5,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/device-lock.sh"
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 APP_DIR="${APP_DIR:-.}"
 APP_ID="${APP_ID:-by.overpas.mauth}"
+BOOT_TIMEOUT="${BOOT_TIMEOUT:-300}"
 if [[ "$APP_DIR" == "." ]]; then
     GRADLE_PROJECT=":androidApp"
 else
@@ -20,8 +21,12 @@ boot_id() {
 }
 
 wait_for_boot() {
-    adb wait-for-device
-    until [[ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == "1" ]]; do
+    local deadline=$((SECONDS + BOOT_TIMEOUT))
+    until [[ "$(adb get-state 2>/dev/null)" == "device" && "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == "1" ]]; do
+        if ((SECONDS >= deadline)); then
+            echo "The device did not finish booting in $BOOT_TIMEOUT s" >&2
+            return 1
+        fi
         sleep 1
     done
 }
@@ -37,7 +42,7 @@ if [[ -n "$initial_boot_id" ]]; then
         sleep 1
         [[ "$(boot_id)" == "$initial_boot_id" ]] || break
     done
-    wait_for_boot
+    wait_for_boot || exit 1
 fi
 # Run tests
 ./gradlew "$GRADLE_PROJECT:connectedAndroidTest" -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true "$@"
