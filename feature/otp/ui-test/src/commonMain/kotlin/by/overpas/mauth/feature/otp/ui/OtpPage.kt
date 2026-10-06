@@ -47,8 +47,16 @@ object OtpPage {
         deleteMenuItem.click()
     }
 
+    fun assertDeleteMenuItemIsDisplayed() {
+        deleteMenuItem.assertIsDisplayed()
+    }
+
     fun clickDeleteConfirmButton() {
         deleteConfirmButton.click()
+    }
+
+    fun assertDeleteConfirmButtonIsDisplayed() {
+        deleteConfirmButton.assertIsDisplayed()
     }
 
     fun assertDeleteConfirmButtonDoesNotExist() {

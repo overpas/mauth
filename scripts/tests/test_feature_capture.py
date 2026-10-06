@@ -44,6 +44,101 @@ class ExportTests(unittest.TestCase):
             self.assertEqual("<title>Search demo</title>\n", (main / ".demos/search/index.html").read_text(encoding="utf-8"))
 
 
+class StepShotTests(unittest.TestCase):
+
+    def test_allure_step_screenshots_become_captioned_stills_in_step_order(self):
+        with tempfile.TemporaryDirectory() as directory:
+            results = Path(directory) / "results"
+            out = Path(directory) / "media"
+            results.mkdir()
+            out.mkdir()
+            (results / "a-attachment.jpeg").write_bytes(b"first")
+            (results / "b-attachment.png").write_bytes(b"second")
+            (results / "c-attachment.txt").write_text("log", encoding="utf-8")
+            (results / "1-result.json").write_text(json.dumps({
+                "name": "test",
+                "attachments": [{"name": "logcat", "source": "c-attachment.txt", "type": "text/plain"}],
+                "steps": [
+                    {"name": "Click Add button", "steps": [{"name": "Click on 'add'", "attachments": []}], "attachments": [{"name": "Click Add button.jpeg", "source": "a-attachment.jpeg", "type": "image/jpeg"}]},
+                    {"name": "Click Save button", "attachments": [{"name": "Click Save button.png", "source": "b-attachment.png", "type": "image/png"}]},
+                ],
+            }), encoding="utf-8")
+
+            shots = capture.allure_step_shots(results, out, "after-list-android")
+
+            self.assertEqual(
+                [("after-list-android-step-01.jpeg", "Click Add button"), ("after-list-android-step-02.png", "Click Save button")],
+                [(shot.name, caption) for shot, caption in shots],
+            )
+            self.assertEqual(b"second", (out / "after-list-android-step-02.png").read_bytes())
+
+    def test_unreadable_allure_results_are_skipped(self):
+        with tempfile.TemporaryDirectory() as directory:
+            results = Path(directory) / "results"
+            out = Path(directory) / "media"
+            results.mkdir()
+            out.mkdir()
+            (results / "a-attachment.jpeg").write_bytes(b"shot")
+            (results / "0-result.json").write_text("", encoding="utf-8")
+            (results / "1-result.json").write_text(json.dumps({
+                "name": "test",
+                "steps": [{"name": "Click Add button", "attachments": [{"source": "a-attachment.jpeg", "type": "image/jpeg"}]}],
+            }), encoding="utf-8")
+
+            shots = capture.allure_step_shots(results, out, "after-android")
+
+            self.assertEqual([("after-android-step-01.jpeg", "Click Add button")], [(shot.name, caption) for shot, caption in shots])
+
+    def test_xcresult_screenshots_are_ordered_by_time_and_named_by_step(self):
+        with tempfile.TemporaryDirectory() as directory:
+            exported = Path(directory) / "exported"
+            out = Path(directory) / "media"
+            exported.mkdir()
+            out.mkdir()
+            (exported / "late.png").write_bytes(b"late")
+            (exported / "early.jpeg").write_bytes(b"early")
+            (exported / "manifest.json").write_text(json.dumps([{
+                "testIdentifier": "AddOtpEntryE2eTest/testOtpCodeIsDisplayedAfterEntryIsAddedManually()",
+                "attachments": [
+                    {"exportedFileName": "late.png", "suggestedHumanReadableName": "Click Save button_0_0F6E2C1A-7B7D-4E43-9A7B-2B5C3E9D1A11.png", "timestamp": 20.0},
+                    {"exportedFileName": "early.jpeg", "suggestedHumanReadableName": "Click Add button_0_9A1D3E5C-2B7B-4E43-9A7B-7D1A0F6E2C1A.jpeg", "timestamp": 10.0},
+                ],
+            }]), encoding="utf-8")
+
+            shots = capture.xcresult_step_shots(exported, out, "after-list-ios")
+
+            self.assertEqual(
+                [("after-list-ios-step-01.jpeg", "Click Add button"), ("after-list-ios-step-02.png", "Click Save button")],
+                [(shot.name, caption) for shot, caption in shots],
+            )
+            self.assertEqual(b"early", (out / "after-list-ios-step-01.jpeg").read_bytes())
+
+    def test_step_shots_replace_the_video_stills(self):
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory)
+            frame = out / "after-01.png"
+            frame.write_bytes(b"frame")
+            shot = out / "after-step-01.png"
+            shot.write_bytes(b"shot")
+
+            stills, captions = capture.use_step_shots([frame], [(shot, "Click Add button")])
+
+            self.assertEqual([shot], stills)
+            self.assertEqual({"after-step-01.png": "Click Add button"}, captions)
+            self.assertFalse(frame.exists())
+
+    def test_video_stills_stay_without_step_shots(self):
+        with tempfile.TemporaryDirectory() as directory:
+            frame = Path(directory) / "after-01.png"
+            frame.write_bytes(b"frame")
+
+            stills, captions = capture.use_step_shots([frame], [])
+
+            self.assertEqual([frame], stills)
+            self.assertEqual({}, captions)
+            self.assertTrue(frame.exists())
+
+
 @unittest.skipUnless(shutil.which("ffmpeg"), "ffmpeg is missing")
 class MediaTests(unittest.TestCase):
 

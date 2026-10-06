@@ -40,6 +40,12 @@ struct Node {
     }
 
     @discardableResult
+    func assertIsEnabled() -> Node {
+        awaitMatching(NSPredicate(format: "enabled == true"), "never became enabled")
+        return self
+    }
+
+    @discardableResult
     func assertTextIsNotEmpty() -> Node {
         awaitMatching(NSPredicate(format: "label.length > 0"), "never showed a non-empty text")
         return self
