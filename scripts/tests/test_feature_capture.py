@@ -72,6 +72,23 @@ class StepShotTests(unittest.TestCase):
             )
             self.assertEqual(b"second", (out / "after-list-android-step-02.png").read_bytes())
 
+    def test_unreadable_allure_results_are_skipped(self):
+        with tempfile.TemporaryDirectory() as directory:
+            results = Path(directory) / "results"
+            out = Path(directory) / "media"
+            results.mkdir()
+            out.mkdir()
+            (results / "a-attachment.jpeg").write_bytes(b"shot")
+            (results / "0-result.json").write_text("", encoding="utf-8")
+            (results / "1-result.json").write_text(json.dumps({
+                "name": "test",
+                "steps": [{"name": "Click Add button", "attachments": [{"source": "a-attachment.jpeg", "type": "image/jpeg"}]}],
+            }), encoding="utf-8")
+
+            shots = capture.allure_step_shots(results, out, "after-android")
+
+            self.assertEqual([("after-android-step-01.jpeg", "Click Add button")], [(shot.name, caption) for shot, caption in shots])
+
     def test_xcresult_screenshots_are_ordered_by_time_and_named_by_step(self):
         with tempfile.TemporaryDirectory() as directory:
             exported = Path(directory) / "exported"

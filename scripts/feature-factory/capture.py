@@ -77,8 +77,15 @@ def allure_step_shots(results, out, label):
             walk(child)
 
     for result in sorted(results.glob("*-result.json")):
-        walk(json.loads(result.read_text(encoding="utf-8")))
+        walk(read_result(result))
     return keep_step_shots(shots, out, label)
+
+
+def read_result(path):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except ValueError:
+        return {}
 
 
 def xcresult_step_shots(exported, out, label):
