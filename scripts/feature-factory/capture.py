@@ -23,6 +23,8 @@ XCRESULT_SUFFIX = re.compile(r"(?:_\d+_[0-9A-Fa-f-]{36})?\.(?:png|jpe?g)$", re.I
 IMAGE_TYPES = {"image/png", "image/jpeg"}
 IMAGE_SUFFIXES = {".png", ".jpeg", ".jpg"}
 TAIL_SECONDS = 0.8
+ANDROID_STEP_SCREENSHOTS = "-Pandroid.testInstrumentationRunnerArguments.stepScreenshots=true"
+IOS_STEP_SCREENSHOTS = {"TEST_RUNNER_STEP_SCREENSHOTS": "1"}
 
 
 class Recording:
@@ -151,7 +153,7 @@ def capture_android(root, test, out, label, env):
 
         reader = threading.Thread(target=stream, args=(logcat, out / f"{label}-logcat.log", on_logcat), daemon=True)
         reader.start()
-        command = [str(root / "scripts/android-e2e-test.sh"), f"-Pandroid.testInstrumentationRunnerArguments.class={test}"]
+        command = [str(root / "scripts/android-e2e-test.sh"), f"-Pandroid.testInstrumentationRunnerArguments.class={test}", ANDROID_STEP_SCREENSHOTS]
         code = gates.run_command(command, root, out / f"{label}-e2e.log", gates.GATE_TIMEOUTS["e2e-android"], dict(env, E2E_DEVICE_LOCK_HELD="1"))
         subprocess.run([*adb, "shell", "pkill", "-INT", "screenrecord"], env=env, check=False)
         time.sleep(3)
@@ -187,7 +189,7 @@ def capture_ios(root, test, out, label, env):
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,
-            env=dict(env, E2E_DEVICE_LOCK_HELD="1"),
+            env=dict(env, E2E_DEVICE_LOCK_HELD="1", **IOS_STEP_SCREENSHOTS),
             start_new_session=True,
         )
 

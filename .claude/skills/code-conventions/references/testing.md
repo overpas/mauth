@@ -79,8 +79,10 @@ object MainMenuPage {
   -Pandroid.testInstrumentationRunnerArguments.class=by.overpas.mauth.e2e.SomeTest
 ```
 
-Name each phase of a test with `step("…") { }` from `:core:ui-test`, not Ultron's: it attaches a
-screenshot of the screen at the end of the phase, and feature demos use these as their stills.
+Name each phase of a test with `step("…") { }` from `:core:ui-test`, not Ultron's: with the
+instrumentation argument `stepScreenshots=true` it waits for Compose idle and a still screen and
+attaches a screenshot at the end of the phase. Only the demo capture sets the argument, because the wait slows
+regular runs.
 
 ## iOS end-to-end tests
 
@@ -100,7 +102,8 @@ The script passes `-resultBundlePath` to `xcodebuild` and hands the resulting `.
 Allure 3, whose built-in xcresult reader needs no Allure dependency in the Xcode project.
 Name each phase of a test with `step("…") { }` from `iosAppUITests/Allure/Step.swift` — an
 `XCTContext.runActivity` shim mirroring the Kotlin `step`, which the reader turns into an Allure
-step with its end-of-phase screenshot — using the same step names as the Kotlin test.
+step with its end-of-phase screenshot when `TEST_RUNNER_STEP_SCREENSHOTS=1` is set for
+`xcodebuild` — using the same step names as the Kotlin test.
 
 ## E2e scripts for other apps
 
