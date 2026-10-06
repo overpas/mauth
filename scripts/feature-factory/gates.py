@@ -50,6 +50,7 @@ IOS_DEVICE = os.environ.get("DEVICE", "iPhone 17 Pro")
 IOS_VERSION = os.environ.get("OS_VERSION", "26.5")
 GATE_TIMEOUTS = {"detekt": 1800, "unit": 3600, "coverage": 3600, "e2e-android": 2700, "e2e-ios": 2700}
 BOOT_TIMEOUT = 300
+POWER_OFF_TIMEOUT = 60
 WAIT_SECONDS = 540
 MAX_EXCERPT_LINES = 80
 MAX_EXCERPT_CHARS = 8000
@@ -381,11 +382,19 @@ def android_up(root, env, log):
 
 def android_down(started, env):
     serial, process = started
-    quiet(["adb", "-s", serial, "emu", "kill"], env)
+    quiet(["adb", "-s", serial, "shell", "sync"], env, timeout=POWER_OFF_TIMEOUT)
+    quiet(["adb", "-s", serial, "shell", "reboot", "-p"], env, timeout=POWER_OFF_TIMEOUT)
     try:
-        process.wait(timeout=60)
+        process.wait(timeout=POWER_OFF_TIMEOUT)
     except subprocess.TimeoutExpired:
-        stop_group(process)
+        quiet(["adb", "-s", serial, "emu", "kill"], env)
+        try:
+            process.wait(timeout=60)
+        except subprocess.TimeoutExpired:
+            stop_group(process)
+    deadline = time.monotonic() + 30
+    while time.monotonic() < deadline and serial in adb_serials(env):
+        time.sleep(1)
 
 
 def run_command(command, root, log, timeout, env):
