@@ -7,6 +7,7 @@ import re
 import shutil
 import signal
 import subprocess
+import tempfile
 import threading
 import time
 from pathlib import Path
@@ -18,6 +19,7 @@ LABEL = re.compile(r"[a-z0-9][a-z0-9-]*")
 IOS_STARTED = re.compile(r"Test Case '.+' started")
 IOS_FINISHED = re.compile(r"Test Case '.+' (?:passed|failed)")
 STILLS = 8
+XCRESULT_SUFFIX = re.compile(r"_\d+_[0-9A-Fa-f-]{36}\.png$|\.png$")
 TAIL_SECONDS = 0.8
 
 
@@ -60,6 +62,68 @@ def finish_media(raw, out, label, duration):
     return video, sorted(out.glob(f"{label}-*.png"))
 
 
+def allure_step_shots(results, out, label):
+    shots = []
+
+    def walk(node):
+        for child in node.get("steps", []):
+            for attachment in child.get("attachments", []):
+                if attachment.get("type") == "image/png":
+                    shots.append((results / attachment["source"], child["name"]))
+            walk(child)
+
+    for result in sorted(results.glob("*-result.json")):
+        walk(json.loads(result.read_text(encoding="utf-8")))
+    return keep_step_shots(shots, out, label)
+
+
+def xcresult_step_shots(exported, out, label):
+    manifest = exported / "manifest.json"
+    if not manifest.exists():
+        return []
+    attachments = [
+        attachment
+        for test in json.loads(manifest.read_text(encoding="utf-8"))
+        for attachment in test.get("attachments", [])
+        if attachment["exportedFileName"].endswith(".png")
+    ]
+    attachments.sort(key=lambda attachment: attachment.get("timestamp", 0))
+    shots = [(exported / attachment["exportedFileName"], step_name(attachment["suggestedHumanReadableName"])) for attachment in attachments]
+    return keep_step_shots(shots, out, label)
+
+
+def step_name(readable):
+    return XCRESULT_SUFFIX.sub("", readable)
+
+
+def keep_step_shots(shots, out, label):
+    kept = []
+    for index, (source, caption) in enumerate((shot for shot in shots if shot[0].exists()), start=1):
+        target = out / f"{label}-step-{index:02d}.png"
+        shutil.copyfile(source, target)
+        kept.append((target, caption))
+    return kept
+
+
+def use_step_shots(stills, shots):
+    if not shots:
+        return stills, {}
+    for still in stills:
+        still.unlink()
+    return [shot for shot, _ in shots], {shot.name: caption for shot, caption in shots}
+
+
+def export_xcresult(xcresult, env):
+    exported = Path(tempfile.mkdtemp(prefix="ff-xcresult-"))
+    subprocess.run(
+        ["xcrun", "xcresulttool", "export", "attachments", "--path", str(xcresult), "--output-path", str(exported)],
+        env=env,
+        check=False,
+        capture_output=True,
+    )
+    return exported
+
+
 def stream(process, log, on_line):
     with open(log, "a", encoding="utf-8", errors="replace") as handle:
         for line in process.stdout:
@@ -91,13 +155,14 @@ def capture_android(root, test, out, label, env):
         time.sleep(3)
         logcat.terminate()
         if recording.process is None:
-            return code, None, []
+            return code, None, [], {}
         recording.process.wait(timeout=30)
         raw = out / f"{label}-raw.mp4"
         subprocess.run([*adb, "pull", remote, str(raw)], env=env, check=True, capture_output=True)
         subprocess.run([*adb, "shell", "rm", "-f", remote], env=env, check=False)
         video, stills = finish_media(raw, out, label, recording.duration())
-        return code, video, stills
+        stills, captions = use_step_shots(stills, allure_step_shots(root / ".allure/android/results", out, label))
+        return code, video, stills, captions
     finally:
         if started is not None:
             gates.android_down(started, env)
@@ -136,11 +201,16 @@ def capture_ios(root, test, out, label, env):
         code = process.wait()
         watchdog.cancel()
         if recording.process is None:
-            return code, None, []
+            return code, None, [], {}
         recording.process.send_signal(signal.SIGINT)
         recording.process.wait(timeout=30)
         video, stills = finish_media(raw, out, label, recording.duration())
-        return code, video, stills
+        exported = export_xcresult(root / ".allure/ios/results/e2e.xcresult", env)
+        try:
+            stills, captions = use_step_shots(stills, xcresult_step_shots(exported, out, label))
+        finally:
+            shutil.rmtree(exported, ignore_errors=True)
+        return code, video, stills, captions
     finally:
         gates.shutdown_simulators(env)
 
@@ -155,9 +225,9 @@ def capture(arguments):
     lock = gates.acquire_lock(root, print)
     try:
         if arguments.platform == "android":
-            code, video, stills = capture_android(root, arguments.test, out, arguments.label, env)
+            code, video, stills, captions = capture_android(root, arguments.test, out, arguments.label, env)
         else:
-            code, video, stills = capture_ios(root, arguments.test, out, arguments.label, env)
+            code, video, stills, captions = capture_ios(root, arguments.test, out, arguments.label, env)
     except gates.EnvError as error:
         print(json.dumps({"status": "env-error", "message": str(error)}))
         return 3
@@ -170,6 +240,7 @@ def capture(arguments):
         "testExitCode": code,
         "video": video.name if video else None,
         "stills": [still.name for still in stills],
+        "captions": captions,
         "log": f"{arguments.label}-e2e.log",
     }
     (out / f"{arguments.label}.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")

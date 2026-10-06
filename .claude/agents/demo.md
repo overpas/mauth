@@ -24,6 +24,8 @@ Put all output under `build/feature-factory/<slug>/demo/`.
   `python3 scripts/feature-factory/capture.py <android|ios> --test <test> --label <label> --out build/feature-factory/<slug>/demo/media`.
   The script holds the device lock, boots and stops the device, records the screen while the E2E
   test drives the app, and writes a short video and stills. It prints JSON with the file names.
+  The stills are the screenshots that the test steps take, and `captions` maps each still to its
+  step name; use these captions on the page. Without step screenshots, the stills are video frames.
 - The Android test is the fully qualified class of an Android E2E test, optionally with
   `#method`. The iOS test is `iosAppUITests/<Class>/<testMethod>`.
 - Do Android first, then iOS. Never run the emulator and the simulator at the same time.
