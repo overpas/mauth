@@ -16,29 +16,12 @@ fun readBaseline(
     metrics: List<Metric>,
 ): Map<String, BaselineEntry> {
     val lines = baselineLines(path)
-    val header = lines.firstOrNull()?.split(",").orEmpty()
-    val caseIndex = header.indexOf(CASE_COLUMN)
-    val indicesByMetricName = metrics
-        .associate { metric -> metric.name to header.indexOf(metric.name) }
-        .filterValues { it >= 0 }
-    if (caseIndex < 0) return emptyMap()
+    val columns = BaselineColumns(header = lines.firstOrNull()?.split(",").orEmpty(), metrics = metrics)
+    if (columns.caseIndex < 0) return emptyMap()
     return lines.drop(1)
-        .mapNotNull { line -> indicesByMetricName.baselineEntry(line, caseIndex) }
+        .mapNotNull(columns::entry)
         .toMap()
 }
-
-private fun Map<String, Int>.baselineEntry(
-    line: String,
-    caseIndex: Int,
-): Pair<String, BaselineEntry>? {
-    val columns = line.split(",")
-    val id = columns.getOrNull(caseIndex)?.takeIf { it.isNotBlank() }
-    return id?.let { it to BaselineEntry(metricValues(columns)) }
-}
-
-private fun Map<String, Int>.metricValues(columns: List<String>): Map<String, Long> =
-    mapNotNull { (name, index) -> columns.getOrNull(index)?.toLongOrNull()?.let { name to it } }
-        .toMap()
 
 private fun baselineLines(path: String): List<String> {
     val baselinePath = path.toPath()

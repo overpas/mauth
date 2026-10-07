@@ -66,6 +66,25 @@ internal class CaseProgress(
 
 internal expect fun printLine(message: String)
 
+internal fun baselineState(
+    writeBaseline: Boolean,
+    caseId: String?,
+    baselinePath: String,
+): BaselineState =
+    when {
+        writeBaseline -> {
+            BaselineState.Updated(baselinePath)
+        }
+
+        caseId != null -> {
+            BaselineState.KeptForOneCase
+        }
+
+        else -> {
+            BaselineState.Kept(baselinePath)
+        }
+    }
+
 internal fun printRunStart(
     caseCount: Int,
     reps: Int,
@@ -89,6 +108,16 @@ internal fun printReport(
     printLine("Report: $reportPath")
     expectationsPath?.let { path -> printLine("Expectations: $path") }
     printLine(baselineState.description)
+}
+
+internal fun Case.reportFailedReps(
+    succeeded: Int,
+    total: Int,
+) {
+    val failedCount = total - succeeded
+    if (failedCount > 0) {
+        printLine("$id: $failedCount of $total repetitions failed, excluded")
+    }
 }
 
 private fun ExpectationResult.description(): String =

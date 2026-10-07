@@ -4,98 +4,51 @@ private val QUOTES = setOf('\'', '"')
 
 private val SEPARATORS = setOf(';', '|', '&', '\n')
 
-private class ShellTokenizer(private val text: String) {
+private val HEREDOC = Regex("""(?<!<)<<(?!<)-?\s*(['"]?)([A-Za-z_]\w*)\1""")
 
-    private val segments = mutableListOf<List<String>>()
-    private val words = mutableListOf<String>()
-    private val word = StringBuilder()
-    private var isInWord = false
-    private var quote: Char? = null
-    private var depth = 0
-    private var index = 0
+private class ShellTokenizer(text: String) {
+
+    private val cursor = TextCursor(text)
+    private val buffer = TokenBuffer()
+    private val quote = ShellQuote(buffer, cursor)
+    private val substitution = CommandSubstitution(buffer, cursor)
 
     fun segments(): List<List<String>> {
-        while (index < text.length) {
-            read(text[index])
-            index++
+        while (cursor.hasCurrent) {
+            read(cursor.current)
+            cursor.advance()
         }
-        endSegment()
-        return segments
+        return buffer.segments()
     }
 
     private fun read(char: Char) {
-        val openQuote = quote
         when {
-            openQuote != null -> readQuoted(char, openQuote)
-            depth > 0 -> readSubstitution(char)
-            char in QUOTES -> startQuote(char)
-            char == '$' && text.getOrNull(index + 1) == '(' -> startSubstitution()
-            char == '\\' -> escape()
-            char == '&' && word.endsWith(">") -> append(char)
-            char in SEPARATORS -> endSegment()
-            char.isWhitespace() -> endWord()
-            else -> append(char)
-        }
-    }
-
-    private fun readQuoted(
-        char: Char,
-        openQuote: Char,
-    ) {
-        when {
-            char == openQuote -> quote = null
-            char == '\\' && openQuote == '"' && index + 1 < text.length -> escape()
-            else -> word.append(char)
-        }
-    }
-
-    private fun readSubstitution(char: Char) {
-        word.append(char)
-        when (char) {
-            '(' -> depth++
-            ')' -> depth--
-        }
-    }
-
-    private fun startQuote(char: Char) {
-        quote = char
-        isInWord = true
-    }
-
-    private fun startSubstitution() {
-        append('$')
-        append('(')
-        depth = 1
-        index++
-    }
-
-    private fun escape() {
-        text.getOrNull(index + 1)?.takeIf { it != '\n' }?.let(word::append)
-        isInWord = true
-        index++
-    }
-
-    private fun append(char: Char) {
-        word.append(char)
-        isInWord = true
-    }
-
-    private fun endWord() {
-        if (isInWord) {
-            words += word.toString()
-            word.clear()
-            isInWord = false
-        }
-    }
-
-    private fun endSegment() {
-        endWord()
-        if (words.isNotEmpty()) {
-            segments += words.toList()
-            words.clear()
+            quote.isOpen -> quote.read(char)
+            substitution.isOpen -> substitution.read(char)
+            char in QUOTES -> quote.start(char)
+            char == '$' && cursor.next == '(' -> substitution.start()
+            char == '\\' -> buffer.appendEscaped(cursor.takeNext())
+            char == '&' && buffer.endsWith(">") -> buffer.append(char)
+            char in SEPARATORS -> buffer.endSegment()
+            char.isWhitespace() -> buffer.endWord()
+            else -> buffer.append(char)
         }
     }
 }
 
 internal fun String.segments(): List<List<String>> =
     ShellTokenizer(this).segments()
+
+internal fun String.withoutHeredocBodies(): String {
+    val lines = mutableListOf<String>()
+    val terminators = ArrayDeque<String>()
+    lines().forEach { line ->
+        if (terminators.isEmpty()) {
+            lines += line
+            HEREDOC.findAll(line).forEach { match -> terminators += match.groupValues[2] }
+        } else if (line.trim() == terminators.first()) {
+            terminators.removeFirst()
+        }
+    }
+    return lines.joinToString("\n")
+}

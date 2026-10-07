@@ -25,8 +25,7 @@ private fun protectedPaths(project: Path): List<String> {
     val claudeEntries = systemFileSystem.listOrNull(claudeDir)
         .orEmpty()
         .filter { it.name != WORKTREES_DIR }
-    return (projectEntries + claudeEntries).map { path -> path.rule() }
+    return (projectEntries + claudeEntries).map { path ->
+        if (systemFileSystem.metadata(path).isDirectory) "$path/**" else path.toString()
+    }
 }
-
-private fun Path.rule(): String =
-    if (systemFileSystem.metadata(this).isDirectory) "$this/**" else toString()
