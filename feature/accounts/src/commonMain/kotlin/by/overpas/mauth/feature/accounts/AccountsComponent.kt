@@ -65,6 +65,7 @@ internal class DefaultAccountsComponent(
             .map { storeState ->
                 AccountsState(
                     items = storeState.items,
+                    isLoaded = storeState.isLoaded,
                     menuAccount = storeState.items.find { item -> item.id == storeState.menuAccountId },
                     confirmationAccount = storeState.items.find { item ->
                         item.id == storeState.confirmationAccountId

@@ -4,10 +4,12 @@ import by.overpas.mauth.core.db.OtpDb
 import by.overpas.mauth.core.otp.OtpInfo
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emptyFlow
 
 class FakeOtpDb(
     entries: List<OtpInfo> = emptyList(),
     private val isUpdateFailing: Boolean = false,
+    private val isEmitting: Boolean = true,
 ) : OtpDb {
 
     private val entriesFlow = MutableStateFlow(entries)
@@ -17,7 +19,7 @@ class FakeOtpDb(
     }
 
     override fun all(): Flow<List<OtpInfo>> =
-        entriesFlow
+        if (isEmitting) entriesFlow else emptyFlow()
 
     override suspend fun getAll(): List<OtpInfo> =
         entriesFlow.value

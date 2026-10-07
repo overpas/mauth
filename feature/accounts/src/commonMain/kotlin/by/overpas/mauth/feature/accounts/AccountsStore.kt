@@ -14,7 +14,7 @@ internal object AccountsStore {
     internal val reducer: State.(Message) -> State = { message ->
         when (message) {
             is Message.AccountsUpdated -> {
-                copy(items = message.items)
+                copy(items = message.items, isLoaded = true)
             }
 
             is Message.MenuOpened -> {
@@ -100,6 +100,7 @@ internal object AccountsStore {
 
     internal data class State(
         val items: List<AccountItem> = emptyList(),
+        val isLoaded: Boolean = false,
         val menuAccountId: String? = null,
         val confirmationAccountId: String? = null,
         val toast: Toast? = null,

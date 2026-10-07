@@ -63,6 +63,10 @@ object AccountsPage {
         emptyState.assertIsDisplayed()
     }
 
+    fun assertEmptyStateDoesNotExist() {
+        emptyState.assertDoesNotExist()
+    }
+
     fun assertFirstAccountContains(text: String) {
         firstAccount.assertTextContains(text)
     }

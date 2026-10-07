@@ -137,6 +137,24 @@ class AccountsUiTest : ComposeUiTestBase() {
         }
 
     @Test
+    fun emptyStateDoesNotExistBeforeTheFirstLoad() =
+        runUltronUiTest {
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(otpDb = FakeOtpDb(isEmitting = false)),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+
+                assertEmptyStateDoesNotExist()
+            }
+        }
+
+    @Test
     fun counterBasedMenuOffersTheNextCode() =
         runUltronUiTest {
             val component = createGraphFactory<AccountsGraph.Factory>()

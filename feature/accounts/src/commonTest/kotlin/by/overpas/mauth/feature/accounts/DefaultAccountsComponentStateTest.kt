@@ -58,7 +58,7 @@ internal class DefaultAccountsComponentStateTest {
             val sut = createDynamicGraphFactory<AccountsGraph.Factory>(
                 FakeBindings(
                     storeFactory = storeFactory,
-                    state = AccountsStore.State(items = listOf(githubItem, vpnItem)),
+                    state = AccountsStore.State(items = listOf(githubItem, vpnItem), isLoaded = true),
                 ),
             )
                 .create(
@@ -70,7 +70,7 @@ internal class DefaultAccountsComponentStateTest {
                 )
                 .componentFactory
                 .create(componentContext)
-            val expected = AccountsState(items = listOf(githubItem, vpnItem))
+            val expected = AccountsState(items = listOf(githubItem, vpnItem), isLoaded = true)
 
             val actual = sut.state.collectCurrentOnBackground().last()
 
@@ -152,6 +152,31 @@ internal class DefaultAccountsComponentStateTest {
                 .componentFactory
                 .create(componentContext)
             val expected = AccountsState(items = listOf(githubItem), toast = AccountsToast.EditComingSoon)
+
+            val actual = sut.state.collectCurrentOnBackground().last()
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `state is loaded and empty when the store is loaded without items`() =
+        runTest(testDispatcher) {
+            val sut = createDynamicGraphFactory<AccountsGraph.Factory>(
+                FakeBindings(
+                    storeFactory = storeFactory,
+                    state = AccountsStore.State(isLoaded = true),
+                ),
+            )
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        mainDispatcher = testDispatcher,
+                        computationDispatcher = testDispatcher,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+            val expected = AccountsState(items = emptyList(), isLoaded = true)
 
             val actual = sut.state.collectCurrentOnBackground().last()
 

@@ -61,7 +61,8 @@ private fun AccountsContent(
             hint = if (state.items.isEmpty()) null else stringResource(Res.string.accounts_hint),
         )
         Box(modifier = Modifier.weight(1f)) {
-            if (state.items.isEmpty()) {
+            val isEmpty = state.items.isEmpty()
+            if (state.isLoaded && isEmpty) {
                 EmptyState(
                     title = stringResource(Res.string.accounts_empty_title),
                     description = stringResource(Res.string.accounts_empty_description),
@@ -71,7 +72,7 @@ private fun AccountsContent(
                         .padding(start = Dimens.space4, end = Dimens.space4, bottom = Dimens.space6)
                         .testTag(AccountsTags.EMPTY_STATE),
                 )
-            } else {
+            } else if (state.isLoaded) {
                 Column(
                     modifier = Modifier
                         .fillMaxSize()

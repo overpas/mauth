@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.StateFlow
 
 internal class FakeAccountsComponent : AccountsComponent {
 
-    override val state: StateFlow<AccountsState> = MutableStateFlow(AccountsState(items = emptyList()))
+    override val state: StateFlow<AccountsState> = MutableStateFlow(AccountsState(items = emptyList(), isLoaded = true))
 
     override fun onAccountClick(accountId: String) =
         Unit
