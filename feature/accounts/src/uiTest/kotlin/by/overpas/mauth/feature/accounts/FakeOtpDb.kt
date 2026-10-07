@@ -5,7 +5,10 @@ import by.overpas.mauth.core.otp.OtpInfo
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 
-class FakeOtpDb(entries: List<OtpInfo> = emptyList()) : OtpDb {
+class FakeOtpDb(
+    entries: List<OtpInfo> = emptyList(),
+    private val isUpdateFailing: Boolean = false,
+) : OtpDb {
 
     private val entriesFlow = MutableStateFlow(entries)
 
@@ -23,6 +26,7 @@ class FakeOtpDb(entries: List<OtpInfo> = emptyList()) : OtpDb {
         entriesFlow.value.size.toLong()
 
     override suspend fun update(otpInfo: OtpInfo) {
+        check(!isUpdateFailing) { "update failed" }
         entriesFlow.value = entriesFlow.value.map { entry -> if (entry.id == otpInfo.id) otpInfo else entry }
     }
 
