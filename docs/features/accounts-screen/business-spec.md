@@ -5,7 +5,7 @@
 The user opens mAuth to get a sign-in code. The start screen shows every saved account with its
 issuer, its name and its current code, so the user finds the right code at a glance, copies it with
 one tap, and manages the account from a menu. The screen replaces the old code list and the old
-main menu, and the whole app gets the Flatbird look.
+main menu, and it gets the Flatbird look.
 
 ## Users and flows
 
@@ -47,14 +47,14 @@ main menu, and the whole app gets the Flatbird look.
 11. With no accounts, the screen shows "No accounts yet" and the "Add account" button.
 12. "Add account" opens the manual add screen, and back returns to the accounts screen.
 13. The held row stays marked while its menu is open.
-14. The app follows the light or dark appearance of the system.
+14. The accounts screen follows the light or dark appearance of the system.
 
 ## Scope
 
 - In: the accounts screen, the account menu, the remove confirmation, tap to copy, the next code
   of counter-based accounts, the edit stub message, the empty state, and the Flatbird look (colors,
-  type, shapes, spacing, icons and the components the screen needs) for the whole app.
-- Out: the redesign of the add screen (it only gets the Flatbird colors and type), editing an
+  type, shapes, spacing, icons and the components the screen needs) for the accounts screen.
+- Out: the redesign of the add screen (it keeps its current light look in both appearances), editing an
   account, search, reorder, export, a manual theme switch, and a clipboard auto-clear.
 
 ## Edge cases and errors

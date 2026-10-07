@@ -17,9 +17,9 @@ design system theme.
   colors (light and dark, from the system appearance), the type scale, the radii and the motion
   tokens; spacing and sizes as `Dimens` properties; the 34 Flatbird icons as vector drawables in
   its compose resources with a public `Res` class; and the components the accounts screen needs.
-  The components may use Material primitives inside, with explicit Flatbird colors. The screens
-  that are not refactored yet run inside `FlatbirdMaterialTheme`, a Material theme derived from the
-  active Flatbird colors and type; `FlatbirdTheme` wraps it at the app root. The font is the platform
+  The components may use Material primitives inside, with explicit Flatbird colors. The default
+  `MaterialTheme` stays around the app, unchanged, for the screens that are not refactored yet;
+  `FlatbirdTheme` sits inside it. The font is the platform
   default family with the Flatbird sizes, weights, line heights and tracking. Source of the values:
   `flatbird/tokens.json`, `flatbird/icons.json` and `flatbird/guidelines/` in this folder.
 - Data: the refreshing OTP generator emits `GeneratedOtp(code, secondsLeft)`. For TOTP it emits once

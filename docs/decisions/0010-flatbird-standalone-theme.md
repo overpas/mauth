@@ -17,24 +17,23 @@ Material.
 dark, from the system appearance), typography, radii and motion, `Dimens` properties for spacing and
 sizes, the Flatbird icons as vector drawables, and Flatbird components. A component may use a
 Material primitive inside, with explicit Flatbird colors and shapes. Feature UI built on Flatbird
-never reads `MaterialTheme`. The screens that are not refactored yet keep their Material
-components inside `FlatbirdMaterialTheme`: a Material theme whose color scheme and typography are
-derived from the active Flatbird colors and type, light and dark. `FlatbirdTheme` wraps it at the
-app root, so those screens follow the system appearance with the Flatbird palette. The font is the platform default family with the Flatbird sizes, weights, line
+never reads `MaterialTheme`, and the Flatbird tokens do not depend on Material. The default
+`MaterialTheme` stays around the app, unchanged, for the screens that are not refactored yet;
+`FlatbirdTheme` sits inside it. The font is the platform default family with the Flatbird sizes, weights, line
 heights and tracking; no font files ship.
 
 ## Alternatives
 
-- Build Flatbird on top of Material, with Flatbird components reading `MaterialTheme` slots: the
-  user rejected it. The derived Material theme is the reverse direction: Flatbird is the source, and
-  Material only serves screens that are not refactored yet.
-- Keep the default light Material theme for those screens: they would stay light in dark
-  appearance and show no Flatbird colors, which the business spec does not allow.
+- Map Flatbird onto the Material color scheme, typography and shapes: the user rejected it.
+- Derive a Material theme from the Flatbird colors and type for the screens that are not
+  refactored yet: it couples the Flatbird tokens to Material; the user chose to keep the default
+  Material theme for those screens until they are redesigned.
 - Bundle an open Helvetica clone: adds files and a license review, and Flatbird itself says not to
   imitate Helvetica with a shipped font.
 
 ## Consequences
 
-- Two themes coexist until the last screen moves to Flatbird; then `FlatbirdMaterialTheme` goes
-  and the architecture reference changes.
+- Two themes coexist until the last screen moves to Flatbird; then `MaterialTheme` goes and the
+  architecture reference changes.
+- Until then the screens that are not refactored stay light in dark appearance.
 - The app looks the same in structure on every platform but uses each platform's own sans font.

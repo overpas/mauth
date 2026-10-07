@@ -1,6 +1,5 @@
 package by.overpas.mauth.core.design.theme
 
-import androidx.compose.material3.Typography
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -109,24 +108,4 @@ data class FlatbirdTypography(
     val button: TextStyle,
     val code: TextStyle,
     val numeral: TextStyle,
-) {
-
-    internal fun toMaterialTypography(): Typography =
-        Typography(
-            displayLarge = display,
-            displayMedium = title1,
-            displaySmall = title1,
-            headlineLarge = title1,
-            headlineMedium = title2,
-            headlineSmall = title2,
-            titleLarge = title2,
-            titleMedium = title3,
-            titleSmall = bodyStrong,
-            bodyLarge = body,
-            bodyMedium = bodySmall,
-            bodySmall = caption,
-            labelLarge = button,
-            labelMedium = label,
-            labelSmall = caption,
-        )
-}
+)
