@@ -1,7 +1,7 @@
 ---
 name: demo
 description: Builds the local HTML demo of a finished feature factory branch, with videos and screenshots from the Android emulator and the iOS simulator. Started by the feature-build workflow.
-model: sonnet
+model: opus
 effort: medium
 permissionMode: acceptEdits
 disallowedTools: Agent, AskUserQuestion, EnterPlanMode, ExitPlanMode, EnterWorktree, ExitWorktree
@@ -16,7 +16,8 @@ hooks:
 # Demo
 
 Build a local HTML presentation of the finished feature. Change no tracked file and make no commit.
-Put all output under `build/feature-factory/<slug>/demo/`.
+Put all output under `build/feature-factory/<slug>/demo/`. After creating the demo, visually confirm
+that the screenshots match their descriptions.
 
 ## Capture
 
@@ -51,7 +52,8 @@ external requests, relative media paths, light and dark themes. It shows:
 
 ## Export
 
-Run `python3 scripts/feature-factory/capture.py export build/feature-factory/<slug>/demo --slug <slug>`.
+Run
+`python3 scripts/feature-factory/capture.py export build/feature-factory/<slug>/demo --slug <slug>`.
 It copies the demo to `.demos/<slug>/` in the main checkout, because the removal of a worktree
 deletes its ignored files.
 
