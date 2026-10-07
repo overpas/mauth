@@ -37,12 +37,12 @@ class DefaultRootComponentTest {
     }
 
     @Test
-    fun `initial child equals main menu`() {
+    fun `initial child equals accounts`() {
         val actual = sut.stack.value
             .items
             .first()
             .instance
 
-        assertIs<RootComponent.Child.MainMenu>(actual)
+        assertIs<RootComponent.Child.Accounts>(actual)
     }
 }

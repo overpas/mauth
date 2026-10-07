@@ -31,12 +31,10 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 
     androidTestImplementation(projects.core.uiTest)
+    androidTestImplementation(projects.feature.accounts)
+    androidTestImplementation(projects.feature.accounts.uiTest)
     androidTestImplementation(projects.feature.add.manual)
     androidTestImplementation(projects.feature.add.manual.uiTest)
-    androidTestImplementation(projects.feature.mainMenu)
-    androidTestImplementation(projects.feature.mainMenu.uiTest)
-    androidTestImplementation(projects.feature.otp)
-    androidTestImplementation(projects.feature.otp.uiTest)
 
     androidTestImplementation(libs.androidx.compose.ui.test.junit)
     androidTestImplementation(libs.androidx.espresso.core)

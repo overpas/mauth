@@ -20,16 +20,6 @@
     <string name="accounts_toast_code_copied">%1$s code copied</string>
     <string name="accounts_toast_edit_coming_soon">Editing accounts is coming soon</string>
 
-    <!--  Main menu  -->
-    <string name="main_menu_add_button_label">Add</string>
-
-    <!--  OTP  -->
-    <string name="otp_menu_delete_label">Delete</string>
-    <string name="otp_delete_dialog_title">Delete entry?</string>
-    <string name="otp_delete_dialog_message">This can't be undone.</string>
-    <string name="otp_delete_dialog_confirm_label">Delete</string>
-    <string name="otp_delete_dialog_cancel_label">Cancel</string>
-
     <!--  Add manual  -->
     <string name="add_manual_additional_properties_title">Additional properties</string>
     <string name="add_manual_type_hotp_label">HOTP</string>

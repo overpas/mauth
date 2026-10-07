@@ -2,10 +2,13 @@ package by.overpas.mauth.feature.accounts.ui
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import by.overpas.mauth.core.design.theme.FlatbirdTheme
 import by.overpas.mauth.core.ui.test.textIsNotEmpty
 import by.overpas.mauth.feature.accounts.AccountsComponent
@@ -23,6 +26,9 @@ object AccountsPage {
     private val addButton = hasTestTag(AccountsTags.ADD_BUTTON)
     private val emptyState = hasTestTag(AccountsTags.EMPTY_STATE)
     private val firstAccount = hasTestTag(AccountsTags.account(0))
+    private val hotpAccount = SemanticsMatcher("Account row of a counter based account") { node ->
+        node.config.getOrNull(SemanticsProperties.TestTag)?.startsWith(AccountsTags.ACCOUNT_PREFIX) == true
+    } and hasText("Counter", substring = true)
     private val toast = hasTestTag(AccountsTags.TOAST)
     private val nextCodeMenuItem = hasTestTag(AccountsTags.MENU_NEXT_CODE_ITEM)
     private val editMenuItem = hasTestTag(AccountsTags.MENU_EDIT_ITEM)
@@ -63,6 +69,14 @@ object AccountsPage {
 
     fun assertFirstAccountIsNotEmpty() {
         (firstAccount and textIsNotEmpty()).assertExists()
+    }
+
+    fun assertHotpAccountIsNotEmpty() {
+        (hotpAccount and textIsNotEmpty()).assertExists()
+    }
+
+    fun longClickHotpAccount() {
+        hotpAccount.longClick()
     }
 
     fun clickFirstAccount() {

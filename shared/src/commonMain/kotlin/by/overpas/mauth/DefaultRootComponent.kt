@@ -1,9 +1,8 @@
 package by.overpas.mauth
 
 import by.overpas.mauth.di.RootScope
+import by.overpas.mauth.feature.accounts.AccountsComponent
 import by.overpas.mauth.feature.add.manual.AddManualComponent
-import by.overpas.mauth.feature.main.menu.MainMenuComponent
-import by.overpas.mauth.feature.otp.OtpComponent
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.router.stack.ChildStack
 import com.arkivanov.decompose.value.Value
@@ -18,10 +17,7 @@ interface RootComponent {
 
     sealed interface Child {
 
-        class MainMenu(
-            val component: MainMenuComponent,
-            val otpComponent: OtpComponent,
-        ) : Child
+        class Accounts(val component: AccountsComponent) : Child
 
         class AddManual(val component: AddManualComponent) : Child
     }
@@ -42,7 +38,7 @@ internal class DefaultRootComponent(
     internal sealed interface Config {
 
         @Serializable
-        data object MainMenu : Config
+        data object Accounts : Config
 
         @Serializable
         data object AddManual : Config

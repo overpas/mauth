@@ -1,7 +1,7 @@
 package by.overpas.mauth
 
+import by.overpas.mauth.feature.accounts.AccountsNavigator
 import by.overpas.mauth.feature.add.manual.AddManualNavigator
-import by.overpas.mauth.feature.main.menu.MainMenuNavigator
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import dev.zacsweers.metro.Inject
@@ -24,7 +24,7 @@ internal class RootAddManualNavigatorTest {
     private lateinit var rootNavigator: RootNavigator
 
     @Inject
-    private lateinit var mainMenuNavigator: MainMenuNavigator
+    private lateinit var accountsNavigator: AccountsNavigator
 
     @Inject
     private lateinit var sut: AddManualNavigator
@@ -35,20 +35,20 @@ internal class RootAddManualNavigatorTest {
     }
 
     @Test
-    fun `navigateToMainMenu returns to MainMenu in RootNavigator`() {
-        mainMenuNavigator.navigateToAddManually()
+    fun `navigateToMainMenu returns to Accounts in RootNavigator`() {
+        accountsNavigator.navigateToAddManually()
 
         sut.navigateToMainMenu()
         val actual = rootNavigator.stack.value
             .active
             .instance
 
-        assertIs<RootComponent.Child.MainMenu>(actual)
+        assertIs<RootComponent.Child.Accounts>(actual)
     }
 
     @Test
     fun `navigateToMainMenu leaves a single entry on the stack`() {
-        mainMenuNavigator.navigateToAddManually()
+        accountsNavigator.navigateToAddManually()
 
         sut.navigateToMainMenu()
         val actual = rootNavigator.stack.value

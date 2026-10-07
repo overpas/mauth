@@ -4,6 +4,7 @@ object AccountsTags {
 
     private const val TAG_PREFIX = "accounts"
 
+    const val ACCOUNT_PREFIX = "$TAG_PREFIX-account-"
     const val ROOT_CONTAINER = "$TAG_PREFIX-root-container"
     const val ADD_BUTTON = "$TAG_PREFIX-add-button"
     const val EMPTY_STATE = "$TAG_PREFIX-empty-state"
@@ -15,5 +16,5 @@ object AccountsTags {
     const val REMOVE_CANCEL_BUTTON = "$TAG_PREFIX-remove-cancel-button"
 
     fun account(index: Int): String =
-        "$TAG_PREFIX-account-$index"
+        "$ACCOUNT_PREFIX$index"
 }
