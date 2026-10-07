@@ -17,8 +17,9 @@ design system theme.
   colors (light and dark, from the system appearance), the type scale, the radii and the motion
   tokens; spacing and sizes as `Dimens` properties; the 34 Flatbird icons as vector drawables in
   its compose resources with a public `Res` class; and the components the accounts screen needs.
-  The components may use Material primitives inside, with explicit Flatbird colors. `MaterialTheme`
-  stays around the app for the screens that are not refactored yet. The font is the platform
+  The components may use Material primitives inside, with explicit Flatbird colors. The screens
+  that are not refactored yet run inside `FlatbirdMaterialTheme`, a Material theme derived from the
+  active Flatbird colors and type; `FlatbirdTheme` wraps it at the app root. The font is the platform
   default family with the Flatbird sizes, weights, line heights and tracking. Source of the values:
   `flatbird/tokens.json`, `flatbird/icons.json` and `flatbird/guidelines/` in this folder.
 - Data: the refreshing OTP generator emits `GeneratedOtp(code, secondsLeft)`. For TOTP it emits once
@@ -26,7 +27,7 @@ design system theme.
   with `secondsLeft = null`. `OtpDb` gets `update(otpInfo)` over the existing `updateOtpEntry`
   query. No schema change and no migration.
 - Clipboard: `SecureClipboard` in `:core:platform` with `copy(text)` and
-  `showsSystemConfirmation`. Android marks the clip sensitive and returns `true`; iOS writes a
+  `hasSystemConfirmation`. Android marks the clip sensitive and returns `true`; iOS writes a
   local-only pasteboard item and returns `false`; desktop uses the AWT system clipboard and returns
   `false`. Each platform contributes its binding to `AppScope`.
 - State: one `AccountsStore`. The action that loads the accounts combines the OTP store flow with

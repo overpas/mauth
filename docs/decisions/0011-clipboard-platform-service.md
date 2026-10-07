@@ -13,10 +13,10 @@ devices. Whether the app shows its own "code copied" message depends on the plat
 ## Decision
 
 `:core:platform` holds a `SecureClipboard` interface with `copy(text)` and
-`showsSystemConfirmation`, and Android, iOS and desktop implementations contributed to `AppScope`.
+`hasSystemConfirmation`, and Android, iOS and desktop implementations contributed to `AppScope`.
 Android marks the clip sensitive, iOS writes a local-only item, desktop uses the AWT system
 clipboard. A store handler of the feature copies through it and decides on the app message from
-`showsSystemConfirmation`.
+`hasSystemConfirmation`.
 
 ## Alternatives
 
