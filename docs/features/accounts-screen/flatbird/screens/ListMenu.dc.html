@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Account actions</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.app{--surface:#f2e9da;--surface-raised:#faf6ee;--surface-sunken:#e7dcc8;--ink:#1c1a14;--ink-secondary:#544f45;--ink-muted:#6f6859;--ink-inverse:#f2e9da;--line:#d5c9b3;--line-strong:#867d6c;--ember:#ab4a12;--ember-soft:#f8e7d6;--on-ember:#fff4ea;--error:#a32640;--error-soft:#f3d4da;--on-error:#fbf0f2;--scrim:#1c1a14a6;--focus:#ab4a12;--shadow-float:0 1px 2px #1c1a1414,0 4px 12px #1c1a141f;--shadow-sheet:0 -2px 4px #1c1a140f,0 -12px 32px #1c1a1424;--mono:"SF Mono",Menlo,"Roboto Mono","DejaVu Sans Mono",Consolas,monospace;font-family:"Helvetica Neue",Helvetica,"Nimbus Sans","Liberation Sans",Roboto,Arial,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+.app[data-theme="dark"]{--surface:#1b1914;--surface-raised:#26231d;--surface-sunken:#131210;--ink:#efe6d6;--ink-secondary:#bfb6a6;--ink-muted:#9c9384;--ink-inverse:#1b1914;--line:#3b372e;--line-strong:#7b7365;--ember:#f4a06a;--ember-soft:#42271a;--on-ember:#2b1408;--error:#ee8fa0;--error-soft:#3f1f27;--on-error:#2b0f15;--scrim:#000000a6;--focus:#f4a06a;--shadow-float:0 1px 2px #00000066,0 4px 12px #00000080;--shadow-sheet:0 -2px 4px #00000059,0 -12px 32px #00000099}
+.app button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cursor:pointer}
+.app a{color:var(--ember);text-decoration:none}
+.app :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+@keyframes mauth-drain{from{stroke-dashoffset:0}to{stroke-dashoffset:100}}
+.drain{animation-name:mauth-drain;animation-timing-function:linear;animation-iteration-count:infinite}
+@media (prefers-reduced-motion:reduce){.drain{animation:none}}
+</style>
+</helmet>
+<div class="app" data-theme="{{theme}}" style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: var(--surface); position: relative; overflow: hidden">
+  <header style="padding: 40px 16px 16px; display: flex; flex-direction: column; gap: 4px">
+    <h1 style="margin: 0; font-size: 28px; line-height: 34px; font-weight: 700; letter-spacing: -0.015em">Accounts</h1>
+    <p style="margin: 0; font-size: 14px; line-height: 20px; color: var(--ink-secondary)">Tap an account to copy its code. Hold it for more.</p>
+  </header>
+  <div style="flex: 1; min-height: 0; overflow: hidden; padding: 0 16px">
+    <div style="background: var(--surface-raised); border: 1px solid var(--line); border-radius: 12px; overflow: hidden">
+      <div>
+        <sc-for list="{{accounts}}" as="a" hint-placeholder-count="5">
+          <sc-if value="{{a.divider}}" hint-placeholder-val="{{true}}">
+            <div style="height: 1px; margin-left: 60px; background: var(--line)"></div>
+          </sc-if>
+          <div style="display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; background: {{a.bg}}">
+            <div aria-hidden="true" style="flex: none; width: 32px; height: 32px; border-radius: 999px; background: var(--surface-sunken); color: var(--ink); font-size: 13px; line-height: 32px; font-weight: 600; text-align: center">{{a.initial}}</div>
+            <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+              <div style="display: flex; align-items: baseline; gap: 8px">
+                <span style="min-width: 0; font-size: 16px; line-height: 24px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{a.issuer}}</span>
+                <span style="margin-left: auto; flex: none; font-size: 14px; line-height: 20px; color: var(--ink-secondary); font-variant-numeric: tabular-nums">{{a.meta}}</span>
+              </div>
+              <span style="font-size: 14px; line-height: 20px; color: var(--ink-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{a.name}}</span>
+              <div style="display: flex; align-items: center; gap: 8px; margin-top: 4px">
+                <span style="font-size: 28px; line-height: 34px; font-weight: 700; letter-spacing: -0.015em; font-variant-numeric: tabular-nums; color: {{a.codeColor}}">{{a.code}}</span>
+              </div>
+              <sc-if value="{{a.soon}}" hint-placeholder-val="{{false}}">
+                <span style="margin-top: 4px; font-size: 14px; line-height: 20px; color: var(--ink-secondary); font-variant-numeric: tabular-nums">Next code {{a.next}}</span>
+              </sc-if>
+            </div>
+            <sc-if value="{{a.totp}}" hint-placeholder-val="{{true}}">
+              <div role="timer" aria-label="{{a.secs}} seconds left" style="position: relative; flex: none; align-self: center; width: 40px; height: 40px">
+                <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+                  <rect x="2" y="2" width="36" height="36" rx="11" style="fill: none; stroke: var(--surface-sunken); stroke-width: 3"></rect>
+                  <path class="drain" d="M20 2H13A11 11 0 0 0 2 13V27A11 11 0 0 0 13 38H27A11 11 0 0 0 38 27V13A11 11 0 0 0 27 2Z" pathLength="100" style="fill: none; stroke: var(--ink-secondary); stroke-width: 3; stroke-dasharray: 100 100; animation-duration: {{a.dur}}; animation-delay: {{a.delay}}"></path>
+                </svg>
+                <span aria-hidden="true" style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; line-height: 16px; font-weight: 600; font-variant-numeric: tabular-nums">{{a.secs}}</span>
+              </div>
+            </sc-if>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+  <div role="menu" aria-label="Office VPN actions" style="position: absolute; top: 500px; right: 24px; min-width: 208px; box-sizing: border-box; padding: 8px 0; background: var(--surface-raised); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow-float); display: flex; flex-direction: column">
+    <button role="menuitem" style="height: 48px; padding: 0 20px 0 16px; display: flex; align-items: center; gap: 12px; font-size: 16px; line-height: 24px; text-align: left; color: var(--ink)">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; color: var(--ink-secondary)"><path d="M20.5 12a8.5 8.5 0 1 1-2.49-6.01"></path><path d="M20.5 3.5v4h-4"></path></svg>
+      Next code
+    </button>
+    <button role="menuitem" style="height: 48px; padding: 0 20px 0 16px; display: flex; align-items: center; gap: 12px; font-size: 16px; line-height: 24px; text-align: left; color: var(--ink)">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; color: var(--ink-secondary)"><path d="M4 20h4l11-11a2 2 0 0 0-3-3L5 17z"></path><path d="M13 8l3 3"></path></svg>
+      Edit account
+    </button>
+    <div style="height: 1px; margin: 8px 0; background: var(--line)"></div>
+    <button role="menuitem" style="height: 48px; padding: 0 20px 0 16px; display: flex; align-items: center; gap: 12px; font-size: 16px; line-height: 24px; text-align: left; color: var(--error)">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M5 7h14M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M7 7l1 12a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1l1-12"></path></svg>
+      Remove from mAuth
+    </button>
+  </div>
+  <div style="padding: 12px 16px 28px; border-top: 1px solid var(--line); background: var(--surface)">
+    <a href="AddEmpty.dc.html" style="height: 48px; border-radius: 8px; background: var(--ink); color: var(--ink-inverse); display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 20px; font-size: 16px; line-height: 20px; font-weight: 600">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
+      Add account
+    </a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;light&quot;,&quot;dark&quot;],&quot;default&quot;:&quot;light&quot;},&quot;$preview&quot;:{&quot;width&quot;:390,&quot;height&quot;:844}}">
+class Component extends DCLogic {
+  renderVals() {
+    const t = { divider: true, totp: true, hotp: false, soon: false, bg: 'transparent', codeColor: 'var(--ink)' };
+    return {
+      theme: this.props.theme ?? 'light',
+      accounts: [
+        { ...t, divider: false, initial: 'G', issuer: 'GitHub', name: 'octocat@example.com', code: '482 913', meta: '', secs: 15, dur: '30s', delay: '-15s' },
+        { ...t, initial: 'G', issuer: 'Google', name: 'ana@example.com', code: '071 336', meta: '', secs: 15, dur: '30s', delay: '-15s' },
+        { ...t, initial: 'C', issuer: 'Cloudflare', name: 'ops@example.dev', code: '915 027', meta: '', secs: 15, dur: '30s', delay: '-15s' },
+        { ...t, bg: 'var(--ember-soft)', totp: false, hotp: true, initial: 'V', issuer: 'Office VPN', name: 'ana', code: '640 285', meta: 'Counter 12' },
+        { ...t, initial: 'F', issuer: 'Fastmail', name: 'ana@fastmail.example', code: '5528 1906', meta: '', secs: 88, dur: '90s', delay: '-2s' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
