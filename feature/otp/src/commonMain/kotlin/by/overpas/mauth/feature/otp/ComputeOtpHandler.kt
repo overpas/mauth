@@ -41,7 +41,7 @@ internal class ComputeOtpHandler(
             combine(
                 otpInfos.map { otpInfo ->
                     otpGenerator.generate(otpInfo.config)
-                        .map { code -> OtpItem(id = otpInfo.id, code = code) }
+                        .map { generated -> OtpItem(id = otpInfo.id, code = generated.code) }
                 },
             ) { items -> items.toList() }
         }

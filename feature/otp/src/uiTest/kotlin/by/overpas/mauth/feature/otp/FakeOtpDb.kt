@@ -22,6 +22,10 @@ class FakeOtpDb(entries: List<OtpInfo> = emptyList()) : OtpDb {
     override suspend fun insert(otpInfo: OtpInfo): Long =
         entriesFlow.value.size.toLong()
 
+    override suspend fun update(otpInfo: OtpInfo) {
+        entriesFlow.value = entriesFlow.value.map { entry -> if (entry.id == otpInfo.id) otpInfo else entry }
+    }
+
     override suspend fun delete(id: String) {
         entriesFlow.value = entriesFlow.value.filterNot { entry -> entry.id == id }
     }

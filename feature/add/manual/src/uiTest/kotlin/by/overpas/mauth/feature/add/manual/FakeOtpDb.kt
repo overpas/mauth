@@ -23,6 +23,13 @@ class FakeOtpDb(entries: List<OtpInfo> = emptyList()) : OtpDb {
         return 1L
     }
 
+    override suspend fun update(otpInfo: OtpInfo) {
+        val index = entries.indexOfFirst { entry -> entry.id == otpInfo.id }
+        if (index >= 0) {
+            entries[index] = otpInfo
+        }
+    }
+
     override suspend fun delete(id: String) =
         Unit
 }
