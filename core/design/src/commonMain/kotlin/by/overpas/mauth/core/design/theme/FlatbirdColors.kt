@@ -1,5 +1,7 @@
 package by.overpas.mauth.core.design.theme
 
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 
@@ -30,7 +32,48 @@ data class FlatbirdColors(
     val onError: Color,
     val scrim: Color,
     val focus: Color,
-)
+) {
+
+    internal fun toMaterialColorScheme(): ColorScheme =
+        lightColorScheme(
+            primary = ink,
+            onPrimary = inkInverse,
+            primaryContainer = emberSoft,
+            onPrimaryContainer = ink,
+            inversePrimary = ember,
+            secondary = inkSecondary,
+            onSecondary = inkInverse,
+            secondaryContainer = surfaceSunken,
+            onSecondaryContainer = ink,
+            tertiary = ember,
+            onTertiary = onEmber,
+            tertiaryContainer = emberSoft,
+            onTertiaryContainer = ink,
+            background = surface,
+            onBackground = ink,
+            surface = surface,
+            onSurface = ink,
+            surfaceVariant = surfaceSunken,
+            onSurfaceVariant = inkSecondary,
+            surfaceTint = ink,
+            inverseSurface = ink,
+            inverseOnSurface = inkInverse,
+            error = error,
+            onError = onError,
+            errorContainer = errorSoft,
+            onErrorContainer = error,
+            outline = lineStrong,
+            outlineVariant = line,
+            scrim = scrim,
+            surfaceBright = surfaceRaised,
+            surfaceDim = surfaceSunken,
+            surfaceContainerLowest = surfaceRaised,
+            surfaceContainerLow = surface,
+            surfaceContainer = surface,
+            surfaceContainerHigh = surfaceRaised,
+            surfaceContainerHighest = surfaceRaised,
+        )
+}
 
 internal fun lightFlatbirdColors(): FlatbirdColors =
     FlatbirdColors(

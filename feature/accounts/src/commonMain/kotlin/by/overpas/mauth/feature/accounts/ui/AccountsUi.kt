@@ -42,16 +42,7 @@ fun AccountsUi(
     val state by component.state.collectAsStateWithLifecycle()
     AccountsContent(
         state = state,
-        actions = AccountsActions(
-            onAccountClick = component::onAccountClick,
-            onAccountLongClick = component::onAccountLongClick,
-            onMenuDismiss = component::onMenuDismiss,
-            onNextCodeClick = component::onNextCodeClick,
-            onEditClick = component::onEditClick,
-            onRemoveClick = component::onRemoveClick,
-            onRemoveConfirm = component::onRemoveConfirm,
-            onRemoveCancel = component::onRemoveCancel,
-        ),
+        component = component,
         onAddClick = component::onAddClick,
         modifier = modifier,
     )
@@ -60,7 +51,7 @@ fun AccountsUi(
 @Composable
 private fun AccountsContent(
     state: AccountsState,
-    actions: AccountsActions,
+    component: AccountsComponent,
     onAddClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -96,7 +87,7 @@ private fun AccountsContent(
                             item = item,
                             index = state.items.indexOf(item),
                             isMenuOpen = state.menuAccount?.id == item.id,
-                            actions = actions,
+                            component = component,
                         )
                     }
                 }
@@ -120,8 +111,8 @@ private fun AccountsContent(
     state.confirmationAccount?.let { account ->
         RemoveConfirmationSheet(
             account = account,
-            onConfirm = actions.onRemoveConfirm,
-            onCancel = actions.onRemoveCancel,
+            onConfirm = component::onRemoveConfirm,
+            onCancel = component::onRemoveCancel,
         )
     }
 }

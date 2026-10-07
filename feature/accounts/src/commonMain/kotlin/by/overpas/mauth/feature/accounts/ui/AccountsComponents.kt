@@ -40,6 +40,7 @@ import by.overpas.mauth.core.strings.accounts_remove_sheet_warning
 import by.overpas.mauth.core.strings.accounts_toast_code_copied
 import by.overpas.mauth.core.strings.accounts_toast_edit_coming_soon
 import by.overpas.mauth.feature.accounts.AccountItem
+import by.overpas.mauth.feature.accounts.AccountsComponent
 import by.overpas.mauth.feature.accounts.AccountsToast
 import org.jetbrains.compose.resources.stringResource
 import by.overpas.mauth.core.design.Res as DesignRes
@@ -56,14 +57,14 @@ internal fun AccountRow(
     item: AccountItem,
     index: Int,
     isMenuOpen: Boolean,
-    actions: AccountsActions,
+    component: AccountsComponent,
     modifier: Modifier = Modifier,
 ) {
     Box(modifier = modifier) {
         SelectableRow(
             isSelected = isMenuOpen,
-            onClick = { actions.onAccountClick(item.id) },
-            onLongClick = { actions.onAccountLongClick(item.id) },
+            onClick = { component.onAccountClick(item.id) },
+            onLongClick = { component.onAccountLongClick(item.id) },
             modifier = Modifier.testTag(AccountsTags.account(index)),
         ) {
             Avatar(initial = item.initial)
@@ -81,7 +82,7 @@ internal fun AccountRow(
         AccountMenu(
             item = item,
             isExpanded = isMenuOpen,
-            actions = actions,
+            component = component,
             modifier = Modifier.matchParentSize(),
         )
     }
@@ -143,33 +144,33 @@ private fun AccountTitleLine(
 private fun AccountMenu(
     item: AccountItem,
     isExpanded: Boolean,
-    actions: AccountsActions,
+    component: AccountsComponent,
     modifier: Modifier = Modifier,
 ) {
     FlatbirdMenu(
         isExpanded = isExpanded,
-        onDismissRequest = actions.onMenuDismiss,
+        onDismissRequest = component::onMenuDismiss,
         modifier = modifier,
     ) {
         if (item.kind is AccountItem.Kind.Hotp) {
             FlatbirdMenuItem(
                 text = stringResource(Res.string.accounts_menu_next_code_label),
                 icon = DesignRes.drawable.ic_refresh,
-                onClick = actions.onNextCodeClick,
+                onClick = component::onNextCodeClick,
                 modifier = Modifier.testTag(AccountsTags.MENU_NEXT_CODE_ITEM),
             )
         }
         FlatbirdMenuItem(
             text = stringResource(Res.string.accounts_menu_edit_label),
             icon = DesignRes.drawable.ic_edit,
-            onClick = actions.onEditClick,
+            onClick = component::onEditClick,
             modifier = Modifier.testTag(AccountsTags.MENU_EDIT_ITEM),
         )
         FlatbirdMenuDivider()
         FlatbirdMenuItem(
             text = stringResource(Res.string.accounts_menu_remove_label),
             icon = DesignRes.drawable.ic_trash,
-            onClick = actions.onRemoveClick,
+            onClick = component::onRemoveClick,
             modifier = Modifier.testTag(AccountsTags.MENU_REMOVE_ITEM),
             isDestructive = true,
         )
