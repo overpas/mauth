@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 
 _ROOT = Path(__file__).resolve().parents[2]
@@ -14,6 +15,10 @@ _GATES = _ROOT / "scripts/feature-factory/gates.py"
 _DEVICE = "Test Phone"
 _OS_VERSION = "99.0"
 _UDID = "11111111-2222-3333-4444-555555555555"
+
+sys.path.insert(0, str(_GATES.parent))
+
+import gates
 
 _GRADLEW = """#!/bin/sh
 echo "gradlew $*"
@@ -75,6 +80,27 @@ Execution failed for task ':core:arch:detekt'.
 > Run with --stacktrace option to get the stack trace.
 
 BUILD FAILED in {duration}
+"""
+
+
+_POWER_ADB = """#!/bin/sh
+case "$*" in
+    devices)
+        echo "List of devices attached"
+        if [ ! -e "$FAKE_STATE/gone" ]; then printf 'emulator-5554\\tdevice\\n'; fi
+        exit 0
+        ;;
+    *"shell reboot -p") if [ -z "$IGNORE_POWER_OFF" ]; then : > "$FAKE_STATE/stopped"; fi ;;
+    *"emu kill") : > "$FAKE_STATE/stopped" ;;
+esac
+echo "$*" >> "$FAKE_STATE/adb.log"
+exit 0
+"""
+
+_RUNNING_EMULATOR = """#!/bin/sh
+until [ -e "$FAKE_STATE/stopped" ]; do sleep 0.1; done
+(sleep 1; : > "$FAKE_STATE/gone") &
+exit 0
 """
 
 
@@ -398,6 +424,49 @@ class E2eGateTests(unittest.TestCase):
 
             self.assertEqual(("skipped", "env-error"), (gates["detekt"]["status"], gates["e2e-android"]["status"]))
             self.assertIn("no connected Android device and no AVD to boot", gates["e2e-android"]["excerpt"])
+
+
+@contextlib.contextmanager
+def _running_emulator(**variables):
+    with tempfile.TemporaryDirectory() as directory:
+        base = Path(directory)
+        state = base / "state"
+        state.mkdir()
+        _executable(base / "bin/adb", _POWER_ADB)
+        _executable(base / "emulator", _RUNNING_EMULATOR)
+        env = {"PATH": f"{base / 'bin'}:/bin", "FAKE_STATE": str(state), **variables}
+        process = subprocess.Popen([str(base / "emulator")], env=env, start_new_session=True)
+        try:
+            yield ("emulator-5554", process), env, state
+        finally:
+            if process.poll() is None:
+                gates.stop_group(process)
+
+
+class AndroidDownTests(unittest.TestCase):
+
+    def test_guest_is_synced_and_powered_off_without_a_hard_kill(self):
+        with _running_emulator() as (started, env, state):
+
+            gates.android_down(started, env)
+
+            commands = (state / "adb.log").read_text(encoding="utf-8").splitlines()
+            self.assertEqual(["-s emulator-5554 shell sync", "-s emulator-5554 shell reboot -p"], commands)
+
+    def test_hard_kill_follows_a_power_off_that_does_not_stop_the_emulator(self):
+        with _running_emulator(IGNORE_POWER_OFF="1") as (started, env, state), mock.patch.object(gates, "POWER_OFF_TIMEOUT", 1):
+
+            gates.android_down(started, env)
+
+            commands = (state / "adb.log").read_text(encoding="utf-8").splitlines()
+            self.assertEqual("-s emulator-5554 emu kill", commands[-1])
+
+    def test_returns_after_adb_stops_listing_the_emulator(self):
+        with _running_emulator() as (started, env, state):
+
+            gates.android_down(started, env)
+
+            self.assertNotIn("emulator-5554", gates.adb_serials(env))
 
 
 class PreflightTests(unittest.TestCase):

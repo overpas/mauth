@@ -35,8 +35,14 @@ wait_for_boot() {
 rm -rf "$RESULTS_DIR" "$REPORTS_DIR"
 mkdir -p "$RESULTS_DIR"
 # Clear the app's data directory
+if ! adb shell pm path "$APP_ID" > /dev/null 2>&1; then
+    ./gradlew "$GRADLE_PROJECT:installDebug" || exit 1
+fi
 initial_boot_id="$(boot_id)"
-adb shell pm clear "$APP_ID" > /dev/null 2>&1 || true
+if ! adb shell pm clear "$APP_ID" > /dev/null 2>&1; then
+    echo "Could not clear the data of $APP_ID" >&2
+    exit 1
+fi
 if [[ -n "$initial_boot_id" ]]; then
     for _ in 1 2 3 4 5; do
         sleep 1

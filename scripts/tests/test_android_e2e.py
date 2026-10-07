@@ -19,13 +19,18 @@ case "$*" in
         fi
         ;;
     "get-state") echo "$ADB_STATE" ;;
+    "shell pm path "*) if [ -n "$ADB_PACKAGE_MISSING" ] && [ ! -e "$FAKE_STATE/installed" ]; then exit 1; fi ;;
+    "shell pm clear "*) if [ -n "$ADB_CLEAR_FAILS" ]; then echo Failed; exit 1; fi ;;
     "shell getprop sys.boot_completed") echo 1 ;;
 esac
 exit 0
 """
 
 _GRADLEW = """#!/bin/sh
-: > "$FAKE_STATE/gradle-ran"
+echo "$1" >> "$FAKE_STATE/gradle.log"
+case "$1" in
+    *:installDebug) : > "$FAKE_STATE/installed" ;;
+esac
 exit 0
 """
 
@@ -62,22 +67,38 @@ class AndroidE2eScriptTest(unittest.TestCase):
             text=True,
             timeout=60,
         )
-        return completed, (state / "gradle-ran").exists()
+        log = state / "gradle.log"
+        return completed, log.read_text(encoding="utf-8").splitlines() if log.exists() else []
 
     def test_runs_the_tests_after_the_device_reboots(self):
         with tempfile.TemporaryDirectory() as directory:
-            completed, gradle_ran = self._run(directory, ADB_LATER_BOOT_ID="rebooted", ADB_STATE="device")
+            completed, tasks = self._run(directory, ADB_LATER_BOOT_ID="rebooted", ADB_STATE="device")
 
             self.assertEqual(0, completed.returncode, completed.stderr)
-            self.assertTrue(gradle_ran)
+            self.assertEqual([":androidApp:connectedAndroidTest"], tasks)
 
     def test_fails_without_the_tests_when_the_device_does_not_boot_in_time(self):
         with tempfile.TemporaryDirectory() as directory:
-            completed, gradle_ran = self._run(directory, ADB_STATE="offline", BOOT_TIMEOUT="2")
+            completed, tasks = self._run(directory, ADB_STATE="offline", BOOT_TIMEOUT="2")
 
             self.assertEqual(1, completed.returncode)
             self.assertIn("The device did not finish booting in 2 s", completed.stderr)
-            self.assertFalse(gradle_ran)
+            self.assertEqual([], tasks)
+
+    def test_installs_the_app_before_clearing_it_when_the_device_does_not_know_it(self):
+        with tempfile.TemporaryDirectory() as directory:
+            completed, tasks = self._run(directory, ADB_PACKAGE_MISSING="1", ADB_STATE="device")
+
+            self.assertEqual(0, completed.returncode, completed.stderr)
+            self.assertEqual([":androidApp:installDebug", ":androidApp:connectedAndroidTest"], tasks)
+
+    def test_fails_without_the_tests_when_the_app_data_cannot_be_cleared(self):
+        with tempfile.TemporaryDirectory() as directory:
+            completed, tasks = self._run(directory, ADB_CLEAR_FAILS="1", ADB_STATE="device")
+
+            self.assertEqual(1, completed.returncode)
+            self.assertIn("Could not clear the data of by.overpas.mauth", completed.stderr)
+            self.assertEqual([], tasks)
 
 
 if __name__ == "__main__":
