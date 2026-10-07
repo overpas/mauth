@@ -52,7 +52,7 @@ fun FlatbirdToast(
     val exitOffset = with(density) { ExitOffset.roundToPx() }
     AnimatedVisibility(
         visible = text != null,
-        modifier = modifier,
+        modifier = modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
         enter = fadeIn(tween(motion.durationBase, easing = motion.easeStandard)) +
             if (motion.isReduced) {
                 EnterTransition.None
@@ -73,8 +73,7 @@ fun FlatbirdToast(
                 .border(BorderStroke(Dimens.hairline, colors.lineStrong), FlatbirdTheme.shapes.full)
                 .heightIn(min = Dimens.touch)
                 .wrapContentWidth()
-                .padding(horizontal = Dimens.space5)
-                .semantics { liveRegion = LiveRegionMode.Polite },
+                .padding(horizontal = Dimens.space5),
             horizontalArrangement = Arrangement.spacedBy(Dimens.space2),
             verticalAlignment = Alignment.CenterVertically,
         ) {

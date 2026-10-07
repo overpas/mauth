@@ -1,0 +1,306 @@
+package by.overpas.mauth.feature.accounts
+
+import androidx.compose.ui.test.ExperimentalTestApi
+import by.overpas.mauth.core.otp.GeneratedOtp
+import by.overpas.mauth.core.otp.HashingAlgorithm
+import by.overpas.mauth.core.otp.HotpConfig
+import by.overpas.mauth.core.otp.OtpInfo
+import by.overpas.mauth.core.otp.Secret
+import by.overpas.mauth.core.otp.TotpConfig
+import by.overpas.mauth.core.ui.test.ComposeUiTestBase
+import by.overpas.mauth.feature.accounts.di.AccountsGraph
+import by.overpas.mauth.feature.accounts.ui.AccountsPage
+import com.arkivanov.decompose.DefaultComponentContext
+import com.arkivanov.essenty.lifecycle.Lifecycle
+import com.arkivanov.essenty.lifecycle.LifecycleRegistry
+import com.atiurin.ultron.core.compose.runUltronUiTest
+import dev.zacsweers.metro.createGraphFactory
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
+
+@OptIn(ExperimentalTestApi::class)
+class AccountsUiTest : ComposeUiTestBase() {
+
+    private val totpConfig = TotpConfig(
+        hashingAlgorithm = HashingAlgorithm.SHA1,
+        digits = 6,
+        secret = Secret("Hello, world!".encodeToByteArray()),
+        period = 30.seconds,
+    )
+    private val hotpConfig = HotpConfig(
+        hashingAlgorithm = HashingAlgorithm.SHA1,
+        digits = 6,
+        secret = Secret("Hello, world!".encodeToByteArray()),
+        counter = 12L,
+    )
+    private val totpEntry = OtpInfo(
+        id = "totp-id",
+        name = "octocat@example.com",
+        issuer = "GitHub",
+        config = totpConfig,
+    )
+    private val hotpEntry = OtpInfo(
+        id = "hotp-id",
+        name = "ana",
+        issuer = "Office VPN",
+        config = hotpConfig,
+    )
+    private val otpGenerator = FakeOtpGenerator(
+        otps = mapOf(
+            totpConfig to GeneratedOtp(code = "482913", secondsLeft = 18),
+            hotpConfig to GeneratedOtp(code = "640285", secondsLeft = null),
+        ),
+    )
+    private val componentContext = DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED))
+
+    @Test
+    fun accountRowShowsTheIssuer() =
+        runUltronUiTest {
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        otpDb = FakeOtpDb(listOf(totpEntry)),
+                        otpGenerator = otpGenerator,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+
+                assertFirstAccountContains("GitHub")
+            }
+        }
+
+    @Test
+    fun accountRowShowsTheGroupedCode() =
+        runUltronUiTest {
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        otpDb = FakeOtpDb(listOf(totpEntry)),
+                        otpGenerator = otpGenerator,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+
+                assertFirstAccountContains("482 913")
+            }
+        }
+
+    @Test
+    fun counterBasedRowShowsTheCounter() =
+        runUltronUiTest {
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        otpDb = FakeOtpDb(listOf(hotpEntry)),
+                        otpGenerator = otpGenerator,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+
+                assertFirstAccountContains("Counter 12")
+            }
+        }
+
+    @Test
+    fun emptyStateIsDisplayedWithoutAccounts() =
+        runUltronUiTest {
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+
+                assertEmptyStateIsDisplayed()
+            }
+        }
+
+    @Test
+    fun counterBasedMenuOffersTheNextCode() =
+        runUltronUiTest {
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        otpDb = FakeOtpDb(listOf(hotpEntry)),
+                        otpGenerator = otpGenerator,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+
+                longClickFirstAccount()
+
+                assertNextCodeMenuItemIsDisplayed()
+            }
+        }
+
+    @Test
+    fun timeBasedMenuHasNoNextCode() =
+        runUltronUiTest {
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        otpDb = FakeOtpDb(listOf(totpEntry)),
+                        otpGenerator = otpGenerator,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+
+                longClickFirstAccount()
+                assertEditMenuItemIsDisplayed()
+
+                assertNextCodeMenuItemDoesNotExist()
+            }
+        }
+
+    @Test
+    fun removeSheetTitleNamesTheIssuer() =
+        runUltronUiTest {
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        otpDb = FakeOtpDb(listOf(totpEntry)),
+                        otpGenerator = otpGenerator,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+
+                longClickFirstAccount()
+                clickRemoveMenuItem()
+
+                assertRemoveSheetTitleIsDisplayed("Remove GitHub from mAuth?")
+            }
+        }
+
+    @Test
+    fun confirmedRemovalShowsTheEmptyState() =
+        runUltronUiTest {
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        otpDb = FakeOtpDb(listOf(totpEntry)),
+                        otpGenerator = otpGenerator,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+
+                longClickFirstAccount()
+                clickRemoveMenuItem()
+                clickRemoveConfirmButton()
+
+                assertEmptyStateIsDisplayed()
+            }
+        }
+
+    @Test
+    fun copyToastNamesTheIssuer() =
+        runUltronUiTest {
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        otpDb = FakeOtpDb(listOf(totpEntry)),
+                        otpGenerator = otpGenerator,
+                        secureClipboard = FakeSecureClipboard(hasSystemConfirmation = false),
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+
+                clickFirstAccount()
+
+                assertToastTextEquals("GitHub code copied")
+            }
+        }
+
+    @Test
+    fun clickCopiesThePlainCode() =
+        runUltronUiTest {
+            val clipboard = FakeSecureClipboard(hasSystemConfirmation = true)
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        otpDb = FakeOtpDb(listOf(totpEntry)),
+                        otpGenerator = otpGenerator,
+                        secureClipboard = clipboard,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+
+                clickFirstAccount()
+                awaitIdle()
+
+                assertEquals(listOf("482913"), clipboard.copied)
+            }
+        }
+
+    @Test
+    fun addButtonNavigatesToTheAddScreen() =
+        runUltronUiTest {
+            val navigator = FakeAccountsNavigator()
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(),
+                    rootDependencies = FakeAccountsRootDependencies(navigator = navigator),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+
+                clickAddButton()
+                awaitIdle()
+
+                assertTrue(navigator.isNavigateToAddManuallyCalled)
+            }
+        }
+}
