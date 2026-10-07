@@ -2,6 +2,8 @@ package by.overpas.mauth.eval
 
 internal const val RUN_LABEL = "the run"
 
+private const val WORKTREE_LINE_PREFIX = "worktree "
+
 internal fun headCommit(project: String): String =
     "git -C ${project.quoted()} rev-parse HEAD".execOrThrow()
 
@@ -44,6 +46,23 @@ internal fun removeWorktree(
     val removal = "git -C ${project.quoted()} worktree remove --force ${path.quoted()}".exec()
     if (removal.status != 0) {
         printLine("$RUN_LABEL: $path is not removed: ${removal.output}")
+    }
+}
+
+internal fun registeredWorktrees(project: String): Set<String> =
+    "git -C ${project.quoted()} worktree list --porcelain".exec().output
+        .lines()
+        .filter { it.startsWith(WORKTREE_LINE_PREFIX) }
+        .map { it.removePrefix(WORKTREE_LINE_PREFIX) }
+        .toSet()
+
+internal fun deleteBranch(
+    project: String,
+    branch: String,
+) {
+    val deletion = "git -C ${project.quoted()} branch -D $branch".exec()
+    if (deletion.status != 0) {
+        printLine("$RUN_LABEL: the branch $branch is not deleted: ${deletion.output}")
     }
 }
 

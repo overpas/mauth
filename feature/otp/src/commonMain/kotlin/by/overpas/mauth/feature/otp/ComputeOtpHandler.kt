@@ -38,10 +38,11 @@ internal class ComputeOtpHandler(
         if (otpInfos.isEmpty()) {
             flowOf(emptyList())
         } else {
-            combine(otpInfos.map(::otpItem)) { items -> items.toList() }
+            combine(
+                otpInfos.map { otpInfo ->
+                    otpGenerator.generate(otpInfo.config)
+                        .map { code -> OtpItem(id = otpInfo.id, code = code) }
+                },
+            ) { items -> items.toList() }
         }
-
-    private fun otpItem(otpInfo: OtpInfo): Flow<OtpItem> =
-        otpGenerator.generate(otpInfo.config)
-            .map { code -> OtpItem(id = otpInfo.id, code = code) }
 }

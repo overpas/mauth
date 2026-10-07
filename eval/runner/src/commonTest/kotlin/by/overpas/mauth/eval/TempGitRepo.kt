@@ -8,7 +8,7 @@ internal class TempGitRepo {
 
     init {
         "git init -q -b main ${path.quoted()}".execOrThrow()
-        commit(dir = path, message = "initial")
+        git(dir = path, command = "commit -q --allow-empty -m initial")
     }
 
     fun git(
