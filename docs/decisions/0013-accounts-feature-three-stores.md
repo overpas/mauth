@@ -28,5 +28,6 @@ only the UI layer names the widget.
 
 ## Consequences
 
-- Each store has its own handler maps, executor factory and store factory.
+- Each store has its own package (`list`, `menu`, `notification`) with its handler maps, executor
+  factory, store factory, handlers and the types that only it uses.
 - The component combines three store states into one UI state and wires the labels of two stores.

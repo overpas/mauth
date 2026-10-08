@@ -65,8 +65,10 @@ feature/<path>/
 │   │   ├── <Feature>Component.kt       # component interface, default and preview implementations
 │   │   ├── <Feature>State.kt           # the UI state
 │   │   ├── <Feature>Navigator.kt       # outward navigation the parent implements
-│   │   ├── <X>Store.kt                 # Intent, Action, State, Label, Message, reducer of one store
-│   │   ├── handlers/                   # one handler per Intent and per Action
+│   │   ├── <x>/                        # one package per store, named by its responsibility
+│   │   │   ├── <X>Store.kt             # Intent, Action, State, Label, Message, reducer of the store
+│   │   │   ├── handlers/               # one handler per Intent and per Action of the store
+│   │   │   └── …                       # factories, models and mappers that only this store uses
 │   │   ├── di/                         # scope, dependency interfaces, bindings, graph
 │   │   └── ui/
 │   │       ├── <Feature>Ui.kt          # the composable UI of the feature
@@ -99,6 +101,10 @@ Four parts, in one **unidirectional data flow (UDF)** loop: UI → component →
 A component is not tied to one store. It owns as many stores as it has independent
 responsibilities, and the UI state it exposes is its own type — a view of one, several or no
 store states. Never expose a store state to the UI.
+
+Organize a feature into packages by meaning. Each store has its own package with its handlers and
+the types that belong to it; the feature package keeps only the component, its UI state and its
+navigator. A flat package of several stores hides which file belongs to which responsibility.
 
 Name the types of stores, components and UI states by meaning, not by the widget that shows them:
 a notification, not a toast or a snackbar. Only the UI layer names the widget.

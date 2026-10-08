@@ -3,6 +3,12 @@ package by.overpas.mauth.feature.accounts
 import by.overpas.mauth.core.arch.componentSharing
 import by.overpas.mauth.core.arch.di.ComputationDispatcher
 import by.overpas.mauth.core.arch.instanceScope
+import by.overpas.mauth.feature.accounts.list.AccountListStore
+import by.overpas.mauth.feature.accounts.list.AccountListStoreFactory
+import by.overpas.mauth.feature.accounts.menu.AccountMenuStore
+import by.overpas.mauth.feature.accounts.menu.AccountMenuStoreFactory
+import by.overpas.mauth.feature.accounts.notification.AccountNotificationStore
+import by.overpas.mauth.feature.accounts.notification.AccountNotificationStoreFactory
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.essenty.lifecycle.doOnCreate
 import com.arkivanov.mvikotlin.core.instancekeeper.getStore

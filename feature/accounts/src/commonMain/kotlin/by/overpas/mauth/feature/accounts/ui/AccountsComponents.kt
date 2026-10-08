@@ -39,9 +39,9 @@ import by.overpas.mauth.core.strings.accounts_remove_sheet_title
 import by.overpas.mauth.core.strings.accounts_remove_sheet_warning
 import by.overpas.mauth.core.strings.accounts_toast_code_copied
 import by.overpas.mauth.core.strings.accounts_toast_edit_coming_soon
-import by.overpas.mauth.feature.accounts.AccountItem
 import by.overpas.mauth.feature.accounts.AccountsComponent
-import by.overpas.mauth.feature.accounts.AccountsNotification
+import by.overpas.mauth.feature.accounts.list.AccountItem
+import by.overpas.mauth.feature.accounts.notification.AccountsNotification
 import org.jetbrains.compose.resources.stringResource
 import by.overpas.mauth.core.design.Res as DesignRes
 
