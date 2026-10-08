@@ -1,9 +1,6 @@
 package by.overpas.mauth.eval
 
 import by.overpas.mauth.eval.metrics.Metric
-import kotlin.uuid.Uuid
-
-private const val WORKTREE_ID_LENGTH = 8
 
 internal class Run(
     val project: String,
@@ -14,7 +11,7 @@ internal class Run(
     val areBranchesKept: Boolean,
 ) {
 
-    private val worktreePrefix = "eval-${Uuid.random().toHexString().take(WORKTREE_ID_LENGTH)}"
+    val worktrees = RunWorktrees(project)
 
     val settings = agentSettings(project)
 
@@ -24,10 +21,4 @@ internal class Run(
 
     fun caseLogDir(case: Case): String =
         "$logDir/${case.id}"
-
-    fun worktreeName(repetition: Repetition): String =
-        "$worktreePrefix-${repetition.case.id}_${repetition.number}"
-
-    fun worktreePath(repetition: Repetition): String =
-        claudeWorktreePath(project, worktreeName(repetition))
 }

@@ -6,23 +6,21 @@ import kotlinx.coroutines.withContext
 import kotlin.coroutines.CoroutineContext
 
 class TestSafeCoroutineExecutorScope<State : Any, Message : Any, Action : Any, Label : Any>(
-    private val stateFlow: MutableStateFlow<State>,
+    stateFlow: MutableStateFlow<State>,
     private val context: CoroutineContext,
 ) : SafeCoroutineExecutorScope<State, Message, Action, Label>,
     CoroutineExecutorScope<State, Message, Action, Label> {
 
-    private val messages = mutableListOf<Message>()
-    private val actions = mutableListOf<Action>()
-    private val labels = mutableListOf<Label>()
+    private val store = RecordingStore<State, Message, Action, Label>(stateFlow)
 
     val dispatchedMessages: List<Message>
-        get() = messages
+        get() = store.messages
 
     val forwardedActions: List<Action>
-        get() = actions
+        get() = store.actions
 
     val publishedLabels: List<Label>
-        get() = labels
+        get() = store.labels
 
     override val state: State
         get() =
@@ -32,18 +30,18 @@ class TestSafeCoroutineExecutorScope<State : Any, Message : Any, Action : Any, L
         context
 
     override fun state(): State =
-        stateFlow.value
+        store.stateFlow.value
 
     override fun dispatch(message: Message) {
-        messages += message
+        store.messages += message
     }
 
     override fun forward(action: Action) {
-        actions += action
+        store.actions += action
     }
 
     override fun publish(label: Label) {
-        labels += label
+        store.labels += label
     }
 
     override suspend fun safeDispatch(message: Message) {
