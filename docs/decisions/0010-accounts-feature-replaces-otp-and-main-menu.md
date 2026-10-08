@@ -1,4 +1,4 @@
-# 0009. Accounts feature replaces the OTP list and the main menu
+# 0010. Accounts feature replaces the OTP list and the main menu
 
 - Status: accepted
 - Date: 2026-10-07

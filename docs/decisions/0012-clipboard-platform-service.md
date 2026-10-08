@@ -1,4 +1,4 @@
-# 0011. Clipboard as a platform service
+# 0012. Clipboard as a platform service
 
 - Status: accepted
 - Date: 2026-10-07

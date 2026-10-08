@@ -51,9 +51,9 @@ design system theme.
 
 ## Decisions
 
-- [0009. Accounts feature replaces the OTP list and the main menu](../../decisions/0009-accounts-feature-replaces-otp-and-main-menu.md)
-- [0010. Flatbird as a standalone theme](../../decisions/0010-flatbird-standalone-theme.md)
-- [0011. Clipboard as a platform service](../../decisions/0011-clipboard-platform-service.md)
+- [0010. Accounts feature replaces the OTP list and the main menu](../../decisions/0010-accounts-feature-replaces-otp-and-main-menu.md)
+- [0011. Flatbird as a standalone theme](../../decisions/0011-flatbird-standalone-theme.md)
+- [0012. Clipboard as a platform service](../../decisions/0012-clipboard-platform-service.md)
 
 ## Risks
 

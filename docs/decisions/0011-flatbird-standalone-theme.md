@@ -1,4 +1,4 @@
-# 0010. Flatbird as a standalone theme
+# 0011. Flatbird as a standalone theme
 
 - Status: accepted
 - Date: 2026-10-07
