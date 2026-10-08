@@ -4,14 +4,21 @@ struct Node {
 
     private static let timeoutSeconds: TimeInterval = 10
 
-    private let identifier: String
+    private let predicate: NSPredicate
+    private let name: String
 
     private var element: XCUIElement {
-        XCUIApplication().descendants(matching: .any).matching(identifier: identifier).firstMatch
+        XCUIApplication().descendants(matching: .any).matching(predicate).firstMatch
     }
 
     init(_ identifier: String) {
-        self.identifier = identifier
+        predicate = NSPredicate(format: "identifier == %@", identifier)
+        name = identifier
+    }
+
+    init(identifierPrefix: String, labelContaining: String) {
+        predicate = NSPredicate(format: "identifier BEGINSWITH %@ AND label CONTAINS %@", identifierPrefix, labelContaining)
+        name = "\(identifierPrefix)* containing \(labelContaining)"
     }
 
     @discardableResult
@@ -68,7 +75,7 @@ struct Node {
         XCTAssertEqual(
             XCTWaiter().wait(for: [expectation], timeout: Node.timeoutSeconds),
             .completed,
-            "Node with identifier \(identifier) \(failure)"
+            "Node with identifier \(name) \(failure)"
         )
     }
 }

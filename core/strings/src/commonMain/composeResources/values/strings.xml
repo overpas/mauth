@@ -1,15 +1,24 @@
 <resources>
     <string name="app_name">mAuth</string>
 
-    <!--  Main menu  -->
-    <string name="main_menu_add_button_label">Add</string>
-
-    <!--  OTP  -->
-    <string name="otp_menu_delete_label">Delete</string>
-    <string name="otp_delete_dialog_title">Delete entry?</string>
-    <string name="otp_delete_dialog_message">This can't be undone.</string>
-    <string name="otp_delete_dialog_confirm_label">Delete</string>
-    <string name="otp_delete_dialog_cancel_label">Cancel</string>
+    <!--  Accounts  -->
+    <string name="accounts_title">Accounts</string>
+    <string name="accounts_hint">Tap an account to copy its code. Hold it for more.</string>
+    <string name="accounts_add_button_label">Add account</string>
+    <string name="accounts_empty_title">No accounts yet</string>
+    <string name="accounts_empty_description">Add one with the secret key a site gives you when you turn on two-factor sign-in.</string>
+    <string name="accounts_counter_meta">Counter %1$d</string>
+    <string name="accounts_countdown_description">%1$d seconds left</string>
+    <string name="accounts_menu_next_code_label">Next code</string>
+    <string name="accounts_menu_edit_label">Edit account</string>
+    <string name="accounts_menu_remove_label">Remove from mAuth</string>
+    <string name="accounts_remove_sheet_title">Remove %1$s from mAuth?</string>
+    <string name="accounts_remove_sheet_message">Codes for %1$s will stop appearing here. Your %2$s account is not changed, so keep another way to sign in while two-factor is on.</string>
+    <string name="accounts_remove_sheet_warning">This can't be undone.</string>
+    <string name="accounts_remove_sheet_confirm_label">Remove from mAuth</string>
+    <string name="accounts_remove_sheet_cancel_label">Cancel</string>
+    <string name="accounts_toast_code_copied">%1$s code copied</string>
+    <string name="accounts_toast_edit_coming_soon">Editing accounts is coming soon</string>
 
     <!--  Add manual  -->
     <string name="add_manual_additional_properties_title">Additional properties</string>

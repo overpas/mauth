@@ -1,0 +1,96 @@
+import Shared
+import XCTest
+
+enum AccountsPage {
+
+    private static let rootContainer = Node(AccountsTags.shared.ROOT_CONTAINER)
+    private static let addButton = Node(AccountsTags.shared.ADD_BUTTON)
+    private static let emptyState = Node(AccountsTags.shared.EMPTY_STATE)
+    private static let firstAccount = Node(AccountsTags.shared.account(index: 0))
+    private static let hotpAccount = Node(identifierPrefix: AccountsTags.shared.ACCOUNT_PREFIX, labelContaining: "Counter")
+    private static let toast = Node(AccountsTags.shared.TOAST)
+    private static let nextCodeMenuItem = Node(AccountsTags.shared.MENU_NEXT_CODE_ITEM)
+    private static let editMenuItem = Node(AccountsTags.shared.MENU_EDIT_ITEM)
+    private static let removeMenuItem = Node(AccountsTags.shared.MENU_REMOVE_ITEM)
+    private static let removeConfirmButton = Node(AccountsTags.shared.REMOVE_CONFIRM_BUTTON)
+
+    static func assertRootContainerIsDisplayed() {
+        rootContainer.assertIsDisplayed()
+    }
+
+    static func clickAddButton() {
+        addButton.click()
+    }
+
+    static func assertAddButtonIsDisplayed() {
+        addButton.assertIsDisplayed()
+    }
+
+    static func assertEmptyStateIsDisplayed() {
+        emptyState.assertIsDisplayed()
+    }
+
+    static func assertFirstAccountIsNotEmpty() {
+        firstAccount.assertTextIsNotEmpty()
+    }
+
+    static func assertHotpAccountIsNotEmpty() {
+        hotpAccount.assertTextIsNotEmpty()
+    }
+
+    static func clickFirstAccount() {
+        firstAccount.click()
+    }
+
+    static func longClickFirstAccount() {
+        firstAccount.longPress()
+    }
+
+    static func longClickHotpAccount() {
+        hotpAccount.longPress()
+    }
+
+    static func assertNextCodeMenuItemIsDisplayed() {
+        nextCodeMenuItem.assertIsDisplayed()
+    }
+
+    static func assertNextCodeMenuItemDoesNotExist() {
+        nextCodeMenuItem.assertDoesNotExist()
+    }
+
+    static func clickNextCodeMenuItem() {
+        nextCodeMenuItem.click()
+    }
+
+    static func assertEditMenuItemIsDisplayed() {
+        editMenuItem.assertIsDisplayed()
+    }
+
+    static func clickEditMenuItem() {
+        editMenuItem.click()
+    }
+
+    static func assertRemoveMenuItemIsDisplayed() {
+        removeMenuItem.assertIsDisplayed()
+    }
+
+    static func clickRemoveMenuItem() {
+        removeMenuItem.click()
+    }
+
+    static func assertRemoveConfirmButtonIsDisplayed() {
+        removeConfirmButton.assertIsDisplayed()
+    }
+
+    static func clickRemoveConfirmButton() {
+        removeConfirmButton.click()
+    }
+
+    static func assertRemoveConfirmButtonDoesNotExist() {
+        removeConfirmButton.assertDoesNotExist()
+    }
+
+    static func assertToastIsNotEmpty() {
+        toast.assertTextIsNotEmpty()
+    }
+}

@@ -19,6 +19,8 @@ interface OtpDb {
 
     suspend fun insert(otpInfo: OtpInfo): Long
 
+    suspend fun update(otpInfo: OtpInfo)
+
     suspend fun delete(id: String)
 }
 
@@ -60,6 +62,25 @@ internal class SqliteOtpDb(
                 ).await()
             }
         }
+
+    override suspend fun update(otpInfo: OtpInfo) {
+        withContext(ioDispatcher) {
+            with(mapper.map(otpInfo)) {
+                otpEntriesQueries().updateOtpEntry(
+                    otpType = otpType,
+                    name = name,
+                    issuer = issuer,
+                    note = note,
+                    secret = secret,
+                    digits = digits,
+                    hashingAlgorithm = hashingAlgorithm,
+                    counter = counter,
+                    period = period,
+                    id = id,
+                ).await()
+            }
+        }
+    }
 
     override suspend fun delete(id: String) {
         withContext(ioDispatcher) {

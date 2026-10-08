@@ -4,12 +4,10 @@ import by.overpas.mauth.DefaultRootChildFactory
 import by.overpas.mauth.DefaultRootComponent
 import by.overpas.mauth.RootChildFactory
 import by.overpas.mauth.RootComponent
+import by.overpas.mauth.feature.accounts.di.AccountsAppDependencies
+import by.overpas.mauth.feature.accounts.di.AccountsGraph
 import by.overpas.mauth.feature.add.manual.di.AddManualAppDependencies
 import by.overpas.mauth.feature.add.manual.di.AddManualGraph
-import by.overpas.mauth.feature.main.menu.di.MainMenuAppDependencies
-import by.overpas.mauth.feature.main.menu.di.MainMenuGraph
-import by.overpas.mauth.feature.otp.di.OtpDependencies
-import by.overpas.mauth.feature.otp.di.OtpGraph
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ClassKey
 import dev.zacsweers.metro.IntoMap
@@ -20,27 +18,20 @@ import kotlin.reflect.KClass
 
 internal interface AppGraphProviders :
     RootDependencies,
-    OtpDependencies,
-    MainMenuAppDependencies,
+    AccountsAppDependencies,
     AddManualAppDependencies {
 
     @Provides
     @IntoMap
-    @ClassKey(DefaultRootComponent.Config.MainMenu::class)
+    @ClassKey(DefaultRootComponent.Config.Accounts::class)
     @SingleIn(AppScope::class)
-    fun mainMenuChildBuilder(): RootChildBuilder =
+    fun accountsChildBuilder(): RootChildBuilder =
         RootChildBuilder { componentContext, rootGraphProviders ->
-            RootComponent.Child.MainMenu(
-                component = createGraphFactory<MainMenuGraph.Factory>()
+            RootComponent.Child.Accounts(
+                component = createGraphFactory<AccountsGraph.Factory>()
                     .create(
                         dependencies = this,
                         rootDependencies = rootGraphProviders,
-                    )
-                    .componentFactory
-                    .create(componentContext),
-                otpComponent = createGraphFactory<OtpGraph.Factory>()
-                    .create(
-                        dependencies = this,
                     )
                     .componentFactory
                     .create(componentContext),

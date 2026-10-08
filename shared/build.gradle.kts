@@ -12,8 +12,7 @@ kotlin {
         iosTarget.binaries.framework {
             baseName = "Shared"
             isStatic = true
-            export(projects.feature.otp.tags)
-            export(projects.feature.mainMenu.tags)
+            export(projects.feature.accounts.tags)
             export(projects.feature.add.manual.tags)
             export(libs.decompose)
             export(libs.essenty.lifecycle)
@@ -34,12 +33,12 @@ kotlin {
         commonMain.dependencies {
             implementation(projects.core.arch)
             implementation(projects.core.db)
+            implementation(projects.core.design)
             implementation(projects.core.otp)
             implementation(projects.core.platform)
             implementation(projects.core.system)
+            implementation(projects.feature.accounts)
             implementation(projects.feature.add.manual)
-            implementation(projects.feature.mainMenu)
-            implementation(projects.feature.otp)
 
             implementation(libs.androidx.lifecycle.runtime.compose)
             implementation(libs.androidx.lifecycle.viewmodel.compose)
@@ -54,9 +53,8 @@ kotlin {
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.mvikotlin)
 
+            api(projects.feature.accounts.tags)
             api(projects.feature.add.manual.tags)
-            api(projects.feature.mainMenu.tags)
-            api(projects.feature.otp.tags)
 
             api(libs.decompose)
         }

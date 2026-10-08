@@ -1,0 +1,84 @@
+package by.overpas.mauth.core.design.ui
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import by.overpas.mauth.core.design.Res
+import by.overpas.mauth.core.design.ic_check
+import by.overpas.mauth.core.design.theme.Dimens
+import by.overpas.mauth.core.design.theme.FlatbirdTheme
+
+private val EnterOffset = 8.dp
+private val ExitOffset = 4.dp
+
+@Composable
+fun FlatbirdToast(
+    text: String?,
+    modifier: Modifier = Modifier,
+) {
+    val colors = FlatbirdTheme.colors
+    val motion = FlatbirdTheme.motion
+    val density = LocalDensity.current
+    val shownText by produceState(initialValue = text.orEmpty(), key1 = text) {
+        if (text != null) {
+            value = text
+        }
+    }
+    val enterOffset = with(density) { EnterOffset.roundToPx() }
+    val exitOffset = with(density) { ExitOffset.roundToPx() }
+    AnimatedVisibility(
+        visible = text != null,
+        modifier = modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+        enter = fadeIn(tween(motion.durationBase, easing = motion.easeStandard)) +
+            if (motion.isReduced) {
+                EnterTransition.None
+            } else {
+                slideInVertically(tween(motion.durationBase, easing = motion.easeStandard)) { -enterOffset }
+            },
+        exit = fadeOut(tween(motion.durationQuick, easing = motion.easeExit)) +
+            if (motion.isReduced) {
+                ExitTransition.None
+            } else {
+                slideOutVertically(tween(motion.durationQuick, easing = motion.easeExit)) { -exitOffset }
+            },
+    ) {
+        Row(
+            modifier = Modifier
+                .shadow(Dimens.shadowFloat, FlatbirdTheme.shapes.full)
+                .background(colors.surfaceRaised, FlatbirdTheme.shapes.full)
+                .border(BorderStroke(Dimens.hairline, colors.lineStrong), FlatbirdTheme.shapes.full)
+                .heightIn(min = Dimens.touch)
+                .wrapContentWidth()
+                .padding(horizontal = Dimens.space5),
+            horizontalArrangement = Arrangement.spacedBy(Dimens.space2),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            FlatbirdIcon(icon = Res.drawable.ic_check, tone = FlatbirdTone.Default)
+            FlatbirdText(text = shownText, style = FlatbirdTheme.typography.button)
+        }
+    }
+}

@@ -29,12 +29,12 @@ internal class RootStackNavigatorTest {
     )
 
     @Test
-    fun `the stack starts on MainMenu`() {
+    fun `the stack starts on Accounts`() {
         val actual = sut.stack.value
             .active
             .instance
 
-        assertIs<RootComponent.Child.MainMenu>(actual)
+        assertIs<RootComponent.Child.Accounts>(actual)
     }
 
     @Test
@@ -58,7 +58,7 @@ internal class RootStackNavigatorTest {
     }
 
     @Test
-    fun `popping from AddManual returns to MainMenu`() {
+    fun `popping from AddManual returns to Accounts`() {
         stackNavigation.bringToFront(Config.AddManual)
 
         stackNavigation.pop()
@@ -66,6 +66,6 @@ internal class RootStackNavigatorTest {
             .active
             .instance
 
-        assertIs<RootComponent.Child.MainMenu>(actual)
+        assertIs<RootComponent.Child.Accounts>(actual)
     }
 }

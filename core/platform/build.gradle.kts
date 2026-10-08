@@ -10,6 +10,9 @@ kotlin {
     }
 
     sourceSets {
+        getByName("androidHostTest").dependencies {
+            implementation(libs.robolectric)
+        }
         commonMain.dependencies {
             implementation(libs.kotlinx.coroutines.core)
         }

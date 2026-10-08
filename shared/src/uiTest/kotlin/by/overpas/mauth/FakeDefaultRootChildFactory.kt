@@ -16,9 +16,8 @@ internal class FakeDefaultRootChildFactory : RootChildFactory<Config> {
                 component = FakeAddManualComponent(),
             )
 
-            is Config.MainMenu -> RootComponent.Child.MainMenu(
-                component = FakeMainMenuComponent(),
-                otpComponent = FakeOtpComponent(),
+            is Config.Accounts -> RootComponent.Child.Accounts(
+                component = FakeAccountsComponent(),
             )
         }
 

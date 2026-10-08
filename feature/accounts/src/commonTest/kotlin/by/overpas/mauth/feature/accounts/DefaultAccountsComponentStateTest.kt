@@ -1,0 +1,319 @@
+package by.overpas.mauth.feature.accounts
+
+import by.overpas.mauth.core.test.collectCurrentOnBackground
+import by.overpas.mauth.core.test.collectOnBackground
+import by.overpas.mauth.feature.accounts.di.AccountsGraph
+import by.overpas.mauth.feature.accounts.list.AccountItem
+import by.overpas.mauth.feature.accounts.list.AccountListStore
+import by.overpas.mauth.feature.accounts.list.AccountListStoreFactory
+import by.overpas.mauth.feature.accounts.menu.AccountMenuStore
+import by.overpas.mauth.feature.accounts.menu.AccountMenuStoreFactory
+import by.overpas.mauth.feature.accounts.notification.AccountNotificationStore
+import by.overpas.mauth.feature.accounts.notification.AccountNotificationStoreFactory
+import by.overpas.mauth.feature.accounts.notification.AccountsNotification
+import com.arkivanov.decompose.DefaultComponentContext
+import com.arkivanov.essenty.lifecycle.Lifecycle
+import com.arkivanov.essenty.lifecycle.LifecycleRegistry
+import com.arkivanov.mvikotlin.core.store.StoreFactory
+import com.arkivanov.mvikotlin.extensions.coroutines.coroutineExecutorFactory
+import com.arkivanov.mvikotlin.main.store.DefaultStoreFactory
+import dev.zacsweers.metro.BindingContainer
+import dev.zacsweers.metro.Provides
+import dev.zacsweers.metro.createDynamicGraphFactory
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+@OptIn(ExperimentalCoroutinesApi::class)
+internal class DefaultAccountsComponentStateTest {
+
+    private val testDispatcher = StandardTestDispatcher()
+    private val storeFactory = DefaultStoreFactory()
+    private val componentContext = DefaultComponentContext(LifecycleRegistry())
+    private val githubItem = AccountItem(
+        id = "github-id",
+        issuer = "GitHub",
+        name = "octocat@example.com",
+        code = "482913",
+        kind = AccountItem.Kind.Totp(secondsLeft = 18, periodSeconds = 30),
+    )
+    private val vpnItem = AccountItem(
+        id = "vpn-id",
+        issuer = "Office VPN",
+        name = "ana",
+        code = "640285",
+        kind = AccountItem.Kind.Hotp(counter = 12L),
+    )
+
+    @BeforeTest
+    fun setUpMainDispatcher() {
+        Dispatchers.setMain(testDispatcher)
+    }
+
+    @AfterTest
+    fun tearDownMainDispatcher() {
+        Dispatchers.resetMain()
+    }
+
+    @Test
+    fun `state contains the items of the store`() =
+        runTest(testDispatcher) {
+            val sut = createDynamicGraphFactory<AccountsGraph.Factory>(
+                FakeBindings(
+                    storeFactory = storeFactory,
+                    listState = AccountListStore.State(items = listOf(githubItem, vpnItem), isLoaded = true),
+                ),
+            )
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        mainDispatcher = testDispatcher,
+                        computationDispatcher = testDispatcher,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+            val expected = AccountsState(items = listOf(githubItem, vpnItem), isLoaded = true)
+
+            val actual = sut.state.collectCurrentOnBackground().last()
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `state contains the menu account of the store`() =
+        runTest(testDispatcher) {
+            val sut = createDynamicGraphFactory<AccountsGraph.Factory>(
+                FakeBindings(
+                    storeFactory = storeFactory,
+                    listState = AccountListStore.State(items = listOf(githubItem, vpnItem)),
+                    menuState = AccountMenuStore.State(menuAccountId = "vpn-id"),
+                ),
+            )
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        mainDispatcher = testDispatcher,
+                        computationDispatcher = testDispatcher,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+            val expected = AccountsState(items = listOf(githubItem, vpnItem), menuAccount = vpnItem)
+
+            val actual = sut.state.collectCurrentOnBackground().last()
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `state contains the confirmation account of the store`() =
+        runTest(testDispatcher) {
+            val sut = createDynamicGraphFactory<AccountsGraph.Factory>(
+                FakeBindings(
+                    storeFactory = storeFactory,
+                    listState = AccountListStore.State(items = listOf(githubItem, vpnItem)),
+                    menuState = AccountMenuStore.State(confirmationAccountId = "github-id"),
+                ),
+            )
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        mainDispatcher = testDispatcher,
+                        computationDispatcher = testDispatcher,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+            val expected = AccountsState(items = listOf(githubItem, vpnItem), confirmationAccount = githubItem)
+
+            val actual = sut.state.collectCurrentOnBackground().last()
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `state contains the notification of the store`() =
+        runTest(testDispatcher) {
+            val sut = createDynamicGraphFactory<AccountsGraph.Factory>(
+                FakeBindings(
+                    storeFactory = storeFactory,
+                    listState = AccountListStore.State(items = listOf(githubItem)),
+                    notificationState = AccountNotificationStore.State(
+                        notification = AccountNotificationStore.Notification(
+                            id = 1L,
+                            content = AccountsNotification.EditComingSoon,
+                        ),
+                    ),
+                ),
+            )
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        mainDispatcher = testDispatcher,
+                        computationDispatcher = testDispatcher,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+            val expected = AccountsState(items = listOf(githubItem), notification = AccountsNotification.EditComingSoon)
+
+            val actual = sut.state.collectCurrentOnBackground().last()
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `state is loaded and empty when the store is loaded without items`() =
+        runTest(testDispatcher) {
+            val sut = createDynamicGraphFactory<AccountsGraph.Factory>(
+                FakeBindings(
+                    storeFactory = storeFactory,
+                    listState = AccountListStore.State(isLoaded = true),
+                ),
+            )
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        mainDispatcher = testDispatcher,
+                        computationDispatcher = testDispatcher,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+            val expected = AccountsState(items = emptyList(), isLoaded = true)
+
+            val actual = sut.state.collectCurrentOnBackground().last()
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `state contains the notification published by the list store`() =
+        runTest(testDispatcher) {
+            val sut = createDynamicGraphFactory<AccountsGraph.Factory>(
+                NotifyingListBindings(
+                    storeFactory = storeFactory,
+                    notification = AccountsNotification.CodeCopied(title = "GitHub"),
+                ),
+            )
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        mainDispatcher = testDispatcher,
+                        computationDispatcher = testDispatcher,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
+            val expected = AccountsNotification.CodeCopied(title = "GitHub")
+
+            val actual = sut.state
+                .collectOnBackground {
+                    runCurrent()
+                    sut.onAccountClick(accountId = "github-id")
+                    runCurrent()
+                }
+                .last()
+                .notification
+
+            assertEquals(expected, actual)
+        }
+
+    @BindingContainer
+    class FakeBindings(
+        private val storeFactory: StoreFactory,
+        private val listState: AccountListStore.State = AccountListStore.State(),
+        private val menuState: AccountMenuStore.State = AccountMenuStore.State(),
+        private val notificationState: AccountNotificationStore.State = AccountNotificationStore.State(),
+    ) {
+
+        @Provides
+        fun testAccountListStoreFactory(): AccountListStoreFactory =
+            AccountListStoreFactory {
+                storeFactory.create(
+                    name = "TestAccountListStore",
+                    initialState = listState,
+                    executorFactory = coroutineExecutorFactory { },
+                )
+            }
+
+        @Provides
+        fun testAccountMenuStoreFactory(): AccountMenuStoreFactory =
+            AccountMenuStoreFactory {
+                storeFactory.create(
+                    name = "TestAccountMenuStore",
+                    initialState = menuState,
+                    executorFactory = coroutineExecutorFactory { },
+                )
+            }
+
+        @Provides
+        fun testAccountNotificationStoreFactory(): AccountNotificationStoreFactory =
+            AccountNotificationStoreFactory {
+                storeFactory.create(
+                    name = "TestAccountNotificationStore",
+                    initialState = notificationState,
+                    executorFactory = coroutineExecutorFactory { },
+                )
+            }
+    }
+
+    @BindingContainer
+    class NotifyingListBindings(
+        private val storeFactory: StoreFactory,
+        private val notification: AccountsNotification,
+    ) {
+
+        @Provides
+        fun testAccountListStoreFactory(): AccountListStoreFactory =
+            AccountListStoreFactory {
+                storeFactory.create(
+                    name = "TestAccountListStore",
+                    initialState = AccountListStore.State(),
+                    executorFactory = coroutineExecutorFactory {
+                        onIntent<AccountListStore.Intent.OnAccountClick> {
+                            publish(AccountListStore.Label.Notify(notification))
+                        }
+                    },
+                )
+            }
+
+        @Provides
+        fun testAccountMenuStoreFactory(): AccountMenuStoreFactory =
+            AccountMenuStoreFactory {
+                storeFactory.create(
+                    name = "TestAccountMenuStore",
+                    initialState = AccountMenuStore.State(),
+                    executorFactory = coroutineExecutorFactory { },
+                )
+            }
+
+        @Provides
+        fun testAccountNotificationStoreFactory(): AccountNotificationStoreFactory =
+            AccountNotificationStoreFactory {
+                storeFactory.create(
+                    name = "TestAccountNotificationStore",
+                    initialState = AccountNotificationStore.State(),
+                    executorFactory = coroutineExecutorFactory {
+                        onIntent<AccountNotificationStore.Intent.Post> { intent ->
+                            dispatch(
+                                AccountNotificationStore.Message.NotificationPosted(
+                                    AccountNotificationStore.Notification(id = 1L, content = intent.content),
+                                ),
+                            )
+                        }
+                    },
+                    reducer = AccountNotificationStore.reducer,
+                )
+            }
+    }
+}

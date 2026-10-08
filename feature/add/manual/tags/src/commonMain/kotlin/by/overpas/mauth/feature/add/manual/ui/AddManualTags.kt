@@ -22,6 +22,7 @@ object AddManualTags {
 
     const val TYPE_FIELD = "$TAG_PREFIX-type-field"
     const val TYPE_MENU = "$TAG_PREFIX-type-menu"
+    const val TYPE_MENU_ITEM_HOTP = "$TAG_PREFIX-type-menu-item-HOTP"
 
     const val HASHING_ALGORITHM_FIELD = "$TAG_PREFIX-hashing-algorithm-field"
     const val HASHING_ALGORITHM_MENU = "$TAG_PREFIX-hashing-algorithm-menu"

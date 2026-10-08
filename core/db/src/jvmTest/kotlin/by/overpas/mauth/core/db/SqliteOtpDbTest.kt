@@ -2,6 +2,7 @@ package by.overpas.mauth.core.db
 
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import by.overpas.mauth.core.otp.HashingAlgorithm
+import by.overpas.mauth.core.otp.HotpConfig
 import by.overpas.mauth.core.otp.OtpInfo
 import by.overpas.mauth.core.otp.Secret
 import by.overpas.mauth.core.otp.TotpConfig
@@ -118,6 +119,40 @@ class SqliteOtpDbTest {
             val actual = sut.getAll()
 
             assertContentEquals(expected, actual)
+        }
+
+    @Test
+    fun `otp counter updated`() =
+        runTest(testDispatcher) {
+            val secret = Secret(byteArrayOf(0))
+            val entry = OtpInfo(
+                id = "counter-entry",
+                config = HotpConfig(
+                    hashingAlgorithm = HashingAlgorithm.SHA1,
+                    digits = 6,
+                    secret = secret,
+                    counter = 0L,
+                ),
+                name = "name",
+                issuer = "issuer",
+                note = null,
+                usageCount = 0,
+            )
+            val updated = entry.copy(
+                config = HotpConfig(
+                    hashingAlgorithm = HashingAlgorithm.SHA1,
+                    digits = 6,
+                    secret = secret,
+                    counter = 1L,
+                ),
+            )
+            sut.insert(entry)
+            val expected = listOf(updated)
+
+            sut.update(updated)
+            val actual = sut.getAll()
+
+            assertEquals(expected, actual)
         }
 
     @Test

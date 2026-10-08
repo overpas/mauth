@@ -15,9 +15,9 @@ internal class PeriodicRefreshingOtpGeneratorTest {
     private val secret = Secret("Hello, world!".encodeToByteArray())
 
     @Test
-    fun `a time based code is regenerated on every period boundary`() =
+    fun `a time based code reports the whole seconds left in its period`() =
         runTest {
-            val currentTimeProvider = { Instant.fromEpochMilliseconds(7_000L + testScheduler.currentTime) }
+            val currentTimeProvider = { Instant.fromEpochMilliseconds(12_300L + testScheduler.currentTime) }
             val sut = PeriodicRefreshingOtpGenerator(
                 otpGenerator = FakeCommonOtpGenerator(currentTimeProvider),
                 currentTimeProvider = currentTimeProvider,
@@ -28,7 +28,38 @@ internal class PeriodicRefreshingOtpGeneratorTest {
                 secret = secret,
                 period = 30.seconds,
             )
-            val expected = listOf("code-7000", "code-30000", "code-60000")
+            val expected = listOf(
+                GeneratedOtp(code = "code-12300", secondsLeft = 18),
+                GeneratedOtp(code = "code-12300", secondsLeft = 17),
+                GeneratedOtp(code = "code-12300", secondsLeft = 16),
+            )
+
+            val actual = sut.generate(config)
+                .take(3)
+                .toList()
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `a time based code is regenerated on a period boundary with the full period left`() =
+        runTest {
+            val currentTimeProvider = { Instant.fromEpochMilliseconds(28_000L + testScheduler.currentTime) }
+            val sut = PeriodicRefreshingOtpGenerator(
+                otpGenerator = FakeCommonOtpGenerator(currentTimeProvider),
+                currentTimeProvider = currentTimeProvider,
+            )
+            val config = TotpConfig(
+                hashingAlgorithm = HashingAlgorithm.SHA1,
+                digits = 6,
+                secret = secret,
+                period = 30.seconds,
+            )
+            val expected = listOf(
+                GeneratedOtp(code = "code-28000", secondsLeft = 2),
+                GeneratedOtp(code = "code-28000", secondsLeft = 1),
+                GeneratedOtp(code = "code-30000", secondsLeft = 30),
+            )
 
             val actual = sut.generate(config)
                 .take(3)
@@ -40,7 +71,7 @@ internal class PeriodicRefreshingOtpGeneratorTest {
     @Test
     fun `the period of the config is honoured`() =
         runTest {
-            val currentTimeProvider = { Instant.fromEpochMilliseconds(10_000L + testScheduler.currentTime) }
+            val currentTimeProvider = { Instant.fromEpochMilliseconds(44_000L + testScheduler.currentTime) }
             val sut = PeriodicRefreshingOtpGenerator(
                 otpGenerator = FakeCommonOtpGenerator(currentTimeProvider),
                 currentTimeProvider = currentTimeProvider,
@@ -51,17 +82,20 @@ internal class PeriodicRefreshingOtpGeneratorTest {
                 secret = secret,
                 period = 45.seconds,
             )
-            val expected = listOf("code-10000", "code-45000", "code-90000")
+            val expected = listOf(
+                GeneratedOtp(code = "code-44000", secondsLeft = 1),
+                GeneratedOtp(code = "code-45000", secondsLeft = 45),
+            )
 
             val actual = sut.generate(config)
-                .take(3)
+                .take(2)
                 .toList()
 
             assertEquals(expected, actual)
         }
 
     @Test
-    fun `a counter based code is generated once`() =
+    fun `a counter based code is generated once without a countdown`() =
         runTest {
             val currentTimeProvider = { Instant.fromEpochMilliseconds(testScheduler.currentTime) }
             val sut = PeriodicRefreshingOtpGenerator(
@@ -74,7 +108,7 @@ internal class PeriodicRefreshingOtpGeneratorTest {
                 secret = secret,
                 counter = 42L,
             )
-            val expected = listOf("code-0")
+            val expected = listOf(GeneratedOtp(code = "code-0", secondsLeft = null))
 
             val actual = sut.generate(config)
                 .toList()

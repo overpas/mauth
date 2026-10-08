@@ -54,13 +54,13 @@ their own, so nothing needs to be passed in. The single exception is `setContent
 `ComposeUiTest` extension inside the object:
 
 ```kotlin
-object MainMenuPage {
+object AccountsPage {
 
-    private val addButton = hasTestTag(MainMenuTags.ADD_BUTTON)
+    private val addButton = hasTestTag(AccountsTags.ADD_BUTTON)
 
     @OptIn(ExperimentalTestApi::class)
-    fun ComposeUiTest.setContent(component: MainMenuComponent) = setContent {
-        MainMenuUi(component = component, modifier = Modifier.fillMaxSize())
+    fun ComposeUiTest.setContent(component: AccountsComponent) = setContent {
+        AccountsUi(component = component, modifier = Modifier.fillMaxSize())
     }
 
     fun clickAddButton() {
@@ -95,7 +95,7 @@ against the same app.
 ./scripts/ios-e2e.sh                                  # all iOS e2e tests, report in .allure/ios/reports
 DEVICE="iPhone 17e" ./scripts/ios-e2e.sh              # on another simulator
 OS_VERSION=27.0 DEVICE="iPhone 18 Pro" ./scripts/ios-e2e.sh  # on another iOS version
-./scripts/ios-e2e.sh -only-testing:iosAppUITests/AddOtpEntryE2eTest
+./scripts/ios-e2e.sh -only-testing:iosAppUITests/AddAccountE2eTest
 ```
 
 The script pins the simulator to `DEVICE` on `OS_VERSION` (default iPhone 17 Pro on iOS 26.5) and
@@ -119,8 +119,8 @@ Use `` `backticked names with spaces` `` freely — except in `src/uiTest/` and
 `androidApp/src/androidTest/`, where methods must be camelCase.
 
 A Swift test method carries the `test` prefix XCTest discovers it by, and keeps the Kotlin
-name after it: `otpCodeIsDisplayedAfterEntryIsAddedManually` becomes
-`testOtpCodeIsDisplayedAfterEntryIsAddedManually`.
+name after it: `accountCodeIsDisplayedAfterAccountIsAddedManually` becomes
+`testAccountCodeIsDisplayedAfterAccountIsAddedManually`.
 
 ## Ultron drives every UI interaction
 

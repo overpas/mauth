@@ -2,14 +2,17 @@ plugins {
     id("kmp-compose-lib")
 }
 
+val thePackage = "by.overpas.mauth.core.design"
+
 kotlin {
 
     android {
-        namespace = "by.overpas.mauth.core.design"
+        namespace = thePackage
     }
 
     sourceSets {
         commonMain.dependencies {
+            implementation(libs.compose.components.resources)
             implementation(libs.compose.foundation)
             implementation(libs.compose.material3)
             implementation(libs.compose.runtime)
@@ -22,4 +25,9 @@ kotlin {
             implementation(libs.ultron.compose)
         }
     }
+}
+
+compose.resources {
+    publicResClass = true
+    packageOfResClass = thePackage
 }

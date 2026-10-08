@@ -19,9 +19,8 @@ internal class DefaultRootChildFactoryTest {
             rootDependencies = FakeRootDependencies(),
         )
 
-    private val mainMenuChild = RootComponent.Child.MainMenu(
-        component = FakeMainMenuComponent(),
-        otpComponent = FakeOtpComponent(),
+    private val accountsChild = RootComponent.Child.Accounts(
+        component = FakeAccountsComponent(),
     )
     private val addManualChild = RootComponent.Child.AddManual(
         component = FakeAddManualComponent(),
@@ -29,20 +28,20 @@ internal class DefaultRootChildFactoryTest {
 
     private val sut = DefaultRootChildFactory(
         childBuilders = mapOf<KClass<*>, RootChildBuilder>(
-            Config.MainMenu::class to RootChildBuilder { _, _ -> mainMenuChild },
+            Config.Accounts::class to RootChildBuilder { _, _ -> accountsChild },
             Config.AddManual::class to RootChildBuilder { _, _ -> addManualChild },
         ),
     )
 
     @Test
-    fun `MainMenu config builds the main menu child`() {
+    fun `Accounts config builds the accounts child`() {
         val actual = sut.create(
-            config = Config.MainMenu,
+            config = Config.Accounts,
             componentContext = DefaultComponentContext(LifecycleRegistry()),
             rootGraphProviders = rootGraphProviders,
         )
 
-        assertSame(mainMenuChild, actual)
+        assertSame(accountsChild, actual)
     }
 
     @Test
