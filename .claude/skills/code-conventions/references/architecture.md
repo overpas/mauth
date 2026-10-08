@@ -100,6 +100,9 @@ A component is not tied to one store. It owns as many stores as it has independe
 responsibilities, and the UI state it exposes is its own type — a view of one, several or no
 store states. Never expose a store state to the UI.
 
+Name the types of stores, components and UI states by meaning, not by the widget that shows them:
+a notification, not a toast or a snackbar. Only the UI layer names the widget.
+
 Add only what a feature needs: no navigation - no `Navigator`; no user input to check - no
 validators or error types.
 

@@ -5,11 +5,10 @@ import by.overpas.mauth.core.arch.di.MainDispatcher
 import by.overpas.mauth.core.arch.mvi.ActionHandler
 import by.overpas.mauth.core.arch.mvi.DispatchingHandlerExecutor
 import by.overpas.mauth.core.arch.mvi.IntentHandler
-import by.overpas.mauth.feature.accounts.AccountsStore.Action
-import by.overpas.mauth.feature.accounts.AccountsStore.Intent
-import by.overpas.mauth.feature.accounts.AccountsStore.Label
-import by.overpas.mauth.feature.accounts.AccountsStore.Message
-import by.overpas.mauth.feature.accounts.AccountsStore.State
+import by.overpas.mauth.feature.accounts.AccountNotificationStore.Action
+import by.overpas.mauth.feature.accounts.AccountNotificationStore.Intent
+import by.overpas.mauth.feature.accounts.AccountNotificationStore.Message
+import by.overpas.mauth.feature.accounts.AccountNotificationStore.State
 import by.overpas.mauth.feature.accounts.di.AccountsScope
 import com.arkivanov.mvikotlin.core.store.Executor
 import dev.zacsweers.metro.Inject
@@ -20,16 +19,16 @@ import kotlin.reflect.KClass
 
 @Inject
 @SingleIn(AccountsScope::class)
-internal class AccountsExecutorFactory(
+internal class AccountNotificationExecutorFactory(
     @ComputationDispatcher
     private val computationDispatcher: CoroutineDispatcher,
     @MainDispatcher
     private val mainDispatcher: CoroutineDispatcher,
-    private val intentHandlers: Map<KClass<*>, IntentHandler<State, Message, Action, Label, Intent>>,
-    private val actionHandlers: Map<KClass<*>, ActionHandler<State, Message, Action, Label, Action>>,
-) : () -> Executor<Intent, Action, State, Message, Label> {
+    private val intentHandlers: Map<KClass<*>, IntentHandler<State, Message, Action, Nothing, Intent>>,
+    private val actionHandlers: Map<KClass<*>, ActionHandler<State, Message, Action, Nothing, Action>>,
+) : () -> Executor<Intent, Action, State, Message, Nothing> {
 
-    override fun invoke(): Executor<Intent, Action, State, Message, Label> =
+    override fun invoke(): Executor<Intent, Action, State, Message, Nothing> =
         DispatchingHandlerExecutor(
             executionScope = CoroutineScope(computationDispatcher),
             mainDispatcher = mainDispatcher,

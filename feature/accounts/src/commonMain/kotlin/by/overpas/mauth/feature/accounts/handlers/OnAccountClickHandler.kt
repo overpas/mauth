@@ -3,12 +3,12 @@ package by.overpas.mauth.feature.accounts.handlers
 import by.overpas.mauth.core.arch.mvi.IntentHandler
 import by.overpas.mauth.core.arch.mvi.SafeCoroutineExecutorScope
 import by.overpas.mauth.core.platform.SecureClipboard
-import by.overpas.mauth.feature.accounts.AccountsStore.Action
-import by.overpas.mauth.feature.accounts.AccountsStore.Intent
-import by.overpas.mauth.feature.accounts.AccountsStore.Label
-import by.overpas.mauth.feature.accounts.AccountsStore.Message
-import by.overpas.mauth.feature.accounts.AccountsStore.State
-import by.overpas.mauth.feature.accounts.AccountsToast
+import by.overpas.mauth.feature.accounts.AccountListStore.Action
+import by.overpas.mauth.feature.accounts.AccountListStore.Intent
+import by.overpas.mauth.feature.accounts.AccountListStore.Label
+import by.overpas.mauth.feature.accounts.AccountListStore.Message
+import by.overpas.mauth.feature.accounts.AccountListStore.State
+import by.overpas.mauth.feature.accounts.AccountsNotification
 import dev.zacsweers.metro.Inject
 
 @Inject
@@ -20,7 +20,7 @@ internal class OnAccountClickHandler(private val secureClipboard: SecureClipboar
         if (account != null) {
             secureClipboard.copy(account.code)
             if (!secureClipboard.hasSystemConfirmation) {
-                showToast(AccountsToast.CodeCopied(account.title))
+                publish(Label.Notify(AccountsNotification.CodeCopied(account.title)))
             }
         }
     }

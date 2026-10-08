@@ -1,10 +1,9 @@
 package by.overpas.mauth.feature.accounts.handlers
 
 import by.overpas.mauth.core.arch.mvi.TestSafeCoroutineExecutorScope
-import by.overpas.mauth.feature.accounts.AccountsStore.Action
-import by.overpas.mauth.feature.accounts.AccountsStore.Label
-import by.overpas.mauth.feature.accounts.AccountsStore.Message
-import by.overpas.mauth.feature.accounts.AccountsStore.State
+import by.overpas.mauth.feature.accounts.AccountNotificationStore.Action
+import by.overpas.mauth.feature.accounts.AccountNotificationStore.Message
+import by.overpas.mauth.feature.accounts.AccountNotificationStore.State
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -12,24 +11,24 @@ import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 
-class HideToastHandlerTest {
+class ExpireNotificationHandlerTest {
 
     private val testDispatcher = StandardTestDispatcher()
     private val stateFlow = MutableStateFlow(State())
     private val testSafeCoroutineExecutorScope =
-        TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
+        TestSafeCoroutineExecutorScope<State, Message, Action, Nothing>(
             stateFlow = stateFlow,
             context = testDispatcher,
         )
-    private val sut = HideToastHandler()
+    private val sut = ExpireNotificationHandler()
 
     @Test
-    fun `the toast is hidden after two seconds`() =
+    fun `the notification expires after two seconds`() =
         runTest(testDispatcher) {
             with(testSafeCoroutineExecutorScope) {
-                val expected = Message.ToastHidden(toastId = 7L)
+                val expected = Message.NotificationExpired(notificationId = 7L)
 
-                sut.runWith(Action.HideToast(toastId = 7L))
+                sut.runWith(Action.Expire(notificationId = 7L))
                 testScheduler.advanceTimeBy(2_001L)
                 testScheduler.runCurrent()
 
@@ -38,12 +37,12 @@ class HideToastHandlerTest {
         }
 
     @Test
-    fun `the toast stays before two seconds pass`() =
+    fun `the notification stays before two seconds pass`() =
         runTest(testDispatcher) {
             with(testSafeCoroutineExecutorScope) {
                 val expected = emptyList<Message>()
 
-                sut.runWith(Action.HideToast(toastId = 7L))
+                sut.runWith(Action.Expire(notificationId = 7L))
                 testScheduler.advanceTimeBy(1_999L)
                 testScheduler.runCurrent()
                 val actual = dispatchedMessages

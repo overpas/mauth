@@ -5,5 +5,5 @@ data class AccountsState(
     val isLoaded: Boolean = false,
     val menuAccount: AccountItem? = null,
     val confirmationAccount: AccountItem? = null,
-    val toast: AccountsToast? = null,
+    val notification: AccountsNotification? = null,
 )

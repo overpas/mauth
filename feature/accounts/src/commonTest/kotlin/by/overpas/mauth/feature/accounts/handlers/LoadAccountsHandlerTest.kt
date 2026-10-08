@@ -9,10 +9,10 @@ import by.overpas.mauth.core.otp.Secret
 import by.overpas.mauth.core.otp.TotpConfig
 import by.overpas.mauth.feature.accounts.AccountItem
 import by.overpas.mauth.feature.accounts.AccountItemMapper
-import by.overpas.mauth.feature.accounts.AccountsStore.Action
-import by.overpas.mauth.feature.accounts.AccountsStore.Label
-import by.overpas.mauth.feature.accounts.AccountsStore.Message
-import by.overpas.mauth.feature.accounts.AccountsStore.State
+import by.overpas.mauth.feature.accounts.AccountListStore.Action
+import by.overpas.mauth.feature.accounts.AccountListStore.Label
+import by.overpas.mauth.feature.accounts.AccountListStore.Message
+import by.overpas.mauth.feature.accounts.AccountListStore.State
 import by.overpas.mauth.feature.accounts.FakeOtpDb
 import by.overpas.mauth.feature.accounts.FakeOtpGenerator
 import kotlinx.coroutines.flow.MutableStateFlow

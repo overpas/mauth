@@ -2,14 +2,12 @@ package by.overpas.mauth.feature.accounts.di
 
 import by.overpas.mauth.core.arch.mvi.ActionHandler
 import by.overpas.mauth.core.arch.mvi.IntentHandler
+import by.overpas.mauth.feature.accounts.AccountListStore
+import by.overpas.mauth.feature.accounts.AccountMenuStore
+import by.overpas.mauth.feature.accounts.AccountNotificationStore
 import by.overpas.mauth.feature.accounts.AccountsComponent
-import by.overpas.mauth.feature.accounts.AccountsStore.Action
-import by.overpas.mauth.feature.accounts.AccountsStore.Intent
-import by.overpas.mauth.feature.accounts.AccountsStore.Label
-import by.overpas.mauth.feature.accounts.AccountsStore.Message
-import by.overpas.mauth.feature.accounts.AccountsStore.State
 import by.overpas.mauth.feature.accounts.DefaultAccountsComponent
-import by.overpas.mauth.feature.accounts.handlers.HideToastHandler
+import by.overpas.mauth.feature.accounts.handlers.ExpireNotificationHandler
 import by.overpas.mauth.feature.accounts.handlers.LoadAccountsHandler
 import by.overpas.mauth.feature.accounts.handlers.OnAccountClickHandler
 import by.overpas.mauth.feature.accounts.handlers.OnAccountLongClickHandler
@@ -20,10 +18,51 @@ import by.overpas.mauth.feature.accounts.handlers.OnNextCodeClickHandler
 import by.overpas.mauth.feature.accounts.handlers.OnRemoveCancelHandler
 import by.overpas.mauth.feature.accounts.handlers.OnRemoveClickHandler
 import by.overpas.mauth.feature.accounts.handlers.OnRemoveConfirmHandler
+import by.overpas.mauth.feature.accounts.handlers.PostNotificationHandler
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Binds
 import dev.zacsweers.metro.ClassKey
 import dev.zacsweers.metro.IntoMap
+
+private typealias ListIntentHandler = IntentHandler<
+    AccountListStore.State,
+    AccountListStore.Message,
+    AccountListStore.Action,
+    AccountListStore.Label,
+    AccountListStore.Intent,
+    >
+
+private typealias ListActionHandler = ActionHandler<
+    AccountListStore.State,
+    AccountListStore.Message,
+    AccountListStore.Action,
+    AccountListStore.Label,
+    AccountListStore.Action,
+    >
+
+private typealias MenuIntentHandler = IntentHandler<
+    AccountMenuStore.State,
+    AccountMenuStore.Message,
+    Nothing,
+    AccountMenuStore.Label,
+    AccountMenuStore.Intent,
+    >
+
+private typealias NotificationIntentHandler = IntentHandler<
+    AccountNotificationStore.State,
+    AccountNotificationStore.Message,
+    AccountNotificationStore.Action,
+    Nothing,
+    AccountNotificationStore.Intent,
+    >
+
+private typealias NotificationActionHandler = ActionHandler<
+    AccountNotificationStore.State,
+    AccountNotificationStore.Message,
+    AccountNotificationStore.Action,
+    Nothing,
+    AccountNotificationStore.Action,
+    >
 
 @BindingContainer
 internal interface AccountsBindings {
@@ -33,56 +72,61 @@ internal interface AccountsBindings {
 
     @Binds
     @IntoMap
-    @ClassKey(Intent.OnAccountClick::class)
-    val OnAccountClickHandler.bind: IntentHandler<State, Message, Action, Label, Intent>
+    @ClassKey(AccountListStore.Intent.OnAccountClick::class)
+    val OnAccountClickHandler.bind: ListIntentHandler
 
     @Binds
     @IntoMap
-    @ClassKey(Intent.OnAccountLongClick::class)
-    val OnAccountLongClickHandler.bind: IntentHandler<State, Message, Action, Label, Intent>
+    @ClassKey(AccountListStore.Intent.OnAddClick::class)
+    val OnAddClickHandler.bind: ListIntentHandler
 
     @Binds
     @IntoMap
-    @ClassKey(Intent.OnMenuDismiss::class)
-    val OnMenuDismissHandler.bind: IntentHandler<State, Message, Action, Label, Intent>
+    @ClassKey(AccountListStore.Action.Load::class)
+    val LoadAccountsHandler.bind: ListActionHandler
 
     @Binds
     @IntoMap
-    @ClassKey(Intent.OnNextCodeClick::class)
-    val OnNextCodeClickHandler.bind: IntentHandler<State, Message, Action, Label, Intent>
+    @ClassKey(AccountMenuStore.Intent.OnAccountLongClick::class)
+    val OnAccountLongClickHandler.bind: MenuIntentHandler
 
     @Binds
     @IntoMap
-    @ClassKey(Intent.OnEditClick::class)
-    val OnEditClickHandler.bind: IntentHandler<State, Message, Action, Label, Intent>
+    @ClassKey(AccountMenuStore.Intent.OnMenuDismiss::class)
+    val OnMenuDismissHandler.bind: MenuIntentHandler
 
     @Binds
     @IntoMap
-    @ClassKey(Intent.OnRemoveClick::class)
-    val OnRemoveClickHandler.bind: IntentHandler<State, Message, Action, Label, Intent>
+    @ClassKey(AccountMenuStore.Intent.OnNextCodeClick::class)
+    val OnNextCodeClickHandler.bind: MenuIntentHandler
 
     @Binds
     @IntoMap
-    @ClassKey(Intent.OnRemoveConfirm::class)
-    val OnRemoveConfirmHandler.bind: IntentHandler<State, Message, Action, Label, Intent>
+    @ClassKey(AccountMenuStore.Intent.OnEditClick::class)
+    val OnEditClickHandler.bind: MenuIntentHandler
 
     @Binds
     @IntoMap
-    @ClassKey(Intent.OnRemoveCancel::class)
-    val OnRemoveCancelHandler.bind: IntentHandler<State, Message, Action, Label, Intent>
+    @ClassKey(AccountMenuStore.Intent.OnRemoveClick::class)
+    val OnRemoveClickHandler.bind: MenuIntentHandler
 
     @Binds
     @IntoMap
-    @ClassKey(Intent.OnAddClick::class)
-    val OnAddClickHandler.bind: IntentHandler<State, Message, Action, Label, Intent>
+    @ClassKey(AccountMenuStore.Intent.OnRemoveConfirm::class)
+    val OnRemoveConfirmHandler.bind: MenuIntentHandler
 
     @Binds
     @IntoMap
-    @ClassKey(Action.Load::class)
-    val LoadAccountsHandler.bind: ActionHandler<State, Message, Action, Label, Action>
+    @ClassKey(AccountMenuStore.Intent.OnRemoveCancel::class)
+    val OnRemoveCancelHandler.bind: MenuIntentHandler
 
     @Binds
     @IntoMap
-    @ClassKey(Action.HideToast::class)
-    val HideToastHandler.bind: ActionHandler<State, Message, Action, Label, Action>
+    @ClassKey(AccountNotificationStore.Intent.Post::class)
+    val PostNotificationHandler.bind: NotificationIntentHandler
+
+    @Binds
+    @IntoMap
+    @ClassKey(AccountNotificationStore.Action.Expire::class)
+    val ExpireNotificationHandler.bind: NotificationActionHandler
 }

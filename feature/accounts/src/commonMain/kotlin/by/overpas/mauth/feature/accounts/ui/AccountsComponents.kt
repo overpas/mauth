@@ -41,15 +41,15 @@ import by.overpas.mauth.core.strings.accounts_toast_code_copied
 import by.overpas.mauth.core.strings.accounts_toast_edit_coming_soon
 import by.overpas.mauth.feature.accounts.AccountItem
 import by.overpas.mauth.feature.accounts.AccountsComponent
-import by.overpas.mauth.feature.accounts.AccountsToast
+import by.overpas.mauth.feature.accounts.AccountsNotification
 import org.jetbrains.compose.resources.stringResource
 import by.overpas.mauth.core.design.Res as DesignRes
 
 @Composable
-internal fun AccountsToast.text(): String =
+internal fun AccountsNotification.text(): String =
     when (this) {
-        is AccountsToast.CodeCopied -> stringResource(Res.string.accounts_toast_code_copied, title)
-        AccountsToast.EditComingSoon -> stringResource(Res.string.accounts_toast_edit_coming_soon)
+        is AccountsNotification.CodeCopied -> stringResource(Res.string.accounts_toast_code_copied, title)
+        AccountsNotification.EditComingSoon -> stringResource(Res.string.accounts_toast_edit_coming_soon)
     }
 
 @Composable

@@ -7,10 +7,10 @@ import by.overpas.mauth.core.otp.OtpInfo
 import by.overpas.mauth.core.otp.RefreshingOtpGenerator
 import by.overpas.mauth.feature.accounts.AccountItem
 import by.overpas.mauth.feature.accounts.AccountItemMapper
-import by.overpas.mauth.feature.accounts.AccountsStore.Action
-import by.overpas.mauth.feature.accounts.AccountsStore.Label
-import by.overpas.mauth.feature.accounts.AccountsStore.Message
-import by.overpas.mauth.feature.accounts.AccountsStore.State
+import by.overpas.mauth.feature.accounts.AccountListStore.Action
+import by.overpas.mauth.feature.accounts.AccountListStore.Label
+import by.overpas.mauth.feature.accounts.AccountListStore.Message
+import by.overpas.mauth.feature.accounts.AccountListStore.State
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow

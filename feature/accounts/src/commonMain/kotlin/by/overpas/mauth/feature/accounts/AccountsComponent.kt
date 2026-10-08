@@ -13,9 +13,9 @@ import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 
@@ -50,82 +50,108 @@ interface AccountsComponent {
 @AssistedInject
 internal class DefaultAccountsComponent(
     @Assisted componentContext: ComponentContext,
-    accountsStoreFactory: AccountsStoreFactory,
+    accountListStoreFactory: AccountListStoreFactory,
+    accountMenuStoreFactory: AccountMenuStoreFactory,
+    accountNotificationStoreFactory: AccountNotificationStoreFactory,
     private val navigator: AccountsNavigator,
     @ComputationDispatcher computationDispatcher: CoroutineDispatcher,
 ) : AccountsComponent,
     ComponentContext by componentContext {
 
-    private val store = instanceKeeper.getStore {
-        accountsStoreFactory.create(autoInit = true)
+    private val listStore = instanceKeeper.getStore {
+        accountListStoreFactory.create(autoInit = true)
+    }
+
+    private val menuStore = instanceKeeper.getStore {
+        accountMenuStoreFactory.create(autoInit = true)
+    }
+
+    private val notificationStore = instanceKeeper.getStore {
+        accountNotificationStoreFactory.create(autoInit = true)
     }
 
     override val state: StateFlow<AccountsState> =
-        store.stateFlow
-            .map { storeState ->
-                AccountsState(
-                    items = storeState.items,
-                    isLoaded = storeState.isLoaded,
-                    menuAccount = storeState.items.find { item -> item.id == storeState.menuAccountId },
-                    confirmationAccount = storeState.items.find { item ->
-                        item.id == storeState.confirmationAccountId
-                    },
-                    toast = storeState.toast?.message,
-                )
-            }
+        combine(
+            listStore.stateFlow,
+            menuStore.stateFlow,
+            notificationStore.stateFlow,
+        ) { listState, menuState, notificationState ->
+            AccountsState(
+                items = listState.items,
+                isLoaded = listState.isLoaded,
+                menuAccount = listState.items.find { item -> item.id == menuState.menuAccountId },
+                confirmationAccount = listState.items.find { item -> item.id == menuState.confirmationAccountId },
+                notification = notificationState.notification?.content,
+            )
+        }
             .flowOn(computationDispatcher)
             .stateIn(instanceScope, componentSharing, AccountsState(items = emptyList()))
 
     init {
         lifecycle.doOnCreate {
-            store.labels
-                .onEach(::handleLabel)
+            listStore.labels
+                .onEach(::handleListLabel)
+                .launchIn(instanceScope)
+            menuStore.labels
+                .onEach(::handleMenuLabel)
                 .launchIn(instanceScope)
         }
     }
 
-    private fun handleLabel(label: AccountsStore.Label) {
+    private fun handleListLabel(label: AccountListStore.Label) {
         when (label) {
-            AccountsStore.Label.NavigateToAddManually -> {
+            AccountListStore.Label.NavigateToAddManually -> {
                 navigator.navigateToAddManually()
+            }
+
+            is AccountListStore.Label.Notify -> {
+                notificationStore.accept(AccountNotificationStore.Intent.Post(label.notification))
+            }
+        }
+    }
+
+    private fun handleMenuLabel(label: AccountMenuStore.Label) {
+        when (label) {
+            is AccountMenuStore.Label.Notify -> {
+                notificationStore.accept(AccountNotificationStore.Intent.Post(label.notification))
             }
         }
     }
 
     override fun onAccountClick(accountId: String) {
-        store.accept(AccountsStore.Intent.OnAccountClick(accountId))
+        listStore.accept(AccountListStore.Intent.OnAccountClick(accountId))
     }
 
     override fun onAccountLongClick(accountId: String) {
-        store.accept(AccountsStore.Intent.OnAccountLongClick(accountId))
+        menuStore.accept(AccountMenuStore.Intent.OnAccountLongClick(accountId))
     }
 
     override fun onMenuDismiss() {
-        store.accept(AccountsStore.Intent.OnMenuDismiss)
+        menuStore.accept(AccountMenuStore.Intent.OnMenuDismiss)
     }
 
     override fun onNextCodeClick() {
-        store.accept(AccountsStore.Intent.OnNextCodeClick)
+        menuStore.accept(AccountMenuStore.Intent.OnNextCodeClick)
     }
 
     override fun onEditClick() {
-        store.accept(AccountsStore.Intent.OnEditClick)
+        menuStore.accept(AccountMenuStore.Intent.OnEditClick)
     }
 
     override fun onRemoveClick() {
-        store.accept(AccountsStore.Intent.OnRemoveClick)
+        menuStore.accept(AccountMenuStore.Intent.OnRemoveClick)
     }
 
     override fun onRemoveConfirm() {
-        store.accept(AccountsStore.Intent.OnRemoveConfirm)
+        menuStore.accept(AccountMenuStore.Intent.OnRemoveConfirm)
     }
 
     override fun onRemoveCancel() {
-        store.accept(AccountsStore.Intent.OnRemoveCancel)
+        menuStore.accept(AccountMenuStore.Intent.OnRemoveCancel)
     }
 
     override fun onAddClick() {
-        store.accept(AccountsStore.Intent.OnAddClick)
+        listStore.accept(AccountListStore.Intent.OnAddClick)
     }
 
     @AssistedFactory

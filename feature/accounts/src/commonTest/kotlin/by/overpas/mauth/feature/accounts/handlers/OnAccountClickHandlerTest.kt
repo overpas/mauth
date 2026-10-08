@@ -2,13 +2,12 @@ package by.overpas.mauth.feature.accounts.handlers
 
 import by.overpas.mauth.core.arch.mvi.TestSafeCoroutineExecutorScope
 import by.overpas.mauth.feature.accounts.AccountItem
-import by.overpas.mauth.feature.accounts.AccountsStore.Action
-import by.overpas.mauth.feature.accounts.AccountsStore.Intent
-import by.overpas.mauth.feature.accounts.AccountsStore.Label
-import by.overpas.mauth.feature.accounts.AccountsStore.Message
-import by.overpas.mauth.feature.accounts.AccountsStore.State
-import by.overpas.mauth.feature.accounts.AccountsStore.Toast
-import by.overpas.mauth.feature.accounts.AccountsToast
+import by.overpas.mauth.feature.accounts.AccountListStore.Action
+import by.overpas.mauth.feature.accounts.AccountListStore.Intent
+import by.overpas.mauth.feature.accounts.AccountListStore.Label
+import by.overpas.mauth.feature.accounts.AccountListStore.Message
+import by.overpas.mauth.feature.accounts.AccountListStore.State
+import by.overpas.mauth.feature.accounts.AccountsNotification
 import by.overpas.mauth.feature.accounts.FakeSecureClipboard
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -26,7 +25,7 @@ class OnAccountClickHandlerTest {
         kind = AccountItem.Kind.Hotp(counter = 12L),
     )
     private val testDispatcher = StandardTestDispatcher()
-    private val stateFlow = MutableStateFlow(State(items = listOf(account), lastToastId = 4L))
+    private val stateFlow = MutableStateFlow(State(items = listOf(account)))
     private val testSafeCoroutineExecutorScope =
         TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
             stateFlow = stateFlow,
@@ -47,35 +46,24 @@ class OnAccountClickHandlerTest {
         }
 
     @Test
-    fun `the copied toast is shown when the platform shows no confirmation`() =
+    fun `the copied notification is published when the platform shows no confirmation`() =
         with(testSafeCoroutineExecutorScope) {
             val sut = OnAccountClickHandler(secureClipboard = FakeSecureClipboard(hasSystemConfirmation = false))
-            val expected = Message.ToastShown(Toast(id = 5L, message = AccountsToast.CodeCopied(title = "GitHub")))
+            val expected = Label.Notify(AccountsNotification.CodeCopied(title = "GitHub"))
 
             sut.runWith(Intent.OnAccountClick(accountId = "id"))
 
-            assertContains(dispatchedMessages, expected)
+            assertContains(publishedLabels, expected)
         }
 
     @Test
-    fun `the toast is scheduled to hide`() =
-        with(testSafeCoroutineExecutorScope) {
-            val sut = OnAccountClickHandler(secureClipboard = FakeSecureClipboard(hasSystemConfirmation = false))
-            val expected = Action.HideToast(toastId = 5L)
-
-            sut.runWith(Intent.OnAccountClick(accountId = "id"))
-
-            assertContains(forwardedActions, expected)
-        }
-
-    @Test
-    fun `no toast is shown when the platform shows its own confirmation`() =
+    fun `no notification is published when the platform shows its own confirmation`() =
         with(testSafeCoroutineExecutorScope) {
             val sut = OnAccountClickHandler(secureClipboard = FakeSecureClipboard(hasSystemConfirmation = true))
-            val expected = emptyList<Message>()
+            val expected = emptyList<Label>()
 
             sut.runWith(Intent.OnAccountClick(accountId = "id"))
-            val actual = dispatchedMessages
+            val actual = publishedLabels
 
             assertEquals(expected, actual)
         }

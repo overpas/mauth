@@ -1,11 +1,11 @@
 package by.overpas.mauth.feature.accounts.handlers
 
 import by.overpas.mauth.core.arch.mvi.TestSafeCoroutineExecutorScope
-import by.overpas.mauth.feature.accounts.AccountsStore.Action
-import by.overpas.mauth.feature.accounts.AccountsStore.Intent
-import by.overpas.mauth.feature.accounts.AccountsStore.Label
-import by.overpas.mauth.feature.accounts.AccountsStore.Message
-import by.overpas.mauth.feature.accounts.AccountsStore.State
+import by.overpas.mauth.feature.accounts.AccountListStore.Action
+import by.overpas.mauth.feature.accounts.AccountListStore.Intent
+import by.overpas.mauth.feature.accounts.AccountListStore.Label
+import by.overpas.mauth.feature.accounts.AccountListStore.Message
+import by.overpas.mauth.feature.accounts.AccountListStore.State
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlin.test.Test

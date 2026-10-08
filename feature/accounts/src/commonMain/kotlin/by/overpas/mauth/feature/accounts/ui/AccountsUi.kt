@@ -94,7 +94,7 @@ private fun AccountsContent(
                 }
             }
             FlatbirdToast(
-                text = state.toast?.let { toast -> toast.text() },
+                text = state.notification?.let { notification -> notification.text() },
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .testTag(AccountsTags.TOAST),
