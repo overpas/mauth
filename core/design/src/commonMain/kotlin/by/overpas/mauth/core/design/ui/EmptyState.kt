@@ -1,6 +1,7 @@
 package by.overpas.mauth.core.design.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -28,6 +29,7 @@ fun EmptyState(
     description: String,
     icon: DrawableResource,
     modifier: Modifier = Modifier,
+    action: (@Composable () -> Unit)? = null,
 ) {
     val frameColor = FlatbirdTheme.colors.lineStrong
     Column(
@@ -57,5 +59,10 @@ fun EmptyState(
             tone = FlatbirdTone.Secondary,
             textAlign = TextAlign.Center,
         )
+        if (action != null) {
+            Box(modifier = Modifier.padding(top = Dimens.space3).widthIn(max = DescriptionMaxWidth)) {
+                action()
+            }
+        }
     }
 }
