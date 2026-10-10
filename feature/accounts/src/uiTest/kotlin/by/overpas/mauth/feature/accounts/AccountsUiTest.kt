@@ -567,7 +567,6 @@ class AccountsUiTest : ComposeUiTestBase() {
 
                 scrollListToEnd()
                 clickBarSearchButton()
-                waitForIdle()
 
                 assertSearchFieldIsFocused()
             }

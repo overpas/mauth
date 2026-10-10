@@ -2,34 +2,32 @@ package by.overpas.mauth.feature.accounts.ui
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.assertIsFocused
-import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
-import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.performSemanticsAction
 import by.overpas.mauth.core.design.theme.FlatbirdTheme
 import by.overpas.mauth.core.ui.test.textIsNotEmpty
 import by.overpas.mauth.feature.accounts.AccountsComponent
 import com.atiurin.ultron.extensions.assertDoesNotExist
 import com.atiurin.ultron.extensions.assertExists
 import com.atiurin.ultron.extensions.assertIsDisplayed
+import com.atiurin.ultron.extensions.assertIsFocused
 import com.atiurin.ultron.extensions.assertTextContains
 import com.atiurin.ultron.extensions.assertTextEquals
 import com.atiurin.ultron.extensions.click
+import com.atiurin.ultron.extensions.getNode
 import com.atiurin.ultron.extensions.longClick
+import com.atiurin.ultron.extensions.swipeUp
 import com.atiurin.ultron.extensions.typeText
 
 object AccountsPage {
 
-    private const val SCROLL_TO_END_DISTANCE = 100_000f
+    private const val SWIPES_TO_END = 4
 
     private val rootContainer = hasTestTag(AccountsTags.ROOT_CONTAINER)
     private val addButton = hasTestTag(AccountsTags.ADD_BUTTON)
@@ -82,31 +80,27 @@ object AccountsPage {
         addButton.assertTextContains(text)
     }
 
-    @OptIn(ExperimentalTestApi::class)
-    fun ComposeUiTest.scrollListToEnd() {
-        onNode(hasScrollAction()).performSemanticsAction(SemanticsActions.ScrollBy) { scrollBy ->
-            scrollBy(0f, SCROLL_TO_END_DISTANCE)
+    fun scrollListToEnd() {
+        repeat(SWIPES_TO_END) {
+            rootContainer.swipeUp()
         }
-        waitForIdle()
     }
 
     fun clickBarSearchButton() {
         barSearchButton.click()
     }
 
-    @OptIn(ExperimentalTestApi::class)
-    fun ComposeUiTest.assertSearchFieldIsFocused() {
-        onNode(searchField).assertIsFocused()
+    fun assertSearchFieldIsFocused() {
+        searchField.assertIsFocused()
     }
 
     fun assertAddButtonDoesNotContain(text: String) {
         (addButton and hasText(text, substring = true)).assertDoesNotExist()
     }
 
-    @OptIn(ExperimentalTestApi::class)
-    fun ComposeUiTest.assertAccountIsAboveAddButton(index: Int) {
-        val accountBottom = onNode(hasTestTag(AccountsTags.account(index))).getBoundsInRoot().bottom
-        val addButtonTop = onNode(addButton).getBoundsInRoot().top
+    fun assertAccountIsAboveAddButton(index: Int) {
+        val accountBottom = hasTestTag(AccountsTags.account(index)).getNode().boundsInRoot.bottom
+        val addButtonTop = addButton.getNode().boundsInRoot.top
         check(accountBottom <= addButtonTop) {
             "Account $index ends at $accountBottom, the add button starts at $addButtonTop"
         }
