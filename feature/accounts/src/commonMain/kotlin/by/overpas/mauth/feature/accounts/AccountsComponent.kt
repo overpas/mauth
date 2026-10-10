@@ -87,7 +87,7 @@ internal class DefaultAccountsComponent(
                 isLoaded = listState.isLoaded,
                 hasAccounts = listState.items.isNotEmpty(),
                 searchQuery = listState.query,
-                isSearching = listState.query.isNotBlank(),
+                isSearching = listState.items.isNotEmpty() && listState.query.isNotBlank(),
                 menuAccount = listState.items.find { item -> item.id == menuState.menuAccountId },
                 confirmationAccount = listState.items.find { item -> item.id == menuState.confirmationAccountId },
                 notification = notificationState.notification?.content,

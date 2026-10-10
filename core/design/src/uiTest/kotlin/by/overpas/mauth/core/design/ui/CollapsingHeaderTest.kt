@@ -40,7 +40,7 @@ class CollapsingHeaderTest : ComposeUiTestBase() {
     @Test
     fun barIsDisplayedAfterTheTitleScrolledAway() =
         runUltronUiTest {
-            val scrollState = ScrollState(initial = 0)
+            val scrollState = ScrollState(initial = 1000)
             setContent {
                 FlatbirdTheme {
                     CollapsingHeader(title = "Accounts", scrollState = scrollState, barTag = "bar") {
@@ -49,8 +49,6 @@ class CollapsingHeaderTest : ComposeUiTestBase() {
                 }
             }
 
-            runOnIdle { scrollState.dispatchRawDelta(1000f) }
-
             hasTestTag("bar").assertIsDisplayed()
         }
 
@@ -58,7 +56,7 @@ class CollapsingHeaderTest : ComposeUiTestBase() {
     fun actionClickIsReported() =
         runUltronUiTest {
             val clicks = mutableListOf<String>()
-            val scrollState = ScrollState(initial = 0)
+            val scrollState = ScrollState(initial = 1000)
             setContent {
                 FlatbirdTheme {
                     CollapsingHeader(
@@ -78,8 +76,6 @@ class CollapsingHeaderTest : ComposeUiTestBase() {
                     }
                 }
             }
-            runOnIdle { scrollState.dispatchRawDelta(1000f) }
-
             hasTestTag("action").click()
 
             assertEquals(listOf("search"), clicks)

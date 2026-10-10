@@ -483,6 +483,32 @@ class AccountsUiTest : ComposeUiTestBase() {
         }
 
     @Test
+    fun addButtonIsDisplayedAfterTheSearchedAccountIsRemoved() =
+        runUltronUiTest {
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        otpDb = FakeOtpDb(listOf(totpEntry)),
+                        otpGenerator = otpGenerator,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+
+                typeSearch("git")
+                longClickFirstAccount()
+                clickRemoveMenuItem()
+                clickRemoveConfirmButton()
+
+                assertAddButtonContains("Add account")
+            }
+        }
+
+    @Test
     fun addButtonDoesNotExistWhileSearching() =
         runUltronUiTest {
             val component = createGraphFactory<AccountsGraph.Factory>()

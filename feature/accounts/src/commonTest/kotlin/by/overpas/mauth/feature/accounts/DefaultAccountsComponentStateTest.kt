@@ -319,6 +319,42 @@ internal class DefaultAccountsComponentStateTest {
         }
 
     @Test
+    fun `state is not searching when no accounts exist and the search query is set`() =
+        runTest(testDispatcher) {
+            val sut = createDynamicGraphFactory<AccountsGraph.Factory>(
+                FakeBindings(
+                    storeFactory = storeFactory,
+                    listState = AccountListStore.State(
+                        items = emptyList(),
+                        query = "git",
+                        foundItems = emptyList(),
+                        isLoaded = true,
+                    ),
+                ),
+            )
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        mainDispatcher = testDispatcher,
+                        computationDispatcher = testDispatcher,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+            val expected = AccountsState(
+                items = emptyList(),
+                isLoaded = true,
+                hasAccounts = false,
+                searchQuery = "git",
+                isSearching = false,
+            )
+
+            val actual = sut.state.collectCurrentOnBackground().last()
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
     fun `state has accounts but no items when nothing is found`() =
         runTest(testDispatcher) {
             val sut = createDynamicGraphFactory<AccountsGraph.Factory>(
