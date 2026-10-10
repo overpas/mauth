@@ -2,14 +2,19 @@ package by.overpas.mauth.feature.accounts.ui
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performSemanticsAction
 import by.overpas.mauth.core.design.theme.FlatbirdTheme
 import by.overpas.mauth.core.ui.test.textIsNotEmpty
 import by.overpas.mauth.feature.accounts.AccountsComponent
@@ -24,9 +29,12 @@ import com.atiurin.ultron.extensions.typeText
 
 object AccountsPage {
 
+    private const val SCROLL_TO_END_DISTANCE = 100_000f
+
     private val rootContainer = hasTestTag(AccountsTags.ROOT_CONTAINER)
     private val addButton = hasTestTag(AccountsTags.ADD_BUTTON)
     private val emptyState = hasTestTag(AccountsTags.EMPTY_STATE)
+    private val barSearchButton = hasTestTag(AccountsTags.BAR_SEARCH_BUTTON)
     private val searchField = hasTestTag(AccountsTags.SEARCH_FIELD)
     private val searchClearButton = hasTestTag(AccountsTags.SEARCH_CLEAR_BUTTON)
     private val searchCount = hasTestTag(AccountsTags.SEARCH_COUNT)
@@ -72,6 +80,36 @@ object AccountsPage {
 
     fun assertAddButtonContains(text: String) {
         addButton.assertTextContains(text)
+    }
+
+    @OptIn(ExperimentalTestApi::class)
+    fun ComposeUiTest.scrollListToEnd() {
+        onNode(hasScrollAction()).performSemanticsAction(SemanticsActions.ScrollBy) { scrollBy ->
+            scrollBy(0f, SCROLL_TO_END_DISTANCE)
+        }
+        waitForIdle()
+    }
+
+    fun clickBarSearchButton() {
+        barSearchButton.click()
+    }
+
+    @OptIn(ExperimentalTestApi::class)
+    fun ComposeUiTest.assertSearchFieldIsFocused() {
+        onNode(searchField).assertIsFocused()
+    }
+
+    fun assertAddButtonDoesNotContain(text: String) {
+        (addButton and hasText(text, substring = true)).assertDoesNotExist()
+    }
+
+    @OptIn(ExperimentalTestApi::class)
+    fun ComposeUiTest.assertAccountIsAboveAddButton(index: Int) {
+        val accountBottom = onNode(hasTestTag(AccountsTags.account(index))).getBoundsInRoot().bottom
+        val addButtonTop = onNode(addButton).getBoundsInRoot().top
+        check(accountBottom <= addButtonTop) {
+            "Account $index ends at $accountBottom, the add button starts at $addButtonTop"
+        }
     }
 
     fun typeSearch(text: String) {

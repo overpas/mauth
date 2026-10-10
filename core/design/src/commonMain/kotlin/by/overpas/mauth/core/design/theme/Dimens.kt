@@ -29,6 +29,7 @@ object Dimens {
     val iconStandalone: Dp = 24.dp
     val listRow: Dp = 56.dp
     val fab: Dp = 56.dp
+    val fabClearance: Dp = fab + space8 + space4
     val collapsedBar: Dp = 60.dp
     val readingMax: Dp = 680.dp
     val pageMax: Dp = 1200.dp

@@ -104,7 +104,7 @@ private fun AccountsContent(
                     )
                     SearchResults(state = state, component = component, modifier = Modifier.fillMaxWidth())
                 }
-                Spacer(modifier = Modifier.height(Dimens.space20))
+                Spacer(modifier = Modifier.height(Dimens.fabClearance))
                 Spacer(modifier = Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
             }
             FlatbirdToast(
