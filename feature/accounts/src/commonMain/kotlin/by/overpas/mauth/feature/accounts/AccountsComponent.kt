@@ -25,7 +25,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 
-interface AccountsComponent {
+interface AccountsComponent : AccountsFinder {
 
     val state: StateFlow<AccountsState>
 
@@ -83,8 +83,11 @@ internal class DefaultAccountsComponent(
             notificationStore.stateFlow,
         ) { listState, menuState, notificationState ->
             AccountsState(
-                items = listState.items,
+                items = listState.foundItems,
                 isLoaded = listState.isLoaded,
+                hasAccounts = listState.items.isNotEmpty(),
+                searchQuery = listState.query,
+                isSearching = listState.query.isNotBlank(),
                 menuAccount = listState.items.find { item -> item.id == menuState.menuAccountId },
                 confirmationAccount = listState.items.find { item -> item.id == menuState.confirmationAccountId },
                 notification = notificationState.notification?.content,
@@ -158,6 +161,14 @@ internal class DefaultAccountsComponent(
 
     override fun onAddClick() {
         listStore.accept(AccountListStore.Intent.OnAddClick)
+    }
+
+    override fun onSearchQueryChange(query: String) {
+        listStore.accept(AccountListStore.Intent.OnSearchQueryChange(query))
+    }
+
+    override fun onSearchClear() {
+        listStore.accept(AccountListStore.Intent.OnSearchClear)
     }
 
     @AssistedFactory

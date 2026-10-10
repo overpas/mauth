@@ -35,4 +35,10 @@ internal class FakeAccountsComponent : AccountsComponent {
 
     override fun onAddClick() =
         Unit
+
+    override fun onSearchQueryChange(query: String) =
+        Unit
+
+    override fun onSearchClear() =
+        Unit
 }
