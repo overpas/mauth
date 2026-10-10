@@ -19,6 +19,16 @@
     <string name="accounts_remove_sheet_cancel_label">Cancel</string>
     <string name="accounts_toast_code_copied">%1$s code copied</string>
     <string name="accounts_toast_edit_coming_soon">Editing accounts is coming soon</string>
+    <string name="accounts_search_field_placeholder">Search accounts</string>
+    <string name="accounts_search_clear_description">Clear search</string>
+    <plurals name="accounts_search_count">
+        <item quantity="one">%1$d account</item>
+        <item quantity="other">%1$d accounts</item>
+    </plurals>
+    <string name="accounts_no_match_title">No accounts match “%1$s”</string>
+    <string name="accounts_no_match_description">Search looks at the site and the account name.</string>
+    <string name="accounts_no_match_clear_label">Clear search</string>
+    <string name="accounts_bar_search_description">Search accounts</string>
 
     <!--  Add manual  -->
     <string name="add_manual_additional_properties_title">Additional properties</string>

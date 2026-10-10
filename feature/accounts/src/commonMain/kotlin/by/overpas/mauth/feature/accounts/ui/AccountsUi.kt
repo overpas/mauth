@@ -1,36 +1,39 @@
 package by.overpas.mauth.feature.accounts.ui
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.testTag
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import by.overpas.mauth.core.design.ic_key
-import by.overpas.mauth.core.design.ic_plus
+import by.overpas.mauth.core.design.ic_search
 import by.overpas.mauth.core.design.theme.Dimens
-import by.overpas.mauth.core.design.ui.BottomActionBar
-import by.overpas.mauth.core.design.ui.EmptyState
-import by.overpas.mauth.core.design.ui.FlatbirdButton
+import by.overpas.mauth.core.design.ui.CollapsingHeader
+import by.overpas.mauth.core.design.ui.FlatbirdIconButton
 import by.overpas.mauth.core.design.ui.FlatbirdScreen
 import by.overpas.mauth.core.design.ui.FlatbirdToast
-import by.overpas.mauth.core.design.ui.ListGroup
-import by.overpas.mauth.core.design.ui.ScreenHeader
+import by.overpas.mauth.core.design.ui.SearchField
 import by.overpas.mauth.core.strings.Res
-import by.overpas.mauth.core.strings.accounts_add_button_label
-import by.overpas.mauth.core.strings.accounts_empty_description
-import by.overpas.mauth.core.strings.accounts_empty_title
-import by.overpas.mauth.core.strings.accounts_hint
+import by.overpas.mauth.core.strings.accounts_bar_search_description
+import by.overpas.mauth.core.strings.accounts_search_clear_description
+import by.overpas.mauth.core.strings.accounts_search_field_placeholder
 import by.overpas.mauth.core.strings.accounts_title
 import by.overpas.mauth.feature.accounts.AccountsComponent
 import by.overpas.mauth.feature.accounts.AccountsState
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import by.overpas.mauth.core.design.Res as DesignRes
 
@@ -43,7 +46,6 @@ fun AccountsUi(
     AccountsContent(
         state = state,
         component = component,
-        onAddClick = component::onAddClick,
         modifier = modifier,
     )
 }
@@ -52,46 +54,58 @@ fun AccountsUi(
 private fun AccountsContent(
     state: AccountsState,
     component: AccountsComponent,
-    onAddClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val scrollState = rememberScrollState()
+    val focusRequester = remember { FocusRequester() }
+    val coroutineScope = rememberCoroutineScope()
+    val isExtended by remember { derivedStateOf { scrollState.value == 0 } }
     FlatbirdScreen(modifier = modifier.testTag(AccountsTags.ROOT_CONTAINER)) {
-        ScreenHeader(
-            title = stringResource(Res.string.accounts_title),
-            hint = if (state.items.isEmpty()) null else stringResource(Res.string.accounts_hint),
-        )
-        Box(modifier = Modifier.weight(1f)) {
-            val isEmpty = state.items.isEmpty()
-            if (state.isLoaded && isEmpty) {
-                EmptyState(
-                    title = stringResource(Res.string.accounts_empty_title),
-                    description = stringResource(Res.string.accounts_empty_description),
-                    icon = DesignRes.drawable.ic_key,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(start = Dimens.space4, end = Dimens.space4, bottom = Dimens.space6)
-                        .testTag(AccountsTags.EMPTY_STATE),
-                )
-            } else if (state.isLoaded) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
-                        .padding(start = Dimens.space4, end = Dimens.space4, bottom = Dimens.space4),
-                ) {
-                    ListGroup(
-                        items = state.items,
-                        itemKey = { item -> item.id },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) { item ->
-                        AccountRow(
-                            item = item,
-                            index = state.items.indexOf(item),
-                            isMenuOpen = state.menuAccount?.id == item.id,
-                            component = component,
+        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+            CollapsingHeader(
+                title = stringResource(Res.string.accounts_title),
+                scrollState = scrollState,
+                barTag = AccountsTags.BAR,
+                action = if (state.hasAccounts) {
+                    {
+                        FlatbirdIconButton(
+                            icon = DesignRes.drawable.ic_search,
+                            contentDescription = stringResource(Res.string.accounts_bar_search_description),
+                            onClick = {
+                                coroutineScope.launch {
+                                    scrollState.animateScrollTo(0)
+                                    focusRequester.requestFocus()
+                                }
+                            },
+                            modifier = Modifier.testTag(AccountsTags.BAR_SEARCH_BUTTON),
                         )
                     }
+                } else {
+                    null
+                },
+            ) {
+                if (state.isLoaded && !state.hasAccounts) {
+                    NoAccountsState(modifier = Modifier.fillMaxWidth())
+                } else if (state.isLoaded) {
+                    SearchField(
+                        value = state.searchQuery,
+                        onValueChange = component::onSearchQueryChange,
+                        onClear = component::onSearchClear,
+                        placeholder = stringResource(Res.string.accounts_search_field_placeholder),
+                        clearDescription = stringResource(Res.string.accounts_search_clear_description),
+                        fieldTag = AccountsTags.SEARCH_FIELD,
+                        clearTag = AccountsTags.SEARCH_CLEAR_BUTTON,
+                        focusRequester = focusRequester,
+                    )
+                    SearchHint(
+                        isSearching = state.isSearching,
+                        foundCount = state.items.size,
+                        modifier = Modifier.padding(top = Dimens.space3, bottom = Dimens.space4),
+                    )
+                    SearchResults(state = state, component = component, modifier = Modifier.fillMaxWidth())
                 }
+                Spacer(modifier = Modifier.height(Dimens.space20))
+                Spacer(modifier = Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
             }
             FlatbirdToast(
                 text = state.notification?.let { notification -> notification.text() },
@@ -99,13 +113,11 @@ private fun AccountsContent(
                     .align(Alignment.TopCenter)
                     .testTag(AccountsTags.TOAST),
             )
-        }
-        BottomActionBar {
-            FlatbirdButton(
-                text = stringResource(Res.string.accounts_add_button_label),
-                onClick = onAddClick,
-                modifier = Modifier.testTag(AccountsTags.ADD_BUTTON),
-                icon = DesignRes.drawable.ic_plus,
+            AddAccountButton(
+                isVisible = !state.isSearching,
+                isExtended = isExtended,
+                onClick = component::onAddClick,
+                modifier = Modifier.align(Alignment.BottomEnd),
             )
         }
     }

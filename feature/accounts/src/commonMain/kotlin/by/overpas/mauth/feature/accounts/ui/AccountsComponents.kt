@@ -4,20 +4,29 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import by.overpas.mauth.core.design.ic_edit
+import by.overpas.mauth.core.design.ic_key
+import by.overpas.mauth.core.design.ic_plus
 import by.overpas.mauth.core.design.ic_refresh
+import by.overpas.mauth.core.design.ic_search
 import by.overpas.mauth.core.design.ic_trash
 import by.overpas.mauth.core.design.theme.Dimens
 import by.overpas.mauth.core.design.theme.FlatbirdTheme
 import by.overpas.mauth.core.design.ui.Avatar
 import by.overpas.mauth.core.design.ui.ConfirmationSheet
 import by.overpas.mauth.core.design.ui.CountdownRing
+import by.overpas.mauth.core.design.ui.EmptyState
 import by.overpas.mauth.core.design.ui.FlatbirdButton
 import by.overpas.mauth.core.design.ui.FlatbirdButtonVariant
 import by.overpas.mauth.core.design.ui.FlatbirdMenu
@@ -25,23 +34,35 @@ import by.overpas.mauth.core.design.ui.FlatbirdMenuDivider
 import by.overpas.mauth.core.design.ui.FlatbirdMenuItem
 import by.overpas.mauth.core.design.ui.FlatbirdText
 import by.overpas.mauth.core.design.ui.FlatbirdTone
+import by.overpas.mauth.core.design.ui.FloatingActionButton
+import by.overpas.mauth.core.design.ui.ListGroup
 import by.overpas.mauth.core.design.ui.SelectableRow
 import by.overpas.mauth.core.strings.Res
+import by.overpas.mauth.core.strings.accounts_add_button_label
 import by.overpas.mauth.core.strings.accounts_countdown_description
 import by.overpas.mauth.core.strings.accounts_counter_meta
+import by.overpas.mauth.core.strings.accounts_empty_description
+import by.overpas.mauth.core.strings.accounts_empty_title
+import by.overpas.mauth.core.strings.accounts_hint
 import by.overpas.mauth.core.strings.accounts_menu_edit_label
 import by.overpas.mauth.core.strings.accounts_menu_next_code_label
 import by.overpas.mauth.core.strings.accounts_menu_remove_label
+import by.overpas.mauth.core.strings.accounts_no_match_clear_label
+import by.overpas.mauth.core.strings.accounts_no_match_description
+import by.overpas.mauth.core.strings.accounts_no_match_title
 import by.overpas.mauth.core.strings.accounts_remove_sheet_cancel_label
 import by.overpas.mauth.core.strings.accounts_remove_sheet_confirm_label
 import by.overpas.mauth.core.strings.accounts_remove_sheet_message
 import by.overpas.mauth.core.strings.accounts_remove_sheet_title
 import by.overpas.mauth.core.strings.accounts_remove_sheet_warning
+import by.overpas.mauth.core.strings.accounts_search_count
 import by.overpas.mauth.core.strings.accounts_toast_code_copied
 import by.overpas.mauth.core.strings.accounts_toast_edit_coming_soon
 import by.overpas.mauth.feature.accounts.AccountsComponent
+import by.overpas.mauth.feature.accounts.AccountsState
 import by.overpas.mauth.feature.accounts.list.AccountItem
 import by.overpas.mauth.feature.accounts.notification.AccountsNotification
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import by.overpas.mauth.core.design.Res as DesignRes
 
@@ -53,7 +74,115 @@ internal fun AccountsNotification.text(): String =
     }
 
 @Composable
-internal fun AccountRow(
+internal fun NoAccountsState(modifier: Modifier = Modifier) {
+    EmptyState(
+        title = stringResource(Res.string.accounts_empty_title),
+        description = stringResource(Res.string.accounts_empty_description),
+        icon = DesignRes.drawable.ic_key,
+        modifier = modifier.testTag(AccountsTags.EMPTY_STATE),
+    )
+}
+
+@Composable
+internal fun SearchHint(
+    isSearching: Boolean,
+    foundCount: Int,
+    modifier: Modifier = Modifier,
+) {
+    FlatbirdText(
+        text = if (isSearching) {
+            pluralStringResource(Res.plurals.accounts_search_count, foundCount, foundCount)
+        } else {
+            stringResource(Res.string.accounts_hint)
+        },
+        modifier = modifier.then(if (isSearching) Modifier.testTag(AccountsTags.SEARCH_COUNT) else Modifier),
+        style = FlatbirdTheme.typography.bodySmall,
+        tone = FlatbirdTone.Secondary,
+    )
+}
+
+@Composable
+internal fun AddAccountButton(
+    isVisible: Boolean,
+    isExtended: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (isVisible) {
+        FloatingActionButton(
+            label = stringResource(Res.string.accounts_add_button_label),
+            icon = DesignRes.drawable.ic_plus,
+            isExtended = isExtended,
+            onClick = onClick,
+            modifier = modifier
+                .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
+                .padding(end = Dimens.space4, bottom = Dimens.space8)
+                .testTag(AccountsTags.ADD_BUTTON),
+        )
+    }
+}
+
+@Composable
+internal fun SearchResults(
+    state: AccountsState,
+    component: AccountsComponent,
+    modifier: Modifier = Modifier,
+) {
+    if (state.items.isEmpty()) {
+        NoMatchState(
+            searchQuery = state.searchQuery.trim(),
+            onClear = component::onSearchClear,
+            modifier = modifier,
+        )
+    } else {
+        AccountList(state = state, component = component, modifier = modifier)
+    }
+}
+
+@Composable
+private fun NoMatchState(
+    searchQuery: String,
+    onClear: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    EmptyState(
+        title = stringResource(Res.string.accounts_no_match_title, searchQuery),
+        description = stringResource(Res.string.accounts_no_match_description),
+        icon = DesignRes.drawable.ic_search,
+        modifier = modifier.testTag(AccountsTags.NO_MATCH_STATE),
+        action = {
+            FlatbirdButton(
+                text = stringResource(Res.string.accounts_no_match_clear_label),
+                onClick = onClear,
+                modifier = Modifier.testTag(AccountsTags.NO_MATCH_CLEAR_BUTTON),
+                variant = FlatbirdButtonVariant.Secondary,
+            )
+        },
+    )
+}
+
+@Composable
+private fun AccountList(
+    state: AccountsState,
+    component: AccountsComponent,
+    modifier: Modifier = Modifier,
+) {
+    ListGroup(
+        items = state.items,
+        itemKey = { item -> item.id },
+        modifier = modifier,
+    ) { item ->
+        AccountRow(
+            item = item,
+            index = state.items.indexOf(item),
+            isMenuOpen = state.menuAccount?.id == item.id,
+            component = component,
+        )
+    }
+}
+
+@Composable
+private fun AccountRow(
     item: AccountItem,
     index: Int,
     isMenuOpen: Boolean,
