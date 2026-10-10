@@ -1,6 +1,7 @@
 package by.overpas.mauth.core.design.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -12,6 +13,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import by.overpas.mauth.core.design.theme.Dimens
 import by.overpas.mauth.core.design.theme.FlatbirdTheme
@@ -28,6 +30,8 @@ fun EmptyState(
     description: String,
     icon: DrawableResource,
     modifier: Modifier = Modifier,
+    titleMaxLines: Int = Int.MAX_VALUE,
+    action: (@Composable () -> Unit)? = null,
 ) {
     val frameColor = FlatbirdTheme.colors.lineStrong
     Column(
@@ -49,7 +53,13 @@ fun EmptyState(
         verticalArrangement = Arrangement.spacedBy(Dimens.space2, Alignment.CenterVertically),
     ) {
         FlatbirdIcon(icon = icon, size = IconSize)
-        FlatbirdText(text = title, style = FlatbirdTheme.typography.title3, textAlign = TextAlign.Center)
+        FlatbirdText(
+            text = title,
+            style = FlatbirdTheme.typography.title3,
+            textAlign = TextAlign.Center,
+            overflow = TextOverflow.Ellipsis,
+            maxLines = titleMaxLines,
+        )
         FlatbirdText(
             text = description,
             modifier = Modifier.widthIn(max = DescriptionMaxWidth),
@@ -57,5 +67,10 @@ fun EmptyState(
             tone = FlatbirdTone.Secondary,
             textAlign = TextAlign.Center,
         )
+        if (action != null) {
+            Box(modifier = Modifier.padding(top = Dimens.space3).widthIn(max = DescriptionMaxWidth)) {
+                action()
+            }
+        }
     }
 }

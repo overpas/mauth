@@ -47,6 +47,7 @@ class AccountsUiTest : ComposeUiTestBase() {
         issuer = "Office VPN",
         config = hotpConfig,
     )
+    private val manyEntries = List(12) { index -> totpEntry.copy(id = "totp-$index", issuer = "Issuer $index") }
     private val otpGenerator = FakeOtpGenerator(
         otps = mapOf(
             totpConfig to GeneratedOtp(code = "482913", secondsLeft = 18),
@@ -319,6 +320,304 @@ class AccountsUiTest : ComposeUiTestBase() {
                 awaitIdle()
 
                 assertTrue(navigator.isNavigateToAddManuallyCalled)
+            }
+        }
+
+    @Test
+    fun searchShowsOnlyTheMatchingAccount() =
+        runUltronUiTest {
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        otpDb = FakeOtpDb(listOf(totpEntry, hotpEntry)),
+                        otpGenerator = otpGenerator,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+
+                typeSearch("vpn")
+
+                assertFirstAccountContains("Office VPN")
+            }
+        }
+
+    @Test
+    fun searchCountNamesTheFoundAccounts() =
+        runUltronUiTest {
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        otpDb = FakeOtpDb(listOf(totpEntry, hotpEntry)),
+                        otpGenerator = otpGenerator,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+
+                typeSearch("git")
+
+                assertSearchCountEquals("1 account")
+            }
+        }
+
+    @Test
+    fun clearButtonShowsAllAccountsAgain() =
+        runUltronUiTest {
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        otpDb = FakeOtpDb(listOf(totpEntry, hotpEntry)),
+                        otpGenerator = otpGenerator,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+
+                typeSearch("vpn")
+                clickSearchClearButton()
+
+                assertFirstAccountContains("GitHub")
+            }
+        }
+
+    @Test
+    fun noMatchStateNamesTheSearchText() =
+        runUltronUiTest {
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        otpDb = FakeOtpDb(listOf(totpEntry, hotpEntry)),
+                        otpGenerator = otpGenerator,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+
+                typeSearch("zzz")
+
+                assertNoMatchStateContains("No accounts match “zzz”")
+            }
+        }
+
+    @Test
+    fun noMatchClearButtonShowsAllAccountsAgain() =
+        runUltronUiTest {
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        otpDb = FakeOtpDb(listOf(totpEntry, hotpEntry)),
+                        otpGenerator = otpGenerator,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+
+                typeSearch("zzz")
+                clickNoMatchClearButton()
+
+                assertFirstAccountContains("GitHub")
+            }
+        }
+
+    @Test
+    fun searchFieldIsDisplayedWithAccounts() =
+        runUltronUiTest {
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        otpDb = FakeOtpDb(listOf(totpEntry, hotpEntry)),
+                        otpGenerator = otpGenerator,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+
+                assertSearchFieldIsDisplayed()
+            }
+        }
+
+    @Test
+    fun searchFieldDoesNotExistWithoutAccounts() =
+        runUltronUiTest {
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        otpGenerator = otpGenerator,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+                assertEmptyStateIsDisplayed()
+
+                assertSearchFieldDoesNotExist()
+            }
+        }
+
+    @Test
+    fun addButtonIsDisplayedAfterTheSearchedAccountIsRemoved() =
+        runUltronUiTest {
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        otpDb = FakeOtpDb(listOf(totpEntry)),
+                        otpGenerator = otpGenerator,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+
+                typeSearch("git")
+                longClickFirstAccount()
+                clickRemoveMenuItem()
+                clickRemoveConfirmButton()
+
+                assertAddButtonContains("Add account")
+            }
+        }
+
+    @Test
+    fun addButtonDoesNotExistWhileSearching() =
+        runUltronUiTest {
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        otpDb = FakeOtpDb(listOf(totpEntry, hotpEntry)),
+                        otpGenerator = otpGenerator,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+
+                typeSearch("git")
+
+                assertAddButtonDoesNotExist()
+            }
+        }
+
+    @Test
+    fun addButtonLabelIsDisplayedAtTheTop() =
+        runUltronUiTest {
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        otpGenerator = otpGenerator,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+
+                assertAddButtonContains("Add account")
+            }
+        }
+
+    @Test
+    fun addButtonLosesItsLabelAfterAScrollDown() =
+        runUltronUiTest {
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        otpDb = FakeOtpDb(manyEntries),
+                        otpGenerator = otpGenerator,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+
+                scrollListToEnd()
+
+                assertAddButtonDoesNotContain("Add account")
+            }
+        }
+
+    @Test
+    fun barSearchButtonFocusesTheSearchField() =
+        runUltronUiTest {
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        otpDb = FakeOtpDb(manyEntries),
+                        otpGenerator = otpGenerator,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+
+                scrollListToEnd()
+                clickBarSearchButton()
+
+                assertSearchFieldIsFocused()
+            }
+        }
+
+    @Test
+    fun lastAccountIsNotCoveredByTheAddButton() =
+        runUltronUiTest {
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        otpDb = FakeOtpDb(manyEntries),
+                        otpGenerator = otpGenerator,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+
+                scrollListToEnd()
+
+                assertAccountIsAboveAddButton(11)
             }
         }
 }

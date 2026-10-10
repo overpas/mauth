@@ -24,4 +24,23 @@ class EmptyStateTest : ComposeUiTestBase() {
 
             hasText("No accounts yet").assertIsDisplayed()
         }
+
+    @Test
+    fun actionIsDisplayed() =
+        runUltronUiTest {
+            setContent {
+                FlatbirdTheme {
+                    EmptyState(
+                        title = "No accounts match",
+                        description = "Search looks at the site.",
+                        icon = Res.drawable.ic_key,
+                        action = {
+                            FlatbirdButton(text = "Clear search", onClick = {})
+                        },
+                    )
+                }
+            }
+
+            hasText("Clear search").assertIsDisplayed()
+        }
 }

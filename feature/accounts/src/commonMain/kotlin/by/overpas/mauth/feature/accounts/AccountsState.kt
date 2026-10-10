@@ -6,6 +6,10 @@ import by.overpas.mauth.feature.accounts.notification.AccountsNotification
 data class AccountsState(
     val items: List<AccountItem>,
     val isLoaded: Boolean = false,
+    val hasAccounts: Boolean = false,
+    val searchQuery: String = "",
+    val trimmedSearchQuery: String = "",
+    val isSearching: Boolean = false,
     val menuAccount: AccountItem? = null,
     val confirmationAccount: AccountItem? = null,
     val notification: AccountsNotification? = null,

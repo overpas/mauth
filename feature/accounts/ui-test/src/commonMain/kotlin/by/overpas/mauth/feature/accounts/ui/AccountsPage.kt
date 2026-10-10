@@ -7,6 +7,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import by.overpas.mauth.core.design.theme.FlatbirdTheme
@@ -15,16 +16,28 @@ import by.overpas.mauth.feature.accounts.AccountsComponent
 import com.atiurin.ultron.extensions.assertDoesNotExist
 import com.atiurin.ultron.extensions.assertExists
 import com.atiurin.ultron.extensions.assertIsDisplayed
+import com.atiurin.ultron.extensions.assertIsFocused
 import com.atiurin.ultron.extensions.assertTextContains
 import com.atiurin.ultron.extensions.assertTextEquals
 import com.atiurin.ultron.extensions.click
+import com.atiurin.ultron.extensions.getNode
 import com.atiurin.ultron.extensions.longClick
+import com.atiurin.ultron.extensions.swipeUp
+import com.atiurin.ultron.extensions.typeText
 
 object AccountsPage {
+
+    private const val SWIPES_TO_END = 4
 
     private val rootContainer = hasTestTag(AccountsTags.ROOT_CONTAINER)
     private val addButton = hasTestTag(AccountsTags.ADD_BUTTON)
     private val emptyState = hasTestTag(AccountsTags.EMPTY_STATE)
+    private val barSearchButton = hasTestTag(AccountsTags.BAR_SEARCH_BUTTON)
+    private val searchField = hasTestTag(AccountsTags.SEARCH_FIELD)
+    private val searchClearButton = hasTestTag(AccountsTags.SEARCH_CLEAR_BUTTON)
+    private val searchCount = hasTestTag(AccountsTags.SEARCH_COUNT)
+    private val noMatchState = hasTestTag(AccountsTags.NO_MATCH_STATE)
+    private val noMatchClearButton = hasTestTag(AccountsTags.NO_MATCH_CLEAR_BUTTON)
     private val firstAccount = hasTestTag(AccountsTags.account(0))
     private val hotpAccount = SemanticsMatcher("Account row of a counter based account") { node ->
         node.config.getOrNull(SemanticsProperties.TestTag)?.startsWith(AccountsTags.ACCOUNT_PREFIX) == true
@@ -57,6 +70,76 @@ object AccountsPage {
 
     fun assertAddButtonIsDisplayed() {
         addButton.assertIsDisplayed()
+    }
+
+    fun assertAddButtonDoesNotExist() {
+        addButton.assertDoesNotExist()
+    }
+
+    fun assertAddButtonContains(text: String) {
+        addButton.assertTextContains(text)
+    }
+
+    fun scrollListToEnd() {
+        repeat(SWIPES_TO_END) {
+            rootContainer.swipeUp()
+        }
+    }
+
+    fun clickBarSearchButton() {
+        barSearchButton.click()
+    }
+
+    fun assertSearchFieldIsFocused() {
+        searchField.assertIsFocused()
+    }
+
+    fun assertAddButtonDoesNotContain(text: String) {
+        (addButton and hasText(text, substring = true)).assertDoesNotExist()
+    }
+
+    fun assertAccountIsAboveAddButton(index: Int) {
+        val accountBottom = hasTestTag(AccountsTags.account(index)).getNode().boundsInRoot.bottom
+        val addButtonTop = addButton.getNode().boundsInRoot.top
+        check(accountBottom <= addButtonTop) {
+            "Account $index ends at $accountBottom, the add button starts at $addButtonTop"
+        }
+    }
+
+    fun typeSearch(text: String) {
+        searchField.typeText(text)
+    }
+
+    fun assertSearchFieldIsDisplayed() {
+        searchField.assertIsDisplayed()
+    }
+
+    fun assertSearchFieldDoesNotExist() {
+        searchField.assertDoesNotExist()
+    }
+
+    fun clickSearchClearButton() {
+        searchClearButton.click()
+    }
+
+    fun assertSearchClearButtonIsDisplayed() {
+        searchClearButton.assertIsDisplayed()
+    }
+
+    fun assertSearchClearButtonDoesNotExist() {
+        searchClearButton.assertDoesNotExist()
+    }
+
+    fun assertSearchCountEquals(text: String) {
+        searchCount.assertTextEquals(text)
+    }
+
+    fun assertNoMatchStateContains(text: String) {
+        (hasAnyAncestor(noMatchState) and hasText(text)).assertIsDisplayed()
+    }
+
+    fun clickNoMatchClearButton() {
+        noMatchClearButton.click()
     }
 
     fun assertEmptyStateIsDisplayed() {
