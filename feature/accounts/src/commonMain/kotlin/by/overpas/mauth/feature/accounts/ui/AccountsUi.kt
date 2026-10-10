@@ -21,7 +21,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import by.overpas.mauth.core.design.ic_search
 import by.overpas.mauth.core.design.theme.Dimens
-import by.overpas.mauth.core.design.ui.CollapsingHeader
+import by.overpas.mauth.core.design.ui.CollapsingTitleScaffold
 import by.overpas.mauth.core.design.ui.FlatbirdIconButton
 import by.overpas.mauth.core.design.ui.FlatbirdScreen
 import by.overpas.mauth.core.design.ui.FlatbirdToast
@@ -63,7 +63,7 @@ private fun AccountsContent(
     val isExtended by remember { derivedStateOf { scrollState.value == 0 } }
     FlatbirdScreen(modifier = modifier.testTag(AccountsTags.ROOT_CONTAINER)) {
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-            CollapsingHeader(
+            CollapsingTitleScaffold(
                 title = stringResource(Res.string.accounts_title),
                 scrollState = scrollState,
                 barTag = AccountsTags.BAR,
@@ -103,7 +103,15 @@ private fun AccountsContent(
                         foundCount = state.items.size,
                         modifier = Modifier.padding(top = Dimens.space3, bottom = Dimens.space4),
                     )
-                    SearchResults(state = state, component = component, modifier = Modifier.fillMaxWidth())
+                    SearchResults(
+                        items = state.items,
+                        trimmedSearchQuery = state.trimmedSearchQuery,
+                        menuAccount = state.menuAccount,
+                        listComponent = component,
+                        searchComponent = component,
+                        menuComponent = component,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                 }
                 Spacer(modifier = Modifier.height(FloatingActionButtonDefaults.contentClearance))
                 Spacer(modifier = Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))

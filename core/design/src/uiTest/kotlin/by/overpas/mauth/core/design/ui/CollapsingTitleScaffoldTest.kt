@@ -20,7 +20,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 @OptIn(ExperimentalTestApi::class)
-class CollapsingHeaderTest : ComposeUiTestBase() {
+class CollapsingTitleScaffoldTest : ComposeUiTestBase() {
 
     @Test
     fun barDoesNotExistAtTheTop() =
@@ -28,7 +28,7 @@ class CollapsingHeaderTest : ComposeUiTestBase() {
             val scrollState = ScrollState(initial = 0)
             setContent {
                 FlatbirdTheme {
-                    CollapsingHeader(title = "Accounts", scrollState = scrollState, barTag = "bar") {
+                    CollapsingTitleScaffold(title = "Accounts", scrollState = scrollState, barTag = "bar") {
                         Spacer(modifier = Modifier.height(3000.dp))
                     }
                 }
@@ -43,7 +43,7 @@ class CollapsingHeaderTest : ComposeUiTestBase() {
             val scrollState = ScrollState(initial = 1000)
             setContent {
                 FlatbirdTheme {
-                    CollapsingHeader(title = "Accounts", scrollState = scrollState, barTag = "bar") {
+                    CollapsingTitleScaffold(title = "Accounts", scrollState = scrollState, barTag = "bar") {
                         Spacer(modifier = Modifier.height(3000.dp))
                     }
                 }
@@ -59,7 +59,7 @@ class CollapsingHeaderTest : ComposeUiTestBase() {
             val scrollState = ScrollState(initial = 1000)
             setContent {
                 FlatbirdTheme {
-                    CollapsingHeader(
+                    CollapsingTitleScaffold(
                         title = "Accounts",
                         scrollState = scrollState,
                         barTag = "bar",

@@ -32,7 +32,7 @@ import by.overpas.mauth.core.design.theme.Dimens
 import by.overpas.mauth.core.design.theme.FlatbirdTheme
 
 @Composable
-fun CollapsingHeader(
+fun CollapsingTitleScaffold(
     title: String,
     scrollState: ScrollState,
     barTag: String,

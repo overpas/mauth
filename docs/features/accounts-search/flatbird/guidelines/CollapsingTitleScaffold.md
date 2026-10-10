@@ -1,4 +1,4 @@
-# CollapsingHeader
+# CollapsingTitleScaffold
 The top of a long, scrolling screen: a large title that scrolls away and leaves a solid bar with the title in small type.
 
 **Provide** `title` (the screen name, a noun: "Accounts"), `collapsed` (true once the large title has scrolled out of view; the consumer reads the scroll position), and optionally `action` (one `IconButton` at the end of the bar, such as search) and `children` (what sits under the large title and scrolls with it: a `SearchField`, a one-line hint).

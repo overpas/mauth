@@ -8,6 +8,7 @@ data class AccountsState(
     val isLoaded: Boolean = false,
     val hasAccounts: Boolean = false,
     val searchQuery: String = "",
+    val trimmedSearchQuery: String = "",
     val isSearching: Boolean = false,
     val menuAccount: AccountItem? = null,
     val confirmationAccount: AccountItem? = null,

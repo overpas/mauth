@@ -73,6 +73,7 @@ internal class DefaultAccountsComponentStateTest {
                         items = listOf(githubItem, vpnItem),
                         foundItems = listOf(githubItem, vpnItem),
                         isLoaded = true,
+                        hasAccounts = true,
                     ),
                 ),
             )
@@ -101,6 +102,7 @@ internal class DefaultAccountsComponentStateTest {
                     listState = AccountListStore.State(
                         items = listOf(githubItem, vpnItem),
                         foundItems = listOf(githubItem, vpnItem),
+                        hasAccounts = true,
                     ),
                     menuState = AccountMenuStore.State(menuAccountId = "vpn-id"),
                 ),
@@ -134,6 +136,7 @@ internal class DefaultAccountsComponentStateTest {
                     listState = AccountListStore.State(
                         items = listOf(githubItem, vpnItem),
                         foundItems = listOf(githubItem, vpnItem),
+                        hasAccounts = true,
                     ),
                     menuState = AccountMenuStore.State(confirmationAccountId = "github-id"),
                 ),
@@ -164,7 +167,11 @@ internal class DefaultAccountsComponentStateTest {
             val sut = createDynamicGraphFactory<AccountsGraph.Factory>(
                 FakeBindings(
                     storeFactory = storeFactory,
-                    listState = AccountListStore.State(items = listOf(githubItem), foundItems = listOf(githubItem)),
+                    listState = AccountListStore.State(
+                        items = listOf(githubItem),
+                        foundItems = listOf(githubItem),
+                        hasAccounts = true,
+                    ),
                     notificationState = AccountNotificationStore.State(
                         notification = AccountNotificationStore.Notification(
                             id = 1L,
@@ -259,7 +266,10 @@ internal class DefaultAccountsComponentStateTest {
                     listState = AccountListStore.State(
                         items = listOf(githubItem, vpnItem),
                         query = "git",
+                        trimmedQuery = "git",
                         foundItems = listOf(githubItem),
+                        hasAccounts = true,
+                        isSearching = true,
                     ),
                 ),
             )
@@ -276,6 +286,7 @@ internal class DefaultAccountsComponentStateTest {
                 items = listOf(githubItem),
                 hasAccounts = true,
                 searchQuery = "git",
+                trimmedSearchQuery = "git",
                 isSearching = true,
             )
 
@@ -294,6 +305,7 @@ internal class DefaultAccountsComponentStateTest {
                         items = listOf(githubItem, vpnItem),
                         query = "  ",
                         foundItems = listOf(githubItem, vpnItem),
+                        hasAccounts = true,
                     ),
                 ),
             )
@@ -327,6 +339,7 @@ internal class DefaultAccountsComponentStateTest {
                     listState = AccountListStore.State(
                         items = emptyList(),
                         query = "git",
+                        trimmedQuery = "git",
                         foundItems = emptyList(),
                         isLoaded = true,
                     ),
@@ -346,6 +359,7 @@ internal class DefaultAccountsComponentStateTest {
                 isLoaded = true,
                 hasAccounts = false,
                 searchQuery = "git",
+                trimmedSearchQuery = "git",
                 isSearching = false,
             )
 
@@ -363,8 +377,11 @@ internal class DefaultAccountsComponentStateTest {
                     listState = AccountListStore.State(
                         items = listOf(githubItem, vpnItem),
                         query = "zzz",
+                        trimmedQuery = "zzz",
                         foundItems = emptyList(),
                         isLoaded = true,
+                        hasAccounts = true,
+                        isSearching = true,
                     ),
                 ),
             )
@@ -382,6 +399,7 @@ internal class DefaultAccountsComponentStateTest {
                 isLoaded = true,
                 hasAccounts = true,
                 searchQuery = "zzz",
+                trimmedSearchQuery = "zzz",
                 isSearching = true,
             )
 
@@ -476,6 +494,67 @@ internal class DefaultAccountsComponentStateTest {
                 }
                 .last()
                 .searchQuery
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `state contains the trimmed search query of the store`() =
+        runTest(testDispatcher) {
+            val sut = createDynamicGraphFactory<AccountsGraph.Factory>(
+                FakeBindings(
+                    storeFactory = storeFactory,
+                    listState = AccountListStore.State(
+                        items = listOf(githubItem, vpnItem),
+                        query = " git ",
+                        trimmedQuery = "git",
+                        foundItems = listOf(githubItem),
+                        hasAccounts = true,
+                        isSearching = true,
+                    ),
+                ),
+            )
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        mainDispatcher = testDispatcher,
+                        computationDispatcher = testDispatcher,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+            val expected = "git"
+
+            val actual = sut.state.collectCurrentOnBackground().last().trimmedSearchQuery
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `trimmed search query of the state changes on onQueryChange`() =
+        runTest(testDispatcher) {
+            val sut = createDynamicGraphFactory<AccountsGraph.Factory>(
+                SearchingListBindings(storeFactory = storeFactory),
+            )
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        mainDispatcher = testDispatcher,
+                        computationDispatcher = testDispatcher,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
+            val expected = "git"
+
+            val actual = sut.state
+                .collectOnBackground {
+                    runCurrent()
+                    sut.onQueryChange(query = " git  ")
+                    runCurrent()
+                }
+                .last()
+                .trimmedSearchQuery
 
             assertEquals(expected, actual)
         }

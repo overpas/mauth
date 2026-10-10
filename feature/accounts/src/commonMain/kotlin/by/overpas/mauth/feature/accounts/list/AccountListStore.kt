@@ -15,11 +15,22 @@ internal object AccountListStore {
     internal val reducer: State.(Message) -> State = { message ->
         when (message) {
             is Message.AccountsUpdated -> {
-                copy(items = message.items, foundItems = message.items.search(query), isLoaded = true)
+                copy(
+                    items = message.items,
+                    foundItems = message.items.search(query),
+                    isLoaded = true,
+                    hasAccounts = message.items.isNotEmpty(),
+                    isSearching = message.items.isNotEmpty() && query.isNotBlank(),
+                )
             }
 
             is Message.SearchQueryChanged -> {
-                copy(query = message.query, foundItems = items.search(message.query))
+                copy(
+                    query = message.query,
+                    trimmedQuery = message.query.trim(),
+                    foundItems = items.search(message.query),
+                    isSearching = items.isNotEmpty() && message.query.isNotBlank(),
+                )
             }
         }
     }
@@ -57,8 +68,11 @@ internal object AccountListStore {
     internal data class State(
         val items: List<AccountItem> = emptyList(),
         val query: String = "",
+        val trimmedQuery: String = "",
         val foundItems: List<AccountItem> = emptyList(),
         val isLoaded: Boolean = false,
+        val hasAccounts: Boolean = false,
+        val isSearching: Boolean = false,
     )
 
     @Inject

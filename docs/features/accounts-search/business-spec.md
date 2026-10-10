@@ -100,7 +100,7 @@ Android, iOS and desktop.
   A with search": "A+ · Collapsing title with search, at rest", "A+ · Scrolled", "A+ · Searching
   “f”"). Copies: `flatbird/screens/AltSearch*.dc.html` in this folder.
 - Design system: https://claude.ai/artifact/Bx3gUPnKJLnVycCLZtr5o2 (Flatbird: SearchField,
-  CollapsingHeader, FloatingActionButton, the `size-fab` token and the "Long lists" layout pattern).
+  CollapsingTitleScaffold, FloatingActionButton, the `size-fab` token and the "Long lists" layout pattern).
   Copies: `flatbird/guidelines/` and `flatbird/tokens.json` in this folder.
 
 - At rest: no top bar. Large title "Accounts" (title-1), 12 px below it the search field (40 px,

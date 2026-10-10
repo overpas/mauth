@@ -9,7 +9,7 @@
 - Design: https://claude.ai/artifact/T4KJBPXVJNECwezqTqSse4 (row "Accounts list, direction A with
   search"), https://claude.ai/artifact/Bx3gUPnKJLnVycCLZtr5o2 (Flatbird). Offline copies, the
   source of all values: `docs/features/accounts-search/flatbird/screens/AltSearch*.dc.html`,
-  `flatbird/guidelines/{SearchField,CollapsingHeader,FloatingActionButton,layout}.md`,
+  `flatbird/guidelines/{SearchField,CollapsingTitleScaffold,FloatingActionButton,layout}.md`,
   `flatbird/tokens.json`. The earlier Flatbird copies are in `docs/features/accounts-screen/flatbird/`.
 
 ## Approach
@@ -24,7 +24,7 @@ filters nothing. Menu and remove-confirmation lookups keep using all accounts.
 The text field is String-based and goes through the store, like the add screen fields.
 
 Three new Flatbird components and one icon button go into `:core:design`, with Flatbird values
-only: `SearchField`, `CollapsingHeader` (large title part plus the collapsed bar), and
+only: `SearchField`, `CollapsingTitleScaffold` (large title part plus the collapsed bar), and
 `FloatingActionButton` (extended and compact, animated, reduce-motion aware), and
 `FlatbirdIconButton`. `EmptyState` gets an optional action slot. New dimens: `fab = 56.dp` and what
 the components need, as `Dimens` properties.
@@ -62,7 +62,7 @@ stays as now, inside the same layout, with the extended button.
 4. Design system components. Test: new uiTest files in `core/design/src/uiTest/.../ui/`:
    `SearchFieldTest` (typed text reaches the callback; clear button exists only with text and calls
    `onClear`), `FlatbirdIconButtonTest` (click and content description), `FloatingActionButtonTest`
-   (label shown when extended, not shown when compact, click), `CollapsingHeaderTest` (bar title
+   (label shown when extended, not shown when compact, click), `CollapsingTitleScaffoldTest` (bar title
    shown only when collapsed, action click), an `EmptyStateTest` case for the action. Code: the
    components in `core/design/.../ui/`, dimens in `Dimens`. Check: `./gradlew :core:design:jvmTest`.
 5. Strings and tags. Code: in the Accounts section of `strings.xml`: `accounts_search_field_placeholder`

@@ -10,6 +10,7 @@ object AccountsTags {
     const val EMPTY_STATE = "$TAG_PREFIX-empty-state"
     const val SEARCH_FIELD = "$TAG_PREFIX-search-field"
     const val SEARCH_CLEAR_BUTTON = "$TAG_PREFIX-search-clear-button"
+    const val HINT = "$TAG_PREFIX-hint"
     const val SEARCH_COUNT = "$TAG_PREFIX-search-count"
     const val NO_MATCH_STATE = "$TAG_PREFIX-no-match-state"
     const val NO_MATCH_CLEAR_BUTTON = "$TAG_PREFIX-no-match-clear-button"
