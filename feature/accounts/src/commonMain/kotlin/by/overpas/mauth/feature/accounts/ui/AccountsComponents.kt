@@ -59,9 +59,6 @@ import by.overpas.mauth.core.strings.accounts_remove_sheet_warning
 import by.overpas.mauth.core.strings.accounts_search_count
 import by.overpas.mauth.core.strings.accounts_toast_code_copied
 import by.overpas.mauth.core.strings.accounts_toast_edit_coming_soon
-import by.overpas.mauth.feature.accounts.AccountsListComponent
-import by.overpas.mauth.feature.accounts.AccountsMenuComponent
-import by.overpas.mauth.feature.accounts.AccountsSearchComponent
 import by.overpas.mauth.feature.accounts.list.AccountItem
 import by.overpas.mauth.feature.accounts.notification.AccountsNotification
 import org.jetbrains.compose.resources.pluralStringResource
@@ -132,23 +129,31 @@ internal fun SearchResults(
     items: List<AccountItem>,
     trimmedSearchQuery: String,
     menuAccount: AccountItem?,
-    listComponent: AccountsListComponent,
-    searchComponent: AccountsSearchComponent,
-    menuComponent: AccountsMenuComponent,
+    onAccountClick: (String) -> Unit,
+    onAccountLongClick: (String) -> Unit,
+    onClear: () -> Unit,
+    onMenuDismiss: () -> Unit,
+    onNextCodeClick: () -> Unit,
+    onEditClick: () -> Unit,
+    onRemoveClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     if (items.isEmpty()) {
         NoMatchState(
             searchQuery = trimmedSearchQuery,
-            onClear = searchComponent::onClear,
+            onClear = onClear,
             modifier = modifier,
         )
     } else {
         AccountList(
             items = items,
             menuAccount = menuAccount,
-            listComponent = listComponent,
-            menuComponent = menuComponent,
+            onAccountClick = onAccountClick,
+            onAccountLongClick = onAccountLongClick,
+            onMenuDismiss = onMenuDismiss,
+            onNextCodeClick = onNextCodeClick,
+            onEditClick = onEditClick,
+            onRemoveClick = onRemoveClick,
             modifier = modifier,
         )
     }
@@ -181,8 +186,12 @@ private fun NoMatchState(
 private fun AccountList(
     items: List<AccountItem>,
     menuAccount: AccountItem?,
-    listComponent: AccountsListComponent,
-    menuComponent: AccountsMenuComponent,
+    onAccountClick: (String) -> Unit,
+    onAccountLongClick: (String) -> Unit,
+    onMenuDismiss: () -> Unit,
+    onNextCodeClick: () -> Unit,
+    onEditClick: () -> Unit,
+    onRemoveClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     ListGroup(
@@ -194,8 +203,12 @@ private fun AccountList(
             item = item,
             index = items.indexOf(item),
             isMenuOpen = menuAccount?.id == item.id,
-            listComponent = listComponent,
-            menuComponent = menuComponent,
+            onClick = { onAccountClick(item.id) },
+            onLongClick = { onAccountLongClick(item.id) },
+            onMenuDismiss = onMenuDismiss,
+            onNextCodeClick = onNextCodeClick,
+            onEditClick = onEditClick,
+            onRemoveClick = onRemoveClick,
         )
     }
 }
@@ -205,15 +218,19 @@ private fun AccountRow(
     item: AccountItem,
     index: Int,
     isMenuOpen: Boolean,
-    listComponent: AccountsListComponent,
-    menuComponent: AccountsMenuComponent,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+    onMenuDismiss: () -> Unit,
+    onNextCodeClick: () -> Unit,
+    onEditClick: () -> Unit,
+    onRemoveClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Box(modifier = modifier) {
         SelectableRow(
             isSelected = isMenuOpen,
-            onClick = { listComponent.onAccountClick(item.id) },
-            onLongClick = { menuComponent.onAccountLongClick(item.id) },
+            onClick = onClick,
+            onLongClick = onLongClick,
             modifier = Modifier.testTag(AccountsTags.account(index)),
         ) {
             Avatar(initial = item.initial)
@@ -231,7 +248,10 @@ private fun AccountRow(
         AccountMenu(
             item = item,
             isExpanded = isMenuOpen,
-            menuComponent = menuComponent,
+            onDismiss = onMenuDismiss,
+            onNextCodeClick = onNextCodeClick,
+            onEditClick = onEditClick,
+            onRemoveClick = onRemoveClick,
             modifier = Modifier.matchParentSize(),
         )
     }
@@ -293,33 +313,36 @@ private fun AccountTitleLine(
 private fun AccountMenu(
     item: AccountItem,
     isExpanded: Boolean,
-    menuComponent: AccountsMenuComponent,
+    onDismiss: () -> Unit,
+    onNextCodeClick: () -> Unit,
+    onEditClick: () -> Unit,
+    onRemoveClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     FlatbirdMenu(
         isExpanded = isExpanded,
-        onDismissRequest = menuComponent::onDismiss,
+        onDismissRequest = onDismiss,
         modifier = modifier,
     ) {
         if (item.kind is AccountItem.Kind.Hotp) {
             FlatbirdMenuItem(
                 text = stringResource(Res.string.accounts_menu_next_code_label),
                 icon = DesignRes.drawable.ic_refresh,
-                onClick = menuComponent::onNextCodeClick,
+                onClick = onNextCodeClick,
                 modifier = Modifier.testTag(AccountsTags.MENU_NEXT_CODE_ITEM),
             )
         }
         FlatbirdMenuItem(
             text = stringResource(Res.string.accounts_menu_edit_label),
             icon = DesignRes.drawable.ic_edit,
-            onClick = menuComponent::onEditClick,
+            onClick = onEditClick,
             modifier = Modifier.testTag(AccountsTags.MENU_EDIT_ITEM),
         )
         FlatbirdMenuDivider()
         FlatbirdMenuItem(
             text = stringResource(Res.string.accounts_menu_remove_label),
             icon = DesignRes.drawable.ic_trash,
-            onClick = menuComponent::onRemoveClick,
+            onClick = onRemoveClick,
             modifier = Modifier.testTag(AccountsTags.MENU_REMOVE_ITEM),
             isDestructive = true,
         )

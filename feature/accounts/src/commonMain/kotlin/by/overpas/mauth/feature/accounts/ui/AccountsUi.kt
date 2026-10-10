@@ -46,7 +46,17 @@ fun AccountsUi(
     val state by component.state.collectAsStateWithLifecycle()
     AccountsContent(
         state = state,
-        component = component,
+        onAccountClick = component::onAccountClick,
+        onAccountLongClick = component::onAccountLongClick,
+        onAddClick = component::onAddClick,
+        onQueryChange = component::onQueryChange,
+        onClear = component::onClear,
+        onMenuDismiss = component::onDismiss,
+        onNextCodeClick = component::onNextCodeClick,
+        onEditClick = component::onEditClick,
+        onRemoveClick = component::onRemoveClick,
+        onRemoveConfirm = component::onRemoveConfirm,
+        onRemoveCancel = component::onRemoveCancel,
         modifier = modifier,
     )
 }
@@ -54,7 +64,17 @@ fun AccountsUi(
 @Composable
 private fun AccountsContent(
     state: AccountsState,
-    component: AccountsComponent,
+    onAccountClick: (String) -> Unit,
+    onAccountLongClick: (String) -> Unit,
+    onAddClick: () -> Unit,
+    onQueryChange: (String) -> Unit,
+    onClear: () -> Unit,
+    onMenuDismiss: () -> Unit,
+    onNextCodeClick: () -> Unit,
+    onEditClick: () -> Unit,
+    onRemoveClick: () -> Unit,
+    onRemoveConfirm: () -> Unit,
+    onRemoveCancel: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val scrollState = rememberScrollState()
@@ -90,8 +110,8 @@ private fun AccountsContent(
                 } else if (state.isLoaded) {
                     SearchField(
                         value = state.searchQuery,
-                        onValueChange = component::onQueryChange,
-                        onClear = component::onClear,
+                        onValueChange = onQueryChange,
+                        onClear = onClear,
                         placeholder = stringResource(Res.string.accounts_search_field_placeholder),
                         clearDescription = stringResource(Res.string.accounts_search_clear_description),
                         fieldTag = AccountsTags.SEARCH_FIELD,
@@ -107,9 +127,13 @@ private fun AccountsContent(
                         items = state.items,
                         trimmedSearchQuery = state.trimmedSearchQuery,
                         menuAccount = state.menuAccount,
-                        listComponent = component,
-                        searchComponent = component,
-                        menuComponent = component,
+                        onAccountClick = onAccountClick,
+                        onAccountLongClick = onAccountLongClick,
+                        onClear = onClear,
+                        onMenuDismiss = onMenuDismiss,
+                        onNextCodeClick = onNextCodeClick,
+                        onEditClick = onEditClick,
+                        onRemoveClick = onRemoveClick,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
@@ -125,7 +149,7 @@ private fun AccountsContent(
             AddAccountButton(
                 isVisible = !state.isSearching,
                 isExtended = isExtended,
-                onClick = component::onAddClick,
+                onClick = onAddClick,
                 modifier = Modifier.align(Alignment.BottomEnd),
             )
         }
@@ -133,8 +157,8 @@ private fun AccountsContent(
     state.confirmationAccount?.let { account ->
         RemoveConfirmationSheet(
             account = account,
-            onConfirm = component::onRemoveConfirm,
-            onCancel = component::onRemoveCancel,
+            onConfirm = onRemoveConfirm,
+            onCancel = onRemoveCancel,
         )
     }
 }
