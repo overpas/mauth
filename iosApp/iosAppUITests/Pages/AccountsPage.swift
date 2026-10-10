@@ -6,6 +6,8 @@ enum AccountsPage {
     private static let rootContainer = Node(AccountsTags.shared.ROOT_CONTAINER)
     private static let addButton = Node(AccountsTags.shared.ADD_BUTTON)
     private static let emptyState = Node(AccountsTags.shared.EMPTY_STATE)
+    private static let searchField = Node(AccountsTags.shared.SEARCH_FIELD)
+    private static let searchClearButton = Node(AccountsTags.shared.SEARCH_CLEAR_BUTTON)
     private static let firstAccount = Node(AccountsTags.shared.account(index: 0))
     private static let hotpAccount = Node(identifierPrefix: AccountsTags.shared.ACCOUNT_PREFIX, labelContaining: "Counter")
     private static let toast = Node(AccountsTags.shared.TOAST)
@@ -24,6 +26,22 @@ enum AccountsPage {
 
     static func assertAddButtonIsDisplayed() {
         addButton.assertIsDisplayed()
+    }
+
+    static func typeSearch(_ text: String) {
+        searchField.typeText(text)
+    }
+
+    static func clickSearchClearButton() {
+        searchClearButton.click()
+    }
+
+    static func assertSearchClearButtonIsDisplayed() {
+        searchClearButton.assertIsDisplayed()
+    }
+
+    static func assertSearchClearButtonDoesNotExist() {
+        searchClearButton.assertDoesNotExist()
     }
 
     static func assertEmptyStateIsDisplayed() {
