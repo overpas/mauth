@@ -35,6 +35,7 @@ import by.overpas.mauth.core.design.ui.FlatbirdMenuItem
 import by.overpas.mauth.core.design.ui.FlatbirdText
 import by.overpas.mauth.core.design.ui.FlatbirdTone
 import by.overpas.mauth.core.design.ui.FloatingActionButton
+import by.overpas.mauth.core.design.ui.FloatingActionButtonDefaults
 import by.overpas.mauth.core.design.ui.ListGroup
 import by.overpas.mauth.core.design.ui.SelectableRow
 import by.overpas.mauth.core.strings.Res
@@ -116,7 +117,10 @@ internal fun AddAccountButton(
             onClick = onClick,
             modifier = modifier
                 .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
-                .padding(end = Dimens.space4, bottom = Dimens.space8)
+                .padding(
+                    end = FloatingActionButtonDefaults.endSpacing,
+                    bottom = FloatingActionButtonDefaults.bottomSpacing,
+                )
                 .testTag(AccountsTags.ADD_BUTTON),
         )
     }
@@ -150,6 +154,7 @@ private fun NoMatchState(
         description = stringResource(Res.string.accounts_no_match_description),
         icon = DesignRes.drawable.ic_search,
         modifier = modifier.testTag(AccountsTags.NO_MATCH_STATE),
+        titleMaxLines = 1,
         action = {
             FlatbirdButton(
                 text = stringResource(Res.string.accounts_no_match_clear_label),

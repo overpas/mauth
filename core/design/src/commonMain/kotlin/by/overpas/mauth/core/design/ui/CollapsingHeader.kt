@@ -77,7 +77,7 @@ fun CollapsingHeader(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(Dimens.collapsedBar)
+                    .height(Dimens.touch)
                     .background(colors.surface)
                     .drawBehind {
                         drawLine(

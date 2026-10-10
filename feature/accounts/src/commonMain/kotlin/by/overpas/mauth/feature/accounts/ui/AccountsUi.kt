@@ -25,6 +25,7 @@ import by.overpas.mauth.core.design.ui.CollapsingHeader
 import by.overpas.mauth.core.design.ui.FlatbirdIconButton
 import by.overpas.mauth.core.design.ui.FlatbirdScreen
 import by.overpas.mauth.core.design.ui.FlatbirdToast
+import by.overpas.mauth.core.design.ui.FloatingActionButtonDefaults
 import by.overpas.mauth.core.design.ui.SearchField
 import by.overpas.mauth.core.strings.Res
 import by.overpas.mauth.core.strings.accounts_bar_search_description
@@ -104,7 +105,7 @@ private fun AccountsContent(
                     )
                     SearchResults(state = state, component = component, modifier = Modifier.fillMaxWidth())
                 }
-                Spacer(modifier = Modifier.height(Dimens.fabClearance))
+                Spacer(modifier = Modifier.height(FloatingActionButtonDefaults.contentClearance))
                 Spacer(modifier = Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
             }
             FlatbirdToast(

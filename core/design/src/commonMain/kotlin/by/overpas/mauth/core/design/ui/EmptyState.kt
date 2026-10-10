@@ -30,6 +30,7 @@ fun EmptyState(
     description: String,
     icon: DrawableResource,
     modifier: Modifier = Modifier,
+    titleMaxLines: Int = Int.MAX_VALUE,
     action: (@Composable () -> Unit)? = null,
 ) {
     val frameColor = FlatbirdTheme.colors.lineStrong
@@ -57,7 +58,7 @@ fun EmptyState(
             style = FlatbirdTheme.typography.title3,
             textAlign = TextAlign.Center,
             overflow = TextOverflow.Ellipsis,
-            maxLines = 1,
+            maxLines = titleMaxLines,
         )
         FlatbirdText(
             text = description,

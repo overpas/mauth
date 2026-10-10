@@ -89,8 +89,7 @@ fun SearchField(
                 onClick = onClear,
                 modifier = Modifier.testTag(clearTag),
                 tone = FlatbirdTone.Secondary,
-                size = Dimens.controlSmall,
-                iconSize = Dimens.iconSmall,
+                size = FlatbirdIconButtonSize.Small,
             )
         }
     }

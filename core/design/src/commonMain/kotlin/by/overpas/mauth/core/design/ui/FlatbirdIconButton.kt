@@ -8,7 +8,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.Dp
 import by.overpas.mauth.core.design.theme.Dimens
 import by.overpas.mauth.core.design.theme.FlatbirdTheme
 import org.jetbrains.compose.resources.DrawableResource
@@ -20,16 +19,19 @@ fun FlatbirdIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     tone: FlatbirdTone = FlatbirdTone.Default,
-    size: Dp = Dimens.controlMedium,
-    iconSize: Dp = Dimens.icon,
+    size: FlatbirdIconButtonSize = FlatbirdIconButtonSize.Medium,
 ) {
+    val buttonSize = when (size) {
+        FlatbirdIconButtonSize.Medium -> Dimens.controlMedium
+        FlatbirdIconButtonSize.Small -> Dimens.controlSmall
+    }
     Box(
         modifier = modifier
-            .size(size)
+            .size(buttonSize)
             .clip(FlatbirdTheme.shapes.full)
             .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        FlatbirdIcon(icon = icon, tone = tone, size = iconSize, contentDescription = contentDescription)
+        FlatbirdIcon(icon = icon, tone = tone, contentDescription = contentDescription)
     }
 }

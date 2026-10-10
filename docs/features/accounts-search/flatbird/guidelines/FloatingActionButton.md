@@ -7,6 +7,6 @@ The one primary action of a long, scrolling list, floating in the bottom-right c
 
 **Use it** only when a screen is one long list whose bottom bar would cost rows, at most one per screen. Otherwise the primary action is a full-width `Button` at the bottom (Layout).
 
-**Don't** colour it `ember`, add a second floating button, put it over a sheet, or leave the list without `space-20` of room below its last row.
+**Don't** colour it `ember`, add a second floating button, put it over a sheet, or leave the list without `size-fab` plus `space-8` plus `space-4` of room below its last row.
 
 Tokens: `ink` (fill), `ink-inverse` (icon and label), `shadow-float`, `radius-full`, `size-fab`, `size-icon`, `space-5`/`space-6`, the `button` type style at 16px, `duration-base`/`duration-quick`, `ease-standard`/`ease-exit`, `focus` ring.
