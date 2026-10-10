@@ -135,7 +135,7 @@ internal fun SearchResults(
     if (state.items.isEmpty()) {
         NoMatchState(
             searchQuery = state.searchQuery.trim(),
-            onClear = component::onSearchClear,
+            onClear = component::onClear,
             modifier = modifier,
         )
     } else {
@@ -283,7 +283,7 @@ private fun AccountMenu(
 ) {
     FlatbirdMenu(
         isExpanded = isExpanded,
-        onDismissRequest = component::onMenuDismiss,
+        onDismissRequest = component::onDismiss,
         modifier = modifier,
     ) {
         if (item.kind is AccountItem.Kind.Hotp) {

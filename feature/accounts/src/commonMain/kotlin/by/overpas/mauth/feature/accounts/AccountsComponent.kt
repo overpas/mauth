@@ -25,27 +25,12 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 
-interface AccountsComponent : AccountsFinder {
+interface AccountsComponent :
+    AccountsListComponent,
+    AccountsSearchComponent,
+    AccountsMenuComponent {
 
     val state: StateFlow<AccountsState>
-
-    fun onAccountClick(accountId: String)
-
-    fun onAccountLongClick(accountId: String)
-
-    fun onMenuDismiss()
-
-    fun onNextCodeClick()
-
-    fun onEditClick()
-
-    fun onRemoveClick()
-
-    fun onRemoveConfirm()
-
-    fun onRemoveCancel()
-
-    fun onAddClick()
 
     fun interface Factory {
 
@@ -135,7 +120,7 @@ internal class DefaultAccountsComponent(
         menuStore.accept(AccountMenuStore.Intent.OnAccountLongClick(accountId))
     }
 
-    override fun onMenuDismiss() {
+    override fun onDismiss() {
         menuStore.accept(AccountMenuStore.Intent.OnMenuDismiss)
     }
 
@@ -163,11 +148,11 @@ internal class DefaultAccountsComponent(
         listStore.accept(AccountListStore.Intent.OnAddClick)
     }
 
-    override fun onSearchQueryChange(query: String) {
+    override fun onQueryChange(query: String) {
         listStore.accept(AccountListStore.Intent.OnSearchQueryChange(query))
     }
 
-    override fun onSearchClear() {
+    override fun onClear() {
         listStore.accept(AccountListStore.Intent.OnSearchClear)
     }
 

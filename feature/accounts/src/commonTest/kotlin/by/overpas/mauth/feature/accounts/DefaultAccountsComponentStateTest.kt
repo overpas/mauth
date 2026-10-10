@@ -421,7 +421,7 @@ internal class DefaultAccountsComponentStateTest {
         }
 
     @Test
-    fun `search query of the state changes on onSearchQueryChange`() =
+    fun `search query of the state changes on onQueryChange`() =
         runTest(testDispatcher) {
             val sut = createDynamicGraphFactory<AccountsGraph.Factory>(
                 SearchingListBindings(storeFactory = storeFactory),
@@ -440,7 +440,7 @@ internal class DefaultAccountsComponentStateTest {
             val actual = sut.state
                 .collectOnBackground {
                     runCurrent()
-                    sut.onSearchQueryChange(query = "git")
+                    sut.onQueryChange(query = "git")
                     runCurrent()
                 }
                 .last()
@@ -450,7 +450,7 @@ internal class DefaultAccountsComponentStateTest {
         }
 
     @Test
-    fun `search query of the state is empty after onSearchClear`() =
+    fun `search query of the state is empty after onClear`() =
         runTest(testDispatcher) {
             val sut = createDynamicGraphFactory<AccountsGraph.Factory>(
                 SearchingListBindings(storeFactory = storeFactory),
@@ -469,9 +469,9 @@ internal class DefaultAccountsComponentStateTest {
             val actual = sut.state
                 .collectOnBackground {
                     runCurrent()
-                    sut.onSearchQueryChange(query = "git")
+                    sut.onQueryChange(query = "git")
                     runCurrent()
-                    sut.onSearchClear()
+                    sut.onClear()
                     runCurrent()
                 }
                 .last()

@@ -90,8 +90,8 @@ private fun AccountsContent(
                 } else if (state.isLoaded) {
                     SearchField(
                         value = state.searchQuery,
-                        onValueChange = component::onSearchQueryChange,
-                        onClear = component::onSearchClear,
+                        onValueChange = component::onQueryChange,
+                        onClear = component::onClear,
                         placeholder = stringResource(Res.string.accounts_search_field_placeholder),
                         clearDescription = stringResource(Res.string.accounts_search_clear_description),
                         fieldTag = AccountsTags.SEARCH_FIELD,

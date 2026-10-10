@@ -15,7 +15,7 @@ internal class FakeAccountsComponent : AccountsComponent {
     override fun onAccountLongClick(accountId: String) =
         Unit
 
-    override fun onMenuDismiss() =
+    override fun onDismiss() =
         Unit
 
     override fun onNextCodeClick() =
@@ -36,9 +36,9 @@ internal class FakeAccountsComponent : AccountsComponent {
     override fun onAddClick() =
         Unit
 
-    override fun onSearchQueryChange(query: String) =
+    override fun onQueryChange(query: String) =
         Unit
 
-    override fun onSearchClear() =
+    override fun onClear() =
         Unit
 }
