@@ -15,7 +15,11 @@ internal object AccountListStore {
     internal val reducer: State.(Message) -> State = { message ->
         when (message) {
             is Message.AccountsUpdated -> {
-                copy(items = message.items, isLoaded = true)
+                copy(items = message.items, foundItems = message.items.search(query), isLoaded = true)
+            }
+
+            is Message.SearchQueryChanged -> {
+                copy(query = message.query, foundItems = items.search(message.query))
             }
         }
     }
@@ -25,6 +29,10 @@ internal object AccountListStore {
         data class OnAccountClick(val accountId: String) : Intent
 
         data object OnAddClick : Intent
+
+        data class OnSearchQueryChange(val query: String) : Intent
+
+        data object OnSearchClear : Intent
     }
 
     internal sealed interface Action {
@@ -35,6 +43,8 @@ internal object AccountListStore {
     internal sealed interface Message {
 
         data class AccountsUpdated(val items: List<AccountItem>) : Message
+
+        data class SearchQueryChanged(val query: String) : Message
     }
 
     internal sealed interface Label {
@@ -46,6 +56,8 @@ internal object AccountListStore {
 
     internal data class State(
         val items: List<AccountItem> = emptyList(),
+        val query: String = "",
+        val foundItems: List<AccountItem> = emptyList(),
         val isLoaded: Boolean = false,
     )
 

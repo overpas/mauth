@@ -8,6 +8,8 @@ import by.overpas.mauth.feature.accounts.list.AccountListStore
 import by.overpas.mauth.feature.accounts.list.handlers.LoadAccountsHandler
 import by.overpas.mauth.feature.accounts.list.handlers.OnAccountClickHandler
 import by.overpas.mauth.feature.accounts.list.handlers.OnAddClickHandler
+import by.overpas.mauth.feature.accounts.list.handlers.OnSearchClearHandler
+import by.overpas.mauth.feature.accounts.list.handlers.OnSearchQueryChangeHandler
 import by.overpas.mauth.feature.accounts.menu.AccountMenuStore
 import by.overpas.mauth.feature.accounts.menu.handlers.OnAccountLongClickHandler
 import by.overpas.mauth.feature.accounts.menu.handlers.OnEditClickHandler
@@ -79,6 +81,16 @@ internal interface AccountsBindings {
     @IntoMap
     @ClassKey(AccountListStore.Intent.OnAddClick::class)
     val OnAddClickHandler.bind: ListIntentHandler
+
+    @Binds
+    @IntoMap
+    @ClassKey(AccountListStore.Intent.OnSearchQueryChange::class)
+    val OnSearchQueryChangeHandler.bind: ListIntentHandler
+
+    @Binds
+    @IntoMap
+    @ClassKey(AccountListStore.Intent.OnSearchClear::class)
+    val OnSearchClearHandler.bind: ListIntentHandler
 
     @Binds
     @IntoMap
