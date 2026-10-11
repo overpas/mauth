@@ -7,9 +7,6 @@ import by.overpas.mauth.feature.add.manual.AddManualStore.Intent
 import by.overpas.mauth.feature.add.manual.AddManualStore.Label
 import by.overpas.mauth.feature.add.manual.AddManualStore.Message
 import by.overpas.mauth.feature.add.manual.AddManualStore.State
-import by.overpas.mauth.feature.add.manual.AddManualValidator
-import by.overpas.mauth.feature.add.manual.NameValidator
-import by.overpas.mauth.feature.add.manual.SecretValidator
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlin.test.Test
@@ -23,12 +20,7 @@ internal class OnTypeChangeHandlerTest {
         stateFlow = stateFlow,
         context = testDispatcher,
     )
-    private val sut = OnTypeChangeHandler(
-        validator = AddManualValidator(
-            nameValidator = NameValidator(),
-            secretValidator = SecretValidator(),
-        ),
-    )
+    private val sut = OnTypeChangeHandler()
 
     @Test
     fun `Message TypeChanged is dispatched`() =

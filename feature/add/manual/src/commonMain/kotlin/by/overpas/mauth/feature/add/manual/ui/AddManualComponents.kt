@@ -58,7 +58,6 @@ import by.overpas.mauth.core.strings.add_manual_type_hotp_label
 import by.overpas.mauth.core.strings.add_manual_type_label
 import by.overpas.mauth.core.strings.add_manual_type_totp_hint
 import by.overpas.mauth.core.strings.add_manual_type_totp_label
-import by.overpas.mauth.feature.add.manual.AddManualNotice
 import by.overpas.mauth.feature.add.manual.AddManualState
 import by.overpas.mauth.feature.add.manual.CounterInput
 import by.overpas.mauth.feature.add.manual.CounterInputSanitizer
@@ -112,13 +111,6 @@ val NameError.text: String
     get() =
         when (this) {
             NameError.Empty -> stringResource(Res.string.add_manual_name_error_empty_message)
-        }
-
-val AddManualNotice.body: String
-    @Composable
-    get() =
-        when (this) {
-            is AddManualNotice.StoreError -> stringResource(Res.string.add_manual_notice_store_error)
         }
 
 val AddManualState.summary: String
@@ -194,13 +186,10 @@ internal fun AdditionalPropertiesSection(
 
 @Preview
 @Composable
-internal fun NoticeCallout(
-    notice: AddManualNotice,
-    modifier: Modifier = Modifier,
-) {
+internal fun SaveErrorCallout(modifier: Modifier = Modifier) {
     Callout(
         title = stringResource(Res.string.add_manual_notice_title),
-        body = notice.body,
+        body = stringResource(Res.string.add_manual_notice_store_error),
         titleTag = AddManualTags.BANNER_TITLE,
         bodyTag = AddManualTags.BANNER_BODY,
         modifier = modifier.testTag(AddManualTags.BANNER),

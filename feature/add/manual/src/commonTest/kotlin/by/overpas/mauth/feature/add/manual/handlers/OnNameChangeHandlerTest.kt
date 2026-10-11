@@ -6,10 +6,8 @@ import by.overpas.mauth.feature.add.manual.AddManualStore.Intent
 import by.overpas.mauth.feature.add.manual.AddManualStore.Label
 import by.overpas.mauth.feature.add.manual.AddManualStore.Message
 import by.overpas.mauth.feature.add.manual.AddManualStore.State
-import by.overpas.mauth.feature.add.manual.AddManualValidator
 import by.overpas.mauth.feature.add.manual.NameError
 import by.overpas.mauth.feature.add.manual.NameValidator
-import by.overpas.mauth.feature.add.manual.SecretValidator
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlin.test.Test
@@ -25,10 +23,6 @@ internal class OnNameChangeHandlerTest {
     )
     private val sut = OnNameChangeHandler(
         nameValidator = NameValidator(),
-        validator = AddManualValidator(
-            nameValidator = NameValidator(),
-            secretValidator = SecretValidator(),
-        ),
     )
 
     @Test
@@ -65,13 +59,13 @@ internal class OnNameChangeHandlerTest {
         }
 
     @Test
-    fun `Save is not enabled when the secret is missing`() =
+    fun `input check is forwarded`() =
         with(testSafeCoroutineExecutorScope) {
-            val expected = Message.SaveEnabledChanged(false)
+            val expected = Action.CheckInput
 
             sut.runWith(Intent.OnNameChange("GitHub"))
             testDispatcher.scheduler.runCurrent()
 
-            assertContains(dispatchedMessages, expected)
+            assertContains(forwardedActions, expected)
         }
 }

@@ -199,7 +199,7 @@ class AddManualComponentTest {
             val actual = listOf(
                 state.nameError,
                 state.secretError,
-                state.notice,
+                state.saveErrorId,
                 state.isSaveEnabled,
                 state.isSaveHintShown,
             )
@@ -302,14 +302,14 @@ class AddManualComponentTest {
         }
 
     @Test
-    fun `no notice is shown for field errors`() =
+    fun `no save error is shown for field errors`() =
         runTest(testDispatcher) {
             sut.state.collectCurrentOnBackground()
 
             sut.onNameChanged("")
             sut.onSecretChanged("Hello, World!")
             advanceUntilIdle()
-            val actual = sut.state.value.notice
+            val actual = sut.state.value.saveErrorId
 
             assertNull(actual)
         }
@@ -327,9 +327,9 @@ class AddManualComponentTest {
         }
 
     @Test
-    fun `store error notice is shown when the insert fails`() =
+    fun `save error is shown when the insert fails`() =
         runTest(testDispatcher) {
-            val expected = AddManualNotice.StoreError(id = 1)
+            val expected = 1
             otpDb.insertFailure = IllegalStateException("disk full")
             sut.state.collectCurrentOnBackground()
 
@@ -338,7 +338,26 @@ class AddManualComponentTest {
             advanceUntilIdle()
             sut.onSaveClick()
             advanceUntilIdle()
-            val actual = sut.state.value.notice
+            val actual = sut.state.value.saveErrorId
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `save error id grows on a second failed save`() =
+        runTest(testDispatcher) {
+            val expected = 2
+            otpDb.insertFailure = IllegalStateException("disk full")
+            sut.state.collectCurrentOnBackground()
+
+            sut.onNameChanged("GitHub")
+            sut.onSecretChanged("JBSWY3DPFQQHO33SNRSCC")
+            advanceUntilIdle()
+            sut.onSaveClick()
+            advanceUntilIdle()
+            sut.onSaveClick()
+            advanceUntilIdle()
+            val actual = sut.state.value.saveErrorId
 
             assertEquals(expected, actual)
         }

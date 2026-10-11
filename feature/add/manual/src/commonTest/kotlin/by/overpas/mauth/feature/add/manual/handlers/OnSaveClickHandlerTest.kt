@@ -9,10 +9,7 @@ import by.overpas.mauth.core.otp.OtpType
 import by.overpas.mauth.core.otp.Secret
 import by.overpas.mauth.core.otp.TotpConfig
 import by.overpas.mauth.feature.add.manual.AddManualStore
-import by.overpas.mauth.feature.add.manual.AddManualValidator
 import by.overpas.mauth.feature.add.manual.FakeOtpDb
-import by.overpas.mauth.feature.add.manual.NameValidator
-import by.overpas.mauth.feature.add.manual.SecretValidator
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlin.test.Test
@@ -37,6 +34,7 @@ class OnSaveClickHandlerTest {
             digits = 6,
             hashingAlgorithm = HashingAlgorithm.SHA1,
             period = 30.seconds,
+            isSaveEnabled = true,
         ),
     )
     private val testDispatcher = StandardTestDispatcher()
@@ -53,10 +51,6 @@ class OnSaveClickHandlerTest {
     private val sut = OnSaveClickHandler(
         otpDb = otpDb,
         idGenerator = idGenerator,
-        validator = AddManualValidator(
-            nameValidator = NameValidator(),
-            secretValidator = SecretValidator(),
-        ),
     )
 
     @Test
@@ -116,9 +110,9 @@ class OnSaveClickHandlerTest {
         }
 
     @Test
-    fun `nothing is inserted when fields are invalid`() =
+    fun `nothing is inserted when Save is not enabled`() =
         with(testSafeCoroutineExecutorScope) {
-            stateFlow.value = stateFlow.value.copy(name = "", secret = "")
+            stateFlow.value = stateFlow.value.copy(isSaveEnabled = false)
             val expected = emptyList<OtpInfo>()
 
             sut.runWith(AddManualStore.Intent.OnSaveClick)
@@ -129,9 +123,9 @@ class OnSaveClickHandlerTest {
         }
 
     @Test
-    fun `no label is published when fields are invalid`() =
+    fun `no label is published when Save is not enabled`() =
         with(testSafeCoroutineExecutorScope) {
-            stateFlow.value = stateFlow.value.copy(name = "", secret = "")
+            stateFlow.value = stateFlow.value.copy(isSaveEnabled = false)
             val expected = emptyList<AddManualStore.Label>()
 
             sut.runWith(AddManualStore.Intent.OnSaveClick)
@@ -154,23 +148,10 @@ class OnSaveClickHandlerTest {
         }
 
     @Test
-    fun `failure id grows on a second failed tap`() =
-        with(testSafeCoroutineExecutorScope) {
-            stateFlow.value = stateFlow.value.copy(failedSaveCount = 1)
-            otpDb.insertFailure = IllegalStateException("disk full")
-            val expected = AddManualStore.Message.SaveFailed(AddManualStore.SaveFailure.StoreError(2))
-
-            sut.runWith(AddManualStore.Intent.OnSaveClick)
-            testDispatcher.scheduler.advanceUntilIdle()
-
-            assertContains(dispatchedMessages, expected)
-        }
-
-    @Test
-    fun `insert failure dispatches a StoreError failure`() =
+    fun `insert failure dispatches SaveFailed`() =
         with(testSafeCoroutineExecutorScope) {
             otpDb.insertFailure = IllegalStateException("disk full")
-            val expected = AddManualStore.Message.SaveFailed(AddManualStore.SaveFailure.StoreError(1))
+            val expected = AddManualStore.Message.SaveFailed
 
             sut.runWith(AddManualStore.Intent.OnSaveClick)
             testDispatcher.scheduler.advanceUntilIdle()

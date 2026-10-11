@@ -130,12 +130,13 @@ Leftovers:
 
 - Assumed: the 1 second pause for the incomplete key runs in the store as a forwarded action with
   a stale check, like the notification expiry of the accounts screen.
-- Assumed: `isSaveEnabled` lives in the store state and comes from `AddManualValidator` over the
-  values, so the pause of the incomplete key never enables Save.
+- Assumed: `isSaveEnabled` and `isRequiredInputMissing` live in the store state. The name and
+  secret handlers forward `Action.CheckInput`; its action handler alone sets both from
+  `AddManualValidator` over the values, so the pause of the incomplete key never enables Save.
 - Assumed: the counter becomes a non-null `Long` everywhere, and the saved input type changes with
   it; no saved state of an older app version needs to load.
-- Assumed: `CounterValidator` stays as the range rule that the counter sanitizer uses, so its test
-  file keeps testing live code.
+- Assumed: `CounterValidator` stays as the yes/no range rule that the counter sanitizer uses; the
+  form check covers only the name and the secret key, because the counter cannot be out of range.
 - Assumed: the store error banner stays until the next tap on Save (as on the base branch).
 - Assumed: the disabled opacity is 0.45, from the empty artboard.
 - Assumed: the hint uses the 14/20 body role in secondary ink, centered, as in the artboard.
@@ -166,3 +167,15 @@ none
 - Add an account: Android test
   `by.overpas.mauth.e2e.AddAccountE2eTest#accountCodeIsDisplayedAfterAccountIsAddedManually`, iOS
   test `iosAppUITests/AddAccountE2eTest/testAccountCodeIsDisplayedAfterAccountIsAddedManually`.
+
+## Review follow-up
+
+After the build, the user asked for these changes on the same branch:
+
+- One `CheckInput` action handler sets the save flags; the field handlers only forward it, and the
+  UI state mapping only copies the flags.
+- The store keeps only `failedSaveCount`; the UI state has `saveErrorId`. `SaveFailure`,
+  `AddManualNotice`, `AddManualErrors` and `CounterError` go away.
+- The incomplete key UI tests live in `AddManualUiTest` on a virtual clock and check the error
+  text. The Android E2E test removes the last secret character with a delete key press, as iOS
+  does, without the reveal tap.

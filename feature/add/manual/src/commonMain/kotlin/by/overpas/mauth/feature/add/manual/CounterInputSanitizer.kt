@@ -9,7 +9,7 @@ internal object CounterInputSanitizer {
             input.any { char -> char !in '0'..'9' } -> CounterInput.Discarded
 
             else -> input.toLongOrNull()
-                ?.takeIf { counter -> CounterValidator.validate(counter) == null }
+                ?.takeIf(CounterValidator::isValid)
                 ?.let { counter -> CounterInput.Accepted(counter) }
                 ?: CounterInput.Discarded
         }

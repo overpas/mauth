@@ -81,9 +81,9 @@ private fun AddManualContent(
     modifier: Modifier = Modifier,
 ) {
     val scrollState = rememberScrollState()
-    val notice = state.notice
-    LaunchedEffect(notice?.id) {
-        if (notice != null) {
+    val saveErrorId = state.saveErrorId
+    LaunchedEffect(saveErrorId) {
+        if (saveErrorId != null) {
             scrollState.animateScrollTo(0)
         }
     }
@@ -117,8 +117,8 @@ private fun AddManualContent(
                     .padding(start = Dimens.space4, end = Dimens.space4, bottom = Dimens.space8),
                 verticalArrangement = Arrangement.spacedBy(Dimens.space5),
             ) {
-                if (notice != null) {
-                    NoticeCallout(notice = notice)
+                if (saveErrorId != null) {
+                    SaveErrorCallout()
                 }
                 NameField(value = state.name, error = state.nameError, onValueChange = onNameChange)
                 IssuerField(value = state.issuer, onValueChange = onIssuerChange)

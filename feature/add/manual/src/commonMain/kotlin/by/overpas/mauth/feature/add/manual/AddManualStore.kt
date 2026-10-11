@@ -16,19 +16,35 @@ internal object AddManualStore {
     internal val reducer = Reducer<State, Message> { msg ->
         when (msg) {
             is Message.NameChanged -> copy(name = msg.name)
+
             is Message.NameErrorChanged -> copy(nameError = msg.error)
+
             is Message.IssuerChanged -> copy(issuer = msg.issuer)
+
             is Message.SecretChanged -> copy(secret = msg.secret)
+
             is Message.SecretErrorChanged -> copy(secretError = msg.error)
+
             is Message.NoteChanged -> copy(note = msg.note)
+
             is Message.ToggleAdditionalProperties -> copy(areAdditionalPropertiesShown = !areAdditionalPropertiesShown)
+
             is Message.TypeChanged -> copy(type = msg.type)
+
             is Message.HashingAlgorithmChanged -> copy(hashingAlgorithm = msg.hashingAlgorithm)
+
             is Message.PeriodChanged -> copy(period = msg.period)
+
             is Message.CounterChanged -> copy(counter = msg.counter)
+
             is Message.DigitsChanged -> copy(digits = msg.digits)
-            is Message.SaveFailed -> copy(saveFailure = msg.failure, failedSaveCount = msg.failure.id)
-            is Message.SaveEnabledChanged -> copy(isSaveEnabled = msg.isEnabled)
+
+            is Message.SaveFailed -> copy(failedSaveCount = failedSaveCount + 1)
+
+            is Message.InputChecked -> copy(
+                isSaveEnabled = msg.isSaveEnabled,
+                isRequiredInputMissing = msg.isRequiredInputMissing,
+            )
         }
     }
 
@@ -60,6 +76,8 @@ internal object AddManualStore {
     }
 
     internal sealed interface Action {
+
+        data object CheckInput : Action
 
         data class CheckSecretLength(val secret: String) : Action
     }
@@ -97,16 +115,12 @@ internal object AddManualStore {
 
         data class DigitsChanged(val digits: Int) : Message
 
-        data class SaveFailed(val failure: SaveFailure) : Message
+        data object SaveFailed : Message
 
-        data class SaveEnabledChanged(val isEnabled: Boolean) : Message
-    }
-
-    sealed interface SaveFailure {
-
-        val id: Int
-
-        data class StoreError(override val id: Int) : SaveFailure
+        data class InputChecked(
+            val isSaveEnabled: Boolean,
+            val isRequiredInputMissing: Boolean,
+        ) : Message
     }
 
     data class State(
@@ -122,9 +136,9 @@ internal object AddManualStore {
         val period: Duration = 30.seconds,
         val counter: Long = 0L,
         val digits: Int = 6,
-        val saveFailure: SaveFailure? = null,
         val failedSaveCount: Int = 0,
         val isSaveEnabled: Boolean = false,
+        val isRequiredInputMissing: Boolean = true,
     )
 
     @Inject

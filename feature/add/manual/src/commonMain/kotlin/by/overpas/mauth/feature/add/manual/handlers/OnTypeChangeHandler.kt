@@ -7,18 +7,15 @@ import by.overpas.mauth.feature.add.manual.AddManualStore.Intent
 import by.overpas.mauth.feature.add.manual.AddManualStore.Label
 import by.overpas.mauth.feature.add.manual.AddManualStore.Message
 import by.overpas.mauth.feature.add.manual.AddManualStore.State
-import by.overpas.mauth.feature.add.manual.AddManualValidator
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.launch
 
 @Inject
-internal class OnTypeChangeHandler(private val validator: AddManualValidator) :
-    IntentHandler<State, Message, Action, Label, Intent.OnTypeChange> {
+internal class OnTypeChangeHandler : IntentHandler<State, Message, Action, Label, Intent.OnTypeChange> {
 
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(event: Intent.OnTypeChange) {
         launch {
             safeDispatch(Message.TypeChanged(event.type))
-            safeDispatch(Message.SaveEnabledChanged(validator.validate(state).isEmpty))
         }
     }
 }

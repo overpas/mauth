@@ -9,6 +9,7 @@ import by.overpas.mauth.feature.add.manual.AddManualStore.Label
 import by.overpas.mauth.feature.add.manual.AddManualStore.Message
 import by.overpas.mauth.feature.add.manual.AddManualStore.State
 import by.overpas.mauth.feature.add.manual.DefaultAddManualComponent
+import by.overpas.mauth.feature.add.manual.handlers.CheckInputHandler
 import by.overpas.mauth.feature.add.manual.handlers.CheckSecretLengthHandler
 import by.overpas.mauth.feature.add.manual.handlers.OnAdditionalPropertiesClickHandler
 import by.overpas.mauth.feature.add.manual.handlers.OnBackClickHandler
@@ -97,4 +98,9 @@ internal interface AddManualBindings {
     @IntoMap
     @ClassKey(Action.CheckSecretLength::class)
     val CheckSecretLengthHandler.bind: ActionHandler<State, Message, Action, Label, Action>
+
+    @Binds
+    @IntoMap
+    @ClassKey(Action.CheckInput::class)
+    val CheckInputHandler.bind: ActionHandler<State, Message, Action, Label, Action>
 }

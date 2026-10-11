@@ -20,7 +20,7 @@ data class AddManualState(
     val period: Duration = 30.seconds,
     val counter: Long = 0L,
     val digits: Int = 6,
-    val notice: AddManualNotice? = null,
+    val saveErrorId: Int? = null,
     val isSecretRevealed: Boolean = false,
     val isSaveEnabled: Boolean = false,
     val isSaveHintShown: Boolean = true,
@@ -39,8 +39,8 @@ data class AddManualState(
         period = state.period,
         counter = state.counter,
         digits = state.digits,
-        notice = state.toNotice(),
+        saveErrorId = state.failedSaveCount.takeIf { count -> count > 0 },
         isSaveEnabled = state.isSaveEnabled,
-        isSaveHintShown = state.name.isBlank() || state.secret.normalizeSecret().isEmpty(),
+        isSaveHintShown = state.isRequiredInputMissing,
     )
 }

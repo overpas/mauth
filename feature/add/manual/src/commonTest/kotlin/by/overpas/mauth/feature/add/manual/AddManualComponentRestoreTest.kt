@@ -100,7 +100,7 @@ class AddManualComponentRestoreTest {
         }
 
     @Test
-    fun `errors and notice are not restored after process death`() =
+    fun `errors and the save error are not restored after process death`() =
         runTest(testDispatcher) {
             val expected = AddManualState()
             previous.state.collectCurrentOnBackground()

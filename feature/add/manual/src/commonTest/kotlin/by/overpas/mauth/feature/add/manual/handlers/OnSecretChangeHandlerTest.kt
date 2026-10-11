@@ -6,8 +6,6 @@ import by.overpas.mauth.feature.add.manual.AddManualStore.Intent
 import by.overpas.mauth.feature.add.manual.AddManualStore.Label
 import by.overpas.mauth.feature.add.manual.AddManualStore.Message
 import by.overpas.mauth.feature.add.manual.AddManualStore.State
-import by.overpas.mauth.feature.add.manual.AddManualValidator
-import by.overpas.mauth.feature.add.manual.NameValidator
 import by.overpas.mauth.feature.add.manual.SecretError
 import by.overpas.mauth.feature.add.manual.SecretValidator
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,10 +24,6 @@ internal class OnSecretChangeHandlerTest {
     )
     private val sut = OnSecretChangeHandler(
         secretValidator = SecretValidator(),
-        validator = AddManualValidator(
-            nameValidator = NameValidator(),
-            secretValidator = SecretValidator(),
-        ),
     )
 
     @Test
@@ -83,19 +77,20 @@ internal class OnSecretChangeHandlerTest {
 
             sut.runWith(Intent.OnSecretChange("JBS"))
             testDispatcher.scheduler.runCurrent()
-            val actual = dispatchedMessages.filterIsInstance<Message.SecretErrorChanged>() to forwardedActions
+            val actual = dispatchedMessages.filterIsInstance<Message.SecretErrorChanged>() to
+                forwardedActions.filterIsInstance<Action.CheckSecretLength>()
 
             assertEquals(expected, actual)
         }
 
     @Test
-    fun `Save is not enabled while the name is missing`() =
+    fun `input check is forwarded`() =
         with(testSafeCoroutineExecutorScope) {
-            val expected = Message.SaveEnabledChanged(false)
+            val expected = Action.CheckInput
 
             sut.runWith(Intent.OnSecretChange("JBSWY3DPEHPK3PXP"))
             testDispatcher.scheduler.runCurrent()
 
-            assertContains(dispatchedMessages, expected)
+            assertContains(forwardedActions, expected)
         }
 }
