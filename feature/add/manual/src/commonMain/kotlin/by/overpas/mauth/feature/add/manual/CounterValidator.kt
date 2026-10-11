@@ -1,22 +1,14 @@
 package by.overpas.mauth.feature.add.manual
 
-import dev.zacsweers.metro.Inject
+internal object CounterValidator {
 
-@Inject
-internal class CounterValidator {
+    private const val MIN = 0L
+    private const val MAX = Int.MAX_VALUE.toLong()
 
-    fun validate(counter: Long?): CounterError? =
-        if (counter == null) {
-            CounterError.Empty
-        } else if (counter !in MIN..MAX) {
+    fun validate(counter: Long): CounterError? =
+        if (counter !in MIN..MAX) {
             CounterError.OutOfRange(min = MIN, max = MAX)
         } else {
             null
         }
-
-    private companion object {
-
-        const val MIN = 0L
-        const val MAX = Int.MAX_VALUE.toLong()
-    }
 }

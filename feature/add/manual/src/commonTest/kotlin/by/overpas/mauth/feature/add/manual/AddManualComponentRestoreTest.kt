@@ -104,7 +104,8 @@ class AddManualComponentRestoreTest {
         runTest(testDispatcher) {
             val expected = AddManualState()
             previous.state.collectCurrentOnBackground()
-            previous.onSaveClick()
+            previous.onNameChanged("")
+            previous.onSecretChanged("Hello, World!")
             advanceUntilIdle()
             savedState = stateKeeper.save()
 
@@ -130,5 +131,23 @@ class AddManualComponentRestoreTest {
             val isRevealedAfter = sut.state.value.isSecretRevealed
 
             assertEquals(expected, isRevealedBefore to isRevealedAfter)
+        }
+
+    @Test
+    fun `Save is disabled and the hint shows after process death`() =
+        runTest(testDispatcher) {
+            val expected = false to true
+            previous.state.collectCurrentOnBackground()
+            previous.onNameChanged("GitHub")
+            previous.onSecretChanged("JBSWY3DPFQQHO33SNRSCC")
+            advanceUntilIdle()
+            savedState = stateKeeper.save()
+
+            sut.state.collectCurrentOnBackground()
+            advanceUntilIdle()
+            val state = sut.state.value
+            val actual = state.isSaveEnabled to state.isSaveHintShown
+
+            assertEquals(expected, actual)
         }
 }

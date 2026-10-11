@@ -11,6 +11,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import by.overpas.mauth.core.design.theme.Dimens
@@ -27,6 +28,7 @@ import by.overpas.mauth.core.strings.Res
 import by.overpas.mauth.core.strings.add_manual_back_description
 import by.overpas.mauth.core.strings.add_manual_intro
 import by.overpas.mauth.core.strings.add_manual_save_button_label
+import by.overpas.mauth.core.strings.add_manual_save_hint
 import by.overpas.mauth.core.strings.add_manual_title
 import by.overpas.mauth.feature.add.manual.AddManualComponent
 import by.overpas.mauth.feature.add.manual.AddManualState
@@ -72,7 +74,7 @@ private fun AddManualContent(
     onSelectType: (OtpType) -> Unit,
     onSelectHashingAlgorithm: (HashingAlgorithm) -> Unit,
     onPeriodChange: (Duration) -> Unit,
-    onCounterChange: (Long?) -> Unit,
+    onCounterChange: (Long) -> Unit,
     onDigitsChange: (Int) -> Unit,
     onSaveClick: () -> Unit,
     onBackClick: () -> Unit,
@@ -140,10 +142,23 @@ private fun AddManualContent(
             }
         }
         BottomActionBar {
+            if (state.isSaveHintShown) {
+                FlatbirdText(
+                    text = stringResource(Res.string.add_manual_save_hint),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = Dimens.space2)
+                        .testTag(AddManualTags.SAVE_HINT),
+                    style = FlatbirdTheme.typography.bodySmall,
+                    tone = FlatbirdTone.Secondary,
+                    textAlign = TextAlign.Center,
+                )
+            }
             FlatbirdButton(
                 text = stringResource(Res.string.add_manual_save_button_label),
                 onClick = onSaveClick,
                 modifier = Modifier.testTag(AddManualTags.SAVE_BUTTON),
+                enabled = state.isSaveEnabled,
             )
         }
     }

@@ -29,13 +29,13 @@ object AddManualTags {
     const val PERIOD_FIELD = "$TAG_PREFIX-period-field"
 
     const val COUNTER_FIELD = "$TAG_PREFIX-counter-field"
-    const val COUNTER_FIELD_ERROR = "$TAG_PREFIX-counter-field-error"
 
     const val DIGITS_FIELD = "$TAG_PREFIX-digits-field"
 
     const val TYPE_OPTION_HOTP = "$TAG_PREFIX-type-option-HOTP"
 
     const val SAVE_BUTTON = "$TAG_PREFIX-save-button"
+    const val SAVE_HINT = "$TAG_PREFIX-save-hint"
 
     fun typeOption(type: OtpType) =
         "$TAG_PREFIX-type-option-${type.name}"

@@ -19,7 +19,7 @@ internal fun AddManualStore.State.toOtpInfo(id: String): OtpInfo {
                 hashingAlgorithm = hashingAlgorithm,
                 digits = digits,
                 secret = decodedSecret,
-                counter = counter ?: 0,
+                counter = counter,
             )
 
             OtpType.TOTP -> TotpConfig(

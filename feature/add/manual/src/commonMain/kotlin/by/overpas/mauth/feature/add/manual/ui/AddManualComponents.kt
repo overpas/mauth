@@ -25,8 +25,6 @@ import by.overpas.mauth.core.strings.Res
 import by.overpas.mauth.core.strings.add_manual_additional_properties_summary_hotp
 import by.overpas.mauth.core.strings.add_manual_additional_properties_summary_totp
 import by.overpas.mauth.core.strings.add_manual_additional_properties_title
-import by.overpas.mauth.core.strings.add_manual_counter_error_empty_message
-import by.overpas.mauth.core.strings.add_manual_counter_error_out_of_range_message
 import by.overpas.mauth.core.strings.add_manual_counter_label
 import by.overpas.mauth.core.strings.add_manual_counter_placeholder
 import by.overpas.mauth.core.strings.add_manual_digits_label
@@ -43,9 +41,6 @@ import by.overpas.mauth.core.strings.add_manual_name_label
 import by.overpas.mauth.core.strings.add_manual_name_placeholder
 import by.overpas.mauth.core.strings.add_manual_note_label
 import by.overpas.mauth.core.strings.add_manual_note_placeholder
-import by.overpas.mauth.core.strings.add_manual_notice_invalid_fields_one
-import by.overpas.mauth.core.strings.add_manual_notice_invalid_fields_three
-import by.overpas.mauth.core.strings.add_manual_notice_invalid_fields_two
 import by.overpas.mauth.core.strings.add_manual_notice_store_error
 import by.overpas.mauth.core.strings.add_manual_notice_title
 import by.overpas.mauth.core.strings.add_manual_period_label
@@ -65,7 +60,6 @@ import by.overpas.mauth.core.strings.add_manual_type_totp_hint
 import by.overpas.mauth.core.strings.add_manual_type_totp_label
 import by.overpas.mauth.feature.add.manual.AddManualNotice
 import by.overpas.mauth.feature.add.manual.AddManualState
-import by.overpas.mauth.feature.add.manual.CounterError
 import by.overpas.mauth.feature.add.manual.CounterInput
 import by.overpas.mauth.feature.add.manual.CounterInputSanitizer
 import by.overpas.mauth.feature.add.manual.NameError
@@ -120,29 +114,10 @@ val NameError.text: String
             NameError.Empty -> stringResource(Res.string.add_manual_name_error_empty_message)
         }
 
-val CounterError.text: String
-    @Composable
-    get() =
-        when (this) {
-            CounterError.Empty -> stringResource(Res.string.add_manual_counter_error_empty_message)
-
-            is CounterError.OutOfRange -> stringResource(
-                Res.string.add_manual_counter_error_out_of_range_message,
-                min,
-                max,
-            )
-        }
-
 val AddManualNotice.body: String
     @Composable
     get() =
         when (this) {
-            is AddManualNotice.InvalidFields -> when (count) {
-                1 -> stringResource(Res.string.add_manual_notice_invalid_fields_one)
-                2 -> stringResource(Res.string.add_manual_notice_invalid_fields_two)
-                else -> stringResource(Res.string.add_manual_notice_invalid_fields_three)
-            }
-
             is AddManualNotice.StoreError -> stringResource(Res.string.add_manual_notice_store_error)
         }
 
@@ -173,7 +148,7 @@ internal fun AdditionalPropertiesSection(
     onSelectType: (OtpType) -> Unit,
     onSelectHashingAlgorithm: (HashingAlgorithm) -> Unit,
     onPeriodChange: (Duration) -> Unit,
-    onCounterChange: (Long?) -> Unit,
+    onCounterChange: (Long) -> Unit,
     onDigitsChange: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -200,7 +175,6 @@ internal fun AdditionalPropertiesSection(
                 OtpType.HOTP -> {
                     CounterField(
                         value = state.counter,
-                        error = state.counterError,
                         onValueChange = onCounterChange,
                         modifier = Modifier.weight(1f),
                     )
@@ -407,13 +381,12 @@ internal fun NoteField(
 @Preview
 @Composable
 internal fun CounterField(
-    value: Long? = 0L,
-    error: CounterError? = null,
-    onValueChange: (Long?) -> Unit = {},
+    value: Long = 0L,
+    onValueChange: (Long) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     FlatbirdTextField(
-        value = value?.toString().orEmpty(),
+        value = value.toString(),
         onValueChange = { input ->
             when (val sanitized = CounterInputSanitizer.sanitize(input)) {
                 is CounterInput.Accepted -> onValueChange(sanitized.counter)
@@ -422,11 +395,9 @@ internal fun CounterField(
         },
         label = stringResource(Res.string.add_manual_counter_label),
         fieldTag = AddManualTags.COUNTER_FIELD,
-        errorTag = AddManualTags.COUNTER_FIELD_ERROR,
         modifier = modifier,
         kind = FlatbirdTextFieldKind.Number,
         placeholder = stringResource(Res.string.add_manual_counter_placeholder),
-        error = error?.text,
         imeAction = ImeAction.Done,
     )
 }

@@ -18,11 +18,12 @@ data class AddManualState(
     val type: OtpType = OtpType.TOTP,
     val hashingAlgorithm: HashingAlgorithm = HashingAlgorithm.SHA1,
     val period: Duration = 30.seconds,
-    val counter: Long? = 0L,
-    val counterError: CounterError? = null,
+    val counter: Long = 0L,
     val digits: Int = 6,
     val notice: AddManualNotice? = null,
     val isSecretRevealed: Boolean = false,
+    val isSaveEnabled: Boolean = false,
+    val isSaveHintShown: Boolean = true,
 ) {
 
     internal constructor(state: AddManualStore.State) : this(
@@ -37,8 +38,9 @@ data class AddManualState(
         hashingAlgorithm = state.hashingAlgorithm,
         period = state.period,
         counter = state.counter,
-        counterError = state.counterError,
         digits = state.digits,
         notice = state.toNotice(),
+        isSaveEnabled = state.isSaveEnabled,
+        isSaveHintShown = state.name.isBlank() || state.secret.normalizeSecret().isEmpty(),
     )
 }

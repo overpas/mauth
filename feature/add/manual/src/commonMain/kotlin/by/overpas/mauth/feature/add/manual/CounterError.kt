@@ -1,8 +1,6 @@
 package by.overpas.mauth.feature.add.manual
 
-sealed interface CounterError {
-
-    data object Empty : CounterError
+internal sealed interface CounterError {
 
     data class OutOfRange(
         val min: Long,

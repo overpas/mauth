@@ -35,26 +35,31 @@ class CounterInputSanitizerTest {
     }
 
     @Test
-    fun `number above the allowed range is still a number`() {
-        val expected = CounterInput.Accepted(2_147_483_648L)
-
+    fun `number above 2147483647 is discarded`() {
         val input = sut.sanitize("2147483648")
 
+        assertEquals(CounterInput.Discarded, input)
+    }
+
+    @Test
+    fun `2147483647 is a number`() {
+        val expected = CounterInput.Accepted(2_147_483_647L)
+
+        val input = sut.sanitize("2147483647")
+
         assertEquals(expected, input)
     }
 
     @Test
-    fun `largest Long is a number`() {
-        val expected = CounterInput.Accepted(9_223_372_036_854_775_807L)
-
+    fun `largest Long is discarded`() {
         val input = sut.sanitize("9223372036854775807")
 
-        assertEquals(expected, input)
+        assertEquals(CounterInput.Discarded, input)
     }
 
     @Test
-    fun `empty input empties the field`() {
-        val expected = CounterInput.Accepted(null)
+    fun `empty input gives 0`() {
+        val expected = CounterInput.Accepted(0L)
 
         val input = sut.sanitize("")
 

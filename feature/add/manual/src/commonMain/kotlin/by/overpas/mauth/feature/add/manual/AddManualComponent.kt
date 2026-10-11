@@ -122,7 +122,7 @@ internal class DefaultAddManualComponent(
         store.accept(AddManualStore.Intent.OnPeriodChange(period))
     }
 
-    override fun onCounterChanged(counter: Long?) {
+    override fun onCounterChanged(counter: Long) {
         store.accept(AddManualStore.Intent.OnCounterChange(counter))
     }
 
@@ -187,7 +187,7 @@ class PreviewAddManualComponent : AddManualComponent {
     override fun onPeriodChanged(period: Duration) =
         Unit
 
-    override fun onCounterChanged(counter: Long?) =
+    override fun onCounterChanged(counter: Long) =
         Unit
 
     override fun onDigitsChanged(digits: Int) =

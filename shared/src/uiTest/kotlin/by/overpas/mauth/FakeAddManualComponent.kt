@@ -36,7 +36,7 @@ internal class FakeAddManualComponent : AddManualComponent {
     override fun onPeriodChanged(period: Duration) =
         Unit
 
-    override fun onCounterChanged(counter: Long?) =
+    override fun onCounterChanged(counter: Long) =
         Unit
 
     override fun onDigitsChanged(digits: Int) =

@@ -6,6 +6,7 @@ import by.overpas.mauth.feature.add.manual.FakeAddManualAppDependencies
 import by.overpas.mauth.feature.add.manual.FakeAddManualNavigator
 import by.overpas.mauth.feature.add.manual.FakeAddManualRootDependencies
 import by.overpas.mauth.feature.add.manual.FakeOtpDb
+import by.overpas.mauth.feature.add.manual.SecretError
 import by.overpas.mauth.feature.add.manual.di.AddManualGraph
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.lifecycle.Lifecycle
@@ -100,28 +101,51 @@ class AddManualUiTest : ComposeUiTestBase() {
         }
 
     @Test
-    fun testSecretErrorWhenSaveClickedWithEmptySecret() =
+    fun testSecretErrorWhenSecretIsEmptied() =
         runUltronUiTest {
             with(AddManualPage) {
                 setContent(component)
 
-                clickSave()
+                typeEmptySecret()
 
                 assertSecretErrorIsDisplayed()
             }
         }
 
     @Test
-    fun testSecretErrorWhenSaveClickedWithInvalidSecret() =
+    fun testSecretErrorWhenSecretHasBadCharacter() =
         runUltronUiTest {
             with(AddManualPage) {
                 setContent(component)
 
-                typeName("GitHub")
                 typeSecret("Hello, World!")
-                clickSave()
 
                 assertSecretErrorIsDisplayed()
+            }
+        }
+
+    @Test
+    fun testIncompleteSecretErrorWhenSecretIsIncomplete() =
+        runUltronUiTest {
+            with(AddManualPage) {
+                setContent(component)
+
+                typeSecret("JBS")
+                waitUntil(timeoutMillis = 5_000L) { component.state.value.secretError == SecretError.Incomplete }
+
+                assertSecretErrorIsDisplayed()
+            }
+        }
+
+    @Test
+    fun testNoSecretErrorWhenSecretIsComplete() =
+        runUltronUiTest {
+            with(AddManualPage) {
+                setContent(component)
+
+                typeSecret("JBSWY3DPFQQHO33SNRSCC")
+
+                assertSecretErrorIsNotDisplayed()
             }
         }
 
@@ -176,12 +200,12 @@ class AddManualUiTest : ComposeUiTestBase() {
         }
 
     @Test
-    fun testNameErrorWhenSaveClickedWithEmptyName() =
+    fun testNameErrorWhenNameIsEmptied() =
         runUltronUiTest {
             with(AddManualPage) {
                 setContent(component)
 
-                clickSave()
+                typeEmptyName()
 
                 assertNameErrorIsDisplayed()
             }
@@ -206,7 +230,7 @@ class AddManualUiTest : ComposeUiTestBase() {
             with(AddManualPage) {
                 setContent(component)
 
-                clickSave()
+                typeEmptyName()
                 assertNameErrorIsDisplayed()
                 typeName("GitHub")
 
@@ -335,7 +359,7 @@ class AddManualUiTest : ComposeUiTestBase() {
         }
 
     @Test
-    fun testNoCounterErrorWhenCounterInRangeTyped() =
+    fun testLargestCounterIsAccepted() =
         runUltronUiTest {
             with(AddManualPage) {
                 setContent(component)
@@ -345,7 +369,20 @@ class AddManualUiTest : ComposeUiTestBase() {
                 typeCounter("2147483647")
 
                 assertCounterEquals("2147483647")
-                assertCounterErrorIsNotDisplayed()
+            }
+        }
+
+    @Test
+    fun testCounterIsNotUpdatedWhenAboveLargestTyped() =
+        runUltronUiTest {
+            with(AddManualPage) {
+                setContent(component)
+
+                clickAdditionalProperties()
+                clickHotpType()
+                typeCounter("2147483648")
+
+                assertCounterEquals("0")
             }
         }
 
@@ -360,7 +397,6 @@ class AddManualUiTest : ComposeUiTestBase() {
                 typeCounter("abc")
 
                 assertCounterEquals("0")
-                assertCounterErrorIsNotDisplayed()
             }
         }
 
@@ -375,56 +411,21 @@ class AddManualUiTest : ComposeUiTestBase() {
                 insertIntoCounter("a")
 
                 assertCounterEquals("0")
-                assertCounterErrorIsNotDisplayed()
             }
         }
 
     @Test
-    fun testCounterIsEmptiedWhenCleared() =
+    fun testCounterShowsZeroWhenCleared() =
         runUltronUiTest {
             with(AddManualPage) {
                 setContent(component)
 
                 clickAdditionalProperties()
                 clickHotpType()
-                clearCounter()
-
-                assertCounterIsEmpty()
-            }
-        }
-
-    @Test
-    fun testCounterErrorWhenSaveClickedWithEmptyCounter() =
-        runUltronUiTest {
-            with(AddManualPage) {
-                setContent(component)
-
-                typeName("GitHub")
-                typeSecret("JBSWY3DPFQQHO33SNRSCC")
-                clickAdditionalProperties()
-                clickHotpType()
-                clearCounter()
-                clickSave()
-
-                assertCounterErrorIsDisplayed()
-            }
-        }
-
-    @Test
-    fun testCounterErrorIsClearedWhenDigitTypedAfterClearing() =
-        runUltronUiTest {
-            with(AddManualPage) {
-                setContent(component)
-
-                clickAdditionalProperties()
-                clickHotpType()
-                clearCounter()
-                clickSave()
-                assertCounterErrorIsDisplayed()
                 typeCounter("5")
+                clearCounter()
 
-                assertCounterEquals("5")
-                assertCounterErrorIsNotDisplayed()
+                assertCounterEquals("0")
             }
         }
 
@@ -439,7 +440,6 @@ class AddManualUiTest : ComposeUiTestBase() {
                 typeCounter("-1")
 
                 assertCounterEquals("0")
-                assertCounterErrorIsNotDisplayed()
             }
         }
 
@@ -454,7 +454,6 @@ class AddManualUiTest : ComposeUiTestBase() {
                 typeCounter("1.5")
 
                 assertCounterEquals("0")
-                assertCounterErrorIsNotDisplayed()
             }
         }
 
@@ -469,7 +468,6 @@ class AddManualUiTest : ComposeUiTestBase() {
                 typeCounter("007")
 
                 assertCounterEquals("7")
-                assertCounterErrorIsNotDisplayed()
             }
         }
 
@@ -484,7 +482,6 @@ class AddManualUiTest : ComposeUiTestBase() {
                 insertIntoCounter("5")
 
                 assertCounterEquals("50")
-                assertCounterErrorIsNotDisplayed()
             }
         }
 
@@ -499,40 +496,6 @@ class AddManualUiTest : ComposeUiTestBase() {
                 insertAtEndOfCounter("5")
 
                 assertCounterEquals("5")
-                assertCounterErrorIsNotDisplayed()
-            }
-        }
-
-    @Test
-    fun testCounterErrorWhenSaveClickedWithCounterTooLargeForInt() =
-        runUltronUiTest {
-            with(AddManualPage) {
-                setContent(component)
-
-                clickAdditionalProperties()
-                clickHotpType()
-                typeCounter("2147483648")
-                clickSave()
-
-                assertCounterErrorIsDisplayed()
-                assertCounterErrorMentions("2147483647")
-            }
-        }
-
-    @Test
-    fun testCounterErrorIsClearedWhenCounterBecomesValid() =
-        runUltronUiTest {
-            with(AddManualPage) {
-                setContent(component)
-
-                clickAdditionalProperties()
-                clickHotpType()
-                typeCounter("2147483648")
-                clickSave()
-                assertCounterErrorIsDisplayed()
-                typeCounter("5")
-
-                assertCounterErrorIsNotDisplayed()
             }
         }
 
@@ -547,29 +510,42 @@ class AddManualUiTest : ComposeUiTestBase() {
         }
 
     @Test
-    fun testSaveButtonIsEnabledOnOpen() =
+    fun testSaveButtonIsNotEnabledOnOpen() =
         runUltronUiTest {
             with(AddManualPage) {
                 setContent(component)
 
-                assertSaveButtonIsEnabled()
+                assertSaveButtonIsNotEnabled()
             }
         }
 
     @Test
-    fun testSaveButtonIsEnabledWhenOnlyNameTyped() =
+    fun testSaveHintIsDisplayedOnOpenWithNoErrors() =
+        runUltronUiTest {
+            with(AddManualPage) {
+                setContent(component)
+
+                assertSaveHintIsDisplayed()
+                assertNameErrorIsNotDisplayed()
+                assertSecretErrorIsNotDisplayed()
+            }
+        }
+
+    @Test
+    fun testSaveButtonIsNotEnabledWhenOnlyNameTyped() =
         runUltronUiTest {
             with(AddManualPage) {
                 setContent(component)
 
                 typeName("GitHub")
 
-                assertSaveButtonIsEnabled()
+                assertSaveButtonIsNotEnabled()
+                assertSaveHintIsDisplayed()
             }
         }
 
     @Test
-    fun testSaveButtonIsEnabledWhenInvalidSecretTyped() =
+    fun testSaveButtonIsNotEnabledWhenInvalidSecretTyped() =
         runUltronUiTest {
             with(AddManualPage) {
                 setContent(component)
@@ -577,7 +553,22 @@ class AddManualUiTest : ComposeUiTestBase() {
                 typeName("GitHub")
                 typeSecret("Hello, World!")
 
-                assertSaveButtonIsEnabled()
+                assertSaveButtonIsNotEnabled()
+            }
+        }
+
+    @Test
+    fun testSaveButtonIsNotEnabledWhenNameIsEmptied() =
+        runUltronUiTest {
+            with(AddManualPage) {
+                setContent(component)
+
+                typeName("GitHub")
+                typeSecret("JBSWY3DPFQQHO33SNRSCC")
+                typeEmptyName()
+
+                assertSaveButtonIsNotEnabled()
+                assertNameErrorIsDisplayed()
             }
         }
 
@@ -591,6 +582,7 @@ class AddManualUiTest : ComposeUiTestBase() {
                 typeSecret("JBSWY3DPFQQHO33SNRSCC")
 
                 assertSaveButtonIsEnabled()
+                assertSaveHintIsNotDisplayed()
             }
         }
 
@@ -640,47 +632,6 @@ class AddManualUiTest : ComposeUiTestBase() {
                 setContent(component)
 
                 assertBannerIsNotDisplayed()
-            }
-        }
-
-    @Test
-    fun testBannerShowsFieldCountWhenSaveClickedWithEmptyForm() =
-        runUltronUiTest {
-            with(AddManualPage) {
-                setContent(component)
-
-                clickSave()
-
-                assertBannerIsDisplayed()
-                assertBannerTitleEquals("Couldn't save this account")
-                assertBannerBodyContains("Two fields need fixing.")
-            }
-        }
-
-    @Test
-    fun testBannerIsRemovedWhenAllErrorsAreFixed() =
-        runUltronUiTest {
-            with(AddManualPage) {
-                setContent(component)
-
-                clickSave()
-                typeName("GitHub")
-                typeSecret("JBSWY3DPFQQHO33SNRSCC")
-
-                assertBannerIsNotDisplayed()
-            }
-        }
-
-    @Test
-    fun testBannerCountFollowsFieldErrors() =
-        runUltronUiTest {
-            with(AddManualPage) {
-                setContent(component)
-
-                clickSave()
-                typeName("GitHub")
-
-                assertBannerBodyContains("One field needs fixing.")
             }
         }
 
@@ -789,6 +740,7 @@ class AddManualUiTest : ComposeUiTestBase() {
                 clickSave()
 
                 assertBannerIsDisplayed()
+                assertBannerTitleEquals("Couldn't save this account")
                 assertBannerBodyContains("Something went wrong.")
             }
         }

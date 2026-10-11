@@ -26,10 +26,9 @@ internal object AddManualStore {
             is Message.HashingAlgorithmChanged -> copy(hashingAlgorithm = msg.hashingAlgorithm)
             is Message.PeriodChanged -> copy(period = msg.period)
             is Message.CounterChanged -> copy(counter = msg.counter)
-            is Message.CounterErrorChanged -> copy(counterError = msg.error)
             is Message.DigitsChanged -> copy(digits = msg.digits)
             is Message.SaveFailed -> copy(saveFailure = msg.failure, failedSaveCount = msg.failure.id)
-            is Message.AdditionalPropertiesShown -> copy(areAdditionalPropertiesShown = true)
+            is Message.SaveEnabledChanged -> copy(isSaveEnabled = msg.isEnabled)
         }
     }
 
@@ -51,13 +50,18 @@ internal object AddManualStore {
 
         data class OnPeriodChange(val period: Duration) : Intent
 
-        data class OnCounterChange(val counter: Long?) : Intent
+        data class OnCounterChange(val counter: Long) : Intent
 
         data class OnDigitsChange(val digits: Int) : Intent
 
         data object OnSaveClick : Intent
 
         data object OnBackClick : Intent
+    }
+
+    internal sealed interface Action {
+
+        data class CheckSecretLength(val secret: String) : Action
     }
 
     sealed interface Label {
@@ -89,22 +93,18 @@ internal object AddManualStore {
 
         data class PeriodChanged(val period: Duration) : Message
 
-        data class CounterChanged(val counter: Long?) : Message
-
-        data class CounterErrorChanged(val error: CounterError?) : Message
+        data class CounterChanged(val counter: Long) : Message
 
         data class DigitsChanged(val digits: Int) : Message
 
         data class SaveFailed(val failure: SaveFailure) : Message
 
-        data object AdditionalPropertiesShown : Message
+        data class SaveEnabledChanged(val isEnabled: Boolean) : Message
     }
 
     sealed interface SaveFailure {
 
         val id: Int
-
-        data class InvalidFields(override val id: Int) : SaveFailure
 
         data class StoreError(override val id: Int) : SaveFailure
     }
@@ -120,11 +120,11 @@ internal object AddManualStore {
         val type: OtpType = OtpType.TOTP,
         val hashingAlgorithm: HashingAlgorithm = HashingAlgorithm.SHA1,
         val period: Duration = 30.seconds,
-        val counter: Long? = 0L,
-        val counterError: CounterError? = null,
+        val counter: Long = 0L,
         val digits: Int = 6,
         val saveFailure: SaveFailure? = null,
         val failedSaveCount: Int = 0,
+        val isSaveEnabled: Boolean = false,
     )
 
     @Inject

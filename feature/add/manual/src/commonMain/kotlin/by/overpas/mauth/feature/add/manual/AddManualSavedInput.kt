@@ -14,7 +14,7 @@ internal data class AddManualSavedInput(
     val type: OtpType,
     val hashingAlgorithm: HashingAlgorithm,
     val period: Duration,
-    val counter: Long?,
+    val counter: Long,
     val digits: Int,
 ) {
 

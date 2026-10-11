@@ -5,12 +5,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelected
-import androidx.compose.ui.text.AnnotatedString
 import by.overpas.mauth.core.otp.HashingAlgorithm
 import by.overpas.mauth.core.otp.OtpType
 import by.overpas.mauth.feature.add.manual.AddManualComponent
@@ -18,6 +16,7 @@ import com.atiurin.ultron.core.common.options.TextContainsOption
 import com.atiurin.ultron.extensions.assertDoesNotExist
 import com.atiurin.ultron.extensions.assertIsDisplayed
 import com.atiurin.ultron.extensions.assertIsEnabled
+import com.atiurin.ultron.extensions.assertIsNotEnabled
 import com.atiurin.ultron.extensions.assertMatches
 import com.atiurin.ultron.extensions.assertTextContains
 import com.atiurin.ultron.extensions.assertTextEquals
@@ -46,7 +45,6 @@ object AddManualPage {
     private val noteField = hasTestTag(AddManualTags.NOTE_FIELD)
     private val additionalPropertiesLabel = hasTestTag(AddManualTags.ADDITIONAL_PROPERTIES_LABEL)
     private val counterField = hasTestTag(AddManualTags.COUNTER_FIELD)
-    private val counterFieldError = hasTestTag(AddManualTags.COUNTER_FIELD_ERROR)
     private val periodField = hasTestTag(AddManualTags.PERIOD_FIELD)
     private val sixtySecondsPeriodMenuItem = hasTestTag(AddManualTags.periodMenuItem(60.seconds))
     private val totpTypeOption = hasTestTag(AddManualTags.typeOption(OtpType.TOTP))
@@ -58,6 +56,7 @@ object AddManualPage {
     private val digitsField = hasTestTag(AddManualTags.DIGITS_FIELD)
     private val eightDigitsMenuItem = hasTestTag(AddManualTags.digitsMenuItem(8))
     private val saveButton = hasTestTag(AddManualTags.SAVE_BUTTON)
+    private val saveHint = hasTestTag(AddManualTags.SAVE_HINT)
 
     @OptIn(ExperimentalTestApi::class)
     fun ComposeUiTest.setContent(component: AddManualComponent) {
@@ -143,6 +142,14 @@ object AddManualPage {
         counterField.scrollTo().clearText()
     }
 
+    fun removeLastCharacterOfSecret() {
+        val secret = secretField
+            .scrollTo()
+            .getNodeConfigProperty(SemanticsProperties.EditableText)
+            .text
+        secretField.replaceText(secret.dropLast(1))
+    }
+
     fun clickSave() {
         saveButton.click()
     }
@@ -153,6 +160,18 @@ object AddManualPage {
 
     fun assertSaveButtonIsEnabled() {
         saveButton.assertIsEnabled()
+    }
+
+    fun assertSaveButtonIsNotEnabled() {
+        saveButton.assertIsNotEnabled()
+    }
+
+    fun assertSaveHintIsDisplayed() {
+        saveHint.assertIsDisplayed()
+    }
+
+    fun assertSaveHintIsNotDisplayed() {
+        saveHint.assertDoesNotExist()
     }
 
     fun assertAddManualRootContainerIsDisplayed() {
@@ -189,6 +208,10 @@ object AddManualPage {
         secretFieldError.assertIsDisplayed()
     }
 
+    fun assertSecretErrorIsNotDisplayed() {
+        secretFieldError.assertDoesNotExist()
+    }
+
     fun assertDigitsEquals(digits: String) {
         digitsField.scrollTo().assertTextContains(digits)
     }
@@ -199,26 +222,6 @@ object AddManualPage {
 
     fun assertCounterEquals(counter: String) {
         counterField.scrollTo().assertTextEquals(counter)
-    }
-
-    fun assertCounterIsEmpty() {
-        counterField.scrollTo().assertMatches(
-            SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString("")),
-        )
-    }
-
-    fun assertCounterErrorIsDisplayed() {
-        counterFieldError
-            .scrollTo()
-            .assertIsDisplayed()
-    }
-
-    fun assertCounterErrorIsNotDisplayed() {
-        counterFieldError.assertDoesNotExist()
-    }
-
-    fun assertCounterErrorMentions(bound: String) {
-        counterFieldError.assertTextContains(bound, TextContainsOption(substring = true))
     }
 
     fun assertIssuerFieldIsDisplayed() {

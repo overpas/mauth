@@ -6,7 +6,7 @@ import kotlin.test.assertNull
 
 class CounterValidatorTest {
 
-    private val sut = CounterValidator()
+    private val sut = CounterValidator
 
     @Test
     fun `counter is valid`() {
@@ -53,15 +53,6 @@ class CounterValidatorTest {
         val error = sut.validate(counter)
 
         assertEquals(expected, error)
-    }
-
-    @Test
-    fun `counter is empty`() {
-        val counter = null
-
-        val error = sut.validate(counter)
-
-        assertEquals(CounterError.Empty, error)
     }
 
     @Test

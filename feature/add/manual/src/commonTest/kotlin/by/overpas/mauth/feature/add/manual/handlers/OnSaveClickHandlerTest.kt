@@ -10,12 +10,8 @@ import by.overpas.mauth.core.otp.Secret
 import by.overpas.mauth.core.otp.TotpConfig
 import by.overpas.mauth.feature.add.manual.AddManualStore
 import by.overpas.mauth.feature.add.manual.AddManualValidator
-import by.overpas.mauth.feature.add.manual.CounterError
-import by.overpas.mauth.feature.add.manual.CounterValidator
 import by.overpas.mauth.feature.add.manual.FakeOtpDb
-import by.overpas.mauth.feature.add.manual.NameError
 import by.overpas.mauth.feature.add.manual.NameValidator
-import by.overpas.mauth.feature.add.manual.SecretError
 import by.overpas.mauth.feature.add.manual.SecretValidator
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -45,7 +41,12 @@ class OnSaveClickHandlerTest {
     )
     private val testDispatcher = StandardTestDispatcher()
     private val testSafeCoroutineExecutorScope =
-        TestSafeCoroutineExecutorScope<AddManualStore.State, AddManualStore.Message, Nothing, AddManualStore.Label>(
+        TestSafeCoroutineExecutorScope<
+            AddManualStore.State,
+            AddManualStore.Message,
+            AddManualStore.Action,
+            AddManualStore.Label,
+            >(
             stateFlow = stateFlow,
             context = testDispatcher,
         )
@@ -55,7 +56,6 @@ class OnSaveClickHandlerTest {
         validator = AddManualValidator(
             nameValidator = NameValidator(),
             secretValidator = SecretValidator(),
-            counterValidator = CounterValidator(),
         ),
     )
 
@@ -116,42 +116,6 @@ class OnSaveClickHandlerTest {
         }
 
     @Test
-    fun `empty name dispatches name error`() =
-        with(testSafeCoroutineExecutorScope) {
-            stateFlow.value = stateFlow.value.copy(name = "")
-            val expected = AddManualStore.Message.NameErrorChanged(NameError.Empty)
-
-            sut.runWith(AddManualStore.Intent.OnSaveClick)
-            testDispatcher.scheduler.advanceUntilIdle()
-
-            assertContains(dispatchedMessages, expected)
-        }
-
-    @Test
-    fun `empty secret dispatches secret error`() =
-        with(testSafeCoroutineExecutorScope) {
-            stateFlow.value = stateFlow.value.copy(secret = "")
-            val expected = AddManualStore.Message.SecretErrorChanged(SecretError.Empty)
-
-            sut.runWith(AddManualStore.Intent.OnSaveClick)
-            testDispatcher.scheduler.advanceUntilIdle()
-
-            assertContains(dispatchedMessages, expected)
-        }
-
-    @Test
-    fun `invalid fields dispatch an InvalidFields failure`() =
-        with(testSafeCoroutineExecutorScope) {
-            stateFlow.value = stateFlow.value.copy(name = "", secret = "")
-            val expected = AddManualStore.Message.SaveFailed(AddManualStore.SaveFailure.InvalidFields(1))
-
-            sut.runWith(AddManualStore.Intent.OnSaveClick)
-            testDispatcher.scheduler.advanceUntilIdle()
-
-            assertContains(dispatchedMessages, expected)
-        }
-
-    @Test
     fun `nothing is inserted when fields are invalid`() =
         with(testSafeCoroutineExecutorScope) {
             stateFlow.value = stateFlow.value.copy(name = "", secret = "")
@@ -178,30 +142,6 @@ class OnSaveClickHandlerTest {
         }
 
     @Test
-    fun `HOTP empty counter dispatches counter error`() =
-        with(testSafeCoroutineExecutorScope) {
-            stateFlow.value = stateFlow.value.copy(type = OtpType.HOTP, counter = null)
-            val expected = AddManualStore.Message.CounterErrorChanged(CounterError.Empty)
-
-            sut.runWith(AddManualStore.Intent.OnSaveClick)
-            testDispatcher.scheduler.advanceUntilIdle()
-
-            assertContains(dispatchedMessages, expected)
-        }
-
-    @Test
-    fun `HOTP empty counter opens additional properties`() =
-        with(testSafeCoroutineExecutorScope) {
-            stateFlow.value = stateFlow.value.copy(type = OtpType.HOTP, counter = null)
-            val expected = AddManualStore.Message.AdditionalPropertiesShown
-
-            sut.runWith(AddManualStore.Intent.OnSaveClick)
-            testDispatcher.scheduler.advanceUntilIdle()
-
-            assertContains(dispatchedMessages, expected)
-        }
-
-    @Test
     fun `HOTP counter is inserted into OtpDb`() =
         with(testSafeCoroutineExecutorScope) {
             stateFlow.value = stateFlow.value.copy(type = OtpType.HOTP, counter = 7L)
@@ -216,8 +156,9 @@ class OnSaveClickHandlerTest {
     @Test
     fun `failure id grows on a second failed tap`() =
         with(testSafeCoroutineExecutorScope) {
-            stateFlow.value = stateFlow.value.copy(name = "", failedSaveCount = 1)
-            val expected = AddManualStore.Message.SaveFailed(AddManualStore.SaveFailure.InvalidFields(2))
+            stateFlow.value = stateFlow.value.copy(failedSaveCount = 1)
+            otpDb.insertFailure = IllegalStateException("disk full")
+            val expected = AddManualStore.Message.SaveFailed(AddManualStore.SaveFailure.StoreError(2))
 
             sut.runWith(AddManualStore.Intent.OnSaveClick)
             testDispatcher.scheduler.advanceUntilIdle()

@@ -68,12 +68,8 @@
     <string name="add_manual_secret_error_invalid_message">This isn't a valid Base32 key. Base32 uses only the letters A to Z and the digits 2 to 7.</string>
     <string name="add_manual_secret_error_incomplete_message">This key looks incomplete. Check that you typed all of it.</string>
     <string name="add_manual_name_error_empty_message">Enter a name so you can find this account later.</string>
-    <string name="add_manual_counter_error_empty_message">Enter a counter. New accounts usually start at 0.</string>
-    <string name="add_manual_counter_error_out_of_range_message">Enter a counter from %1$d to %2$d.</string>
     <string name="add_manual_notice_title">Couldn't save this account</string>
-    <string name="add_manual_notice_invalid_fields_one">One field needs fixing. Everything you typed is still here.</string>
-    <string name="add_manual_notice_invalid_fields_two">Two fields need fixing. Everything you typed is still here.</string>
-    <string name="add_manual_notice_invalid_fields_three">Three fields need fixing. Everything you typed is still here.</string>
     <string name="add_manual_notice_store_error">Something went wrong. Everything you typed is still here. Try again.</string>
     <string name="add_manual_save_button_label">Save account</string>
+    <string name="add_manual_save_hint">Add a name and a secret key to save.</string>
 </resources>
