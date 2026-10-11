@@ -42,6 +42,9 @@ internal class FakeAddManualComponent : AddManualComponent {
     override fun onDigitsChanged(digits: Int) =
         Unit
 
+    override fun onSecretRevealClick() =
+        Unit
+
     override fun onSaveClick() =
         Unit
 

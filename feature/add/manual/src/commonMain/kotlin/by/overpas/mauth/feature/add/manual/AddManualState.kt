@@ -22,6 +22,7 @@ data class AddManualState(
     val counterError: CounterError? = null,
     val digits: Int = 6,
     val notice: AddManualNotice? = null,
+    val isSecretRevealed: Boolean = false,
 ) {
 
     internal constructor(state: AddManualStore.State) : this(

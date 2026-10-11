@@ -114,4 +114,21 @@ class AddManualComponentRestoreTest {
 
             assertEquals(expected, actual)
         }
+
+    @Test
+    fun `secret is hidden after process death`() =
+        runTest(testDispatcher) {
+            previous.state.collectCurrentOnBackground()
+            previous.onSecretRevealClick()
+            advanceUntilIdle()
+            val expected = true to false
+            val isRevealedBefore = previous.state.value.isSecretRevealed
+            savedState = stateKeeper.save()
+
+            sut.state.collectCurrentOnBackground()
+            advanceUntilIdle()
+            val isRevealedAfter = sut.state.value.isSecretRevealed
+
+            assertEquals(expected, isRevealedBefore to isRevealedAfter)
+        }
 }

@@ -9,9 +9,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
@@ -44,14 +41,12 @@ fun AddManualUi(
     component: AddManualComponent = PreviewAddManualComponent(),
 ) {
     val state by component.state.collectAsStateWithLifecycle()
-    var isSecretRevealed by rememberSaveable { mutableStateOf(false) }
     AddManualContent(
         state = state,
-        isSecretRevealed = isSecretRevealed,
         onNameChange = component::onNameChanged,
         onIssuerChange = component::onIssuerChanged,
         onSecretChange = component::onSecretChanged,
-        onSecretRevealClick = { isSecretRevealed = !isSecretRevealed },
+        onSecretRevealClick = component::onSecretRevealClick,
         onNoteChange = component::onNoteChanged,
         onAdditionalPropertiesClick = component::onAdditionalPropertiesClick,
         onSelectType = component::onSelectType,
@@ -68,7 +63,6 @@ fun AddManualUi(
 @Composable
 private fun AddManualContent(
     state: AddManualState,
-    isSecretRevealed: Boolean,
     onNameChange: (String) -> Unit,
     onIssuerChange: (String) -> Unit,
     onSecretChange: (String) -> Unit,
@@ -129,7 +123,7 @@ private fun AddManualContent(
                 SecretField(
                     value = state.secret,
                     error = state.secretError,
-                    isRevealed = isSecretRevealed,
+                    isRevealed = state.isSecretRevealed,
                     onValueChange = onSecretChange,
                     onRevealClick = onSecretRevealClick,
                 )
