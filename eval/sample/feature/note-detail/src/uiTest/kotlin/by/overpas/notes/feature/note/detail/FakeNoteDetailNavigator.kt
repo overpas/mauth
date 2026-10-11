@@ -1,10 +1,15 @@
 package by.overpas.notes.feature.note.detail
 
+import kotlinx.coroutines.flow.MutableStateFlow
+
 class FakeNoteDetailNavigator : NoteDetailNavigator {
 
-    var isNavigateBackCalled = false
+    private val navigatedBack = MutableStateFlow(false)
+
+    val isNavigateBackCalled: Boolean
+        get() = navigatedBack.value
 
     override fun navigateBack() {
-        isNavigateBackCalled = true
+        navigatedBack.value = true
     }
 }

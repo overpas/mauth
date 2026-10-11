@@ -1,10 +1,15 @@
 package by.overpas.mauth.feature.accounts
 
+import kotlinx.coroutines.flow.MutableStateFlow
+
 class FakeAccountsNavigator : AccountsNavigator {
 
-    var isNavigateToAddManuallyCalled = false
+    private val navigatedToAddManually = MutableStateFlow(false)
+
+    val isNavigateToAddManuallyCalled: Boolean
+        get() = navigatedToAddManually.value
 
     override fun navigateToAddManually() {
-        isNavigateToAddManuallyCalled = true
+        navigatedToAddManually.value = true
     }
 }

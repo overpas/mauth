@@ -170,6 +170,16 @@ class BashFilesReadTest {
     }
 
     @Test
+    fun `a shell variable does not reach the commands before its assignment`() {
+        val expected = listOf("/wt/refs/testing.md")
+        val commands = listOf("cat ${'$'}S/coding.md; S=refs; cat ${'$'}S/testing.md")
+
+        val files = sut(commands, "/wt")
+
+        assertEquals(expected, files)
+    }
+
+    @Test
     fun `a for loop variable expands inside a path`() {
         val expected = listOf("/wt/refs/a.md", "/wt/refs/b.md")
         val commands = listOf("for f in a b; do cat refs/${'$'}f.md; done")
