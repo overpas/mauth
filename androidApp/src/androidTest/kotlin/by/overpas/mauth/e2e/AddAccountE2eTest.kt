@@ -57,7 +57,6 @@ class AddAccountE2eTest {
             }
 
             step("Remove the last character") {
-                AddManualPage.clickRevealSecret()
                 AddManualPage.removeLastCharacterOfSecret()
                 AddManualPage.assertSecretErrorIsNotDisplayed()
                 AddManualPage.assertSaveButtonIsEnabled()

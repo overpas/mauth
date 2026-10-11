@@ -12,17 +12,26 @@ import com.arkivanov.essenty.lifecycle.Lifecycle
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import com.atiurin.ultron.core.compose.runUltronUiTest
 import dev.zacsweers.metro.createGraphFactory
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.TestCoroutineScheduler
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlin.test.Test
 
-@OptIn(ExperimentalTestApi::class)
+@OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
 class AddManualUiTest : ComposeUiTestBase() {
 
     private val componentContext = DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED))
     private val otpDb = FakeOtpDb()
+    private val scheduler = TestCoroutineScheduler()
+    private val testDispatcher = UnconfinedTestDispatcher(scheduler)
     private val navigator = FakeAddManualNavigator()
     private val graph = createGraphFactory<AddManualGraph.Factory>()
         .create(
-            dependencies = FakeAddManualAppDependencies(otpDb = otpDb),
+            dependencies = FakeAddManualAppDependencies(
+                mainDispatcher = testDispatcher,
+                computationDispatcher = testDispatcher,
+                otpDb = otpDb,
+            ),
             rootDependencies = FakeAddManualRootDependencies(addManualNavigator = navigator),
         )
     private val componentFactory = graph.componentFactory
@@ -107,7 +116,7 @@ class AddManualUiTest : ComposeUiTestBase() {
 
                 typeEmptySecret()
 
-                assertSecretErrorIsDisplayed()
+                assertSecretErrorEquals("Enter the secret key the site shows.")
             }
         }
 
@@ -119,7 +128,9 @@ class AddManualUiTest : ComposeUiTestBase() {
 
                 typeSecret("Hello, World!")
 
-                assertSecretErrorIsDisplayed()
+                assertSecretErrorEquals(
+                    "This isn't a valid Base32 key. Base32 uses only the letters A to Z and the digits 2 to 7.",
+                )
             }
         }
 
@@ -728,6 +739,32 @@ class AddManualUiTest : ComposeUiTestBase() {
                 assertBannerIsDisplayed()
                 assertBannerTitleEquals("Couldn't save this account")
                 assertBannerBodyContains("Something went wrong.")
+            }
+        }
+
+    @Test
+    fun testIncompleteSecretErrorIsDisplayedAfterOneSecond() =
+        runUltronUiTest {
+            with(AddManualPage) {
+                setContent(component)
+
+                typeSecret("JBS")
+                scheduler.advanceTimeBy(1_001L)
+
+                assertSecretErrorEquals("This key looks incomplete. Check that you typed all of it.")
+            }
+        }
+
+    @Test
+    fun testIncompleteSecretErrorIsNotDisplayedBeforeOneSecond() =
+        runUltronUiTest {
+            with(AddManualPage) {
+                setContent(component)
+
+                typeSecret("JBS")
+                scheduler.advanceTimeBy(500L)
+
+                assertSecretErrorIsNotDisplayed()
             }
         }
 }

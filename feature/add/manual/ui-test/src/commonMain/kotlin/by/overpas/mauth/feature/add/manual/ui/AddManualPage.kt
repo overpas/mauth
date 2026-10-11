@@ -2,6 +2,7 @@ package by.overpas.mauth.feature.add.manual.ui
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -9,6 +10,8 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelected
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
 import by.overpas.mauth.core.otp.HashingAlgorithm
 import by.overpas.mauth.core.otp.OtpType
 import by.overpas.mauth.feature.add.manual.AddManualComponent
@@ -23,6 +26,7 @@ import com.atiurin.ultron.extensions.assertTextEquals
 import com.atiurin.ultron.extensions.clearText
 import com.atiurin.ultron.extensions.click
 import com.atiurin.ultron.extensions.getNodeConfigProperty
+import com.atiurin.ultron.extensions.perform
 import com.atiurin.ultron.extensions.replaceText
 import com.atiurin.ultron.extensions.scrollTo
 import com.atiurin.ultron.extensions.setSelection
@@ -142,12 +146,14 @@ object AddManualPage {
         counterField.scrollTo().clearText()
     }
 
+    @OptIn(ExperimentalTestApi::class)
     fun removeLastCharacterOfSecret() {
-        val secret = secretField
+        val length = secretField
             .scrollTo()
             .getNodeConfigProperty(SemanticsProperties.EditableText)
-            .text
-        secretField.replaceText(secret.dropLast(1))
+            .length
+        secretField.setSelection(length, length, false)
+        secretField.perform { node -> node.performKeyInput { pressKey(Key.Backspace) } }
     }
 
     fun clickSave() {
@@ -206,6 +212,11 @@ object AddManualPage {
     fun assertSecretErrorIsDisplayed() {
         secretFieldError.scrollTo()
         secretFieldError.assertIsDisplayed()
+    }
+
+    fun assertSecretErrorEquals(error: String) {
+        secretFieldError.scrollTo()
+        secretFieldError.assertTextEquals(error)
     }
 
     fun assertSecretErrorIsNotDisplayed() {
