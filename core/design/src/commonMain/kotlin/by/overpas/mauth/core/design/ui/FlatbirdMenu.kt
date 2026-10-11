@@ -3,6 +3,7 @@ package by.overpas.mauth.core.design.ui
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.runtime.Composable
@@ -19,6 +20,7 @@ fun FlatbirdMenu(
     isExpanded: Boolean,
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
+    isAnchorWidth: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = FlatbirdTheme.colors
@@ -26,9 +28,9 @@ fun FlatbirdMenu(
         DropdownMenu(
             expanded = isExpanded,
             onDismissRequest = onDismissRequest,
-            modifier = Modifier.widthIn(min = MenuMinWidth),
+            modifier = if (isAnchorWidth) Modifier.width(maxWidth) else Modifier.widthIn(min = MenuMinWidth),
             offset = DpOffset(
-                x = (maxWidth - MenuMinWidth - Dimens.space2).coerceAtLeast(Dimens.space2),
+                x = if (isAnchorWidth) 0.dp else (maxWidth - MenuMinWidth - Dimens.space2).coerceAtLeast(Dimens.space2),
                 y = Dimens.space1,
             ),
             shape = FlatbirdTheme.shapes.medium,

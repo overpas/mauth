@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Add account</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.app{--surface:#f2e9da;--surface-raised:#faf6ee;--surface-sunken:#e7dcc8;--ink:#1c1a14;--ink-secondary:#544f45;--ink-muted:#6f6859;--ink-inverse:#f2e9da;--line:#d5c9b3;--line-strong:#867d6c;--ember:#ab4a12;--ember-soft:#f8e7d6;--on-ember:#fff4ea;--error:#a32640;--error-soft:#f3d4da;--on-error:#fbf0f2;--scrim:#1c1a14a6;--focus:#ab4a12;--shadow-float:0 1px 2px #1c1a1414,0 4px 12px #1c1a141f;--shadow-sheet:0 -2px 4px #1c1a140f,0 -12px 32px #1c1a1424;--mono:"SF Mono",Menlo,"Roboto Mono","DejaVu Sans Mono",Consolas,monospace;font-family:"Helvetica Neue",Helvetica,"Nimbus Sans","Liberation Sans",Roboto,Arial,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+.app[data-theme="dark"]{--surface:#1b1914;--surface-raised:#26231d;--surface-sunken:#131210;--ink:#efe6d6;--ink-secondary:#bfb6a6;--ink-muted:#9c9384;--ink-inverse:#1b1914;--line:#3b372e;--line-strong:#7b7365;--ember:#f4a06a;--ember-soft:#42271a;--on-ember:#2b1408;--error:#ee8fa0;--error-soft:#3f1f27;--on-error:#2b0f15;--scrim:#000000a6;--focus:#f4a06a;--shadow-float:0 1px 2px #00000066,0 4px 12px #00000080;--shadow-sheet:0 -2px 4px #00000059,0 -12px 32px #00000099}
+.app button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cursor:pointer}
+.app input,.app textarea{font:inherit;color:var(--ink);margin:0}
+.app input::placeholder,.app textarea::placeholder{color:var(--ink-muted)}
+.app a{color:var(--ember);text-decoration:none}
+.app :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+</style>
+</helmet>
+<div class="app" data-theme="{{theme}}" style="width: 390px; height: 1080px; box-sizing: border-box; display: flex; flex-direction: column; background: var(--surface); position: relative; overflow: hidden">
+  <div style="height: 64px; flex: none; box-sizing: border-box; padding: 0 4px; display: flex; align-items: center; gap: 4px">
+    <a href="Main.dc.html" aria-label="Back to accounts" style="flex: none; width: 48px; height: 48px; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: var(--ink)">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"></path><path d="M11 6l-6 6 6 6"></path></svg>
+    </a>
+    <h1 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em">Add account</h1>
+  </div>
+  <p style="margin: 0; padding: 8px 16px 24px; font-size: 14px; line-height: 20px; color: var(--ink-secondary)">Type in the details a site shows when you turn on two-factor sign-in.</p>
+  <form style="padding: 0 16px 32px; display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <label for="f-name" style="font-size: 13px; line-height: 16px; font-weight: 500; letter-spacing: 0.02em">Name</label>
+      <input id="f-name" value="octocat@example.com" placeholder="e.g. you@example.com" style="height: 48px; box-sizing: border-box; padding: 0 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-raised); font-size: 16px; line-height: 24px">
+      <span style="font-size: 12px; line-height: 16px; color: var(--ink-muted)">The account these codes sign in to.</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <label for="f-issuer" style="font-size: 13px; line-height: 16px; font-weight: 500; letter-spacing: 0.02em">Issuer (optional)</label>
+      <input id="f-issuer" value="GitHub" placeholder="e.g. GitHub" style="height: 48px; box-sizing: border-box; padding: 0 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-raised); font-size: 16px; line-height: 24px">
+      <span style="font-size: 12px; line-height: 16px; color: var(--ink-muted)">The site or service. Shown above the name.</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <label for="f-secret" style="font-size: 13px; line-height: 16px; font-weight: 500; letter-spacing: 0.02em">Secret key</label>
+      <div style="position: relative">
+        <input id="f-secret" type="{{secretType}}" value="JBSWY3DPEHPK3PXP" autocomplete="off" spellcheck="false" style="width: 100%; height: 48px; box-sizing: border-box; padding: 0 52px 0 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-raised); font-size: 16px; line-height: 24px">
+        <button type="button" aria-label="{{revealLabel}}" onClick="{{toggleReveal}}" style="position: absolute; top: 4px; right: 4px; width: 40px; height: 40px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--ink-secondary)">
+          <sc-if value="{{hidden}}" hint-placeholder-val="{{true}}">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"></path><rect x="9.5" y="9.5" width="5" height="5" rx="1.5"></rect></svg>
+          </sc-if>
+          <sc-if value="{{reveal}}" hint-placeholder-val="{{false}}">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"></path><rect x="9.5" y="9.5" width="5" height="5" rx="1.5"></rect><path d="M4 4l16 16"></path></svg>
+          </sc-if>
+        </button>
+      </div>
+      <span style="font-size: 12px; line-height: 16px; color: var(--ink-muted)">The Base32 key shown beside the QR code.</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <label for="f-note" style="font-size: 13px; line-height: 16px; font-weight: 500; letter-spacing: 0.02em">Note (optional)</label>
+      <textarea id="f-note" rows="3" placeholder="Anything you want to remember about this account" style="height: 96px; box-sizing: border-box; padding: 12px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-raised); font-size: 16px; line-height: 24px; resize: none">Recovery codes are in the password manager.</textarea>
+    </div>
+    <div style="border-top: 1px solid var(--line); border-bottom: 1px solid var(--line)">
+      <button type="button" aria-expanded="{{open}}" onClick="{{toggle}}" style="width: 100%; min-height: 56px; box-sizing: border-box; padding: 12px 0; display: flex; align-items: center; gap: 12px; text-align: left">
+        <span style="flex: 1; display: flex; flex-direction: column">
+          <span style="font-size: 16px; line-height: 24px; font-weight: 600">Additional properties</span>
+          <span style="font-size: 14px; line-height: 20px; color: var(--ink-secondary)">{{summary}}</span>
+        </span>
+        <span style="flex: none; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; color: var(--ink-secondary)">
+          <sc-if value="{{open}}" hint-placeholder-val="{{true}}">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"></path></svg>
+          </sc-if>
+          <sc-if value="{{closed}}" hint-placeholder-val="{{false}}">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+          </sc-if>
+        </span>
+      </button>
+      <sc-if value="{{open}}" hint-placeholder-val="{{true}}">
+        <div style="padding: 8px 0 24px; display: flex; flex-direction: column; gap: 20px">
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <span id="l-type" style="font-size: 13px; line-height: 16px; font-weight: 500; letter-spacing: 0.02em">Type</span>
+            <div role="radiogroup" aria-labelledby="l-type" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; background: var(--surface-sunken); border-radius: 8px">
+              <sc-for list="{{types}}" as="t" hint-placeholder-count="2">
+                <button type="button" role="radio" aria-checked="{{t.checked}}" onClick="{{t.pick}}" style="height: 44px; border-radius: 4px; border: 1px solid {{t.bd}}; background: {{t.bg}}; color: {{t.fg}}; font-size: 15px; line-height: 20px; font-weight: 600">{{t.label}}</button>
+              </sc-for>
+            </div>
+            <span style="font-size: 12px; line-height: 16px; color: var(--ink-muted)">{{typeHelp}}</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <span id="l-algo" style="font-size: 13px; line-height: 16px; font-weight: 500; letter-spacing: 0.02em">Algorithm</span>
+            <div role="radiogroup" aria-labelledby="l-algo" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; background: var(--surface-sunken); border-radius: 8px">
+              <sc-for list="{{algos}}" as="t" hint-placeholder-count="3">
+                <button type="button" role="radio" aria-checked="{{t.checked}}" onClick="{{t.pick}}" style="height: 44px; border-radius: 4px; border: 1px solid {{t.bd}}; background: {{t.bg}}; color: {{t.fg}}; font-size: 15px; line-height: 20px; font-weight: 600">{{t.label}}</button>
+              </sc-for>
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+            <div style="display: flex; flex-direction: column; gap: 4px">
+              <span id="l-digits" style="font-size: 13px; line-height: 16px; font-weight: 500; letter-spacing: 0.02em">Digits</span>
+              <button type="button" aria-haspopup="listbox" aria-labelledby="l-digits" style="height: 48px; box-sizing: border-box; padding: 0 8px 0 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-raised); display: flex; align-items: center; justify-content: space-between; font-size: 16px; line-height: 24px">
+                6
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+              </button>
+            </div>
+            <sc-if value="{{isTotp}}" hint-placeholder-val="{{true}}">
+              <div style="display: flex; flex-direction: column; gap: 4px">
+                <span id="l-period" style="font-size: 13px; line-height: 16px; font-weight: 500; letter-spacing: 0.02em">Period</span>
+                <button type="button" aria-haspopup="listbox" aria-labelledby="l-period" style="height: 48px; box-sizing: border-box; padding: 0 8px 0 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-raised); display: flex; align-items: center; justify-content: space-between; font-size: 16px; line-height: 24px">
+                  30 seconds
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+                </button>
+              </div>
+            </sc-if>
+            <sc-if value="{{isHotp}}" hint-placeholder-val="{{false}}">
+              <div style="display: flex; flex-direction: column; gap: 4px">
+                <label for="f-counter" style="font-size: 13px; line-height: 16px; font-weight: 500; letter-spacing: 0.02em">Counter</label>
+                <input id="f-counter" value="0" style="width: 100%; height: 48px; box-sizing: border-box; padding: 0 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-raised); font-size: 16px; line-height: 24px; font-variant-numeric: tabular-nums">
+              </div>
+            </sc-if>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+  </form>
+  <div style="margin-top: auto; padding: 12px 16px 28px; border-top: 1px solid var(--line); background: var(--surface)">
+    <a href="Main.dc.html" style="height: 48px; border-radius: 8px; background: var(--ink); color: var(--ink-inverse); display: flex; align-items: center; justify-content: center; padding: 0 20px; font-size: 16px; line-height: 20px; font-weight: 600">Save account</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"expanded":{"editor":"boolean","default":true},"type":{"editor":"enum","options":["totp","hotp"],"default":"totp"},"$preview":{"width":390,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.state || {};
+    const open = s.open ?? (this.props.expanded ?? true);
+    const type = s.type ?? (this.props.type ?? 'totp');
+    const algo = s.algo ?? 'SHA-1';
+    const reveal = s.reveal ?? false;
+    const on = { bg: 'var(--surface-raised)', fg: 'var(--ember)', bd: 'var(--line-strong)' };
+    const off = { bg: 'transparent', fg: 'var(--ink-secondary)', bd: 'transparent' };
+    const isTotp = type === 'totp';
+    return {
+      theme: this.props.theme ?? 'light',
+      open, closed: !open, isTotp, isHotp: !isTotp,
+      reveal, hidden: !reveal, secretType: reveal ? 'text' : 'password',
+      revealLabel: reveal ? 'Hide secret key' : 'Show secret key',
+      toggle: () => this.setState({ open: !open }),
+      toggleReveal: () => this.setState({ reveal: !reveal }),
+      types: [
+        { label: 'TOTP', checked: isTotp, ...(isTotp ? on : off), pick: () => this.setState({ type: 'totp' }) },
+        { label: 'HOTP', checked: !isTotp, ...(!isTotp ? on : off), pick: () => this.setState({ type: 'hotp' }) }
+      ],
+      algos: ['SHA-1', 'SHA-256', 'SHA-512'].map((a) => ({ label: a, checked: a === algo, ...(a === algo ? on : off), pick: () => this.setState({ algo: a }) })),
+      typeHelp: isTotp ? 'Time-based: a new code every period. Most sites use this.' : 'Counter-based: a new code each time you ask for one.',
+      summary: isTotp ? 'TOTP · ' + algo + ' · 6 digits · 30 s' : 'HOTP · ' + algo + ' · 6 digits'
+    };
+  }
+}
+</script>
+</body>
+</html>

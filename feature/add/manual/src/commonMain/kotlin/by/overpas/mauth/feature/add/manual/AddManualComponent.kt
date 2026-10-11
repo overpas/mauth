@@ -5,6 +5,8 @@ import by.overpas.mauth.core.arch.instanceScope
 import by.overpas.mauth.core.otp.HashingAlgorithm
 import by.overpas.mauth.core.otp.OtpType
 import com.arkivanov.decompose.ComponentContext
+import com.arkivanov.essenty.instancekeeper.InstanceKeeper
+import com.arkivanov.essenty.instancekeeper.getOrCreate
 import com.arkivanov.essenty.lifecycle.doOnCreate
 import com.arkivanov.mvikotlin.core.instancekeeper.getStore
 import com.arkivanov.mvikotlin.extensions.coroutines.labels
@@ -15,10 +17,11 @@ import dev.zacsweers.metro.AssistedInject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlin.time.Duration
 
 interface AddManualComponent : AddManualFieldEditing {
@@ -27,7 +30,11 @@ interface AddManualComponent : AddManualFieldEditing {
 
     fun onAdditionalPropertiesClick()
 
+    fun onSecretRevealClick()
+
     fun onSaveClick()
+
+    fun onBackClick()
 
     interface Factory {
 
@@ -44,15 +51,26 @@ internal class DefaultAddManualComponent(
 ) : AddManualComponent,
     ComponentContext by componentContext {
 
+    private val savedInput = stateKeeper.consume(SAVED_INPUT_KEY, AddManualSavedInput.serializer())
+
     private val store = instanceKeeper.getStore {
-        storeFactory.create()
+        storeFactory.create(savedInput)
     }
 
-    override val state: StateFlow<AddManualState> = store.stateFlow
-        .map(::AddManualState)
+    private val secretReveal = instanceKeeper.getOrCreate { SecretReveal() }
+
+    override val state: StateFlow<AddManualState> = combine(
+        store.stateFlow,
+        secretReveal.revealed,
+    ) { storeState, isSecretRevealed ->
+        AddManualState(storeState).copy(isSecretRevealed = isSecretRevealed)
+    }
         .stateIn(instanceScope, componentSharing, AddManualState())
 
     init {
+        stateKeeper.register(SAVED_INPUT_KEY, AddManualSavedInput.serializer()) {
+            AddManualSavedInput(store.state)
+        }
         lifecycle.doOnCreate {
             store.labels
                 .onEach(::handleLabel)
@@ -63,7 +81,11 @@ internal class DefaultAddManualComponent(
     private fun handleLabel(label: AddManualStore.Label) {
         when (label) {
             AddManualStore.Label.OnSaved -> {
-                navigator.navigateToMainMenu()
+                navigator.navigateBack()
+            }
+
+            AddManualStore.Label.NavigateBack -> {
+                navigator.navigateBack()
             }
         }
     }
@@ -100,7 +122,7 @@ internal class DefaultAddManualComponent(
         store.accept(AddManualStore.Intent.OnPeriodChange(period))
     }
 
-    override fun onCounterChanged(counter: Long?) {
+    override fun onCounterChanged(counter: Long) {
         store.accept(AddManualStore.Intent.OnCounterChange(counter))
     }
 
@@ -108,8 +130,26 @@ internal class DefaultAddManualComponent(
         store.accept(AddManualStore.Intent.OnDigitsChange(digits))
     }
 
+    override fun onSecretRevealClick() {
+        secretReveal.revealed.update { !it }
+    }
+
     override fun onSaveClick() {
         store.accept(AddManualStore.Intent.OnSaveClick)
+    }
+
+    override fun onBackClick() {
+        store.accept(AddManualStore.Intent.OnBackClick)
+    }
+
+    private companion object {
+
+        const val SAVED_INPUT_KEY = "AddManualSavedInput"
+    }
+
+    private class SecretReveal : InstanceKeeper.Instance {
+
+        val revealed = MutableStateFlow(false)
     }
 
     @AssistedFactory
@@ -147,12 +187,18 @@ class PreviewAddManualComponent : AddManualComponent {
     override fun onPeriodChanged(period: Duration) =
         Unit
 
-    override fun onCounterChanged(counter: Long?) =
+    override fun onCounterChanged(counter: Long) =
         Unit
 
     override fun onDigitsChanged(digits: Int) =
         Unit
 
+    override fun onSecretRevealClick() =
+        Unit
+
     override fun onSaveClick() =
+        Unit
+
+    override fun onBackClick() =
         Unit
 }

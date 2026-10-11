@@ -1,6 +1,7 @@
 package by.overpas.mauth.feature.add.manual.handlers
 
 import by.overpas.mauth.core.arch.mvi.TestSafeCoroutineExecutorScope
+import by.overpas.mauth.feature.add.manual.AddManualStore.Action
 import by.overpas.mauth.feature.add.manual.AddManualStore.Intent
 import by.overpas.mauth.feature.add.manual.AddManualStore.Label
 import by.overpas.mauth.feature.add.manual.AddManualStore.Message
@@ -16,13 +17,12 @@ internal class OnNameChangeHandlerTest {
 
     private val stateFlow = MutableStateFlow(State())
     private val testDispatcher = StandardTestDispatcher()
-    private val testSafeCoroutineExecutorScope = TestSafeCoroutineExecutorScope<State, Message, Nothing, Label>(
+    private val testSafeCoroutineExecutorScope = TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
         stateFlow = stateFlow,
         context = testDispatcher,
     )
-    private val nameValidator = NameValidator()
     private val sut = OnNameChangeHandler(
-        nameValidator = nameValidator,
+        nameValidator = NameValidator(),
     )
 
     @Test
@@ -48,7 +48,7 @@ internal class OnNameChangeHandlerTest {
         }
 
     @Test
-    fun `Message NameErrorChanged Empty dispatched when name is empty`() =
+    fun `emptied name dispatches the Empty error`() =
         with(testSafeCoroutineExecutorScope) {
             val expected = Message.NameErrorChanged(NameError.Empty)
 
@@ -56,5 +56,16 @@ internal class OnNameChangeHandlerTest {
             testDispatcher.scheduler.runCurrent()
 
             assertContains(dispatchedMessages, expected)
+        }
+
+    @Test
+    fun `input check is forwarded`() =
+        with(testSafeCoroutineExecutorScope) {
+            val expected = Action.CheckInput
+
+            sut.runWith(Intent.OnNameChange("GitHub"))
+            testDispatcher.scheduler.runCurrent()
+
+            assertContains(forwardedActions, expected)
         }
 }

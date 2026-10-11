@@ -6,12 +6,22 @@ import dev.zacsweers.metro.Inject
 @Inject
 internal class SecretValidator {
 
-    fun validate(secret: String): SecretError? =
-        if (secret.isBlank()) {
+    fun validate(secret: String): SecretError? {
+        val normalized = secret.normalizeSecret()
+        return if (normalized.isEmpty()) {
             SecretError.Empty
-        } else if (runCatching { secret.base32DecodeNoPadding() }.isFailure) {
+        } else if (runCatching { normalized.base32DecodeNoPadding() }.isSuccess) {
+            null
+        } else if (normalized.any { char -> char !in BASE32_LETTERS && char !in BASE32_DIGITS }) {
             SecretError.InvalidBase32
         } else {
-            null
+            SecretError.Incomplete
         }
+    }
+
+    private companion object {
+
+        val BASE32_LETTERS = 'A'..'Z'
+        val BASE32_DIGITS = '2'..'7'
+    }
 }

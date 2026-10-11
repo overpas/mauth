@@ -1,6 +1,7 @@
 package by.overpas.mauth.feature.add.manual.handlers
 
 import by.overpas.mauth.core.arch.mvi.TestSafeCoroutineExecutorScope
+import by.overpas.mauth.feature.add.manual.AddManualStore.Action
 import by.overpas.mauth.feature.add.manual.AddManualStore.Intent
 import by.overpas.mauth.feature.add.manual.AddManualStore.Label
 import by.overpas.mauth.feature.add.manual.AddManualStore.Message
@@ -11,18 +12,18 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlin.test.Test
 import kotlin.test.assertContains
+import kotlin.test.assertEquals
 
 internal class OnSecretChangeHandlerTest {
 
     private val stateFlow = MutableStateFlow(State())
     private val testDispatcher = StandardTestDispatcher()
-    private val testSafeCoroutineExecutorScope = TestSafeCoroutineExecutorScope<State, Message, Nothing, Label>(
+    private val testSafeCoroutineExecutorScope = TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
         stateFlow = stateFlow,
         context = testDispatcher,
     )
-    private val secretValidator = SecretValidator()
     private val sut = OnSecretChangeHandler(
-        secretValidator = secretValidator,
+        secretValidator = SecretValidator(),
     )
 
     @Test
@@ -37,7 +38,7 @@ internal class OnSecretChangeHandlerTest {
         }
 
     @Test
-    fun `Message OnSecretErrorChange Empty dispatched when secret is empty`() =
+    fun `emptied secret dispatches Empty`() =
         with(testSafeCoroutineExecutorScope) {
             val expected = Message.SecretErrorChanged(SecretError.Empty)
 
@@ -48,7 +49,7 @@ internal class OnSecretChangeHandlerTest {
         }
 
     @Test
-    fun `Message OnSecretErrorChange InvalidBase32 dispatched when secret is invalid`() =
+    fun `bad character dispatches InvalidBase32`() =
         with(testSafeCoroutineExecutorScope) {
             val expected = Message.SecretErrorChanged(SecretError.InvalidBase32)
 
@@ -56,5 +57,40 @@ internal class OnSecretChangeHandlerTest {
             testDispatcher.scheduler.runCurrent()
 
             assertContains(dispatchedMessages, expected)
+        }
+
+    @Test
+    fun `complete secret dispatches no error`() =
+        with(testSafeCoroutineExecutorScope) {
+            val expected = Message.SecretErrorChanged(null)
+
+            sut.runWith(Intent.OnSecretChange("JBSWY3DPEHPK3PXP"))
+            testDispatcher.scheduler.runCurrent()
+
+            assertContains(dispatchedMessages, expected)
+        }
+
+    @Test
+    fun `incomplete secret dispatches no error and forwards the length check`() =
+        with(testSafeCoroutineExecutorScope) {
+            val expected = listOf(Message.SecretErrorChanged(null)) to listOf(Action.CheckSecretLength("JBS"))
+
+            sut.runWith(Intent.OnSecretChange("JBS"))
+            testDispatcher.scheduler.runCurrent()
+            val actual = dispatchedMessages.filterIsInstance<Message.SecretErrorChanged>() to
+                forwardedActions.filterIsInstance<Action.CheckSecretLength>()
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `input check is forwarded`() =
+        with(testSafeCoroutineExecutorScope) {
+            val expected = Action.CheckInput
+
+            sut.runWith(Intent.OnSecretChange("JBSWY3DPEHPK3PXP"))
+            testDispatcher.scheduler.runCurrent()
+
+            assertContains(forwardedActions, expected)
         }
 }

@@ -35,10 +35,10 @@ internal class RootAddManualNavigatorTest {
     }
 
     @Test
-    fun `navigateToMainMenu returns to Accounts in RootNavigator`() {
+    fun `navigateBack returns to Accounts in RootNavigator`() {
         accountsNavigator.navigateToAddManually()
 
-        sut.navigateToMainMenu()
+        sut.navigateBack()
         val actual = rootNavigator.stack.value
             .active
             .instance
@@ -47,10 +47,10 @@ internal class RootAddManualNavigatorTest {
     }
 
     @Test
-    fun `navigateToMainMenu leaves a single entry on the stack`() {
+    fun `navigateBack leaves a single entry on the stack`() {
         accountsNavigator.navigateToAddManually()
 
-        sut.navigateToMainMenu()
+        sut.navigateBack()
         val actual = rootNavigator.stack.value
             .items
             .size

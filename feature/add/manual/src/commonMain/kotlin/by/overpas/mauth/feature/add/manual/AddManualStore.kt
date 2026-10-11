@@ -16,18 +16,35 @@ internal object AddManualStore {
     internal val reducer = Reducer<State, Message> { msg ->
         when (msg) {
             is Message.NameChanged -> copy(name = msg.name)
+
             is Message.NameErrorChanged -> copy(nameError = msg.error)
+
             is Message.IssuerChanged -> copy(issuer = msg.issuer)
+
             is Message.SecretChanged -> copy(secret = msg.secret)
+
             is Message.SecretErrorChanged -> copy(secretError = msg.error)
+
             is Message.NoteChanged -> copy(note = msg.note)
+
             is Message.ToggleAdditionalProperties -> copy(areAdditionalPropertiesShown = !areAdditionalPropertiesShown)
+
             is Message.TypeChanged -> copy(type = msg.type)
+
             is Message.HashingAlgorithmChanged -> copy(hashingAlgorithm = msg.hashingAlgorithm)
+
             is Message.PeriodChanged -> copy(period = msg.period)
+
             is Message.CounterChanged -> copy(counter = msg.counter)
-            is Message.CounterErrorChanged -> copy(counterError = msg.error)
+
             is Message.DigitsChanged -> copy(digits = msg.digits)
+
+            is Message.SaveFailed -> copy(failedSaveCount = failedSaveCount + 1)
+
+            is Message.InputChecked -> copy(
+                isSaveEnabled = msg.isSaveEnabled,
+                isRequiredInputMissing = msg.isRequiredInputMissing,
+            )
         }
     }
 
@@ -49,16 +66,27 @@ internal object AddManualStore {
 
         data class OnPeriodChange(val period: Duration) : Intent
 
-        data class OnCounterChange(val counter: Long?) : Intent
+        data class OnCounterChange(val counter: Long) : Intent
 
         data class OnDigitsChange(val digits: Int) : Intent
 
         data object OnSaveClick : Intent
+
+        data object OnBackClick : Intent
+    }
+
+    internal sealed interface Action {
+
+        data object CheckInput : Action
+
+        data class CheckSecretLength(val secret: String) : Action
     }
 
     sealed interface Label {
 
         data object OnSaved : Label
+
+        data object NavigateBack : Label
     }
 
     internal sealed interface Message {
@@ -83,11 +111,16 @@ internal object AddManualStore {
 
         data class PeriodChanged(val period: Duration) : Message
 
-        data class CounterChanged(val counter: Long?) : Message
-
-        data class CounterErrorChanged(val error: CounterError?) : Message
+        data class CounterChanged(val counter: Long) : Message
 
         data class DigitsChanged(val digits: Int) : Message
+
+        data object SaveFailed : Message
+
+        data class InputChecked(
+            val isSaveEnabled: Boolean,
+            val isRequiredInputMissing: Boolean,
+        ) : Message
     }
 
     data class State(
@@ -101,19 +134,12 @@ internal object AddManualStore {
         val type: OtpType = OtpType.TOTP,
         val hashingAlgorithm: HashingAlgorithm = HashingAlgorithm.SHA1,
         val period: Duration = 30.seconds,
-        val counter: Long? = 0L,
-        val counterError: CounterError? = null,
+        val counter: Long = 0L,
         val digits: Int = 6,
-    ) {
-
-        val isSaveEnabled: Boolean
-            get() = name.isNotBlank() && nameError == null &&
-                secret.isNotBlank() && secretError == null &&
-                when (type) {
-                    OtpType.HOTP -> counter != null && counterError == null
-                    OtpType.TOTP -> true
-                }
-    }
+        val failedSaveCount: Int = 0,
+        val isSaveEnabled: Boolean = false,
+        val isRequiredInputMissing: Boolean = true,
+    )
 
     @Inject
     @ContributesBinding(AddManualScope::class)
@@ -122,10 +148,10 @@ internal object AddManualStore {
         private val executorFactory: AddManualExecutorFactory,
     ) : AddManualStoreFactory {
 
-        override fun create(): Store<Intent, State, Label> =
+        override fun create(savedInput: AddManualSavedInput?): Store<Intent, State, Label> =
             storeFactory.create(
                 name = "AddManualStore",
-                initialState = State(),
+                initialState = savedInput?.toState() ?: State(),
                 executorFactory = executorFactory,
                 reducer = reducer,
             )

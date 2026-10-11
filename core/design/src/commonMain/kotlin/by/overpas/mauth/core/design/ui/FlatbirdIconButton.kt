@@ -28,6 +28,7 @@ fun FlatbirdIconButton(
     Box(
         modifier = modifier
             .size(buttonSize)
+            .focusRing(color = FlatbirdTheme.colors.focus, shape = FlatbirdTheme.shapes.full)
             .clip(FlatbirdTheme.shapes.full)
             .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,

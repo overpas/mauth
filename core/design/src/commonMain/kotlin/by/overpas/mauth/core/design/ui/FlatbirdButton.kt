@@ -12,11 +12,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import by.overpas.mauth.core.design.theme.Dimens
 import by.overpas.mauth.core.design.theme.FlatbirdTheme
 import org.jetbrains.compose.resources.DrawableResource
+
+private const val DISABLED_ALPHA = 0.45f
 
 private val ButtonIconSize = Dimens.icon - Dimens.spaceHalf
 
@@ -27,6 +30,7 @@ fun FlatbirdButton(
     modifier: Modifier = Modifier,
     variant: FlatbirdButtonVariant = FlatbirdButtonVariant.Primary,
     icon: DrawableResource? = null,
+    enabled: Boolean = true,
 ) {
     val colors = FlatbirdTheme.colors
     val shape = FlatbirdTheme.shapes.medium
@@ -48,10 +52,12 @@ fun FlatbirdButton(
         modifier = modifier
             .fillMaxWidth()
             .height(Dimens.controlLarge)
+            .focusRing(color = colors.focus, shape = shape)
+            .alpha(if (enabled) 1f else DISABLED_ALPHA)
             .clip(shape)
             .background(fill)
             .border(border, shape)
-            .clickable(role = Role.Button, onClick = onClick)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = Dimens.space5),
         horizontalArrangement = Arrangement.spacedBy(Dimens.space2, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,

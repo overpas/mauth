@@ -2,6 +2,7 @@ package by.overpas.mauth.feature.add.manual.handlers
 
 import by.overpas.mauth.core.arch.mvi.IntentHandler
 import by.overpas.mauth.core.arch.mvi.SafeCoroutineExecutorScope
+import by.overpas.mauth.feature.add.manual.AddManualStore.Action
 import by.overpas.mauth.feature.add.manual.AddManualStore.Intent
 import by.overpas.mauth.feature.add.manual.AddManualStore.Label
 import by.overpas.mauth.feature.add.manual.AddManualStore.Message
@@ -11,9 +12,9 @@ import kotlinx.coroutines.launch
 
 @Inject
 internal class OnAdditionalPropertiesClickHandler :
-    IntentHandler<State, Message, Nothing, Label, Intent.OnAdditionalPropertiesClick> {
+    IntentHandler<State, Message, Action, Label, Intent.OnAdditionalPropertiesClick> {
 
-    override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(
+    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Intent.OnAdditionalPropertiesClick,
     ) {
         launch {

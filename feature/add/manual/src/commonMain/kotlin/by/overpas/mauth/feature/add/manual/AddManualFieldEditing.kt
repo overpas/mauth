@@ -20,7 +20,7 @@ interface AddManualFieldEditing {
 
     fun onPeriodChanged(period: Duration)
 
-    fun onCounterChanged(counter: Long?)
+    fun onCounterChanged(counter: Long)
 
     fun onDigitsChanged(digits: Int)
 }

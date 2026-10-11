@@ -2,24 +2,31 @@ package by.overpas.mauth.feature.add.manual.handlers
 
 import by.overpas.mauth.core.arch.mvi.IntentHandler
 import by.overpas.mauth.core.arch.mvi.SafeCoroutineExecutorScope
+import by.overpas.mauth.feature.add.manual.AddManualStore.Action
 import by.overpas.mauth.feature.add.manual.AddManualStore.Intent
 import by.overpas.mauth.feature.add.manual.AddManualStore.Label
 import by.overpas.mauth.feature.add.manual.AddManualStore.Message
 import by.overpas.mauth.feature.add.manual.AddManualStore.State
+import by.overpas.mauth.feature.add.manual.SecretError
 import by.overpas.mauth.feature.add.manual.SecretValidator
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.launch
 
 @Inject
 internal class OnSecretChangeHandler(private val secretValidator: SecretValidator) :
-    IntentHandler<State, Message, Nothing, Label, Intent.OnSecretChange> {
+    IntentHandler<State, Message, Action, Label, Intent.OnSecretChange> {
 
-    override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(event: Intent.OnSecretChange) {
+    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(event: Intent.OnSecretChange) {
         launch {
-            val newSecret = event.secret
-            safeDispatch(Message.SecretChanged(newSecret))
-            val error = secretValidator.validate(newSecret)
-            safeDispatch(Message.SecretErrorChanged(error))
+            safeDispatch(Message.SecretChanged(event.secret))
+            val error = secretValidator.validate(event.secret)
+            if (error == SecretError.Incomplete) {
+                safeDispatch(Message.SecretErrorChanged(null))
+                safeForward(Action.CheckSecretLength(event.secret))
+            } else {
+                safeDispatch(Message.SecretErrorChanged(error))
+            }
+            safeForward(Action.CheckInput)
         }
     }
 }

@@ -3,6 +3,7 @@ package by.overpas.mauth.feature.add.manual.ui
 import androidx.compose.ui.test.ExperimentalTestApi
 import by.overpas.mauth.core.ui.test.ComposeUiTestBase
 import by.overpas.mauth.feature.add.manual.FakeAddManualAppDependencies
+import by.overpas.mauth.feature.add.manual.FakeAddManualNavigator
 import by.overpas.mauth.feature.add.manual.FakeAddManualRootDependencies
 import by.overpas.mauth.feature.add.manual.FakeOtpDb
 import by.overpas.mauth.feature.add.manual.di.AddManualGraph
@@ -11,17 +12,27 @@ import com.arkivanov.essenty.lifecycle.Lifecycle
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import com.atiurin.ultron.core.compose.runUltronUiTest
 import dev.zacsweers.metro.createGraphFactory
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.TestCoroutineScheduler
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlin.test.Test
 
-@OptIn(ExperimentalTestApi::class)
+@OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
 class AddManualUiTest : ComposeUiTestBase() {
 
     private val componentContext = DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED))
     private val otpDb = FakeOtpDb()
+    private val scheduler = TestCoroutineScheduler()
+    private val testDispatcher = UnconfinedTestDispatcher(scheduler)
+    private val navigator = FakeAddManualNavigator()
     private val graph = createGraphFactory<AddManualGraph.Factory>()
         .create(
-            dependencies = FakeAddManualAppDependencies(otpDb = otpDb),
-            rootDependencies = FakeAddManualRootDependencies(),
+            dependencies = FakeAddManualAppDependencies(
+                mainDispatcher = testDispatcher,
+                computationDispatcher = testDispatcher,
+                otpDb = otpDb,
+            ),
+            rootDependencies = FakeAddManualRootDependencies(addManualNavigator = navigator),
         )
     private val componentFactory = graph.componentFactory
     private val component = componentFactory.create(componentContext)
@@ -93,31 +104,45 @@ class AddManualUiTest : ComposeUiTestBase() {
 
                 typeSecret("JBSWY3DPFQQHO33SNRSCC")
 
-                assertSecretEquals("*********************")
+                assertSecretIsHidden()
             }
         }
 
     @Test
-    fun testSecretErrorWhenEmptySecretTyped() =
+    fun testSecretErrorWhenSecretIsEmptied() =
         runUltronUiTest {
             with(AddManualPage) {
                 setContent(component)
 
                 typeEmptySecret()
 
-                assertSecretErrorIsDisplayed()
+                assertSecretErrorEquals("Enter the secret key the site shows.")
             }
         }
 
     @Test
-    fun testSecretErrorWhenInvalidSecretTyped() =
+    fun testSecretErrorWhenSecretHasBadCharacter() =
         runUltronUiTest {
             with(AddManualPage) {
                 setContent(component)
 
                 typeSecret("Hello, World!")
 
-                assertSecretErrorIsDisplayed()
+                assertSecretErrorEquals(
+                    "This isn't a valid Base32 key. Base32 uses only the letters A to Z and the digits 2 to 7.",
+                )
+            }
+        }
+
+    @Test
+    fun testNoSecretErrorWhenSecretIsComplete() =
+        runUltronUiTest {
+            with(AddManualPage) {
+                setContent(component)
+
+                typeSecret("JBSWY3DPFQQHO33SNRSCC")
+
+                assertSecretErrorIsNotDisplayed()
             }
         }
 
@@ -140,7 +165,6 @@ class AddManualUiTest : ComposeUiTestBase() {
                 setContent(component)
 
                 clickAdditionalProperties()
-                clickType()
                 clickHotpType()
 
                 assertOnlyHotpAdditionalFieldsAreDisplayed()
@@ -148,32 +172,32 @@ class AddManualUiTest : ComposeUiTestBase() {
         }
 
     @Test
-    fun testTypeMenuCollapsedBeforeTypeFieldClicked() =
+    fun testTotpTypeIsSelectedByDefault() =
         runUltronUiTest {
             with(AddManualPage) {
                 setContent(component)
 
                 clickAdditionalProperties()
 
-                assertTypeMenuCollapsed()
+                assertTotpTypeIsSelected()
             }
         }
 
     @Test
-    fun testTypeMenuExpandedWhenTypeFieldClicked() =
+    fun testHotpTypeIsSelectedWhenHotpClicked() =
         runUltronUiTest {
             with(AddManualPage) {
                 setContent(component)
 
                 clickAdditionalProperties()
-                clickType()
+                clickHotpType()
 
-                assertTypeMenuExpanded()
+                assertHotpTypeIsSelected()
             }
         }
 
     @Test
-    fun testNameErrorWhenEmptyNameTyped() =
+    fun testNameErrorWhenNameIsEmptied() =
         runUltronUiTest {
             with(AddManualPage) {
                 setContent(component)
@@ -324,7 +348,6 @@ class AddManualUiTest : ComposeUiTestBase() {
                 setContent(component)
 
                 clickAdditionalProperties()
-                clickType()
                 clickHotpType()
                 typeCounter("5")
 
@@ -333,18 +356,30 @@ class AddManualUiTest : ComposeUiTestBase() {
         }
 
     @Test
-    fun testNoCounterErrorWhenCounterInRangeTyped() =
+    fun testLargestCounterIsAccepted() =
         runUltronUiTest {
             with(AddManualPage) {
                 setContent(component)
 
                 clickAdditionalProperties()
-                clickType()
                 clickHotpType()
                 typeCounter("2147483647")
 
                 assertCounterEquals("2147483647")
-                assertCounterErrorIsNotDisplayed()
+            }
+        }
+
+    @Test
+    fun testCounterIsNotUpdatedWhenAboveLargestTyped() =
+        runUltronUiTest {
+            with(AddManualPage) {
+                setContent(component)
+
+                clickAdditionalProperties()
+                clickHotpType()
+                typeCounter("2147483648")
+
+                assertCounterEquals("0")
             }
         }
 
@@ -355,12 +390,10 @@ class AddManualUiTest : ComposeUiTestBase() {
                 setContent(component)
 
                 clickAdditionalProperties()
-                clickType()
                 clickHotpType()
                 typeCounter("abc")
 
                 assertCounterEquals("0")
-                assertCounterErrorIsNotDisplayed()
             }
         }
 
@@ -371,46 +404,25 @@ class AddManualUiTest : ComposeUiTestBase() {
                 setContent(component)
 
                 clickAdditionalProperties()
-                clickType()
                 clickHotpType()
                 insertIntoCounter("a")
 
                 assertCounterEquals("0")
-                assertCounterErrorIsNotDisplayed()
             }
         }
 
     @Test
-    fun testCounterIsEmptiedWhenCleared() =
+    fun testCounterShowsZeroWhenCleared() =
         runUltronUiTest {
             with(AddManualPage) {
                 setContent(component)
 
                 clickAdditionalProperties()
-                clickType()
                 clickHotpType()
-                clearCounter()
-
-                assertCounterIsEmpty()
-                assertCounterErrorIsDisplayed()
-            }
-        }
-
-    @Test
-    fun testCounterErrorIsClearedWhenDigitTypedAfterClearing() =
-        runUltronUiTest {
-            with(AddManualPage) {
-                setContent(component)
-
-                clickAdditionalProperties()
-                clickType()
-                clickHotpType()
-                clearCounter()
-                assertCounterErrorIsDisplayed()
                 typeCounter("5")
+                clearCounter()
 
-                assertCounterEquals("5")
-                assertCounterErrorIsNotDisplayed()
+                assertCounterEquals("0")
             }
         }
 
@@ -421,12 +433,10 @@ class AddManualUiTest : ComposeUiTestBase() {
                 setContent(component)
 
                 clickAdditionalProperties()
-                clickType()
                 clickHotpType()
                 typeCounter("-1")
 
                 assertCounterEquals("0")
-                assertCounterErrorIsNotDisplayed()
             }
         }
 
@@ -437,12 +447,10 @@ class AddManualUiTest : ComposeUiTestBase() {
                 setContent(component)
 
                 clickAdditionalProperties()
-                clickType()
                 clickHotpType()
                 typeCounter("1.5")
 
                 assertCounterEquals("0")
-                assertCounterErrorIsNotDisplayed()
             }
         }
 
@@ -453,12 +461,10 @@ class AddManualUiTest : ComposeUiTestBase() {
                 setContent(component)
 
                 clickAdditionalProperties()
-                clickType()
                 clickHotpType()
                 typeCounter("007")
 
                 assertCounterEquals("7")
-                assertCounterErrorIsNotDisplayed()
             }
         }
 
@@ -469,12 +475,10 @@ class AddManualUiTest : ComposeUiTestBase() {
                 setContent(component)
 
                 clickAdditionalProperties()
-                clickType()
                 clickHotpType()
                 insertIntoCounter("5")
 
                 assertCounterEquals("50")
-                assertCounterErrorIsNotDisplayed()
             }
         }
 
@@ -485,45 +489,10 @@ class AddManualUiTest : ComposeUiTestBase() {
                 setContent(component)
 
                 clickAdditionalProperties()
-                clickType()
                 clickHotpType()
                 insertAtEndOfCounter("5")
 
                 assertCounterEquals("5")
-                assertCounterErrorIsNotDisplayed()
-            }
-        }
-
-    @Test
-    fun testCounterErrorWhenCounterTooLargeForIntTyped() =
-        runUltronUiTest {
-            with(AddManualPage) {
-                setContent(component)
-
-                clickAdditionalProperties()
-                clickType()
-                clickHotpType()
-                typeCounter("2147483648")
-
-                assertCounterErrorIsDisplayed()
-                assertCounterErrorMentions("2147483647")
-            }
-        }
-
-    @Test
-    fun testCounterErrorIsClearedWhenCounterBecomesValid() =
-        runUltronUiTest {
-            with(AddManualPage) {
-                setContent(component)
-
-                clickAdditionalProperties()
-                clickType()
-                clickHotpType()
-                typeCounter("2147483648")
-                assertCounterErrorIsDisplayed()
-                typeCounter("5")
-
-                assertCounterErrorIsNotDisplayed()
             }
         }
 
@@ -538,29 +507,42 @@ class AddManualUiTest : ComposeUiTestBase() {
         }
 
     @Test
-    fun testSaveButtonIsDisabledOnOpen() =
+    fun testSaveButtonIsNotEnabledOnOpen() =
         runUltronUiTest {
             with(AddManualPage) {
                 setContent(component)
 
-                assertSaveButtonIsDisabled()
+                assertSaveButtonIsNotEnabled()
             }
         }
 
     @Test
-    fun testSaveButtonIsDisabledWhenOnlyNameTyped() =
+    fun testSaveHintIsDisplayedOnOpenWithNoErrors() =
+        runUltronUiTest {
+            with(AddManualPage) {
+                setContent(component)
+
+                assertSaveHintIsDisplayed()
+                assertNameErrorIsNotDisplayed()
+                assertSecretErrorIsNotDisplayed()
+            }
+        }
+
+    @Test
+    fun testSaveButtonIsNotEnabledWhenOnlyNameTyped() =
         runUltronUiTest {
             with(AddManualPage) {
                 setContent(component)
 
                 typeName("GitHub")
 
-                assertSaveButtonIsDisabled()
+                assertSaveButtonIsNotEnabled()
+                assertSaveHintIsDisplayed()
             }
         }
 
     @Test
-    fun testSaveButtonIsDisabledWhenInvalidSecretTyped() =
+    fun testSaveButtonIsNotEnabledWhenInvalidSecretTyped() =
         runUltronUiTest {
             with(AddManualPage) {
                 setContent(component)
@@ -568,7 +550,22 @@ class AddManualUiTest : ComposeUiTestBase() {
                 typeName("GitHub")
                 typeSecret("Hello, World!")
 
-                assertSaveButtonIsDisabled()
+                assertSaveButtonIsNotEnabled()
+            }
+        }
+
+    @Test
+    fun testSaveButtonIsNotEnabledWhenNameIsEmptied() =
+        runUltronUiTest {
+            with(AddManualPage) {
+                setContent(component)
+
+                typeName("GitHub")
+                typeSecret("JBSWY3DPFQQHO33SNRSCC")
+                typeEmptyName()
+
+                assertSaveButtonIsNotEnabled()
+                assertNameErrorIsDisplayed()
             }
         }
 
@@ -582,6 +579,7 @@ class AddManualUiTest : ComposeUiTestBase() {
                 typeSecret("JBSWY3DPFQQHO33SNRSCC")
 
                 assertSaveButtonIsEnabled()
+                assertSaveHintIsNotDisplayed()
             }
         }
 
@@ -593,7 +591,6 @@ class AddManualUiTest : ComposeUiTestBase() {
 
                 typeName("GitHub")
                 typeSecret("JBSWY3DPFQQHO33SNRSCC")
-                assertSaveButtonIsEnabled()
                 clickSave()
 
                 waitUntil { otpDb.otpInfos.size == 1 }
@@ -601,41 +598,173 @@ class AddManualUiTest : ComposeUiTestBase() {
         }
 
     @Test
-    fun testHashingAlgorithmMenuCollapsedBeforeHashingAlgorithmFieldClicked() =
+    fun testSha1HashingAlgorithmIsSelectedByDefault() =
         runUltronUiTest {
             with(AddManualPage) {
                 setContent(component)
 
                 clickAdditionalProperties()
 
-                assertHashingAlgorithmMenuCollapsed()
+                assertSha1HashingAlgorithmIsSelected()
             }
         }
 
     @Test
-    fun testHashingAlgorithmMenuExpandedWhenHashingAlgorithmFieldClicked() =
+    fun testSha256HashingAlgorithmIsSelectedWhenClicked() =
         runUltronUiTest {
             with(AddManualPage) {
                 setContent(component)
 
                 clickAdditionalProperties()
-                clickHashingAlgorithm()
-
-                assertHashingAlgorithmMenuExpanded()
-            }
-        }
-
-    @Test
-    fun testHashingAlgorithmMenuCollapsedWhenHashingAlgorithmSelected() =
-        runUltronUiTest {
-            with(AddManualPage) {
-                setContent(component)
-
-                clickAdditionalProperties()
-                clickHashingAlgorithm()
                 clickSha256HashingAlgorithm()
 
-                assertHashingAlgorithmMenuCollapsed()
+                assertSha256HashingAlgorithmIsSelected()
+            }
+        }
+
+    @Test
+    fun testBannerIsNotDisplayedOnOpen() =
+        runUltronUiTest {
+            with(AddManualPage) {
+                setContent(component)
+
+                assertBannerIsNotDisplayed()
+            }
+        }
+
+    @Test
+    fun testHotpTypeShowsCounterFieldAndHint() =
+        runUltronUiTest {
+            with(AddManualPage) {
+                setContent(component)
+
+                clickAdditionalProperties()
+                clickHotpType()
+
+                assertCounterFieldDisplayed()
+                assertTextIsDisplayed("Counter-based: a new code each time you ask for one.")
+            }
+        }
+
+    @Test
+    fun testSummaryShowsDefaultProperties() =
+        runUltronUiTest {
+            with(AddManualPage) {
+                setContent(component)
+
+                assertSummaryContains("TOTP · SHA-1 · 6 digits · 30 s")
+            }
+        }
+
+    @Test
+    fun testSummaryFollowsSelectedProperties() =
+        runUltronUiTest {
+            with(AddManualPage) {
+                setContent(component)
+
+                clickAdditionalProperties()
+                clickHotpType()
+                clickSha256HashingAlgorithm()
+                clickDigits()
+                clickEightDigits()
+
+                assertSummaryContains("HOTP · SHA-256 · 8 digits")
+            }
+        }
+
+    @Test
+    fun testSecretIsRevealedWhenRevealButtonClicked() =
+        runUltronUiTest {
+            with(AddManualPage) {
+                setContent(component)
+
+                typeSecret("JBSWY3DPFQQHO33SNRSCC")
+                clickRevealSecret()
+
+                assertSecretIsRevealed()
+            }
+        }
+
+    @Test
+    fun testSecretIsHiddenWhenRevealButtonClickedTwice() =
+        runUltronUiTest {
+            with(AddManualPage) {
+                setContent(component)
+
+                typeSecret("JBSWY3DPFQQHO33SNRSCC")
+                clickRevealSecret()
+                clickRevealSecret()
+
+                assertSecretIsHidden()
+            }
+        }
+
+    @Test
+    fun testBackClickNavigatesBack() =
+        runUltronUiTest {
+            with(AddManualPage) {
+                setContent(component)
+
+                clickBack()
+
+                waitUntil { navigator.isNavigateBackCalled }
+            }
+        }
+
+    @Test
+    fun testOtpIsSavedWhenSecretHasSpacesAndLowercase() =
+        runUltronUiTest {
+            with(AddManualPage) {
+                setContent(component)
+
+                typeName("GitHub")
+                typeSecret("jbsw y3dp ehpk 3pxp")
+                clickSave()
+
+                waitUntil { otpDb.otpInfos.size == 1 }
+            }
+        }
+
+    @Test
+    fun testStoreErrorBannerIsDisplayedWhenInsertFails() =
+        runUltronUiTest {
+            with(AddManualPage) {
+                setContent(component)
+
+                otpDb.rejectInserts()
+                typeName("GitHub")
+                typeSecret("JBSWY3DPFQQHO33SNRSCC")
+                clickSave()
+
+                assertBannerIsDisplayed()
+                assertBannerTitleEquals("Couldn't save this account")
+                assertBannerBodyContains("Something went wrong.")
+            }
+        }
+
+    @Test
+    fun testIncompleteSecretErrorIsDisplayedAfterOneSecond() =
+        runUltronUiTest {
+            with(AddManualPage) {
+                setContent(component)
+
+                typeSecret("JBS")
+                scheduler.advanceTimeBy(1_001L)
+
+                assertSecretErrorEquals("This key looks incomplete. Check that you typed all of it.")
+            }
+        }
+
+    @Test
+    fun testIncompleteSecretErrorIsNotDisplayedBeforeOneSecond() =
+        runUltronUiTest {
+            with(AddManualPage) {
+                setContent(component)
+
+                typeSecret("JBS")
+                scheduler.advanceTimeBy(500L)
+
+                assertSecretErrorIsNotDisplayed()
             }
         }
 }

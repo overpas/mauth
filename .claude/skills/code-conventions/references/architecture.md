@@ -121,6 +121,10 @@ MviKotlin permits state changes on the main thread only. Handlers therefore work
 dispatch, forward and publish onto the main thread. Do the work on any dispatcher you need,
 then go through that scope to change the state.
 
+Input that must survive process death goes into a separate serializable type with only the kept
+fields: the component consumes it from its `StateKeeper`, gives it to the store factory as the
+initial state and registers a supplier for it. Secrets and errors never go into it.
+
 ### Feature UI
 
 Feature UI has one or two files in the `ui` package:
