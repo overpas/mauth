@@ -11,7 +11,8 @@ import by.overpas.mauth.feature.add.manual.AddManualStore.Message
 import by.overpas.mauth.feature.add.manual.AddManualStore.State
 import by.overpas.mauth.feature.add.manual.toOtpInfo
 import dev.zacsweers.metro.Inject
-import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 
 @Inject
@@ -24,14 +25,9 @@ internal class OnSaveClickHandler(
         launch {
             val current = state
             if (current.isSaveEnabled) {
-                try {
-                    otpDb.insert(current.toOtpInfo(id = idGenerator.generate()))
-                    safePublish(Label.OnSaved)
-                } catch (cancellation: CancellationException) {
-                    throw cancellation
-                } catch (_: Exception) {
-                    safeDispatch(Message.SaveFailed)
-                }
+                flow { emit(otpDb.insert(current.toOtpInfo(id = idGenerator.generate()))) }
+                    .catch { safeDispatch(Message.SaveFailed) }
+                    .collect { safePublish(Label.OnSaved) }
             }
         }
     }
