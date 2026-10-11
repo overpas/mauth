@@ -1,20 +1,27 @@
 package by.overpas.mauth.core.design.ui
 
+import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.dp
 import by.overpas.mauth.core.design.theme.FlatbirdTheme
 import by.overpas.mauth.core.ui.test.ComposeUiTestBase
 import com.atiurin.ultron.core.compose.runUltronUiTest
+import com.atiurin.ultron.extensions.assertContentDescriptionEquals
 import com.atiurin.ultron.extensions.assertDoesNotExist
 import com.atiurin.ultron.extensions.assertIsDisplayed
 import com.atiurin.ultron.extensions.assertMatches
 import com.atiurin.ultron.extensions.assertTextEquals
+import com.atiurin.ultron.extensions.getNodeConfigProperty
 import com.atiurin.ultron.extensions.replaceText
+import com.atiurin.ultron.extensions.withUseUnmergedTree
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -22,7 +29,7 @@ import kotlin.test.assertEquals
 class FlatbirdTextFieldTest : ComposeUiTestBase() {
 
     @Test
-    fun labelAndHintAreDisplayed() =
+    fun hintIsDisplayed() =
         runUltronUiTest {
             setContent {
                 FlatbirdTheme {
@@ -37,7 +44,6 @@ class FlatbirdTextFieldTest : ComposeUiTestBase() {
                 }
             }
 
-            hasText("Issuer").assertIsDisplayed()
             hasText("The site or service.").assertIsDisplayed()
         }
 
@@ -175,5 +181,74 @@ class FlatbirdTextFieldTest : ComposeUiTestBase() {
             }
 
             hasTestTag("trailing").assertIsDisplayed()
+        }
+
+    @Test
+    fun fieldIsDescribedByItsLabel() =
+        runUltronUiTest {
+            setContent {
+                FlatbirdTheme {
+                    FlatbirdTextField(
+                        value = "",
+                        onValueChange = {},
+                        label = "Issuer",
+                        fieldTag = "field",
+                        errorTag = "error",
+                    )
+                }
+            }
+
+            hasTestTag("field").assertContentDescriptionEquals("Issuer")
+        }
+
+    @Test
+    fun multilinePlaceholderWrapsUpToTheKindLines() =
+        runUltronUiTest {
+            setContent {
+                FlatbirdTheme {
+                    FlatbirdTextField(
+                        value = "",
+                        onValueChange = {},
+                        label = "Note (optional)",
+                        fieldTag = "field",
+                        modifier = Modifier.width(160.dp),
+                        kind = FlatbirdTextFieldKind.Multiline(lines = 3),
+                        placeholder = "Anything you want to remember about this account",
+                    )
+                }
+            }
+            val layouts = mutableListOf<TextLayoutResult>()
+
+            hasText("Anything you want to remember about this account")
+                .withUseUnmergedTree(true)
+                .getNodeConfigProperty(SemanticsActions.GetTextLayoutResult)
+                .action
+                ?.invoke(layouts)
+
+            assertEquals(3, layouts.last().lineCount)
+        }
+
+    @Test
+    fun numberKindUsesTabularDigits() =
+        runUltronUiTest {
+            setContent {
+                FlatbirdTheme {
+                    FlatbirdTextField(
+                        value = "42",
+                        onValueChange = {},
+                        label = "Counter",
+                        fieldTag = "field",
+                        kind = FlatbirdTextFieldKind.Number,
+                    )
+                }
+            }
+            val layouts = mutableListOf<TextLayoutResult>()
+
+            hasTestTag("field")
+                .getNodeConfigProperty(SemanticsActions.GetTextLayoutResult)
+                .action
+                ?.invoke(layouts)
+
+            assertEquals("tnum", layouts.last().layoutInput.style.fontFeatureSettings)
         }
 }

@@ -48,6 +48,8 @@
     <string name="add_manual_note_label">Note (optional)</string>
     <string name="add_manual_note_placeholder">Anything you want to remember about this account</string>
     <string name="add_manual_additional_properties_title">Additional properties</string>
+    <string name="add_manual_additional_properties_expanded_description">Expanded</string>
+    <string name="add_manual_additional_properties_collapsed_description">Collapsed</string>
     <string name="add_manual_additional_properties_summary_totp">%1$s · %2$s · %3$d digits · %4$d s</string>
     <string name="add_manual_additional_properties_summary_hotp">%1$s · %2$s · %3$d digits</string>
     <string name="add_manual_type_label">Type</string>
@@ -69,6 +71,7 @@
     <string name="add_manual_secret_error_incomplete_message">This key looks incomplete. Check that you typed all of it.</string>
     <string name="add_manual_name_error_empty_message">Enter a name so you can find this account later.</string>
     <string name="add_manual_notice_title">Couldn't save this account</string>
+    <string name="add_manual_notice_tone_description">Error</string>
     <string name="add_manual_notice_store_error">Something went wrong. Everything you typed is still here. Try again.</string>
     <string name="add_manual_save_button_label">Save account</string>
     <string name="add_manual_save_hint">Add a name and a secret key to save.</string>

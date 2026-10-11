@@ -10,6 +10,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import by.overpas.mauth.core.design.theme.Dimens
+import by.overpas.mauth.core.design.theme.TABULAR_NUMBERS
 
 sealed interface FlatbirdTextFieldKind {
 
@@ -27,6 +28,9 @@ sealed interface FlatbirdTextFieldKind {
 
     val visualTransformation: VisualTransformation
         get() = VisualTransformation.None
+
+    val fontFeatureSettings: String?
+        get() = null
 
     fun keyboardOptions(imeAction: ImeAction): KeyboardOptions
 
@@ -51,6 +55,9 @@ sealed interface FlatbirdTextFieldKind {
     }
 
     data object Number : FlatbirdTextFieldKind {
+
+        override val fontFeatureSettings: String
+            get() = TABULAR_NUMBERS
 
         override fun keyboardOptions(imeAction: ImeAction): KeyboardOptions =
             KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = imeAction)

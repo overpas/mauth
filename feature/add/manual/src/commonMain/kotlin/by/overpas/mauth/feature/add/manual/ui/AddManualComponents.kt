@@ -22,6 +22,8 @@ import by.overpas.mauth.core.design.ui.SegmentedControl
 import by.overpas.mauth.core.otp.HashingAlgorithm
 import by.overpas.mauth.core.otp.OtpType
 import by.overpas.mauth.core.strings.Res
+import by.overpas.mauth.core.strings.add_manual_additional_properties_collapsed_description
+import by.overpas.mauth.core.strings.add_manual_additional_properties_expanded_description
 import by.overpas.mauth.core.strings.add_manual_additional_properties_summary_hotp
 import by.overpas.mauth.core.strings.add_manual_additional_properties_summary_totp
 import by.overpas.mauth.core.strings.add_manual_additional_properties_title
@@ -43,6 +45,7 @@ import by.overpas.mauth.core.strings.add_manual_note_label
 import by.overpas.mauth.core.strings.add_manual_note_placeholder
 import by.overpas.mauth.core.strings.add_manual_notice_store_error
 import by.overpas.mauth.core.strings.add_manual_notice_title
+import by.overpas.mauth.core.strings.add_manual_notice_tone_description
 import by.overpas.mauth.core.strings.add_manual_period_label
 import by.overpas.mauth.core.strings.add_manual_period_option_label
 import by.overpas.mauth.core.strings.add_manual_secret_error_empty_message
@@ -150,6 +153,8 @@ internal fun AdditionalPropertiesSection(
         isOpen = state.areAdditionalPropertiesShown,
         onToggle = onToggle,
         headerTag = AddManualTags.ADDITIONAL_PROPERTIES_LABEL,
+        expandedDescription = stringResource(Res.string.add_manual_additional_properties_expanded_description),
+        collapsedDescription = stringResource(Res.string.add_manual_additional_properties_collapsed_description),
         modifier = modifier,
     ) {
         TypeControl(selected = state.type, onSelect = onSelectType)
@@ -186,10 +191,15 @@ internal fun AdditionalPropertiesSection(
 
 @Preview
 @Composable
-internal fun SaveErrorCallout(modifier: Modifier = Modifier) {
+internal fun SaveErrorCallout(
+    modifier: Modifier = Modifier,
+    isVisible: Boolean = true,
+) {
     Callout(
+        isVisible = isVisible,
         title = stringResource(Res.string.add_manual_notice_title),
         body = stringResource(Res.string.add_manual_notice_store_error),
+        toneDescription = stringResource(Res.string.add_manual_notice_tone_description),
         titleTag = AddManualTags.BANNER_TITLE,
         bodyTag = AddManualTags.BANNER_BODY,
         modifier = modifier.testTag(AddManualTags.BANNER),

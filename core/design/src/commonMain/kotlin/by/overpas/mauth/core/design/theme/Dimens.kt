@@ -23,7 +23,7 @@ object Dimens {
     val controlSmall: Dp = 32.dp
     val controlMedium: Dp = 40.dp
     val controlLarge: Dp = 48.dp
-    val touch: Dp = 44.dp
+    val touch: Dp = platformTouchSize
     val iconSmall: Dp = 16.dp
     val icon: Dp = 20.dp
     val iconStandalone: Dp = 24.dp

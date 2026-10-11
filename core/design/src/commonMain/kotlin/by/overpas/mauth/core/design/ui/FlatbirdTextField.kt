@@ -21,6 +21,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import by.overpas.mauth.core.design.theme.Dimens
@@ -73,9 +74,15 @@ fun FlatbirdTextField(
                     .weight(1f)
                     .padding(vertical = kind.verticalPadding)
                     .onFocusChanged { focusState -> isFocused = focusState.isFocused }
-                    .semantics { error?.let { message -> semanticsError(message) } }
+                    .semantics {
+                        contentDescription = label
+                        error?.let { message -> semanticsError(message) }
+                    }
                     .testTag(fieldTag),
-                textStyle = FlatbirdTheme.typography.body.merge(color = colors.ink),
+                textStyle = FlatbirdTheme.typography.body.merge(
+                    color = colors.ink,
+                    fontFeatureSettings = kind.fontFeatureSettings,
+                ),
                 keyboardOptions = kind.keyboardOptions(imeAction),
                 singleLine = kind.lines == 1,
                 minLines = kind.lines,
@@ -88,7 +95,7 @@ fun FlatbirdTextField(
                         contentAlignment = kind.alignment,
                     ) {
                         if (value.isEmpty() && placeholder != null) {
-                            FlatbirdText(text = placeholder, tone = FlatbirdTone.Muted, maxLines = 1)
+                            FlatbirdText(text = placeholder, tone = FlatbirdTone.Muted, maxLines = kind.lines)
                         }
                         innerTextField()
                     }

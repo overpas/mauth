@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,6 +21,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import by.overpas.mauth.core.design.Res
 import by.overpas.mauth.core.design.ic_check
 import by.overpas.mauth.core.design.ic_chevron_down
@@ -40,6 +44,7 @@ fun <T> FlatbirdSelect(
     val colors = FlatbirdTheme.colors
     val shape = FlatbirdTheme.shapes.medium
     var isExpanded by remember { mutableStateOf(false) }
+    val selectedText = optionText(selected)
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(Dimens.space1),
@@ -49,17 +54,22 @@ fun <T> FlatbirdSelect(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(Dimens.controlLarge)
+                .focusRing(color = colors.focus, shape = shape)
                 .clip(shape)
                 .background(colors.surfaceRaised)
                 .border(Dimens.hairline, if (isExpanded) colors.ink else colors.line, shape)
                 .clickable(role = Role.DropdownList) { isExpanded = true }
+                .semantics {
+                    contentDescription = label
+                    stateDescription = selectedText
+                }
                 .padding(start = Dimens.space4, end = Dimens.space2)
                 .testTag(fieldTag),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            FlatbirdText(text = optionText(selected))
-            FlatbirdIcon(icon = Res.drawable.ic_chevron_down)
+            FlatbirdText(text = selectedText)
+            FlatbirdIcon(icon = Res.drawable.ic_chevron_down, tone = FlatbirdTone.Default)
         }
         FlatbirdMenu(
             isExpanded = isExpanded,
@@ -95,7 +105,7 @@ private fun SelectOption(
             .fillMaxWidth()
             .heightIn(min = Dimens.controlLarge)
             .background(if (isSelected) colors.emberSoft else colors.surfaceRaised)
-            .clickable(role = Role.Button, onClick = onClick)
+            .selectable(selected = isSelected, onClick = onClick)
             .padding(horizontal = Dimens.space4),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,

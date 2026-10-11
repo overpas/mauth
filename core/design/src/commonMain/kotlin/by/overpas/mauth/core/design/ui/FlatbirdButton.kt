@@ -52,6 +52,7 @@ fun FlatbirdButton(
         modifier = modifier
             .fillMaxWidth()
             .height(Dimens.controlLarge)
+            .focusRing(color = colors.focus, shape = shape)
             .alpha(if (enabled) 1f else DISABLED_ALPHA)
             .clip(shape)
             .background(fill)

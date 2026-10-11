@@ -117,9 +117,7 @@ private fun AddManualContent(
                     .padding(start = Dimens.space4, end = Dimens.space4, bottom = Dimens.space8),
                 verticalArrangement = Arrangement.spacedBy(Dimens.space5),
             ) {
-                if (saveErrorId != null) {
-                    SaveErrorCallout()
-                }
+                SaveErrorCallout(isVisible = saveErrorId != null)
                 NameField(value = state.name, error = state.nameError, onValueChange = onNameChange)
                 IssuerField(value = state.issuer, onValueChange = onIssuerChange)
                 SecretField(
