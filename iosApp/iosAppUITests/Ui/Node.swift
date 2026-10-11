@@ -61,6 +61,13 @@ struct Node {
     }
 
     @discardableResult
+    func deleteLastCharacter() -> Node {
+        awaitHittable().tap()
+        XCUIApplication().typeText(XCUIKeyboardKey.delete.rawValue)
+        return self
+    }
+
+    @discardableResult
     func assertIsDisplayed() -> Node {
         awaitHittable()
         return self
@@ -69,6 +76,12 @@ struct Node {
     @discardableResult
     func assertIsEnabled() -> Node {
         awaitMatching(NSPredicate(format: "enabled == true"), "never became enabled")
+        return self
+    }
+
+    @discardableResult
+    func assertIsNotEnabled() -> Node {
+        awaitMatching(NSPredicate(format: "enabled == false"), "never became disabled")
         return self
     }
 
