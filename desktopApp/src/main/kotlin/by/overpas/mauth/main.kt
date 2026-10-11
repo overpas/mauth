@@ -37,7 +37,10 @@ fun main() {
     application {
         val windowState = rememberWindowState()
         Window(
-            onCloseRequest = ::exitApplication,
+            onCloseRequest = {
+                platformApi.stateSaver()
+                exitApplication()
+            },
             state = windowState,
             title = stringResource(Res.string.app_name),
         ) {
