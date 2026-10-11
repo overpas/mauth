@@ -36,12 +36,14 @@ class AddManualComponentRestoreTest {
             rootDependencies = FakeAddManualRootDependencies(),
         )
     private val stateKeeper = StateKeeperDispatcher()
-    private val previous = graph.componentFactory.create(
-        DefaultComponentContext(
-            lifecycle = LifecycleRegistry(initialState = Lifecycle.State.CREATED),
-            stateKeeper = stateKeeper,
-        ),
-    )
+    private val previous: AddManualComponent by lazy {
+        graph.componentFactory.create(
+            DefaultComponentContext(
+                lifecycle = LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                stateKeeper = stateKeeper,
+            ),
+        )
+    }
     private var savedState: SerializableContainer? = null
     private val sut: AddManualComponent by lazy {
         graph.componentFactory.create(

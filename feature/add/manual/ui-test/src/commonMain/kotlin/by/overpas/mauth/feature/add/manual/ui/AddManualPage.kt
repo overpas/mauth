@@ -79,19 +79,23 @@ object AddManualPage {
     }
 
     fun typeIssuer(issuer: String) {
+        issuerField.scrollTo()
         issuerField.typeText(issuer)
     }
 
     fun typeSecret(secret: String) {
+        secretField.scrollTo()
         secretField.typeText(secret)
     }
 
     fun typeEmptySecret() {
+        secretField.scrollTo()
         secretField.typeText("?")
         secretField.clearText()
     }
 
     fun typeNote(note: String) {
+        noteField.scrollTo()
         noteField.typeText(note)
     }
 
@@ -164,6 +168,7 @@ object AddManualPage {
     }
 
     fun assertNameErrorIsDisplayed() {
+        nameFieldError.scrollTo()
         nameFieldError.assertIsDisplayed()
     }
 
@@ -180,6 +185,7 @@ object AddManualPage {
     }
 
     fun assertSecretErrorIsDisplayed() {
+        secretFieldError.scrollTo()
         secretFieldError.assertIsDisplayed()
     }
 
@@ -216,14 +222,17 @@ object AddManualPage {
     }
 
     fun assertIssuerFieldIsDisplayed() {
+        issuerField.scrollTo()
         issuerField.assertIsDisplayed()
     }
 
     fun assertSecretFieldIsDisplayed() {
+        secretField.scrollTo()
         secretField.assertIsDisplayed()
     }
 
     fun assertNoteFieldIsDisplayed() {
+        noteField.scrollTo()
         noteField.assertIsDisplayed()
     }
 
