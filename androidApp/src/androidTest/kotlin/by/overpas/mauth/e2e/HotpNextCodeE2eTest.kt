@@ -24,7 +24,6 @@ class HotpNextCodeE2eTest {
                 AddManualPage.typeIssuer("Example")
                 AddManualPage.typeSecret("JBSWY3DPEHPK3PXP")
                 AddManualPage.clickAdditionalProperties()
-                AddManualPage.clickType()
                 AddManualPage.clickHotpType()
                 AddManualPage.assertSaveButtonIsEnabled()
             }

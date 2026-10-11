@@ -33,8 +33,8 @@ fun FlatbirdTextField(
     onValueChange: (String) -> Unit,
     label: String,
     fieldTag: String,
-    errorTag: String,
     modifier: Modifier = Modifier,
+    errorTag: String? = null,
     kind: FlatbirdTextFieldKind = FlatbirdTextFieldKind.Plain,
     placeholder: String? = null,
     hint: String? = null,
@@ -97,7 +97,7 @@ fun FlatbirdTextField(
             trailing?.invoke()
         }
         if (error != null) {
-            FlatbirdFieldError(text = error, textModifier = Modifier.testTag(errorTag))
+            FlatbirdFieldError(text = error, textTag = errorTag)
         } else if (hint != null) {
             FlatbirdFieldHint(text = hint)
         }

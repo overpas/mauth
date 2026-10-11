@@ -28,7 +28,7 @@ fun <T> SegmentedControl(
     selected: T,
     onSelect: (T) -> Unit,
     label: String,
-    optionText: (T) -> String,
+    optionText: @Composable (T) -> String,
     optionTag: (T) -> String,
     modifier: Modifier = Modifier,
     hint: String? = null,

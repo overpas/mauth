@@ -1,9 +1,6 @@
 package by.overpas.mauth.ui
 
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -30,17 +27,10 @@ fun RootUi(
             }
 
             is RootComponent.Child.AddManual -> {
-                Surface(
+                AddManualUi(
+                    component = child.component,
                     modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background,
-                ) {
-                    AddManualUi(
-                        component = child.component,
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .safeDrawingPadding(),
-                    )
-                }
+                )
             }
         }
     }

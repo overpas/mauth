@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -18,7 +19,7 @@ import by.overpas.mauth.core.design.theme.FlatbirdTheme
 internal fun FlatbirdFieldError(
     text: String,
     modifier: Modifier = Modifier,
-    textModifier: Modifier = Modifier,
+    textTag: String? = null,
 ) {
     Row(
         modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
@@ -33,7 +34,7 @@ internal fun FlatbirdFieldError(
         )
         FlatbirdText(
             text = text,
-            modifier = textModifier,
+            modifier = if (textTag == null) Modifier else Modifier.testTag(textTag),
             style = FlatbirdTheme.typography.bodySmall,
             tone = FlatbirdTone.Error,
         )

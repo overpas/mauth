@@ -32,7 +32,7 @@ fun <T> FlatbirdSelect(
     selected: T,
     onSelect: (T) -> Unit,
     label: String,
-    optionText: (T) -> String,
+    optionText: @Composable (T) -> String,
     fieldTag: String,
     optionTag: (T) -> String,
     modifier: Modifier = Modifier,

@@ -1,31 +1,41 @@
 package by.overpas.mauth.feature.add.manual.ui
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import by.overpas.mauth.core.design.theme.Dimens
+import by.overpas.mauth.core.design.theme.FlatbirdTheme
+import by.overpas.mauth.core.design.ui.BottomActionBar
+import by.overpas.mauth.core.design.ui.FlatbirdButton
+import by.overpas.mauth.core.design.ui.FlatbirdScreen
+import by.overpas.mauth.core.design.ui.FlatbirdText
+import by.overpas.mauth.core.design.ui.FlatbirdTone
+import by.overpas.mauth.core.design.ui.FlatbirdTopBar
 import by.overpas.mauth.core.otp.HashingAlgorithm
 import by.overpas.mauth.core.otp.OtpType
 import by.overpas.mauth.core.strings.Res
-import by.overpas.mauth.core.strings.add_manual_additional_properties_title
+import by.overpas.mauth.core.strings.add_manual_back_description
+import by.overpas.mauth.core.strings.add_manual_intro
 import by.overpas.mauth.core.strings.add_manual_save_button_label
+import by.overpas.mauth.core.strings.add_manual_title
 import by.overpas.mauth.feature.add.manual.AddManualComponent
 import by.overpas.mauth.feature.add.manual.AddManualState
 import by.overpas.mauth.feature.add.manual.PreviewAddManualComponent
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration
-
-private const val NOTE_MAX_LINES = 3
 
 @Preview
 @Composable
@@ -34,11 +44,14 @@ fun AddManualUi(
     component: AddManualComponent = PreviewAddManualComponent(),
 ) {
     val state by component.state.collectAsStateWithLifecycle()
+    var isSecretRevealed by rememberSaveable { mutableStateOf(false) }
     AddManualContent(
         state = state,
+        isSecretRevealed = isSecretRevealed,
         onNameChange = component::onNameChanged,
         onIssuerChange = component::onIssuerChanged,
         onSecretChange = component::onSecretChanged,
+        onSecretRevealClick = { isSecretRevealed = !isSecretRevealed },
         onNoteChange = component::onNoteChanged,
         onAdditionalPropertiesClick = component::onAdditionalPropertiesClick,
         onSelectType = component::onSelectType,
@@ -47,6 +60,7 @@ fun AddManualUi(
         onCounterChange = component::onCounterChanged,
         onDigitsChange = component::onDigitsChanged,
         onSaveClick = component::onSaveClick,
+        onBackClick = component::onBackClick,
         modifier = modifier,
     )
 }
@@ -54,9 +68,11 @@ fun AddManualUi(
 @Composable
 private fun AddManualContent(
     state: AddManualState,
+    isSecretRevealed: Boolean,
     onNameChange: (String) -> Unit,
     onIssuerChange: (String) -> Unit,
     onSecretChange: (String) -> Unit,
+    onSecretRevealClick: () -> Unit,
     onNoteChange: (String) -> Unit,
     onAdditionalPropertiesClick: () -> Unit,
     onSelectType: (OtpType) -> Unit,
@@ -65,88 +81,76 @@ private fun AddManualContent(
     onCounterChange: (Long?) -> Unit,
     onDigitsChange: (Int) -> Unit,
     onSaveClick: () -> Unit,
+    onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier.verticalScroll(rememberScrollState())
-            .testTag(AddManualTags.ROOT_CONTAINER),
-    ) {
-        NameField(
-            value = state.name,
-            error = state.nameError,
-            onValueChange = onNameChange,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        TextField(
-            value = state.issuer,
-            onValueChange = onIssuerChange,
-            modifier = Modifier.fillMaxWidth()
-                .testTag(AddManualTags.ISSUER_FIELD),
-        )
-        SecretField(
-            value = state.secret,
-            error = state.secretError,
-            onValueChange = onSecretChange,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        TextField(
-            value = state.note,
-            onValueChange = onNoteChange,
-            maxLines = NOTE_MAX_LINES,
-            modifier = Modifier.fillMaxWidth()
-                .testTag(AddManualTags.NOTE_FIELD),
-        )
-        TextButton(
-            onClick = onAdditionalPropertiesClick,
-            modifier = Modifier.testTag(AddManualTags.ADDITIONAL_PROPERTIES_LABEL),
-        ) {
-            Text(text = stringResource(Res.string.add_manual_additional_properties_title))
+    val scrollState = rememberScrollState()
+    val notice = state.notice
+    LaunchedEffect(notice?.id) {
+        if (notice != null) {
+            scrollState.animateScrollTo(0)
         }
-        if (state.areAdditionalPropertiesShown) {
+    }
+    FlatbirdScreen(modifier = modifier) {
+        FlatbirdTopBar(
+            title = stringResource(Res.string.add_manual_title),
+            backDescription = stringResource(Res.string.add_manual_back_description),
+            onBackClick = onBackClick,
+            backTag = AddManualTags.BACK_BUTTON,
+        )
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(scrollState)
+                .testTag(AddManualTags.ROOT_CONTAINER),
+        ) {
+            FlatbirdText(
+                text = stringResource(Res.string.add_manual_intro),
+                modifier = Modifier.padding(
+                    start = Dimens.space4,
+                    top = Dimens.space2,
+                    end = Dimens.space4,
+                    bottom = Dimens.space6,
+                ),
+                style = FlatbirdTheme.typography.bodySmall,
+                tone = FlatbirdTone.Secondary,
+            )
             Column(
-                modifier = Modifier.fillMaxWidth().testTag(AddManualTags.ADDITIONAL_PROPERTIES_CONTAINER),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = Dimens.space4, end = Dimens.space4, bottom = Dimens.space8),
+                verticalArrangement = Arrangement.spacedBy(Dimens.space5),
             ) {
-                TypeField(
-                    selectedItem = state.type,
-                    onSelectItem = onSelectType,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                HashingAlgorithmField(
-                    selectedItem = state.hashingAlgorithm,
-                    onSelectItem = onSelectHashingAlgorithm,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                DigitsField(
-                    selectedItem = state.digits,
-                    onSelectItem = onDigitsChange,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                when (state.type) {
-                    OtpType.HOTP -> {
-                        CounterField(
-                            value = state.counter,
-                            error = state.counterError,
-                            onValueChange = onCounterChange,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
-
-                    OtpType.TOTP -> {
-                        PeriodField(
-                            selectedItem = state.period,
-                            onSelectItem = onPeriodChange,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
+                if (notice != null) {
+                    NoticeCallout(notice = notice)
                 }
+                NameField(value = state.name, error = state.nameError, onValueChange = onNameChange)
+                IssuerField(value = state.issuer, onValueChange = onIssuerChange)
+                SecretField(
+                    value = state.secret,
+                    error = state.secretError,
+                    isRevealed = isSecretRevealed,
+                    onValueChange = onSecretChange,
+                    onRevealClick = onSecretRevealClick,
+                )
+                NoteField(value = state.note, onValueChange = onNoteChange)
+                AdditionalPropertiesSection(
+                    state = state,
+                    onToggle = onAdditionalPropertiesClick,
+                    onSelectType = onSelectType,
+                    onSelectHashingAlgorithm = onSelectHashingAlgorithm,
+                    onPeriodChange = onPeriodChange,
+                    onCounterChange = onCounterChange,
+                    onDigitsChange = onDigitsChange,
+                )
             }
         }
-        Button(
-            onClick = onSaveClick,
-            enabled = true,
-            modifier = Modifier.testTag(AddManualTags.SAVE_BUTTON),
-        ) {
-            Text(text = stringResource(Res.string.add_manual_save_button_label))
+        BottomActionBar {
+            FlatbirdButton(
+                text = stringResource(Res.string.add_manual_save_button_label),
+                onClick = onSaveClick,
+                modifier = Modifier.testTag(AddManualTags.SAVE_BUTTON),
+            )
         }
     }
 }

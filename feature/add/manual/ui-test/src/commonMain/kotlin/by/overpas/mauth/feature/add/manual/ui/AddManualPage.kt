@@ -2,12 +2,15 @@ package by.overpas.mauth.feature.add.manual.ui
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelected
+import androidx.compose.ui.text.AnnotatedString
 import by.overpas.mauth.core.otp.HashingAlgorithm
 import by.overpas.mauth.core.otp.OtpType
 import by.overpas.mauth.feature.add.manual.AddManualComponent
@@ -15,7 +18,6 @@ import com.atiurin.ultron.core.common.options.TextContainsOption
 import com.atiurin.ultron.extensions.assertDoesNotExist
 import com.atiurin.ultron.extensions.assertIsDisplayed
 import com.atiurin.ultron.extensions.assertIsEnabled
-import com.atiurin.ultron.extensions.assertIsNotEnabled
 import com.atiurin.ultron.extensions.assertMatches
 import com.atiurin.ultron.extensions.assertTextContains
 import com.atiurin.ultron.extensions.assertTextEquals
@@ -31,27 +33,29 @@ import kotlin.time.Duration.Companion.seconds
 object AddManualPage {
 
     private val rootContainer = hasTestTag(AddManualTags.ROOT_CONTAINER)
+    private val backButton = hasTestTag(AddManualTags.BACK_BUTTON)
+    private val banner = hasTestTag(AddManualTags.BANNER)
+    private val bannerTitle = hasTestTag(AddManualTags.BANNER_TITLE)
+    private val bannerBody = hasTestTag(AddManualTags.BANNER_BODY)
     private val nameField = hasTestTag(AddManualTags.NAME_FIELD)
     private val nameFieldError = hasTestTag(AddManualTags.NAME_FIELD_ERROR)
     private val issuerField = hasTestTag(AddManualTags.ISSUER_FIELD)
     private val secretField = hasTestTag(AddManualTags.SECRET_FIELD)
     private val secretFieldError = hasTestTag(AddManualTags.SECRET_FIELD_ERROR)
+    private val secretRevealButton = hasTestTag(AddManualTags.SECRET_REVEAL_BUTTON)
     private val noteField = hasTestTag(AddManualTags.NOTE_FIELD)
     private val additionalPropertiesLabel = hasTestTag(AddManualTags.ADDITIONAL_PROPERTIES_LABEL)
     private val counterField = hasTestTag(AddManualTags.COUNTER_FIELD)
     private val counterFieldError = hasTestTag(AddManualTags.COUNTER_FIELD_ERROR)
     private val periodField = hasTestTag(AddManualTags.PERIOD_FIELD)
-    private val periodMenu = hasTestTag(AddManualTags.PERIOD_MENU)
     private val sixtySecondsPeriodMenuItem = hasTestTag(AddManualTags.periodMenuItem(60.seconds))
-    private val typeField = hasTestTag(AddManualTags.TYPE_FIELD)
-    private val typeMenu = hasTestTag(AddManualTags.TYPE_MENU)
-    private val hotpTypeMenuItem = hasTestTag(AddManualTags.typeMenuItem(OtpType.HOTP))
-    private val hashingAlgorithmField = hasTestTag(AddManualTags.HASHING_ALGORITHM_FIELD)
-    private val hashingAlgorithmMenu = hasTestTag(AddManualTags.HASHING_ALGORITHM_MENU)
-    private val sha256HashingAlgorithmMenuItem =
-        hasTestTag(AddManualTags.hashingAlgorithmMenuItem(HashingAlgorithm.SHA256))
+    private val totpTypeOption = hasTestTag(AddManualTags.typeOption(OtpType.TOTP))
+    private val hotpTypeOption = hasTestTag(AddManualTags.typeOption(OtpType.HOTP))
+    private val sha1HashingAlgorithmOption =
+        hasTestTag(AddManualTags.hashingAlgorithmOption(HashingAlgorithm.SHA1))
+    private val sha256HashingAlgorithmOption =
+        hasTestTag(AddManualTags.hashingAlgorithmOption(HashingAlgorithm.SHA256))
     private val digitsField = hasTestTag(AddManualTags.DIGITS_FIELD)
-    private val digitsMenu = hasTestTag(AddManualTags.DIGITS_MENU)
     private val eightDigitsMenuItem = hasTestTag(AddManualTags.digitsMenuItem(8))
     private val saveButton = hasTestTag(AddManualTags.SAVE_BUTTON)
 
@@ -95,15 +99,8 @@ object AddManualPage {
         additionalPropertiesLabel.click()
     }
 
-    fun clickType() {
-        typeField.click()
-    }
-
-    fun clickHotpType() {
-        hotpTypeMenuItem.click()
-    }
-
     fun clickDigits() {
+        digitsField.scrollTo()
         digitsField.click()
     }
 
@@ -112,6 +109,7 @@ object AddManualPage {
     }
 
     fun clickPeriod() {
+        periodField.scrollTo()
         periodField.click()
     }
 
@@ -120,11 +118,11 @@ object AddManualPage {
     }
 
     fun typeCounter(counter: String) {
-        counterField.replaceText(counter)
+        counterField.scrollTo().replaceText(counter)
     }
 
     fun insertIntoCounter(counter: String) {
-        counterField.typeText(counter)
+        counterField.scrollTo().typeText(counter)
     }
 
     fun insertAtEndOfCounter(counter: String) {
@@ -133,19 +131,11 @@ object AddManualPage {
             .text
             .length
         counterField.setSelection(currentLength, currentLength, false)
-        counterField.typeText(counter)
+        counterField.scrollTo().typeText(counter)
     }
 
     fun clearCounter() {
-        counterField.clearText()
-    }
-
-    fun clickHashingAlgorithm() {
-        hashingAlgorithmField.click()
-    }
-
-    fun clickSha256HashingAlgorithm() {
-        sha256HashingAlgorithmMenuItem.click()
+        counterField.scrollTo().clearText()
     }
 
     fun clickSave() {
@@ -153,17 +143,11 @@ object AddManualPage {
     }
 
     fun assertSaveButtonIsDisplayed() {
-        saveButton
-            .scrollTo()
-            .assertIsDisplayed()
+        saveButton.assertIsDisplayed()
     }
 
     fun assertSaveButtonIsEnabled() {
         saveButton.assertIsEnabled()
-    }
-
-    fun assertSaveButtonIsDisabled() {
-        saveButton.assertIsNotEnabled()
     }
 
     fun assertAddManualRootContainerIsDisplayed() {
@@ -190,10 +174,6 @@ object AddManualPage {
         issuerField.assertTextEquals(issuer)
     }
 
-    fun assertSecretEquals(secret: String) {
-        secretField.assertTextEquals(secret)
-    }
-
     fun assertNoteEquals(note: String) {
         noteField.assertTextEquals(note)
     }
@@ -203,19 +183,21 @@ object AddManualPage {
     }
 
     fun assertDigitsEquals(digits: String) {
-        digitsField.assertTextContains(digits)
+        digitsField.scrollTo().assertTextContains(digits)
     }
 
     fun assertPeriodEquals(period: String) {
-        periodField.assertTextContains(period)
+        periodField.scrollTo().assertTextContains(period, TextContainsOption(substring = true))
     }
 
     fun assertCounterEquals(counter: String) {
-        counterField.assertTextEquals(counter)
+        counterField.scrollTo().assertTextEquals(counter)
     }
 
     fun assertCounterIsEmpty() {
-        counterField.assertTextEquals("")
+        counterField.scrollTo().assertMatches(
+            SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString("")),
+        )
     }
 
     fun assertCounterErrorIsDisplayed() {
@@ -260,16 +242,8 @@ object AddManualPage {
         assertCounterFieldDisplayed()
     }
 
-    fun assertTypeFieldDisplayed() {
-        typeField.assertIsDisplayed()
-    }
-
-    fun assertHashingAlgorithmFieldDisplayed() {
-        hashingAlgorithmField.assertIsDisplayed()
-    }
-
     fun assertPeriodFieldDisplayed() {
-        periodField.assertIsDisplayed()
+        periodField.scrollTo().assertIsDisplayed()
     }
 
     fun assertPeriodFieldNotDisplayed() {
@@ -277,46 +251,108 @@ object AddManualPage {
     }
 
     fun assertDigitsFieldDisplayed() {
-        digitsField.assertIsDisplayed()
+        digitsField.scrollTo().assertIsDisplayed()
     }
 
     fun assertCounterFieldDisplayed() {
-        counterField.assertIsDisplayed()
+        counterField.scrollTo().assertIsDisplayed()
     }
 
     fun assertCounterFieldNotDisplayed() {
         counterField.assertDoesNotExist()
     }
 
-    fun assertTypeMenuExpanded() {
-        typeMenu.assertMatches(SemanticsMatcher.keyIsDefined(SemanticsActions.Collapse))
+    fun clickHotpType() {
+        hotpTypeOption.scrollTo()
+        hotpTypeOption.click()
     }
 
-    fun assertTypeMenuCollapsed() {
-        typeMenu.assertDoesNotExist()
+    fun clickSha256HashingAlgorithm() {
+        sha256HashingAlgorithmOption.scrollTo()
+        sha256HashingAlgorithmOption.click()
+    }
+
+    fun clickBack() {
+        backButton.click()
+    }
+
+    fun clickRevealSecret() {
+        secretRevealButton.click()
+    }
+
+    fun assertSecretEquals(secret: String) {
+        secretField.assertTextEquals(secret)
+    }
+
+    fun assertSecretIsHidden() {
+        (secretRevealButton and hasContentDescription("Show secret key")).assertIsDisplayed()
+    }
+
+    fun assertSecretIsRevealed() {
+        (secretRevealButton and hasContentDescription("Hide secret key")).assertIsDisplayed()
+    }
+
+    fun assertBannerIsDisplayed() {
+        banner.assertIsDisplayed()
+    }
+
+    fun assertBannerIsNotDisplayed() {
+        banner.assertDoesNotExist()
+    }
+
+    fun assertBannerTitleEquals(title: String) {
+        bannerTitle.assertTextEquals(title)
+    }
+
+    fun assertBannerBodyContains(text: String) {
+        bannerBody.assertTextContains(text, TextContainsOption(substring = true))
+    }
+
+    fun assertSummaryContains(summary: String) {
+        additionalPropertiesLabel.assertTextContains(summary, TextContainsOption(substring = true))
+    }
+
+    fun assertTextIsDisplayed(text: String) {
+        hasText(text).assertIsDisplayed()
+    }
+
+    fun assertTotpTypeIsSelected() {
+        totpTypeOption.scrollTo().assertMatches(isSelected())
+    }
+
+    fun assertHotpTypeIsSelected() {
+        hotpTypeOption.scrollTo().assertMatches(isSelected())
+    }
+
+    fun assertSha1HashingAlgorithmIsSelected() {
+        sha1HashingAlgorithmOption.scrollTo().assertMatches(isSelected())
+    }
+
+    fun assertSha256HashingAlgorithmIsSelected() {
+        sha256HashingAlgorithmOption.scrollTo().assertMatches(isSelected())
+    }
+
+    fun assertTypeFieldDisplayed() {
+        totpTypeOption.scrollTo().assertIsDisplayed()
+    }
+
+    fun assertHashingAlgorithmFieldDisplayed() {
+        sha1HashingAlgorithmOption.scrollTo().assertIsDisplayed()
     }
 
     fun assertPeriodMenuExpanded() {
-        periodMenu.assertMatches(SemanticsMatcher.keyIsDefined(SemanticsActions.Collapse))
+        sixtySecondsPeriodMenuItem.assertIsDisplayed()
     }
 
     fun assertPeriodMenuCollapsed() {
-        periodMenu.assertDoesNotExist()
+        sixtySecondsPeriodMenuItem.assertDoesNotExist()
     }
 
     fun assertDigitsMenuExpanded() {
-        digitsMenu.assertMatches(SemanticsMatcher.keyIsDefined(SemanticsActions.Collapse))
+        eightDigitsMenuItem.assertIsDisplayed()
     }
 
     fun assertDigitsMenuCollapsed() {
-        digitsMenu.assertDoesNotExist()
-    }
-
-    fun assertHashingAlgorithmMenuExpanded() {
-        hashingAlgorithmMenu.assertMatches(SemanticsMatcher.keyIsDefined(SemanticsActions.Collapse))
-    }
-
-    fun assertHashingAlgorithmMenuCollapsed() {
-        hashingAlgorithmMenu.assertDoesNotExist()
+        eightDigitsMenuItem.assertDoesNotExist()
     }
 }
