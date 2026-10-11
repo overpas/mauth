@@ -51,6 +51,7 @@ import by.overpas.mauth.core.strings.add_manual_notice_title
 import by.overpas.mauth.core.strings.add_manual_period_label
 import by.overpas.mauth.core.strings.add_manual_period_option_label
 import by.overpas.mauth.core.strings.add_manual_secret_error_empty_message
+import by.overpas.mauth.core.strings.add_manual_secret_error_incomplete_message
 import by.overpas.mauth.core.strings.add_manual_secret_error_invalid_message
 import by.overpas.mauth.core.strings.add_manual_secret_hide_description
 import by.overpas.mauth.core.strings.add_manual_secret_hint
@@ -109,6 +110,7 @@ val SecretError.text: String
         when (this) {
             SecretError.Empty -> stringResource(Res.string.add_manual_secret_error_empty_message)
             SecretError.InvalidBase32 -> stringResource(Res.string.add_manual_secret_error_invalid_message)
+            SecretError.Incomplete -> stringResource(Res.string.add_manual_secret_error_incomplete_message)
         }
 
 val NameError.text: String

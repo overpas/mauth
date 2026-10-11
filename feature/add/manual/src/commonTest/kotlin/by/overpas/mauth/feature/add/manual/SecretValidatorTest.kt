@@ -61,4 +61,49 @@ class SecretValidatorTest {
 
         assertEquals(SecretError.InvalidBase32, error)
     }
+
+    @Test
+    fun `complete key of valid characters is valid`() {
+        val secret = "JBSWY3DPEHPK3PXP"
+
+        val error = sut.validate(secret)
+
+        assertNull(error)
+    }
+
+    @Test
+    fun `key of 1 valid character is Incomplete`() {
+        val secret = "J"
+
+        val error = sut.validate(secret)
+
+        assertEquals(SecretError.Incomplete, error)
+    }
+
+    @Test
+    fun `key of 3 valid characters is Incomplete`() {
+        val secret = "JBS"
+
+        val error = sut.validate(secret)
+
+        assertEquals(SecretError.Incomplete, error)
+    }
+
+    @Test
+    fun `key of 6 valid characters is Incomplete`() {
+        val secret = "jbsw y3"
+
+        val error = sut.validate(secret)
+
+        assertEquals(SecretError.Incomplete, error)
+    }
+
+    @Test
+    fun `bad character in a key of incomplete length is InvalidBase32`() {
+        val secret = "JB!"
+
+        val error = sut.validate(secret)
+
+        assertEquals(SecretError.InvalidBase32, error)
+    }
 }
