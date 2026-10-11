@@ -6,6 +6,7 @@ import by.overpas.mauth.feature.add.manual.AddManualStore.Label
 import by.overpas.mauth.feature.add.manual.AddManualStore.Message
 import by.overpas.mauth.feature.add.manual.AddManualStore.State
 import by.overpas.mauth.feature.add.manual.SecretError
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -13,6 +14,7 @@ import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class CheckSecretLengthHandlerTest {
 
     private val testDispatcher = StandardTestDispatcher()

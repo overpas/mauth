@@ -7,7 +7,6 @@ import by.overpas.mauth.feature.add.manual.di.AddManualGraph
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.lifecycle.Lifecycle
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
-import com.arkivanov.essenty.statekeeper.SerializableContainer
 import com.arkivanov.essenty.statekeeper.StateKeeperDispatcher
 import dev.zacsweers.metro.createGraphFactory
 import kotlinx.coroutines.Dispatchers
@@ -44,12 +43,11 @@ class AddManualComponentRestoreTest {
             ),
         )
     }
-    private var savedState: SerializableContainer? = null
     private val sut: AddManualComponent by lazy {
         graph.componentFactory.create(
             DefaultComponentContext(
                 lifecycle = LifecycleRegistry(initialState = Lifecycle.State.CREATED),
-                stateKeeper = StateKeeperDispatcher(savedState),
+                stateKeeper = StateKeeperDispatcher(stateKeeper.save()),
             ),
         )
     }
@@ -90,7 +88,6 @@ class AddManualComponentRestoreTest {
             previous.onPeriodChanged(60.seconds)
             previous.onCounterChanged(5L)
             advanceUntilIdle()
-            savedState = stateKeeper.save()
 
             sut.state.collectCurrentOnBackground()
             advanceUntilIdle()
@@ -107,7 +104,6 @@ class AddManualComponentRestoreTest {
             previous.onNameChanged("")
             previous.onSecretChanged("Hello, World!")
             advanceUntilIdle()
-            savedState = stateKeeper.save()
 
             sut.state.collectCurrentOnBackground()
             advanceUntilIdle()
@@ -124,7 +120,6 @@ class AddManualComponentRestoreTest {
             advanceUntilIdle()
             val expected = true to false
             val isRevealedBefore = previous.state.value.isSecretRevealed
-            savedState = stateKeeper.save()
 
             sut.state.collectCurrentOnBackground()
             advanceUntilIdle()
@@ -141,7 +136,6 @@ class AddManualComponentRestoreTest {
             previous.onNameChanged("GitHub")
             previous.onSecretChanged("JBSWY3DPFQQHO33SNRSCC")
             advanceUntilIdle()
-            savedState = stateKeeper.save()
 
             sut.state.collectCurrentOnBackground()
             advanceUntilIdle()

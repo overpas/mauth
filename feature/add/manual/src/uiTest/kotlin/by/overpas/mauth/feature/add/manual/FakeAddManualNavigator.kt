@@ -1,10 +1,15 @@
 package by.overpas.mauth.feature.add.manual
 
+import kotlinx.coroutines.flow.MutableStateFlow
+
 class FakeAddManualNavigator : AddManualNavigator {
 
-    var isNavigateBackCalled = false
+    private val navigatedBack = MutableStateFlow(false)
+
+    val isNavigateBackCalled: Boolean
+        get() = navigatedBack.value
 
     override fun navigateBack() {
-        isNavigateBackCalled = true
+        navigatedBack.value = true
     }
 }

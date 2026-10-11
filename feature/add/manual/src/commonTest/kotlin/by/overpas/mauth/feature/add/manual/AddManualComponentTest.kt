@@ -330,7 +330,7 @@ class AddManualComponentTest {
     fun `save error is shown when the insert fails`() =
         runTest(testDispatcher) {
             val expected = 1
-            otpDb.insertFailure = IllegalStateException("disk full")
+            otpDb.rejectInserts()
             sut.state.collectCurrentOnBackground()
 
             sut.onNameChanged("GitHub")
@@ -347,7 +347,7 @@ class AddManualComponentTest {
     fun `save error id grows on a second failed save`() =
         runTest(testDispatcher) {
             val expected = 2
-            otpDb.insertFailure = IllegalStateException("disk full")
+            otpDb.rejectInserts()
             sut.state.collectCurrentOnBackground()
 
             sut.onNameChanged("GitHub")
@@ -365,7 +365,7 @@ class AddManualComponentTest {
     @Test
     fun `navigator is not invoked when the insert fails`() =
         runTest(testDispatcher) {
-            otpDb.insertFailure = IllegalStateException("disk full")
+            otpDb.rejectInserts()
             sut.state.collectCurrentOnBackground()
 
             sut.onNameChanged("GitHub")

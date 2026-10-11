@@ -139,18 +139,24 @@ class OnSaveClickHandlerTest {
     fun `HOTP counter is inserted into OtpDb`() =
         with(testSafeCoroutineExecutorScope) {
             stateFlow.value = stateFlow.value.copy(type = OtpType.HOTP, counter = 7L)
+            val expected = HotpConfig(
+                hashingAlgorithm = HashingAlgorithm.SHA1,
+                digits = 6,
+                secret = Secret(byteArrayOf(72, 101, 108, 108, 111, 44, 32, 87, 111, 114, 108, 100, 33)),
+                counter = 7L,
+            )
 
             sut.runWith(AddManualStore.Intent.OnSaveClick)
             testDispatcher.scheduler.advanceUntilIdle()
-            val actual = (otpDb.otpInfos.single().config as HotpConfig).counter
+            val actual = otpDb.otpInfos.single().config
 
-            assertEquals(7L, actual)
+            assertEquals(expected, actual)
         }
 
     @Test
     fun `insert failure dispatches SaveFailed`() =
         with(testSafeCoroutineExecutorScope) {
-            otpDb.insertFailure = IllegalStateException("disk full")
+            otpDb.rejectInserts()
             val expected = AddManualStore.Message.SaveFailed
 
             sut.runWith(AddManualStore.Intent.OnSaveClick)
@@ -162,7 +168,7 @@ class OnSaveClickHandlerTest {
     @Test
     fun `insert failure publishes no label`() =
         with(testSafeCoroutineExecutorScope) {
-            otpDb.insertFailure = IllegalStateException("disk full")
+            otpDb.rejectInserts()
             val expected = emptyList<AddManualStore.Label>()
 
             sut.runWith(AddManualStore.Intent.OnSaveClick)

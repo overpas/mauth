@@ -731,7 +731,7 @@ class AddManualUiTest : ComposeUiTestBase() {
             with(AddManualPage) {
                 setContent(component)
 
-                otpDb.insertFailure = IllegalStateException("disk full")
+                otpDb.rejectInserts()
                 typeName("GitHub")
                 typeSecret("JBSWY3DPFQQHO33SNRSCC")
                 clickSave()
