@@ -9,7 +9,7 @@ private val JsonObject.isError: Boolean
 
 context(run: Run)
 internal fun Repetition.measure(): RepetitionResult? {
-    val worktree = run.worktrees.path(this)
+    val worktree = worktreePath
     return try {
         execute(worktree = worktree)
             ?.let { execution ->
@@ -34,9 +34,7 @@ private fun Repetition.execute(worktree: String): Execution? {
     val errorFilePath = "$caseLogDir/$number.stderr.log"
     val input = case.input
     val result = $$"""
-        cd "$${run.project}" && CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 claude -p "$$input" --worktree "$${run.worktrees.name(
-        this,
-    )}" --output-format stream-json --verbose --no-session-persistence --settings '$$settings' < /dev/null 2> "$$errorFilePath"
+        cd "$${run.project}" && CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 claude -p "$$input" --worktree "$$worktreeName" --output-format stream-json --verbose --no-session-persistence --settings '$$settings' < /dev/null 2> "$$errorFilePath"
     """.trimIndent().exec(redirectStderr = false)
     systemFileSystem.write(outputFilePath.toPath()) { writeUtf8(result.output) }
     if (result.status != 0) {

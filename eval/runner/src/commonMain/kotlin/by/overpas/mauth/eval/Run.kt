@@ -11,7 +11,7 @@ internal class Run(
     val areBranchesKept: Boolean,
 ) {
 
-    val worktrees = RunWorktrees(project)
+    val worktreePrefix = worktreePrefix()
 
     val settings = agentSettings(project)
 
