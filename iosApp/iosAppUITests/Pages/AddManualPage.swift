@@ -13,23 +13,23 @@ enum AddManualPage {
     private static let saveButton = Node(AddManualTags.shared.SAVE_BUTTON)
 
     static func typeName(_ name: String) {
-        nameField.typeText(name)
+        nameField.scrollTo(in: rootContainer).typeText(name)
     }
 
     static func typeIssuer(_ issuer: String) {
-        issuerField.typeText(issuer)
+        issuerField.scrollTo(in: rootContainer).typeText(issuer)
     }
 
     static func typeSecret(_ secret: String) {
-        secretField.typeText(secret)
+        secretField.scrollTo(in: rootContainer).typeText(secret)
     }
 
     static func clickAdditionalProperties() {
-        additionalPropertiesLabel.click()
+        additionalPropertiesLabel.scrollTo(in: rootContainer).click()
     }
 
     static func clickHotpType() {
-        hotpTypeOption.click()
+        hotpTypeOption.scrollTo(in: rootContainer).click()
     }
 
     static func clickSave() {

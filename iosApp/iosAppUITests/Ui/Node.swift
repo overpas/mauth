@@ -3,9 +3,14 @@ import XCTest
 struct Node {
 
     private static let timeoutSeconds: TimeInterval = 10
+    private static let maxScrollAttempts = 5
 
     private let predicate: NSPredicate
     private let name: String
+
+    private var isOnScreen: Bool {
+        element.exists && element.isHittable
+    }
 
     private var element: XCUIElement {
         XCUIApplication().descendants(matching: .any).matching(predicate).firstMatch
@@ -19,6 +24,21 @@ struct Node {
     init(identifierPrefix: String, labelContaining: String) {
         predicate = NSPredicate(format: "identifier BEGINSWITH %@ AND label CONTAINS %@", identifierPrefix, labelContaining)
         name = "\(identifierPrefix)* containing \(labelContaining)"
+    }
+
+    @discardableResult
+    func scrollTo(in container: Node) -> Node {
+        var attempts = 0
+        while !isOnScreen && attempts < Node.maxScrollAttempts {
+            container.element.swipeUp()
+            attempts += 1
+        }
+        attempts = 0
+        while !isOnScreen && attempts < Node.maxScrollAttempts {
+            container.element.swipeDown()
+            attempts += 1
+        }
+        return self
     }
 
     @discardableResult
