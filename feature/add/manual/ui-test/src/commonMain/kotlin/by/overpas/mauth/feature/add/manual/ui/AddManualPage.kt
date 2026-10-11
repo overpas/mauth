@@ -96,6 +96,7 @@ object AddManualPage {
     }
 
     fun clickAdditionalProperties() {
+        additionalPropertiesLabel.scrollTo()
         additionalPropertiesLabel.click()
     }
 
