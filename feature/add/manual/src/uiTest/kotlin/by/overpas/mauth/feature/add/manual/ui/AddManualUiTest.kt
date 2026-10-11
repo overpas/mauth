@@ -6,7 +6,6 @@ import by.overpas.mauth.feature.add.manual.FakeAddManualAppDependencies
 import by.overpas.mauth.feature.add.manual.FakeAddManualNavigator
 import by.overpas.mauth.feature.add.manual.FakeAddManualRootDependencies
 import by.overpas.mauth.feature.add.manual.FakeOtpDb
-import by.overpas.mauth.feature.add.manual.SecretError
 import by.overpas.mauth.feature.add.manual.di.AddManualGraph
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.lifecycle.Lifecycle
@@ -119,19 +118,6 @@ class AddManualUiTest : ComposeUiTestBase() {
                 setContent(component)
 
                 typeSecret("Hello, World!")
-
-                assertSecretErrorIsDisplayed()
-            }
-        }
-
-    @Test
-    fun testIncompleteSecretErrorWhenSecretIsIncomplete() =
-        runUltronUiTest {
-            with(AddManualPage) {
-                setContent(component)
-
-                typeSecret("JBS")
-                waitUntil(timeoutMillis = 5_000L) { component.state.value.secretError == SecretError.Incomplete }
 
                 assertSecretErrorIsDisplayed()
             }

@@ -189,7 +189,7 @@ class AddManualComponentTest {
         }
 
     @Test
-    fun `fresh state has no errors, Save disabled and the hint shown`() =
+    fun `fresh state has no errors and Save disabled with the hint shown`() =
         runTest(testDispatcher) {
             val expected = listOf(null, null, null, false, true)
             sut.state.collectCurrentOnBackground()
