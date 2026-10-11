@@ -44,4 +44,7 @@ internal class FakeAddManualComponent : AddManualComponent {
 
     override fun onSaveClick() =
         Unit
+
+    override fun onBackClick() =
+        Unit
 }

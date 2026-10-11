@@ -8,6 +8,7 @@ import by.overpas.mauth.feature.add.manual.AddManualStore.Message
 import by.overpas.mauth.feature.add.manual.AddManualStore.State
 import by.overpas.mauth.feature.add.manual.DefaultAddManualComponent
 import by.overpas.mauth.feature.add.manual.handlers.OnAdditionalPropertiesClickHandler
+import by.overpas.mauth.feature.add.manual.handlers.OnBackClickHandler
 import by.overpas.mauth.feature.add.manual.handlers.OnCounterChangeHandler
 import by.overpas.mauth.feature.add.manual.handlers.OnDigitsChangeHandler
 import by.overpas.mauth.feature.add.manual.handlers.OnHashingAlgorithmChangeHandler
@@ -83,4 +84,9 @@ internal interface AddManualBindings {
     @IntoMap
     @ClassKey(Intent.OnSaveClick::class)
     val OnSaveClickHandler.bind: IntentHandler<State, Message, Nothing, Label, Intent>
+
+    @Binds
+    @IntoMap
+    @ClassKey(Intent.OnBackClick::class)
+    val OnBackClickHandler.bind: IntentHandler<State, Message, Nothing, Label, Intent>
 }

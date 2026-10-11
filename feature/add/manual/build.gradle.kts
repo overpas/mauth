@@ -1,5 +1,6 @@
 plugins {
     id("kmp-compose-lib")
+    alias(libs.plugins.kotlinx.serialization)
     alias(libs.plugins.metro)
 }
 

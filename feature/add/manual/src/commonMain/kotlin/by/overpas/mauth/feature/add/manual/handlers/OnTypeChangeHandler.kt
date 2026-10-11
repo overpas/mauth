@@ -15,6 +15,7 @@ internal class OnTypeChangeHandler : IntentHandler<State, Message, Nothing, Labe
     override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(event: Intent.OnTypeChange) {
         launch {
             safeDispatch(Message.TypeChanged(event.type))
+            safeDispatch(Message.CounterErrorChanged(null))
         }
     }
 }

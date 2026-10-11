@@ -6,20 +6,16 @@ import by.overpas.mauth.feature.add.manual.AddManualStore.Intent
 import by.overpas.mauth.feature.add.manual.AddManualStore.Label
 import by.overpas.mauth.feature.add.manual.AddManualStore.Message
 import by.overpas.mauth.feature.add.manual.AddManualStore.State
-import by.overpas.mauth.feature.add.manual.SecretValidator
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.launch
 
 @Inject
-internal class OnSecretChangeHandler(private val secretValidator: SecretValidator) :
-    IntentHandler<State, Message, Nothing, Label, Intent.OnSecretChange> {
+internal class OnSecretChangeHandler : IntentHandler<State, Message, Nothing, Label, Intent.OnSecretChange> {
 
     override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(event: Intent.OnSecretChange) {
         launch {
-            val newSecret = event.secret
-            safeDispatch(Message.SecretChanged(newSecret))
-            val error = secretValidator.validate(newSecret)
-            safeDispatch(Message.SecretErrorChanged(error))
+            safeDispatch(Message.SecretChanged(event.secret))
+            safeDispatch(Message.SecretErrorChanged(null))
         }
     }
 }

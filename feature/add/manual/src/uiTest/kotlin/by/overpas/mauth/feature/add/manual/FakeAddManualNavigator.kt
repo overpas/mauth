@@ -2,9 +2,9 @@ package by.overpas.mauth.feature.add.manual
 
 class FakeAddManualNavigator : AddManualNavigator {
 
-    var isNavigateToMainMenuCalled = false
+    var isNavigateBackCalled = false
 
-    override fun navigateToMainMenu() {
-        isNavigateToMainMenuCalled = true
+    override fun navigateBack() {
+        isNavigateBackCalled = true
     }
 }

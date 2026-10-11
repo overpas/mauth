@@ -143,7 +143,7 @@ private fun AddManualContent(
         }
         Button(
             onClick = onSaveClick,
-            enabled = state.isSaveEnabled,
+            enabled = true,
             modifier = Modifier.testTag(AddManualTags.SAVE_BUTTON),
         ) {
             Text(text = stringResource(Res.string.add_manual_save_button_label))

@@ -28,6 +28,8 @@ internal object AddManualStore {
             is Message.CounterChanged -> copy(counter = msg.counter)
             is Message.CounterErrorChanged -> copy(counterError = msg.error)
             is Message.DigitsChanged -> copy(digits = msg.digits)
+            is Message.SaveFailed -> copy(saveFailure = msg.failure, failedSaveCount = msg.failure.id)
+            is Message.AdditionalPropertiesShown -> copy(areAdditionalPropertiesShown = true)
         }
     }
 
@@ -54,11 +56,15 @@ internal object AddManualStore {
         data class OnDigitsChange(val digits: Int) : Intent
 
         data object OnSaveClick : Intent
+
+        data object OnBackClick : Intent
     }
 
     sealed interface Label {
 
         data object OnSaved : Label
+
+        data object NavigateBack : Label
     }
 
     internal sealed interface Message {
@@ -88,6 +94,19 @@ internal object AddManualStore {
         data class CounterErrorChanged(val error: CounterError?) : Message
 
         data class DigitsChanged(val digits: Int) : Message
+
+        data class SaveFailed(val failure: SaveFailure) : Message
+
+        data object AdditionalPropertiesShown : Message
+    }
+
+    sealed interface SaveFailure {
+
+        val id: Int
+
+        data class InvalidFields(override val id: Int) : SaveFailure
+
+        data class StoreError(override val id: Int) : SaveFailure
     }
 
     data class State(
@@ -104,16 +123,9 @@ internal object AddManualStore {
         val counter: Long? = 0L,
         val counterError: CounterError? = null,
         val digits: Int = 6,
-    ) {
-
-        val isSaveEnabled: Boolean
-            get() = name.isNotBlank() && nameError == null &&
-                secret.isNotBlank() && secretError == null &&
-                when (type) {
-                    OtpType.HOTP -> counter != null && counterError == null
-                    OtpType.TOTP -> true
-                }
-    }
+        val saveFailure: SaveFailure? = null,
+        val failedSaveCount: Int = 0,
+    )
 
     @Inject
     @ContributesBinding(AddManualScope::class)
@@ -122,10 +134,10 @@ internal object AddManualStore {
         private val executorFactory: AddManualExecutorFactory,
     ) : AddManualStoreFactory {
 
-        override fun create(): Store<Intent, State, Label> =
+        override fun create(savedInput: AddManualSavedInput?): Store<Intent, State, Label> =
             storeFactory.create(
                 name = "AddManualStore",
-                initialState = State(),
+                initialState = savedInput?.toState() ?: State(),
                 executorFactory = executorFactory,
                 reducer = reducer,
             )

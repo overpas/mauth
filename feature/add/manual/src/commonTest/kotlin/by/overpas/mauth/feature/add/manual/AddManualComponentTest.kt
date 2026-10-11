@@ -20,6 +20,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
@@ -188,23 +189,11 @@ class AddManualComponentTest {
         }
 
     @Test
-    fun `name error is set when name is empty`() =
+    fun `name error is cleared when name is changed`() =
         runTest(testDispatcher) {
             sut.state.collectCurrentOnBackground()
 
-            sut.onNameChanged("")
-            advanceUntilIdle()
-            val actual = sut.state.value.nameError
-
-            assertEquals(NameError.Empty, actual)
-        }
-
-    @Test
-    fun `name error is cleared when name becomes valid`() =
-        runTest(testDispatcher) {
-            sut.state.collectCurrentOnBackground()
-
-            sut.onNameChanged("")
+            sut.onSaveClick()
             advanceUntilIdle()
             sut.onNameChanged("GitHub")
             advanceUntilIdle()
@@ -226,142 +215,164 @@ class AddManualComponentTest {
         }
 
     @Test
-    fun `counter error is set when counter is emptied`() =
+    fun `no error and no notice are shown before the first save click`() =
         runTest(testDispatcher) {
+            val expected = AddManualState(name = "", secret = "Hello, World!")
             sut.state.collectCurrentOnBackground()
 
-            sut.onCounterChanged(null)
+            sut.onNameChanged("")
+            sut.onSecretChanged("Hello, World!")
             advanceUntilIdle()
-            val actual = sut.state.value.counterError
-
-            assertEquals(CounterError.Empty, actual)
-        }
-
-    @Test
-    fun `counter error is set when counter does not fit into Int`() =
-        runTest(testDispatcher) {
-            val expected = CounterError.OutOfRange(min = 0L, max = 2_147_483_647L)
-            sut.state.collectCurrentOnBackground()
-
-            sut.onCounterChanged(2_147_483_648L)
-            advanceUntilIdle()
-            val actual = sut.state.value.counterError
+            val actual = sut.state.value
 
             assertEquals(expected, actual)
         }
 
     @Test
-    fun `counter error is cleared when counter becomes valid`() =
+    fun `save click with empty form shows two errors and a notice with count two`() =
         runTest(testDispatcher) {
+            val expected = AddManualState(
+                nameError = NameError.Empty,
+                secretError = SecretError.Empty,
+                notice = AddManualNotice.InvalidFields(id = 1, count = 2),
+            )
             sut.state.collectCurrentOnBackground()
 
-            sut.onCounterChanged(2_147_483_648L)
+            sut.onSaveClick()
             advanceUntilIdle()
-            sut.onCounterChanged(5L)
-            advanceUntilIdle()
-            val actual = sut.state.value.counterError
+            val actual = sut.state.value
 
-            assertEquals(null, actual)
+            assertEquals(expected, actual)
         }
 
     @Test
-    fun `save is disabled initially`() =
+    fun `notice count follows the field errors`() =
         runTest(testDispatcher) {
+            val expected = AddManualNotice.InvalidFields(id = 1, count = 1)
             sut.state.collectCurrentOnBackground()
 
-            val isSaveEnabled = sut.state.value.isSaveEnabled
-
-            assertFalse(isSaveEnabled)
-        }
-
-    @Test
-    fun `save is disabled when only name is entered`() =
-        runTest(testDispatcher) {
-            sut.state.collectCurrentOnBackground()
-
+            sut.onSaveClick()
+            advanceUntilIdle()
             sut.onNameChanged("GitHub")
             advanceUntilIdle()
-            val isSaveEnabled = sut.state.value.isSaveEnabled
+            val actual = sut.state.value.notice
 
-            assertFalse(isSaveEnabled)
+            assertEquals(expected, actual)
         }
 
     @Test
-    fun `save is disabled when only secret is entered`() =
+    fun `notice is null when no field error is left`() =
         runTest(testDispatcher) {
             sut.state.collectCurrentOnBackground()
 
+            sut.onSaveClick()
+            advanceUntilIdle()
+            sut.onNameChanged("GitHub")
             sut.onSecretChanged("JBSWY3DPFQQHO33SNRSCC")
             advanceUntilIdle()
-            val isSaveEnabled = sut.state.value.isSaveEnabled
+            val actual = sut.state.value.notice
 
-            assertFalse(isSaveEnabled)
+            assertNull(actual)
         }
 
     @Test
-    fun `save is disabled when secret is not a valid Base32 string`() =
+    fun `notice id grows on a second failed save click`() =
         runTest(testDispatcher) {
+            val expected = AddManualNotice.InvalidFields(id = 2, count = 2)
             sut.state.collectCurrentOnBackground()
 
-            sut.onNameChanged("GitHub")
+            sut.onSaveClick()
             advanceUntilIdle()
-            sut.onSecretChanged("Hello, World!")
+            sut.onSaveClick()
             advanceUntilIdle()
-            val isSaveEnabled = sut.state.value.isSaveEnabled
+            val actual = sut.state.value.notice
 
-            assertFalse(isSaveEnabled)
+            assertEquals(expected, actual)
         }
 
     @Test
-    fun `save is enabled when name and valid secret are entered`() =
+    fun `HOTP counter error opens additional properties and counts`() =
         runTest(testDispatcher) {
+            val expected = AddManualState(
+                name = "GitHub",
+                secret = "JBSWY3DPFQQHO33SNRSCC",
+                areAdditionalPropertiesShown = true,
+                type = OtpType.HOTP,
+                counter = null,
+                counterError = CounterError.Empty,
+                notice = AddManualNotice.InvalidFields(id = 1, count = 1),
+            )
             sut.state.collectCurrentOnBackground()
 
             sut.onNameChanged("GitHub")
-            advanceUntilIdle()
             sut.onSecretChanged("JBSWY3DPFQQHO33SNRSCC")
-            advanceUntilIdle()
-            val isSaveEnabled = sut.state.value.isSaveEnabled
-
-            assertTrue(isSaveEnabled)
-        }
-
-    @Test
-    fun `save is disabled when HOTP counter is emptied`() =
-        runTest(testDispatcher) {
-            sut.state.collectCurrentOnBackground()
-
-            sut.onNameChanged("GitHub")
-            advanceUntilIdle()
-            sut.onSecretChanged("JBSWY3DPFQQHO33SNRSCC")
-            advanceUntilIdle()
             sut.onSelectType(OtpType.HOTP)
-            advanceUntilIdle()
             sut.onCounterChanged(null)
             advanceUntilIdle()
-            val isSaveEnabled = sut.state.value.isSaveEnabled
+            sut.onSaveClick()
+            advanceUntilIdle()
+            val actual = sut.state.value
 
-            assertFalse(isSaveEnabled)
+            assertEquals(expected, actual)
         }
 
     @Test
-    fun `save is enabled when TOTP is selected after HOTP counter was emptied`() =
+    fun `counter error and notice are cleared when type changes to TOTP`() =
         runTest(testDispatcher) {
+            val expected = AddManualState(
+                name = "GitHub",
+                secret = "JBSWY3DPFQQHO33SNRSCC",
+                areAdditionalPropertiesShown = true,
+                type = OtpType.TOTP,
+                counter = null,
+            )
             sut.state.collectCurrentOnBackground()
 
             sut.onNameChanged("GitHub")
-            advanceUntilIdle()
             sut.onSecretChanged("JBSWY3DPFQQHO33SNRSCC")
-            advanceUntilIdle()
             sut.onSelectType(OtpType.HOTP)
-            advanceUntilIdle()
             sut.onCounterChanged(null)
+            advanceUntilIdle()
+            sut.onSaveClick()
             advanceUntilIdle()
             sut.onSelectType(OtpType.TOTP)
             advanceUntilIdle()
-            val isSaveEnabled = sut.state.value.isSaveEnabled
+            val actual = sut.state.value
 
-            assertTrue(isSaveEnabled)
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `store error notice is shown when the insert fails`() =
+        runTest(testDispatcher) {
+            val expected = AddManualNotice.StoreError(id = 1)
+            otpDb.insertFailure = IllegalStateException("disk full")
+            sut.state.collectCurrentOnBackground()
+
+            sut.onNameChanged("GitHub")
+            sut.onSecretChanged("JBSWY3DPFQQHO33SNRSCC")
+            advanceUntilIdle()
+            sut.onSaveClick()
+            advanceUntilIdle()
+            val actual = sut.state.value.notice
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `navigator is not invoked when the insert fails`() =
+        runTest(testDispatcher) {
+            otpDb.insertFailure = IllegalStateException("disk full")
+            sut.state.collectCurrentOnBackground()
+
+            sut.onNameChanged("GitHub")
+            sut.onSecretChanged("JBSWY3DPFQQHO33SNRSCC")
+            advanceUntilIdle()
+            sut.onSaveClick()
+            advanceUntilIdle()
+            val isNavigateBackCalled = navigator.isNavigateBackCalled
+
+            assertFalse(isNavigateBackCalled)
         }
 
     @Test
@@ -369,6 +380,9 @@ class AddManualComponentTest {
         runTest(testDispatcher) {
             sut.state.collectCurrentOnBackground()
 
+            sut.onNameChanged("GitHub")
+            sut.onSecretChanged("JBSWY3DPFQQHO33SNRSCC")
+            advanceUntilIdle()
             sut.onSaveClick()
             advanceUntilIdle()
             val isDbEmpty = otpDb.otpInfos.isEmpty()
@@ -381,9 +395,23 @@ class AddManualComponentTest {
         runTest(testDispatcher) {
             sut.state.collectCurrentOnBackground()
 
+            sut.onNameChanged("GitHub")
+            sut.onSecretChanged("JBSWY3DPFQQHO33SNRSCC")
+            advanceUntilIdle()
             sut.onSaveClick()
             advanceUntilIdle()
 
-            assertTrue(navigator.isNavigateToMainMenuCalled)
+            assertTrue(navigator.isNavigateBackCalled)
+        }
+
+    @Test
+    fun `navigator back is invoked on back click`() =
+        runTest(testDispatcher) {
+            sut.state.collectCurrentOnBackground()
+
+            sut.onBackClick()
+            advanceUntilIdle()
+
+            assertTrue(navigator.isNavigateBackCalled)
         }
 }

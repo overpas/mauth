@@ -29,6 +29,8 @@ interface AddManualComponent : AddManualFieldEditing {
 
     fun onSaveClick()
 
+    fun onBackClick()
+
     interface Factory {
 
         fun create(componentContext: ComponentContext): AddManualComponent
@@ -44,8 +46,10 @@ internal class DefaultAddManualComponent(
 ) : AddManualComponent,
     ComponentContext by componentContext {
 
+    private val savedInput = stateKeeper.consume(SAVED_INPUT_KEY, AddManualSavedInput.serializer())
+
     private val store = instanceKeeper.getStore {
-        storeFactory.create()
+        storeFactory.create(savedInput)
     }
 
     override val state: StateFlow<AddManualState> = store.stateFlow
@@ -53,6 +57,9 @@ internal class DefaultAddManualComponent(
         .stateIn(instanceScope, componentSharing, AddManualState())
 
     init {
+        stateKeeper.register(SAVED_INPUT_KEY, AddManualSavedInput.serializer()) {
+            AddManualSavedInput(store.state)
+        }
         lifecycle.doOnCreate {
             store.labels
                 .onEach(::handleLabel)
@@ -63,7 +70,11 @@ internal class DefaultAddManualComponent(
     private fun handleLabel(label: AddManualStore.Label) {
         when (label) {
             AddManualStore.Label.OnSaved -> {
-                navigator.navigateToMainMenu()
+                navigator.navigateBack()
+            }
+
+            AddManualStore.Label.NavigateBack -> {
+                navigator.navigateBack()
             }
         }
     }
@@ -112,6 +123,15 @@ internal class DefaultAddManualComponent(
         store.accept(AddManualStore.Intent.OnSaveClick)
     }
 
+    override fun onBackClick() {
+        store.accept(AddManualStore.Intent.OnBackClick)
+    }
+
+    private companion object {
+
+        const val SAVED_INPUT_KEY = "AddManualSavedInput"
+    }
+
     @AssistedFactory
     internal abstract class Factory : AddManualComponent.Factory {
 
@@ -154,5 +174,8 @@ class PreviewAddManualComponent : AddManualComponent {
         Unit
 
     override fun onSaveClick() =
+        Unit
+
+    override fun onBackClick() =
         Unit
 }

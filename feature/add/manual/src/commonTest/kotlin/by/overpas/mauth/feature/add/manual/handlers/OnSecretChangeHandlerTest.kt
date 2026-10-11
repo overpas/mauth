@@ -5,8 +5,6 @@ import by.overpas.mauth.feature.add.manual.AddManualStore.Intent
 import by.overpas.mauth.feature.add.manual.AddManualStore.Label
 import by.overpas.mauth.feature.add.manual.AddManualStore.Message
 import by.overpas.mauth.feature.add.manual.AddManualStore.State
-import by.overpas.mauth.feature.add.manual.SecretError
-import by.overpas.mauth.feature.add.manual.SecretValidator
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlin.test.Test
@@ -20,10 +18,7 @@ internal class OnSecretChangeHandlerTest {
         stateFlow = stateFlow,
         context = testDispatcher,
     )
-    private val secretValidator = SecretValidator()
-    private val sut = OnSecretChangeHandler(
-        secretValidator = secretValidator,
-    )
+    private val sut = OnSecretChangeHandler()
 
     @Test
     fun `Message OnSecretChange is dispatched`() =
@@ -37,9 +32,9 @@ internal class OnSecretChangeHandlerTest {
         }
 
     @Test
-    fun `Message OnSecretErrorChange Empty dispatched when secret is empty`() =
+    fun `Message SecretErrorChanged null dispatched when secret is emptied`() =
         with(testSafeCoroutineExecutorScope) {
-            val expected = Message.SecretErrorChanged(SecretError.Empty)
+            val expected = Message.SecretErrorChanged(null)
 
             sut.runWith(Intent.OnSecretChange(""))
             testDispatcher.scheduler.runCurrent()
@@ -48,9 +43,9 @@ internal class OnSecretChangeHandlerTest {
         }
 
     @Test
-    fun `Message OnSecretErrorChange InvalidBase32 dispatched when secret is invalid`() =
+    fun `Message SecretErrorChanged null dispatched when secret is not Base32`() =
         with(testSafeCoroutineExecutorScope) {
-            val expected = Message.SecretErrorChanged(SecretError.InvalidBase32)
+            val expected = Message.SecretErrorChanged(null)
 
             sut.runWith(Intent.OnSecretChange("Hello, World!"))
             testDispatcher.scheduler.runCurrent()

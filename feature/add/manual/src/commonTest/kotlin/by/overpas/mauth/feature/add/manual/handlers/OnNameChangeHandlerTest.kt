@@ -5,8 +5,6 @@ import by.overpas.mauth.feature.add.manual.AddManualStore.Intent
 import by.overpas.mauth.feature.add.manual.AddManualStore.Label
 import by.overpas.mauth.feature.add.manual.AddManualStore.Message
 import by.overpas.mauth.feature.add.manual.AddManualStore.State
-import by.overpas.mauth.feature.add.manual.NameError
-import by.overpas.mauth.feature.add.manual.NameValidator
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlin.test.Test
@@ -20,10 +18,7 @@ internal class OnNameChangeHandlerTest {
         stateFlow = stateFlow,
         context = testDispatcher,
     )
-    private val nameValidator = NameValidator()
-    private val sut = OnNameChangeHandler(
-        nameValidator = nameValidator,
-    )
+    private val sut = OnNameChangeHandler()
 
     @Test
     fun `Message NameChanged is dispatched`() =
@@ -48,9 +43,9 @@ internal class OnNameChangeHandlerTest {
         }
 
     @Test
-    fun `Message NameErrorChanged Empty dispatched when name is empty`() =
+    fun `Message NameErrorChanged null dispatched when name is emptied`() =
         with(testSafeCoroutineExecutorScope) {
-            val expected = Message.NameErrorChanged(NameError.Empty)
+            val expected = Message.NameErrorChanged(null)
 
             sut.runWith(Intent.OnNameChange(""))
             testDispatcher.scheduler.runCurrent()

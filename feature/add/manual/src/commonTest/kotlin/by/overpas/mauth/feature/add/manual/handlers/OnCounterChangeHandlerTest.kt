@@ -5,8 +5,6 @@ import by.overpas.mauth.feature.add.manual.AddManualStore.Intent
 import by.overpas.mauth.feature.add.manual.AddManualStore.Label
 import by.overpas.mauth.feature.add.manual.AddManualStore.Message
 import by.overpas.mauth.feature.add.manual.AddManualStore.State
-import by.overpas.mauth.feature.add.manual.CounterError
-import by.overpas.mauth.feature.add.manual.CounterValidator
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlin.test.Test
@@ -20,10 +18,7 @@ internal class OnCounterChangeHandlerTest {
         stateFlow = stateFlow,
         context = testDispatcher,
     )
-    private val counterValidator = CounterValidator()
-    private val sut = OnCounterChangeHandler(
-        counterValidator = counterValidator,
-    )
+    private val sut = OnCounterChangeHandler()
 
     @Test
     fun `Message CounterChanged is dispatched`() =
@@ -59,9 +54,9 @@ internal class OnCounterChangeHandlerTest {
         }
 
     @Test
-    fun `Message CounterErrorChanged Empty dispatched when field is emptied`() =
+    fun `Message CounterErrorChanged null dispatched when field is emptied`() =
         with(testSafeCoroutineExecutorScope) {
-            val expected = Message.CounterErrorChanged(CounterError.Empty)
+            val expected = Message.CounterErrorChanged(null)
 
             sut.runWith(Intent.OnCounterChange(null))
             testDispatcher.scheduler.runCurrent()
@@ -70,10 +65,9 @@ internal class OnCounterChangeHandlerTest {
         }
 
     @Test
-    fun `Message CounterErrorChanged OutOfRange dispatched when counter does not fit into Int`() =
+    fun `Message CounterErrorChanged null dispatched when counter does not fit into Int`() =
         with(testSafeCoroutineExecutorScope) {
-            val error = CounterError.OutOfRange(min = 0L, max = 2_147_483_647L)
-            val expected = Message.CounterErrorChanged(error)
+            val expected = Message.CounterErrorChanged(null)
 
             sut.runWith(Intent.OnCounterChange(2_147_483_648L))
             testDispatcher.scheduler.runCurrent()

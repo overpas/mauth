@@ -9,6 +9,8 @@ class FakeOtpDb(entries: List<OtpInfo> = emptyList()) : OtpDb {
 
     private val entries = entries.toMutableList()
 
+    var insertFailure: Throwable? = null
+
     val otpInfos: List<OtpInfo>
         get() = entries
 
@@ -19,6 +21,7 @@ class FakeOtpDb(entries: List<OtpInfo> = emptyList()) : OtpDb {
         entries
 
     override suspend fun insert(otpInfo: OtpInfo): Long {
+        insertFailure?.let { failure -> throw failure }
         entries += otpInfo
         return 1L
     }

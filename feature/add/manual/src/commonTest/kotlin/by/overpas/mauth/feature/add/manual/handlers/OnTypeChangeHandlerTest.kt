@@ -31,4 +31,15 @@ internal class OnTypeChangeHandlerTest {
 
             assertContains(dispatchedMessages, expected)
         }
+
+    @Test
+    fun `Message CounterErrorChanged null is dispatched when type changes`() =
+        with(testSafeCoroutineExecutorScope) {
+            val expected = Message.CounterErrorChanged(null)
+
+            sut.runWith(Intent.OnTypeChange(OtpType.TOTP))
+            testDispatcher.scheduler.runCurrent()
+
+            assertContains(dispatchedMessages, expected)
+        }
 }

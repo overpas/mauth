@@ -4,5 +4,7 @@ import com.arkivanov.mvikotlin.core.store.Store
 
 internal fun interface AddManualStoreFactory {
 
-    fun create(): Store<AddManualStore.Intent, AddManualStore.State, AddManualStore.Label>
+    fun create(
+        savedInput: AddManualSavedInput?,
+    ): Store<AddManualStore.Intent, AddManualStore.State, AddManualStore.Label>
 }
