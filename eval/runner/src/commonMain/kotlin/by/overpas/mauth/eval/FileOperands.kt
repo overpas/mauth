@@ -14,36 +14,41 @@ private val REDIRECT_WITH_TARGET = Regex("""\d*(>>?|<<?-?)""")
 
 private val REDIRECT = Regex("""^\d*[<>]""")
 
-internal fun fileOperands(
-    command: String,
-    args: List<String>,
-): List<String> {
-    val options = mutableListOf<String>()
-    val operands = mutableListOf<String>()
+private data class ParsedArgs(
+    val options: List<String> = emptyList(),
+    val operands: List<String> = emptyList(),
+    val isNextSkipped: Boolean = false,
+)
+
+internal fun List<String>.fileOperands(command: String): List<String> {
     val valueOptions = VALUE_OPTIONS[command].orEmpty()
-    var index = 0
-    while (index < args.size) {
-        val arg = args[index]
+    val parsed = fold(ParsedArgs()) { current, arg ->
         when {
+            current.isNextSkipped -> {
+                current.copy(isNextSkipped = false)
+            }
+
             REDIRECT_WITH_TARGET.matches(arg) -> {
-                index++
+                current.copy(isNextSkipped = true)
             }
 
             arg.startsWith("-") && arg.length > 1 -> {
-                options += arg
-                if (arg in valueOptions) index++
+                current.copy(options = current.options + arg, isNextSkipped = arg in valueOptions)
             }
 
             !REDIRECT.containsMatchIn(arg) -> {
-                operands += arg
+                current.copy(operands = current.operands + arg)
+            }
+
+            else -> {
+                current
             }
         }
-        index++
     }
     return when {
-        command != SED_COMMAND -> operands
-        options.any { it.startsWith("-i") || it == "--in-place" } -> emptyList()
-        options.any { it in SED_SCRIPT_OPTIONS } -> operands
-        else -> operands.drop(1)
+        command != SED_COMMAND -> parsed.operands
+        parsed.options.any { it.startsWith("-i") || it == "--in-place" } -> emptyList()
+        parsed.options.any { it in SED_SCRIPT_OPTIONS } -> parsed.operands
+        else -> parsed.operands.drop(1)
     }
 }

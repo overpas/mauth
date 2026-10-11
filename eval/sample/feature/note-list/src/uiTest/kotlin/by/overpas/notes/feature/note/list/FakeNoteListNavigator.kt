@@ -1,16 +1,24 @@
 package by.overpas.notes.feature.note.list
 
+import kotlinx.coroutines.flow.MutableStateFlow
+
 class FakeNoteListNavigator : NoteListNavigator {
 
-    var openedNoteId: Long? = null
+    private val lastOpenedNoteId = MutableStateFlow<Long?>(null)
 
-    var isNavigateToAddNoteCalled = false
+    private val navigatedToAddNote = MutableStateFlow(false)
+
+    val openedNoteId: Long?
+        get() = lastOpenedNoteId.value
+
+    val isNavigateToAddNoteCalled: Boolean
+        get() = navigatedToAddNote.value
 
     override fun navigateToNoteDetail(noteId: Long) {
-        openedNoteId = noteId
+        lastOpenedNoteId.value = noteId
     }
 
     override fun navigateToAddNote() {
-        isNavigateToAddNoteCalled = true
+        navigatedToAddNote.value = true
     }
 }

@@ -4,6 +4,7 @@ import app.cash.sqldelight.db.SqlDriver
 import by.overpas.mauth.core.db.DriverFactory
 import by.overpas.mauth.core.db.OtpEntriesDatabase
 import by.overpas.mauth.core.db.OtpEntriesQueries
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -15,11 +16,14 @@ internal class OtpEntriesQueriesProvider(
 ) {
 
     private val mutex = Mutex()
-    private var queries: OtpEntriesQueries? = null
+    private val queries = CompletableDeferred<OtpEntriesQueries>()
 
     suspend fun get(): OtpEntriesQueries =
         mutex.withLock {
-            queries ?: OtpEntriesDatabase(driver()).otpEntriesQueries.also { queries = it }
+            if (!queries.isCompleted) {
+                queries.complete(OtpEntriesDatabase(driver()).otpEntriesQueries)
+            }
+            queries.await()
         }
 
     private suspend fun driver(): SqlDriver =

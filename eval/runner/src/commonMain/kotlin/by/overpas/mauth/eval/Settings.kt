@@ -13,15 +13,15 @@ private val DENIED_TOOLS = listOf(
 )
 
 internal fun agentSettings(project: String): String {
-    val rules = protectedPaths(project.toPath())
+    val rules = project.toPath().protectedPaths()
         .flatMap { path -> DENIED_TOOLS.map { tool -> "$tool(/$path)".quoted() } }
         .joinToString(",")
     return """{"permissions":{"deny":[$rules]},"worktree":{"baseRef":"head"}}"""
 }
 
-private fun protectedPaths(project: Path): List<String> {
-    val claudeDir = project / CLAUDE_DIR
-    val projectEntries = systemFileSystem.list(project).filter { it != claudeDir }
+private fun Path.protectedPaths(): List<String> {
+    val claudeDir = this / CLAUDE_DIR
+    val projectEntries = systemFileSystem.list(this).filter { it != claudeDir }
     val claudeEntries = systemFileSystem.listOrNull(claudeDir)
         .orEmpty()
         .filter { it.name != WORKTREES_DIR }
