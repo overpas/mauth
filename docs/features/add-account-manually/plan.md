@@ -1,135 +1,147 @@
-# Add account manually: plan
+# Add account manually: plan (live validation)
 
 ## References
 
-- Business spec: docs/features/add-account-manually/business-spec.md
+- Business spec: docs/features/add-account-manually/business-spec.md (AC 4, 8 to 12, 15, 18 and
+  the "Design" notes are the corrected behavior).
 - Technical design: docs/features/add-account-manually/tech-design.md
 - Decisions: docs/decisions/0013-saved-input-for-process-death.md. Obey 0011 (Flatbird standalone
   theme: feature UI never reads `MaterialTheme`, looks live in `:core:design`).
 - Design: https://claude.ai/artifact/T4KJBPXVJNECwezqTqSse4 (row "Add account manually"),
-  https://claude.ai/artifact/Bx3gUPnKJLnVycCLZtr5o2 (Flatbird). Offline copies, the source of all
-  values: `docs/features/add-account-manually/flatbird/screens/Add*.dc.html`,
-  `docs/features/add-account-manually/flatbird/guidelines/*.md`,
-  `docs/features/accounts-search/flatbird/tokens.json`. Earlier Flatbird guidelines:
-  `docs/features/accounts-screen/flatbird/guidelines/`.
+  https://claude.ai/artifact/Bx3gUPnKJLnVycCLZtr5o2 (Flatbird). Offline copies:
+  `docs/features/add-account-manually/flatbird/screens/AddEmpty.dc.html` (disabled Save and its
+  line), `flatbird/guidelines/`, `docs/features/accounts-search/flatbird/tokens.json`.
 
 ## Approach
+
+The branch starts from the accepted `add-account-manually` work. Change only the validation and
+save behavior; keep the Flatbird look, the components, the fields, the reveal, the disclosure, the
+secret normalization, the store-error banner and the saved input (ADR 0013).
 
 Paths below are relative to `feature/add/manual/src/` (package `by.overpas.mauth.feature.add.manual`)
 unless they start with a module path.
 
-The store moves from "validate while typing, Save disabled" to "check on save". Change handlers
-dispatch the value and clear the error of their field. `OnSaveClickHandler` checks name, secret
-and (HOTP) counter with the existing validators; with errors it dispatches them, opens the
-additional properties when the counter has an error and dispatches a save failure
-`InvalidFields`; with none it inserts and publishes `OnSaved`, and an exception from the insert
-dispatches the save failure `StoreError`. Each failure has an id from a counter in the state that
-grows on each failed tap. A secret normalization (remove whitespace, upper-case) runs before the
-check and the decode. `isSaveEnabled` goes away.
+Store, live checks:
+- `OnNameChangeHandler` dispatches the name and the error of `NameValidator` (as on `develop`).
+- `SecretValidator` returns `Empty`, `InvalidBase32` (a character that is not Base32 after the
+  normalization) or the new `SecretError.Incomplete` (only Base32 characters, but the decode
+  fails). `OnSecretChangeHandler` dispatches the secret and, at once, `Empty` or `InvalidBase32` or
+  no error. For `Incomplete` it dispatches no error and forwards a new store `Action` (for example
+  `Action.CheckSecretLength(secret)`); its `ActionHandler` waits 1 second and dispatches
+  `Incomplete` only when `state.secret` is still that secret. This is the stale-check pattern of
+  the accounts notification expiry; there is no job cancellation. The store gets an `Action` type
+  and the executor factory gets the action handlers.
+- The counter has no error: an edit that clears it gives 0, and the field drops a digit that would
+  make it larger than 2147483647. `CounterInputSanitizer` does both (empty → 0, a value that
+  `CounterValidator` rejects → `Discarded`). The counter becomes non-null `Long` in the store state,
+  the intent, `AddManualFieldEditing`, `AddManualState` and `AddManualSavedInput`.
+  `counterError`, `CounterErrorChanged`, `AdditionalPropertiesShown`, the counter error line and
+  its tag, `CounterError.Empty` and the two counter error strings go away. `CounterValidator` stays
+  as the range rule of the sanitizer.
+- `OnTypeChangeHandler` only dispatches the type.
+- Save enablement: the store state gets `isSaveEnabled`, set after each name, secret, type or
+  counter change from `AddManualValidator` over the current values (not from the shown errors, so
+  a key in its 1 second pause keeps Save disabled). Default `false`, also after a restore.
+- `OnSaveClickHandler`: no checks that dispatch errors and no `InvalidFields`. It inserts when
+  `AddManualValidator` finds no error (a guard; the button is disabled otherwise) and publishes
+  `OnSaved`; an exception from the insert dispatches the store error with a growing id as now.
+  `SaveFailure.InvalidFields`, `AddManualErrors.isEmpty` users that only served it and
+  `AddManualNotice.InvalidFields` go away; the notice keeps only the store error.
 
-Process death (ADR 0013): `@Serializable AddManualSavedInput` without the secret key and the
-errors; `AddManualStoreFactory.create(savedInput: AddManualSavedInput?)`; the component consumes it
-from `stateKeeper` before `instanceKeeper.getStore` and registers a supplier from `store.state`.
-The feature module applies `alias(libs.plugins.kotlinx.serialization)`. The desktop window close
-request calls `platformApi.stateSaver()` and then exits.
+UI state and UI:
+- `AddManualState` gets `isSaveEnabled` and `isSaveHintShown` (name blank or normalized secret
+  empty), loses `counterError`; the notice keeps only the store error.
+- `:core:design` `FlatbirdButton` gets `enabled: Boolean = true`: disabled draws at the Flatbird
+  disabled opacity (0.45, from the artboard; a named value in `:core:design`), is not clickable and
+  reports disabled semantics. Test in `core/design/src/uiTest/.../FlatbirdButtonTest.kt`.
+- `AddManualUi`: the bottom bar shows the line "Add a name and a secret key to save." (14 px,
+  secondary ink, centered, tag `AddManualTags.SAVE_HINT`) above "Save account" while
+  `isSaveHintShown`; the button uses `enabled = state.isSaveEnabled`. The callout shows only the
+  store error; the scroll to the banner stays.
+- Strings: add `add_manual_save_hint` and `add_manual_secret_error_incomplete_message` ("This key
+  looks incomplete. Check that you typed all of it."); remove the three
+  `add_manual_notice_invalid_fields_*` strings and the counter error strings.
 
-Back: a new intent `OnBackClick` with a handler that publishes `Label.NavigateBack`; the component
-calls `navigator.navigateBack()` (renamed from `navigateToMainMenu`, root implementation unchanged:
-pop).
-
-UI state: `AddManualState` loses `isSaveEnabled` and gets `notice: AddManualNotice?` (by meaning:
-`InvalidFields(id, count)` while at least one field error exists, `StoreError(id)`), mapped by the
-component from the store state.
-
-Design system: new Flatbird components in `:core:design` with Flatbird values only, each with a
-UI test in `core/design/src/uiTest/`: `FlatbirdTopBar` (48 dp round back icon button, title in
-`title2`-like 22/28 semibold per artboard), `FlatbirdTextField` (String-based `BasicTextField`;
-label, placeholder, hint, error line with the error icon, trailing slot; kinds `Plain`, `Secret`
-(mask, no autocorrect, password keyboard), `Number`, `Multiline(lines = 3)`; tags for the input
-and the error), `SegmentedControl` (radio semantics, selected segment raised with the strong line
-and ember text), `FlatbirdSelect` (closed field like the text field with a chevron, list from
-`FlatbirdMenu`, chosen item marked with ember-soft and a check), `Disclosure` (row between
-hairlines, title, summary, chevron up or down, content below) and `Callout` (error tone: soft
-error ground, line border, error icon, title, body; live region). Missing dimens or type roles
-go into `Dimens` and the theme. `ValidatedTextField` and `EnumDropdownField` stay with their tests.
-
-UI: `AddManualUi` follows the artboards: `FlatbirdTopBar` (back → `onBackClick`), a scroll column
-with the intro, the callout when `notice` is not null, the four fields, the disclosure with the
-summary (type, algorithm, digits, TOTP period) and, open, the segmented type with its hint, the
-segmented algorithm, the digits select and the period select or the counter field; a
-`BottomActionBar` with `FlatbirdButton` "Save account". The screen paints `surface` edge to edge,
-pads the safe drawing area itself and keeps the bottom bar above the keyboard. A
-`LaunchedEffect(notice?.id)` scrolls to 0 when a notice appears. The secret reveal is
-`rememberSaveable` UI state. `RootUi` drops the Material `Surface` and `safeDrawingPadding` for
-the add child. Strings: new and changed `add_manual_*` entries for all texts of the spec,
-including a plurals entry for the field count ("One field needs fixing." / "Two …" / "Three …"
-as written in the spec, so use three explicit strings or a plurals with words, not digits).
+Leftovers:
+- `shared/src/commonTest/kotlin/by/overpas/mauth/RootAddManualNavigatorTest.kt`: rename the two
+  tests from `navigateToMainMenu …` to `navigateBack …`.
+- iOS state restoration: checked, no change. On an iOS 26.5 simulator the scene-based SwiftUI app
+  still calls `shouldSaveSecureApplicationState` and `shouldRestoreSecureApplicationState` of the
+  app delegate adaptor (log lines on HOME press and on relaunch), and the add screen came back with
+  the typed name after HOME, `simctl terminate` and relaunch. The system restoration archive holds
+  the stack and `AddManualSavedInput` without the secret. This is the pattern of the Decompose iOS
+  sample. Do not change `iosApp/iosApp/iOSApp.swift`.
 
 ## Slices
 
-1. Secret normalization. Test: `commonTest/.../SecretValidatorTest.kt` new cases "spaces and
-   lowercase are valid", "only spaces is Empty", "dash is InvalidBase32" fail. Code: a
-   normalization function used by `SecretValidator` and `OnSaveClickHandler`. Check:
+1. Secret check. Test: `commonTest/.../SecretValidatorTest.kt` new cases "complete key of valid
+   characters is valid", "key of 1, 3 or 6 valid characters is Incomplete", "bad character in a key
+   of incomplete length is InvalidBase32" fail. Code: `SecretError`, `SecretValidator`. Check:
    `./gradlew :feature:add:manual:jvmTest`.
-2. Check on save. Test: `handlers/OnSaveClickHandlerTest.kt` cases: empty name and secret →
-   both errors and `InvalidFields` failure, nothing inserted; HOTP empty counter → counter error
-   and section open; valid lowercase spaced secret → inserted with the decoded key and `OnSaved`;
-   insert throws → `StoreError`, no label; failure id grows on a second failed tap. Change
-   handler tests (`OnNameChangeHandlerTest`, `OnSecretChangeHandlerTest`,
-   `OnCounterChangeHandlerTest`) assert the value and a cleared error. `OnTypeChangeHandlerTest`:
-   HOTP → TOTP clears the counter error. Code: store, handlers, `FakeOtpDb` able to throw.
-   Check: `./gradlew :feature:add:manual:jvmTest`.
-3. Back intent. Test: `handlers/OnBackClickHandlerTest.kt` publishes `NavigateBack`;
-   `AddManualComponentTest` "navigator back is invoked on back click"; update
-   `shared/src/commonTest/.../RootAddManualNavigatorTest`. Code: intent, handler, binding,
-   navigator rename, `RootAddManualNavigator`. Check: `./gradlew :feature:add:manual:jvmTest
-   :shared:jvmTest`.
-4. UI state and saved input. Test: `AddManualComponentTest` cases: notice `InvalidFields` count
-   follows field errors and becomes null when none is left; `StoreError` notice; save state with a
-   `StateKeeperDispatcher`, create a new component from `StateKeeperDispatcher(savedState)` and a
-   new instance keeper → same name, issuer, note, type, algorithm, digits, period, counter and
-   open section, empty secret, no errors, no notice; the saved state does not hold the secret
-   text (serialize and check). Code: `AddManualSavedInput`, store factory parameter, component,
-   `AddManualState`, Gradle plugin. Check: `./gradlew :feature:add:manual:jvmTest`.
-5. Flatbird components. Test: one UI test class per new component in
-   `core/design/src/uiTest/kotlin/by/overpas/mauth/core/design/ui/` (label and hint shown, error
-   replaces hint, secret masked and revealed, segmented selection reported, select opens and
-   reports the chosen item, disclosure toggles content, callout shows title and body, top bar back
-   click). Code: the components. Check: `./gradlew :core:design:jvmTest`.
-6. Add screen UI. Test: `uiTest/.../ui/AddManualUiTest.kt` updated: Save enabled on an empty form;
-   a save tap on an empty form shows the name error and the banner text "Two fields need fixing.";
-   editing the name removes its error; HOTP shows the counter field and the counter hint; the
-   summary text "TOTP · SHA-1 · 6 digits · 30 s"; secret reveal button; back click; store error
-   banner text. Page object `feature/add/manual/ui-test/.../AddManualPage.kt` and tags
-   `AddManualTags` gain the new nodes (back button, banner, reveal button, segmented items,
-   select items, summary); keep method names where the action is the same. Code: `AddManualUi`,
-   `AddManualComponents`, strings, `RootUi`. Check: `./gradlew :feature:add:manual:jvmTest
-   :shared:jvmTest`.
-7. Desktop save on close. Code: `desktopApp/src/main/kotlin/by/overpas/mauth/main.kt`. Check:
-   `./gradlew :desktopApp:compileKotlin` (or the module's compile task).
-8. E2E. Android `androidApp/src/androidTest/kotlin/by/overpas/mauth/e2e/AddAccountE2eTest.kt`
-   new test `accountIsSavedAfterSaveErrorsAreFixed`: open add, tap Save, assert the banner,
-   type name, issuer and the secret "jbsw y3dp ehpk 3pxp", tap Save, assert the accounts list is
-   not empty. iOS `iosApp/iosAppUITests/AddAccountE2eTest.swift`
-   `testAccountIsSavedAfterSaveErrorsAreFixed` with the same steps and step names; the Swift page
-   object `iosApp/iosAppUITests/Pages/AddManualPage.swift` mirrors the Kotlin one. Update the
-   existing E2E tests on both platforms that use removed page object methods (HOTP type pick,
-   `assertSaveButtonIsEnabled`). Check: the e2e gates.
+2. Live name and secret errors. Test: `handlers/OnNameChangeHandlerTest.kt` "emptied name
+   dispatches the Empty error"; `handlers/OnSecretChangeHandlerTest.kt` "emptied secret dispatches
+   Empty", "bad character dispatches InvalidBase32", "incomplete secret dispatches no error and
+   forwards the length check"; a new `handlers/<CheckSecretLength>HandlerTest.kt` "Incomplete is
+   dispatched after 1 second when the secret is unchanged", "nothing is dispatched when the secret
+   changed", on virtual time. Code: handlers, store `Action`, executor factory, bindings. Check:
+   `./gradlew :feature:add:manual:jvmTest`.
+3. Counter never empty or too large. Test: `CounterInputSanitizerTest.kt` "empty input gives 0",
+   "number above 2147483647 is discarded", "2147483647 is a number"; `CounterValidatorTest.kt`
+   follows the non-null counter; `handlers/OnCounterChangeHandlerTest.kt` and
+   `handlers/OnTypeChangeHandlerTest.kt` lose the counter error cases. Code: sanitizer, validator,
+   counter types, saved input, UI counter field. Check: `./gradlew :feature:add:manual:jvmTest`.
+4. Save enablement and save. Test: `AddManualComponentTest.kt` cases: fresh state has no errors,
+   Save disabled and the hint shown; valid name and secret enable Save and hide the hint; an
+   incomplete key keeps Save disabled and shows `Incomplete` after 1 second; an emptied name shows
+   its error and disables Save; a valid save inserts and navigates back; an insert failure shows
+   the store error notice and stays; no notice for field errors. `handlers/OnSaveClickHandlerTest.kt`
+   keeps the insert, label, lowercase key, issuer, HOTP and store error cases, and "nothing is
+   inserted when fields are invalid"; the `InvalidFields`, error dispatch and section opening cases
+   go away. `AddManualComponentRestoreTest.kt`: after a restore Save is disabled and the hint
+   shows. Code: store, handlers, `AddManualState`, `AddManualNotice`, component. Check:
+   `./gradlew :feature:add:manual:jvmTest`.
+5. Disabled Flatbird button. Test: `FlatbirdButtonTest.kt` "disabled button is not enabled and
+   does not report clicks". Code: `FlatbirdButton`. Check: `./gradlew :core:design:jvmTest`.
+6. Add screen UI. Test: `uiTest/.../ui/AddManualUiTest.kt`: Save disabled and the hint shown on an
+   empty form with no errors; typing a name and a valid key enables Save and hides the hint; an
+   emptied name shows its error; a key with a bad character shows the Base32 error at once; an
+   incomplete key shows the incomplete error (wait on the fake's state, not `awaitIdle`); a cleared
+   counter shows 0; the store error banner shows its text; the cases for the counted banner and
+   the counter errors go away. Page object `feature/add/manual/ui-test/.../AddManualPage.kt` and
+   `AddManualTags`: add `assertSaveButtonIsNotEnabled`, the hint assertions, a secret edit that
+   removes the last character, remove the counter error and counted banner helpers that no test
+   uses. Code: `AddManualUi`, `AddManualComponents`, strings. Check:
+   `./gradlew :feature:add:manual:jvmTest :core:design:jvmTest`.
+7. Navigator test names. Code: `shared/src/commonTest/kotlin/by/overpas/mauth/RootAddManualNavigatorTest.kt`.
+   Check: `./gradlew :shared:jvmTest`.
+8. E2E. Android `androidApp/src/androidTest/kotlin/by/overpas/mauth/e2e/AddAccountE2eTest.kt`:
+   rewrite `accountIsSavedAfterSaveErrorsAreFixed` and rename it to
+   `accountIsSavedAfterSecretErrorIsFixed`: open add, type the name and issuer, type the secret
+   "jbsw y3dp ehpk 3pxp8", assert the secret error is displayed and Save is not enabled, remove the
+   last character, assert the secret error is not displayed and Save is enabled, tap Save, assert
+   the accounts list is not empty. iOS `iosApp/iosAppUITests/AddAccountE2eTest.swift`: the same for
+   `testAccountIsSavedAfterSaveErrorsAreFixed`, renamed to
+   `testAccountIsSavedAfterSecretErrorIsFixed`, with the same step names; the Swift page object
+   `iosApp/iosAppUITests/Pages/AddManualPage.swift` and `Ui/Node.swift` get the needed methods
+   (secret error node, `assertIsNotEnabled`, a delete key press); remove the banner methods that no
+   test uses. Keep both file names. Check: the e2e gates.
 
 ## Assumptions
 
-- Assumed: the add feature keeps its flat package (one store); no move into a store package.
-- Assumed: the banner of a store error stays until the next tap on Save.
-- Assumed: an "invalid fields" banner tap on Save again with the same errors scrolls to it again.
-- Assumed: the reveal of the secret key is UI-only state and starts hidden after process death.
-- Assumed: the digits and period values stay 5 to 9 and 10, 30, 60, 90 seconds; the period list
-  shows "10 seconds" and so on, the digits list shows the number only.
-- Assumed: the algorithm labels change to "SHA-1", "SHA-256", "SHA-512" as in the design.
-- Assumed: the field focus moves with the keyboard "Next" action from name to issuer to secret key
-  to note.
-- Assumed: `ValidatedTextField` and `EnumDropdownField` stay in `:core:design` with their tests,
-  unused, because the integrity gate forbids deleting test files.
-- Assumed: no E2E test for process death; the component test with the state keeper covers it.
+- Assumed: the 1 second pause for the incomplete key runs in the store as a forwarded action with
+  a stale check, like the notification expiry of the accounts screen.
+- Assumed: `isSaveEnabled` lives in the store state and comes from `AddManualValidator` over the
+  values, so the pause of the incomplete key never enables Save.
+- Assumed: the counter becomes a non-null `Long` everywhere, and the saved input type changes with
+  it; no saved state of an older app version needs to load.
+- Assumed: `CounterValidator` stays as the range rule that the counter sanitizer uses, so its test
+  file keeps testing live code.
+- Assumed: the store error banner stays until the next tap on Save (as on the base branch).
+- Assumed: the disabled opacity is 0.45, from the empty artboard.
+- Assumed: the hint uses the 14/20 body role in secondary ink, centered, as in the artboard.
+- Assumed: no E2E test for the iOS restore; the manual simulator check above and the component
+  restore tests cover it.
+- Assumed: `plan.md` of the previous run is replaced by this plan; git keeps the old one.
 
 ## Mandatory gates
 
@@ -145,10 +157,12 @@ none
 ## Demo
 
 - ui: changed
-- Save with errors, fix, save: Android test
+- Live secret error, disabled Save, fix, save: Android test
+  `by.overpas.mauth.e2e.AddAccountE2eTest#accountIsSavedAfterSecretErrorIsFixed`, iOS test
+  `iosAppUITests/AddAccountE2eTest/testAccountIsSavedAfterSecretErrorIsFixed`.
+- Save with errors (changed flow, "before"): on the base commit `23ffafb1`, Android test
   `by.overpas.mauth.e2e.AddAccountE2eTest#accountIsSavedAfterSaveErrorsAreFixed`, iOS test
   `iosAppUITests/AddAccountE2eTest/testAccountIsSavedAfterSaveErrorsAreFixed`.
-- Add an account (changed flow): Android test
+- Add an account: Android test
   `by.overpas.mauth.e2e.AddAccountE2eTest#accountCodeIsDisplayedAfterAccountIsAddedManually`, iOS
-  test `iosAppUITests/AddAccountE2eTest/testAccountCodeIsDisplayedAfterAccountIsAddedManually`;
-  the same tests on the base commit for the "before" recording.
+  test `iosAppUITests/AddAccountE2eTest/testAccountCodeIsDisplayedAfterAccountIsAddedManually`.

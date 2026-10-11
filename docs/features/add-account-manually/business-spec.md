@@ -4,8 +4,8 @@
 
 The user turns on two-factor sign-in on a site and types the details that the site shows into
 mAuth. The add screen gets the Flatbird look, clear labels and hints, a secret key that the user
-can show or hide, and errors that say what to fix, so the user saves a working account on the
-first try.
+can show or hide, and errors that show while the user types and say what to fix, so the user saves
+a working account on the first try.
 
 ## Users and flows
 
@@ -17,11 +17,12 @@ first try.
 - More settings: the user taps "Additional properties". The section opens and shows the type
   (TOTP or HOTP), the algorithm (SHA-1, SHA-256, SHA-512), the digits, and the period (TOTP) or the
   counter (HOTP). The closed section shows a summary, for example "TOTP · SHA-1 · 6 digits · 30 s".
-- Save: the user taps "Save account". If all fields are valid, the account is saved and the
-  accounts screen shows it. If not, a banner "Couldn't save this account" shows at the top with
-  the number of fields to fix, each bad field shows its error, and the input stays.
-- Fix: the user edits a field with an error. Its error goes away. When no error is left, the banner
-  goes away.
+- Check: while the user types, each field shows its error as soon as its text is wrong, and the
+  error goes away as soon as the text is correct. "Save account" stays disabled until the name and
+  the secret key are filled in and valid.
+- Save: the user taps "Save account". The account is saved and the accounts screen shows it. In the
+  rare case that the app cannot store it, a banner "Couldn't save this account" shows at the top
+  and the input stays.
 - Leave: the back arrow or the system back returns to the accounts screen and drops the input.
 - Come back: the user switches to another app while typing, and the system stops mAuth in the
   background. When the user comes back, the add screen shows the input again, except the secret
@@ -36,7 +37,10 @@ first try.
    to.", "The site or service. Shown above the name.", "The Base32 key shown beside the QR code.".
 3. The secret key is hidden by default. The eye button shows it, and a second tap hides it again.
    The button is named "Show secret key" or "Hide secret key" for screen readers.
-4. "Save account" is always enabled. No error shows before the first tap on it.
+4. On a fresh, empty form no error shows, "Save account" is disabled, and the line "Add a name and
+   a secret key to save." shows above it. The line shows while the name or the secret key is
+   empty. "Save account" is enabled only when the name and the secret key are filled in and no
+   field has an error.
 5. A tap on "Additional properties" opens the section and a second tap closes it. The row shows the
    summary of the current type, algorithm, digits and, for TOTP, the period.
 6. Type and algorithm are segmented choices; the selected one is marked. Digits (5 to 9) and period
@@ -45,32 +49,34 @@ first try.
 7. HOTP shows the counter field in place of the period, and the type hint changes from
    "Time-based: a new code every period. Most sites use this." to "Counter-based: a new code each
    time you ask for one.".
-8. A tap on "Save account" with an empty name shows "Enter a name so you can find this account
-   later." under the name.
-9. A tap on "Save account" with an empty secret key shows "Enter the secret key the site shows."
-   and with a key that is not Base32 shows "This isn't a valid Base32 key. Base32 uses only the
-   letters A to Z and the digits 2 to 7.".
-10. A tap on "Save account" for HOTP with an empty counter shows "Enter a counter. New accounts
-    usually start at 0.", and with a counter above 2147483647 shows "Enter a counter from 0 to
-    2147483647.".
-11. When a save tap finds errors, the banner "Couldn't save this account" shows at the top with
-    "One field needs fixing.", "Two fields need fixing." or "Three fields need fixing.", then
-    "Everything you typed is still here.", and the screen scrolls to the banner. The Additional
-    properties section opens when the counter has an error.
-12. Editing a field removes its error. The banner goes away when no field error is left.
+8. An edit that leaves the name empty or only spaces shows "Enter a name so you can find this
+   account later." under the name at once.
+9. An edit that leaves the secret key empty shows "Enter the secret key the site shows.". A
+   character that is not Base32 shows "This isn't a valid Base32 key. Base32 uses only the letters
+   A to Z and the digits 2 to 7." at once.
+10. A secret key of only valid characters but of an incomplete length (1, 3 or 6 characters, then
+    each 8 more) shows "This key looks incomplete. Check that you typed all of it." after the user
+    stops typing for 1 second. A new edit hides this error and starts the 1 second again. Until
+    the key is complete, "Save account" stays disabled.
+11. The HOTP counter is never empty and never too large: an edit that clears it sets it to 0, and
+    the field does not take a digit that would make it larger than 2147483647. The counter has no
+    error and does not block the save.
+12. Editing a field to correct text removes its error at once. The error banner never shows for
+    field errors.
 13. The secret key accepts spaces and lowercase letters: "jbsw y3dp ehpk 3pxp" saves the same
     account as "JBSWY3DPEHPK3PXP".
 14. A valid save returns to the accounts screen, and the new account shows there with its issuer,
     name and code.
 15. If the store cannot save the account, the banner shows "Couldn't save this account" with
-    "Something went wrong. Everything you typed is still here. Try again." and the user stays on
-    the screen.
+    "Something went wrong. Everything you typed is still here. Try again.", the screen scrolls to
+    the banner and the user stays on the screen. The banner stays until the next tap on "Save
+    account". This is the only case in which the banner shows.
 16. The back arrow and the system back return to the accounts screen without a save.
 17. The screen follows the light or dark appearance of the system.
 18. After the system stops and restores the app (Android process death, iOS state restoration,
     desktop restart), the add screen shows the same name, issuer, note, type, algorithm, digits,
-    period, counter and the open or closed section. The secret key is empty, and no error or
-    banner shows.
+    period, counter and the open or closed section. The secret key is empty, no error or banner
+    shows, "Save account" is disabled and the line "Add a name and a secret key to save." shows.
 19. After a configuration change (rotation, appearance change) all input stays, the secret key
     too.
 
@@ -78,9 +84,9 @@ first try.
 
 - In: the Flatbird look of the add screen (light and dark), the header with back, the intro, labels,
   placeholders and hints, the secret reveal button, the additional properties section with its
-  summary, segmented type and algorithm choices, digit and period lists, the check on save with
-  the banner and the field errors, spaces and lowercase in the secret key, the save error, and
-  the input restore after process death.
+  summary, segmented type and algorithm choices, digit and period lists, the field errors while
+  the user types, the disabled "Save account" with its line, spaces and lowercase in the secret
+  key, the save error banner, and the input restore after process death.
 - Out: QR code scan, edit of an account, a duplicate account check, a discard confirmation on
   back, new digit or period values, and the note on the accounts screen.
 
@@ -89,8 +95,12 @@ first try.
 - A name of only spaces counts as empty.
 - A secret key of only spaces counts as empty. Spaces inside the key are ignored for the check and
   for the saved key.
-- The counter field takes digits only; other characters are not typed in.
-- A change of type from HOTP to TOTP removes the counter error, and the banner count follows.
+- The counter field takes digits only; other characters, and digits that would make the counter
+  larger than 2147483647, are not typed in. A cleared counter shows 0, and a digit typed after
+  that 0 replaces it.
+- A secret key with a character that is not Base32 shows the Base32 error, also when its length is
+  incomplete.
+- A paste of a complete key shows no error at any time.
 - The issuer and the note have no checks. An empty issuer saves as no issuer.
 - With the keyboard open, the "Save account" bar stays above the keyboard.
 - Long text in a field scrolls inside the field; the note shows three lines.
@@ -129,9 +139,12 @@ Android, iOS and desktop.
   three-part segmented choice, then "Digits" and "Period" side by side as 48 px select fields with
   a chevron ("6", "30 seconds").
 - Add account, HOTP with errors: a banner at the top on the soft error ground with an alert icon,
-  "Couldn't save this account" (17 px semibold) and the count line. A bad field has an error
+  "Couldn't save this account" (17 px semibold) and the body line. A bad field has an error
   border, and the hint is replaced by a 14 px error line with an alert icon. The counter field
-  replaces the period.
+  replaces the period. In the app the banner shows only for the store error, with the text of
+  AC 15; field errors show without the banner and with "Save account" disabled.
 - Add account, dark: the same screen in the Flatbird "Night" colors.
-- Not in the design, decided here: "Save account" is never disabled and the "Add a name and a secret
-  key to save." hint of the empty artboard is not shown; the save error uses the same banner.
+- Add account, empty: the disabled "Save account" (45 % opacity) and the line "Add a name and a
+  secret key to save." (14 px, secondary ink, centered) above it in the bottom bar apply as drawn.
+- Not in the design, decided here: the banner shows only for the store error; there is no banner
+  that counts bad fields; the incomplete key error; the counter has no error.
