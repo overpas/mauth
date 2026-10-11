@@ -33,6 +33,8 @@ object AddManualTags {
 
     const val DIGITS_FIELD = "$TAG_PREFIX-digits-field"
 
+    const val TYPE_OPTION_HOTP = "$TAG_PREFIX-type-option-HOTP"
+
     const val SAVE_BUTTON = "$TAG_PREFIX-save-button"
 
     fun typeOption(type: OtpType) =
