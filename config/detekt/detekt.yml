@@ -66,6 +66,11 @@ Compose:
   ViewModelInjection:
     active: true
 
+intellij-android-kotlin:
+  IllegalIdentifier:
+    active: true
+    excludes: ['**/test/**', '**/androidTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/uiTest/**', '**/ui-test/**']
+
 overpas-architecture:
   NonInjectedDependency:
     active: true
