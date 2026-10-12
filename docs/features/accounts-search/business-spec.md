@@ -96,9 +96,9 @@ Android, iOS and desktop.
 
 ## Design
 
-- Screens: https://claude.ai/artifact/T4KJBPXVJNECwezqTqSse4 (mAuth, row "Accounts list, direction
-  A with search": "A+ · Collapsing title with search, at rest", "A+ · Scrolled", "A+ · Searching
-  “f”"). Copies: `flatbird/screens/AltSearch*.dc.html` in this folder.
+- Screens: https://claude.ai/artifact/T4KJBPXVJNECwezqTqSse4 (mAuth, row "Accounts list": at rest,
+  scrolled, searching “f”, code copied, long-press menu, delete confirmation, empty). Copies:
+  `flatbird/screens/*.dc.html` in this folder.
 - Design system: https://claude.ai/artifact/Bx3gUPnKJLnVycCLZtr5o2 (Flatbird: SearchField,
   CollapsingTitleScaffold, FloatingActionButton, the `size-fab` token and the "Long lists" layout pattern).
   Copies: `flatbird/guidelines/` and `flatbird/tokens.json` in this folder.
