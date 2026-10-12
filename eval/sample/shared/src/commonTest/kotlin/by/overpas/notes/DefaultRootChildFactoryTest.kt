@@ -4,7 +4,6 @@ import by.overpas.notes.DefaultRootComponent.Config
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import dev.zacsweers.metro.createGraphFactory
-import kotlin.reflect.KClass
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -22,7 +21,7 @@ internal class DefaultRootChildFactoryTest {
     private val builtConfigs = mutableListOf<Config>()
 
     private val sut = DefaultRootChildFactory(
-        childBuilders = mapOf<KClass<*>, RootChildBuilder>(
+        childBuilders = mapOf(
             Config.NoteList::class to RootChildBuilder { _, _, _ -> noteListChild },
             Config.NoteDetail::class to RootChildBuilder { config, _, _ ->
                 builtConfigs += config

@@ -1,6 +1,5 @@
 package by.overpas.mauth.core.otp
 
-import kotlin.reflect.KClass
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -11,7 +10,7 @@ internal class CommonOtpGeneratorTest {
     @Test
     fun `a counter based config reaches the counter based generator`() {
         val sut = DispatchingCommonOtpGenerator(
-            mapOf<KClass<*>, OtpGenerator<OtpConfig>>(
+            mapOf(
                 HotpConfig::class to OtpGenerator { "11111111" },
                 TotpConfig::class to OtpGenerator { "222222" },
             ),
@@ -31,7 +30,7 @@ internal class CommonOtpGeneratorTest {
     @Test
     fun `a time based config reaches the time based generator`() {
         val sut = DispatchingCommonOtpGenerator(
-            mapOf<KClass<*>, OtpGenerator<OtpConfig>>(
+            mapOf(
                 HotpConfig::class to OtpGenerator { "11111111" },
                 TotpConfig::class to OtpGenerator { "222222" },
             ),

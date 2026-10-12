@@ -111,7 +111,7 @@ class SecretTest {
         )
 
         val text = sut.toString()
-        val isRedacted = text.contains("Secret(redacted)")
+        val isRedacted = "Secret(redacted)" in text
 
         assertTrue(isRedacted)
     }
@@ -126,7 +126,7 @@ class SecretTest {
         )
 
         val text = sut.toString()
-        val isRedacted = text.contains("Secret(redacted)")
+        val isRedacted = "Secret(redacted)" in text
 
         assertTrue(isRedacted)
     }

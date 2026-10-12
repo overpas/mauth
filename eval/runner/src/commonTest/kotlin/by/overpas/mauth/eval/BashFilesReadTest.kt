@@ -31,7 +31,7 @@ class BashFilesReadTest {
     fun `a for loop variable expands to the literal words of the loop`() {
         val expected = listOf("/wt/a.kt", "/wt/b.kt")
         val commands = listOf(
-            """for f in a.kt b.kt ${'$'}(find . -name '*.sq') *.swift; do echo "=== ${'$'}f"; cat "${'$'}f"; done""",
+            $$"""for f in a.kt b.kt $(find . -name '*.sq') *.swift; do echo "=== $f"; cat "$f"; done""",
         )
 
         val files = sut(commands, "/wt")
@@ -52,7 +52,7 @@ class BashFilesReadTest {
     @Test
     fun `a brace list expands before the variables in it`() {
         val expected = listOf("/wt/refs/a.md", "/wt/refs/b.md", "/wt/refs/x/c.md")
-        val commands = listOf("D=refs; cat ${'$'}D/{a,b}.md ${'$'}{D}/x/c.md")
+        val commands = listOf($$"D=refs; cat $D/{a,b}.md ${D}/x/c.md")
 
         val files = sut(commands, "/wt")
 
@@ -152,7 +152,7 @@ class BashFilesReadTest {
     @Test
     fun `a shell variable expands inside a path`() {
         val expected = listOf("/wt/refs/coding.md", "/wt/refs/testing.md")
-        val commands = listOf("S=refs; cat ${'$'}S/coding.md ${'$'}{S}/testing.md")
+        val commands = listOf($$"S=refs; cat $S/coding.md ${S}/testing.md")
 
         val files = sut(commands, "/wt")
 
@@ -162,7 +162,7 @@ class BashFilesReadTest {
     @Test
     fun `a shell variable does not outlive its Bash call`() {
         val expected = emptyList<String>()
-        val commands = listOf("S=refs", "cat ${'$'}S/coding.md")
+        val commands = listOf("S=refs", $$"cat $S/coding.md")
 
         val files = sut(commands, "/wt")
 
@@ -172,7 +172,7 @@ class BashFilesReadTest {
     @Test
     fun `a shell variable does not reach the commands before its assignment`() {
         val expected = listOf("/wt/refs/testing.md")
-        val commands = listOf("cat ${'$'}S/coding.md; S=refs; cat ${'$'}S/testing.md")
+        val commands = listOf($$"cat $S/coding.md; S=refs; cat $S/testing.md")
 
         val files = sut(commands, "/wt")
 
@@ -182,7 +182,7 @@ class BashFilesReadTest {
     @Test
     fun `a for loop variable expands inside a path`() {
         val expected = listOf("/wt/refs/a.md", "/wt/refs/b.md")
-        val commands = listOf("for f in a b; do cat refs/${'$'}f.md; done")
+        val commands = listOf($$"for f in a b; do cat refs/$f.md; done")
 
         val files = sut(commands, "/wt")
 

@@ -14,7 +14,7 @@ class AddManualSavedInputTest {
         val input = AddManualSavedInput(AddManualStore.State(name = "GitHub", secret = secret))
 
         val json = sut.encodeToString(AddManualSavedInput.serializer(), input)
-        val hasSecret = json.contains(secret)
+        val hasSecret = secret in json
 
         assertEquals(false, hasSecret)
     }
@@ -24,7 +24,7 @@ class AddManualSavedInputTest {
         val input = AddManualSavedInput(AddManualStore.State(name = "GitHub"))
 
         val json = sut.encodeToString(AddManualSavedInput.serializer(), input)
-        val hasName = json.contains("GitHub")
+        val hasName = "GitHub" in json
 
         assertEquals(true, hasName)
     }

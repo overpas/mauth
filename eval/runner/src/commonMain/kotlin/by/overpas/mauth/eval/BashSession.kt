@@ -43,8 +43,8 @@ internal class BashSession(
         name: String,
         args: List<String>,
     ): BashSession =
-        when {
-            name == CD_COMMAND -> {
+        when (name) {
+            CD_COMMAND -> {
                 BashSession(
                     cwd = WorkingDirectory(
                         args.singleOrNull()?.let { arg -> variables.expand(arg).singleOrNull() }?.let(cwd::resolve),
@@ -54,7 +54,7 @@ internal class BashSession(
                 )
             }
 
-            name == FOR_COMMAND && args.getOrNull(1) == IN_KEYWORD -> {
+            FOR_COMMAND if args.getOrNull(1) == IN_KEYWORD -> {
                 BashSession(
                     cwd = cwd,
                     variables = variables + (args.first() to args.drop(2).flatMap { arg -> arg.withBracesExpanded() }),
@@ -62,7 +62,7 @@ internal class BashSession(
                 )
             }
 
-            name in READ_COMMANDS -> {
+            in READ_COMMANDS -> {
                 BashSession(
                     cwd = cwd,
                     variables = variables,
