@@ -33,7 +33,7 @@ internal class HotpGenerator : OtpGenerator<HotpConfig> {
                 or (mac[offset + 3].toInt() and 0xff)
             )
         val codeLength = config.digits
-        val code = truncatedMac.rem(10.0.pow(codeLength.toDouble())).toInt()
+        val code = (truncatedMac % 10.0.pow(codeLength.toDouble())).toInt()
         return code.toString().padStart(codeLength, '0')
     }
 }

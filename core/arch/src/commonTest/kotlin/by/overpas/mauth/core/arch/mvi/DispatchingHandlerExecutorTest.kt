@@ -13,7 +13,7 @@ class DispatchingHandlerExecutorTest {
     @Test
     fun `an intent goes to the handler registered for its own class`() =
         runTest {
-            val sut = DispatchingHandlerExecutor<TestIntent, TestAction, String, String, String>(
+            val sut = DispatchingHandlerExecutor(
                 executionScope = CoroutineScope(UnconfinedTestDispatcher()),
                 mainDispatcher = UnconfinedTestDispatcher(),
                 intentHandlers = mapOf(

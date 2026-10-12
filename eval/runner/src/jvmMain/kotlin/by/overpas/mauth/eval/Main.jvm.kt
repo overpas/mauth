@@ -18,5 +18,6 @@ actual fun String.exec(
 }
 
 fun main(args: Array<String>) {
-    exitProcess(runBlocking { args.runEvaluation() })
+    val status = runBlocking { args.runEvaluation() }
+    exitProcess(status)
 }

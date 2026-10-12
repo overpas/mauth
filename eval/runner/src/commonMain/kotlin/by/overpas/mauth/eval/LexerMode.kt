@@ -37,9 +37,9 @@ internal sealed interface LexerMode {
             next: Char?,
             tokens: ShellTokens,
         ): ShellLexer =
-            when {
-                char == quote -> ShellLexer(Plain, tokens)
-                char == '\\' && quote == '"' && next != null -> ShellLexer(Escaped(after = this), tokens)
+            when (char) {
+                quote -> ShellLexer(Plain, tokens)
+                '\\' if quote == '"' && next != null -> ShellLexer(Escaped(after = this), tokens)
                 else -> ShellLexer(this, tokens.append(char))
             }
     }

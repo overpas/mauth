@@ -16,7 +16,7 @@ class AppDataPathProviderTest {
 
         val actual = sut.invoke()
 
-        assertEquals(actual, expected)
+        assertEquals(expected, actual)
     }
 
     @Test
@@ -29,7 +29,7 @@ class AppDataPathProviderTest {
 
         val actual = sut.invoke()
 
-        assertEquals(actual, expected)
+        assertEquals(expected, actual)
     }
 
     @Test
@@ -42,6 +42,6 @@ class AppDataPathProviderTest {
 
         val actual = sut.invoke()
 
-        assertEquals(actual, expected)
+        assertEquals(expected, actual)
     }
 }

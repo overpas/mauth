@@ -4,12 +4,10 @@ import by.overpas.mauth.core.platform.SecureClipboard
 
 class FakeSecureClipboard(override val hasSystemConfirmation: Boolean = false) : SecureClipboard {
 
-    private val copiedTexts = mutableListOf<String>()
-
     val copied: List<String>
-        get() = copiedTexts
+        field = mutableListOf()
 
     override fun copy(text: String) {
-        copiedTexts += text
+        copied += text
     }
 }

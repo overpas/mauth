@@ -146,7 +146,6 @@ object AddManualPage {
         counterField.scrollTo().clearText()
     }
 
-    @OptIn(ExperimentalTestApi::class)
     fun removeLastCharacterOfSecret() {
         val length = secretField
             .scrollTo()

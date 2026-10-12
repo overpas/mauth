@@ -37,7 +37,7 @@ private suspend fun Arguments.evaluate() {
     printRunStart(caseCount = selectedCases.size, reps = reps, logDir = logDir)
     removeEmptyClaudeWorktreeDirs(project)
     val caseResults = AutoCloseable { removeEmptyClaudeWorktreeDirs(project) }
-        .use { with(run) { CaseEvaluation().evaluateAll(selectedCases) } }
+        .use { context(run) { CaseEvaluation().evaluateAll(selectedCases) } }
     pruneWorktrees(project)
     reportNewBranches(project, run.branchesBefore)
     reportDrift(project, statusBefore)

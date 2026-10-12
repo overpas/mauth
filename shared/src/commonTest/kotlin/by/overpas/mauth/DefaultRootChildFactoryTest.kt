@@ -5,7 +5,6 @@ import by.overpas.mauth.di.RootChildBuilder
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import dev.zacsweers.metro.createGraphFactory
-import kotlin.reflect.KClass
 import kotlin.test.Test
 import kotlin.test.assertIs
 import kotlin.test.assertSame
@@ -27,7 +26,7 @@ internal class DefaultRootChildFactoryTest {
     )
 
     private val sut = DefaultRootChildFactory(
-        childBuilders = mapOf<KClass<*>, RootChildBuilder>(
+        childBuilders = mapOf(
             Config.Accounts::class to RootChildBuilder { _, _ -> accountsChild },
             Config.AddManual::class to RootChildBuilder { _, _ -> addManualChild },
         ),

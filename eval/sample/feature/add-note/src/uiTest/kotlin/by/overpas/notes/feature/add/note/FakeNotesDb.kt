@@ -7,10 +7,8 @@ import kotlinx.coroutines.flow.flowOf
 
 class FakeNotesDb : NotesDb {
 
-    private val contents = mutableListOf<String>()
-
     val insertedContents: List<String>
-        get() = contents
+        field = mutableListOf()
 
     override fun all(): Flow<List<Note>> =
         flowOf(emptyList())
@@ -19,7 +17,7 @@ class FakeNotesDb : NotesDb {
         null
 
     override suspend fun insert(content: String) {
-        contents += content
+        insertedContents += content
     }
 
     override suspend fun update(

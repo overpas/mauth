@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.runningFold
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 
 private const val MILLIS_PER_SECOND = 1000L
@@ -38,7 +39,7 @@ internal class PeriodicRefreshingOtpGenerator(
             while (true) {
                 val nowMillis = currentTimeProvider().toEpochMilliseconds()
                 emit(nowMillis)
-                delay(MILLIS_PER_SECOND - nowMillis.mod(MILLIS_PER_SECOND))
+                delay((MILLIS_PER_SECOND - nowMillis.mod(MILLIS_PER_SECOND)).milliseconds)
             }
         }
             .runningFold<Long, Tick?>(null) { previous, nowMillis ->
