@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Accounts, searching</title>
+<title>Accounts, code copied</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -10,8 +10,8 @@
 <helmet>
 <style>
 body{margin:0}
-.app{--surface:#f2e9da;--surface-raised:#faf6ee;--surface-sunken:#e7dcc8;--ink:#1c1a14;--ink-secondary:#544f45;--ink-muted:#6f6859;--ink-inverse:#f2e9da;--line:#d5c9b3;--line-strong:#867d6c;--ember:#ab4a12;--focus:#ab4a12;--shadow-float:0 1px 2px #1c1a1414,0 4px 12px #1c1a141f;font-family:"Helvetica Neue",Helvetica,"Nimbus Sans","Liberation Sans",Roboto,Arial,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
-.app[data-theme="dark"]{--surface:#1b1914;--surface-raised:#26231d;--surface-sunken:#131210;--ink:#efe6d6;--ink-secondary:#bfb6a6;--ink-muted:#9c9384;--ink-inverse:#1b1914;--line:#3b372e;--line-strong:#7b7365;--ember:#f4a06a;--focus:#f4a06a;--shadow-float:0 1px 2px #00000066,0 4px 12px #00000080}
+.app{--surface:#f2e9da;--surface-raised:#faf6ee;--surface-sunken:#e7dcc8;--ink:#1c1a14;--ink-secondary:#544f45;--ink-muted:#6f6859;--ink-inverse:#f2e9da;--line:#d5c9b3;--line-strong:#867d6c;--ember:#ab4a12;--ember-soft:#f8e7d6;--on-ember:#fff4ea;--error:#a32640;--error-soft:#f3d4da;--on-error:#fbf0f2;--scrim:#1c1a14a6;--focus:#ab4a12;--shadow-float:0 1px 2px #1c1a1414,0 4px 12px #1c1a141f;--shadow-sheet:0 -2px 4px #1c1a140f,0 -12px 32px #1c1a1424;--mono:"SF Mono",Menlo,"Roboto Mono","DejaVu Sans Mono",Consolas,monospace;font-family:"Helvetica Neue",Helvetica,"Nimbus Sans","Liberation Sans",Roboto,Arial,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+.app[data-theme="dark"]{--surface:#1b1914;--surface-raised:#26231d;--surface-sunken:#131210;--ink:#efe6d6;--ink-secondary:#bfb6a6;--ink-muted:#9c9384;--ink-inverse:#1b1914;--line:#3b372e;--line-strong:#7b7365;--ember:#f4a06a;--ember-soft:#42271a;--on-ember:#2b1408;--error:#ee8fa0;--error-soft:#3f1f27;--on-error:#2b0f15;--scrim:#000000a6;--focus:#f4a06a;--shadow-float:0 1px 2px #00000066,0 4px 12px #00000080;--shadow-sheet:0 -2px 4px #00000059,0 -12px 32px #00000099}
 .app button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cursor:pointer}
 .app input{font:inherit;color:var(--ink);margin:0;border:0;background:none;outline:none;-webkit-appearance:none;appearance:none}
 .app input::placeholder{color:var(--ink-muted)}
@@ -52,7 +52,7 @@ body{margin:0}
             <sc-if value="{{a.divider}}" hint-placeholder-val="{{true}}">
               <div style="height: 1px; margin-left: 60px; background: var(--line)"></div>
             </sc-if>
-            <div style="display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px">
+            <div style="display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; background: {{a.bg}}">
               <div aria-hidden="true" style="flex: none; width: 32px; height: 32px; border-radius: 999px; background: var(--surface-sunken); font-size: 13px; line-height: 32px; font-weight: 600; text-align: center">{{a.initial}}</div>
               <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
                 <div style="display: flex; align-items: baseline; gap: 8px">
@@ -97,18 +97,24 @@ body{margin:0}
       <span class="fab-label" aria-hidden="true">Add account</span>
     </a>
   </sc-if>
+  <div style="position: absolute; top: 12px; left: 0; right: 0; display: flex; justify-content: center; pointer-events: none">
+    <div role="status" style="height: 44px; box-sizing: border-box; padding: 0 20px 0 16px; display: flex; align-items: center; gap: 8px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface-raised); color: var(--ink); box-shadow: var(--shadow-float); white-space: nowrap; font-size: 15px; line-height: 20px; font-weight: 600">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M5 12l5 5 9-10"></path></svg>
+      GitHub code copied
+    </div>
+  </div>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
   renderVals() {
     const PRE_SCROLLED = false;
-    const INITIAL_QUERY = 'f';
+    const INITIAL_QUERY = '';
     const s = this.state || {};
     const query = s.q ?? INITIAL_QUERY;
     const ql = query.trim().toLowerCase();
     const compact = PRE_SCROLLED || (s.y || 0) > 60;
-    const t = { totp: true, meta: '', dur: '30s' };
+    const t = { totp: true, meta: '', dur: '30s', bg: 'transparent' };
     const all = [
       { ...t, initial: 'G', issuer: 'GitHub', name: 'octocat@example.com', code: '482 913', secs: 18, delay: '-12s' },
       { ...t, initial: 'G', issuer: 'Google', name: 'ana@example.com', code: '071 336', secs: 18, delay: '-12s' },
@@ -125,7 +131,7 @@ class Component extends DCLogic {
       .map((a, i) => ({ ...a, divider: i > 0 }));
     const searching = ql.length > 0;
     return {
-      theme: this.props.theme ?? 'light',
+      theme: this.props.theme ?? 'dark',
       compact, rest: !compact,
       barOpacity: compact ? '1' : '0', barPointer: compact ? 'auto' : 'none',
       offset: PRE_SCROLLED ? '-190px' : '0px', overflow: PRE_SCROLLED ? 'hidden' : 'auto',

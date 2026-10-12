@@ -6,9 +6,8 @@
 - Technical design: none
 - Decisions: none new. Obey 0010 (one accounts feature), 0011 (Flatbird standalone theme: feature UI
   never reads `MaterialTheme`, looks live in `:core:design`), 0012 (clipboard).
-- Design: https://claude.ai/artifact/T4KJBPXVJNECwezqTqSse4 (row "Accounts list, direction A with
-  search"), https://claude.ai/artifact/Bx3gUPnKJLnVycCLZtr5o2 (Flatbird). Offline copies, the
-  source of all values: `docs/features/accounts-search/flatbird/screens/AltSearch*.dc.html`,
+- Design: https://claude.ai/artifact/T4KJBPXVJNECwezqTqSse4 (row "Accounts list"), https://claude.ai/artifact/Bx3gUPnKJLnVycCLZtr5o2 (Flatbird). Offline copies, the
+  source of all values: `docs/features/accounts-search/flatbird/screens/*.dc.html`,
   `flatbird/guidelines/{SearchField,CollapsingTitleScaffold,FloatingActionButton,layout}.md`,
   `flatbird/tokens.json`. The earlier Flatbird copies are in `docs/features/accounts-screen/flatbird/`.
 
