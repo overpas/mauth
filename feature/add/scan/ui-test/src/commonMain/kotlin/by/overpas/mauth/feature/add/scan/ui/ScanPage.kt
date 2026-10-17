@@ -5,6 +5,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasTestTag
+import by.overpas.mauth.core.ui.test.CAMERA_READ_TIMEOUT_MILLIS
 import by.overpas.mauth.core.ui.test.textIsNotEmpty
 import by.overpas.mauth.feature.add.scan.ScanComponent
 import com.atiurin.ultron.extensions.assertDoesNotExist
@@ -14,6 +15,7 @@ import com.atiurin.ultron.extensions.assertIsNotSelected
 import com.atiurin.ultron.extensions.assertIsSelected
 import com.atiurin.ultron.extensions.assertTextEquals
 import com.atiurin.ultron.extensions.click
+import com.atiurin.ultron.extensions.withTimeout
 
 object ScanPage {
 
@@ -85,7 +87,7 @@ object ScanPage {
     }
 
     fun assertNoticeIsNotEmpty() {
-        (notice and textIsNotEmpty()).assertExists()
+        (notice and textIsNotEmpty()).withTimeout(CAMERA_READ_TIMEOUT_MILLIS).assertExists()
     }
 
     fun assertNoticeEquals(text: String) {

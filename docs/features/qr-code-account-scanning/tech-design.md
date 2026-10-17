@@ -7,7 +7,7 @@ camera, camera permission, `otpauth://` parser or lookup by secret exists. Platf
 interfaces in `:core:platform` with one implementation per platform, bound in the
 `*ServiceProviders` containers (ADR 0012). The accounts list is a `verticalScroll` column, not a
 lazy list. The Android app has no Activity reference in DI. The iOS simulator has no camera, and
-the E2E builds have no test seam.
+the E2E builds have no test seam. The Android emulator camera can show an image file.
 
 ## Design
 
@@ -24,7 +24,7 @@ the E2E builds have no test seam.
   manifest declares the camera permission and an optional camera feature; the iOS plist has the
   camera usage text.
 - Camera: `:core:camera` has the common composables `QrCameraPreview` (torch on, code read, torch
-  available, camera error) and `rememberCameraPermissionRequest` (shows the system prompt and
+  available, camera error) and `rememberCameraAccessRequest` (shows the system prompt and
   reports the result). The platform code stays thin: Android uses `PreviewView` in `AndroidView`
   and `ImageAnalysis` with the ZXing QR reader; iOS uses `UIKitView` with `AVCaptureSession`,
   `AVCaptureMetadataOutput` for QR only and `AVCaptureVideoPreviewLayer`; desktop reports a
@@ -47,9 +47,10 @@ the E2E builds have no test seam.
   implements. `CameraAccess` reaches the accounts and scan stores through their app dependencies.
   No new AppScope graph.
 - Tests: handler and parser tests in `commonTest`; Compose UI tests drive camera events through
-  the scan component callbacks. E2E covers the real paths only (ADR 0016): the menu, the scanner
-  with access granted on Android, and the prompt, the denied sheet and the camera error on the iOS
-  simulator.
+  the scan component callbacks. E2E covers the real paths only (ADR 0016). On Android the emulator
+  camera shows a QR image of a test account (`-camera-back imagefile:`), so the E2E test scans it,
+  saves the account, scans it again for the "already in mAuth" notice and opens the manual screen.
+  On the iOS simulator E2E covers the prompt, the denied sheet and the camera error.
 - Security: camera frames stay in memory. The QR text and the secret never go to logs, messages
   or the state keeper.
 
@@ -66,4 +67,5 @@ the E2E builds have no test seam.
 - The camera actuals count against the 80 % coverage bound; the user chose no exclusion.
 - The add button opens a menu on Android and iOS, so the E2E tests and page objects that add an
   account change.
-- No E2E test covers a live scan; the Compose UI tests cover scan to save.
+- The Android scan E2E test fails on an emulator that was started without the camera image.
+- No iOS E2E test covers a live scan; the Compose UI tests cover scan to save there.

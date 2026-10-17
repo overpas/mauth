@@ -14,7 +14,7 @@ send data off the device.
 ## Decision
 
 A new `:core:camera` Compose module holds the common composables `QrCameraPreview` and
-`rememberCameraPermissionRequest`. Android uses CameraX for the preview and ZXing core for the
+`rememberCameraAccessRequest`. Android uses CameraX for the preview and ZXing core for the
 decoding. iOS uses AVFoundation (`AVCaptureMetadataOutput` with the QR type) through Kotlin/Native
 interop in a `UIKitView`, with no Swift code. Desktop has an actual that reports a camera error.
 The platform code stays thin, and all decisions about the read text live in the feature store.

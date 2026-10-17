@@ -19,7 +19,7 @@ class ScanQrCodeE2eTest {
     val cameraPermissionRule: GrantPermissionRule = GrantPermissionRule.grant(Manifest.permission.CAMERA)
 
     @Test
-    fun scannerOpensWhenCameraIsAllowed() =
+    fun accountIsAddedAfterQrCodeIsScanned() =
         runE2eTest<MainActivity> {
             step("Click Add account button") {
                 AccountsPage.clickAddButton()
@@ -28,30 +28,17 @@ class ScanQrCodeE2eTest {
 
             step("Click Scan QR code") {
                 AccountsPage.clickAddMenuScanItem()
-                ScanPage.assertRootContainerIsDisplayed()
+                AccountsPage.assertToastIsNotEmpty()
             }
 
-            step("Assert scanner is displayed") {
-                ScanPage.assertTitleIsNotEmpty()
-            }
-
-            step("Click Close button") {
-                ScanPage.clickCloseButton()
-                AccountsPage.assertRootContainerIsDisplayed()
-            }
-        }
-
-    @Test
-    fun manualScreenOpensFromTheScanner() =
-        runE2eTest<MainActivity> {
-            step("Click Add account button") {
+            step("Click Add account button again") {
                 AccountsPage.clickAddButton()
                 AccountsPage.assertAddMenuScanItemIsDisplayed()
             }
 
-            step("Click Scan QR code") {
+            step("Click Scan QR code again") {
                 AccountsPage.clickAddMenuScanItem()
-                ScanPage.assertRootContainerIsDisplayed()
+                ScanPage.assertNoticeIsNotEmpty()
             }
 
             step("Click Enter manually") {

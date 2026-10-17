@@ -11,6 +11,7 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import by.overpas.mauth.core.design.theme.FlatbirdTheme
+import by.overpas.mauth.core.ui.test.CAMERA_READ_TIMEOUT_MILLIS
 import by.overpas.mauth.core.ui.test.textIsNotEmpty
 import by.overpas.mauth.feature.accounts.AccountsComponent
 import com.atiurin.ultron.extensions.assertContentDescriptionEquals
@@ -27,6 +28,7 @@ import com.atiurin.ultron.extensions.getNode
 import com.atiurin.ultron.extensions.longClick
 import com.atiurin.ultron.extensions.swipeUp
 import com.atiurin.ultron.extensions.typeText
+import com.atiurin.ultron.extensions.withTimeout
 
 object AccountsPage {
 
@@ -350,6 +352,6 @@ object AccountsPage {
     }
 
     fun assertToastIsNotEmpty() {
-        (toast and textIsNotEmpty()).assertExists()
+        (toast and textIsNotEmpty()).withTimeout(CAMERA_READ_TIMEOUT_MILLIS).assertExists()
     }
 }

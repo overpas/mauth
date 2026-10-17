@@ -24,7 +24,7 @@ permission handling, no `otpauth` parser, no duplicate check.
 - `:core:platform` gets a `CameraAccess` service (supported, status, mark asked, open settings).
 - New `:core:camera` (Compose) holds the platform camera: a `QrCameraPreview` composable
   (Android CameraX + ZXing core, iOS AVFoundation via Kotlin/Native `UIKitView`, desktop none)
-  and a `rememberCameraPermissionRequest` launcher.
+  and a `rememberCameraAccessRequest` launcher.
 - `:core:design` gets the Flatbird FabMenu, a general Sheet, a Banner with tones, the
   ScannerViewfinder overlay and the camera, qr-code and torch icons.
 - New `:feature:add:scan` (+ `tags`, `ui-test`) holds the scanner component, store and UI.
@@ -56,7 +56,7 @@ permission handling, no `otpauth` parser, no duplicate check.
    `./gradlew :core:design:jvmTest`.
 5. Camera module. Code: new `:core:camera` (`kmp-compose-lib`): `expect QrCameraPreview(isTorchOn,
    onCodeRead, onTorchAvailabilityChange, onCameraError, modifier)` and `expect
-   rememberCameraPermissionRequest(onResult): () -> Unit`; Android CameraX `PreviewView` in
+   rememberCameraAccessRequest(onResult): () -> Unit`; Android CameraX `PreviewView` in
    `AndroidView` + `ImageAnalysis` with ZXing `QRCodeReader`; iOS `UIKitView` with
    `AVCaptureSession`, `AVCaptureMetadataOutput` (QR only), `AVCaptureVideoPreviewLayer`, torch via
    `lockForConfiguration`, `requestAccessForMediaType`; jvm calls `onCameraError` and
@@ -123,7 +123,7 @@ none
 ## Demo
 
 - ui: added
-- Add menu and scanner (Android): Android test `by.overpas.mauth.e2e.ScanQrCodeE2eTest#scannerOpensWhenCameraIsAllowed`.
+- Scan to save, duplicate notice and manual screen (Android): Android test `by.overpas.mauth.e2e.ScanQrCodeE2eTest#accountIsAddedAfterQrCodeIsScanned`.
 - Camera access (iOS): iOS tests `iosAppUITests/ScanQrCodeE2eTest/testScannerShowsCameraErrorWhenCameraIsAllowed`
   and `iosAppUITests/ScanQrCodeE2eTest/testCameraOffSheetIsDisplayedWhenCameraIsDenied`.
 - Changed flow, manual add through the menu: `by.overpas.mauth.e2e.AddAccountE2eTest` and

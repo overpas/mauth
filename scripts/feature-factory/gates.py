@@ -50,6 +50,7 @@ IOS_DEVICE = os.environ.get("DEVICE", "iPhone 17 Pro")
 IOS_VERSION = os.environ.get("OS_VERSION", "26.5")
 GATE_TIMEOUTS = {"detekt": 1800, "unit": 3600, "coverage": 3600, "e2e-android": 2700, "e2e-ios": 2700}
 BOOT_TIMEOUT = 300
+ANDROID_CAMERA_IMAGE = "androidApp/src/androidTest/camera/account-qr.png"
 POWER_OFF_TIMEOUT = 60
 WAIT_SECONDS = 540
 MAX_EXCERPT_LINES = 80
@@ -349,6 +350,14 @@ def stop_group(process):
         pass
 
 
+def emulator_command(root, avd):
+    command = [str(sdk_dir(root) / "emulator" / "emulator"), "-avd", avd, "-no-snapshot-load", "-no-snapshot-save", "-no-boot-anim"]
+    camera_image = Path(root) / ANDROID_CAMERA_IMAGE
+    if camera_image.is_file():
+        command += ["-camera-back", f"imagefile:{camera_image}"]
+    return command
+
+
 def android_up(root, env, log):
     shutdown_simulators(env)
     if "device" in adb_serials(env).values():
@@ -360,7 +369,7 @@ def android_up(root, env, log):
     known = set(adb_serials(env))
     log(f"booting the AVD {avd}")
     process = subprocess.Popen(
-        [str(sdk_dir(root) / "emulator" / "emulator"), "-avd", avd, "-no-snapshot-load", "-no-snapshot-save", "-no-boot-anim"],
+        emulator_command(root, avd),
         stdin=subprocess.DEVNULL,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
