@@ -4,23 +4,18 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
-import by.overpas.mauth.core.design.ic_edit
 import by.overpas.mauth.core.design.ic_key
-import by.overpas.mauth.core.design.ic_plus
-import by.overpas.mauth.core.design.ic_refresh
 import by.overpas.mauth.core.design.ic_search
-import by.overpas.mauth.core.design.ic_trash
 import by.overpas.mauth.core.design.theme.Dimens
 import by.overpas.mauth.core.design.theme.FlatbirdTheme
 import by.overpas.mauth.core.design.ui.Avatar
@@ -29,25 +24,16 @@ import by.overpas.mauth.core.design.ui.CountdownRing
 import by.overpas.mauth.core.design.ui.EmptyState
 import by.overpas.mauth.core.design.ui.FlatbirdButton
 import by.overpas.mauth.core.design.ui.FlatbirdButtonVariant
-import by.overpas.mauth.core.design.ui.FlatbirdMenu
-import by.overpas.mauth.core.design.ui.FlatbirdMenuDivider
-import by.overpas.mauth.core.design.ui.FlatbirdMenuItem
 import by.overpas.mauth.core.design.ui.FlatbirdText
 import by.overpas.mauth.core.design.ui.FlatbirdTone
-import by.overpas.mauth.core.design.ui.FloatingActionButton
-import by.overpas.mauth.core.design.ui.FloatingActionButtonDefaults
 import by.overpas.mauth.core.design.ui.ListGroup
 import by.overpas.mauth.core.design.ui.SelectableRow
 import by.overpas.mauth.core.strings.Res
-import by.overpas.mauth.core.strings.accounts_add_button_label
 import by.overpas.mauth.core.strings.accounts_countdown_description
 import by.overpas.mauth.core.strings.accounts_counter_meta
 import by.overpas.mauth.core.strings.accounts_empty_description
 import by.overpas.mauth.core.strings.accounts_empty_title
 import by.overpas.mauth.core.strings.accounts_hint
-import by.overpas.mauth.core.strings.accounts_menu_edit_label
-import by.overpas.mauth.core.strings.accounts_menu_next_code_label
-import by.overpas.mauth.core.strings.accounts_menu_remove_label
 import by.overpas.mauth.core.strings.accounts_no_match_clear_label
 import by.overpas.mauth.core.strings.accounts_no_match_description
 import by.overpas.mauth.core.strings.accounts_no_match_title
@@ -57,6 +43,7 @@ import by.overpas.mauth.core.strings.accounts_remove_sheet_message
 import by.overpas.mauth.core.strings.accounts_remove_sheet_title
 import by.overpas.mauth.core.strings.accounts_remove_sheet_warning
 import by.overpas.mauth.core.strings.accounts_search_count
+import by.overpas.mauth.core.strings.accounts_toast_account_added
 import by.overpas.mauth.core.strings.accounts_toast_code_copied
 import by.overpas.mauth.core.strings.accounts_toast_edit_coming_soon
 import by.overpas.mauth.feature.accounts.list.AccountItem
@@ -68,6 +55,7 @@ import by.overpas.mauth.core.design.Res as DesignRes
 @Composable
 internal fun AccountsNotification.text(): String =
     when (this) {
+        is AccountsNotification.AccountAdded -> stringResource(Res.string.accounts_toast_account_added)
         is AccountsNotification.CodeCopied -> stringResource(Res.string.accounts_toast_code_copied, title)
         AccountsNotification.EditComingSoon -> stringResource(Res.string.accounts_toast_edit_coming_soon)
     }
@@ -101,34 +89,11 @@ internal fun SearchHint(
 }
 
 @Composable
-internal fun AddAccountButton(
-    isVisible: Boolean,
-    isExtended: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    if (isVisible) {
-        FloatingActionButton(
-            label = stringResource(Res.string.accounts_add_button_label),
-            icon = DesignRes.drawable.ic_plus,
-            isExtended = isExtended,
-            onClick = onClick,
-            modifier = modifier
-                .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
-                .padding(
-                    end = FloatingActionButtonDefaults.endSpacing,
-                    bottom = FloatingActionButtonDefaults.bottomSpacing,
-                )
-                .testTag(AccountsTags.ADD_BUTTON),
-        )
-    }
-}
-
-@Composable
 internal fun SearchResults(
     items: List<AccountItem>,
     trimmedSearchQuery: String,
     menuAccount: AccountItem?,
+    markedAccountId: String?,
     onAccountClick: (String) -> Unit,
     onAccountLongClick: (String) -> Unit,
     onClear: () -> Unit,
@@ -148,6 +113,7 @@ internal fun SearchResults(
         AccountList(
             items = items,
             menuAccount = menuAccount,
+            markedAccountId = markedAccountId,
             onAccountClick = onAccountClick,
             onAccountLongClick = onAccountLongClick,
             onMenuDismiss = onMenuDismiss,
@@ -186,6 +152,7 @@ private fun NoMatchState(
 private fun AccountList(
     items: List<AccountItem>,
     menuAccount: AccountItem?,
+    markedAccountId: String?,
     onAccountClick: (String) -> Unit,
     onAccountLongClick: (String) -> Unit,
     onMenuDismiss: () -> Unit,
@@ -203,6 +170,7 @@ private fun AccountList(
             item = item,
             index = items.indexOf(item),
             isMenuOpen = menuAccount?.id == item.id,
+            isMarked = markedAccountId == item.id,
             onClick = { onAccountClick(item.id) },
             onLongClick = { onAccountLongClick(item.id) },
             onMenuDismiss = onMenuDismiss,
@@ -218,6 +186,7 @@ private fun AccountRow(
     item: AccountItem,
     index: Int,
     isMenuOpen: Boolean,
+    isMarked: Boolean,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     onMenuDismiss: () -> Unit,
@@ -226,9 +195,15 @@ private fun AccountRow(
     onRemoveClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Box(modifier = modifier) {
+    val bringIntoViewRequester = remember { BringIntoViewRequester() }
+    LaunchedEffect(isMarked) {
+        if (isMarked) {
+            bringIntoViewRequester.bringIntoView()
+        }
+    }
+    Box(modifier = modifier.bringIntoViewRequester(bringIntoViewRequester)) {
         SelectableRow(
-            isSelected = isMenuOpen,
+            isSelected = isMenuOpen || isMarked,
             onClick = onClick,
             onLongClick = onLongClick,
             modifier = Modifier.testTag(AccountsTags.account(index)),
@@ -306,46 +281,6 @@ private fun AccountTitleLine(
                 tone = FlatbirdTone.Secondary,
             )
         }
-    }
-}
-
-@Composable
-private fun AccountMenu(
-    item: AccountItem,
-    isExpanded: Boolean,
-    onDismiss: () -> Unit,
-    onNextCodeClick: () -> Unit,
-    onEditClick: () -> Unit,
-    onRemoveClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    FlatbirdMenu(
-        isExpanded = isExpanded,
-        onDismissRequest = onDismiss,
-        modifier = modifier,
-    ) {
-        if (item.kind is AccountItem.Kind.Hotp) {
-            FlatbirdMenuItem(
-                text = stringResource(Res.string.accounts_menu_next_code_label),
-                icon = DesignRes.drawable.ic_refresh,
-                onClick = onNextCodeClick,
-                modifier = Modifier.testTag(AccountsTags.MENU_NEXT_CODE_ITEM),
-            )
-        }
-        FlatbirdMenuItem(
-            text = stringResource(Res.string.accounts_menu_edit_label),
-            icon = DesignRes.drawable.ic_edit,
-            onClick = onEditClick,
-            modifier = Modifier.testTag(AccountsTags.MENU_EDIT_ITEM),
-        )
-        FlatbirdMenuDivider()
-        FlatbirdMenuItem(
-            text = stringResource(Res.string.accounts_menu_remove_label),
-            icon = DesignRes.drawable.ic_trash,
-            onClick = onRemoveClick,
-            modifier = Modifier.testTag(AccountsTags.MENU_REMOVE_ITEM),
-            isDestructive = true,
-        )
     }
 }
 

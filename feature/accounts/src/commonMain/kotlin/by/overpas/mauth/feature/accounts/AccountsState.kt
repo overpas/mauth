@@ -13,4 +13,5 @@ data class AccountsState(
     val menuAccount: AccountItem? = null,
     val confirmationAccount: AccountItem? = null,
     val notification: AccountsNotification? = null,
+    val markedAccountId: String? = null,
 )

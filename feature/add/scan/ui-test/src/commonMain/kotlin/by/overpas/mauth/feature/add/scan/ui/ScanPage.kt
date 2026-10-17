@@ -38,6 +38,10 @@ object ScanPage {
         rootContainer.assertIsDisplayed()
     }
 
+    fun assertRootContainerDoesNotExist() {
+        rootContainer.assertDoesNotExist()
+    }
+
     fun assertTitleEquals(text: String) {
         title.assertTextEquals(text)
     }

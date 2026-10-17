@@ -2,6 +2,8 @@ package by.overpas.mauth.feature.accounts
 
 import by.overpas.mauth.core.test.collectCurrentOnBackground
 import by.overpas.mauth.core.test.collectOnBackground
+import by.overpas.mauth.feature.accounts.add.AccountAddStore
+import by.overpas.mauth.feature.accounts.add.AccountAddStoreFactory
 import by.overpas.mauth.feature.accounts.di.AccountsGraph
 import by.overpas.mauth.feature.accounts.list.AccountItem
 import by.overpas.mauth.feature.accounts.list.AccountListStore
@@ -565,7 +567,18 @@ internal class DefaultAccountsComponentStateTest {
         private val listState: AccountListStore.State = AccountListStore.State(),
         private val menuState: AccountMenuStore.State = AccountMenuStore.State(),
         private val notificationState: AccountNotificationStore.State = AccountNotificationStore.State(),
+        private val addState: AccountAddStore.State = AccountAddStore.State(),
     ) {
+
+        @Provides
+        fun testAccountAddStoreFactory(): AccountAddStoreFactory =
+            AccountAddStoreFactory {
+                storeFactory.create(
+                    name = "TestAccountAddStore",
+                    initialState = addState,
+                    executorFactory = coroutineExecutorFactory { },
+                )
+            }
 
         @Provides
         fun testAccountListStoreFactory(): AccountListStoreFactory =
@@ -603,6 +616,16 @@ internal class DefaultAccountsComponentStateTest {
         private val storeFactory: StoreFactory,
         private val notification: AccountsNotification,
     ) {
+
+        @Provides
+        fun testAccountAddStoreFactory(): AccountAddStoreFactory =
+            AccountAddStoreFactory {
+                storeFactory.create(
+                    name = "TestAccountAddStore",
+                    initialState = AccountAddStore.State(),
+                    executorFactory = coroutineExecutorFactory { },
+                )
+            }
 
         @Provides
         fun testAccountListStoreFactory(): AccountListStoreFactory =
@@ -650,6 +673,16 @@ internal class DefaultAccountsComponentStateTest {
 
     @BindingContainer
     class SearchingListBindings(private val storeFactory: StoreFactory) {
+
+        @Provides
+        fun testAccountAddStoreFactory(): AccountAddStoreFactory =
+            AccountAddStoreFactory {
+                storeFactory.create(
+                    name = "TestAccountAddStore",
+                    initialState = AccountAddStore.State(),
+                    executorFactory = coroutineExecutorFactory { },
+                )
+            }
 
         @Provides
         fun testAccountListStoreFactory(): AccountListStoreFactory =

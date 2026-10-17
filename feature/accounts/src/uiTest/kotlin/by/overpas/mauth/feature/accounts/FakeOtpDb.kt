@@ -28,8 +28,10 @@ class FakeOtpDb(
     override suspend fun hasSecret(secret: Secret): Boolean =
         entriesFlow.value.any { entry -> entry.config.secret == secret }
 
-    override suspend fun insert(otpInfo: OtpInfo): Long =
-        entriesFlow.value.size.toLong()
+    override suspend fun insert(otpInfo: OtpInfo): Long {
+        entriesFlow.value += otpInfo
+        return entriesFlow.value.size.toLong()
+    }
 
     override suspend fun update(otpInfo: OtpInfo) {
         check(!isUpdateFailing) { "update failed" }

@@ -1,0 +1,583 @@
+package by.overpas.mauth.feature.accounts
+
+import androidx.compose.ui.test.ExperimentalTestApi
+import by.overpas.mauth.core.platform.CameraAccessStatus
+import by.overpas.mauth.core.ui.test.ComposeUiTestBase
+import by.overpas.mauth.feature.accounts.di.AccountsGraph
+import by.overpas.mauth.feature.accounts.ui.AccountsPage
+import by.overpas.mauth.feature.add.scan.ui.ScanPage
+import com.arkivanov.decompose.DefaultComponentContext
+import com.arkivanov.essenty.lifecycle.Lifecycle
+import com.arkivanov.essenty.lifecycle.LifecycleRegistry
+import com.atiurin.ultron.core.compose.runUltronUiTest
+import dev.zacsweers.metro.createGraphFactory
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+@OptIn(ExperimentalTestApi::class)
+class AccountsAddUiTest : ComposeUiTestBase() {
+
+    private val componentContext = DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED))
+
+    @Test
+    fun menuItemsAreDisplayedAfterAClickOnTheAddButton() =
+        runUltronUiTest {
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(cameraAccess = FakeCameraAccess(isSupported = true)),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+
+                clickAddButton()
+
+                assertAddMenuScanItemTextEquals("Scan QR code")
+            }
+        }
+
+    @Test
+    fun manualMenuItemIsDisplayedAfterAClickOnTheAddButton() =
+        runUltronUiTest {
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(cameraAccess = FakeCameraAccess(isSupported = true)),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+
+                clickAddButton()
+
+                assertAddMenuManualItemTextEquals("Enter manually")
+            }
+        }
+
+    @Test
+    fun addButtonIsNamedAsCloseWhileTheMenuIsOpen() =
+        runUltronUiTest {
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(cameraAccess = FakeCameraAccess(isSupported = true)),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+
+                clickAddButton()
+
+                assertAddButtonDescriptionEquals("Close menu")
+            }
+        }
+
+    @Test
+    fun menuClosesAfterASecondClickOnTheButton() =
+        runUltronUiTest {
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(cameraAccess = FakeCameraAccess(isSupported = true)),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+
+                clickAddButton()
+                clickAddButton()
+
+                assertAddMenuScanItemDoesNotExist()
+            }
+        }
+
+    @Test
+    fun menuClosesAfterAClickOutsideIt() =
+        runUltronUiTest {
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(cameraAccess = FakeCameraAccess(isSupported = true)),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+
+                clickAddButton()
+                clickAddMenuScrim()
+
+                assertAddMenuScanItemDoesNotExist()
+            }
+        }
+
+    @Test
+    fun manualMenuItemNavigatesToTheAddScreen() =
+        runUltronUiTest {
+            val navigator = FakeAccountsNavigator()
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(cameraAccess = FakeCameraAccess(isSupported = true)),
+                    rootDependencies = FakeAccountsRootDependencies(navigator = navigator),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+
+                clickAddButton()
+                clickAddMenuManualItem()
+                awaitIdle()
+
+                assertTrue(navigator.isNavigateToAddManuallyCalled)
+            }
+        }
+
+    @Test
+    fun scanMenuItemExplainsTheCameraBeforeTheFirstAsk() =
+        runUltronUiTest {
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        cameraAccess = FakeCameraAccess(CameraAccessStatus.NotAsked, isSupported = true),
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+
+                clickAddButton()
+                clickAddMenuScanItem()
+
+                assertCameraRationaleTitleEquals("Let mAuth use the camera?")
+            }
+        }
+
+    @Test
+    fun rationaleExplainsWhyTheCameraIsUsed() =
+        runUltronUiTest {
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        cameraAccess = FakeCameraAccess(CameraAccessStatus.NotAsked, isSupported = true),
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+
+                clickAddButton()
+                clickAddMenuScanItem()
+
+                assertCameraRationaleMessageEquals(
+                    "mAuth uses the camera only to read the QR code that a site shows when you turn on " +
+                        "two-factor sign-in. It records nothing and sends nothing.",
+                )
+            }
+        }
+
+    @Test
+    fun rationaleTellsAboutThePhonePrompt() =
+        runUltronUiTest {
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        cameraAccess = FakeCameraAccess(CameraAccessStatus.NotAsked, isSupported = true),
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+
+                clickAddButton()
+                clickAddMenuScanItem()
+
+                assertCameraRationaleNoteEquals("Next, your phone asks you to allow camera access.")
+            }
+        }
+
+    @Test
+    fun rationaleOffersNotNow() =
+        runUltronUiTest {
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        cameraAccess = FakeCameraAccess(CameraAccessStatus.NotAsked, isSupported = true),
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+
+                clickAddButton()
+                clickAddMenuScanItem()
+
+                assertCameraRationaleDismissButtonTextEquals("Not now")
+            }
+        }
+
+    @Test
+    fun rationaleOffersToUseTheCamera() =
+        runUltronUiTest {
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        cameraAccess = FakeCameraAccess(CameraAccessStatus.NotAsked, isSupported = true),
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+
+                clickAddButton()
+                clickAddMenuScanItem()
+
+                assertCameraRationaleConfirmButtonTextEquals("Use the camera")
+            }
+        }
+
+    @Test
+    fun notNowClosesTheRationale() =
+        runUltronUiTest {
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        cameraAccess = FakeCameraAccess(CameraAccessStatus.NotAsked, isSupported = true),
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+
+                clickAddButton()
+                clickAddMenuScanItem()
+                clickCameraRationaleDismissButton()
+
+                assertCameraRationaleDoesNotExist()
+            }
+        }
+
+    @Test
+    fun useTheCameraMarksTheCameraAsAsked() =
+        runUltronUiTest {
+            val cameraAccess = FakeCameraAccess(CameraAccessStatus.NotAsked, isSupported = true)
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(cameraAccess = cameraAccess),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+
+                clickAddButton()
+                clickAddMenuScanItem()
+                clickCameraRationaleConfirmButton()
+                awaitIdle()
+
+                assertEquals(1, cameraAccess.askedCount)
+            }
+        }
+
+    @Test
+    fun scanMenuItemTellsThatTheCameraIsOffAfterADenial() =
+        runUltronUiTest {
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        cameraAccess = FakeCameraAccess(CameraAccessStatus.Denied, isSupported = true),
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+
+                clickAddButton()
+                clickAddMenuScanItem()
+
+                assertCameraOffTitleEquals("Camera access is off")
+            }
+        }
+
+    @Test
+    fun cameraOffSheetExplainsWhatToDo() =
+        runUltronUiTest {
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        cameraAccess = FakeCameraAccess(CameraAccessStatus.Denied, isSupported = true),
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+
+                clickAddButton()
+                clickAddMenuScanItem()
+
+                assertCameraOffMessageEquals(
+                    "mAuth needs the camera to read QR codes. Turn on camera access for mAuth in Settings, " +
+                        "or type in the account details.",
+                )
+            }
+        }
+
+    @Test
+    fun cameraOffSheetOffersEnterManually() =
+        runUltronUiTest {
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        cameraAccess = FakeCameraAccess(CameraAccessStatus.Denied, isSupported = true),
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+
+                clickAddButton()
+                clickAddMenuScanItem()
+
+                assertCameraOffManualButtonTextEquals("Enter manually")
+            }
+        }
+
+    @Test
+    fun cameraOffSheetOffersOpenSettings() =
+        runUltronUiTest {
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        cameraAccess = FakeCameraAccess(CameraAccessStatus.Denied, isSupported = true),
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+
+                clickAddButton()
+                clickAddMenuScanItem()
+
+                assertCameraOffSettingsButtonTextEquals("Open settings")
+            }
+        }
+
+    @Test
+    fun cameraOffSheetEnterManuallyNavigatesToTheAddScreen() =
+        runUltronUiTest {
+            val navigator = FakeAccountsNavigator()
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        cameraAccess = FakeCameraAccess(CameraAccessStatus.Denied, isSupported = true),
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(navigator = navigator),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+
+                clickAddButton()
+                clickAddMenuScanItem()
+                clickCameraOffManualButton()
+                awaitIdle()
+
+                assertTrue(navigator.isNavigateToAddManuallyCalled)
+            }
+        }
+
+    @Test
+    fun cameraOffSheetOpenSettingsOpensTheSettings() =
+        runUltronUiTest {
+            val cameraAccess = FakeCameraAccess(CameraAccessStatus.Denied, isSupported = true)
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(cameraAccess = cameraAccess),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+
+                clickAddButton()
+                clickAddMenuScanItem()
+                clickCameraOffSettingsButton()
+                awaitIdle()
+
+                assertEquals(1, cameraAccess.openedSettingsCount)
+            }
+        }
+
+    @Test
+    fun scannerOpensAtOnceWhenTheCameraAccessIsOn() =
+        runUltronUiTest {
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        cameraAccess = FakeCameraAccess(CameraAccessStatus.Granted, isSupported = true),
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+
+                clickAddButton()
+                clickAddMenuScanItem()
+
+                ScanPage.assertRootContainerIsDisplayed()
+            }
+        }
+
+    @Test
+    fun closeButtonOfTheScannerReturnsToTheAccounts() =
+        runUltronUiTest {
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        cameraAccess = FakeCameraAccess(CameraAccessStatus.Granted, isSupported = true),
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+
+                clickAddButton()
+                clickAddMenuScanItem()
+                ScanPage.clickCloseButton()
+
+                ScanPage.assertRootContainerDoesNotExist()
+            }
+        }
+
+    @Test
+    fun enterManuallyOfTheScannerNavigatesToTheAddScreen() =
+        runUltronUiTest {
+            val navigator = FakeAccountsNavigator()
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        cameraAccess = FakeCameraAccess(CameraAccessStatus.Granted, isSupported = true),
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(navigator = navigator),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+
+                clickAddButton()
+                clickAddMenuScanItem()
+                ScanPage.clickEnterManuallyButton()
+                waitUntil { navigator.isNavigateToAddManuallyCalled }
+
+                assertTrue(navigator.isNavigateToAddManuallyCalled)
+            }
+        }
+
+    @Test
+    fun addedAccountShowsTheMessage() =
+        runUltronUiTest {
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        cameraAccess = FakeCameraAccess(CameraAccessStatus.Granted, isSupported = true),
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+
+                clickAddButton()
+                clickAddMenuScanItem()
+                ScanPage.assertRootContainerIsDisplayed()
+                val scanComponent = checkNotNull(component.entry.scanSlot.value.child).instance
+                scanComponent.onCodeRead("otpauth://totp/GitHub:octocat?secret=JBSWY3DPEHPK3PXP")
+
+                assertToastTextEquals("Account added")
+            }
+        }
+
+    @Test
+    fun addedAccountIsMarkedInTheList() =
+        runUltronUiTest {
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        cameraAccess = FakeCameraAccess(CameraAccessStatus.Granted, isSupported = true),
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+
+                clickAddButton()
+                clickAddMenuScanItem()
+                ScanPage.assertRootContainerIsDisplayed()
+                val scanComponent = checkNotNull(component.entry.scanSlot.value.child).instance
+                scanComponent.onCodeRead("otpauth://totp/GitHub:octocat?secret=JBSWY3DPEHPK3PXP")
+
+                assertFirstAccountIsMarked()
+            }
+        }
+}
