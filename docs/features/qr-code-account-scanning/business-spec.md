@@ -32,8 +32,9 @@ camera at it, and mAuth saves the account at once, with no typing and no typing 
 ## Acceptance criteria
 
 1. On Android and iOS, a tap on "Add account" opens a menu with "Scan QR code" and "Enter manually"
-   and turns the button into a close button named "Close menu". A tap on the close button, outside
-   the menu or on system back closes the menu.
+   and turns the button into a close button named "Close menu". The scrim of the menu covers the
+   whole screen, the top bar and the status bar too. A tap on the close button, outside the menu or
+   on system back closes the menu.
 2. "Enter manually" in the menu opens the manual add screen.
 3. A tap on "Scan QR code" when mAuth has never asked for the camera shows the sheet "Let mAuth use
    the camera?" with the text "mAuth uses the camera only to read the QR code that a site shows

@@ -118,83 +118,85 @@ private fun AccountsContent(
     val focusRequester = remember { FocusRequester() }
     val coroutineScope = rememberCoroutineScope()
     val isExtended by remember { derivedStateOf { scrollState.value == 0 } }
-    FlatbirdScreen(modifier = modifier.testTag(AccountsTags.ROOT_CONTAINER)) {
-        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-            CollapsingTitleScaffold(
-                title = stringResource(Res.string.accounts_title),
-                scrollState = scrollState,
-                barTag = AccountsTags.BAR,
-                action = if (state.hasAccounts) {
-                    {
-                        FlatbirdIconButton(
-                            icon = DesignRes.drawable.ic_search,
-                            contentDescription = stringResource(Res.string.accounts_bar_search_description),
-                            onClick = {
-                                coroutineScope.launch {
-                                    scrollState.animateScrollTo(0)
-                                    focusRequester.requestFocus()
-                                }
-                            },
-                            modifier = Modifier.testTag(AccountsTags.BAR_SEARCH_BUTTON),
+    Box(modifier = modifier.testTag(AccountsTags.ROOT_CONTAINER)) {
+        FlatbirdScreen(modifier = Modifier.fillMaxSize()) {
+            Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                CollapsingTitleScaffold(
+                    title = stringResource(Res.string.accounts_title),
+                    scrollState = scrollState,
+                    barTag = AccountsTags.BAR,
+                    action = if (state.hasAccounts) {
+                        {
+                            FlatbirdIconButton(
+                                icon = DesignRes.drawable.ic_search,
+                                contentDescription = stringResource(Res.string.accounts_bar_search_description),
+                                onClick = {
+                                    coroutineScope.launch {
+                                        scrollState.animateScrollTo(0)
+                                        focusRequester.requestFocus()
+                                    }
+                                },
+                                modifier = Modifier.testTag(AccountsTags.BAR_SEARCH_BUTTON),
+                            )
+                        }
+                    } else {
+                        null
+                    },
+                ) {
+                    if (state.isLoaded && !state.hasAccounts) {
+                        NoAccountsState(modifier = Modifier.fillMaxWidth())
+                    } else if (state.isLoaded) {
+                        SearchField(
+                            value = state.searchQuery,
+                            onValueChange = onQueryChange,
+                            onClear = onClear,
+                            placeholder = stringResource(Res.string.accounts_search_field_placeholder),
+                            clearDescription = stringResource(Res.string.accounts_search_clear_description),
+                            fieldTag = AccountsTags.SEARCH_FIELD,
+                            clearTag = AccountsTags.SEARCH_CLEAR_BUTTON,
+                            focusRequester = focusRequester,
+                        )
+                        SearchHint(
+                            isSearching = state.isSearching,
+                            foundCount = state.items.size,
+                            modifier = Modifier.padding(top = Dimens.space3, bottom = Dimens.space4),
+                        )
+                        SearchResults(
+                            items = state.items,
+                            trimmedSearchQuery = state.trimmedSearchQuery,
+                            menuAccount = state.menuAccount,
+                            markedAccountId = state.markedAccountId,
+                            onAccountClick = onAccountClick,
+                            onAccountLongClick = onAccountLongClick,
+                            onClear = onClear,
+                            onMenuDismiss = onMenuDismiss,
+                            onNextCodeClick = onNextCodeClick,
+                            onEditClick = onEditClick,
+                            onRemoveClick = onRemoveClick,
+                            modifier = Modifier.fillMaxWidth(),
                         )
                     }
-                } else {
-                    null
-                },
-            ) {
-                if (state.isLoaded && !state.hasAccounts) {
-                    NoAccountsState(modifier = Modifier.fillMaxWidth())
-                } else if (state.isLoaded) {
-                    SearchField(
-                        value = state.searchQuery,
-                        onValueChange = onQueryChange,
-                        onClear = onClear,
-                        placeholder = stringResource(Res.string.accounts_search_field_placeholder),
-                        clearDescription = stringResource(Res.string.accounts_search_clear_description),
-                        fieldTag = AccountsTags.SEARCH_FIELD,
-                        clearTag = AccountsTags.SEARCH_CLEAR_BUTTON,
-                        focusRequester = focusRequester,
-                    )
-                    SearchHint(
-                        isSearching = state.isSearching,
-                        foundCount = state.items.size,
-                        modifier = Modifier.padding(top = Dimens.space3, bottom = Dimens.space4),
-                    )
-                    SearchResults(
-                        items = state.items,
-                        trimmedSearchQuery = state.trimmedSearchQuery,
-                        menuAccount = state.menuAccount,
-                        markedAccountId = state.markedAccountId,
-                        onAccountClick = onAccountClick,
-                        onAccountLongClick = onAccountLongClick,
-                        onClear = onClear,
-                        onMenuDismiss = onMenuDismiss,
-                        onNextCodeClick = onNextCodeClick,
-                        onEditClick = onEditClick,
-                        onRemoveClick = onRemoveClick,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+                    Spacer(modifier = Modifier.height(FloatingActionButtonDefaults.contentClearance))
+                    Spacer(modifier = Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
                 }
-                Spacer(modifier = Modifier.height(FloatingActionButtonDefaults.contentClearance))
-                Spacer(modifier = Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
+                FlatbirdToast(
+                    text = state.notification?.let { notification -> notification.text() },
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .testTag(AccountsTags.TOAST),
+                )
             }
-            FlatbirdToast(
-                text = state.notification?.let { notification -> notification.text() },
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .testTag(AccountsTags.TOAST),
-            )
-            AddAccountMenu(
-                isVisible = !state.isSearching,
-                isOpen = entryState.isMenuOpen,
-                isExtended = isExtended,
-                onAddClick = onAddClick,
-                onDismiss = onAddMenuDismiss,
-                onScanClick = onScanClick,
-                onEnterManuallyClick = onEnterManuallyClick,
-                modifier = Modifier.fillMaxSize(),
-            )
         }
+        AddAccountMenu(
+            isVisible = !state.isSearching,
+            isOpen = entryState.isMenuOpen,
+            isExtended = isExtended,
+            onAddClick = onAddClick,
+            onDismiss = onAddMenuDismiss,
+            onScanClick = onScanClick,
+            onEnterManuallyClick = onEnterManuallyClick,
+            modifier = Modifier.fillMaxSize(),
+        )
     }
     state.confirmationAccount?.let { account ->
         RemoveConfirmationSheet(
