@@ -4,5 +4,7 @@
 <dict>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>mAuth uses the camera only to read the QR code that a site shows when you turn on two-factor sign-in.</string>
 </dict>
 </plist>
