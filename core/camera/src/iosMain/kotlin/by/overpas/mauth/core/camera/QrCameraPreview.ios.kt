@@ -30,12 +30,15 @@ actual fun QrCameraPreview(
             videoGravity = AVLayerVideoGravityResizeAspectFill
         }
     }
-    UIKitView(
-        factory = { PreviewLayerView(previewLayer) },
-        modifier = modifier,
-    )
+    val isConfigured = remember(camera) { camera.configure() }
+    if (isConfigured) {
+        UIKitView(
+            factory = { PreviewLayerView(previewLayer) },
+            modifier = modifier,
+        )
+    }
     DisposableEffect(camera) {
-        if (camera.configure()) {
+        if (isConfigured) {
             camera.start()
             currentOnTorchAvailabilityChange(camera.hasTorch)
         } else {
