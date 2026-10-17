@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Accounts, account added</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.app{--surface:#f2e9da;--surface-raised:#faf6ee;--surface-sunken:#e7dcc8;--ink:#1c1a14;--ink-secondary:#544f45;--ink-muted:#6f6859;--ink-inverse:#f2e9da;--line:#d5c9b3;--line-strong:#867d6c;--ember:#ab4a12;--ember-soft:#f8e7d6;--on-ember:#fff4ea;--error:#a32640;--error-soft:#f3d4da;--on-error:#fbf0f2;--scrim:#1c1a14a6;--focus:#ab4a12;--shadow-float:0 1px 2px #1c1a1414,0 4px 12px #1c1a141f;--shadow-sheet:0 -2px 4px #1c1a140f,0 -12px 32px #1c1a1424;--mono:"SF Mono",Menlo,"Roboto Mono","DejaVu Sans Mono",Consolas,monospace;font-family:"Helvetica Neue",Helvetica,"Nimbus Sans","Liberation Sans",Roboto,Arial,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+.app[data-theme="dark"]{--surface:#1b1914;--surface-raised:#26231d;--surface-sunken:#131210;--ink:#efe6d6;--ink-secondary:#bfb6a6;--ink-muted:#9c9384;--ink-inverse:#1b1914;--line:#3b372e;--line-strong:#7b7365;--ember:#f4a06a;--ember-soft:#42271a;--on-ember:#2b1408;--error:#ee8fa0;--error-soft:#3f1f27;--on-error:#2b0f15;--scrim:#000000a6;--focus:#f4a06a;--shadow-float:0 1px 2px #00000066,0 4px 12px #00000080;--shadow-sheet:0 -2px 4px #00000059,0 -12px 32px #00000099}
+.app button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cursor:pointer}
+.app input{font:inherit;color:var(--ink);margin:0;border:0;background:none;outline:none;-webkit-appearance:none;appearance:none}
+.app input::placeholder{color:var(--ink-muted)}
+.app input::-webkit-search-cancel-button{display:none}
+.app a{text-decoration:none}
+.app :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.search-field:focus-within{border-color:var(--ink)}
+.scroller{scrollbar-width:none}.scroller::-webkit-scrollbar{display:none}
+.fade{transition:opacity 200ms cubic-bezier(0.2,0,0,1)}
+.fab{padding:0 16px;gap:0;transition:padding 200ms cubic-bezier(0.2,0,0,1),gap 200ms cubic-bezier(0.2,0,0,1)}
+.fab-icon{width:24px;height:24px;flex:none;transition:width 200ms cubic-bezier(0.2,0,0,1),height 200ms cubic-bezier(0.2,0,0,1)}
+.fab-label{display:inline-block;max-width:0;overflow:hidden;opacity:0;transition:max-width 200ms cubic-bezier(0.2,0,0,1),opacity 120ms cubic-bezier(0.4,0,1,1)}
+.fab[data-extended="true"]{padding:0 24px 0 20px;gap:8px}
+.fab[data-extended="true"] .fab-icon{width:20px;height:20px}
+.fab[data-extended="true"] .fab-label{max-width:200px;opacity:1;transition:max-width 200ms cubic-bezier(0.2,0,0,1),opacity 200ms cubic-bezier(0.2,0,0,1)}
+@keyframes mauth-drain{from{stroke-dashoffset:0}to{stroke-dashoffset:100}}
+.drain{animation-name:mauth-drain;animation-timing-function:linear;animation-iteration-count:infinite}
+@media (prefers-reduced-motion:reduce){.drain{animation:none}.fade{transition:none}.fab,.fab-icon,.fab-label,.fab[data-extended="true"] .fab-label{transition:opacity 120ms linear}}
+.app{--info:#2a5a86;--info-soft:#dbe4ec;--success:#1e6e66;--success-soft:#d5e6e1;--warning:#7d5200;--warning-soft:#f2e1b8}
+.app[data-theme="dark"]{--info:#94bde3;--info-soft:#212f3d;--success:#84cabd;--success-soft:#1c3431;--warning:#e6bb63;--warning-soft:#3a2f14}
+@keyframes qr-rise{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes qr-fade{from{opacity:0}to{opacity:1}}
+@keyframes qr-turn{from{transform:rotate(-90deg)}to{transform:none}}
+.qr-rise{animation:qr-rise 200ms cubic-bezier(0.2,0,0,1) both}
+.qr-scrim{animation:qr-fade 200ms cubic-bezier(0.2,0,0,1) both}
+.qr-turn{animation:qr-turn 200ms cubic-bezier(0.2,0,0,1) both}
+.qr-item:hover{background:var(--surface)!important}
+@media (prefers-reduced-motion:reduce){.qr-rise{animation-name:qr-fade}.qr-turn{animation:none}}
+</style>
+</helmet>
+<div class="app" data-theme="{{theme}}" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: var(--surface)">
+  <div class="scroller" onScroll="{{onScroll}}" style="position: absolute; inset: 0; overflow-y: {{overflow}}">
+    <div style="margin-top: {{offset}}; padding: 56px 16px 120px">
+      <h1 style="margin: 0; font-size: 28px; line-height: 34px; font-weight: 700; letter-spacing: -0.015em">Accounts</h1>
+      <div class="search-field" style="margin-top: 12px; height: 40px; box-sizing: border-box; padding: 0 4px 0 12px; display: flex; align-items: center; gap: 8px; background: var(--surface-raised); border: 1px solid var(--line); border-radius: 8px; color: var(--ink-secondary)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex: none"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5L20 20"></path></svg>
+        <input type="search" value="{{query}}" onChange="{{onQuery}}" placeholder="Search accounts" aria-label="Search accounts" style="flex: 1; min-width: 0; height: 100%; font-size: 16px; line-height: 24px">
+        <sc-if value="{{hasQuery}}" hint-placeholder-val="{{false}}">
+          <button type="button" aria-label="Clear search" onClick="{{clear}}" style="flex: none; width: 32px; height: 32px; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: var(--ink-secondary)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+          </button>
+        </sc-if>
+      </div>
+      <p style="margin: 12px 0 16px; font-size: 14px; line-height: 20px; color: var(--ink-secondary)">{{hint}}</p>
+      <sc-if value="{{any}}" hint-placeholder-val="{{true}}">
+        <div style="background: var(--surface-raised); border: 1px solid var(--line); border-radius: 12px; overflow: hidden">
+          <sc-for list="{{accounts}}" as="a" hint-placeholder-count="10">
+            <sc-if value="{{a.divider}}" hint-placeholder-val="{{true}}">
+              <div style="height: 1px; margin-left: 60px; background: var(--line)"></div>
+            </sc-if>
+            <div style="display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; background: {{a.bg}}">
+              <div aria-hidden="true" style="flex: none; width: 32px; height: 32px; border-radius: 999px; background: var(--surface-sunken); font-size: 13px; line-height: 32px; font-weight: 600; text-align: center">{{a.initial}}</div>
+              <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+                <div style="display: flex; align-items: baseline; gap: 8px">
+                  <span style="min-width: 0; font-size: 16px; line-height: 24px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{a.issuer}}</span>
+                  <span style="margin-left: auto; flex: none; font-size: 14px; line-height: 20px; color: var(--ink-secondary)">{{a.meta}}</span>
+                </div>
+                <span style="font-size: 14px; line-height: 20px; color: var(--ink-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{a.name}}</span>
+                <span style="margin-top: 4px; font-size: 28px; line-height: 34px; font-weight: 700; letter-spacing: -0.015em; font-variant-numeric: tabular-nums">{{a.code}}</span>
+              </div>
+              <sc-if value="{{a.totp}}" hint-placeholder-val="{{true}}">
+                <div role="timer" aria-label="{{a.secs}} seconds left" style="position: relative; flex: none; align-self: center; width: 40px; height: 40px">
+                  <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+                    <rect x="2" y="2" width="36" height="36" rx="11" style="fill: none; stroke: var(--surface-sunken); stroke-width: 3"></rect>
+                    <path class="drain" d="M20 2H13A11 11 0 0 0 2 13V27A11 11 0 0 0 13 38H27A11 11 0 0 0 38 27V13A11 11 0 0 0 27 2Z" pathLength="100" style="fill: none; stroke: var(--ink-secondary); stroke-width: 3; stroke-dasharray: 100 100; animation-duration: {{a.dur}}; animation-delay: {{a.delay}}"></path>
+                  </svg>
+                  <span aria-hidden="true" style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; line-height: 16px; font-weight: 600; font-variant-numeric: tabular-nums">{{a.secs}}</span>
+                </div>
+              </sc-if>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{none}}" hint-placeholder-val="{{false}}">
+        <div style="border: 1px dashed var(--line-strong); border-radius: 12px; padding: 40px 24px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="margin-bottom: 8px; color: var(--ink-secondary)"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5L20 20"></path></svg>
+          <h2 style="margin: 0; font-size: 17px; line-height: 24px; font-weight: 600">No accounts match “{{query}}”</h2>
+          <p style="margin: 0; max-width: 280px; font-size: 14px; line-height: 20px; color: var(--ink-secondary)">Search looks at the site and the account name.</p>
+          <button type="button" onClick="{{clear}}" style="margin-top: 12px; height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--line-strong); color: var(--ink); font-size: 15px; line-height: 20px; font-weight: 600">Clear search</button>
+        </div>
+      </sc-if>
+    </div>
+  </div>
+  <div class="fade" aria-hidden="{{rest}}" style="position: absolute; top: 0; left: 0; right: 0; height: 88px; box-sizing: border-box; padding-top: 44px; display: flex; align-items: center; justify-content: center; background: var(--surface); border-bottom: 1px solid var(--line); opacity: {{barOpacity}}; pointer-events: {{barPointer}}">
+    <span style="font-size: 17px; line-height: 24px; font-weight: 600">Accounts</span>
+    <button type="button" aria-label="Search accounts" onClick="{{toSearch}}" style="position: absolute; right: 8px; bottom: 2px; width: 40px; height: 40px; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: var(--ink)">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5L20 20"></path></svg>
+    </button>
+  </div>
+  <sc-if value="{{fabShown}}" hint-placeholder-val="{{true}}">
+    <a href="QrFabMenu.dc.html" class="fab" data-extended="{{fabExtended}}" aria-label="Add account" style="position: absolute; right: 16px; bottom: 32px; height: 56px; min-width: 56px; box-sizing: border-box; border-radius: 999px; background: var(--ink); color: var(--ink-inverse); box-shadow: var(--shadow-float); display: flex; align-items: center; justify-content: center; font-size: 16px; line-height: 20px; font-weight: 600; white-space: nowrap">
+      <svg class="fab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+      <span class="fab-label" aria-hidden="true">Add account</span>
+    </a>
+  </sc-if>
+  <div style="position: absolute; top: 12px; left: 0; right: 0; display: flex; justify-content: center; pointer-events: none">
+    <div role="status" style="height: 44px; box-sizing: border-box; padding: 0 20px 0 16px; display: flex; align-items: center; gap: 8px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface-raised); color: var(--ink); box-shadow: var(--shadow-float); white-space: nowrap; font-size: 15px; line-height: 20px; font-weight: 600">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M5 12l5 5 9-10"></path></svg>
+      Account added
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const PRE_SCROLLED = true;
+    const INITIAL_QUERY = '';
+    const s = this.state || {};
+    const query = s.q ?? INITIAL_QUERY;
+    const ql = query.trim().toLowerCase();
+    const compact = PRE_SCROLLED || (s.y || 0) > 60;
+    const t = { totp: true, meta: '', dur: '30s', bg: 'transparent' };
+    const all = [
+      { ...t, initial: 'G', issuer: 'GitHub', name: 'octocat@example.com', code: '482 913', secs: 18, delay: '-12s' },
+      { ...t, initial: 'G', issuer: 'Google', name: 'ana@example.com', code: '071 336', secs: 18, delay: '-12s' },
+      { ...t, initial: 'C', issuer: 'Cloudflare', name: 'ops@example.dev', code: '915 027', secs: 18, delay: '-12s' },
+      { ...t, totp: false, initial: 'V', issuer: 'Office VPN', name: 'ana', code: '640 285', meta: 'Counter 12' },
+      { ...t, initial: 'F', issuer: 'Fastmail', name: 'ana@fastmail.example', code: '3907 1152', secs: 64, dur: '90s', delay: '-26s' },
+      { ...t, initial: 'L', issuer: 'Linear', name: 'ana@example.com', code: '208 664', secs: 18, delay: '-12s' },
+      { ...t, initial: 'F', issuer: 'Figma', name: 'ana@example.com', code: '553 120', secs: 18, delay: '-12s' },
+      { ...t, initial: 'A', issuer: 'AWS', name: 'root · ana', code: '774 019', secs: 18, delay: '-12s' },
+      { ...t, initial: 'P', issuer: 'Proton', name: 'ana@proton.example', code: '316 842', secs: 18, delay: '-12s' },
+      { ...t, initial: 'D', issuer: 'Dropbox', name: 'ana@example.com', code: '829 104', secs: 18, delay: '-12s', bg: 'var(--ember-soft)' }
+    ];
+    const shown = all
+      .filter((a) => !ql || (a.issuer + ' ' + a.name).toLowerCase().includes(ql))
+      .map((a, i) => ({ ...a, divider: i > 0 }));
+    const searching = ql.length > 0;
+    return {
+      theme: this.props.theme ?? 'light',
+      compact, rest: !compact,
+      barOpacity: compact ? '1' : '0', barPointer: compact ? 'auto' : 'none',
+      offset: PRE_SCROLLED ? '-530px' : '0px', overflow: PRE_SCROLLED ? 'hidden' : 'auto',
+      query, hasQuery: query.length > 0,
+      hint: searching ? (shown.length === 1 ? '1 account' : shown.length + ' accounts') : 'Tap an account to copy its code. Hold it for more.',
+      accounts: shown, any: shown.length > 0, none: shown.length === 0,
+      fabShown: !searching, fabExtended: !PRE_SCROLLED && (s.y || 0) <= 0,
+      onScroll: (e) => { this.scrollEl = e.currentTarget; this.setState({ y: e.currentTarget.scrollTop }); },
+      onQuery: (e) => this.setState({ q: e.target.value }),
+      clear: () => this.setState({ q: '' }),
+      toSearch: () => {
+        const el = this.scrollEl;
+        if (!el) return;
+        el.scrollTo({ top: 0, behavior: 'smooth' });
+        const input = el.querySelector('input');
+        if (input) setTimeout(() => input.focus({ preventScroll: true }), 250);
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

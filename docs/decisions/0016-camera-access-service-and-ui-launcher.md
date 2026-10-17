@@ -1,0 +1,36 @@
+# 0016. Camera access as a service, the prompt as a UI launcher
+
+- Status: accepted
+- Date: 2026-10-17
+- Feature: qr-code-account-scanning
+
+## Context
+
+The feature shows a rationale sheet before the first system prompt and a "camera access is off"
+sheet after a denial, so the store must know if the app has not asked yet, has access, or was
+denied. On Android the system prompt needs an Activity, and DI has only the application context.
+Android has no API that tells "never asked" without an Activity. The iOS simulator has no camera,
+and the E2E builds have no test seam.
+
+## Decision
+
+`:core:platform` holds a `CameraAccess` service with `isSupported`, `status()`, `markAsked()` and
+`openSettings()`, with Android, iOS and desktop implementations. Android keeps a persisted "asked"
+flag that `markAsked()` sets when the user taps "Use the camera". The system prompt is a
+composable launcher, `rememberCameraPermissionRequest` in `:core:camera`: the store publishes a
+label, the UI launches the prompt, and the UI gives the result back to the store as an intent.
+E2E tests cover only the real paths, with no fake camera in the apps.
+
+## Alternatives
+
+- The service also shows the prompt, with a current-Activity holder that `MainActivity` sets:
+  all logic in the store, but an Activity reference in DI.
+- A debug-only fake scanner selected by a launch flag: E2E and the demo could show a live scan,
+  but both app entries get a test seam.
+
+## Consequences
+
+- Store handlers test the whole flow with a fake `CameraAccess`.
+- On Android, "Clear storage" resets the "asked" flag, and the rationale shows again before the
+  system prompt.
+- No E2E test covers a live scan or the Android denial; the Compose UI tests cover them.
