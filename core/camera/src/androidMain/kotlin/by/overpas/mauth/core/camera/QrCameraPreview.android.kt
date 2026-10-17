@@ -41,33 +41,37 @@ actual fun QrCameraPreview(
         val mainExecutor = ContextCompat.getMainExecutor(context)
         val analysisExecutor = Executors.newSingleThreadExecutor()
         val providerFuture = ProcessCameraProvider.getInstance(context)
+        var isDisposed = false
         providerFuture.addListener(
             {
-                runCatching {
-                    val provider = providerFuture.get()
-                    val preview = Preview.Builder().build()
-                    preview.surfaceProvider = previewView.surfaceProvider
-                    val analysis = ImageAnalysis.Builder()
-                        .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
-                        .build()
-                    analysis.setAnalyzer(
-                        analysisExecutor,
-                        QrFrameAnalyzer(QrFrameDecoder()) { text ->
-                            mainExecutor.execute { currentOnCodeRead(text) }
-                        },
-                    )
-                    provider.unbindAll()
-                    provider.bindToLifecycle(lifecycleOwner, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis)
-                }.onSuccess { bound ->
-                    camera = bound
-                    currentOnTorchAvailabilityChange(bound.cameraInfo.hasFlashUnit())
-                }.onFailure {
-                    currentOnCameraError()
+                if (!isDisposed) {
+                    runCatching {
+                        val provider = providerFuture.get()
+                        val preview = Preview.Builder().build()
+                        preview.surfaceProvider = previewView.surfaceProvider
+                        val analysis = ImageAnalysis.Builder()
+                            .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                            .build()
+                        analysis.setAnalyzer(
+                            analysisExecutor,
+                            QrFrameAnalyzer(QrFrameDecoder()) { text ->
+                                mainExecutor.execute { currentOnCodeRead(text) }
+                            },
+                        )
+                        provider.unbindAll()
+                        provider.bindToLifecycle(lifecycleOwner, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis)
+                    }.onSuccess { bound ->
+                        camera = bound
+                        currentOnTorchAvailabilityChange(bound.cameraInfo.hasFlashUnit())
+                    }.onFailure {
+                        currentOnCameraError()
+                    }
                 }
             },
             mainExecutor,
         )
         onDispose {
+            isDisposed = true
             if (providerFuture.isDone) {
                 runCatching { providerFuture.get().unbindAll() }
             }

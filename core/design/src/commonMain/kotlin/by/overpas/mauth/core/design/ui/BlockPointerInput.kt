@@ -1,9 +1,9 @@
-package by.overpas.mauth.feature.accounts.ui
+package by.overpas.mauth.core.design.ui
 
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 
-internal fun Modifier.blockPointerInput(): Modifier =
+fun Modifier.blockPointerInput(): Modifier =
     pointerInput(Unit) {
         awaitPointerEventScope {
             while (true) {

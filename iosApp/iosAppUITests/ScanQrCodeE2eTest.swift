@@ -52,4 +52,26 @@ final class ScanQrCodeE2eTest: XCTestCase {
             AccountsPage.assertCameraOffIsDisplayed()
         }
     }
+
+    func testManualScreenOpensFromTheScanner() {
+        XCUIApplication().launch()
+
+        step("Click Add account button") {
+            AccountsPage.clickAddButton()
+            AccountsPage.assertAddMenuScanItemIsDisplayed()
+        }
+
+        step("Click Scan QR code") {
+            AccountsPage.clickAddMenuScanItem()
+            AccountsPage.assertCameraRationaleIsDisplayed()
+            AccountsPage.clickCameraRationaleConfirmButton()
+            CameraPermissionAlert.allow()
+            ScanPage.assertRootContainerIsDisplayed()
+        }
+
+        step("Click Enter manually") {
+            ScanPage.clickEnterManuallyButton()
+            AddManualPage.assertAddManualRootContainerIsDisplayed()
+        }
+    }
 }

@@ -46,6 +46,7 @@ internal class DefaultAccountsComponent(
     private val navigator: AccountsNavigator,
     @ComputationDispatcher computationDispatcher: CoroutineDispatcher,
 ) : AccountsComponent,
+    AccountsEntryNavigator,
     ComponentContext by componentContext {
 
     private val listStore = instanceKeeper.getStore {
@@ -62,10 +63,7 @@ internal class DefaultAccountsComponent(
 
     override val entry: AccountsEntryComponent = entryComponentFactory.create(
         componentContext = componentContext,
-        navigateToAddManually = { listStore.accept(AccountListStore.Intent.OnAddClick) },
-        onAccountAdded = { accountId ->
-            notificationStore.accept(AccountNotificationStore.Intent.Post(AccountsNotification.AccountAdded(accountId)))
-        },
+        navigator = this,
     )
 
     override val state: StateFlow<AccountsState> =
@@ -120,6 +118,14 @@ internal class DefaultAccountsComponent(
                 notificationStore.accept(AccountNotificationStore.Intent.Post(label.notification))
             }
         }
+    }
+
+    override fun navigateToAddManually() {
+        listStore.accept(AccountListStore.Intent.OnAddClick)
+    }
+
+    override fun onAccountAdded(accountId: String) {
+        notificationStore.accept(AccountNotificationStore.Intent.Post(AccountsNotification.AccountAdded(accountId)))
     }
 
     override fun onAccountClick(accountId: String) {

@@ -40,8 +40,7 @@ interface AccountsEntryComponent :
 
         fun create(
             componentContext: ComponentContext,
-            navigateToAddManually: () -> Unit,
-            onAccountAdded: (String) -> Unit,
+            navigator: AccountsEntryNavigator,
         ): AccountsEntryComponent
     }
 }
@@ -49,8 +48,7 @@ interface AccountsEntryComponent :
 @AssistedInject
 internal class DefaultAccountsEntryComponent(
     @Assisted componentContext: ComponentContext,
-    @Assisted private val navigateToAddManually: () -> Unit,
-    @Assisted onAccountAdded: (String) -> Unit,
+    @Assisted private val navigator: AccountsEntryNavigator,
     storeFactory: AccountAddStoreFactory,
     scanComponentFactory: ScanComponent.Factory,
 ) : AccountsEntryComponent,
@@ -64,8 +62,7 @@ internal class DefaultAccountsEntryComponent(
 
     private val scanNavigator = AccountsScanNavigator(
         scanNavigation = scanNavigation,
-        onManualEntry = navigateToAddManually,
-        onAdded = onAccountAdded,
+        entryNavigator = navigator,
     )
 
     private val cameraAccessRequestChannel = Channel<Unit>(Channel.BUFFERED)
@@ -100,7 +97,7 @@ internal class DefaultAccountsEntryComponent(
     private fun handleLabel(label: AccountAddStore.Label) {
         when (label) {
             AccountAddStore.Label.NavigateToAddManually -> {
-                navigateToAddManually()
+                navigator.navigateToAddManually()
             }
 
             AccountAddStore.Label.OpenScanner -> {
@@ -150,8 +147,7 @@ internal class DefaultAccountsEntryComponent(
 
         abstract override fun create(
             componentContext: ComponentContext,
-            navigateToAddManually: () -> Unit,
-            onAccountAdded: (String) -> Unit,
+            navigator: AccountsEntryNavigator,
         ): DefaultAccountsEntryComponent
     }
 }

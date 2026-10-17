@@ -1,8 +1,14 @@
 package by.overpas.mauth.feature.accounts.ui
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -18,12 +24,18 @@ import androidx.compose.ui.platform.testTag
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import by.overpas.mauth.core.camera.rememberCameraAccessRequest
 import by.overpas.mauth.core.design.ic_search
+import by.overpas.mauth.core.design.theme.Dimens
 import by.overpas.mauth.core.design.ui.CollapsingTitleScaffold
 import by.overpas.mauth.core.design.ui.FlatbirdIconButton
 import by.overpas.mauth.core.design.ui.FlatbirdScreen
 import by.overpas.mauth.core.design.ui.FlatbirdToast
+import by.overpas.mauth.core.design.ui.FloatingActionButtonDefaults
+import by.overpas.mauth.core.design.ui.SearchField
+import by.overpas.mauth.core.design.ui.blockPointerInput
 import by.overpas.mauth.core.strings.Res
 import by.overpas.mauth.core.strings.accounts_bar_search_description
+import by.overpas.mauth.core.strings.accounts_search_clear_description
+import by.overpas.mauth.core.strings.accounts_search_field_placeholder
 import by.overpas.mauth.core.strings.accounts_title
 import by.overpas.mauth.feature.accounts.AccountsComponent
 import by.overpas.mauth.feature.accounts.AccountsEntryState
@@ -130,18 +142,41 @@ private fun AccountsContent(
                     null
                 },
             ) {
-                AccountsBody(
-                    state = state,
-                    focusRequester = focusRequester,
-                    onAccountClick = onAccountClick,
-                    onAccountLongClick = onAccountLongClick,
-                    onQueryChange = onQueryChange,
-                    onClear = onClear,
-                    onMenuDismiss = onMenuDismiss,
-                    onNextCodeClick = onNextCodeClick,
-                    onEditClick = onEditClick,
-                    onRemoveClick = onRemoveClick,
-                )
+                if (state.isLoaded && !state.hasAccounts) {
+                    NoAccountsState(modifier = Modifier.fillMaxWidth())
+                } else if (state.isLoaded) {
+                    SearchField(
+                        value = state.searchQuery,
+                        onValueChange = onQueryChange,
+                        onClear = onClear,
+                        placeholder = stringResource(Res.string.accounts_search_field_placeholder),
+                        clearDescription = stringResource(Res.string.accounts_search_clear_description),
+                        fieldTag = AccountsTags.SEARCH_FIELD,
+                        clearTag = AccountsTags.SEARCH_CLEAR_BUTTON,
+                        focusRequester = focusRequester,
+                    )
+                    SearchHint(
+                        isSearching = state.isSearching,
+                        foundCount = state.items.size,
+                        modifier = Modifier.padding(top = Dimens.space3, bottom = Dimens.space4),
+                    )
+                    SearchResults(
+                        items = state.items,
+                        trimmedSearchQuery = state.trimmedSearchQuery,
+                        menuAccount = state.menuAccount,
+                        markedAccountId = state.markedAccountId,
+                        onAccountClick = onAccountClick,
+                        onAccountLongClick = onAccountLongClick,
+                        onClear = onClear,
+                        onMenuDismiss = onMenuDismiss,
+                        onNextCodeClick = onNextCodeClick,
+                        onEditClick = onEditClick,
+                        onRemoveClick = onRemoveClick,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+                Spacer(modifier = Modifier.height(FloatingActionButtonDefaults.contentClearance))
+                Spacer(modifier = Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
             }
             FlatbirdToast(
                 text = state.notification?.let { notification -> notification.text() },
@@ -149,16 +184,16 @@ private fun AccountsContent(
                     .align(Alignment.TopCenter)
                     .testTag(AccountsTags.TOAST),
             )
-            if (!state.isSearching) {
-                AddAccountMenu(
-                    isOpen = entryState.isMenuOpen,
-                    isExtended = isExtended,
-                    onOpenChange = { isOpen -> if (isOpen) onAddClick() else onAddMenuDismiss() },
-                    onScanClick = onScanClick,
-                    onEnterManuallyClick = onEnterManuallyClick,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
+            AddAccountMenu(
+                isVisible = !state.isSearching,
+                isOpen = entryState.isMenuOpen,
+                isExtended = isExtended,
+                onAddClick = onAddClick,
+                onDismiss = onAddMenuDismiss,
+                onScanClick = onScanClick,
+                onEnterManuallyClick = onEnterManuallyClick,
+                modifier = Modifier.fillMaxSize(),
+            )
         }
     }
     state.confirmationAccount?.let { account ->

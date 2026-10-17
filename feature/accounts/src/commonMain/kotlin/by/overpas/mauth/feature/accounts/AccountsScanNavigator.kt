@@ -6,18 +6,17 @@ import com.arkivanov.decompose.router.slot.dismiss
 
 internal class AccountsScanNavigator(
     private val scanNavigation: SlotNavigation<AccountsScanConfig>,
-    private val onManualEntry: () -> Unit,
-    private val onAdded: (String) -> Unit,
+    private val entryNavigator: AccountsEntryNavigator,
 ) : ScanNavigator {
 
     override fun onAccountAdded(accountId: String) {
         scanNavigation.dismiss()
-        onAdded(accountId)
+        entryNavigator.onAccountAdded(accountId)
     }
 
     override fun navigateToAddManually() {
         scanNavigation.dismiss()
-        onManualEntry()
+        entryNavigator.navigateToAddManually()
     }
 
     override fun close() {
