@@ -3,6 +3,7 @@ package by.overpas.mauth.core.db
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import by.overpas.mauth.core.otp.OtpInfo
+import by.overpas.mauth.core.otp.Secret
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
@@ -16,6 +17,8 @@ interface OtpDb {
     fun all(): Flow<List<OtpInfo>>
 
     suspend fun getAll(): List<OtpInfo>
+
+    suspend fun hasSecret(secret: Secret): Boolean
 
     suspend fun insert(otpInfo: OtpInfo): Long
 
@@ -42,6 +45,11 @@ internal class SqliteOtpDb(
             otpEntriesQueries().getAllOtpEntries()
                 .executeAsList()
                 .mapNotNull(mapper::map)
+        }
+
+    override suspend fun hasSecret(secret: Secret): Boolean =
+        withContext(ioDispatcher) {
+            otpEntriesQueries().countOtpEntriesBySecret(secret.bytes()).executeAsOne() > 0L
         }
 
     override suspend fun insert(otpInfo: OtpInfo): Long =

@@ -2,6 +2,7 @@ package by.overpas.mauth.feature.add.manual
 
 import by.overpas.mauth.core.db.OtpDb
 import by.overpas.mauth.core.otp.OtpInfo
+import by.overpas.mauth.core.otp.Secret
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flow
@@ -22,6 +23,9 @@ class FakeOtpDb(entries: List<OtpInfo> = emptyList()) : OtpDb {
 
     override suspend fun getAll(): List<OtpInfo> =
         otpInfos
+
+    override suspend fun hasSecret(secret: Secret): Boolean =
+        otpInfos.any { entry -> entry.config.secret == secret }
 
     override suspend fun insert(otpInfo: OtpInfo): Long {
         check(!insertsRejected.value) { "insert rejected" }
