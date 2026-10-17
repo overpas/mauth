@@ -6,3 +6,5 @@ rather than allowed to fail the whole store.
 
 Secrets are held here unencrypted at rest on all three targets, which is tracked debt rather than an
 accepted design.
+
+It also tells whether an entry with a given secret is already stored, so a feature can refuse a duplicate.

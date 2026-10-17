@@ -5,8 +5,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasTestTag
+import by.overpas.mauth.core.ui.test.textIsNotEmpty
 import by.overpas.mauth.feature.add.scan.ScanComponent
 import com.atiurin.ultron.extensions.assertDoesNotExist
+import com.atiurin.ultron.extensions.assertExists
 import com.atiurin.ultron.extensions.assertIsDisplayed
 import com.atiurin.ultron.extensions.assertIsNotSelected
 import com.atiurin.ultron.extensions.assertIsSelected
@@ -46,6 +48,10 @@ object ScanPage {
         title.assertTextEquals(text)
     }
 
+    fun assertTitleIsNotEmpty() {
+        (title and textIsNotEmpty()).assertExists()
+    }
+
     fun assertHintEquals(text: String) {
         hint.assertTextEquals(text)
     }
@@ -76,6 +82,10 @@ object ScanPage {
 
     fun assertTorchButtonIsOff() {
         torchButton.assertIsNotSelected()
+    }
+
+    fun assertNoticeIsNotEmpty() {
+        (notice and textIsNotEmpty()).assertExists()
     }
 
     fun assertNoticeEquals(text: String) {

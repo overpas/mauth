@@ -8,3 +8,6 @@ check.
 
 Behaviour that is the same on every target does not belong here — it belongs in whichever module
 owns the concept.
+
+`CameraAccess` tells whether the target has a camera, whether the user has not been asked, allowed or
+denied it, and opens the settings page of the app.

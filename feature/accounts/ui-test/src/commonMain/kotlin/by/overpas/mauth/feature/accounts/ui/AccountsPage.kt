@@ -269,6 +269,14 @@ object AccountsPage {
         addMenuScrim.click()
     }
 
+    fun assertCameraRationaleIsDisplayed() {
+        cameraRationaleTitle.assertIsDisplayed()
+    }
+
+    fun assertCameraOffIsDisplayed() {
+        cameraOffTitle.assertIsDisplayed()
+    }
+
     fun assertCameraRationaleTitleEquals(text: String) {
         cameraRationaleTitle.assertTextEquals(text)
     }

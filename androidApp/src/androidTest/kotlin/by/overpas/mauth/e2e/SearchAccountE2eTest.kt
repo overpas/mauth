@@ -16,6 +16,11 @@ class SearchAccountE2eTest {
         runE2eTest<MainActivity> {
             step("Click Add account button") {
                 AccountsPage.clickAddButton()
+                AccountsPage.assertAddMenuManualItemIsDisplayed()
+            }
+
+            step("Click Enter manually") {
+                AccountsPage.clickAddMenuManualItem()
                 AddManualPage.assertAddManualRootContainerIsDisplayed()
             }
 

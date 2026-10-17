@@ -9,3 +9,6 @@ It also holds two input controls that still use Material: a text field that show
 error beneath itself, and a dropdown that offers the entries of an enum.
 
 A control only one feature will ever show belongs in that feature.
+
+It also holds the floating action menu, the general sheet, the strip with a message, and the live scanner
+view with its window, corner marks and hint.
