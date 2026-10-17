@@ -29,6 +29,19 @@
     <string name="accounts_no_match_description">Search looks at the site and the account name.</string>
     <string name="accounts_no_match_clear_label">Clear search</string>
     <string name="accounts_bar_search_description">Search accounts</string>
+    <string name="accounts_add_menu_close_label">Close menu</string>
+    <string name="accounts_add_menu_scan_label">Scan QR code</string>
+    <string name="accounts_add_menu_manual_label">Enter manually</string>
+    <string name="accounts_toast_account_added">Account added</string>
+    <string name="accounts_camera_rationale_title">Let mAuth use the camera?</string>
+    <string name="accounts_camera_rationale_message">mAuth uses the camera only to read the QR code that a site shows when you turn on two-factor sign-in. It records nothing and sends nothing.</string>
+    <string name="accounts_camera_rationale_note">Next, your phone asks you to allow camera access.</string>
+    <string name="accounts_camera_rationale_dismiss_label">Not now</string>
+    <string name="accounts_camera_rationale_confirm_label">Use the camera</string>
+    <string name="accounts_camera_off_title">Camera access is off</string>
+    <string name="accounts_camera_off_message">mAuth needs the camera to read QR codes. Turn on camera access for mAuth in Settings, or type in the account details.</string>
+    <string name="accounts_camera_off_manual_label">Enter manually</string>
+    <string name="accounts_camera_off_settings_label">Open settings</string>
 
     <!--  Add manual  -->
     <string name="add_manual_title">Add account</string>
@@ -75,4 +88,22 @@
     <string name="add_manual_notice_store_error">Something went wrong. Everything you typed is still here. Try again.</string>
     <string name="add_manual_save_button_label">Save account</string>
     <string name="add_manual_save_hint">Add a name and a secret key to save.</string>
+
+    <!--  Scan  -->
+    <string name="scan_title">Scan QR code</string>
+    <string name="scan_close_description">Close scanner</string>
+    <string name="scan_torch_description">Torch</string>
+    <string name="scan_hint">Point the camera at the QR code the site shows when you turn on two-factor sign-in.</string>
+    <string name="scan_enter_manually_label">Enter manually</string>
+    <string name="scan_notice_warning_description">Warning</string>
+    <string name="scan_notice_info_description">Information</string>
+    <string name="scan_notice_not_account_title">This QR code is not for an account.</string>
+    <string name="scan_notice_not_account_message">Scan the code on the two-factor page of the site.</string>
+    <string name="scan_notice_duplicate_title">%1$s is already in mAuth.</string>
+    <string name="scan_notice_duplicate_account_label">%1$s (%2$s)</string>
+    <string name="scan_notice_duplicate_message">Scan another code, or close the scanner.</string>
+    <string name="scan_notice_camera_error_title">The camera can't start.</string>
+    <string name="scan_notice_camera_error_message">Close other apps that use it, or enter the account manually.</string>
+    <string name="scan_notice_save_error_title">Couldn't save this account.</string>
+    <string name="scan_notice_save_error_message">Scan the code again.</string>
 </resources>
