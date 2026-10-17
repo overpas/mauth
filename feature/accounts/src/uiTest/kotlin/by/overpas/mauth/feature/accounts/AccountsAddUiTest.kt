@@ -139,7 +139,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
 
                 clickAddButton()
                 clickAddMenuManualItem()
-                awaitIdle()
+                waitUntil { navigator.isNavigateToAddManuallyCalled }
 
                 assertTrue(navigator.isNavigateToAddManuallyCalled)
             }
@@ -305,7 +305,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
                 clickAddButton()
                 clickAddMenuScanItem()
                 clickCameraRationaleConfirmButton()
-                awaitIdle()
+                waitUntil { cameraAccess.askedCount > 0 }
 
                 assertEquals(1, cameraAccess.askedCount)
             }
@@ -426,7 +426,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
                 clickAddButton()
                 clickAddMenuScanItem()
                 clickCameraOffManualButton()
-                awaitIdle()
+                waitUntil { navigator.isNavigateToAddManuallyCalled }
 
                 assertTrue(navigator.isNavigateToAddManuallyCalled)
             }
@@ -450,7 +450,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
                 clickAddButton()
                 clickAddMenuScanItem()
                 clickCameraOffSettingsButton()
-                awaitIdle()
+                waitUntil { cameraAccess.openedSettingsCount > 0 }
 
                 assertEquals(1, cameraAccess.openedSettingsCount)
             }
