@@ -22,6 +22,8 @@
 - Write any comments in the code
 - Suppress any static analysis findings with `@Suppress` and don't baseline them
 - Weaken detekt rules configuration without explicit user request
+- Describe or reference the concrete modules, files, classes, functions currently present in this
+  project in docs. Refer to them as generic abstractions.
 
 ## Git
 
@@ -83,13 +85,9 @@ constraints.
 
 ## Self-editing
 
-When editing .md files, including this file:
+When working with AGENTS.md, .md files in .claude directory, or any files related to agentic setup:
 
-- Use 1-3 sentences per entry: the rule, plus a short reason when the reason is not obvious. When
-  a change sets a convention, propose the edit unprompted, in the same turn.
+- Only modify if the user explicitly requested it or agreed to your proposition to update them.
+- Use 1-3 sentences per entry: the rule, plus a short reason when the reason is not obvious. When a
+  change sets a convention, propose the edit unprompted, in the same turn.
 - Never write in the first person. Use "the user", "the workspace" or the imperative.
-- Only make additions to the agentic setup docs if: 1) it is required by the current setup
-  explicitly; 2) you can provide strong arguments that not having them will hinder or disrupt the
-  project in any way.
-- Don't describe or reference the concrete modules, files, classes, functions currently present in
-  this project. Refer to them as generic abstractions.
