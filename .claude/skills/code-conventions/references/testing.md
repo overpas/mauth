@@ -86,12 +86,6 @@ regular runs. End each action step with an assertion that waits for the action's
 such as the next screen, menu or dialog: the app reacts on background dispatchers that neither
 Compose idling nor XCUITest waits for, so a step without it can end, and be shot, too early.
 
-The Android QR scan test needs the emulator camera to show
-`androidApp/src/androidTest/camera/account-qr.png`: start the emulator with
-`-camera-back imagefile:<absolute path of that file>`; the feature factory gate runner does this
-when it boots an AVD. The emulator crops a 900x1200 image to about x 0–500 and y 267–933, so keep
-the code inside that region when the image changes.
-
 ## iOS end-to-end tests
 
 `iosApp/iosAppUITests/` mirrors `androidApp/src/androidTest/` in XCUITest: the same scenario
