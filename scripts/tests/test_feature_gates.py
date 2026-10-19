@@ -469,30 +469,6 @@ class AndroidDownTests(unittest.TestCase):
             self.assertNotIn("emulator-5554", gates.adb_serials(env))
 
 
-class EmulatorCommandTests(unittest.TestCase):
-
-    def test_back_camera_shows_the_project_camera_image(self):
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            (root / "local.properties").write_text("sdk.dir=/sdk\n", encoding="utf-8")
-            image = root / gates.ANDROID_CAMERA_IMAGE
-            image.parent.mkdir(parents=True)
-            image.write_bytes(b"png")
-
-            command = gates.emulator_command(root, "Phone")
-
-            self.assertEqual(["-camera-back", f"imagefile:{image}"], command[-2:])
-
-    def test_back_camera_stays_default_without_the_project_camera_image(self):
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            (root / "local.properties").write_text("sdk.dir=/sdk\n", encoding="utf-8")
-
-            command = gates.emulator_command(root, "Phone")
-
-            self.assertNotIn("-camera-back", command)
-
-
 class PreflightTests(unittest.TestCase):
 
     def test_ready_environment_passes(self):

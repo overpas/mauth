@@ -88,7 +88,19 @@ permission handling, no `otpauth` parser, no duplicate check.
    Check: `./gradlew :shared:jvmTest` and `allTests`.
 10. E2E. Code: `AccountsPage` (Kotlin and Swift) gets menu methods; existing E2E tests that add an
     account go through "Enter manually"; new `ScanQrCodeE2eTest` on both platforms and
-    `ScanPage.swift`. Check: `./scripts/android-e2e-test.sh`, then `./scripts/ios-e2e.sh`.
+    `ScanPage.swift`. The Android test has 3 tests on the emulator camera QR image
+    (`QR Scan Test`, `scan@example.com`, secret `GEZDGNBVGY3TQOJQ`). Each test removes that account
+    at the end with search, long click, Remove and confirm, so the next test in the same run starts
+    without it:
+    `accountIsAddedAfterQrCodeIsScanned` (scan, the "Account added" toast and the marked account
+    are not empty); `alreadyAddedNoticeIsDisplayedWhenAddedAccountIsScanned` (add the same account
+    with "Enter manually", scan, the notice is not empty, close the scanner, the accounts screen
+    shows); `manualScreenOpensFromScannerAfterAlreadyAddedNotice` (the same manual add, scan, the
+    notice, "Enter manually" opens the manual screen, system back returns to the accounts screen).
+    Page objects get only the methods these tests need, such as
+    `AccountsPage.assertMarkedAccountIsNotEmpty()` (an account row that is selected and has text).
+    The iOS tests do not change: the simulator has no camera. Check: `./scripts/android-e2e-test.sh`,
+    then `./scripts/ios-e2e.sh`.
 
 ## Assumptions
 
@@ -118,14 +130,20 @@ gates are mandatory. Coverage: no exclusion; keep camera actuals thin (user deci
 
 ## Protected-path exceptions
 
-none
+- `docs/features/qr-code-account-scanning/business-spec.md` and `tech-design.md`: the user asked for
+  the full-screen menu scrim and for a real camera scan in the Android E2E test.
+- `docs/decisions/0014-qr-camera-module.md` and `docs/decisions/0016-camera-access-service-and-ui-launcher.md`:
+  the same requests change the camera and E2E decisions.
 
 ## Demo
 
 - ui: added
-- Scan to save, duplicate notice and manual screen (Android): Android test `by.overpas.mauth.e2e.ScanQrCodeE2eTest#accountIsAddedAfterQrCodeIsScanned`.
-- Camera access (iOS): iOS tests `iosAppUITests/ScanQrCodeE2eTest/testScannerShowsCameraErrorWhenCameraIsAllowed`
-  and `iosAppUITests/ScanQrCodeE2eTest/testCameraOffSheetIsDisplayedWhenCameraIsDenied`.
+- Scan to save (Android): Android test `by.overpas.mauth.e2e.ScanQrCodeE2eTest#accountIsAddedAfterQrCodeIsScanned`.
+- Already added notice (Android): Android test `by.overpas.mauth.e2e.ScanQrCodeE2eTest#alreadyAddedNoticeIsDisplayedWhenAddedAccountIsScanned`.
+- Manual screen from the scanner (Android): Android test `by.overpas.mauth.e2e.ScanQrCodeE2eTest#manualScreenOpensFromScannerAfterAlreadyAddedNotice`.
+- Camera access (iOS): iOS tests `iosAppUITests/ScanQrCodeE2eTest/testScannerShowsCameraErrorWhenCameraIsAllowed`,
+  `iosAppUITests/ScanQrCodeE2eTest/testCameraOffSheetIsDisplayedWhenCameraIsDenied`
+  and `iosAppUITests/ScanQrCodeE2eTest/testManualScreenOpensFromTheScanner`.
 - Changed flow, manual add through the menu: `by.overpas.mauth.e2e.AddAccountE2eTest` and
   `iosAppUITests/AddAccountE2eTest` on the base commit for the "before" recording.
 

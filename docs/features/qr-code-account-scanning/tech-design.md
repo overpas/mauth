@@ -47,10 +47,12 @@ the E2E builds have no test seam. The Android emulator camera can show an image 
   implements. `CameraAccess` reaches the accounts and scan stores through their app dependencies.
   No new AppScope graph.
 - Tests: handler and parser tests in `commonTest`; Compose UI tests drive camera events through
-  the scan component callbacks. E2E covers the real paths only (ADR 0016). On Android the emulator
-  camera shows a QR image of a test account (`-camera-back imagefile:`), so the E2E test scans it,
-  saves the account, scans it again for the "already in mAuth" notice and opens the manual screen.
-  On the iOS simulator E2E covers the prompt, the denied sheet and the camera error.
+  the scan component callbacks. E2E covers the real paths only (ADR 0016). On Android a build task
+  points the emulator back camera at a QR image of a test account before the connected tests. The
+  E2E tests scan it: one saves the account, one shows the "already in mAuth" notice and closes the
+  scanner, one opens the manual screen from the scanner. Each test removes the account at the end.
+  On the iOS simulator E2E covers the prompt, the denied sheet, the camera error and the manual
+  screen.
 - Security: camera frames stay in memory. The QR text and the secret never go to logs, messages
   or the state keeper.
 
@@ -67,5 +69,6 @@ the E2E builds have no test seam. The Android emulator camera can show an image 
 - The camera actuals count against the 80 % coverage bound; the user chose no exclusion.
 - The add button opens a menu on Android and iOS, so the E2E tests and page objects that add an
   account change.
-- The Android scan E2E test fails on an emulator that was started without the camera image.
+- The emulator reads the camera settings of the AVD only when it starts. On an AVD that never had
+  the camera image, the first run needs one emulator restart, else the Android scan E2E tests fail.
 - No iOS E2E test covers a live scan; the Compose UI tests cover scan to save there.

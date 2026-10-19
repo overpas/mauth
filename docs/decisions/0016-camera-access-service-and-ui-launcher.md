@@ -19,9 +19,9 @@ and the E2E builds have no test seam.
 flag that `markAsked()` sets when the user taps "Use the camera". The system prompt is a
 composable launcher, `rememberCameraAccessRequest` in `:core:camera`: the store publishes a
 label, the UI launches the prompt, and the UI gives the result back to the store as an intent.
-E2E tests cover only the real paths, with no fake camera in the apps. On Android the emulator
-starts with `-camera-back imagefile:` and a QR image of a test account, so the E2E test scans a
-real camera picture.
+E2E tests cover only the real paths, with no fake camera in the apps. On Android a build task
+sets the emulator back camera to a QR image of a test account before the connected tests, so the
+E2E tests scan a real camera picture.
 
 ## Alternatives
 
@@ -35,6 +35,7 @@ real camera picture.
 - Store handlers test the whole flow with a fake `CameraAccess`.
 - On Android, "Clear storage" resets the "asked" flag, and the rationale shows again before the
   system prompt.
-- The Android E2E test covers scan to save and the duplicate notice; the feature factory gate
-  runner boots the emulator with the camera image.
+- The Android E2E tests cover scan to save, the duplicate notice and the manual screen from the
+  scanner, on any emulator, with no launch flag. The build task changes the camera settings of the
+  AVD, and they stay after the tests.
 - No E2E test covers the Android denial or a live scan on iOS; the Compose UI tests cover them.
