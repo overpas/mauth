@@ -37,5 +37,6 @@ E2E tests scan a real camera picture.
   system prompt.
 - The Android E2E tests cover scan to save, the duplicate notice and the manual screen from the
   scanner, on any emulator, with no launch flag. The build task changes the camera settings of the
-  AVD, and they stay after the tests.
+  AVD, and they stay after the tests. An AVD that never had the camera image needs one emulator
+  restart, because the emulator reads these settings at start.
 - No E2E test covers the Android denial or a live scan on iOS; the Compose UI tests cover them.

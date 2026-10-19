@@ -34,7 +34,15 @@ abstract class EmulatorCameraImageTask @Inject constructor(
         val digest = MessageDigest.getInstance("SHA-256").digest(source.readBytes())
         val target = avdDir.resolve("camera-back-${digest.joinToString("") { "%02x".format(it) }.take(16)}.png")
         if (!target.exists()) source.copyTo(target)
-        avdDir.resolve("environment.ini").writeText("scene.mode = imagefile:${target.absolutePath}\n")
+        val environment = avdDir.resolve("environment.ini")
+        val sceneMode = "scene.mode = imagefile:${target.absolutePath}"
+        val lines = if (environment.exists()) environment.readLines() else emptyList()
+        val updated = if (lines.any { it.startsWith("scene.mode") }) {
+            lines.map { if (it.startsWith("scene.mode")) sceneMode else it }
+        } else {
+            lines + sceneMode
+        }
+        environment.writeText(updated.joinToString("\n", postfix = "\n"))
         if (!reloadEnvironment(discovery)) {
             logger.warn(
                 "Emulator $serial did not load ${avdDir.resolve("environment.ini")} at launch. " +

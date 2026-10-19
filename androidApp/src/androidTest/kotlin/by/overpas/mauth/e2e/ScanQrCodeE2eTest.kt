@@ -29,9 +29,6 @@ class ScanQrCodeE2eTest {
             step("Click Scan QR code") {
                 AccountsPage.clickAddMenuScanItem()
                 AccountsPage.assertToastIsNotEmpty()
-            }
-
-            step("Assert marked account is displayed") {
                 AccountsPage.assertMarkedAccountIsNotEmpty()
             }
 
@@ -70,8 +67,8 @@ class ScanQrCodeE2eTest {
             }
 
             step("Enter account data") {
-                AddManualPage.typeName("QR Scan Test")
-                AddManualPage.typeIssuer("scan@example.com")
+                AddManualPage.typeName("scan@example.com")
+                AddManualPage.typeIssuer("QR Scan Test")
                 AddManualPage.typeSecret("GEZDGNBVGY3TQOJQ")
                 AddManualPage.assertSaveButtonIsEnabled()
             }
@@ -132,8 +129,8 @@ class ScanQrCodeE2eTest {
             }
 
             step("Enter account data") {
-                AddManualPage.typeName("QR Scan Test")
-                AddManualPage.typeIssuer("scan@example.com")
+                AddManualPage.typeName("scan@example.com")
+                AddManualPage.typeIssuer("QR Scan Test")
                 AddManualPage.typeSecret("GEZDGNBVGY3TQOJQ")
                 AddManualPage.assertSaveButtonIsEnabled()
             }
