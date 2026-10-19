@@ -75,7 +75,7 @@ Compose UI tests are run with the same commands as the unit tests.
 E2E tests are required when a UI functionality is added or modified.
 
 ```shell
-./scripts/android-e2e-test.sh # needs an emulator with the QR camera image (code-conventions testing reference)
+./scripts/android-e2e-test.sh # needs a connected emulator or a device
 ./scripts/ios-e2e.sh # runs on iOS simulator
 ```
 
