@@ -7,6 +7,7 @@ import re
 import shutil
 import signal
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -25,6 +26,7 @@ IMAGE_SUFFIXES = {".png", ".jpeg", ".jpg"}
 TAIL_SECONDS = 0.8
 ANDROID_STEP_SCREENSHOTS = "-Pandroid.testInstrumentationRunnerArguments.stepScreenshots=true"
 IOS_STEP_SCREENSHOTS = {"TEST_RUNNER_STEP_SCREENSHOTS": "1"}
+EMULATOR_SCRIPT = Path(__file__).resolve().parents[1] / "android-emulator.sh"
 
 
 class Recording:
@@ -142,13 +144,16 @@ def stream(process, log, on_line):
             on_line(line)
 
 
+def log_error(message):
+    print(message, file=sys.stderr)
+
+
 def capture_android(root, test, out, label, env):
-    started = gates.android_up(root, env, print)
-    serial = started[0] if started is not None else next(serial for serial, state in gates.adb_serials(env).items() if state == "device")
-    adb = ["adb", "-s", serial]
     remote = f"/sdcard/ff-{label}.mp4"
     recording = Recording()
     try:
+        serial = gates.android_up(EMULATOR_SCRIPT, env, log_error)
+        adb = ["adb", "-s", serial]
         subprocess.run([*adb, "logcat", "-c"], env=env, check=False)
         logcat = subprocess.Popen([*adb, "logcat", "-v", "brief", "TestRunner:I", "*:S"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, env=env)
 
@@ -161,7 +166,7 @@ def capture_android(root, test, out, label, env):
         reader = threading.Thread(target=stream, args=(logcat, out / f"{label}-logcat.log", on_logcat), daemon=True)
         reader.start()
         command = [str(root / "scripts/android-e2e-test.sh"), f"-Pandroid.testInstrumentationRunnerArguments.class={test}", ANDROID_STEP_SCREENSHOTS]
-        code = gates.run_command(command, root, out / f"{label}-e2e.log", gates.GATE_TIMEOUTS["e2e-android"], dict(env, E2E_DEVICE_LOCK_HELD="1"))
+        code = gates.run_command(command, root, out / f"{label}-e2e.log", gates.GATE_TIMEOUTS["e2e-android"], dict(env, E2E_DEVICE_LOCK_HELD="1", ANDROID_SERIAL=serial))
         subprocess.run([*adb, "shell", "pkill", "-INT", "screenrecord"], env=env, check=False)
         time.sleep(3)
         logcat.terminate()
@@ -175,8 +180,7 @@ def capture_android(root, test, out, label, env):
         stills, captions = use_step_shots(stills, allure_step_shots(root / ".allure/android/results", out, label))
         return code, video, stills, captions
     finally:
-        if started is not None:
-            gates.android_down(started, env)
+        gates.android_down(EMULATOR_SCRIPT, env)
 
 
 def capture_ios(root, test, out, label, env):
