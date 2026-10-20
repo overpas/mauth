@@ -53,7 +53,9 @@ the E2E builds have no test seam. The Android emulator camera can show an image 
   scanner, one opens the manual screen from the scanner. Each test removes the account at the end.
   The camera read timeout is 15 s. On the 1-core emulator, the camera binds in under 0.5 s after the
   tap on "Scan QR code", ZXing needs about 1 s for each 640x480 frame, and the result shows 2.5 s to
-  4 s after the tap, so 15 s keeps headroom for a slow emulator.
+  4 s after the tap, so 15 s keeps headroom for a slow emulator. The scan test waits for the
+  scanner to close, not for the 2 s toast: on a loaded 1-core, 2 GB emulator one idle wait takes
+  longer than the toast lives. Run the E2E tests on an emulator with 4 cores and 4 GB RAM.
   On the iOS simulator E2E covers the prompt, the denied sheet, the camera error and the manual
   screen.
 - Security: camera frames stay in memory. The QR text and the secret never go to logs, messages

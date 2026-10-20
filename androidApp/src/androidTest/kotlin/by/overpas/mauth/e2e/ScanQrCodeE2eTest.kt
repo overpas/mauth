@@ -28,8 +28,11 @@ class ScanQrCodeE2eTest {
 
             step("Click Scan QR code") {
                 AccountsPage.clickAddMenuScanItem()
-                AccountsPage.assertToastIsNotEmpty()
-                AccountsPage.assertMarkedAccountIsNotEmpty()
+                ScanPage.assertRootContainerIsDisplayed()
+            }
+
+            step("Assert scanner closes after QR code is read") {
+                ScanPage.assertRootContainerDoesNotExistAfterCodeRead()
             }
 
             step("Search the scanned account") {
