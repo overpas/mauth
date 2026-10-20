@@ -424,6 +424,13 @@ class E2eGateTests(unittest.TestCase):
             self.assertEqual("env-error", gate["status"])
             self.assertIn("the e2e emulator did not start: The system image is missing", gate["excerpt"])
 
+    def test_emulator_that_does_not_start_is_stopped(self):
+        with _project() as (root, base_sha, env):
+
+            _gates(root, base_sha, {**env, "EMULATOR_START_FAILS": "1"}, "e2e-android")
+
+            self.assertEqual(["start", "stop"], (Path(env["FAKE_STATE"]) / "emulator.log").read_text(encoding="utf-8").split())
+
 
 class PreflightTests(unittest.TestCase):
 
