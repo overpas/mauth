@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/device-lock.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/android-emulator.sh"
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 APP_DIR="${APP_DIR:-.}"
 APP_ID="${APP_ID:-by.overpas.mauth}"
-BOOT_TIMEOUT="${BOOT_TIMEOUT:-300}"
 if [[ "$APP_DIR" == "." ]]; then
     GRADLE_PROJECT=":androidApp"
 else
@@ -16,20 +16,10 @@ REPORTS_DIR="$ROOT_DIR/$APP_DIR/.allure/android/reports"
 
 cd "$ROOT_DIR" || exit 1
 
-boot_id() {
-    adb shell cat /proc/sys/kernel/random/boot_id 2>/dev/null | tr -d '\r'
-}
-
-wait_for_boot() {
-    local deadline=$((SECONDS + BOOT_TIMEOUT))
-    until [[ "$(adb get-state 2>/dev/null)" == "device" && "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == "1" ]]; do
-        if ((SECONDS >= deadline)); then
-            echo "The device did not finish booting in $BOOT_TIMEOUT s" >&2
-            return 1
-        fi
-        sleep 1
-    done
-}
+if [[ -z "${ANDROID_SERIAL:-}" ]]; then
+    trap 'stop_emulator; release_device_lock' EXIT
+    start_emulator || exit 1
+fi
 
 # Clear old allure artifacts
 rm -rf "$RESULTS_DIR" "$REPORTS_DIR"

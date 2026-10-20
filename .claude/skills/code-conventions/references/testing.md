@@ -75,9 +75,23 @@ object AccountsPage {
 
 ```bash
 ./scripts/android-e2e-test.sh                  # all e2e tests, report in .allure/android/reports
-./gradlew :androidApp:connectedAndroidTest \
-  -Pandroid.testInstrumentationRunnerArguments.class=by.overpas.mauth.e2e.SomeTest
+./scripts/android-e2e-test.sh -Pandroid.testInstrumentationRunnerArguments.class=by.overpas.mauth.e2e.SomeTest
+E2E_CAMERA_IMAGE=/path/to/qr.jpg ./scripts/android-e2e-test.sh   # another back camera image
+ANDROID_SERIAL=emulator-5554 ./scripts/android-e2e-test.sh       # on a running device instead
 ```
+
+The Android script owns its device: it writes the AVD `e2e` into `e2e-avd` in the git common
+directory, never into `~/.android/avd`, boots it headless on port 5584 without animations, soft
+keyboard, spell check, autofill, heads-up notifications, error dialogs, package verifier and lock
+screen, and powers it off after the Allure pull. `E2E_SYSTEM_IMAGE` (sdkmanager id, default
+`system-images;android-36.1;google_apis_playstore;<host abi>`), `E2E_CAMERA_IMAGE`,
+`E2E_EMULATOR_PORT`, `E2E_AVD_HOME` and `BOOT_TIMEOUT` change it, and `ANDROID_SERIAL` runs on that
+device as it is. Delete the AVD (about 2.5 GB) with `rm -rf "$(git rev-parse --git-common-dir)/e2e-avd"`.
+
+The back camera shows `androidApp/src/androidTest/camera/back.png` or `E2E_CAMERA_IMAGE` (PNG or
+JPEG) through `-camera-back environment`, because the plain `imagefile:` mode gives the guest no
+back camera. Only the left 3:4 part of a centred 4:3 landscape crop of the image reaches the
+camera, about x 0–500, y 270–930 of a 900x1200 image, so keep the code inside it.
 
 Name each phase of a test with `step("…") { }` from `:core:ui-test`, not Ultron's: with the
 instrumentation argument `stepScreenshots=true` it waits for Compose idle and a still screen and
@@ -111,7 +125,9 @@ step with its end-of-phase screenshot when `TEST_RUNNER_STEP_SCREENSHOTS=1` is s
 
 Both e2e scripts serve any app in the repository. `APP_DIR` (relative to the repository root)
 selects the app, `APP_ID` sets the Android application ID and `BUNDLE_ID` the iOS bundle ID. Add a
-thin wrapper that sets them, not a copy of the script.
+thin wrapper that sets them, not a copy of the script. The Android script shows the app's own
+`androidApp/src/androidTest/camera/back.png` on the back camera, and the emulator's default
+camera when the app has none.
 
 ## Test method naming
 

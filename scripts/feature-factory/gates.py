@@ -20,6 +20,7 @@ BASIC = ("integrity", "detekt", "unit", "coverage")
 GRADLE_TASKS = {"detekt": "detekt", "unit": "allTests", "coverage": "koverVerify"}
 E2E_SCRIPTS = {"e2e-android": "scripts/android-e2e-test.sh", "e2e-ios": "scripts/ios-e2e.sh"}
 E2E_PLATFORMS = {"e2e-android": "android", "e2e-ios": "ios"}
+EMULATOR_SCRIPT = "scripts/android-emulator.sh"
 PLATFORMS = ("android", "ios")
 PROTECTED = (
     ".claude/**",
@@ -49,8 +50,8 @@ NOISE = re.compile(r"\b\d+(?:\.\d+)?\s?(?:ms|s|m|h)\b|\b\d{1,2}:\d{2}:\d{2}(?:\.
 IOS_DEVICE = os.environ.get("DEVICE", "iPhone 17 Pro")
 IOS_VERSION = os.environ.get("OS_VERSION", "26.5")
 GATE_TIMEOUTS = {"detekt": 1800, "unit": 3600, "coverage": 3600, "e2e-android": 2700, "e2e-ios": 2700}
-BOOT_TIMEOUT = 300
-POWER_OFF_TIMEOUT = 60
+EMULATOR_START_TIMEOUT = 1800
+EMULATOR_STOP_TIMEOUT = 180
 WAIT_SECONDS = 540
 MAX_EXCERPT_LINES = 80
 MAX_EXCERPT_CHARS = 8000
@@ -211,16 +212,6 @@ def adb_serials(env):
     return serials
 
 
-def avds(root, env):
-    sdk = sdk_dir(root)
-    if sdk is None:
-        return []
-    completed = quiet([str(sdk / "emulator" / "emulator"), "-list-avds"], env)
-    if completed is None or completed.returncode != 0:
-        return []
-    return [line.strip() for line in completed.stdout.splitlines() if line.strip() and " " not in line.strip()]
-
-
 def simulator_udid(env):
     completed = quiet(["xcrun", "simctl", "list", "devices", "available"], env)
     if completed is None or completed.returncode != 0:
@@ -242,13 +233,8 @@ def platform_problems(root, platform, env):
         sdk = sdk_dir(root)
         if sdk is None or not (sdk / "platform-tools" / "adb").exists():
             problems.append("adb is missing: set sdk.dir in local.properties to the Android SDK")
-        elif "device" not in adb_serials(env).values():
-            names = avds(root, env)
-            wanted = os.environ.get("FEATURE_FACTORY_AVD")
-            if not names:
-                problems.append("no connected Android device and no AVD to boot")
-            elif wanted and wanted not in names:
-                problems.append(f"FEATURE_FACTORY_AVD={wanted} is not an AVD: {', '.join(names)}")
+        elif not (sdk / "emulator" / "emulator").exists():
+            problems.append("the Android emulator is missing: install it with android sdk install emulator")
     else:
         if shutil.which("xcodebuild", path=env.get("PATH")) is None:
             problems.append("xcodebuild is missing")
@@ -349,52 +335,22 @@ def stop_group(process):
         pass
 
 
-def android_up(root, env, log):
+def android_up(script, env, log):
     shutdown_simulators(env)
-    if "device" in adb_serials(env).values():
-        return None
-    names = avds(root, env)
-    avd = os.environ.get("FEATURE_FACTORY_AVD") or (names[0] if names else None)
-    if avd is None:
-        raise EnvError("no connected Android device and no AVD to boot")
-    known = set(adb_serials(env))
-    log(f"booting the AVD {avd}")
-    process = subprocess.Popen(
-        [str(sdk_dir(root) / "emulator" / "emulator"), "-avd", avd, "-no-snapshot-load", "-no-snapshot-save", "-no-boot-anim"],
-        stdin=subprocess.DEVNULL,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-        env=env,
-        start_new_session=True,
-    )
-    deadline = time.monotonic() + BOOT_TIMEOUT
-    while time.monotonic() < deadline:
-        if process.poll() is not None:
-            raise EnvError(f"the emulator {avd} stopped with exit code {process.returncode}")
-        for serial in set(adb_serials(env)) - known:
-            booted = quiet(["adb", "-s", serial, "shell", "getprop", "sys.boot_completed"], env, timeout=30)
-            if booted is not None and booted.stdout.strip() == "1":
-                return serial, process
-        time.sleep(5)
-    stop_group(process)
-    raise EnvError(f"the emulator {avd} did not boot in {BOOT_TIMEOUT} s")
+    completed = quiet([str(script), "start"], env, EMULATOR_START_TIMEOUT)
+    if completed is None:
+        raise EnvError(f"the e2e emulator did not start in {EMULATOR_START_TIMEOUT} s")
+    if completed.stderr.strip():
+        log(completed.stderr.rstrip())
+    serials = completed.stdout.split()
+    if completed.returncode != 0 or not serials:
+        reasons = completed.stderr.strip().splitlines() or ["no serial"]
+        raise EnvError(f"the e2e emulator did not start: {reasons[-1]}")
+    return serials[-1]
 
 
-def android_down(started, env):
-    serial, process = started
-    quiet(["adb", "-s", serial, "shell", "sync"], env, timeout=POWER_OFF_TIMEOUT)
-    quiet(["adb", "-s", serial, "shell", "reboot", "-p"], env, timeout=POWER_OFF_TIMEOUT)
-    try:
-        process.wait(timeout=POWER_OFF_TIMEOUT)
-    except subprocess.TimeoutExpired:
-        quiet(["adb", "-s", serial, "emu", "kill"], env)
-        try:
-            process.wait(timeout=60)
-        except subprocess.TimeoutExpired:
-            stop_group(process)
-    deadline = time.monotonic() + 30
-    while time.monotonic() < deadline and serial in adb_serials(env):
-        time.sleep(1)
+def android_down(script, env):
+    quiet([str(script), "stop"], env, EMULATOR_STOP_TIMEOUT)
 
 
 def run_command(command, root, log, timeout, env):
@@ -432,27 +388,28 @@ def outcome(gate, status, exit_code, lines, log, started, root):
 
 def run_e2e(gate, root, log, env, note):
     command = [str(root / E2E_SCRIPTS[gate])]
+    emulator = root / EMULATOR_SCRIPT
     child = dict(env, E2E_DEVICE_LOCK_HELD="1")
     lock = acquire_lock(root, note)
     try:
-        started = None
         if gate == "e2e-android":
-            started = android_up(root, env, note)
+            child["ANDROID_SERIAL"] = android_up(emulator, env, note)
         else:
             kill_emulators(env)
-        try:
+        code = run_command(command, root, log, GATE_TIMEOUTS[gate], child)
+        if code not in (0, None):
+            with open(log, "a", encoding="utf-8") as handle:
+                handle.write("\nretrying once\n")
+            if gate == "e2e-android" and adb_serials(env).get(child["ANDROID_SERIAL"]) != "device":
+                android_down(emulator, env)
+                child["ANDROID_SERIAL"] = android_up(emulator, env, note)
             code = run_command(command, root, log, GATE_TIMEOUTS[gate], child)
-            if code not in (0, None):
-                with open(log, "a", encoding="utf-8") as handle:
-                    handle.write("\nretrying once\n")
-                code = run_command(command, root, log, GATE_TIMEOUTS[gate], child)
-            return code
-        finally:
-            if started is not None:
-                android_down(started, env)
-            if gate == "e2e-ios":
-                shutdown_simulators(env)
+        return code
     finally:
+        if gate == "e2e-android":
+            android_down(emulator, env)
+        else:
+            shutdown_simulators(env)
         release_lock(lock)
 
 
