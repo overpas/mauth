@@ -16,6 +16,8 @@ import java.util.Properties
 import kotlin.test.AfterTest
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 import kotlin.uuid.Uuid
 
@@ -80,6 +82,60 @@ class SqliteOtpDbTest {
             val actual = sut.getAll()
 
             assertContentEquals(expected, actual)
+        }
+
+    @Test
+    fun `stored secret is found`() =
+        runTest(testDispatcher) {
+            val entry = OtpInfo(
+                id = "stored",
+                config = TotpConfig(
+                    hashingAlgorithm = HashingAlgorithm.SHA1,
+                    digits = 6,
+                    secret = Secret(byteArrayOf(1, 2, 3)),
+                    period = 30.seconds,
+                ),
+                name = "name",
+                issuer = "issuer",
+                note = null,
+                usageCount = 0,
+            )
+            sut.insert(entry)
+
+            val isFound = sut.hasSecret(Secret(byteArrayOf(1, 2, 3)))
+
+            assertTrue(isFound)
+        }
+
+    @Test
+    fun `other secret is not found`() =
+        runTest(testDispatcher) {
+            val entry = OtpInfo(
+                id = "stored",
+                config = TotpConfig(
+                    hashingAlgorithm = HashingAlgorithm.SHA1,
+                    digits = 6,
+                    secret = Secret(byteArrayOf(1, 2, 3)),
+                    period = 30.seconds,
+                ),
+                name = "name",
+                issuer = "issuer",
+                note = null,
+                usageCount = 0,
+            )
+            sut.insert(entry)
+
+            val isFound = sut.hasSecret(Secret(byteArrayOf(1, 2, 4)))
+
+            assertFalse(isFound)
+        }
+
+    @Test
+    fun `secret is not found in an empty store`() =
+        runTest(testDispatcher) {
+            val isFound = sut.hasSecret(Secret(byteArrayOf(1, 2, 3)))
+
+            assertFalse(isFound)
         }
 
     @Test

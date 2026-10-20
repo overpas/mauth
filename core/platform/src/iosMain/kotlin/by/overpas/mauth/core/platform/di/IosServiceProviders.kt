@@ -1,5 +1,7 @@
 package by.overpas.mauth.core.platform.di
 
+import by.overpas.mauth.core.platform.CameraAccess
+import by.overpas.mauth.core.platform.IosCameraAccess
 import by.overpas.mauth.core.platform.IosSecureClipboard
 import by.overpas.mauth.core.platform.SecureClipboard
 import dev.zacsweers.metro.AppScope
@@ -16,4 +18,9 @@ object IosServiceProviders {
     @SingleIn(AppScope::class)
     internal fun secureClipboard(): SecureClipboard =
         IosSecureClipboard()
+
+    @Provides
+    @SingleIn(AppScope::class)
+    internal fun cameraAccess(): CameraAccess =
+        IosCameraAccess()
 }

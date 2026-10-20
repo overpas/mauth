@@ -10,13 +10,18 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelected
 import by.overpas.mauth.core.design.theme.FlatbirdTheme
+import by.overpas.mauth.core.ui.test.CAMERA_READ_TIMEOUT_MILLIS
 import by.overpas.mauth.core.ui.test.textIsNotEmpty
 import by.overpas.mauth.feature.accounts.AccountsComponent
+import com.atiurin.ultron.extensions.assertContentDescriptionEquals
 import com.atiurin.ultron.extensions.assertDoesNotExist
 import com.atiurin.ultron.extensions.assertExists
 import com.atiurin.ultron.extensions.assertIsDisplayed
 import com.atiurin.ultron.extensions.assertIsFocused
+import com.atiurin.ultron.extensions.assertIsNotSelected
+import com.atiurin.ultron.extensions.assertIsSelected
 import com.atiurin.ultron.extensions.assertTextContains
 import com.atiurin.ultron.extensions.assertTextEquals
 import com.atiurin.ultron.extensions.click
@@ -24,6 +29,7 @@ import com.atiurin.ultron.extensions.getNode
 import com.atiurin.ultron.extensions.longClick
 import com.atiurin.ultron.extensions.swipeUp
 import com.atiurin.ultron.extensions.typeText
+import com.atiurin.ultron.extensions.withTimeout
 
 object AccountsPage {
 
@@ -42,11 +48,26 @@ object AccountsPage {
     private val hotpAccount = SemanticsMatcher("Account row of a counter based account") { node ->
         node.config.getOrNull(SemanticsProperties.TestTag)?.startsWith(AccountsTags.ACCOUNT_PREFIX) == true
     } and hasText("Counter", substring = true)
+    private val markedAccount = SemanticsMatcher("Marked account row") { node ->
+        node.config.getOrNull(SemanticsProperties.TestTag)?.startsWith(AccountsTags.ACCOUNT_PREFIX) == true
+    } and isSelected()
     private val toast = hasTestTag(AccountsTags.TOAST)
     private val nextCodeMenuItem = hasTestTag(AccountsTags.MENU_NEXT_CODE_ITEM)
     private val editMenuItem = hasTestTag(AccountsTags.MENU_EDIT_ITEM)
     private val removeMenuItem = hasTestTag(AccountsTags.MENU_REMOVE_ITEM)
     private val removeConfirmButton = hasTestTag(AccountsTags.REMOVE_CONFIRM_BUTTON)
+    private val addMenuScrim = hasTestTag(AccountsTags.ADD_MENU_SCRIM)
+    private val addMenuScanItem = hasTestTag(AccountsTags.ADD_MENU_SCAN_ITEM)
+    private val addMenuManualItem = hasTestTag(AccountsTags.ADD_MENU_MANUAL_ITEM)
+    private val cameraRationaleTitle = hasTestTag(AccountsTags.CAMERA_RATIONALE_TITLE)
+    private val cameraRationaleMessage = hasTestTag(AccountsTags.CAMERA_RATIONALE_MESSAGE)
+    private val cameraRationaleNote = hasTestTag(AccountsTags.CAMERA_RATIONALE_NOTE)
+    private val cameraRationaleDismissButton = hasTestTag(AccountsTags.CAMERA_RATIONALE_DISMISS_BUTTON)
+    private val cameraRationaleConfirmButton = hasTestTag(AccountsTags.CAMERA_RATIONALE_CONFIRM_BUTTON)
+    private val cameraOffTitle = hasTestTag(AccountsTags.CAMERA_OFF_TITLE)
+    private val cameraOffMessage = hasTestTag(AccountsTags.CAMERA_OFF_MESSAGE)
+    private val cameraOffManualButton = hasTestTag(AccountsTags.CAMERA_OFF_MANUAL_BUTTON)
+    private val cameraOffSettingsButton = hasTestTag(AccountsTags.CAMERA_OFF_SETTINGS_BUTTON)
 
     @OptIn(ExperimentalTestApi::class)
     fun ComposeUiTest.setContent(component: AccountsComponent) {
@@ -218,11 +239,127 @@ object AccountsPage {
         removeConfirmButton.assertDoesNotExist()
     }
 
+    fun assertAddButtonDescriptionEquals(text: String) {
+        addButton.assertContentDescriptionEquals(text)
+    }
+
+    fun assertAddMenuScanItemIsDisplayed() {
+        addMenuScanItem.assertIsDisplayed()
+    }
+
+    fun assertAddMenuManualItemIsDisplayed() {
+        addMenuManualItem.assertIsDisplayed()
+    }
+
+    fun assertAddMenuScanItemTextEquals(text: String) {
+        addMenuScanItem.assertTextEquals(text)
+    }
+
+    fun assertAddMenuManualItemTextEquals(text: String) {
+        addMenuManualItem.assertTextEquals(text)
+    }
+
+    fun assertAddMenuScanItemDoesNotExist() {
+        addMenuScanItem.assertDoesNotExist()
+    }
+
+    fun clickAddMenuScanItem() {
+        addMenuScanItem.click()
+    }
+
+    fun clickAddMenuManualItem() {
+        addMenuManualItem.click()
+    }
+
+    fun clickAddMenuScrim() {
+        addMenuScrim.click()
+    }
+
+    fun assertCameraRationaleIsDisplayed() {
+        cameraRationaleTitle.assertIsDisplayed()
+    }
+
+    fun assertCameraOffIsDisplayed() {
+        cameraOffTitle.assertIsDisplayed()
+    }
+
+    fun assertCameraRationaleTitleEquals(text: String) {
+        cameraRationaleTitle.assertTextEquals(text)
+    }
+
+    fun assertCameraRationaleMessageEquals(text: String) {
+        cameraRationaleMessage.assertTextEquals(text)
+    }
+
+    fun assertCameraRationaleNoteEquals(text: String) {
+        cameraRationaleNote.assertTextEquals(text)
+    }
+
+    fun assertCameraRationaleDismissButtonTextEquals(text: String) {
+        cameraRationaleDismissButton.assertTextEquals(text)
+    }
+
+    fun assertCameraRationaleConfirmButtonTextEquals(text: String) {
+        cameraRationaleConfirmButton.assertTextEquals(text)
+    }
+
+    fun assertCameraRationaleDoesNotExist() {
+        cameraRationaleTitle.assertDoesNotExist()
+    }
+
+    fun clickCameraRationaleDismissButton() {
+        cameraRationaleDismissButton.click()
+    }
+
+    fun clickCameraRationaleConfirmButton() {
+        cameraRationaleConfirmButton.click()
+    }
+
+    fun assertCameraOffTitleEquals(text: String) {
+        cameraOffTitle.assertTextEquals(text)
+    }
+
+    fun assertCameraOffMessageEquals(text: String) {
+        cameraOffMessage.assertTextEquals(text)
+    }
+
+    fun assertCameraOffManualButtonTextEquals(text: String) {
+        cameraOffManualButton.assertTextEquals(text)
+    }
+
+    fun assertCameraOffSettingsButtonTextEquals(text: String) {
+        cameraOffSettingsButton.assertTextEquals(text)
+    }
+
+    fun assertCameraOffDoesNotExist() {
+        cameraOffTitle.assertDoesNotExist()
+    }
+
+    fun clickCameraOffManualButton() {
+        cameraOffManualButton.click()
+    }
+
+    fun clickCameraOffSettingsButton() {
+        cameraOffSettingsButton.click()
+    }
+
+    fun assertFirstAccountIsMarked() {
+        firstAccount.assertIsSelected()
+    }
+
+    fun assertMarkedAccountIsNotEmpty() {
+        (markedAccount and textIsNotEmpty()).withTimeout(CAMERA_READ_TIMEOUT_MILLIS).assertExists()
+    }
+
+    fun assertFirstAccountIsNotMarked() {
+        firstAccount.assertIsNotSelected()
+    }
+
     fun assertToastTextEquals(text: String) {
         toast.assertTextEquals(text)
     }
 
     fun assertToastIsNotEmpty() {
-        (toast and textIsNotEmpty()).assertExists()
+        (toast and textIsNotEmpty()).withTimeout(CAMERA_READ_TIMEOUT_MILLIS).assertExists()
     }
 }

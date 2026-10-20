@@ -14,6 +14,7 @@ kotlin {
             isStatic = true
             export(projects.feature.accounts.tags)
             export(projects.feature.add.manual.tags)
+            export(projects.feature.add.scan.tags)
             export(libs.decompose)
             export(libs.essenty.lifecycle)
             export(libs.essenty.state.keeper)
@@ -39,6 +40,7 @@ kotlin {
             implementation(projects.core.system)
             implementation(projects.feature.accounts)
             implementation(projects.feature.add.manual)
+            implementation(projects.feature.add.scan)
 
             implementation(libs.androidx.lifecycle.runtime.compose)
             implementation(libs.androidx.lifecycle.viewmodel.compose)
@@ -55,6 +57,7 @@ kotlin {
 
             api(projects.feature.accounts.tags)
             api(projects.feature.add.manual.tags)
+            api(projects.feature.add.scan.tags)
 
             api(libs.decompose)
         }

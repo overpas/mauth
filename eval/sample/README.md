@@ -33,7 +33,7 @@ Run from the repository root:
 ./gradlew :eval:sample:feature:note-list:iosSimulatorArm64Test
 ./gradlew :eval:sample:androidApp:assembleDebug
 ./gradlew :eval:sample:shared:linkDebugFrameworkIosSimulatorArm64
-./eval/sample/scripts/android-e2e-test.sh # needs a connected emulator or a device
+./eval/sample/scripts/android-e2e-test.sh # boots, configures and stops its own headless emulator
 ./eval/sample/scripts/ios-e2e.sh # runs on the iOS simulator
 ```
 

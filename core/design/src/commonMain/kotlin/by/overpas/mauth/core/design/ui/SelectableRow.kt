@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import by.overpas.mauth.core.design.theme.Dimens
 import by.overpas.mauth.core.design.theme.FlatbirdTheme
 
@@ -27,6 +29,7 @@ fun SelectableRow(
             .fillMaxWidth()
             .background(if (isSelected) colors.emberSoft else colors.surfaceRaised)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+            .semantics { selected = isSelected }
             .padding(horizontal = Dimens.space4, vertical = Dimens.space3),
         horizontalArrangement = Arrangement.spacedBy(Dimens.space3),
         verticalAlignment = Alignment.Top,

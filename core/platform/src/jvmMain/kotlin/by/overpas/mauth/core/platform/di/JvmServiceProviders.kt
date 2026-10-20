@@ -1,5 +1,7 @@
 package by.overpas.mauth.core.platform.di
 
+import by.overpas.mauth.core.platform.CameraAccess
+import by.overpas.mauth.core.platform.JvmCameraAccess
 import by.overpas.mauth.core.platform.JvmSecureClipboard
 import by.overpas.mauth.core.platform.SecureClipboard
 import dev.zacsweers.metro.AppScope
@@ -17,4 +19,9 @@ object JvmServiceProviders {
     @SingleIn(AppScope::class)
     internal fun secureClipboard(): SecureClipboard =
         JvmSecureClipboard { Toolkit.getDefaultToolkit().systemClipboard }
+
+    @Provides
+    @SingleIn(AppScope::class)
+    internal fun cameraAccess(): CameraAccess =
+        JvmCameraAccess()
 }

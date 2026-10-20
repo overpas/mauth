@@ -4,11 +4,9 @@ import by.overpas.mauth.core.arch.componentSharing
 import by.overpas.mauth.core.arch.di.ComputationDispatcher
 import by.overpas.mauth.core.arch.instanceScope
 import by.overpas.mauth.feature.accounts.list.AccountListStore
-import by.overpas.mauth.feature.accounts.list.AccountListStoreFactory
 import by.overpas.mauth.feature.accounts.menu.AccountMenuStore
-import by.overpas.mauth.feature.accounts.menu.AccountMenuStoreFactory
 import by.overpas.mauth.feature.accounts.notification.AccountNotificationStore
-import by.overpas.mauth.feature.accounts.notification.AccountNotificationStoreFactory
+import by.overpas.mauth.feature.accounts.notification.AccountsNotification
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.essenty.lifecycle.doOnCreate
 import com.arkivanov.mvikotlin.core.instancekeeper.getStore
@@ -32,6 +30,8 @@ interface AccountsComponent :
 
     val state: StateFlow<AccountsState>
 
+    val entry: AccountsEntryComponent
+
     fun interface Factory {
 
         fun create(componentContext: ComponentContext): AccountsComponent
@@ -41,25 +41,30 @@ interface AccountsComponent :
 @AssistedInject
 internal class DefaultAccountsComponent(
     @Assisted componentContext: ComponentContext,
-    accountListStoreFactory: AccountListStoreFactory,
-    accountMenuStoreFactory: AccountMenuStoreFactory,
-    accountNotificationStoreFactory: AccountNotificationStoreFactory,
+    storeFactories: AccountsStoreFactories,
+    entryComponentFactory: AccountsEntryComponent.Factory,
     private val navigator: AccountsNavigator,
     @ComputationDispatcher computationDispatcher: CoroutineDispatcher,
 ) : AccountsComponent,
+    AccountsEntryNavigator,
     ComponentContext by componentContext {
 
     private val listStore = instanceKeeper.getStore {
-        accountListStoreFactory.create(autoInit = true)
+        storeFactories.list.create(autoInit = true)
     }
 
     private val menuStore = instanceKeeper.getStore {
-        accountMenuStoreFactory.create(autoInit = true)
+        storeFactories.menu.create(autoInit = true)
     }
 
     private val notificationStore = instanceKeeper.getStore {
-        accountNotificationStoreFactory.create(autoInit = true)
+        storeFactories.notification.create(autoInit = true)
     }
+
+    override val entry: AccountsEntryComponent = entryComponentFactory.create(
+        componentContext = componentContext,
+        navigator = this,
+    )
 
     override val state: StateFlow<AccountsState> =
         combine(
@@ -67,6 +72,7 @@ internal class DefaultAccountsComponent(
             menuStore.stateFlow,
             notificationStore.stateFlow,
         ) { listState, menuState, notificationState ->
+            val notification = notificationState.notification?.content
             AccountsState(
                 items = listState.foundItems,
                 isLoaded = listState.isLoaded,
@@ -76,7 +82,8 @@ internal class DefaultAccountsComponent(
                 isSearching = listState.isSearching,
                 menuAccount = listState.items.find { item -> item.id == menuState.menuAccountId },
                 confirmationAccount = listState.items.find { item -> item.id == menuState.confirmationAccountId },
-                notification = notificationState.notification?.content,
+                notification = notification,
+                markedAccountId = (notification as? AccountsNotification.AccountAdded)?.accountId,
             )
         }
             .flowOn(computationDispatcher)
@@ -113,6 +120,14 @@ internal class DefaultAccountsComponent(
         }
     }
 
+    override fun navigateToAddManually() {
+        listStore.accept(AccountListStore.Intent.OnAddClick)
+    }
+
+    override fun onAccountAdded(accountId: String) {
+        notificationStore.accept(AccountNotificationStore.Intent.Post(AccountsNotification.AccountAdded(accountId)))
+    }
+
     override fun onAccountClick(accountId: String) {
         listStore.accept(AccountListStore.Intent.OnAccountClick(accountId))
     }
@@ -146,7 +161,7 @@ internal class DefaultAccountsComponent(
     }
 
     override fun onAddClick() {
-        listStore.accept(AccountListStore.Intent.OnAddClick)
+        entry.onAddClick()
     }
 
     override fun onQueryChange(query: String) {

@@ -11,6 +11,8 @@ import by.overpas.mauth.core.design.theme.FlatbirdTheme
 import by.overpas.mauth.core.ui.test.ComposeUiTestBase
 import com.atiurin.ultron.core.compose.runUltronUiTest
 import com.atiurin.ultron.extensions.assertIsDisplayed
+import com.atiurin.ultron.extensions.assertIsNotSelected
+import com.atiurin.ultron.extensions.assertIsSelected
 import com.atiurin.ultron.extensions.click
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -52,5 +54,44 @@ class FlatbirdIconButtonTest : ComposeUiTestBase() {
             }
 
             hasContentDescription("Search accounts").assertIsDisplayed()
+        }
+
+    @Test
+    fun secondaryButtonIsNotSelectedWhenInactive() =
+        runUltronUiTest {
+            setContent {
+                FlatbirdTheme {
+                    FlatbirdIconButton(
+                        icon = Res.drawable.ic_search,
+                        contentDescription = "Torch",
+                        onClick = {},
+                        modifier = Modifier.testTag("button"),
+                        size = FlatbirdIconButtonSize.Large,
+                        variant = FlatbirdIconButtonVariant.Secondary,
+                    )
+                }
+            }
+
+            hasTestTag("button").assertIsNotSelected()
+        }
+
+    @Test
+    fun secondaryButtonIsSelectedWhenActive() =
+        runUltronUiTest {
+            setContent {
+                FlatbirdTheme {
+                    FlatbirdIconButton(
+                        icon = Res.drawable.ic_search,
+                        contentDescription = "Torch",
+                        onClick = {},
+                        modifier = Modifier.testTag("button"),
+                        size = FlatbirdIconButtonSize.Large,
+                        variant = FlatbirdIconButtonVariant.Secondary,
+                        isActive = true,
+                    )
+                }
+            }
+
+            hasTestTag("button").assertIsSelected()
         }
 }

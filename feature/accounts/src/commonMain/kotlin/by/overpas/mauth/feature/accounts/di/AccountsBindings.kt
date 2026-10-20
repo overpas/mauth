@@ -3,7 +3,18 @@ package by.overpas.mauth.feature.accounts.di
 import by.overpas.mauth.core.arch.mvi.ActionHandler
 import by.overpas.mauth.core.arch.mvi.IntentHandler
 import by.overpas.mauth.feature.accounts.AccountsComponent
+import by.overpas.mauth.feature.accounts.AccountsEntryComponent
 import by.overpas.mauth.feature.accounts.DefaultAccountsComponent
+import by.overpas.mauth.feature.accounts.DefaultAccountsEntryComponent
+import by.overpas.mauth.feature.accounts.add.AccountAddStore
+import by.overpas.mauth.feature.accounts.add.handlers.OnAddButtonClickHandler
+import by.overpas.mauth.feature.accounts.add.handlers.OnAddMenuDismissHandler
+import by.overpas.mauth.feature.accounts.add.handlers.OnCameraAccessResultHandler
+import by.overpas.mauth.feature.accounts.add.handlers.OnCameraSheetDismissHandler
+import by.overpas.mauth.feature.accounts.add.handlers.OnEnterManuallyClickHandler
+import by.overpas.mauth.feature.accounts.add.handlers.OnOpenSettingsClickHandler
+import by.overpas.mauth.feature.accounts.add.handlers.OnScanClickHandler
+import by.overpas.mauth.feature.accounts.add.handlers.OnUseCameraClickHandler
 import by.overpas.mauth.feature.accounts.list.AccountListStore
 import by.overpas.mauth.feature.accounts.list.handlers.LoadAccountsHandler
 import by.overpas.mauth.feature.accounts.list.handlers.OnAccountClickHandler
@@ -66,11 +77,22 @@ private typealias NotificationActionHandler = ActionHandler<
     AccountNotificationStore.Action,
     >
 
+private typealias AddIntentHandler = IntentHandler<
+    AccountAddStore.State,
+    AccountAddStore.Message,
+    Nothing,
+    AccountAddStore.Label,
+    AccountAddStore.Intent,
+    >
+
 @BindingContainer
 internal interface AccountsBindings {
 
     @Binds
     val DefaultAccountsComponent.Factory.bind: AccountsComponent.Factory
+
+    @Binds
+    val DefaultAccountsEntryComponent.Factory.bind: AccountsEntryComponent.Factory
 
     @Binds
     @IntoMap
@@ -141,4 +163,44 @@ internal interface AccountsBindings {
     @IntoMap
     @ClassKey(AccountNotificationStore.Action.Expire::class)
     val ExpireNotificationHandler.bind: NotificationActionHandler
+
+    @Binds
+    @IntoMap
+    @ClassKey(AccountAddStore.Intent.OnAddButtonClick::class)
+    val OnAddButtonClickHandler.bind: AddIntentHandler
+
+    @Binds
+    @IntoMap
+    @ClassKey(AccountAddStore.Intent.OnAddMenuDismiss::class)
+    val OnAddMenuDismissHandler.bind: AddIntentHandler
+
+    @Binds
+    @IntoMap
+    @ClassKey(AccountAddStore.Intent.OnScanClick::class)
+    val OnScanClickHandler.bind: AddIntentHandler
+
+    @Binds
+    @IntoMap
+    @ClassKey(AccountAddStore.Intent.OnEnterManuallyClick::class)
+    val OnEnterManuallyClickHandler.bind: AddIntentHandler
+
+    @Binds
+    @IntoMap
+    @ClassKey(AccountAddStore.Intent.OnCameraSheetDismiss::class)
+    val OnCameraSheetDismissHandler.bind: AddIntentHandler
+
+    @Binds
+    @IntoMap
+    @ClassKey(AccountAddStore.Intent.OnUseCameraClick::class)
+    val OnUseCameraClickHandler.bind: AddIntentHandler
+
+    @Binds
+    @IntoMap
+    @ClassKey(AccountAddStore.Intent.OnCameraAccessResult::class)
+    val OnCameraAccessResultHandler.bind: AddIntentHandler
+
+    @Binds
+    @IntoMap
+    @ClassKey(AccountAddStore.Intent.OnOpenSettingsClick::class)
+    val OnOpenSettingsClickHandler.bind: AddIntentHandler
 }

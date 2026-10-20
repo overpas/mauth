@@ -7,6 +7,11 @@ final class HotpNextCodeE2eTest: XCTestCase {
 
         step("Click Add account button") {
             AccountsPage.clickAddButton()
+            AccountsPage.assertAddMenuManualItemIsDisplayed()
+        }
+
+        step("Click Enter manually") {
+            AccountsPage.clickAddMenuManualItem()
             AddManualPage.assertAddManualRootContainerIsDisplayed()
         }
 

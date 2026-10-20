@@ -21,6 +21,11 @@ SELECT *
 FROM OtpEntry
 WHERE id = ?;
 
+countOtpEntriesBySecret:
+SELECT COUNT(*)
+FROM OtpEntry
+WHERE secret = ?;
+
 insertOtpEntry:
 INSERT INTO OtpEntry(
     id,

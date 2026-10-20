@@ -7,7 +7,6 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from unittest import mock
 
 
 _ROOT = Path(__file__).resolve().parents[2]
@@ -16,9 +15,6 @@ _DEVICE = "Test Phone"
 _OS_VERSION = "99.0"
 _UDID = "11111111-2222-3333-4444-555555555555"
 
-sys.path.insert(0, str(_GATES.parent))
-
-import gates
 
 _GRADLEW = """#!/bin/sh
 echo "gradlew $*"
@@ -28,7 +24,7 @@ exit "${GRADLEW_EXIT:-0}"
 """
 
 _E2E = """#!/bin/sh
-echo "e2e $0 lock=${E2E_DEVICE_LOCK_HELD:-none}"
+echo "e2e $0 lock=${E2E_DEVICE_LOCK_HELD:-none} serial=${ANDROID_SERIAL:-none}"
 if [ -n "$E2E_FAIL_ONCE" ] && [ ! -e "$E2E_FAIL_ONCE" ]; then
     : > "$E2E_FAIL_ONCE"
     echo "Test FAILED once"
@@ -41,7 +37,7 @@ exit "${E2E_EXIT:-0}"
 _ADB = """#!/bin/sh
 if [ "$1" = "devices" ]; then
     echo "List of devices attached"
-    if [ -n "$ADB_DEVICE" ] && [ ! -e "$FAKE_STATE/killed" ]; then printf '%s\\tdevice\\n' "$ADB_DEVICE"; fi
+    if [ -n "$ADB_DEVICE" ] && [ ! -e "$FAKE_STATE/killed" ]; then printf '%s\\t%s\\n' "$ADB_DEVICE" "${ADB_STATE:-device}"; fi
     exit 0
 fi
 case "$*" in
@@ -50,12 +46,18 @@ esac
 exit 0
 """
 
-_EMULATOR = """#!/bin/sh
-if [ "$1" = "-list-avds" ]; then
-    if [ -n "$EMULATOR_AVDS" ]; then echo "$EMULATOR_AVDS"; fi
-    exit 0
+_EMULATOR_SCRIPT = """#!/bin/sh
+echo "$1" >> "$FAKE_STATE/emulator.log"
+if [ "$1" = "start" ]; then
+    if [ -n "$EMULATOR_START_FAILS" ]; then
+        echo "Starting the emulator" >&2
+        echo "The system image is missing" >&2
+        exit 1
+    fi
+    echo "Starting the emulator" >&2
+    echo "emulator-5584"
 fi
-exit 1
+exit 0
 """
 
 _XCRUN = f"""#!/bin/sh
@@ -80,27 +82,6 @@ Execution failed for task ':core:arch:detekt'.
 > Run with --stacktrace option to get the stack trace.
 
 BUILD FAILED in {duration}
-"""
-
-
-_POWER_ADB = """#!/bin/sh
-case "$*" in
-    devices)
-        echo "List of devices attached"
-        if [ ! -e "$FAKE_STATE/gone" ]; then printf 'emulator-5554\\tdevice\\n'; fi
-        exit 0
-        ;;
-    *"shell reboot -p") if [ -z "$IGNORE_POWER_OFF" ]; then : > "$FAKE_STATE/stopped"; fi ;;
-    *"emu kill") : > "$FAKE_STATE/stopped" ;;
-esac
-echo "$*" >> "$FAKE_STATE/adb.log"
-exit 0
-"""
-
-_RUNNING_EMULATOR = """#!/bin/sh
-until [ -e "$FAKE_STATE/stopped" ]; do sleep 0.1; done
-(sleep 1; : > "$FAKE_STATE/gone") &
-exit 0
 """
 
 
@@ -140,7 +121,7 @@ def _project(tools=("allure", "xcodebuild", "xcrun", "ffmpeg")):
         for tool in tools:
             _executable(bin_dir / tool, _XCRUN if tool == "xcrun" else "#!/bin/sh\nexit 0\n")
         _executable(sdk / "platform-tools/adb", _ADB)
-        _executable(sdk / "emulator/emulator", _EMULATOR)
+        _executable(sdk / "emulator/emulator", "#!/bin/sh\nexit 0\n")
         root.mkdir()
         _git(root, "init", "-q", "-b", "develop")
         _git(root, "config", "user.name", "Test")
@@ -151,6 +132,7 @@ def _project(tools=("allure", "xcodebuild", "xcrun", "ffmpeg")):
         _executable(root / "gradlew", _GRADLEW)
         _executable(root / "scripts/android-e2e-test.sh", _E2E)
         _executable(root / "scripts/ios-e2e.sh", _E2E)
+        _executable(root / "scripts/android-emulator.sh", _EMULATOR_SCRIPT)
         _write(root, ".gitignore", "build/\nlocal.properties\n")
         _write(root, "local.properties", f"sdk.dir={sdk}\n")
         _write(root, "config/detekt/detekt.yml", "style:\n  active: true\n")
@@ -384,15 +366,32 @@ class OrderTests(unittest.TestCase):
 
 class E2eGateTests(unittest.TestCase):
 
-    def test_android_failure_is_retried_once(self):
+    def test_android_gate_runs_on_the_managed_emulator_and_stops_it(self):
         with _project() as (root, base_sha, env):
-            retry = {**env, "ADB_DEVICE": "emulator-5554", "E2E_FAIL_ONCE": str(root.parent / "failed-once")}
+
+            gate = _by_id(_gates(root, base_sha, {**env, "ADB_DEVICE": "emulator-5584"}, "e2e-android"))["e2e-android"]
+
+            self.assertIn("serial=emulator-5584", (root / gate["log"]).read_text(encoding="utf-8"))
+            self.assertEqual(["start", "stop"], (Path(env["FAKE_STATE"]) / "emulator.log").read_text(encoding="utf-8").split())
+
+    def test_android_failure_is_retried_once_on_the_running_emulator(self):
+        with _project() as (root, base_sha, env):
+            retry = {**env, "ADB_DEVICE": "emulator-5584", "E2E_FAIL_ONCE": str(root.parent / "failed-once")}
 
             gate = _by_id(_gates(root, base_sha, retry, "e2e-android"))["e2e-android"]
 
             log = (root / gate["log"]).read_text(encoding="utf-8")
             self.assertEqual("pass", gate["status"], log)
             self.assertIn("retrying once", log)
+            self.assertEqual(["start", "stop"], (Path(env["FAKE_STATE"]) / "emulator.log").read_text(encoding="utf-8").split())
+
+    def test_android_retry_restarts_an_emulator_that_went_offline(self):
+        with _project() as (root, base_sha, env):
+            retry = {**env, "ADB_DEVICE": "emulator-5584", "ADB_STATE": "offline", "E2E_FAIL_ONCE": str(root.parent / "failed-once")}
+
+            _gates(root, base_sha, retry, "e2e-android")
+
+            self.assertEqual(["start", "stop", "start", "stop"], (Path(env["FAKE_STATE"]) / "emulator.log").read_text(encoding="utf-8").split())
 
     def test_e2e_scripts_run_under_the_held_device_lock(self):
         with _project() as (root, base_sha, env):
@@ -417,56 +416,20 @@ class E2eGateTests(unittest.TestCase):
 
             self.assertTrue((Path(env["FAKE_STATE"]) / "killed").exists())
 
-    def test_missing_device_is_an_environment_error(self):
+    def test_emulator_that_does_not_start_is_an_environment_error(self):
         with _project() as (root, base_sha, env):
 
-            gates = _by_id(_gates(root, base_sha, env, "detekt", "e2e-android"))
+            gate = _by_id(_gates(root, base_sha, {**env, "EMULATOR_START_FAILS": "1"}, "e2e-android"))["e2e-android"]
 
-            self.assertEqual(("skipped", "env-error"), (gates["detekt"]["status"], gates["e2e-android"]["status"]))
-            self.assertIn("no connected Android device and no AVD to boot", gates["e2e-android"]["excerpt"])
+            self.assertEqual("env-error", gate["status"])
+            self.assertIn("the e2e emulator did not start: The system image is missing", gate["excerpt"])
 
+    def test_emulator_that_does_not_start_is_stopped(self):
+        with _project() as (root, base_sha, env):
 
-@contextlib.contextmanager
-def _running_emulator(**variables):
-    with tempfile.TemporaryDirectory() as directory:
-        base = Path(directory)
-        state = base / "state"
-        state.mkdir()
-        _executable(base / "bin/adb", _POWER_ADB)
-        _executable(base / "emulator", _RUNNING_EMULATOR)
-        env = {"PATH": f"{base / 'bin'}:/bin", "FAKE_STATE": str(state), **variables}
-        process = subprocess.Popen([str(base / "emulator")], env=env, start_new_session=True)
-        try:
-            yield ("emulator-5554", process), env, state
-        finally:
-            if process.poll() is None:
-                gates.stop_group(process)
+            _gates(root, base_sha, {**env, "EMULATOR_START_FAILS": "1"}, "e2e-android")
 
-
-class AndroidDownTests(unittest.TestCase):
-
-    def test_guest_is_synced_and_powered_off_without_a_hard_kill(self):
-        with _running_emulator() as (started, env, state):
-
-            gates.android_down(started, env)
-
-            commands = (state / "adb.log").read_text(encoding="utf-8").splitlines()
-            self.assertEqual(["-s emulator-5554 shell sync", "-s emulator-5554 shell reboot -p"], commands)
-
-    def test_hard_kill_follows_a_power_off_that_does_not_stop_the_emulator(self):
-        with _running_emulator(IGNORE_POWER_OFF="1") as (started, env, state), mock.patch.object(gates, "POWER_OFF_TIMEOUT", 1):
-
-            gates.android_down(started, env)
-
-            commands = (state / "adb.log").read_text(encoding="utf-8").splitlines()
-            self.assertEqual("-s emulator-5554 emu kill", commands[-1])
-
-    def test_returns_after_adb_stops_listing_the_emulator(self):
-        with _running_emulator() as (started, env, state):
-
-            gates.android_down(started, env)
-
-            self.assertNotIn("emulator-5554", gates.adb_serials(env))
+            self.assertEqual(["start", "stop"], (Path(env["FAKE_STATE"]) / "emulator.log").read_text(encoding="utf-8").split())
 
 
 class PreflightTests(unittest.TestCase):
@@ -474,14 +437,14 @@ class PreflightTests(unittest.TestCase):
     def test_ready_environment_passes(self):
         with _project() as (root, base_sha, env):
 
-            code, result = _run(root, {**env, "EMULATOR_AVDS": "Test_AVD"}, "preflight", "--demo", "android,ios", "detekt", "e2e-android", "e2e-ios")
+            code, result = _run(root, env, "preflight", "--demo", "android,ios", "detekt", "e2e-android", "e2e-ios")
 
             self.assertEqual((0, "ok"), (code, result["status"]))
 
     def test_missing_tools_are_reported(self):
         with _project(tools=()) as (root, base_sha, env):
 
-            code, result = _run(root, {**env, "EMULATOR_AVDS": "Test_AVD"}, "preflight", "--demo", "ios", "e2e-android", "e2e-ios")
+            code, result = _run(root, env, "preflight", "--demo", "ios", "e2e-android", "e2e-ios")
 
             self.assertEqual(3, code)
             self.assertEqual(
@@ -492,6 +455,15 @@ class PreflightTests(unittest.TestCase):
                 },
                 result["problems"],
             )
+
+    def test_missing_emulator_is_reported(self):
+        with _project() as (root, base_sha, env):
+            (root.parent / "sdk/emulator/emulator").unlink()
+
+            code, result = _run(root, env, "preflight", "e2e-android")
+
+            self.assertEqual(3, code)
+            self.assertEqual({"e2e-android": ["the Android emulator is missing: install it with android sdk install emulator"]}, result["problems"])
 
 
 if __name__ == "__main__":

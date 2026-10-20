@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Scan QR code, couldn't save</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.app{--surface:#f2e9da;--surface-raised:#faf6ee;--surface-sunken:#e7dcc8;--ink:#1c1a14;--ink-secondary:#544f45;--ink-muted:#6f6859;--ink-inverse:#f2e9da;--line:#d5c9b3;--line-strong:#867d6c;--ember:#ab4a12;--ember-soft:#f8e7d6;--on-ember:#fff4ea;--error:#a32640;--error-soft:#f3d4da;--on-error:#fbf0f2;--scrim:#1c1a14a6;--focus:#ab4a12;--shadow-float:0 1px 2px #1c1a1414,0 4px 12px #1c1a141f;--shadow-sheet:0 -2px 4px #1c1a140f,0 -12px 32px #1c1a1424;--mono:"SF Mono",Menlo,"Roboto Mono","DejaVu Sans Mono",Consolas,monospace;font-family:"Helvetica Neue",Helvetica,"Nimbus Sans","Liberation Sans",Roboto,Arial,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+.app[data-theme="dark"]{--surface:#1b1914;--surface-raised:#26231d;--surface-sunken:#131210;--ink:#efe6d6;--ink-secondary:#bfb6a6;--ink-muted:#9c9384;--ink-inverse:#1b1914;--line:#3b372e;--line-strong:#7b7365;--ember:#f4a06a;--ember-soft:#42271a;--on-ember:#2b1408;--error:#ee8fa0;--error-soft:#3f1f27;--on-error:#2b0f15;--scrim:#000000a6;--focus:#f4a06a;--shadow-float:0 1px 2px #00000066,0 4px 12px #00000080;--shadow-sheet:0 -2px 4px #00000059,0 -12px 32px #00000099}
+.app button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cursor:pointer}
+.app input{font:inherit;color:var(--ink);margin:0;border:0;background:none;outline:none;-webkit-appearance:none;appearance:none}
+.app input::placeholder{color:var(--ink-muted)}
+.app input::-webkit-search-cancel-button{display:none}
+.app a{text-decoration:none}
+.app :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.search-field:focus-within{border-color:var(--ink)}
+.scroller{scrollbar-width:none}.scroller::-webkit-scrollbar{display:none}
+.fade{transition:opacity 200ms cubic-bezier(0.2,0,0,1)}
+.fab{padding:0 16px;gap:0;transition:padding 200ms cubic-bezier(0.2,0,0,1),gap 200ms cubic-bezier(0.2,0,0,1)}
+.fab-icon{width:24px;height:24px;flex:none;transition:width 200ms cubic-bezier(0.2,0,0,1),height 200ms cubic-bezier(0.2,0,0,1)}
+.fab-label{display:inline-block;max-width:0;overflow:hidden;opacity:0;transition:max-width 200ms cubic-bezier(0.2,0,0,1),opacity 120ms cubic-bezier(0.4,0,1,1)}
+.fab[data-extended="true"]{padding:0 24px 0 20px;gap:8px}
+.fab[data-extended="true"] .fab-icon{width:20px;height:20px}
+.fab[data-extended="true"] .fab-label{max-width:200px;opacity:1;transition:max-width 200ms cubic-bezier(0.2,0,0,1),opacity 200ms cubic-bezier(0.2,0,0,1)}
+@keyframes mauth-drain{from{stroke-dashoffset:0}to{stroke-dashoffset:100}}
+.drain{animation-name:mauth-drain;animation-timing-function:linear;animation-iteration-count:infinite}
+@media (prefers-reduced-motion:reduce){.drain{animation:none}.fade{transition:none}.fab,.fab-icon,.fab-label,.fab[data-extended="true"] .fab-label{transition:opacity 120ms linear}}
+.app{--info:#2a5a86;--info-soft:#dbe4ec;--success:#1e6e66;--success-soft:#d5e6e1;--warning:#7d5200;--warning-soft:#f2e1b8}
+.app[data-theme="dark"]{--info:#94bde3;--info-soft:#212f3d;--success:#84cabd;--success-soft:#1c3431;--warning:#e6bb63;--warning-soft:#3a2f14}
+@keyframes qr-rise{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes qr-fade{from{opacity:0}to{opacity:1}}
+@keyframes qr-turn{from{transform:rotate(-90deg)}to{transform:none}}
+.qr-rise{animation:qr-rise 200ms cubic-bezier(0.2,0,0,1) both}
+.qr-scrim{animation:qr-fade 200ms cubic-bezier(0.2,0,0,1) both}
+.qr-turn{animation:qr-turn 200ms cubic-bezier(0.2,0,0,1) both}
+.qr-item:hover{background:var(--surface)!important}
+@media (prefers-reduced-motion:reduce){.qr-rise{animation-name:qr-fade}.qr-turn{animation:none}}
+</style>
+</helmet>
+<div class="app" data-theme="dark" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: var(--surface-sunken)">
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: #3a352c">
+    <div style="position: absolute; left: -40px; right: -40px; top: 120px; height: 470px; background: #57514a; border-radius: 28px; transform: rotate(-4deg)"></div>
+    <div style="position: absolute; left: 87px; top: 228px; width: 216px; height: 216px; border-radius: 12px; background: #ece6da; transform: rotate(0deg) translate(0px, 0px)">
+      <svg width="168" height="168" viewBox="0 0 168 168" style="position: absolute; left: 24px; top: 24px"><path d="M0.00 0.00h8.00v8.00h-8.00zM8.00 0.00h8.00v8.00h-8.00zM16.00 0.00h8.00v8.00h-8.00zM24.00 0.00h8.00v8.00h-8.00zM32.00 0.00h8.00v8.00h-8.00zM40.00 0.00h8.00v8.00h-8.00zM48.00 0.00h8.00v8.00h-8.00zM64.00 0.00h8.00v8.00h-8.00zM72.00 0.00h8.00v8.00h-8.00zM80.00 0.00h8.00v8.00h-8.00zM88.00 0.00h8.00v8.00h-8.00zM96.00 0.00h8.00v8.00h-8.00zM112.00 0.00h8.00v8.00h-8.00zM120.00 0.00h8.00v8.00h-8.00zM128.00 0.00h8.00v8.00h-8.00zM136.00 0.00h8.00v8.00h-8.00zM144.00 0.00h8.00v8.00h-8.00zM152.00 0.00h8.00v8.00h-8.00zM160.00 0.00h8.00v8.00h-8.00zM0.00 8.00h8.00v8.00h-8.00zM48.00 8.00h8.00v8.00h-8.00zM80.00 8.00h8.00v8.00h-8.00zM96.00 8.00h8.00v8.00h-8.00zM112.00 8.00h8.00v8.00h-8.00zM160.00 8.00h8.00v8.00h-8.00zM0.00 16.00h8.00v8.00h-8.00zM16.00 16.00h8.00v8.00h-8.00zM24.00 16.00h8.00v8.00h-8.00zM32.00 16.00h8.00v8.00h-8.00zM48.00 16.00h8.00v8.00h-8.00zM72.00 16.00h8.00v8.00h-8.00zM80.00 16.00h8.00v8.00h-8.00zM96.00 16.00h8.00v8.00h-8.00zM112.00 16.00h8.00v8.00h-8.00zM128.00 16.00h8.00v8.00h-8.00zM136.00 16.00h8.00v8.00h-8.00zM144.00 16.00h8.00v8.00h-8.00zM160.00 16.00h8.00v8.00h-8.00zM0.00 24.00h8.00v8.00h-8.00zM16.00 24.00h8.00v8.00h-8.00zM24.00 24.00h8.00v8.00h-8.00zM32.00 24.00h8.00v8.00h-8.00zM48.00 24.00h8.00v8.00h-8.00zM96.00 24.00h8.00v8.00h-8.00zM112.00 24.00h8.00v8.00h-8.00zM128.00 24.00h8.00v8.00h-8.00zM136.00 24.00h8.00v8.00h-8.00zM144.00 24.00h8.00v8.00h-8.00zM160.00 24.00h8.00v8.00h-8.00zM0.00 32.00h8.00v8.00h-8.00zM16.00 32.00h8.00v8.00h-8.00zM24.00 32.00h8.00v8.00h-8.00zM32.00 32.00h8.00v8.00h-8.00zM48.00 32.00h8.00v8.00h-8.00zM80.00 32.00h8.00v8.00h-8.00zM88.00 32.00h8.00v8.00h-8.00zM96.00 32.00h8.00v8.00h-8.00zM112.00 32.00h8.00v8.00h-8.00zM128.00 32.00h8.00v8.00h-8.00zM136.00 32.00h8.00v8.00h-8.00zM144.00 32.00h8.00v8.00h-8.00zM160.00 32.00h8.00v8.00h-8.00zM0.00 40.00h8.00v8.00h-8.00zM48.00 40.00h8.00v8.00h-8.00zM80.00 40.00h8.00v8.00h-8.00zM112.00 40.00h8.00v8.00h-8.00zM160.00 40.00h8.00v8.00h-8.00zM0.00 48.00h8.00v8.00h-8.00zM8.00 48.00h8.00v8.00h-8.00zM16.00 48.00h8.00v8.00h-8.00zM24.00 48.00h8.00v8.00h-8.00zM32.00 48.00h8.00v8.00h-8.00zM40.00 48.00h8.00v8.00h-8.00zM48.00 48.00h8.00v8.00h-8.00zM64.00 48.00h8.00v8.00h-8.00zM80.00 48.00h8.00v8.00h-8.00zM96.00 48.00h8.00v8.00h-8.00zM112.00 48.00h8.00v8.00h-8.00zM120.00 48.00h8.00v8.00h-8.00zM128.00 48.00h8.00v8.00h-8.00zM136.00 48.00h8.00v8.00h-8.00zM144.00 48.00h8.00v8.00h-8.00zM152.00 48.00h8.00v8.00h-8.00zM160.00 48.00h8.00v8.00h-8.00zM64.00 56.00h8.00v8.00h-8.00zM80.00 56.00h8.00v8.00h-8.00zM0.00 64.00h8.00v8.00h-8.00zM8.00 64.00h8.00v8.00h-8.00zM48.00 64.00h8.00v8.00h-8.00zM64.00 64.00h8.00v8.00h-8.00zM80.00 64.00h8.00v8.00h-8.00zM88.00 64.00h8.00v8.00h-8.00zM96.00 64.00h8.00v8.00h-8.00zM104.00 64.00h8.00v8.00h-8.00zM112.00 64.00h8.00v8.00h-8.00zM136.00 64.00h8.00v8.00h-8.00zM0.00 72.00h8.00v8.00h-8.00zM8.00 72.00h8.00v8.00h-8.00zM16.00 72.00h8.00v8.00h-8.00zM24.00 72.00h8.00v8.00h-8.00zM32.00 72.00h8.00v8.00h-8.00zM64.00 72.00h8.00v8.00h-8.00zM88.00 72.00h8.00v8.00h-8.00zM128.00 72.00h8.00v8.00h-8.00zM136.00 72.00h8.00v8.00h-8.00zM152.00 72.00h8.00v8.00h-8.00zM8.00 80.00h8.00v8.00h-8.00zM16.00 80.00h8.00v8.00h-8.00zM40.00 80.00h8.00v8.00h-8.00zM48.00 80.00h8.00v8.00h-8.00zM56.00 80.00h8.00v8.00h-8.00zM80.00 80.00h8.00v8.00h-8.00zM112.00 80.00h8.00v8.00h-8.00zM128.00 80.00h8.00v8.00h-8.00zM136.00 80.00h8.00v8.00h-8.00zM8.00 88.00h8.00v8.00h-8.00zM32.00 88.00h8.00v8.00h-8.00zM40.00 88.00h8.00v8.00h-8.00zM56.00 88.00h8.00v8.00h-8.00zM72.00 88.00h8.00v8.00h-8.00zM80.00 88.00h8.00v8.00h-8.00zM88.00 88.00h8.00v8.00h-8.00zM104.00 88.00h8.00v8.00h-8.00zM112.00 88.00h8.00v8.00h-8.00zM136.00 88.00h8.00v8.00h-8.00zM8.00 96.00h8.00v8.00h-8.00zM16.00 96.00h8.00v8.00h-8.00zM24.00 96.00h8.00v8.00h-8.00zM32.00 96.00h8.00v8.00h-8.00zM48.00 96.00h8.00v8.00h-8.00zM56.00 96.00h8.00v8.00h-8.00zM80.00 96.00h8.00v8.00h-8.00zM112.00 96.00h8.00v8.00h-8.00zM128.00 96.00h8.00v8.00h-8.00zM136.00 96.00h8.00v8.00h-8.00zM72.00 104.00h8.00v8.00h-8.00zM112.00 104.00h8.00v8.00h-8.00zM144.00 104.00h8.00v8.00h-8.00zM152.00 104.00h8.00v8.00h-8.00zM160.00 104.00h8.00v8.00h-8.00zM0.00 112.00h8.00v8.00h-8.00zM8.00 112.00h8.00v8.00h-8.00zM16.00 112.00h8.00v8.00h-8.00zM24.00 112.00h8.00v8.00h-8.00zM32.00 112.00h8.00v8.00h-8.00zM40.00 112.00h8.00v8.00h-8.00zM48.00 112.00h8.00v8.00h-8.00zM72.00 112.00h8.00v8.00h-8.00zM96.00 112.00h8.00v8.00h-8.00zM112.00 112.00h8.00v8.00h-8.00zM144.00 112.00h8.00v8.00h-8.00zM152.00 112.00h8.00v8.00h-8.00zM0.00 120.00h8.00v8.00h-8.00zM48.00 120.00h8.00v8.00h-8.00zM64.00 120.00h8.00v8.00h-8.00zM88.00 120.00h8.00v8.00h-8.00zM120.00 120.00h8.00v8.00h-8.00zM128.00 120.00h8.00v8.00h-8.00zM136.00 120.00h8.00v8.00h-8.00zM152.00 120.00h8.00v8.00h-8.00zM160.00 120.00h8.00v8.00h-8.00zM0.00 128.00h8.00v8.00h-8.00zM16.00 128.00h8.00v8.00h-8.00zM24.00 128.00h8.00v8.00h-8.00zM32.00 128.00h8.00v8.00h-8.00zM48.00 128.00h8.00v8.00h-8.00zM64.00 128.00h8.00v8.00h-8.00zM72.00 128.00h8.00v8.00h-8.00zM88.00 128.00h8.00v8.00h-8.00zM96.00 128.00h8.00v8.00h-8.00zM128.00 128.00h8.00v8.00h-8.00zM144.00 128.00h8.00v8.00h-8.00zM160.00 128.00h8.00v8.00h-8.00zM0.00 136.00h8.00v8.00h-8.00zM16.00 136.00h8.00v8.00h-8.00zM24.00 136.00h8.00v8.00h-8.00zM32.00 136.00h8.00v8.00h-8.00zM48.00 136.00h8.00v8.00h-8.00zM64.00 136.00h8.00v8.00h-8.00zM72.00 136.00h8.00v8.00h-8.00zM80.00 136.00h8.00v8.00h-8.00zM88.00 136.00h8.00v8.00h-8.00zM96.00 136.00h8.00v8.00h-8.00zM112.00 136.00h8.00v8.00h-8.00zM128.00 136.00h8.00v8.00h-8.00zM136.00 136.00h8.00v8.00h-8.00zM144.00 136.00h8.00v8.00h-8.00zM152.00 136.00h8.00v8.00h-8.00zM160.00 136.00h8.00v8.00h-8.00zM0.00 144.00h8.00v8.00h-8.00zM16.00 144.00h8.00v8.00h-8.00zM24.00 144.00h8.00v8.00h-8.00zM32.00 144.00h8.00v8.00h-8.00zM48.00 144.00h8.00v8.00h-8.00zM80.00 144.00h8.00v8.00h-8.00zM112.00 144.00h8.00v8.00h-8.00zM144.00 144.00h8.00v8.00h-8.00zM152.00 144.00h8.00v8.00h-8.00zM160.00 144.00h8.00v8.00h-8.00zM0.00 152.00h8.00v8.00h-8.00zM48.00 152.00h8.00v8.00h-8.00zM72.00 152.00h8.00v8.00h-8.00zM80.00 152.00h8.00v8.00h-8.00zM88.00 152.00h8.00v8.00h-8.00zM96.00 152.00h8.00v8.00h-8.00zM104.00 152.00h8.00v8.00h-8.00zM112.00 152.00h8.00v8.00h-8.00zM120.00 152.00h8.00v8.00h-8.00zM152.00 152.00h8.00v8.00h-8.00zM0.00 160.00h8.00v8.00h-8.00zM8.00 160.00h8.00v8.00h-8.00zM16.00 160.00h8.00v8.00h-8.00zM24.00 160.00h8.00v8.00h-8.00zM32.00 160.00h8.00v8.00h-8.00zM40.00 160.00h8.00v8.00h-8.00zM48.00 160.00h8.00v8.00h-8.00zM64.00 160.00h8.00v8.00h-8.00zM72.00 160.00h8.00v8.00h-8.00zM80.00 160.00h8.00v8.00h-8.00zM88.00 160.00h8.00v8.00h-8.00zM96.00 160.00h8.00v8.00h-8.00zM104.00 160.00h8.00v8.00h-8.00zM112.00 160.00h8.00v8.00h-8.00zM120.00 160.00h8.00v8.00h-8.00z" fill="#1c1a14"></path></svg>
+    </div>
+  </div>
+  <div role="region" aria-label="Camera" style="position: absolute; left: 71px; top: 212px; width: 248px; height: 248px; border-radius: 12px; box-shadow: 0 0 0 1000px var(--scrim)">
+    <span style="position: absolute; width: 32px; height: 32px; border: 0 solid var(--ink); top: 0; left: 0; border-top-width: 2px; border-left-width: 2px; border-top-left-radius: 12px"></span>
+    <span style="position: absolute; width: 32px; height: 32px; border: 0 solid var(--ink); top: 0; right: 0; border-top-width: 2px; border-right-width: 2px; border-top-right-radius: 12px"></span>
+    <span style="position: absolute; width: 32px; height: 32px; border: 0 solid var(--ink); bottom: 0; left: 0; border-bottom-width: 2px; border-left-width: 2px; border-bottom-left-radius: 12px"></span>
+    <span style="position: absolute; width: 32px; height: 32px; border: 0 solid var(--ink); bottom: 0; right: 0; border-bottom-width: 2px; border-right-width: 2px; border-bottom-right-radius: 12px"></span>
+  </div>
+  <div style="position: absolute; top: 0; left: 0; right: 0; height: 64px; box-sizing: border-box; padding: 0 8px 0 4px; display: flex; align-items: center; gap: 4px">
+    <a href="Main.dc.html" aria-label="Close scanner" style="flex: none; width: 48px; height: 48px; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: var(--ink)">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+    </a>
+    <h1 style="flex: 1; margin: 0; font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em">Scan QR code</h1>
+    <button type="button" aria-label="Torch" aria-pressed="{{torchOn}}" onClick="{{toggleTorch}}" style="flex: none; width: 48px; height: 48px; box-sizing: border-box; border-radius: 999px; border: 1px solid var(--line-strong); background: {{torchBg}}; color: {{torchFg}}; display: flex; align-items: center; justify-content: center">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8v4l-2 3.5V21h-4V10.5L8 7Z"></path><path d="M8 7h8M12 13.5v2"></path></svg>
+    </button>
+  </div>
+  <div role="alert" style="position: absolute; top: 64px; left: 0; right: 0; box-sizing: border-box; padding: 12px 16px; display: flex; align-items: flex-start; gap: 12px; background: var(--warning-soft); border-bottom: 1px solid var(--line); color: var(--ink)">
+    <span style="flex: none; display: flex; color: var(--warning)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 4.6a2 2 0 0 1 3.4 0l7 12.2A2 2 0 0 1 19 20H5a2 2 0 0 1-1.7-3.2z"></path><path d="M12 9.5v4"></path><path d="M12 16.5v.01"></path></svg></span>
+    <span style="flex: 1; min-width: 0; font-size: 15px; line-height: 20px"><strong style="font-weight: 600">Couldn't save this account.</strong> Scan the code again.</span>
+  </div>
+  <p style="position: absolute; top: 484px; left: 24px; right: 24px; margin: 0; text-align: center; font-size: 16px; line-height: 24px; color: var(--ink)">Point the camera at the QR code the site shows when you turn on two-factor sign-in.</p>
+  <div style="position: absolute; left: 16px; right: 16px; bottom: 28px">
+    <a href="AddEmpty.dc.html" style="height: 48px; box-sizing: border-box; padding: 0 20px; border-radius: 8px; border: 1px solid var(--line-strong); color: var(--ink); font-size: 16px; line-height: 20px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="8" width="8" height="8" rx="2.5"></rect><path d="M10.5 12h11M17.5 12v3M20.5 12v2.5"></path></svg>Enter manually</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.state || {};
+    const on = s.torch ?? false;
+    return {
+      torchOn: on ? 'true' : 'false',
+      torchBg: on ? 'var(--ink)' : 'transparent',
+      torchFg: on ? 'var(--ink-inverse)' : 'var(--ink)',
+      toggleTorch: () => this.setState({ torch: !on })
+    };
+  }
+}
+</script>
+</body>
+</html>

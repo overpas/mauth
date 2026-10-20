@@ -16,6 +16,7 @@ kotlin {
         jvmTarget = JvmTarget.fromTarget(jdkVersion)
     }
 }
+
 dependencies {
     implementation(projects.core.platform)
     implementation(projects.shared)
@@ -35,6 +36,8 @@ dependencies {
     androidTestImplementation(projects.feature.accounts.uiTest)
     androidTestImplementation(projects.feature.add.manual)
     androidTestImplementation(projects.feature.add.manual.uiTest)
+    androidTestImplementation(projects.feature.add.scan)
+    androidTestImplementation(projects.feature.add.scan.uiTest)
 
     androidTestImplementation(libs.androidx.compose.ui.test.junit)
     androidTestImplementation(libs.androidx.espresso.core)
@@ -61,6 +64,7 @@ android {
         testInstrumentationRunner = "com.atiurin.ultron.allure.UltronAllureTestRunner"
     }
     testOptions {
+        animationsDisabled = true
         execution = "ANDROIDX_TEST_ORCHESTRATOR"
     }
     packaging {

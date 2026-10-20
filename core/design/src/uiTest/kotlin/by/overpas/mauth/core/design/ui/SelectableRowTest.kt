@@ -7,6 +7,8 @@ import androidx.compose.ui.test.hasTestTag
 import by.overpas.mauth.core.design.theme.FlatbirdTheme
 import by.overpas.mauth.core.ui.test.ComposeUiTestBase
 import com.atiurin.ultron.core.compose.runUltronUiTest
+import com.atiurin.ultron.extensions.assertIsNotSelected
+import com.atiurin.ultron.extensions.assertIsSelected
 import com.atiurin.ultron.extensions.longClick
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -34,5 +36,43 @@ class SelectableRowTest : ComposeUiTestBase() {
             hasTestTag("row").longClick()
 
             assertEquals(listOf("long"), clicks)
+        }
+
+    @Test
+    fun selectedRowIsExposedAsSelected() =
+        runUltronUiTest {
+            setContent {
+                FlatbirdTheme {
+                    SelectableRow(
+                        isSelected = true,
+                        onClick = {},
+                        onLongClick = {},
+                        modifier = Modifier.testTag("row"),
+                    ) {
+                        FlatbirdText(text = "GitHub")
+                    }
+                }
+            }
+
+            hasTestTag("row").assertIsSelected()
+        }
+
+    @Test
+    fun unselectedRowIsExposedAsNotSelected() =
+        runUltronUiTest {
+            setContent {
+                FlatbirdTheme {
+                    SelectableRow(
+                        isSelected = false,
+                        onClick = {},
+                        onLongClick = {},
+                        modifier = Modifier.testTag("row"),
+                    ) {
+                        FlatbirdText(text = "GitHub")
+                    }
+                }
+            }
+
+            hasTestTag("row").assertIsNotSelected()
         }
 }

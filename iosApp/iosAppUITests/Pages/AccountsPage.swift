@@ -15,6 +15,11 @@ enum AccountsPage {
     private static let editMenuItem = Node(AccountsTags.shared.MENU_EDIT_ITEM)
     private static let removeMenuItem = Node(AccountsTags.shared.MENU_REMOVE_ITEM)
     private static let removeConfirmButton = Node(AccountsTags.shared.REMOVE_CONFIRM_BUTTON)
+    private static let addMenuScanItem = Node(AccountsTags.shared.ADD_MENU_SCAN_ITEM)
+    private static let addMenuManualItem = Node(AccountsTags.shared.ADD_MENU_MANUAL_ITEM)
+    private static let cameraRationaleTitle = Node(AccountsTags.shared.CAMERA_RATIONALE_TITLE)
+    private static let cameraRationaleConfirmButton = Node(AccountsTags.shared.CAMERA_RATIONALE_CONFIRM_BUTTON)
+    private static let cameraOffTitle = Node(AccountsTags.shared.CAMERA_OFF_TITLE)
 
     static func assertRootContainerIsDisplayed() {
         rootContainer.assertIsDisplayed()
@@ -106,6 +111,34 @@ enum AccountsPage {
 
     static func assertRemoveConfirmButtonDoesNotExist() {
         removeConfirmButton.assertDoesNotExist()
+    }
+
+    static func assertAddMenuScanItemIsDisplayed() {
+        addMenuScanItem.assertIsDisplayed()
+    }
+
+    static func assertAddMenuManualItemIsDisplayed() {
+        addMenuManualItem.assertIsDisplayed()
+    }
+
+    static func clickAddMenuScanItem() {
+        addMenuScanItem.click()
+    }
+
+    static func clickAddMenuManualItem() {
+        addMenuManualItem.click()
+    }
+
+    static func assertCameraRationaleIsDisplayed() {
+        cameraRationaleTitle.assertIsDisplayed()
+    }
+
+    static func clickCameraRationaleConfirmButton() {
+        cameraRationaleConfirmButton.click()
+    }
+
+    static func assertCameraOffIsDisplayed() {
+        cameraOffTitle.assertIsDisplayed()
     }
 
     static func assertToastIsNotEmpty() {

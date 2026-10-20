@@ -12,6 +12,8 @@ enum class FlatbirdTone {
     Muted,
     Ember,
     Error,
+    Warning,
+    Info,
     Inverse,
     OnError,
 }
@@ -25,6 +27,8 @@ internal fun FlatbirdTone.color(): Color =
         FlatbirdTone.Muted -> FlatbirdTheme.colors.inkMuted
         FlatbirdTone.Ember -> FlatbirdTheme.colors.ember
         FlatbirdTone.Error -> FlatbirdTheme.colors.error
+        FlatbirdTone.Warning -> FlatbirdTheme.colors.warning
+        FlatbirdTone.Info -> FlatbirdTheme.colors.info
         FlatbirdTone.Inverse -> FlatbirdTheme.colors.inkInverse
         FlatbirdTone.OnError -> FlatbirdTheme.colors.onError
     }

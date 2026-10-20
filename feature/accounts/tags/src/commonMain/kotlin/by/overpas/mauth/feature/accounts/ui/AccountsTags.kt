@@ -22,6 +22,18 @@ object AccountsTags {
     const val MENU_REMOVE_ITEM = "$TAG_PREFIX-menu-remove-item"
     const val REMOVE_CONFIRM_BUTTON = "$TAG_PREFIX-remove-confirm-button"
     const val REMOVE_CANCEL_BUTTON = "$TAG_PREFIX-remove-cancel-button"
+    const val ADD_MENU_SCRIM = "$TAG_PREFIX-add-menu-scrim"
+    const val ADD_MENU_SCAN_ITEM = "$TAG_PREFIX-add-menu-scan-item"
+    const val ADD_MENU_MANUAL_ITEM = "$TAG_PREFIX-add-menu-manual-item"
+    const val CAMERA_RATIONALE_TITLE = "$TAG_PREFIX-camera-rationale-title"
+    const val CAMERA_RATIONALE_MESSAGE = "$TAG_PREFIX-camera-rationale-message"
+    const val CAMERA_RATIONALE_NOTE = "$TAG_PREFIX-camera-rationale-note"
+    const val CAMERA_RATIONALE_DISMISS_BUTTON = "$TAG_PREFIX-camera-rationale-dismiss-button"
+    const val CAMERA_RATIONALE_CONFIRM_BUTTON = "$TAG_PREFIX-camera-rationale-confirm-button"
+    const val CAMERA_OFF_TITLE = "$TAG_PREFIX-camera-off-title"
+    const val CAMERA_OFF_MESSAGE = "$TAG_PREFIX-camera-off-message"
+    const val CAMERA_OFF_MANUAL_BUTTON = "$TAG_PREFIX-camera-off-manual-button"
+    const val CAMERA_OFF_SETTINGS_BUTTON = "$TAG_PREFIX-camera-off-settings-button"
 
     fun account(index: Int): String =
         "$ACCOUNT_PREFIX$index"

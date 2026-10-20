@@ -1,6 +1,7 @@
 package by.overpas.mauth
 
 import by.overpas.mauth.feature.accounts.AccountsComponent
+import by.overpas.mauth.feature.accounts.AccountsEntryComponent
 import by.overpas.mauth.feature.accounts.AccountsState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -8,6 +9,8 @@ import kotlinx.coroutines.flow.StateFlow
 internal class FakeAccountsComponent : AccountsComponent {
 
     override val state: StateFlow<AccountsState> = MutableStateFlow(AccountsState(items = emptyList(), isLoaded = true))
+
+    override val entry: AccountsEntryComponent = FakeAccountsEntryComponent()
 
     override fun onAccountClick(accountId: String) =
         Unit

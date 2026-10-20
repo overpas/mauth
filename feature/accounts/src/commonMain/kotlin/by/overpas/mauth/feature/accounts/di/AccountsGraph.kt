@@ -4,7 +4,7 @@ import by.overpas.mauth.feature.accounts.AccountsComponent
 import dev.zacsweers.metro.DependencyGraph
 import dev.zacsweers.metro.Includes
 
-@DependencyGraph(scope = AccountsScope::class, bindingContainers = [AccountsBindings::class])
+@DependencyGraph(scope = AccountsScope::class, bindingContainers = [AccountsBindings::class, AccountsProviders::class])
 interface AccountsGraph {
 
     val componentFactory: AccountsComponent.Factory
