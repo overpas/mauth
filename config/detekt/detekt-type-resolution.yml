@@ -927,7 +927,7 @@ style:
   UnnecessaryInnerClass:
     active: true
   UnnecessaryLet:
-    active: false
+    active: true
   UnnecessaryReversed:
     active: true
   UnusedImport:

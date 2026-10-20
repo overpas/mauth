@@ -28,6 +28,6 @@ private fun baselineLines(path: String): List<String> {
     if (!systemFileSystem.exists(baselinePath)) return emptyList()
     return runCatching { systemFileSystem.read(baselinePath) { readUtf8() } }
         .getOrNull()
-        ?.let { text -> text.lines().filter { it.isNotBlank() } }
+        ?.run { lines().filter { it.isNotBlank() } }
         .orEmpty()
 }
