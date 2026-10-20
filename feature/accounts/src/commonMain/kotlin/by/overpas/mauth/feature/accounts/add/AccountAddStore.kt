@@ -14,6 +14,8 @@ internal object AccountAddStore {
             Message.MenuClosed -> copy(isMenuOpen = false)
             is Message.SheetShown -> copy(sheet = message.sheet)
             Message.SheetClosed -> copy(sheet = null)
+            Message.CameraAccessRequested -> copy(isCameraAccessRequested = true)
+            Message.CameraAccessAnswered -> copy(isCameraAccessRequested = false)
         }
     }
 
@@ -45,6 +47,10 @@ internal object AccountAddStore {
         data class SheetShown(val sheet: AddSheet) : Message
 
         data object SheetClosed : Message
+
+        data object CameraAccessRequested : Message
+
+        data object CameraAccessAnswered : Message
     }
 
     internal sealed interface Label {
@@ -52,13 +58,12 @@ internal object AccountAddStore {
         data object NavigateToAddManually : Label
 
         data object OpenScanner : Label
-
-        data object RequestCameraAccess : Label
     }
 
     internal data class State(
         val isMenuOpen: Boolean = false,
         val sheet: AddSheet? = null,
+        val isCameraAccessRequested: Boolean = false,
     )
 
     @Inject

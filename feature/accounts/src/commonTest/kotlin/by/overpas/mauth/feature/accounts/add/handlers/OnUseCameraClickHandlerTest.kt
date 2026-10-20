@@ -22,9 +22,9 @@ class OnUseCameraClickHandlerTest {
     private val sut = OnUseCameraClickHandler(cameraAccess)
 
     @Test
-    fun `sheet closes`() =
+    fun `sheet closes and camera access is requested`() =
         with(testSafeCoroutineExecutorScope) {
-            val expected = listOf(Message.SheetClosed)
+            val expected = listOf(Message.SheetClosed, Message.CameraAccessRequested)
 
             sut.runWith(Intent.OnUseCameraClick)
             val actual = dispatchedMessages
@@ -33,9 +33,9 @@ class OnUseCameraClickHandlerTest {
         }
 
     @Test
-    fun `camera access is requested`() =
+    fun `no label is published`() =
         with(testSafeCoroutineExecutorScope) {
-            val expected = listOf(Label.RequestCameraAccess)
+            val expected = emptyList<Label>()
 
             sut.runWith(Intent.OnUseCameraClick)
             val actual = publishedLabels

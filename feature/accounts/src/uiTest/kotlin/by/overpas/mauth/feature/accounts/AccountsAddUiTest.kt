@@ -548,7 +548,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
                 clickAddButton()
                 clickAddMenuScanItem()
                 ScanPage.assertRootContainerIsDisplayed()
-                val scanComponent = checkNotNull(component.entry.scanSlot.value.child).instance
+                val scanComponent = checkNotNull(component.scanSlot.value.child).instance
                 scanComponent.onCodeRead("otpauth://totp/GitHub:octocat?secret=JBSWY3DPEHPK3PXP")
 
                 assertToastTextEquals("Account added")
@@ -574,7 +574,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
                 clickAddButton()
                 clickAddMenuScanItem()
                 ScanPage.assertRootContainerIsDisplayed()
-                val scanComponent = checkNotNull(component.entry.scanSlot.value.child).instance
+                val scanComponent = checkNotNull(component.scanSlot.value.child).instance
                 scanComponent.onCodeRead("otpauth://totp/GitHub:octocat?secret=JBSWY3DPEHPK3PXP")
 
                 assertFirstAccountIsMarked()

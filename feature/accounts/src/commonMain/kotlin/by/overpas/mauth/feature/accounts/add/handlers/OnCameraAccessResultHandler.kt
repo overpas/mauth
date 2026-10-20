@@ -16,6 +16,7 @@ internal class OnCameraAccessResultHandler :
     override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(
         event: Intent.OnCameraAccessResult,
     ) {
+        dispatch(Message.CameraAccessAnswered)
         if (event.isGranted) {
             publish(Label.OpenScanner)
         } else {

@@ -36,7 +36,7 @@ class OnCameraAccessResultHandlerTest {
     @Test
     fun `camera off sheet does not show when the access is granted`() =
         with(testSafeCoroutineExecutorScope) {
-            val expected = emptyList<Message>()
+            val expected = listOf(Message.CameraAccessAnswered)
 
             sut.runWith(Intent.OnCameraAccessResult(isGranted = true))
             val actual = dispatchedMessages
@@ -47,7 +47,7 @@ class OnCameraAccessResultHandlerTest {
     @Test
     fun `camera off sheet shows when the access is denied`() =
         with(testSafeCoroutineExecutorScope) {
-            val expected = listOf(Message.SheetShown(AddSheet.CameraOff))
+            val expected = listOf(Message.CameraAccessAnswered, Message.SheetShown(AddSheet.CameraOff))
 
             sut.runWith(Intent.OnCameraAccessResult(isGranted = false))
             val actual = dispatchedMessages

@@ -1,10 +1,14 @@
 package by.overpas.mauth.feature.accounts
 
-import kotlinx.coroutines.flow.Flow
+interface AccountsAddComponent {
 
-interface AccountsEntryPermissionComponent {
+    fun onNewAccountClick()
 
-    val cameraAccessRequests: Flow<Unit>
+    fun onNewAccountMenuDismiss()
+
+    fun onScanClick()
+
+    fun onEnterManuallyClick()
 
     fun onCameraSheetDismiss()
 

@@ -48,4 +48,24 @@ class AccountAddStoreTest {
 
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `camera access is requested`() {
+        val state = State()
+        val expected = State(isCameraAccessRequested = true)
+
+        val actual = sut(state, Message.CameraAccessRequested)
+
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `camera access request is answered`() {
+        val state = State(isCameraAccessRequested = true)
+        val expected = State(isCameraAccessRequested = false)
+
+        val actual = sut(state, Message.CameraAccessAnswered)
+
+        assertEquals(expected, actual)
+    }
 }

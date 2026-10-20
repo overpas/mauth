@@ -16,7 +16,6 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -38,7 +37,6 @@ import by.overpas.mauth.core.strings.accounts_search_clear_description
 import by.overpas.mauth.core.strings.accounts_search_field_placeholder
 import by.overpas.mauth.core.strings.accounts_title
 import by.overpas.mauth.feature.accounts.AccountsComponent
-import by.overpas.mauth.feature.accounts.AccountsEntryState
 import by.overpas.mauth.feature.accounts.AccountsState
 import by.overpas.mauth.feature.add.scan.ui.ScanUi
 import com.arkivanov.decompose.extensions.compose.subscribeAsState
@@ -52,26 +50,25 @@ fun AccountsUi(
     modifier: Modifier = Modifier,
 ) {
     val state by component.state.collectAsStateWithLifecycle()
-    val entryState by component.entry.state.collectAsStateWithLifecycle()
-    val scanSlot by component.entry.scanSlot.subscribeAsState()
-    val requestCameraAccess = rememberCameraAccessRequest(onResult = component.entry::onCameraAccessResult)
-    val currentRequestCameraAccess by rememberUpdatedState(requestCameraAccess)
-    LaunchedEffect(component) {
-        component.entry.cameraAccessRequests.collect { currentRequestCameraAccess() }
+    val scanSlot by component.scanSlot.subscribeAsState()
+    val requestCameraAccess = rememberCameraAccessRequest(onResult = component::onCameraAccessResult)
+    LaunchedEffect(state.isCameraAccessRequested) {
+        if (state.isCameraAccessRequested) {
+            requestCameraAccess()
+        }
     }
     Box(modifier = modifier) {
         AccountsContent(
             state = state,
-            entryState = entryState,
             onAccountClick = component::onAccountClick,
             onAccountLongClick = component::onAccountLongClick,
-            onAddClick = component.entry::onAddClick,
-            onAddMenuDismiss = component.entry::onAddMenuDismiss,
-            onScanClick = component.entry::onScanClick,
-            onEnterManuallyClick = component.entry::onEnterManuallyClick,
-            onCameraSheetDismiss = component.entry::onCameraSheetDismiss,
-            onUseCameraClick = component.entry::onUseCameraClick,
-            onOpenSettingsClick = component.entry::onOpenSettingsClick,
+            onAddClick = component::onNewAccountClick,
+            onAddMenuDismiss = component::onNewAccountMenuDismiss,
+            onScanClick = component::onScanClick,
+            onEnterManuallyClick = component::onEnterManuallyClick,
+            onCameraSheetDismiss = component::onCameraSheetDismiss,
+            onUseCameraClick = component::onUseCameraClick,
+            onOpenSettingsClick = component::onOpenSettingsClick,
             onQueryChange = component::onQueryChange,
             onClear = component::onClear,
             onMenuDismiss = component::onDismiss,
@@ -94,7 +91,6 @@ fun AccountsUi(
 @Composable
 private fun AccountsContent(
     state: AccountsState,
-    entryState: AccountsEntryState,
     onAccountClick: (String) -> Unit,
     onAccountLongClick: (String) -> Unit,
     onAddClick: () -> Unit,
@@ -189,7 +185,7 @@ private fun AccountsContent(
         }
         AddAccountMenu(
             isVisible = !state.isSearching,
-            isOpen = entryState.isMenuOpen,
+            isOpen = state.isAddMenuOpen,
             isExtended = isExtended,
             onAddClick = onAddClick,
             onDismiss = onAddMenuDismiss,
@@ -206,7 +202,7 @@ private fun AccountsContent(
         )
     }
     AddSheetHost(
-        sheet = entryState.sheet,
+        sheet = state.addSheet,
         onDismiss = onCameraSheetDismiss,
         onUseCameraClick = onUseCameraClick,
         onEnterManuallyClick = onEnterManuallyClick,
