@@ -337,10 +337,6 @@ intellij-kotlin-logging:
   KotlinLoggerInitializedWithForeignClass:
     active: false
 
-intellij-kotlin-migration:
-  KotlinDeprecation:
-    active: true
-
 intellij-kotlin-naming-conventions:
   InconsistentCommentForJavaParameter:
     active: true
@@ -567,6 +563,7 @@ intellij-kotlin-style-issues:
   DestructuringDeclaration:
     active: true
     areNonParameterCasesReported: false
+    maxDestructuringEntries: 3
   FilterIsInstanceCallWithClassLiteralArgument:
     active: true
   FoldInitializerAndIfToElvis:
