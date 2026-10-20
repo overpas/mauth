@@ -180,7 +180,7 @@ private fun AccountsContent(
                     Spacer(modifier = Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
                 }
                 FlatbirdToast(
-                    text = state.notification?.let { notification -> notification.text() },
+                    text = state.notification?.text(),
                     modifier = Modifier
                         .align(Alignment.TopCenter)
                         .testTag(AccountsTags.TOAST),

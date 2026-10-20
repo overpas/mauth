@@ -25,8 +25,8 @@ internal class JsonSavedStateFileSerializer(private val json: Json) : SavedState
 
     override fun deserialize(file: File): SerializableContainer? =
         file.takeIf(File::exists)
-            ?.let { existing ->
-                existing.inputStream().use { input ->
+            ?.run {
+                inputStream().use { input ->
                     runCatching {
                         json.decodeFromStream(SerializableContainer.serializer(), input)
                     }.getOrNull()
