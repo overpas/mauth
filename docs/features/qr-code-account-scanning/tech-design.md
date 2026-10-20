@@ -47,13 +47,15 @@ the E2E builds have no test seam. The Android emulator camera can show an image 
   implements. `CameraAccess` reaches the accounts and scan stores through their app dependencies.
   No new AppScope graph.
 - Tests: handler and parser tests in `commonTest`; Compose UI tests drive camera events through
-  the scan component callbacks. E2E covers the real paths only (ADR 0016). On Android a build task
-  points the emulator back camera at a QR image of a test account before the connected tests. The
+  the scan component callbacks. E2E covers the real paths only (ADR 0016). On Android the E2E script
+  boots its own emulator, whose back camera shows a QR image of a test account. The
   E2E tests scan it: one saves the account, one shows the "already in mAuth" notice and closes the
   scanner, one opens the manual screen from the scanner. Each test removes the account at the end.
   The camera read timeout is 15 s. On the 1-core emulator, the camera binds in under 0.5 s after the
   tap on "Scan QR code", ZXing needs about 1 s for each 640x480 frame, and the result shows 2.5 s to
-  4 s after the tap, so 15 s keeps headroom for a slow emulator.
+  4 s after the tap, so 15 s keeps headroom for a slow emulator. The scan test waits for the
+  scanner to close, not for the 2 s toast: on a loaded 1-core, 2 GB emulator one idle wait takes
+  longer than the toast lives. Run the E2E tests on an emulator with 4 cores and 4 GB RAM.
   On the iOS simulator E2E covers the prompt, the denied sheet, the camera error and the manual
   screen.
 - Security: camera frames stay in memory. The QR text and the secret never go to logs, messages
@@ -72,6 +74,6 @@ the E2E builds have no test seam. The Android emulator camera can show an image 
 - The camera actuals count against the 80 % coverage bound; the user chose no exclusion.
 - The add button opens a menu on Android and iOS, so the E2E tests and page objects that add an
   account change.
-- The emulator reads the camera settings of the AVD only when it starts. On an AVD that never had
-  the camera image, the first run needs one emulator restart, else the Android scan E2E tests fail.
+- The emulator shows only a part of the camera image. The QR code must stay inside that part, else
+  the Android scan E2E tests fail.
 - No iOS E2E test covers a live scan; the Compose UI tests cover scan to save there.

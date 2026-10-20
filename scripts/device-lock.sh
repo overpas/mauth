@@ -1,5 +1,11 @@
 #!/usr/bin/env bash
 
+release_device_lock() {
+    if [[ -n "${DEVICE_LOCK_DIR:-}" ]]; then
+        rm -rf "$DEVICE_LOCK_DIR"
+    fi
+}
+
 if [[ -n "${E2E_DEVICE_LOCK_HELD:-}" ]]; then
     return 0
 fi
@@ -16,4 +22,4 @@ until mkdir "$DEVICE_LOCK_DIR" 2>/dev/null; do
     sleep 10
 done
 echo $$ > "$DEVICE_LOCK_DIR/pid"
-trap 'rm -rf "$DEVICE_LOCK_DIR"' EXIT
+trap release_device_lock EXIT

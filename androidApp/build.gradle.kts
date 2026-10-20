@@ -2,7 +2,6 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     id("code-coverage")
-    id("emulator-camera")
     id("static-analysis")
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
@@ -16,11 +15,6 @@ kotlin {
     compilerOptions {
         jvmTarget = JvmTarget.fromTarget(jdkVersion)
     }
-}
-
-emulatorCamera {
-    adb = androidComponents.sdkComponents.adb
-    backImage = layout.projectDirectory.file("src/androidTest/camera/account-qr.png")
 }
 
 dependencies {
@@ -70,6 +64,7 @@ android {
         testInstrumentationRunner = "com.atiurin.ultron.allure.UltronAllureTestRunner"
     }
     testOptions {
+        animationsDisabled = true
         execution = "ANDROIDX_TEST_ORCHESTRATOR"
     }
     packaging {

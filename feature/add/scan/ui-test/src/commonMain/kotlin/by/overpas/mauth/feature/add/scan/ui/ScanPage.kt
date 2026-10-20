@@ -46,6 +46,10 @@ object ScanPage {
         rootContainer.assertDoesNotExist()
     }
 
+    fun assertRootContainerDoesNotExistAfterCodeRead() {
+        rootContainer.withTimeout(CAMERA_READ_TIMEOUT_MILLIS).assertDoesNotExist()
+    }
+
     fun assertTitleEquals(text: String) {
         title.assertTextEquals(text)
     }

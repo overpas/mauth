@@ -19,9 +19,9 @@ and the E2E builds have no test seam.
 flag that `markAsked()` sets when the user taps "Use the camera". The system prompt is a
 composable launcher, `rememberCameraAccessRequest` in `:core:camera`: the store publishes a
 label, the UI launches the prompt, and the UI gives the result back to the store as an intent.
-E2E tests cover only the real paths, with no fake camera in the apps. On Android a build task
-sets the emulator back camera to a QR image of a test account before the connected tests, so the
-E2E tests scan a real camera picture.
+E2E tests cover only the real paths, with no fake camera in the apps. On Android the E2E script
+boots its own emulator, whose back camera shows a QR image of a test account, so the E2E tests
+scan a real camera picture.
 
 ## Alternatives
 
@@ -29,6 +29,9 @@ E2E tests scan a real camera picture.
   all logic in the store, but an Activity reference in DI.
 - A debug-only fake scanner selected by a launch flag: E2E and the demo could show a live scan,
   but both app entries get a test seam.
+- A build task that sets the camera image of every running AVD before the connected tests: no own
+  AVD, but it changes the user's AVDs and needs one emulator restart.
+- Gradle managed devices: Gradle owns the device, but they have no camera setting.
 
 ## Consequences
 
@@ -36,7 +39,6 @@ E2E tests scan a real camera picture.
 - On Android, "Clear storage" resets the "asked" flag, and the rationale shows again before the
   system prompt.
 - The Android E2E tests cover scan to save, the duplicate notice and the manual screen from the
-  scanner, on any emulator, with no launch flag. The build task changes the camera settings of the
-  AVD, and they stay after the tests. An AVD that never had the camera image needs one emulator
-  restart, because the emulator reads these settings at start.
+  scanner, on the emulator of the E2E script. All tests of one run see the same camera image. A run
+  on another device does not show the image.
 - No E2E test covers the Android denial or a live scan on iOS; the Compose UI tests cover them.

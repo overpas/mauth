@@ -10,7 +10,6 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.isSelected
 import by.overpas.mauth.core.design.theme.FlatbirdTheme
 import by.overpas.mauth.core.ui.test.CAMERA_READ_TIMEOUT_MILLIS
 import by.overpas.mauth.core.ui.test.textIsNotEmpty
@@ -48,9 +47,6 @@ object AccountsPage {
     private val hotpAccount = SemanticsMatcher("Account row of a counter based account") { node ->
         node.config.getOrNull(SemanticsProperties.TestTag)?.startsWith(AccountsTags.ACCOUNT_PREFIX) == true
     } and hasText("Counter", substring = true)
-    private val markedAccount = SemanticsMatcher("Marked account row") { node ->
-        node.config.getOrNull(SemanticsProperties.TestTag)?.startsWith(AccountsTags.ACCOUNT_PREFIX) == true
-    } and isSelected()
     private val toast = hasTestTag(AccountsTags.TOAST)
     private val nextCodeMenuItem = hasTestTag(AccountsTags.MENU_NEXT_CODE_ITEM)
     private val editMenuItem = hasTestTag(AccountsTags.MENU_EDIT_ITEM)
@@ -345,10 +341,6 @@ object AccountsPage {
 
     fun assertFirstAccountIsMarked() {
         firstAccount.assertIsSelected()
-    }
-
-    fun assertMarkedAccountIsNotEmpty() {
-        (markedAccount and textIsNotEmpty()).withTimeout(CAMERA_READ_TIMEOUT_MILLIS).assertExists()
     }
 
     fun assertFirstAccountIsNotMarked() {

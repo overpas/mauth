@@ -42,11 +42,11 @@ private fun Array<String>.toArguments(): Arguments {
     }
     val outputDir = (option("output") ?: "$project/$DEFAULT_OUTPUT_DIR")
         .toAbsolutePath(workingDir)
-    val cases: List<Case> = systemFileSystem
-        .read(goldenSet.toPath()) {
+    val cases: List<Case> = json.decodeFromString(
+        systemFileSystem.read(goldenSet.toPath()) {
             readUtf8()
-        }
-        .let(json::decodeFromString)
+        },
+    )
     return Arguments(
         project = project,
         caseId = caseId,

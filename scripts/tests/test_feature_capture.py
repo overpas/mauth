@@ -5,6 +5,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 
 _SCRIPTS = Path(__file__).resolve().parents[2] / "scripts/feature-factory"
@@ -15,6 +16,12 @@ import capture
 
 def _git(root, *arguments):
     subprocess.run(["git", "-C", str(root), *arguments], check=True, capture_output=True)
+
+
+def _executable(path, content):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content, encoding="utf-8")
+    path.chmod(0o755)
 
 
 class ExportTests(unittest.TestCase):
@@ -137,6 +144,27 @@ class StepShotTests(unittest.TestCase):
             self.assertEqual([frame], stills)
             self.assertEqual({}, captions)
             self.assertTrue(frame.exists())
+
+
+class AndroidCaptureTests(unittest.TestCase):
+
+    def test_records_on_the_managed_emulator_and_stops_it_after_the_test(self):
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            order = base / "order.log"
+            script = base / "android-emulator.sh"
+            _executable(script, f'#!/bin/sh\necho "$1" >> {order}\nif [ "$1" = start ]; then echo emulator-5584; fi\n')
+            _executable(base / "project/scripts/android-e2e-test.sh", f'#!/bin/sh\necho "e2e serial=$ANDROID_SERIAL lock=$E2E_DEVICE_LOCK_HELD" >> {order}\n')
+            _executable(base / "bin/adb", "#!/bin/sh\nexit 0\n")
+            _executable(base / "bin/xcrun", "#!/bin/sh\nexit 0\n")
+            out = base / "media"
+            out.mkdir()
+
+            with mock.patch.object(capture, "EMULATOR_SCRIPT", script):
+                result = capture.capture_android(base / "project", "by.overpas.mauth.e2e.ScanTest", out, "after", {"PATH": f"{base / 'bin'}:/bin:/usr/bin"})
+
+            self.assertEqual((0, None, [], {}), result)
+            self.assertEqual(["start", "e2e serial=emulator-5584 lock=1", "stop"], order.read_text(encoding="utf-8").splitlines())
 
 
 @unittest.skipUnless(shutil.which("ffmpeg"), "ffmpeg is missing")

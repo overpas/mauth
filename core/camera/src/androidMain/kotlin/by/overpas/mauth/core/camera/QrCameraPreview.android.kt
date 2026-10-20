@@ -80,6 +80,6 @@ actual fun QrCameraPreview(
         }
     }
     LaunchedEffect(camera, isTorchOn) {
-        camera?.let { bound -> bound.cameraControl.enableTorch(isTorchOn) }
+        camera?.run { cameraControl.enableTorch(isTorchOn) }
     }
 }
