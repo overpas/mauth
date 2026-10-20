@@ -92,13 +92,13 @@ permission handling, no `otpauth` parser, no duplicate check.
     (`QR Scan Test`, `scan@example.com`, secret `GEZDGNBVGY3TQOJQ`). Each test removes that account
     at the end with search, long click, Remove and confirm, so the next test in the same run starts
     without it:
-    `accountIsAddedAfterQrCodeIsScanned` (scan, the "Account added" toast and the marked account
-    are not empty); `alreadyAddedNoticeIsDisplayedWhenAddedAccountIsScanned` (add the same account
+    `accountIsAddedAfterQrCodeIsScanned` (scan, the scanner closes, search finds the account; the
+    toast and the mark last 2 s, so a slow emulator can miss them, and UI tests cover them); `alreadyAddedNoticeIsDisplayedWhenAddedAccountIsScanned` (add the same account
     with "Enter manually", scan, the notice is not empty, close the scanner, the accounts screen
     shows); `manualScreenOpensFromScannerAfterAlreadyAddedNotice` (the same manual add, scan, the
     notice, "Enter manually" opens the manual screen, system back returns to the accounts screen).
     Page objects get only the methods these tests need, such as
-    `AccountsPage.assertMarkedAccountIsNotEmpty()` (an account row that is selected and has text).
+    `ScanPage.assertRootContainerDoesNotExistAfterCodeRead()` (waits for the camera read).
     The iOS tests do not change: the simulator has no camera. Check: `./scripts/android-e2e-test.sh`,
     then `./scripts/ios-e2e.sh`.
 
