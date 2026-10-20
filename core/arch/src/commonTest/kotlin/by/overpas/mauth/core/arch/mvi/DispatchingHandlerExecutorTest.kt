@@ -160,8 +160,7 @@ class DispatchingHandlerExecutorTest {
             val sut = DispatchingHandlerExecutor<TestIntent, TestAction, String, String, String>(
                 executionScope = executionScope,
                 mainDispatcher = UnconfinedTestDispatcher(),
-            )
-            sut.init(FakeCallbacks())
+            ).apply { init(FakeCallbacks()) }
 
             sut.dispose()
 
