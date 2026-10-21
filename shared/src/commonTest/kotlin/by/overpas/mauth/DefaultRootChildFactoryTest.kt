@@ -25,7 +25,7 @@ internal class DefaultRootChildFactoryTest {
         component = FakeAddManualComponent(),
     )
     private val scanChild = RootComponent.Child.Scan(
-        component = FakeScanComponent(),
+        component = FakeScanComponent(navigator = rootGraphProviders.scanNavigator),
     )
 
     private val sut = DefaultRootChildFactory(

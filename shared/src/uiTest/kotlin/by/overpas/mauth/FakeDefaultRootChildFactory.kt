@@ -24,7 +24,7 @@ internal class FakeDefaultRootChildFactory(
             )
 
             is Config.Scan -> RootComponent.Child.Scan(
-                component = FakeScanComponent(),
+                component = FakeScanComponent(navigator = rootGraphProviders.scanNavigator),
             )
         }
 

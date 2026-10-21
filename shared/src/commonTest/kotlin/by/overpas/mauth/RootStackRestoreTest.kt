@@ -1,0 +1,44 @@
+package by.overpas.mauth
+
+import by.overpas.mauth.DefaultRootComponent.Config
+import by.overpas.mauth.di.RootGraph
+import com.arkivanov.decompose.DefaultComponentContext
+import com.arkivanov.essenty.lifecycle.LifecycleRegistry
+import com.arkivanov.essenty.statekeeper.StateKeeperDispatcher
+import dev.zacsweers.metro.createGraphFactory
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+internal class RootStackRestoreTest {
+
+    private val stateKeeper = StateKeeperDispatcher()
+    private val previousGraph = createGraphFactory<RootGraph.Factory>()
+        .create(
+            componentContext = DefaultComponentContext(lifecycle = LifecycleRegistry(), stateKeeper = stateKeeper),
+            rootDependencies = FakeRootDependencies(),
+        )
+    private val previous: RootComponent = previousGraph.rootComponent
+    private val sut: RootComponent by lazy {
+        createGraphFactory<RootGraph.Factory>()
+            .create(
+                componentContext = DefaultComponentContext(
+                    lifecycle = LifecycleRegistry(),
+                    stateKeeper = StateKeeperDispatcher(stateKeeper.save()),
+                ),
+                rootDependencies = FakeRootDependencies(),
+            )
+            .rootComponent
+    }
+
+    @Test
+    fun `restored stack keeps Scan on top of Accounts`() {
+        val expected = listOf(Config.Accounts, Config.Scan)
+        previousGraph.navigator.navigateToScan()
+
+        val actual = sut.stack.value
+            .items
+            .map { child -> child.configuration }
+
+        assertEquals(expected, actual)
+    }
+}
