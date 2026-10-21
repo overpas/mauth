@@ -8,6 +8,6 @@ leads to the manual add screen and shows an empty state when there are no accoun
 It holds the component, the store with its handlers and the UI of the screen.
 
 It also owns how a new account starts. On Android and iOS the add button opens a menu with a scan and a
-manual choice, a sheet that explains the camera use before the first system prompt, a sheet for
-camera access that is off, and the scanner as a child of the screen. The scanned account shows as
+manual choice, a sheet that explains the camera use before the first system prompt, and a sheet for
+camera access that is off. The scanned account shows as
 marked in the list, with a short message. On desktop the add button leads to the manual screen.

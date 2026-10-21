@@ -8,6 +8,8 @@ import by.overpas.mauth.feature.accounts.di.AccountsAppDependencies
 import by.overpas.mauth.feature.accounts.di.AccountsGraph
 import by.overpas.mauth.feature.add.manual.di.AddManualAppDependencies
 import by.overpas.mauth.feature.add.manual.di.AddManualGraph
+import by.overpas.mauth.feature.add.scan.di.ScanAppDependencies
+import by.overpas.mauth.feature.add.scan.di.ScanGraph
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ClassKey
 import dev.zacsweers.metro.IntoMap
@@ -19,7 +21,8 @@ import kotlin.reflect.KClass
 internal interface AppGraphProviders :
     RootDependencies,
     AccountsAppDependencies,
-    AddManualAppDependencies {
+    AddManualAppDependencies,
+    ScanAppDependencies {
 
     @Provides
     @IntoMap
@@ -46,6 +49,23 @@ internal interface AppGraphProviders :
         RootChildBuilder { componentContext, rootGraphProviders ->
             RootComponent.Child.AddManual(
                 component = createGraphFactory<AddManualGraph.Factory>()
+                    .create(
+                        dependencies = this,
+                        rootDependencies = rootGraphProviders,
+                    )
+                    .componentFactory
+                    .create(componentContext),
+            )
+        }
+
+    @Provides
+    @IntoMap
+    @ClassKey(DefaultRootComponent.Config.Scan::class)
+    @SingleIn(AppScope::class)
+    fun scanChildBuilder(): RootChildBuilder =
+        RootChildBuilder { componentContext, rootGraphProviders ->
+            RootComponent.Child.Scan(
+                component = createGraphFactory<ScanGraph.Factory>()
                     .create(
                         dependencies = this,
                         rootDependencies = rootGraphProviders,

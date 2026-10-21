@@ -15,4 +15,8 @@ internal class RootAccountsNavigator(private val stackNavigation: StackNavigatio
     override fun navigateToAddManually() {
         stackNavigation.bringToFront(Config.AddManual)
     }
+
+    override fun navigateToScan() {
+        stackNavigation.bringToFront(Config.Scan)
+    }
 }

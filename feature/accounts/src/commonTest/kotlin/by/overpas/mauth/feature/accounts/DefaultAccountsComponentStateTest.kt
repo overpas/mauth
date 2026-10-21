@@ -624,7 +624,6 @@ internal class DefaultAccountsComponentStateTest {
             val sut = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
-                        cameraAccess = FakeCameraAccess(CameraAccessStatus.Granted, isSupported = true),
                         mainDispatcher = testDispatcher,
                         computationDispatcher = testDispatcher,
                     ),
@@ -632,13 +631,10 @@ internal class DefaultAccountsComponentStateTest {
                 )
                 .componentFactory
                 .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
-            val expected = AccountsNotification.AccountAdded("test_id")
+            val expected = AccountsNotification.AccountAdded("github-id")
             sut.state.collectCurrentOnBackground()
-            sut.onScanClick()
-            advanceUntilIdle()
 
-            checkNotNull(sut.scanSlot.value.child).instance
-                .onCodeRead("otpauth://totp/GitHub:octocat?secret=JBSWY3DPEHPK3PXP")
+            sut.onAccountAdded("github-id")
             runCurrent()
             val actual = sut.state.value.notification
 
@@ -651,7 +647,6 @@ internal class DefaultAccountsComponentStateTest {
             val sut = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
-                        cameraAccess = FakeCameraAccess(CameraAccessStatus.Granted, isSupported = true),
                         mainDispatcher = testDispatcher,
                         computationDispatcher = testDispatcher,
                     ),
@@ -659,13 +654,10 @@ internal class DefaultAccountsComponentStateTest {
                 )
                 .componentFactory
                 .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
-            val expected = "test_id"
+            val expected = "github-id"
             sut.state.collectCurrentOnBackground()
-            sut.onScanClick()
-            advanceUntilIdle()
 
-            checkNotNull(sut.scanSlot.value.child).instance
-                .onCodeRead("otpauth://totp/GitHub:octocat?secret=JBSWY3DPEHPK3PXP")
+            sut.onAccountAdded("github-id")
             runCurrent()
             val actual = sut.state.value.markedAccountId
 
@@ -678,7 +670,6 @@ internal class DefaultAccountsComponentStateTest {
             val sut = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
-                        cameraAccess = FakeCameraAccess(CameraAccessStatus.Granted, isSupported = true),
                         mainDispatcher = testDispatcher,
                         computationDispatcher = testDispatcher,
                     ),
@@ -687,11 +678,8 @@ internal class DefaultAccountsComponentStateTest {
                 .componentFactory
                 .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
             sut.state.collectCurrentOnBackground()
-            sut.onScanClick()
-            advanceUntilIdle()
 
-            checkNotNull(sut.scanSlot.value.child).instance
-                .onCodeRead("otpauth://totp/GitHub:octocat?secret=JBSWY3DPEHPK3PXP")
+            sut.onAccountAdded("github-id")
             runCurrent()
             advanceTimeBy(3.seconds)
             runCurrent()

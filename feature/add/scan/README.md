@@ -6,6 +6,5 @@ at once and reports its id. A code that is not an account code, a duplicate, a c
 start and a failed save show a notice and keep the scanner looking.
 
 It holds the component, its store, one handler per user event, and the scanner UI. It leaves through
-a navigator interface that the parent screen implements. It decides nothing about the camera access:
-the parent screen opens the scanner only when the access is on, and the scanner closes itself when it
+a navigator interface. It decides nothing about the camera access: the scanner closes itself when it
 finds the access lost.

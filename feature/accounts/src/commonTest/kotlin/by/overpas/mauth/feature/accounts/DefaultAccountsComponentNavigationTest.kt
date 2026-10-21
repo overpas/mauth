@@ -20,8 +20,6 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertFalse
-import kotlin.test.assertNotNull
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -65,8 +63,9 @@ class DefaultAccountsComponentNavigationTest {
         }
 
     @Test
-    fun `scanner is closed at first`() =
+    fun `scan click while the access is on navigates to the scanner`() =
         runTest(testDispatcher) {
+            val navigator = FakeAccountsNavigator()
             val sut = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
@@ -74,27 +73,7 @@ class DefaultAccountsComponentNavigationTest {
                         mainDispatcher = testDispatcher,
                         computationDispatcher = testDispatcher,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
-                )
-                .componentFactory
-                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
-
-            val actual = sut.scanSlot.value.child
-
-            assertNull(actual)
-        }
-
-    @Test
-    fun `scanner opens after a click on scan while the access is on`() =
-        runTest(testDispatcher) {
-            val sut = createGraphFactory<AccountsGraph.Factory>()
-                .create(
-                    dependencies = FakeAccountsAppDependencies(
-                        cameraAccess = FakeCameraAccess(CameraAccessStatus.Granted, isSupported = true),
-                        mainDispatcher = testDispatcher,
-                        computationDispatcher = testDispatcher,
-                    ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    rootDependencies = FakeAccountsRootDependencies(navigator = navigator),
                 )
                 .componentFactory
                 .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
@@ -103,14 +82,15 @@ class DefaultAccountsComponentNavigationTest {
             sut.onNewAccountClick()
             sut.onScanClick()
             advanceUntilIdle()
-            val actual = sut.scanSlot.value.child
+            val isNavigated = navigator.isNavigateToScanCalled
 
-            assertNotNull(actual)
+            assertTrue(isNavigated)
         }
 
     @Test
-    fun `scanner opens after the access is granted in the prompt`() =
+    fun `access granted in the prompt navigates to the scanner`() =
         runTest(testDispatcher) {
+            val navigator = FakeAccountsNavigator()
             val sut = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
@@ -118,7 +98,7 @@ class DefaultAccountsComponentNavigationTest {
                         mainDispatcher = testDispatcher,
                         computationDispatcher = testDispatcher,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    rootDependencies = FakeAccountsRootDependencies(navigator = navigator),
                 )
                 .componentFactory
                 .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
@@ -126,14 +106,15 @@ class DefaultAccountsComponentNavigationTest {
 
             sut.onCameraAccessResult(isGranted = true)
             advanceUntilIdle()
-            val actual = sut.scanSlot.value.child
+            val isNavigated = navigator.isNavigateToScanCalled
 
-            assertNotNull(actual)
+            assertTrue(isNavigated)
         }
 
     @Test
-    fun `scanner stays closed after the access is denied in the prompt`() =
+    fun `access denied in the prompt does not navigate to the scanner`() =
         runTest(testDispatcher) {
+            val navigator = FakeAccountsNavigator()
             val sut = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
@@ -141,7 +122,7 @@ class DefaultAccountsComponentNavigationTest {
                         mainDispatcher = testDispatcher,
                         computationDispatcher = testDispatcher,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    rootDependencies = FakeAccountsRootDependencies(navigator = navigator),
                 )
                 .componentFactory
                 .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
@@ -149,9 +130,9 @@ class DefaultAccountsComponentNavigationTest {
 
             sut.onCameraAccessResult(isGranted = false)
             advanceUntilIdle()
-            val actual = sut.scanSlot.value.child
+            val isNavigated = navigator.isNavigateToScanCalled
 
-            assertNull(actual)
+            assertFalse(isNavigated)
         }
 
     @Test
@@ -183,133 +164,5 @@ class DefaultAccountsComponentNavigationTest {
             val isAddMenuOpen = sut.state.value.isAddMenuOpen
 
             assertFalse(isAddMenuOpen)
-        }
-
-    @Test
-    fun `added account closes the scanner`() =
-        runTest(testDispatcher) {
-            val sut = createGraphFactory<AccountsGraph.Factory>()
-                .create(
-                    dependencies = FakeAccountsAppDependencies(
-                        cameraAccess = FakeCameraAccess(CameraAccessStatus.Granted, isSupported = true),
-                        mainDispatcher = testDispatcher,
-                        computationDispatcher = testDispatcher,
-                    ),
-                    rootDependencies = FakeAccountsRootDependencies(),
-                )
-                .componentFactory
-                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
-            sut.state.collectCurrentOnBackground()
-            sut.onScanClick()
-            advanceUntilIdle()
-
-            checkNotNull(sut.scanSlot.value.child).instance
-                .onCodeRead("otpauth://totp/GitHub:octocat?secret=JBSWY3DPEHPK3PXP")
-            advanceUntilIdle()
-            val actual = sut.scanSlot.value.child
-
-            assertNull(actual)
-        }
-
-    @Test
-    fun `enter manually in the scanner closes it and opens the add screen`() =
-        runTest(testDispatcher) {
-            val sut = createGraphFactory<AccountsGraph.Factory>()
-                .create(
-                    dependencies = FakeAccountsAppDependencies(
-                        cameraAccess = FakeCameraAccess(CameraAccessStatus.Granted, isSupported = true),
-                        mainDispatcher = testDispatcher,
-                        computationDispatcher = testDispatcher,
-                    ),
-                    rootDependencies = FakeAccountsRootDependencies(),
-                )
-                .componentFactory
-                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
-            sut.state.collectCurrentOnBackground()
-            sut.onScanClick()
-            advanceUntilIdle()
-
-            checkNotNull(sut.scanSlot.value.child).instance.onEnterManuallyClick()
-            advanceUntilIdle()
-            val actual = sut.scanSlot.value.child
-
-            assertNull(actual)
-        }
-
-    @Test
-    fun `enter manually in the scanner navigates to the add screen`() =
-        runTest(testDispatcher) {
-            val navigator = FakeAccountsNavigator()
-            val sut = createGraphFactory<AccountsGraph.Factory>()
-                .create(
-                    dependencies = FakeAccountsAppDependencies(
-                        cameraAccess = FakeCameraAccess(CameraAccessStatus.Granted, isSupported = true),
-                        mainDispatcher = testDispatcher,
-                        computationDispatcher = testDispatcher,
-                    ),
-                    rootDependencies = FakeAccountsRootDependencies(navigator = navigator),
-                )
-                .componentFactory
-                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
-            sut.state.collectCurrentOnBackground()
-            sut.onScanClick()
-            advanceUntilIdle()
-
-            checkNotNull(sut.scanSlot.value.child).instance.onEnterManuallyClick()
-            advanceUntilIdle()
-            val isNavigated = navigator.isNavigateToAddManuallyCalled
-
-            assertTrue(isNavigated)
-        }
-
-    @Test
-    fun `close in the scanner closes it`() =
-        runTest(testDispatcher) {
-            val sut = createGraphFactory<AccountsGraph.Factory>()
-                .create(
-                    dependencies = FakeAccountsAppDependencies(
-                        cameraAccess = FakeCameraAccess(CameraAccessStatus.Granted, isSupported = true),
-                        mainDispatcher = testDispatcher,
-                        computationDispatcher = testDispatcher,
-                    ),
-                    rootDependencies = FakeAccountsRootDependencies(),
-                )
-                .componentFactory
-                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
-            sut.state.collectCurrentOnBackground()
-            sut.onScanClick()
-            advanceUntilIdle()
-
-            checkNotNull(sut.scanSlot.value.child).instance.onCloseClick()
-            advanceUntilIdle()
-            val actual = sut.scanSlot.value.child
-
-            assertNull(actual)
-        }
-
-    @Test
-    fun `close in the scanner navigates nowhere`() =
-        runTest(testDispatcher) {
-            val navigator = FakeAccountsNavigator()
-            val sut = createGraphFactory<AccountsGraph.Factory>()
-                .create(
-                    dependencies = FakeAccountsAppDependencies(
-                        cameraAccess = FakeCameraAccess(CameraAccessStatus.Granted, isSupported = true),
-                        mainDispatcher = testDispatcher,
-                        computationDispatcher = testDispatcher,
-                    ),
-                    rootDependencies = FakeAccountsRootDependencies(navigator = navigator),
-                )
-                .componentFactory
-                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
-            sut.state.collectCurrentOnBackground()
-            sut.onScanClick()
-            advanceUntilIdle()
-
-            checkNotNull(sut.scanSlot.value.child).instance.onCloseClick()
-            advanceUntilIdle()
-            val isNavigated = navigator.isNavigateToAddManuallyCalled
-
-            assertFalse(isNavigated)
         }
 }

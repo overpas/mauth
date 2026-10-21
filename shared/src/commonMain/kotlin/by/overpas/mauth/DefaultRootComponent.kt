@@ -3,6 +3,7 @@ package by.overpas.mauth
 import by.overpas.mauth.di.RootScope
 import by.overpas.mauth.feature.accounts.AccountsComponent
 import by.overpas.mauth.feature.add.manual.AddManualComponent
+import by.overpas.mauth.feature.add.scan.ScanComponent
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.router.stack.ChildStack
 import com.arkivanov.decompose.value.Value
@@ -20,6 +21,8 @@ interface RootComponent {
         class Accounts(val component: AccountsComponent) : Child
 
         class AddManual(val component: AddManualComponent) : Child
+
+        class Scan(val component: ScanComponent) : Child
     }
 }
 
@@ -42,5 +45,8 @@ internal class DefaultRootComponent(
 
         @Serializable
         data object AddManual : Config
+
+        @Serializable
+        data object Scan : Config
     }
 }

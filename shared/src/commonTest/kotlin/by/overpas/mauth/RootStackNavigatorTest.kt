@@ -5,6 +5,7 @@ import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.decompose.router.stack.StackNavigation
 import com.arkivanov.decompose.router.stack.bringToFront
 import com.arkivanov.decompose.router.stack.pop
+import com.arkivanov.essenty.backhandler.BackDispatcher
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import dev.zacsweers.metro.createGraphFactory
 import kotlin.test.Test
@@ -21,8 +22,9 @@ internal class RootStackNavigatorTest {
         )
 
     private val stackNavigation = StackNavigation<Config>()
+    private val backDispatcher = BackDispatcher()
     private val sut = RootStackNavigator(
-        componentContext = DefaultComponentContext(LifecycleRegistry()),
+        componentContext = DefaultComponentContext(lifecycle = LifecycleRegistry(), backHandler = backDispatcher),
         rootGraphProviders = graph,
         childFactory = FakeDefaultRootChildFactory.create(),
         stackNavigation = stackNavigation,
@@ -62,6 +64,18 @@ internal class RootStackNavigatorTest {
         stackNavigation.bringToFront(Config.AddManual)
 
         stackNavigation.pop()
+        val actual = sut.stack.value
+            .active
+            .instance
+
+        assertIs<RootComponent.Child.Accounts>(actual)
+    }
+
+    @Test
+    fun `back from Scan returns to Accounts`() {
+        stackNavigation.bringToFront(Config.Scan)
+
+        backDispatcher.back()
         val actual = sut.stack.value
             .active
             .instance

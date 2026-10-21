@@ -3,6 +3,7 @@ package by.overpas.mauth
 import androidx.compose.ui.test.ExperimentalTestApi
 import by.overpas.mauth.core.ui.test.ComposeUiTestBase
 import by.overpas.mauth.di.RootGraph
+import by.overpas.mauth.feature.add.scan.ui.ScanPage
 import by.overpas.mauth.ui.RootPage
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.lifecycle.Lifecycle
@@ -29,6 +30,18 @@ class RootUiTest : ComposeUiTestBase() {
                 setContent(component)
 
                 assertChildrenDisplayed()
+            }
+        }
+
+    @Test
+    fun testScanIsDisplayed() =
+        runUltronUiTest {
+            rootGraph.navigator.navigateToScan()
+
+            with(RootPage) {
+                setContent(component)
+
+                ScanPage.assertRootContainerIsDisplayed()
             }
         }
 }

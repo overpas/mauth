@@ -4,7 +4,6 @@ import by.overpas.mauth.core.platform.CameraAccessStatus
 import by.overpas.mauth.core.test.collectCurrentOnBackground
 import by.overpas.mauth.feature.add.scan.di.ScanGraph
 import com.arkivanov.decompose.DefaultComponentContext
-import com.arkivanov.essenty.backhandler.BackDispatcher
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import com.arkivanov.essenty.lifecycle.create
 import com.arkivanov.essenty.lifecycle.resume
@@ -26,7 +25,6 @@ class DefaultScanComponentTest {
 
     private val testDispatcher = StandardTestDispatcher()
     private val lifecycle = LifecycleRegistry()
-    private val backDispatcher = BackDispatcher()
     private val otpDb = FakeOtpDb()
     private val cameraAccess = FakeCameraAccess()
     private val navigator = FakeScanNavigator()
@@ -38,13 +36,11 @@ class DefaultScanComponentTest {
                 otpDb = otpDb,
                 cameraAccess = cameraAccess,
             ),
+            rootDependencies = FakeScanRootDependencies(scanNavigator = navigator),
         )
 
     private val sut: ScanComponent by lazy {
-        graph.componentFactory.create(
-            componentContext = DefaultComponentContext(lifecycle = lifecycle, backHandler = backDispatcher),
-            navigator = navigator,
-        )
+        graph.componentFactory.create(componentContext = DefaultComponentContext(lifecycle = lifecycle))
     }
 
     @BeforeTest
@@ -140,19 +136,6 @@ class DefaultScanComponentTest {
             sut.state.collectCurrentOnBackground()
 
             sut.onCloseClick()
-            advanceUntilIdle()
-            val actual = navigator.closedCount
-
-            assertEquals(expected, actual)
-        }
-
-    @Test
-    fun `back closes the scanner`() =
-        runTest(testDispatcher) {
-            val expected = 1
-
-            sut.state.collectCurrentOnBackground()
-            backDispatcher.back()
             advanceUntilIdle()
             val actual = navigator.closedCount
 

@@ -12,6 +12,9 @@ interface ScanGraph {
     @DependencyGraph.Factory
     fun interface Factory {
 
-        fun create(@Includes dependencies: ScanAppDependencies): ScanGraph
+        fun create(
+            @Includes dependencies: ScanAppDependencies,
+            @Includes rootDependencies: ScanRootDependencies,
+        ): ScanGraph
     }
 }

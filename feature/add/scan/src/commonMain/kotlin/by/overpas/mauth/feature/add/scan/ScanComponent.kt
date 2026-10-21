@@ -5,7 +5,6 @@ import by.overpas.mauth.core.arch.instanceScope
 import by.overpas.mauth.feature.add.scan.scan.ScanStore
 import by.overpas.mauth.feature.add.scan.scan.ScanStoreFactory
 import com.arkivanov.decompose.ComponentContext
-import com.arkivanov.essenty.backhandler.BackCallback
 import com.arkivanov.essenty.lifecycle.doOnCreate
 import com.arkivanov.essenty.lifecycle.doOnResume
 import com.arkivanov.mvikotlin.core.instancekeeper.getStore
@@ -38,18 +37,15 @@ interface ScanComponent {
 
     interface Factory {
 
-        fun create(
-            componentContext: ComponentContext,
-            navigator: ScanNavigator,
-        ): ScanComponent
+        fun create(componentContext: ComponentContext): ScanComponent
     }
 }
 
 @AssistedInject
 internal class DefaultScanComponent(
     @Assisted componentContext: ComponentContext,
-    @Assisted private val navigator: ScanNavigator,
     storeFactory: ScanStoreFactory,
+    private val navigator: ScanNavigator,
 ) : ScanComponent,
     ComponentContext by componentContext {
 
@@ -68,7 +64,6 @@ internal class DefaultScanComponent(
         .stateIn(instanceScope, componentSharing, ScanState())
 
     init {
-        backHandler.register(BackCallback { onCloseClick() })
         lifecycle.doOnResume {
             store.accept(ScanStore.Intent.OnResume)
         }
@@ -122,9 +117,6 @@ internal class DefaultScanComponent(
     @AssistedFactory
     internal abstract class Factory : ScanComponent.Factory {
 
-        abstract override fun create(
-            componentContext: ComponentContext,
-            navigator: ScanNavigator,
-        ): DefaultScanComponent
+        abstract override fun create(componentContext: ComponentContext): DefaultScanComponent
     }
 }

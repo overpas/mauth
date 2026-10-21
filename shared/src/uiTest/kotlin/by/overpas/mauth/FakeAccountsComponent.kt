@@ -2,10 +2,6 @@ package by.overpas.mauth
 
 import by.overpas.mauth.feature.accounts.AccountsComponent
 import by.overpas.mauth.feature.accounts.AccountsState
-import by.overpas.mauth.feature.add.scan.ScanComponent
-import com.arkivanov.decompose.router.slot.ChildSlot
-import com.arkivanov.decompose.value.MutableValue
-import com.arkivanov.decompose.value.Value
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -13,7 +9,8 @@ internal class FakeAccountsComponent : AccountsComponent {
 
     override val state: StateFlow<AccountsState> = MutableStateFlow(AccountsState(items = emptyList(), isLoaded = true))
 
-    override val scanSlot: Value<ChildSlot<*, ScanComponent>> = MutableValue(ChildSlot<Any, ScanComponent>())
+    val addedAccountIds: List<String>
+        field = mutableListOf()
 
     override fun onAccountClick(accountId: String) =
         Unit
@@ -68,4 +65,8 @@ internal class FakeAccountsComponent : AccountsComponent {
 
     override fun onClear() =
         Unit
+
+    override fun onAccountAdded(accountId: String) {
+        addedAccountIds += accountId
+    }
 }
