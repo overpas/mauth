@@ -3,9 +3,7 @@ package by.overpas.mauth.feature.accounts.di
 import by.overpas.mauth.core.arch.mvi.ActionHandler
 import by.overpas.mauth.core.arch.mvi.IntentHandler
 import by.overpas.mauth.feature.accounts.AccountsComponent
-import by.overpas.mauth.feature.accounts.AccountsEntryComponent
 import by.overpas.mauth.feature.accounts.DefaultAccountsComponent
-import by.overpas.mauth.feature.accounts.DefaultAccountsEntryComponent
 import by.overpas.mauth.feature.accounts.add.AccountAddStore
 import by.overpas.mauth.feature.accounts.add.handlers.OnAddButtonClickHandler
 import by.overpas.mauth.feature.accounts.add.handlers.OnAddMenuDismissHandler
@@ -18,7 +16,6 @@ import by.overpas.mauth.feature.accounts.add.handlers.OnUseCameraClickHandler
 import by.overpas.mauth.feature.accounts.list.AccountListStore
 import by.overpas.mauth.feature.accounts.list.handlers.LoadAccountsHandler
 import by.overpas.mauth.feature.accounts.list.handlers.OnAccountClickHandler
-import by.overpas.mauth.feature.accounts.list.handlers.OnAddClickHandler
 import by.overpas.mauth.feature.accounts.list.handlers.OnSearchClearHandler
 import by.overpas.mauth.feature.accounts.list.handlers.OnSearchQueryChangeHandler
 import by.overpas.mauth.feature.accounts.menu.AccountMenuStore
@@ -92,17 +89,9 @@ internal interface AccountsBindings {
     val DefaultAccountsComponent.Factory.bind: AccountsComponent.Factory
 
     @Binds
-    val DefaultAccountsEntryComponent.Factory.bind: AccountsEntryComponent.Factory
-
-    @Binds
     @IntoMap
     @ClassKey(AccountListStore.Intent.OnAccountClick::class)
     val OnAccountClickHandler.bind: ListIntentHandler
-
-    @Binds
-    @IntoMap
-    @ClassKey(AccountListStore.Intent.OnAddClick::class)
-    val OnAddClickHandler.bind: ListIntentHandler
 
     @Binds
     @IntoMap

@@ -39,8 +39,6 @@ internal object AccountListStore {
 
         data class OnAccountClick(val accountId: String) : Intent
 
-        data object OnAddClick : Intent
-
         data class OnSearchQueryChange(val query: String) : Intent
 
         data object OnSearchClear : Intent
@@ -59,8 +57,6 @@ internal object AccountListStore {
     }
 
     internal sealed interface Label {
-
-        data object NavigateToAddManually : Label
 
         data class Notify(val notification: AccountsNotification) : Label
     }

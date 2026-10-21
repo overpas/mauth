@@ -1,9 +1,11 @@
 package by.overpas.mauth.feature.accounts
 
+import by.overpas.mauth.core.platform.CameraAccessStatus
 import by.overpas.mauth.core.test.collectCurrentOnBackground
 import by.overpas.mauth.core.test.collectOnBackground
 import by.overpas.mauth.feature.accounts.add.AccountAddStore
 import by.overpas.mauth.feature.accounts.add.AccountAddStoreFactory
+import by.overpas.mauth.feature.accounts.add.AddSheet
 import by.overpas.mauth.feature.accounts.di.AccountsGraph
 import by.overpas.mauth.feature.accounts.list.AccountItem
 import by.overpas.mauth.feature.accounts.list.AccountListStore
@@ -22,9 +24,12 @@ import com.arkivanov.mvikotlin.main.store.DefaultStoreFactory
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.createDynamicGraphFactory
+import dev.zacsweers.metro.createGraphFactory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -33,6 +38,10 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class DefaultAccountsComponentStateTest {
@@ -557,6 +566,170 @@ internal class DefaultAccountsComponentStateTest {
                 }
                 .last()
                 .trimmedSearchQuery
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `state requests the camera access after a click on use the camera`() =
+        runTest(testDispatcher) {
+            val sut = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        cameraAccess = FakeCameraAccess(CameraAccessStatus.Granted, isSupported = true),
+                        mainDispatcher = testDispatcher,
+                        computationDispatcher = testDispatcher,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
+            sut.state.collectCurrentOnBackground()
+
+            sut.onUseCameraClick()
+            advanceUntilIdle()
+            val isCameraAccessRequested = sut.state.value.isCameraAccessRequested
+
+            assertTrue(isCameraAccessRequested)
+        }
+
+    @Test
+    fun `state stops the camera access request after the prompt answers`() =
+        runTest(testDispatcher) {
+            val sut = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        cameraAccess = FakeCameraAccess(CameraAccessStatus.Granted, isSupported = true),
+                        mainDispatcher = testDispatcher,
+                        computationDispatcher = testDispatcher,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
+            sut.state.collectCurrentOnBackground()
+            sut.onUseCameraClick()
+            advanceUntilIdle()
+
+            sut.onCameraAccessResult(isGranted = false)
+            advanceUntilIdle()
+            val isCameraAccessRequested = sut.state.value.isCameraAccessRequested
+
+            assertFalse(isCameraAccessRequested)
+        }
+
+    @Test
+    fun `added account is announced`() =
+        runTest(testDispatcher) {
+            val sut = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        cameraAccess = FakeCameraAccess(CameraAccessStatus.Granted, isSupported = true),
+                        mainDispatcher = testDispatcher,
+                        computationDispatcher = testDispatcher,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
+            val expected = AccountsNotification.AccountAdded("test_id")
+            sut.state.collectCurrentOnBackground()
+            sut.onScanClick()
+            advanceUntilIdle()
+
+            checkNotNull(sut.scanSlot.value.child).instance
+                .onCodeRead("otpauth://totp/GitHub:octocat?secret=JBSWY3DPEHPK3PXP")
+            runCurrent()
+            val actual = sut.state.value.notification
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `added account is marked`() =
+        runTest(testDispatcher) {
+            val sut = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        cameraAccess = FakeCameraAccess(CameraAccessStatus.Granted, isSupported = true),
+                        mainDispatcher = testDispatcher,
+                        computationDispatcher = testDispatcher,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
+            val expected = "test_id"
+            sut.state.collectCurrentOnBackground()
+            sut.onScanClick()
+            advanceUntilIdle()
+
+            checkNotNull(sut.scanSlot.value.child).instance
+                .onCodeRead("otpauth://totp/GitHub:octocat?secret=JBSWY3DPEHPK3PXP")
+            runCurrent()
+            val actual = sut.state.value.markedAccountId
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `mark goes away with the announcement`() =
+        runTest(testDispatcher) {
+            val sut = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        cameraAccess = FakeCameraAccess(CameraAccessStatus.Granted, isSupported = true),
+                        mainDispatcher = testDispatcher,
+                        computationDispatcher = testDispatcher,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
+            sut.state.collectCurrentOnBackground()
+            sut.onScanClick()
+            advanceUntilIdle()
+
+            checkNotNull(sut.scanSlot.value.child).instance
+                .onCodeRead("otpauth://totp/GitHub:octocat?secret=JBSWY3DPEHPK3PXP")
+            runCurrent()
+            advanceTimeBy(3.seconds)
+            runCurrent()
+            val actual = sut.state.value.markedAccountId
+
+            assertNull(actual)
+        }
+
+    @Test
+    fun `state contains the add menu and the sheet of the store`() =
+        runTest(testDispatcher) {
+            val sut = createDynamicGraphFactory<AccountsGraph.Factory>(
+                FakeBindings(
+                    storeFactory = storeFactory,
+                    addState = AccountAddStore.State(
+                        isMenuOpen = true,
+                        sheet = AddSheet.CameraRationale,
+                        isCameraAccessRequested = true,
+                    ),
+                ),
+            )
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        mainDispatcher = testDispatcher,
+                        computationDispatcher = testDispatcher,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+            val expected = AccountsState(
+                items = emptyList(),
+                isAddMenuOpen = true,
+                addSheet = AddSheet.CameraRationale,
+                isCameraAccessRequested = true,
+            )
+
+            val actual = sut.state.collectCurrentOnBackground().last()
 
             assertEquals(expected, actual)
         }

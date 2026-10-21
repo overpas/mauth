@@ -1,5 +1,6 @@
 package by.overpas.mauth.feature.accounts
 
+import by.overpas.mauth.feature.accounts.add.AddSheet
 import by.overpas.mauth.feature.accounts.list.AccountItem
 import by.overpas.mauth.feature.accounts.notification.AccountsNotification
 
@@ -14,4 +15,7 @@ data class AccountsState(
     val confirmationAccount: AccountItem? = null,
     val notification: AccountsNotification? = null,
     val markedAccountId: String? = null,
+    val isAddMenuOpen: Boolean = false,
+    val addSheet: AddSheet? = null,
+    val isCameraAccessRequested: Boolean = false,
 )
