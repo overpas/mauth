@@ -1,6 +1,6 @@
 # 0015. Scanner as a child of the accounts screen
 
-- Status: accepted
+- Status: superseded
 - Date: 2026-10-17
 - Feature: qr-code-account-scanning
 

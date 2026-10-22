@@ -28,8 +28,8 @@ permission handling, no `otpauth` parser, no duplicate check.
 - `:core:design` gets the Flatbird FabMenu, a general Sheet, a Banner with tones, the
   ScannerViewfinder overlay and the camera, qr-code and torch icons.
 - New `:feature:add:scan` (+ `tags`, `ui-test`) holds the scanner component, store and UI.
-- `:feature:accounts` gets an add store (menu, sheets, permission), hosts the scanner as a
-  Decompose child slot, and marks and announces the added account. No root navigation change.
+- `:feature:accounts` gets an add store (menu, sheets, permission), opens the scanner as a root
+  destination, and marks and announces the added account. No feature depends on another feature.
 
 ## Slices
 
@@ -75,15 +75,16 @@ permission handling, no `otpauth` parser, no duplicate check.
    `AccountsUiTest` cases (menu items, close, rationale and denied sheet texts and buttons). Code:
    `feature/accounts/.../add/` store, `AccountsState` fields, `AccountsUi` uses `FabMenu`, the two
    sheets and the permission launcher. Check: `./gradlew :feature:accounts:jvmTest`.
-8. Accounts: scanner slot and added account. Test: component test that `onAccountAdded(id)` closes
-   the slot, posts `AccountsNotification.AccountAdded`, and marks `id` until the notification
-   expires; UI test that the marked row is selected and "Account added" shows. Code: `SlotNavigation`
-   + `childSlot` (serializable config, back closes) in `DefaultAccountsComponent`, an internal
-   `ScanNavigator` implementation, `markedAccountId` in the list store, scroll to the marked row
-   with `BringIntoViewRequester` once it is in the list, `AccountsUi` draws the scan child full
-   screen. Check: `./gradlew :feature:accounts:jvmTest`.
-9. App wiring. Code: `AppGraphProviders` implements `ScanAppDependencies` (and `CameraAccess`
-   through `AccountsAppDependencies`), `settings.gradle.kts`, `shared` `api` + `export` of
+8. Accounts: scanner destination and added account. Test: root navigator tests that the scanner
+   closes, replaces itself with the manual screen, and gives the added account id to the accounts
+   screen, also after a restored stack; component test that the given id posts the notification and
+   marks the account until the notification expires; UI test that the marked row is selected and
+   "Account added" shows. Code: a root scanner destination and its navigator, an accounts navigator
+   method that opens it, an accounts component input for the added account id, the mark derived
+   from the notification, scroll to the marked row with `BringIntoViewRequester` once it is in the
+   list. Check: `./gradlew :feature:accounts:jvmTest :shared:jvmTest`.
+9. App wiring. Code: the app shell implements the app and root dependencies of the accounts and
+   scan features, `settings.gradle.kts`, `shared` `api` + `export` of
    `:feature:add:scan:tags`, `androidApp` androidTest deps on the scan `ui-test`, root uiTest fakes.
    Check: `./gradlew :shared:jvmTest` and `allTests`.
 10. E2E. Code: `AccountsPage` (Kotlin and Swift) gets menu methods; existing E2E tests that add an
