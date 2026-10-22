@@ -38,4 +38,14 @@ internal class RootAccountsNavigatorTest {
 
         assertIs<RootComponent.Child.AddManual>(actual)
     }
+
+    @Test
+    fun `navigateToScan brings Scan to front in RootNavigator`() {
+        sut.navigateToScan()
+        val actual = rootNavigator.stack.value
+            .active
+            .instance
+
+        assertIs<RootComponent.Child.Scan>(actual)
+    }
 }

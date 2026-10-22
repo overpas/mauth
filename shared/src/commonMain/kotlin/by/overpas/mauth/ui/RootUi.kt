@@ -7,6 +7,7 @@ import androidx.compose.ui.platform.testTag
 import by.overpas.mauth.RootComponent
 import by.overpas.mauth.feature.accounts.ui.AccountsUi
 import by.overpas.mauth.feature.add.manual.ui.AddManualUi
+import by.overpas.mauth.feature.add.scan.ui.ScanUi
 import com.arkivanov.decompose.extensions.compose.stack.Children
 
 @Composable
@@ -28,6 +29,13 @@ fun RootUi(
 
             is RootComponent.Child.AddManual -> {
                 AddManualUi(
+                    component = child.component,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+
+            is RootComponent.Child.Scan -> {
+                ScanUi(
                     component = child.component,
                     modifier = Modifier.fillMaxSize(),
                 )

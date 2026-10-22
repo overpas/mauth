@@ -2,9 +2,12 @@ package by.overpas.mauth
 
 import by.overpas.mauth.DefaultRootComponent.Config
 import by.overpas.mauth.di.RootGraphProviders
+import by.overpas.mauth.feature.accounts.AccountsComponent
 import com.arkivanov.decompose.ComponentContext
 
-internal class FakeDefaultRootChildFactory : RootChildFactory<Config> {
+internal class FakeDefaultRootChildFactory(
+    private val accountsComponent: AccountsComponent = FakeAccountsComponent(),
+) : RootChildFactory<Config> {
 
     override fun create(
         config: Config,
@@ -17,7 +20,11 @@ internal class FakeDefaultRootChildFactory : RootChildFactory<Config> {
             )
 
             is Config.Accounts -> RootComponent.Child.Accounts(
-                component = FakeAccountsComponent(),
+                component = accountsComponent,
+            )
+
+            is Config.Scan -> RootComponent.Child.Scan(
+                component = FakeScanComponent(navigator = rootGraphProviders.scanNavigator),
             )
         }
 

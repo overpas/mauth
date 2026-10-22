@@ -6,6 +6,7 @@ import by.overpas.mauth.RootNavigator
 import by.overpas.mauth.RootStackNavigator
 import by.overpas.mauth.feature.accounts.di.AccountsRootDependencies
 import by.overpas.mauth.feature.add.manual.di.AddManualRootDependencies
+import by.overpas.mauth.feature.add.scan.di.ScanRootDependencies
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.router.stack.StackNavigation
 import dev.zacsweers.metro.Provides
@@ -13,7 +14,8 @@ import dev.zacsweers.metro.SingleIn
 
 internal interface RootGraphProviders :
     AccountsRootDependencies,
-    AddManualRootDependencies {
+    AddManualRootDependencies,
+    ScanRootDependencies {
 
     @Provides
     @SingleIn(RootScope::class)

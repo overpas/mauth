@@ -4,18 +4,11 @@ import by.overpas.mauth.core.arch.componentSharing
 import by.overpas.mauth.core.arch.di.ComputationDispatcher
 import by.overpas.mauth.core.arch.instanceScope
 import by.overpas.mauth.feature.accounts.add.AccountAddStore
-import by.overpas.mauth.feature.accounts.add.AccountsAddIntents
 import by.overpas.mauth.feature.accounts.list.AccountListStore
 import by.overpas.mauth.feature.accounts.menu.AccountMenuStore
 import by.overpas.mauth.feature.accounts.notification.AccountNotificationStore
 import by.overpas.mauth.feature.accounts.notification.AccountsNotification
-import by.overpas.mauth.feature.add.scan.ScanComponent
 import com.arkivanov.decompose.ComponentContext
-import com.arkivanov.decompose.router.slot.ChildSlot
-import com.arkivanov.decompose.router.slot.SlotNavigation
-import com.arkivanov.decompose.router.slot.activate
-import com.arkivanov.decompose.router.slot.childSlot
-import com.arkivanov.decompose.value.Value
 import com.arkivanov.essenty.backhandler.BackCallback
 import com.arkivanov.essenty.lifecycle.doOnCreate
 import com.arkivanov.mvikotlin.core.instancekeeper.getStore
@@ -40,7 +33,7 @@ interface AccountsComponent :
 
     val state: StateFlow<AccountsState>
 
-    val scanSlot: Value<ChildSlot<*, ScanComponent>>
+    fun onAccountAdded(accountId: String)
 
     fun interface Factory {
 
@@ -52,13 +45,9 @@ interface AccountsComponent :
 internal class DefaultAccountsComponent(
     @Assisted componentContext: ComponentContext,
     storeFactories: AccountsStoreFactories,
-    scanComponentFactory: ScanComponent.Factory,
     private val navigator: AccountsNavigator,
     @ComputationDispatcher computationDispatcher: CoroutineDispatcher,
 ) : AccountsComponent,
-    AccountsAddComponent by AccountsAddIntents(
-        send = componentContext.instanceKeeper.getStore { storeFactories.add.create(autoInit = true) }::accept,
-    ),
     ComponentContext by componentContext {
 
     private val listStore = instanceKeeper.getStore {
@@ -77,24 +66,7 @@ internal class DefaultAccountsComponent(
         storeFactories.add.create(autoInit = true)
     }
 
-    private val scanNavigation = SlotNavigation<AccountsScanConfig>()
-
-    private val scanNavigator = AccountsScanNavigator(
-        scanNavigation = scanNavigation,
-        onAccountAdded = { accountId ->
-            notificationStore.accept(AccountNotificationStore.Intent.Post(AccountsNotification.AccountAdded(accountId)))
-        },
-        navigateToAddManually = navigator::navigateToAddManually,
-    )
-
     private val closeAddMenuCallback = BackCallback(isEnabled = false) { onNewAccountMenuDismiss() }
-
-    override val scanSlot: Value<ChildSlot<*, ScanComponent>> = childSlot(
-        source = scanNavigation,
-        serializer = AccountsScanConfig.serializer(),
-        handleBackButton = false,
-        childFactory = { _, childContext -> scanComponentFactory.create(childContext, scanNavigator) },
-    )
 
     override val state: StateFlow<AccountsState> =
         combine(
@@ -164,7 +136,7 @@ internal class DefaultAccountsComponent(
             }
 
             AccountAddStore.Label.OpenScanner -> {
-                scanNavigation.activate(AccountsScanConfig)
+                navigator.navigateToScan()
             }
         }
     }
@@ -207,6 +179,42 @@ internal class DefaultAccountsComponent(
 
     override fun onClear() {
         listStore.accept(AccountListStore.Intent.OnSearchClear)
+    }
+
+    override fun onNewAccountClick() {
+        addStore.accept(AccountAddStore.Intent.OnAddButtonClick)
+    }
+
+    override fun onNewAccountMenuDismiss() {
+        addStore.accept(AccountAddStore.Intent.OnAddMenuDismiss)
+    }
+
+    override fun onScanClick() {
+        addStore.accept(AccountAddStore.Intent.OnScanClick)
+    }
+
+    override fun onEnterManuallyClick() {
+        addStore.accept(AccountAddStore.Intent.OnEnterManuallyClick)
+    }
+
+    override fun onCameraSheetDismiss() {
+        addStore.accept(AccountAddStore.Intent.OnCameraSheetDismiss)
+    }
+
+    override fun onUseCameraClick() {
+        addStore.accept(AccountAddStore.Intent.OnUseCameraClick)
+    }
+
+    override fun onCameraAccessResult(isGranted: Boolean) {
+        addStore.accept(AccountAddStore.Intent.OnCameraAccessResult(isGranted))
+    }
+
+    override fun onOpenSettingsClick() {
+        addStore.accept(AccountAddStore.Intent.OnOpenSettingsClick)
+    }
+
+    override fun onAccountAdded(accountId: String) {
+        notificationStore.accept(AccountNotificationStore.Intent.Post(AccountsNotification.AccountAdded(accountId)))
     }
 
     @AssistedFactory

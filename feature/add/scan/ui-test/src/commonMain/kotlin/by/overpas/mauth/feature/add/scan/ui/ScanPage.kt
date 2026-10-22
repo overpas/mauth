@@ -42,10 +42,6 @@ object ScanPage {
         rootContainer.assertIsDisplayed()
     }
 
-    fun assertRootContainerDoesNotExist() {
-        rootContainer.assertDoesNotExist()
-    }
-
     fun assertRootContainerDoesNotExistAfterCodeRead() {
         rootContainer.withTimeout(CAMERA_READ_TIMEOUT_MILLIS).assertDoesNotExist()
     }

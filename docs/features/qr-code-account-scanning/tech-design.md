@@ -13,7 +13,7 @@ the E2E builds have no test seam. The Android emulator camera can show an image 
 
 - Modules: new `:core:camera` (`kmp-compose-lib`) with CameraX and ZXing core in `androidMain`
   and AVFoundation through Kotlin/Native in `iosMain`; new `:feature:add:scan` with its `tags` and
-  `ui-test` modules. `:feature:accounts` depends on `:feature:add:scan`.
+  `ui-test` modules. No feature depends on another feature.
 - Data: `:core:otp` gets `OtpAuthUriParser`, a pure parser with a sealed result (the account
   fields without an id, or not an account). `:core:db` gets the query `countOtpEntriesBySecret`
   and `OtpDb.hasSecret(secret)`. No schema change and no migration.
@@ -37,15 +37,15 @@ the E2E builds have no test seam. The Android emulator camera can show an image 
   publishes the labels to request the permission, open the scanner and open the manual screen.
   The scan store holds the banner (none, not an account, duplicate with issuer and name, camera
   error, save failed), the torch state, the torch availability, the last read text and a saving
-  flag. The list store holds the marked account id, which ends with the "Account added"
-  notification.
-- Navigation: the scanner is a `childSlot` of the accounts component (ADR 0015). Its config is
-  serializable and back closes it. An internal `ScanNavigator` implementation in accounts closes
-  the slot and then marks the new account, opens the manual screen through `AccountsNavigator`,
-  or only closes. The root navigation does not change.
-- DI: `AccountsGraph` creates the scan graph from `ScanAppDependencies`, which `AppGraphProviders`
-  implements. `CameraAccess` reaches the accounts and scan stores through their app dependencies.
-  No new AppScope graph.
+  flag. The marked account id comes from the "Account added" notification and ends with it.
+- Navigation: the scanner is a root destination, equal to the accounts and manual screens. The
+  accounts screen opens it through its navigator when the camera access is on. The root implements
+  the scanner navigator: close and back pop the scanner, "Enter manually" replaces it with the
+  manual screen, and a saved account pops it and then gives the account id to the accounts screen.
+  The root config is serializable, so an open scanner comes back after process death.
+- DI: each feature graph takes its own app and root dependencies, which the app shell implements.
+  `CameraAccess` reaches the accounts and scan stores through their app dependencies. No new
+  AppScope graph.
 - Tests: handler and parser tests in `commonTest`; Compose UI tests drive camera events through
   the scan component callbacks. E2E covers the real paths only (ADR 0016). On Android the E2E script
   boots its own emulator, whose back camera shows a QR image of a test account. The
@@ -64,7 +64,7 @@ the E2E builds have no test seam. The Android emulator camera can show an image 
 ## Decisions
 
 - [0014. QR camera in a core module](../../decisions/0014-qr-camera-module.md)
-- [0015. Scanner as a child of the accounts screen](../../decisions/0015-scanner-as-accounts-child.md)
+- [0015. Scanner as a child of the accounts screen](../../decisions/0015-scanner-as-accounts-child.md) (superseded)
 - [0016. Camera access as a service, the prompt as a UI launcher](../../decisions/0016-camera-access-service-and-ui-launcher.md)
 
 ## Risks

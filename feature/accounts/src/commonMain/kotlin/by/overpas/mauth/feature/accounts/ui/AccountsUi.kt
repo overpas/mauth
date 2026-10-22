@@ -30,7 +30,6 @@ import by.overpas.mauth.core.design.ui.FlatbirdScreen
 import by.overpas.mauth.core.design.ui.FlatbirdToast
 import by.overpas.mauth.core.design.ui.FloatingActionButtonDefaults
 import by.overpas.mauth.core.design.ui.SearchField
-import by.overpas.mauth.core.design.ui.blockPointerInput
 import by.overpas.mauth.core.strings.Res
 import by.overpas.mauth.core.strings.accounts_bar_search_description
 import by.overpas.mauth.core.strings.accounts_search_clear_description
@@ -38,8 +37,6 @@ import by.overpas.mauth.core.strings.accounts_search_field_placeholder
 import by.overpas.mauth.core.strings.accounts_title
 import by.overpas.mauth.feature.accounts.AccountsComponent
 import by.overpas.mauth.feature.accounts.AccountsState
-import by.overpas.mauth.feature.add.scan.ui.ScanUi
-import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import by.overpas.mauth.core.design.Res as DesignRes
@@ -50,42 +47,33 @@ fun AccountsUi(
     modifier: Modifier = Modifier,
 ) {
     val state by component.state.collectAsStateWithLifecycle()
-    val scanSlot by component.scanSlot.subscribeAsState()
     val requestCameraAccess = rememberCameraAccessRequest(onResult = component::onCameraAccessResult)
     LaunchedEffect(state.isCameraAccessRequested) {
         if (state.isCameraAccessRequested) {
             requestCameraAccess()
         }
     }
-    Box(modifier = modifier) {
-        AccountsContent(
-            state = state,
-            onAccountClick = component::onAccountClick,
-            onAccountLongClick = component::onAccountLongClick,
-            onAddClick = component::onNewAccountClick,
-            onAddMenuDismiss = component::onNewAccountMenuDismiss,
-            onScanClick = component::onScanClick,
-            onEnterManuallyClick = component::onEnterManuallyClick,
-            onCameraSheetDismiss = component::onCameraSheetDismiss,
-            onUseCameraClick = component::onUseCameraClick,
-            onOpenSettingsClick = component::onOpenSettingsClick,
-            onQueryChange = component::onQueryChange,
-            onClear = component::onClear,
-            onMenuDismiss = component::onDismiss,
-            onNextCodeClick = component::onNextCodeClick,
-            onEditClick = component::onEditClick,
-            onRemoveClick = component::onRemoveClick,
-            onRemoveConfirm = component::onRemoveConfirm,
-            onRemoveCancel = component::onRemoveCancel,
-            modifier = Modifier.fillMaxSize(),
-        )
-        scanSlot.child?.let { child ->
-            ScanUi(
-                component = child.instance,
-                modifier = Modifier.fillMaxSize().blockPointerInput(),
-            )
-        }
-    }
+    AccountsContent(
+        state = state,
+        onAccountClick = component::onAccountClick,
+        onAccountLongClick = component::onAccountLongClick,
+        onAddClick = component::onNewAccountClick,
+        onAddMenuDismiss = component::onNewAccountMenuDismiss,
+        onScanClick = component::onScanClick,
+        onEnterManuallyClick = component::onEnterManuallyClick,
+        onCameraSheetDismiss = component::onCameraSheetDismiss,
+        onUseCameraClick = component::onUseCameraClick,
+        onOpenSettingsClick = component::onOpenSettingsClick,
+        onQueryChange = component::onQueryChange,
+        onClear = component::onClear,
+        onMenuDismiss = component::onDismiss,
+        onNextCodeClick = component::onNextCodeClick,
+        onEditClick = component::onEditClick,
+        onRemoveClick = component::onRemoveClick,
+        onRemoveConfirm = component::onRemoveConfirm,
+        onRemoveCancel = component::onRemoveCancel,
+        modifier = modifier,
+    )
 }
 
 @Composable

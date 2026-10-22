@@ -1,11 +1,14 @@
 package by.overpas.mauth.feature.accounts
 
 import androidx.compose.ui.test.ExperimentalTestApi
+import by.overpas.mauth.core.otp.HashingAlgorithm
+import by.overpas.mauth.core.otp.OtpInfo
+import by.overpas.mauth.core.otp.Secret
+import by.overpas.mauth.core.otp.TotpConfig
 import by.overpas.mauth.core.platform.CameraAccessStatus
 import by.overpas.mauth.core.ui.test.ComposeUiTestBase
 import by.overpas.mauth.feature.accounts.di.AccountsGraph
 import by.overpas.mauth.feature.accounts.ui.AccountsPage
-import by.overpas.mauth.feature.add.scan.ui.ScanPage
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.lifecycle.Lifecycle
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
@@ -14,6 +17,7 @@ import dev.zacsweers.metro.createGraphFactory
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalTestApi::class)
 class AccountsAddUiTest : ComposeUiTestBase() {
@@ -457,54 +461,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
         }
 
     @Test
-    fun scannerOpensAtOnceWhenTheCameraAccessIsOn() =
-        runUltronUiTest {
-            val component = createGraphFactory<AccountsGraph.Factory>()
-                .create(
-                    dependencies = FakeAccountsAppDependencies(
-                        cameraAccess = FakeCameraAccess(CameraAccessStatus.Granted, isSupported = true),
-                    ),
-                    rootDependencies = FakeAccountsRootDependencies(),
-                )
-                .componentFactory
-                .create(componentContext)
-
-            with(AccountsPage) {
-                setContent(component)
-
-                clickAddButton()
-                clickAddMenuScanItem()
-
-                ScanPage.assertRootContainerIsDisplayed()
-            }
-        }
-
-    @Test
-    fun closeButtonOfTheScannerReturnsToTheAccounts() =
-        runUltronUiTest {
-            val component = createGraphFactory<AccountsGraph.Factory>()
-                .create(
-                    dependencies = FakeAccountsAppDependencies(
-                        cameraAccess = FakeCameraAccess(CameraAccessStatus.Granted, isSupported = true),
-                    ),
-                    rootDependencies = FakeAccountsRootDependencies(),
-                )
-                .componentFactory
-                .create(componentContext)
-
-            with(AccountsPage) {
-                setContent(component)
-
-                clickAddButton()
-                clickAddMenuScanItem()
-                ScanPage.clickCloseButton()
-
-                ScanPage.assertRootContainerDoesNotExist()
-            }
-        }
-
-    @Test
-    fun enterManuallyOfTheScannerNavigatesToTheAddScreen() =
+    fun scanMenuItemNavigatesToTheScannerWhenTheCameraAccessIsOn() =
         runUltronUiTest {
             val navigator = FakeAccountsNavigator()
             val component = createGraphFactory<AccountsGraph.Factory>()
@@ -522,10 +479,9 @@ class AccountsAddUiTest : ComposeUiTestBase() {
 
                 clickAddButton()
                 clickAddMenuScanItem()
-                ScanPage.clickEnterManuallyButton()
-                waitUntil { navigator.isNavigateToAddManuallyCalled }
+                waitUntil { navigator.isNavigateToScanCalled }
 
-                assertTrue(navigator.isNavigateToAddManuallyCalled)
+                assertTrue(navigator.isNavigateToScanCalled)
             }
         }
 
@@ -534,9 +490,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
         runUltronUiTest {
             val component = createGraphFactory<AccountsGraph.Factory>()
                 .create(
-                    dependencies = FakeAccountsAppDependencies(
-                        cameraAccess = FakeCameraAccess(CameraAccessStatus.Granted, isSupported = true),
-                    ),
+                    dependencies = FakeAccountsAppDependencies(),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
                 .componentFactory
@@ -545,11 +499,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
             with(AccountsPage) {
                 setContent(component)
 
-                clickAddButton()
-                clickAddMenuScanItem()
-                ScanPage.assertRootContainerIsDisplayed()
-                val scanComponent = checkNotNull(component.scanSlot.value.child).instance
-                scanComponent.onCodeRead("otpauth://totp/GitHub:octocat?secret=JBSWY3DPEHPK3PXP")
+                component.onAccountAdded("github-id")
 
                 assertToastTextEquals("Account added")
             }
@@ -561,7 +511,21 @@ class AccountsAddUiTest : ComposeUiTestBase() {
             val component = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
-                        cameraAccess = FakeCameraAccess(CameraAccessStatus.Granted, isSupported = true),
+                        otpDb = FakeOtpDb(
+                            listOf(
+                                OtpInfo(
+                                    id = "github-id",
+                                    name = "octocat@example.com",
+                                    issuer = "GitHub",
+                                    config = TotpConfig(
+                                        hashingAlgorithm = HashingAlgorithm.SHA1,
+                                        digits = 6,
+                                        secret = Secret("Hello, world!".encodeToByteArray()),
+                                        period = 30.seconds,
+                                    ),
+                                ),
+                            ),
+                        ),
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
@@ -571,11 +535,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
             with(AccountsPage) {
                 setContent(component)
 
-                clickAddButton()
-                clickAddMenuScanItem()
-                ScanPage.assertRootContainerIsDisplayed()
-                val scanComponent = checkNotNull(component.scanSlot.value.child).instance
-                scanComponent.onCodeRead("otpauth://totp/GitHub:octocat?secret=JBSWY3DPEHPK3PXP")
+                component.onAccountAdded("github-id")
 
                 assertFirstAccountIsMarked()
             }

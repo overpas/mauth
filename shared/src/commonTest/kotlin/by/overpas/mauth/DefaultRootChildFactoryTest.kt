@@ -24,11 +24,15 @@ internal class DefaultRootChildFactoryTest {
     private val addManualChild = RootComponent.Child.AddManual(
         component = FakeAddManualComponent(),
     )
+    private val scanChild = RootComponent.Child.Scan(
+        component = FakeScanComponent(navigator = rootGraphProviders.scanNavigator),
+    )
 
     private val sut = DefaultRootChildFactory(
         childBuilders = mapOf(
             Config.Accounts::class to RootChildBuilder { _, _ -> accountsChild },
             Config.AddManual::class to RootChildBuilder { _, _ -> addManualChild },
+            Config.Scan::class to RootChildBuilder { _, _ -> scanChild },
         ),
     )
 
@@ -52,6 +56,17 @@ internal class DefaultRootChildFactoryTest {
         )
 
         assertSame(addManualChild, actual)
+    }
+
+    @Test
+    fun `Scan config builds the scan child`() {
+        val actual = sut.create(
+            config = Config.Scan,
+            componentContext = DefaultComponentContext(LifecycleRegistry()),
+            rootGraphProviders = rootGraphProviders,
+        )
+
+        assertSame(scanChild, actual)
     }
 
     @Test
