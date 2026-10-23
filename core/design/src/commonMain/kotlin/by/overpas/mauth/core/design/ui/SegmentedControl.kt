@@ -37,10 +37,10 @@ fun <T> SegmentedControl(
     selected: T,
     onSelect: (T) -> Unit,
     label: String,
-    optionText: @Composable (T) -> String,
     optionTag: (T) -> String,
     modifier: Modifier = Modifier,
     hint: String? = null,
+    optionText: @Composable (T) -> String,
 ) {
     val colors = FlatbirdTheme.colors
     Column(

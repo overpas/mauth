@@ -29,8 +29,8 @@ fun <T : Any> EnumDropdownField(
     menuTag: String,
     itemTag: (T) -> String,
     modifier: Modifier = Modifier,
-    toText: @Composable (T) -> String = { it.toString() },
     onSelectItem: (T) -> Unit = {},
+    toText: @Composable (T) -> String = { it.toString() },
 ) {
     var isExpanded by remember { mutableStateOf(false) }
     val iconRotation by animateFloatAsState(if (isExpanded) 180f else 0f)

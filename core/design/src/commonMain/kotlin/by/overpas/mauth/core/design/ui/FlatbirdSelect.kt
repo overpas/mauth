@@ -36,10 +36,10 @@ fun <T> FlatbirdSelect(
     selected: T,
     onSelect: (T) -> Unit,
     label: String,
-    optionText: @Composable (T) -> String,
     fieldTag: String,
     optionTag: (T) -> String,
     modifier: Modifier = Modifier,
+    optionText: @Composable (T) -> String,
 ) {
     val colors = FlatbirdTheme.colors
     val shape = FlatbirdTheme.shapes.medium

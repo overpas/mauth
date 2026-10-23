@@ -31,7 +31,7 @@ fun EmptyState(
     icon: DrawableResource,
     modifier: Modifier = Modifier,
     titleMaxLines: Int = Int.MAX_VALUE,
-    action: (@Composable () -> Unit)? = null,
+    content: (@Composable () -> Unit)? = null,
 ) {
     val frameColor = FlatbirdTheme.colors.lineStrong
     Column(
@@ -67,9 +67,9 @@ fun EmptyState(
             tone = FlatbirdTone.Secondary,
             textAlign = TextAlign.Center,
         )
-        if (action != null) {
+        if (content != null) {
             Box(modifier = Modifier.padding(top = Dimens.space3).widthIn(max = DescriptionMaxWidth)) {
-                action()
+                content()
             }
         }
     }

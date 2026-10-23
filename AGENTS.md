@@ -45,6 +45,7 @@
 
 ```shell
 ./gradlew detekt # runs automatically on pre-commit
+./gradlew lint # android lint, all checks on, warnings are errors
 ```
 
 ### L2: Unit tests

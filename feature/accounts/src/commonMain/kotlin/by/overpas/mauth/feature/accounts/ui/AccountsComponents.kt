@@ -165,7 +165,7 @@ private fun NoMatchState(
         icon = DesignRes.drawable.ic_search,
         modifier = modifier.testTag(AccountsTags.NO_MATCH_STATE),
         titleMaxLines = 1,
-        action = {
+        content = {
             FlatbirdButton(
                 text = stringResource(Res.string.accounts_no_match_clear_label),
                 onClick = onClear,

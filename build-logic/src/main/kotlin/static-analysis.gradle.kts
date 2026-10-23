@@ -1,5 +1,9 @@
+import com.android.build.api.dsl.ApplicationExtension
+import com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryExtension
+import com.android.build.api.dsl.Lint
 import dev.detekt.gradle.Detekt
 import org.gradle.accessors.dm.LibrariesForLibs
+import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 
 plugins {
     id("dev.detekt")
@@ -46,4 +50,31 @@ typeResolutionTasks.configureEach {
 
 tasks.named("detekt") {
     dependsOn(typeResolutionTasks)
+}
+
+val lintConfigFile = rootProject.layout.projectDirectory.file("config/lint/lint.xml").asFile
+
+val allLintChecks: Lint.() -> Unit = {
+    checkAllWarnings = true
+    warningsAsErrors = true
+    abortOnError = true
+    checkTestSources = true
+    explainIssues = true
+    lintConfig = lintConfigFile
+}
+
+plugins.withId("com.android.application") {
+    extensions.configure<ApplicationExtension> {
+        lint(allLintChecks)
+    }
+}
+
+plugins.withId("com.android.kotlin.multiplatform.library") {
+    apply(plugin = "com.android.lint")
+    extensions.configure<Lint>(allLintChecks)
+    extensions.configure<KotlinMultiplatformExtension> {
+        extensions.configure<KotlinMultiplatformAndroidLibraryExtension> {
+            lint(allLintChecks)
+        }
+    }
 }

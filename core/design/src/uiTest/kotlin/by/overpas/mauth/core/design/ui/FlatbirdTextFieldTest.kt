@@ -175,7 +175,7 @@ class FlatbirdTextFieldTest : ComposeUiTestBase() {
                         label = "Secret key",
                         fieldTag = "field",
                         errorTag = "error",
-                        trailing = { FlatbirdText(text = "eye", modifier = Modifier.testTag("trailing")) },
+                        content = { FlatbirdText(text = "eye", modifier = Modifier.testTag("trailing")) },
                     )
                 }
             }

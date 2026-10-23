@@ -209,9 +209,9 @@ internal fun SaveErrorCallout(
 @Preview
 @Composable
 internal fun TypeControl(
+    modifier: Modifier = Modifier,
     selected: OtpType = OtpType.TOTP,
     onSelect: (OtpType) -> Unit = {},
-    modifier: Modifier = Modifier,
 ) {
     SegmentedControl(
         options = OtpType.entries,
@@ -228,9 +228,9 @@ internal fun TypeControl(
 @Preview
 @Composable
 internal fun HashingAlgorithmControl(
+    modifier: Modifier = Modifier,
     selected: HashingAlgorithm = HashingAlgorithm.SHA1,
     onSelect: (HashingAlgorithm) -> Unit = {},
-    modifier: Modifier = Modifier,
 ) {
     SegmentedControl(
         options = HashingAlgorithm.entries,
@@ -246,9 +246,9 @@ internal fun HashingAlgorithmControl(
 @Preview
 @Composable
 internal fun DigitsField(
+    modifier: Modifier = Modifier,
     selected: Int = 6,
     onSelect: (Int) -> Unit = {},
-    modifier: Modifier = Modifier,
 ) {
     FlatbirdSelect(
         options = ALLOWED_DIGITS,
@@ -265,9 +265,9 @@ internal fun DigitsField(
 @Preview
 @Composable
 internal fun PeriodField(
+    modifier: Modifier = Modifier,
     selected: Duration = 30.seconds,
     onSelect: (Duration) -> Unit = {},
-    modifier: Modifier = Modifier,
 ) {
     FlatbirdSelect(
         options = ALLOWED_PERIODS,
@@ -284,10 +284,10 @@ internal fun PeriodField(
 @Preview
 @Composable
 internal fun NameField(
+    modifier: Modifier = Modifier,
     value: String = "name",
     error: NameError? = null,
     onValueChange: (String) -> Unit = {},
-    modifier: Modifier = Modifier,
 ) {
     FlatbirdTextField(
         value = value,
@@ -305,9 +305,9 @@ internal fun NameField(
 @Preview
 @Composable
 internal fun IssuerField(
+    modifier: Modifier = Modifier,
     value: String = "issuer",
     onValueChange: (String) -> Unit = {},
-    modifier: Modifier = Modifier,
 ) {
     FlatbirdTextField(
         value = value,
@@ -323,12 +323,12 @@ internal fun IssuerField(
 @Preview
 @Composable
 internal fun SecretField(
+    modifier: Modifier = Modifier,
     value: String = "secret",
     error: SecretError? = null,
     isRevealed: Boolean = false,
     onValueChange: (String) -> Unit = {},
     onRevealClick: () -> Unit = {},
-    modifier: Modifier = Modifier,
 ) {
     FlatbirdTextField(
         value = value,
@@ -341,7 +341,7 @@ internal fun SecretField(
         placeholder = stringResource(Res.string.add_manual_secret_placeholder),
         hint = stringResource(Res.string.add_manual_secret_hint),
         error = error?.text,
-        trailing = {
+        content = {
             FlatbirdIconButton(
                 icon = if (isRevealed) DesignRes.drawable.ic_eye_off else DesignRes.drawable.ic_eye,
                 contentDescription = stringResource(
@@ -362,9 +362,9 @@ internal fun SecretField(
 @Preview
 @Composable
 internal fun NoteField(
+    modifier: Modifier = Modifier,
     value: String = "note",
     onValueChange: (String) -> Unit = {},
-    modifier: Modifier = Modifier,
 ) {
     FlatbirdTextField(
         value = value,
@@ -380,9 +380,9 @@ internal fun NoteField(
 @Preview
 @Composable
 internal fun CounterField(
+    modifier: Modifier = Modifier,
     value: Long = 0L,
     onValueChange: (Long) -> Unit = {},
-    modifier: Modifier = Modifier,
 ) {
     FlatbirdTextField(
         value = value.toString(),
