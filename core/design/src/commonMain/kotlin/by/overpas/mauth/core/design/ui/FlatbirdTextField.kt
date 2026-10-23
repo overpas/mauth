@@ -41,7 +41,7 @@ fun FlatbirdTextField(
     hint: String? = null,
     error: String? = null,
     imeAction: ImeAction = ImeAction.Next,
-    trailing: (@Composable () -> Unit)? = null,
+    content: (@Composable () -> Unit)? = null,
 ) {
     val colors = FlatbirdTheme.colors
     val shape = FlatbirdTheme.shapes.medium
@@ -63,7 +63,7 @@ fun FlatbirdTextField(
                 .clip(shape)
                 .background(colors.surfaceRaised)
                 .border(Dimens.hairline, borderColor, shape)
-                .padding(start = Dimens.space4, end = if (trailing == null) Dimens.space4 else Dimens.space1),
+                .padding(start = Dimens.space4, end = if (content == null) Dimens.space4 else Dimens.space1),
             horizontalArrangement = Arrangement.spacedBy(Dimens.space2),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -101,7 +101,7 @@ fun FlatbirdTextField(
                     }
                 },
             )
-            trailing?.invoke()
+            content?.invoke()
         }
         if (error != null) {
             FlatbirdFieldError(text = error, textTag = errorTag)

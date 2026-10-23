@@ -2,6 +2,7 @@ package by.overpas.mauth.core.camera
 
 import android.graphics.Rect
 import android.media.Image
+import androidx.camera.core.ExperimentalGetImage
 import androidx.camera.core.ImageInfo
 import androidx.camera.core.ImageProxy
 import java.nio.ByteBuffer
@@ -50,6 +51,7 @@ internal class FakeImageProxy(
     override fun getImageInfo(): ImageInfo =
         error("not needed")
 
+    @ExperimentalGetImage
     override fun getImage(): Image? =
         null
 }

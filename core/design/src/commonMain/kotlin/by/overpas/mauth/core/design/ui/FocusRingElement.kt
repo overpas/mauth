@@ -3,6 +3,7 @@ package by.overpas.mauth.core.design.ui
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.platform.InspectorInfo
 
 internal class FocusRingElement(
     private val color: Color,
@@ -14,6 +15,12 @@ internal class FocusRingElement(
 
     override fun update(node: FocusRingNode) {
         node.update(color = color, shape = shape)
+    }
+
+    override fun InspectorInfo.inspectableProperties() {
+        name = "focusRing"
+        properties["color"] = color
+        properties["shape"] = shape
     }
 
     override fun equals(other: Any?): Boolean =

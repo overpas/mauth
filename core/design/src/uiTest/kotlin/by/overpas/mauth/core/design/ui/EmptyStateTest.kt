@@ -34,7 +34,7 @@ class EmptyStateTest : ComposeUiTestBase() {
                         title = "No accounts match",
                         description = "Search looks at the site.",
                         icon = Res.drawable.ic_key,
-                        action = {
+                        content = {
                             FlatbirdButton(text = "Clear search", onClick = {})
                         },
                     )
