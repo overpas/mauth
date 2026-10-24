@@ -1,4 +1,4 @@
-package by.overpas.mauth.e2e.camera
+package by.overpas.mauth.e2e
 
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
@@ -13,7 +13,7 @@ private const val RELAY_TIMEOUT_MILLIS = 10_000L
 
 object BackCamera {
 
-    const val DEFAULT_IMAGE = "back.png"
+    const val DEFAULT_IMAGE = "default"
 
     fun show(image: String) {
         val request = UUID.randomUUID().toString()
@@ -22,7 +22,11 @@ object BackCamera {
         val reply = generateSequence { readRelayReply() }
             .onEach { SystemClock.sleep(RELAY_POLL_MILLIS) }
             .first { it.startsWith("$request:") || SystemClock.uptimeMillis() >= deadline }
-        check(reply == "$request:shown") { "The camera relay did not show $image: ${reply.ifEmpty { "no reply" }}" }
+        check(reply == "$request:shown") {
+            val outcome = reply.takeIf { it.startsWith("$request:") }
+                ?: "no reply, run the tests with scripts/android-e2e-test.sh"
+            "The camera relay did not show $image: $outcome"
+        }
     }
 
     private fun readRelayReply(): String =

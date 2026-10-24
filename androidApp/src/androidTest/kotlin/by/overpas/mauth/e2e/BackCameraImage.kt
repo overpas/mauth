@@ -1,4 +1,4 @@
-package by.overpas.mauth.e2e.camera
+package by.overpas.mauth.e2e
 
 import org.junit.rules.ExternalResource
 

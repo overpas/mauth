@@ -1,4 +1,4 @@
-package by.overpas.mauth.e2e.camera
+package by.overpas.mauth.e2e
 
 import android.Manifest
 import androidx.compose.ui.test.ExperimentalTestApi

@@ -85,13 +85,29 @@ directory, never into `~/.android/avd`, boots it headless on port 5584 without a
 keyboard, spell check, autofill, heads-up notifications, error dialogs, package verifier and lock
 screen, and powers it off after the Allure pull. `E2E_SYSTEM_IMAGE` (sdkmanager id, default
 `system-images;android-36.1;google_apis_playstore;<host abi>`), `E2E_CAMERA_IMAGE`,
-`E2E_EMULATOR_PORT`, `E2E_AVD_HOME` and `BOOT_TIMEOUT` change it, and `ANDROID_SERIAL` runs on that
+`E2E_EMULATOR_PORT`, `E2E_GRPC_PORT` (default the emulator port + 3000), `E2E_AVD_HOME` and
+`BOOT_TIMEOUT` change it, and `ANDROID_SERIAL` runs on that
 device as it is. Delete the AVD (about 2.5 GB) with `rm -rf "$(git rev-parse --git-common-dir)/e2e-avd"`.
 
 The back camera shows `E2E_CAMERA_IMAGE` (PNG or JPEG) or the app's own
 `androidApp/src/androidTest/camera/back.png`, if any, through `-camera-back environment`, because
 the plain `imagefile:` mode gives the guest no back camera. Only the left 3:4 part of a centred 4:3 landscape crop of the image reaches the
 camera, about x 0–500, y 270–930 of a 900x1200 image, so keep the code inside it.
+
+A test chooses another image from `androidApp/src/androidTest/camera/` by its file name with a rule:
+
+```kotlin
+@get:Rule
+val backCameraImage = BackCameraImage("switch-b.png")
+```
+
+The rule logs a request that the script's camera relay (`scripts/android-camera-relay.sh`) serves
+through the emulator gRPC endpoint, and it returns once the camera shows the image; after the test
+it shows the boot image again (the reserved name `default`). The relay needs an emulator that booted
+with an `environment.ini`, so the rule fails on a physical device. Give each QR image a secret that
+no other test uses: the scanner rejects a secret that a leftover account already has. The iOS
+simulator has no camera, so these tests have no iOS counterpart. Findings and timings:
+`docs/investigations/emulator-camera-per-test.md`.
 
 Name each phase of a test with `step("…") { }` from `:core:ui-test`, not Ultron's: with the
 instrumentation argument `stepScreenshots=true` it waits for Compose idle and a still screen and

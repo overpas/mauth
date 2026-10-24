@@ -2,6 +2,7 @@
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/device-lock.sh"
 source "$(dirname "${BASH_SOURCE[0]}")/android-emulator.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/android-camera-relay.sh"
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 APP_DIR="${APP_DIR:-.}"
@@ -13,12 +14,15 @@ else
 fi
 RESULTS_DIR="$ROOT_DIR/$APP_DIR/.allure/android/results"
 REPORTS_DIR="$ROOT_DIR/$APP_DIR/.allure/android/reports"
+CAMERA_DIR="$ROOT_DIR/$APP_DIR/androidApp/src/androidTest/camera"
 
 cd "$ROOT_DIR" || exit 1
 
 if [[ -z "${ANDROID_SERIAL:-}" ]]; then
-    trap 'stop_emulator; release_device_lock' EXIT
+    trap 'stop_camera_relay; stop_emulator; release_device_lock' EXIT
     start_emulator || exit 1
+else
+    trap 'stop_camera_relay' EXIT
 fi
 
 # Clear old allure artifacts
@@ -40,9 +44,13 @@ if [[ -n "$initial_boot_id" ]]; then
     done
     wait_for_boot || exit 1
 fi
+if [[ -d "$CAMERA_DIR" ]] && ! start_camera_relay "$CAMERA_DIR" "${E2E_GRPC_PORT:-$((E2E_EMULATOR_PORT + 3000))}"; then
+    echo "The camera relay did not start, so tests cannot choose a back camera image" >&2
+fi
 # Run tests
 ./gradlew "$GRADLE_PROJECT:connectedAndroidTest" -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true "$@"
 status=$?
+stop_camera_relay
 # Load allure artifacts
 adb exec-out run-as "$APP_ID" tar -c -C "/data/data/$APP_ID/files" allure-results | tar -x -C "$RESULTS_DIR" --strip-components=1
 # Generate allure report

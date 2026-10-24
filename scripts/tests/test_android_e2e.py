@@ -35,6 +35,11 @@ case "$*" in
     "shell pm clear "*) if [ -n "$ADB_CLEAR_FAILS" ]; then echo Failed; exit 1; fi ;;
     "shell getprop sys.boot_completed") echo 1 ;;
     "shell reboot -p" | "emu kill") : > "$FAKE_STATE/stopped" ;;
+    "emu avd grpc") if [ -e "$FAKE_STATE/grpc-running" ]; then echo 8584; fi ;;
+    "emu grpc "*) : > "$FAKE_STATE/grpc-running" ;;
+    "emu avd discoverypath") if [ -n "$FAKE_GRPC" ]; then echo "$FAKE_STATE/discovery.ini"; fi ;;
+    "emu avd path") echo "$E2E_AVD_HOME/e2e.avd" ;;
+    "shell date "*) echo "10-24 12:00:00.000" ;;
 esac
 exit 0
 """
@@ -56,6 +61,12 @@ _ANDROID = """#!/bin/sh
 echo "$*" > "$FAKE_STATE/android-arguments"
 mkdir -p "$FAKE_SDK/$FAKE_SYSTEM_IMAGE"
 : > "$FAKE_SDK/$FAKE_SYSTEM_IMAGE/system.img"
+"""
+
+_CURL = """#!/bin/sh
+echo "$*" >> "$FAKE_STATE/curl.log"
+cat > /dev/null
+printf '00000000020801' | xxd -r -p
 """
 
 _GRADLEW = """#!/bin/sh
@@ -85,12 +96,13 @@ class _Harness:
         self.bin = base / "bin"
         self.state.mkdir()
         (self.root / "scripts").mkdir(parents=True)
-        for script in ("android-e2e-test.sh", "android-emulator.sh", "device-lock.sh"):
+        for script in ("android-e2e-test.sh", "android-emulator.sh", "android-camera-relay.sh", "device-lock.sh"):
             shutil.copy2(_ROOT / "scripts" / script, self.root / "scripts")
         _executable(self.root / "gradlew", _GRADLEW)
         _executable(self.bin / "allure", "#!/bin/sh\nexit 0\n")
         _executable(self.bin / "xcrun", "#!/bin/sh\nexit 0\n")
         _executable(self.bin / "adb", _ADB)
+        _executable(self.bin / "curl", _CURL)
         _executable(self.sdk / "platform-tools/adb", _ADB)
         _executable(self.sdk / "emulator/emulator", _EMULATOR)
         (self.root / "local.properties").write_text(f"sdk.dir={self.sdk}\n", encoding="utf-8")
@@ -230,6 +242,37 @@ class ManagedEmulatorTests(unittest.TestCase):
             self.assertEqual(0, completed.returncode, completed.stderr)
             self.assertNotIn("-camera-back", harness.text("emulator-arguments"))
             self.assertFalse((harness.avd_home / "e2e.avd/environment.ini").exists())
+
+    def test_lets_the_tests_choose_a_camera_image_on_its_own_emulator(self):
+        with tempfile.TemporaryDirectory() as directory:
+            harness = _Harness(directory)
+            (harness.state / "discovery.ini").write_text("grpc.port=8584\ngrpc.token=secret-token\n", encoding="utf-8")
+
+            completed = harness.run(FAKE_GRPC="1")
+
+            commands = [line.split("|", 1)[1] for line in harness.lines("adb.log")]
+            self.assertEqual(0, completed.returncode, completed.stderr)
+            self.assertIn("emu grpc 8584", commands)
+            self.assertIn("logcat -v raw -T 10-24 12:00:00.000 -s E2eCamera:I", commands)
+
+    def test_runs_the_tests_when_the_camera_relay_does_not_start(self):
+        with tempfile.TemporaryDirectory() as directory:
+            harness = _Harness(directory)
+
+            completed = harness.run()
+
+            self.assertEqual(0, completed.returncode, completed.stderr)
+            self.assertIn("The camera relay did not start", completed.stderr)
+            self.assertEqual([":androidApp:connectedAndroidTest"], harness.lines("gradle.log"))
+
+    def test_starts_no_camera_relay_when_the_app_has_no_camera_images(self):
+        with tempfile.TemporaryDirectory() as directory:
+            harness = _Harness(directory)
+
+            harness.run(APP_DIR="sample", APP_ID="by.overpas.notes")
+
+            commands = [line.split("|", 1)[1] for line in harness.lines("adb.log")]
+            self.assertNotIn("emu avd grpc", commands)
 
     def test_fails_without_the_tests_when_the_given_camera_image_does_not_exist(self):
         with tempfile.TemporaryDirectory() as directory:

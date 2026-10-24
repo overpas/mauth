@@ -89,52 +89,51 @@ printf '\0\0\0\0\0' | curl -s --http2-prior-knowledge -X POST \
 
 ![Analysis frame of the grid image](emulator-camera-per-test/analysis-frame-grid.png)
 
-## Recommended design
+## Design, adopted
 
-1. **Images:** keep all images in `androidApp/src/androidTest/camera/`. A test names one by file
-   name. `back.png` stays the image at boot and the image between tests, so tests without a choice
-   keep working, and the AVD always boots with an `environment.ini`.
-2. **Script:** after `start_emulator`, `android-e2e-test.sh` calls
-   `start_camera_relay "$CAMERA_DIR"` and stops it in its `EXIT` trap. Start the relay only for the
-   emulator that the script owns, because the relay rewrites that AVD's `environment.ini`. With
-   `ANDROID_SERIAL`, a test that selects an image then fails fast with "no reply".
-3. **Test API:** a JUnit rule, `@get:Rule val backCameraImage = BackCameraImage("switch-b.png")`. It
-   shows the image in `before()`, before `runE2eTest` starts the activity, and restores `back.png`
+1. **Images:** all images are in `androidApp/src/androidTest/camera/`. A test names one by file
+   name. `back.png` (or `E2E_CAMERA_IMAGE`) stays the image at boot and between tests, so tests
+   without a choice keep working, and the AVD always boots with an `environment.ini`.
+2. **Script:** `android-e2e-test.sh` starts the relay right before the Gradle run, after the
+   `pm clear` reboot check, because a reboot ends the logcat stream. It starts the relay when the
+   app has a camera directory, on its own emulator and on an `ANDROID_SERIAL` emulator, and stops it
+   after the tests and in its `EXIT` trap. On stop the relay shows the boot image again, so an
+   `ANDROID_SERIAL` AVD gets its `environment.ini` back. If the relay cannot start, the script
+   prints a warning and runs the tests; a test that chooses an image then fails with "no reply".
+   The gRPC port is `E2E_GRPC_PORT`, default the emulator port + 3000.
+3. **Test API:** `@get:Rule val backCameraImage = BackCameraImage("switch-b.png")` in
+   `androidApp/src/androidTest/kotlin/by/overpas/mauth/e2e/`. It shows the image in `before()`,
+   before `runE2eTest` starts the activity, and requests the reserved name `default` (the boot image)
    in `after()`. Because no old frame arrives after the acknowledgement, the rule needs no wait.
-4. **Test data:** give every QR image its own secret. The duplicate check uses the secret, and the
+   `SelectedCameraImageE2eTest` is the first user.
+4. **Test data:** every QR image has its own secret. The duplicate check uses the secret, and the
    database survives between tests. The first mixed run failed because five E2E tests leave
    accounts with `JBSWY3DPEHPK3PXP`, which the first `switch-b.png` also used.
+
+Tests: `scripts/tests/test_android_camera_relay.py` covers the relay with a fake `adb` and `curl`;
+`scripts/tests/test_android_e2e.py` covers the wiring. Run them with
+`python3 -m unittest scripts/tests/test_android_camera_relay.py scripts/tests/test_android_e2e.py`.
 
 Open points:
 
 - `VirtualSceneService` is in the `incubating` package and can change in a later emulator.
   `EmulatorController/setEnvironment` is the fallback; it needs a small protobuf encoder in bash.
 - The relay depends on the discovery file. If a sandbox blocks
-  `~/Library/Caches/TemporaryItems/avd/running/`, the relay stops with an error.
-- The iOS E2E tests are not covered. A same-named scenario on iOS needs its own mechanism.
-- To adopt the design: move `BackCamera` and `BackCameraImage` into the regular `androidTest`
-  sources, start the relay from `android-e2e-test.sh`, add tests for the relay in `scripts/tests/`
-  (fake `adb` and `curl`, as `test_android_e2e.py` does), and update the testing conventions.
+  `~/Library/Caches/TemporaryItems/avd/running/`, the relay does not start.
+- The iOS simulator has no camera, so the image-choosing tests have no iOS counterpart.
 
-## Prototype on this branch
+## Probe
 
-The prototype is opt-in. Default builds and the existing E2E tests do not change: without the
-property, the `androidTest` classes contain no prototype class.
+The measurement code stays opt-in. Default builds do not compile it.
 
-- `scripts/android-camera-relay.sh`: `start_camera_relay <dir> [port]`, `stop_camera_relay`,
-  `show_camera_image <name>`.
-- `scripts/android-camera-probe.sh`: boots the E2E emulator under the device lock, starts the relay
-  and runs the prototype tests. Reproduce all numbers above with it.
 - `androidApp/src/androidTest/cameraProbe/kotlin/`: compiled only with `-Pe2e.cameraProbe`.
-  - `BackCamera`, `BackCameraImage`: the test side of the seam.
-  - `SelectedCameraImageE2eTest`: the scanner adds "Switch B" from `switch-b.png`.
-  - `CameraSwitchProbe`, `ProbeFrame`, `ProbeFrames`, `ProbeLifecycleOwner`: the measurements.
-- `androidApp/src/androidTest/camera/`: `black.png`, `white.png`, `grid.png`, `switch-b.png`,
+  `CameraSwitchProbe`, `ProbeFrame`, `ProbeFrames`, `ProbeLifecycleOwner` measure the analysis
+  stream.
+- `scripts/android-camera-probe.sh`: boots the E2E emulator under the device lock, starts the relay,
+  runs the probe and `SelectedCameraImageE2eTest`, and prints the measurements.
+- Probe images in `androidApp/src/androidTest/camera/`: `black.png`, `white.png`, `grid.png`,
   `switch-b-centre.png`.
 
 ```bash
 ./scripts/android-camera-probe.sh
 ```
-
-One run of all 9 existing E2E tests and the 2 prototype tests on one emulator passed (11 of 11,
-47 s).
