@@ -63,8 +63,7 @@ struct Node {
 
     @discardableResult
     func deleteLastCharacter() -> Node {
-        awaitHittable().tap()
-        XCUIApplication().typeText(XCUIKeyboardKey.delete.rawValue)
+        awaitHittable().typeText(XCUIKeyboardKey.delete.rawValue)
         return self
     }
 
