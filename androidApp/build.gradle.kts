@@ -10,6 +10,7 @@ plugins {
 }
 
 val jdkVersion = properties["jdk.version"].toString()
+val isCameraProbeEnabled = providers.gradleProperty("e2e.cameraProbe").isPresent
 
 kotlin {
     compilerOptions {
@@ -46,6 +47,12 @@ dependencies {
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.ultron.allure)
     androidTestImplementation(libs.ultron.compose)
+    if (isCameraProbeEnabled) {
+        androidTestImplementation(libs.androidx.camera.camera2)
+        androidTestImplementation(libs.androidx.camera.core)
+        androidTestImplementation(libs.androidx.camera.lifecycle)
+        androidTestImplementation(libs.zxing.core)
+    }
 
     androidTestUtil(libs.androidx.test.orchestrator)
     androidTestUtil(libs.androidx.test.services)
@@ -66,6 +73,13 @@ android {
     testOptions {
         animationsDisabled = true
         execution = "ANDROIDX_TEST_ORCHESTRATOR"
+    }
+    sourceSets {
+        getByName("androidTest") {
+            if (isCameraProbeEnabled) {
+                kotlin.directories.add("src/androidTest/cameraProbe/kotlin")
+            }
+        }
     }
     packaging {
         resources {
