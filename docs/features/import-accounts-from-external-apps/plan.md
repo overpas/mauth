@@ -103,6 +103,20 @@ the template for module layout, DI (`ScanGraph`, `ScanBindings`, `*AppDependenci
    with ZXing core `QRCodeWriter` from the Gradle cache by a throwaway script in the scratchpad;
    only the PNG is committed. Check: `./scripts/android-e2e-test.sh`, then `./scripts/ios-e2e.sh`.
 
+9. UI layout by destination (user decision after review round 1). The rule in
+   `.claude/skills/code-conventions/references/architecture.md` ("Feature UI") now says: a feature
+   with more than one destination (screen, sheet, dialog) puts each further destination in its own
+   package `ui/<destination>/` with one `<Destination>Ui.kt` and an optional
+   `<Destination>Components.kt`; `<Feature>Ui.kt` stays in `ui/` and switches between them.
+   Code: move the import UI into `ui/` (ImportUi.kt, ImportComponents.kt) plus `ui/pick/`,
+   `ui/steps/`, `ui/scanner/`, `ui/review/`, `ui/missing/`; in `:feature:accounts` put each sheet
+   destination that `AccountsSheets.kt` draws in its own `ui/<destination>/` package and remove
+   `AccountsSheets.kt`. Page objects, tags and test files keep their paths. Also: rename
+   `AccountsComponent.onImported` to `onAccountsImported`; give the review its own `import_` string
+   for the warning description instead of `scan_notice_warning_description`; when building the
+   review fails (`PrepareReviewHandler`), show a notice in the scanner instead of a silent catch.
+   Check: `./gradlew detekt :feature:add:importing:jvmTest :feature:accounts:jvmTest`.
+
 ## Assumptions
 
 - Assumed: module path `:feature:add:importing`, package and namespace
@@ -134,6 +148,10 @@ old test paths may be deleted or renamed:
 - feature/accounts/src/commonTest/kotlin/by/overpas/mauth/feature/accounts/add/handlers/OnUseCameraClickHandlerTest.kt
 - feature/accounts/src/commonTest/kotlin/by/overpas/mauth/feature/accounts/add/handlers/OnCameraAccessResultHandlerTest.kt
 - feature/accounts/src/commonTest/kotlin/by/overpas/mauth/feature/accounts/add/handlers/OnCameraSheetDismissHandlerTest.kt
+
+The user approved the UI layout rule change of slice 9 in:
+
+- .claude/skills/code-conventions/references/architecture.md
 
 ## Demo
 

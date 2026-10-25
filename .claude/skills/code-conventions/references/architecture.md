@@ -82,7 +82,8 @@ feature/<path>/
 │   │   ├── di/                         # scope, dependency interfaces, bindings, graph
 │   │   └── ui/
 │   │       ├── <Feature>Ui.kt          # the composable UI of the feature
-│   │       └── <Feature>Components.kt  # internal composables and type-to-text mappings of that UI
+│   │       ├── <Feature>Components.kt  # internal composables and type-to-text mappings of that UI
+│   │       └── <destination>/          # one package per further screen, sheet or dialog, if any
 │   ├── commonTest/                     # handler, component and pure-logic tests
 │   └── uiTest/                         # UI tests and their fakes
 ├── tags/…/ui/
@@ -147,6 +148,11 @@ Feature UI has one or two files in the `ui` package:
 - `<Feature>Components.kt` — optional. `internal` composables that set up one design system
   component with feature data (tags, texts, allowed values), and mappings from feature types to
   text.
+
+A feature that shows more than one destination (screen, sheet, dialog) puts each further
+destination in its own package `ui/<destination>/`, with one `<Destination>Ui.kt` and an optional
+`<Destination>Components.kt`. `<Feature>Ui.kt` stays in `ui/` as the entry that switches between
+them.
 
 The design system is Material3 plus `:core:design`. Feature UI calls and combines its components. It
 never sets how they look. When a feature needs a look that the design system does not give, add it
