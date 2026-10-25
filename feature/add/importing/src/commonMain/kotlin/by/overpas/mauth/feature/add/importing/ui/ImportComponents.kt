@@ -22,6 +22,7 @@ import by.overpas.mauth.core.design.ui.FlatbirdText
 import by.overpas.mauth.core.otp.OtpType
 import by.overpas.mauth.core.strings.Res
 import by.overpas.mauth.core.strings.import_notice_info_description
+import by.overpas.mauth.core.strings.import_notice_warning_description
 import by.overpas.mauth.core.strings.import_review_type_hotp
 import by.overpas.mauth.core.strings.import_review_type_totp_digits
 import by.overpas.mauth.core.strings.import_review_type_totp_period
@@ -35,7 +36,6 @@ import by.overpas.mauth.core.strings.import_scanner_notice_other_export_message
 import by.overpas.mauth.core.strings.import_scanner_notice_other_export_title
 import by.overpas.mauth.core.strings.import_scanner_notice_review_error_message
 import by.overpas.mauth.core.strings.import_scanner_notice_review_error_title
-import by.overpas.mauth.core.strings.import_scanner_notice_warning_description
 import by.overpas.mauth.feature.add.importing.ImportAccountType
 import by.overpas.mauth.feature.add.importing.ImportNotice
 import org.jetbrains.compose.resources.pluralStringResource
@@ -91,7 +91,7 @@ internal fun ImportNoticeBanner(
         toneDescription = if (isInfo) {
             stringResource(Res.string.import_notice_info_description)
         } else {
-            stringResource(Res.string.import_scanner_notice_warning_description)
+            stringResource(Res.string.import_notice_warning_description)
         },
         textTag = ImportTags.SCANNER_NOTICE,
         modifier = modifier,

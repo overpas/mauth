@@ -77,7 +77,7 @@ internal class RootImportNavigatorTest {
     }
 
     @Test
-    fun `onAccountsImported returns to Accounts in RootNavigator`() {
+    fun `onImported returns to Accounts in RootNavigator`() {
         accountsNavigator.navigateToImport()
 
         sut.onImported(22)
@@ -89,7 +89,7 @@ internal class RootImportNavigatorTest {
     }
 
     @Test
-    fun `onAccountsImported gives the count to Accounts`() {
+    fun `onImported gives the count to Accounts`() {
         val expected = listOf(22)
         accountsNavigator.navigateToImport()
 

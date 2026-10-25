@@ -561,6 +561,23 @@ class ImportUiTest : ComposeUiTestBase() {
         }
 
     @Test
+    fun useTheCameraMarksTheCameraAsAsked() =
+        runUltronUiTest {
+            val cameraAccess = FakeCameraAccess(currentStatus = CameraAccessStatus.NotAsked)
+            val notAskedComponent = componentFactory.create(cameraAccess)
+            with(ImportPage) {
+                setContent(notAskedComponent)
+                clickPickGoogleItem()
+                clickStepsScanButton()
+
+                clickCameraRationaleConfirmButton()
+                waitUntil { cameraAccess.askedCount > 0 }
+
+                assertEquals(1, cameraAccess.askedCount)
+            }
+        }
+
+    @Test
     fun cameraOffSheetOffersManualEntry() =
         runUltronUiTest {
             val deniedComponent = componentFactory.create(FakeCameraAccess(currentStatus = CameraAccessStatus.Denied))

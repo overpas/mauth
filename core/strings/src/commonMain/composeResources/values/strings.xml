@@ -157,7 +157,7 @@
     <string name="import_scanner_notice_review_error_title">Couldn't open the review.</string>
     <string name="import_scanner_notice_review_error_message">Scan the last code again.</string>
     <string name="import_notice_info_description">Information</string>
-    <string name="import_scanner_notice_warning_description">Warning</string>
+    <string name="import_notice_warning_description">Warning</string>
     <string name="import_scanner_progress_title">%1$d of %2$d codes read</string>
     <plurals name="import_scanner_progress_accounts">
         <item quantity="one">%1$d account so far</item>
@@ -196,7 +196,6 @@
         <item quantity="other">Import %1$d accounts</item>
     </plurals>
     <string name="import_review_hint">Tick at least one account</string>
-    <string name="import_review_warning_description">Warning</string>
     <string name="import_review_error_title">Couldn't import the accounts.</string>
     <string name="import_review_error_message">Try again.</string>
 </resources>

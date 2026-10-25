@@ -21,6 +21,7 @@ import by.overpas.mauth.core.design.ui.FlatbirdText
 import by.overpas.mauth.core.design.ui.FlatbirdTone
 import by.overpas.mauth.core.design.ui.FlatbirdTopBar
 import by.overpas.mauth.core.strings.Res
+import by.overpas.mauth.core.strings.import_notice_warning_description
 import by.overpas.mauth.core.strings.import_review_back_description
 import by.overpas.mauth.core.strings.import_review_error_message
 import by.overpas.mauth.core.strings.import_review_error_title
@@ -30,7 +31,6 @@ import by.overpas.mauth.core.strings.import_review_skipped_heading
 import by.overpas.mauth.core.strings.import_review_title
 import by.overpas.mauth.core.strings.import_review_unsupported_heading
 import by.overpas.mauth.core.strings.import_review_unsupported_message
-import by.overpas.mauth.core.strings.import_review_warning_description
 import by.overpas.mauth.feature.add.importing.ImportReviewState
 import by.overpas.mauth.feature.add.importing.ui.ImportTags
 import org.jetbrains.compose.resources.pluralStringResource
@@ -92,7 +92,7 @@ internal fun ImportReviewContent(
                     title = stringResource(Res.string.import_review_error_title),
                     message = stringResource(Res.string.import_review_error_message),
                     tone = BannerTone.Warning,
-                    toneDescription = stringResource(Res.string.import_review_warning_description),
+                    toneDescription = stringResource(Res.string.import_notice_warning_description),
                     textTag = ImportTags.REVIEW_ERROR,
                     modifier = Modifier.padding(bottom = Dimens.space3),
                 )
