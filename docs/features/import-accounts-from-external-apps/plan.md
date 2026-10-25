@@ -127,7 +127,13 @@ the template for module layout, DI (`ScanGraph`, `ScanBindings`, `*AppDependenci
 
 ## Protected-path exceptions
 
-none
+Slice 3 moves the camera-access handler tests from `:feature:accounts` to `:core:camera`, so these
+old test paths may be deleted or renamed:
+
+- feature/accounts/src/commonTest/kotlin/by/overpas/mauth/feature/accounts/add/handlers/OnOpenSettingsClickHandlerTest.kt
+- feature/accounts/src/commonTest/kotlin/by/overpas/mauth/feature/accounts/add/handlers/OnUseCameraClickHandlerTest.kt
+- feature/accounts/src/commonTest/kotlin/by/overpas/mauth/feature/accounts/add/handlers/OnCameraAccessResultHandlerTest.kt
+- feature/accounts/src/commonTest/kotlin/by/overpas/mauth/feature/accounts/add/handlers/OnCameraSheetDismissHandlerTest.kt
 
 ## Demo
 
