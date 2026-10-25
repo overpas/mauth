@@ -146,6 +146,10 @@ object ImportPage {
         (scannerNotice and textIsNotEmpty()).withTimeout(CAMERA_READ_TIMEOUT_MILLIS).assertExists()
     }
 
+    fun assertScannerProgressIsNotEmptyAfterCodeRead() {
+        (scannerProgressTitle and textIsNotEmpty()).withTimeout(CAMERA_READ_TIMEOUT_MILLIS).assertExists()
+    }
+
     fun assertScannerProgressTitleEquals(text: String) {
         scannerProgressTitle.assertTextEquals(text)
     }

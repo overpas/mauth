@@ -70,6 +70,44 @@ class ImportGoogleAuthenticatorE2eTest {
         }
 
     @Test
+    fun reviewOpensAfterBothTransferCodesAreScanned() =
+        runE2eTest<MainActivity> {
+            step("Show the first of two transfer codes to the camera") {
+                BackCamera.show("google-transfer-1-of-2.png")
+                AccountsPage.assertRootContainerIsDisplayed()
+            }
+
+            step("Click Add account button") {
+                AccountsPage.clickAddButton()
+                AccountsPage.assertAddMenuImportItemIsDisplayed()
+            }
+
+            step("Click Import from another app") {
+                AccountsPage.clickAddMenuImportItem()
+                ImportPage.assertPickIsDisplayed()
+            }
+
+            step("Click Google Authenticator") {
+                ImportPage.clickPickGoogleItem()
+                ImportPage.assertStepsAreDisplayed()
+            }
+
+            step("Click Scan transfer codes") {
+                ImportPage.clickStepsScanButton()
+                ImportPage.assertScannerIsDisplayed()
+            }
+
+            step("Assert progress shows after the first transfer code is read") {
+                ImportPage.assertScannerProgressIsNotEmptyAfterCodeRead()
+            }
+
+            step("Show the second transfer code to the camera") {
+                BackCamera.show("google-transfer-2-of-2.png")
+                ImportPage.assertReviewIsDisplayedAfterCodeRead()
+            }
+        }
+
+    @Test
     fun transferScannerShowsNoticeAfterItOpens() =
         runE2eTest<MainActivity> {
             step("Click Add account button") {
