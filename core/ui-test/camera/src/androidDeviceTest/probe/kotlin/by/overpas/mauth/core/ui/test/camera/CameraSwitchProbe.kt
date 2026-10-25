@@ -1,137 +1,58 @@
 package by.overpas.mauth.core.ui.test.camera
 
 import android.Manifest
-import android.os.SystemClock
-import androidx.camera.core.CameraSelector
-import androidx.camera.core.ImageAnalysis
-import androidx.camera.lifecycle.ProcessCameraProvider
-import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
-import com.google.zxing.BarcodeFormat
-import com.google.zxing.BinaryBitmap
-import com.google.zxing.DecodeHintType
-import com.google.zxing.MultiFormatReader
-import com.google.zxing.NotFoundException
-import com.google.zxing.PlanarYUVLuminanceSource
-import com.google.zxing.common.HybridBinarizer
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
-import java.io.File
-import java.util.concurrent.Executors
 
 private const val SWITCHES = 12
-private const val DARK_LUMA = 60
-private const val BRIGHT_LUMA = 190
-private const val NANOS_PER_MILLI = 1_000_000L
-private const val SETTLE_NANOS = 1_000_000_000L
-private const val RATE_NANOS = 3_000_000_000L
-private const val DECODE_FRAMES = 90
 
-class CameraSwitchProbe {
+internal class CameraSwitchProbe {
 
-    @get:Rule
+    @get:Rule(order = 0)
     val cameraPermissionRule: GrantPermissionRule = GrantPermissionRule.grant(Manifest.permission.CAMERA)
 
+    @get:Rule(order = 1)
+    val camera = ProbeCamera()
+
     @Test
-    fun analysisStreamFollowsCameraImage() {
-        val instrumentation = InstrumentationRegistry.getInstrumentation()
-        val context = instrumentation.targetContext
-        val frames = ProbeFrames()
-        val analysisExecutor = Executors.newSingleThreadExecutor()
-        val analysis = ImageAnalysis.Builder()
-            .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
-            .build()
-        analysis.setAnalyzer(analysisExecutor, frames)
-        val provider = ProcessCameraProvider.getInstance(context).get()
-        val owner = ProbeLifecycleOwner()
-        instrumentation.runOnMainSync {
-            owner.resume()
-            provider.bindToLifecycle(owner, CameraSelector.DEFAULT_BACK_CAMERA, analysis)
-        }
-        try {
-            BackCamera.show("white.png")
-            generateSequence { frames.awaitFrame() }.first { it.meanLuma > BRIGHT_LUMA }
+    fun noOldFrameArrivesAfterTheSwitchIsAcknowledged() {
+        val sut = BackCamera
+        val images = List(SWITCHES) { if (it % 2 == 0) "black.png" else "white.png" }
+        val noOldFrames = List(SWITCHES) { 0 }
 
-            val rateStart = SystemClock.elapsedRealtimeNanos()
-            val rateFrames = generateSequence { frames.awaitFrame() }
-                .takeWhile { it.arrivalNanos - rateStart < RATE_NANOS }
-                .toList()
-            val first = rateFrames.first()
-            ProbeLog.info(
-                "frames ${first.width}x${first.height} rotation ${first.rotationDegrees}: " +
-                    "${rateFrames.size} in ${RATE_NANOS / NANOS_PER_MILLI} ms",
-            )
+        val oldFrameCounts = images.map { image -> camera.oldFramesAfterSwitchTo(image, sut::show) }
 
-            repeat(SWITCHES) { index ->
-                val isDark = index % 2 == 0
-                val image = if (isDark) "black.png" else "white.png"
-                val requested = SystemClock.elapsedRealtimeNanos()
-                BackCamera.show(image)
-                val acknowledged = SystemClock.elapsedRealtimeNanos()
-                val framesUntilSwitch = buildList {
-                    do {
-                        val frame = frames.awaitFrame()
-                        add(frame)
-                        val isSwitched = if (isDark) frame.meanLuma < DARK_LUMA else frame.meanLuma > BRIGHT_LUMA
-                    } while (!isSwitched)
-                }
-                val switched = framesUntilSwitch.last()
-                val oldFramesAfterAck = framesUntilSwitch.dropLast(1).count { it.arrivalNanos > acknowledged }
-                ProbeLog.info(
-                    "switch $index to $image: relay ${(acknowledged - requested) / NANOS_PER_MILLI} ms, " +
-                        "first new frame ${(switched.arrivalNanos - requested) / NANOS_PER_MILLI} ms after request, " +
-                        "${(switched.arrivalNanos - acknowledged) / NANOS_PER_MILLI} ms after ack, " +
-                        "old frames after ack $oldFramesAfterAck, " +
-                        "luma ${switched.meanLuma}",
-                )
-            }
+        assertEquals(noOldFrames, oldFrameCounts)
+    }
 
-            BackCamera.show("grid.png")
-            val gridShown = SystemClock.elapsedRealtimeNanos()
-            val grid = generateSequence { frames.awaitFrame() }.first { it.arrivalNanos - gridShown > SETTLE_NANOS }
-            val directory = File(context.filesDir, "camera-probe").apply { mkdirs() }
-            grid.writePng(File(directory, "grid-frame.png"))
-            ProbeLog.info("grid frame ${grid.width}x${grid.height} saved to ${directory.absolutePath}")
+    @Test
+    fun analysisFrameKeepsItsSizeAfterTheSwitch() {
+        val sut = BackCamera
 
-            listOf("qr-left.png", "qr-centre.png", "qr-left.png").forEach { image ->
-                val requested = SystemClock.elapsedRealtimeNanos()
-                BackCamera.show(image)
-                frames.clear()
-                val reader = MultiFormatReader().apply {
-                    setHints(mapOf(DecodeHintType.POSSIBLE_FORMATS to listOf(BarcodeFormat.QR_CODE)))
-                }
-                val decoded = generateSequence { frames.awaitFrame() }
-                    .take(DECODE_FRAMES)
-                    .withIndex()
-                    .firstNotNullOfOrNull { (index, frame) ->
-                        val source = PlanarYUVLuminanceSource(
-                            frame.luminance,
-                            frame.width,
-                            frame.height,
-                            0,
-                            0,
-                            frame.width,
-                            frame.height,
-                            false,
-                        )
-                        try {
-                            val text = reader.decodeWithState(BinaryBitmap(HybridBinarizer(source))).text
-                            "frame $index, ${(frame.arrivalNanos - requested) / NANOS_PER_MILLI} ms after request: $text"
-                        } catch (_: NotFoundException) {
-                            null
-                        } finally {
-                            reader.reset()
-                        }
-                    }
-                ProbeLog.info("decode $image: ${decoded ?: "nothing in $DECODE_FRAMES frames"}")
-            }
-        } finally {
-            instrumentation.runOnMainSync {
-                provider.unbindAll()
-                owner.destroy()
-            }
-            analysisExecutor.shutdown()
-            BackCamera.show(BOOT_IMAGE)
-        }
+        val frame = camera.settledFrameAfter("grid.png", sut::show)
+
+        assertEquals("640x480", "${frame.width}x${frame.height}")
+    }
+
+    @Test
+    fun qrCodeInsideTheCropDecodes() {
+        val sut = BackCamera
+
+        val text = camera.decodedQrCodeAfter("qr-left.png", sut::show)
+
+        assertNotNull(text)
+    }
+
+    @Test
+    fun qrCodeOutsideTheCropDoesNotDecode() {
+        val sut = BackCamera
+
+        val text = camera.decodedQrCodeAfter("qr-centre.png", sut::show)
+
+        assertNull(text)
     }
 }

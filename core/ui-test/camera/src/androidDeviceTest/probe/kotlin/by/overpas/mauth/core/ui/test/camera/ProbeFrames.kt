@@ -7,6 +7,7 @@ import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 
 private const val FRAME_TIMEOUT_SECONDS = 10L
+private const val FRAME_LIMIT = 90
 
 internal class ProbeFrames : ImageAnalysis.Analyzer {
 
@@ -37,6 +38,18 @@ internal class ProbeFrames : ImageAnalysis.Analyzer {
         checkNotNull(
             frames.poll(FRAME_TIMEOUT_SECONDS, TimeUnit.SECONDS),
         ) { "No camera frame in $FRAME_TIMEOUT_SECONDS s" }
+
+    fun awaitFramesUntil(isWanted: (ProbeFrame) -> Boolean): List<ProbeFrame> {
+        val awaited = buildList {
+            do {
+                add(awaitFrame())
+            } while (!isWanted(last()) && size < FRAME_LIMIT)
+        }
+        check(
+            isWanted(awaited.last()),
+        ) { "No wanted frame in $FRAME_LIMIT frames, last luma ${awaited.last().meanLuma}" }
+        return awaited
+    }
 
     fun clear() {
         frames.clear()
