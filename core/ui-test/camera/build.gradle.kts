@@ -23,7 +23,6 @@ kotlin {
                     implementation(libs.androidx.camera.core)
                     implementation(libs.androidx.camera.lifecycle)
                     implementation(libs.androidx.lifecycle.runtime)
-                    implementation(libs.zxing.core)
 
                     implementation(libs.androidx.test.rules)
                     implementation(libs.androidx.test.runner)

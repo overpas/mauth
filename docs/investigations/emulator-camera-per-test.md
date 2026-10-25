@@ -130,6 +130,7 @@ Open points:
 ## Probe
 
 The measurement code is an opt-in device test of the camera test module, with its own images: black,
-white, a numbered grid and one QR code at the left and in the centre. Default builds do not compile
-it; the Gradle property `e2e.cameraProbe` adds it. A probe script boots the e2e emulator under the
-device lock, starts the relay on the probe's images, runs the probe and prints the measurements.
+white and a numbered grid. It checks the switch only; QR decoding is tested where the scanner is.
+Default builds do not compile it; the Gradle property `e2e.cameraProbe` adds it. A probe script
+boots the e2e emulator under the device lock, starts the relay on the probe's images, runs the probe
+and prints the measurements.

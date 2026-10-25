@@ -5,13 +5,6 @@ import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.test.platform.app.InstrumentationRegistry
-import com.google.zxing.BarcodeFormat
-import com.google.zxing.BinaryBitmap
-import com.google.zxing.DecodeHintType
-import com.google.zxing.MultiFormatReader
-import com.google.zxing.NotFoundException
-import com.google.zxing.PlanarYUVLuminanceSource
-import com.google.zxing.common.HybridBinarizer
 import org.junit.rules.ExternalResource
 import java.io.File
 import java.util.concurrent.ExecutorService
@@ -24,7 +17,6 @@ private const val BRIGHT_LUMA = 190
 private const val NANOS_PER_MILLI = 1_000_000L
 private const val SETTLE_NANOS = 1_000_000_000L
 private const val RATE_NANOS = 3_000_000_000L
-private const val DECODE_FRAMES = 90
 
 internal class ProbeCamera : ExternalResource() {
 
@@ -101,39 +93,6 @@ internal class ProbeCamera : ExternalResource() {
         return frame
     }
 
-    fun decodedQrCodeAfter(
-        image: String,
-        show: (String) -> Unit,
-    ): String? {
-        val requested = SystemClock.elapsedRealtimeNanos()
-        show(image)
-        frames.clear()
-        val reader = MultiFormatReader().apply {
-            setHints(mapOf(DecodeHintType.POSSIBLE_FORMATS to listOf(BarcodeFormat.QR_CODE)))
-        }
-        val decoded = generateSequence { frames.awaitFrame() }
-            .take(DECODE_FRAMES)
-            .withIndex()
-            .firstNotNullOfOrNull { (index, frame) ->
-                frame.decodeQrCode(reader)?.let { text ->
-                    "frame $index, ${(frame.arrivalNanos - requested) / NANOS_PER_MILLI} ms after request: $text"
-                }
-            }
-        ProbeLog.info("decode $image: ${decoded ?: "nothing in $DECODE_FRAMES frames"}")
-        return decoded
-    }
-
     private fun ProbeFrame.isShowing(image: String): Boolean =
         if (image == DARK_IMAGE) meanLuma < DARK_LUMA else meanLuma > BRIGHT_LUMA
-
-    private fun ProbeFrame.decodeQrCode(reader: MultiFormatReader): String? {
-        val source = PlanarYUVLuminanceSource(luminance, width, height, 0, 0, width, height, false)
-        return try {
-            reader.decodeWithState(BinaryBitmap(HybridBinarizer(source))).text
-        } catch (_: NotFoundException) {
-            null
-        } finally {
-            reader.reset()
-        }
-    }
 }

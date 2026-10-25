@@ -50,8 +50,4 @@ internal class ProbeFrames : ImageAnalysis.Analyzer {
         ) { "No wanted frame in $FRAME_LIMIT frames, last luma ${awaited.last().meanLuma}" }
         return awaited
     }
-
-    fun clear() {
-        frames.clear()
-    }
 }
