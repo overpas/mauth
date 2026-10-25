@@ -32,6 +32,7 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 
     androidTestImplementation(projects.core.uiTest)
+    androidTestImplementation(projects.core.uiTest.camera)
     androidTestImplementation(projects.feature.accounts)
     androidTestImplementation(projects.feature.accounts.uiTest)
     androidTestImplementation(projects.feature.add.manual)
