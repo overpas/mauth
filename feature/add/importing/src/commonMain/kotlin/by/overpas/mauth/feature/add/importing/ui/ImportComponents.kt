@@ -11,7 +11,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import by.overpas.mauth.core.camera.access.CameraAccessSheetTags
 import by.overpas.mauth.core.design.ic_close
 import by.overpas.mauth.core.design.theme.Dimens
 import by.overpas.mauth.core.design.theme.FlatbirdTheme
@@ -42,19 +41,6 @@ import org.jetbrains.compose.resources.stringResource
 import by.overpas.mauth.core.design.Res as DesignRes
 
 private const val DEFAULT_DIGITS = 6
-
-internal fun importCameraAccessTags(): CameraAccessSheetTags =
-    CameraAccessSheetTags(
-        rationaleTitle = ImportTags.CAMERA_RATIONALE_TITLE,
-        rationaleMessage = ImportTags.CAMERA_RATIONALE_MESSAGE,
-        rationaleNote = ImportTags.CAMERA_RATIONALE_NOTE,
-        rationaleDismissButton = ImportTags.CAMERA_RATIONALE_DISMISS_BUTTON,
-        rationaleConfirmButton = ImportTags.CAMERA_RATIONALE_CONFIRM_BUTTON,
-        offTitle = ImportTags.CAMERA_OFF_TITLE,
-        offMessage = ImportTags.CAMERA_OFF_MESSAGE,
-        offManualButton = ImportTags.CAMERA_OFF_MANUAL_BUTTON,
-        offSettingsButton = ImportTags.CAMERA_OFF_SETTINGS_BUTTON,
-    )
 
 @Composable
 internal fun ImportCloseTopBar(

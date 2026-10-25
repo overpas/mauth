@@ -16,6 +16,7 @@ internal class OnStopScanningHandler : IntentHandler<State, Message, Action, Lab
         when {
             state.isMissingCodesShown -> dispatch(Message.MissingCodesHidden)
             state.batches.isEmpty() -> publish(Label.CloseScanner)
+            state.batches.size >= state.batchSize -> forward(Action.PrepareReview)
             else -> dispatch(Message.MissingCodesShown)
         }
     }

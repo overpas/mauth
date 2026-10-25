@@ -27,6 +27,11 @@ class OnStopScanningWithCodesHandlerTest {
             stateFlow = MutableStateFlow(shownState),
             context = StandardTestDispatcher(),
         )
+    private val completeScope =
+        TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
+            stateFlow = MutableStateFlow(readState.copy(batchSize = 1)),
+            context = StandardTestDispatcher(),
+        )
     private val sut = OnStopScanningHandler()
 
     @Test
@@ -55,6 +60,28 @@ class OnStopScanningWithCodesHandlerTest {
     fun `missing codes sheet hides on a second stop`() =
         with(shownScope) {
             val expected = listOf(Message.MissingCodesHidden)
+
+            sut.runWith(Intent.OnStopScanning)
+            val actual = dispatchedMessages
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `review is prepared when every code is read`() =
+        with(completeScope) {
+            val expected = listOf(Action.PrepareReview)
+
+            sut.runWith(Intent.OnStopScanning)
+            val actual = forwardedActions
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `missing codes sheet stays hidden when every code is read`() =
+        with(completeScope) {
+            val expected = emptyList<Message>()
 
             sut.runWith(Intent.OnStopScanning)
             val actual = dispatchedMessages

@@ -505,4 +505,21 @@ class ImportUiTest : ComposeUiTestBase() {
                 assertStepsAreDisplayed()
             }
         }
+
+    @Test
+    fun stopAfterReturningFromTheReviewOpensTheReview() =
+        runUltronUiTest {
+            with(ImportPage) {
+                setContent(component)
+                clickPickGoogleItem()
+                clickStepsScanButton()
+                component.onCodeRead(singleText)
+                clickReviewBackButton()
+                clickStepsScanButton()
+
+                clickScannerStopButton()
+
+                assertReviewHeadingEquals("4 accounts found in Google Authenticator")
+            }
+        }
 }
