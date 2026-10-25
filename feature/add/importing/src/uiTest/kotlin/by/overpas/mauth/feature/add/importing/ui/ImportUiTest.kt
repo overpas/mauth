@@ -176,7 +176,7 @@ class ImportUiTest : ComposeUiTestBase() {
                 clickPickGoogleItem()
                 clickStepsScanButton()
 
-                waitForIdle()
+                assertScannerNoticeEquals("The camera can't start. Close other apps that use it.")
                 component.onCodeRead(firstOfTwoText)
 
                 assertScannerNoticeEquals(
@@ -221,7 +221,7 @@ class ImportUiTest : ComposeUiTestBase() {
                 clickPickGoogleItem()
                 clickStepsScanButton()
 
-                waitForIdle()
+                assertScannerNoticeEquals("The camera can't start. Close other apps that use it.")
                 component.onCodeRead("hello")
 
                 assertScannerNoticeEquals(
