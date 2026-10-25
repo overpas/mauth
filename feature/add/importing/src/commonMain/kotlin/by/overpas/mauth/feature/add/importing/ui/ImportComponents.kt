@@ -32,6 +32,8 @@ import by.overpas.mauth.core.strings.import_scanner_notice_not_transfer_message
 import by.overpas.mauth.core.strings.import_scanner_notice_not_transfer_title
 import by.overpas.mauth.core.strings.import_scanner_notice_other_export_message
 import by.overpas.mauth.core.strings.import_scanner_notice_other_export_title
+import by.overpas.mauth.core.strings.import_scanner_notice_review_error_message
+import by.overpas.mauth.core.strings.import_scanner_notice_review_error_title
 import by.overpas.mauth.core.strings.scan_notice_info_description
 import by.overpas.mauth.core.strings.scan_notice_warning_description
 import by.overpas.mauth.feature.add.importing.ImportAccountType
@@ -112,6 +114,8 @@ private fun ImportNotice.title(): String =
         ImportNotice.AnotherExport -> stringResource(Res.string.import_scanner_notice_other_export_title)
 
         ImportNotice.CameraError -> stringResource(Res.string.import_scanner_notice_camera_error_title)
+
+        ImportNotice.ReviewFailed -> stringResource(Res.string.import_scanner_notice_review_error_title)
     }
 
 @Composable
@@ -121,6 +125,7 @@ private fun ImportNotice.message(): String =
         ImportNotice.NotATransferCode -> stringResource(Res.string.import_scanner_notice_not_transfer_message)
         ImportNotice.AnotherExport -> stringResource(Res.string.import_scanner_notice_other_export_message)
         ImportNotice.CameraError -> stringResource(Res.string.import_scanner_notice_camera_error_message)
+        ImportNotice.ReviewFailed -> stringResource(Res.string.import_scanner_notice_review_error_message)
     }
 
 @Composable

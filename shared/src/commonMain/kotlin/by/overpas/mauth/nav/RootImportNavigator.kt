@@ -30,7 +30,7 @@ internal class RootImportNavigator(
         stackNavigation.replaceCurrent(Config.AddManual)
     }
 
-    override fun onAccountsImported(count: Int) {
+    override fun onImported(count: Int) {
         stackNavigation.pop {
             val child = rootNavigator.value.stack.value
                 .active

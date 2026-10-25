@@ -1,4 +1,4 @@
-package by.overpas.mauth.feature.add.importing.ui
+package by.overpas.mauth.feature.add.importing.ui.scanner
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -10,6 +10,8 @@ import by.overpas.mauth.core.design.ui.ScannerViewfinder
 import by.overpas.mauth.core.strings.Res
 import by.overpas.mauth.core.strings.import_scanner_hint
 import by.overpas.mauth.feature.add.importing.ImportScannerState
+import by.overpas.mauth.feature.add.importing.ui.ImportNoticeBanner
+import by.overpas.mauth.feature.add.importing.ui.ImportTags
 import org.jetbrains.compose.resources.stringResource
 
 @Composable

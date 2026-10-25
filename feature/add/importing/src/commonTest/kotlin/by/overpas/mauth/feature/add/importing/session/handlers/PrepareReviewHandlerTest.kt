@@ -6,6 +6,7 @@ import by.overpas.mauth.core.otp.HashingAlgorithm
 import by.overpas.mauth.core.otp.Secret
 import by.overpas.mauth.core.otp.TotpConfig
 import by.overpas.mauth.feature.add.importing.FakeOtpDb
+import by.overpas.mauth.feature.add.importing.ImportNotice
 import by.overpas.mauth.feature.add.importing.session.ImportSessionStore.Action
 import by.overpas.mauth.feature.add.importing.session.ImportSessionStore.Label
 import by.overpas.mauth.feature.add.importing.session.ImportSessionStore.Message
@@ -37,7 +38,8 @@ class PrepareReviewHandlerTest {
             stateFlow = MutableStateFlow(State(batches = mapOf(0 to listOf(alice)))),
             context = testDispatcher,
         )
-    private val sut = PrepareReviewHandler(ReviewBuilder(FakeOtpDb()))
+    private val otpDb = FakeOtpDb()
+    private val sut = PrepareReviewHandler(ReviewBuilder(otpDb))
 
     @Test
     fun `review is prepared from the read codes`() =
@@ -60,6 +62,32 @@ class PrepareReviewHandlerTest {
     fun `review opens`() =
         with(testSafeCoroutineExecutorScope) {
             val expected = listOf(Label.OpenReview)
+
+            sut.runWith(Action.PrepareReview)
+            testDispatcher.scheduler.advanceUntilIdle()
+            val actual = publishedLabels
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `notice is shown when the review cannot be built`() =
+        with(testSafeCoroutineExecutorScope) {
+            otpDb.rejectLookups()
+            val expected = listOf(Message.NoticeShown(ImportNotice.ReviewFailed))
+
+            sut.runWith(Action.PrepareReview)
+            testDispatcher.scheduler.advanceUntilIdle()
+            val actual = dispatchedMessages
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `review does not open when it cannot be built`() =
+        with(testSafeCoroutineExecutorScope) {
+            otpDb.rejectLookups()
+            val expected = emptyList<Label>()
 
             sut.runWith(Action.PrepareReview)
             testDispatcher.scheduler.advanceUntilIdle()

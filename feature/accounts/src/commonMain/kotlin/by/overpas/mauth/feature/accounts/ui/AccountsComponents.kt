@@ -15,25 +15,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import by.overpas.mauth.core.design.ic_download
-import by.overpas.mauth.core.design.ic_edit
 import by.overpas.mauth.core.design.ic_key
 import by.overpas.mauth.core.design.ic_qr_code
-import by.overpas.mauth.core.design.ic_refresh
 import by.overpas.mauth.core.design.ic_search
-import by.overpas.mauth.core.design.ic_trash
 import by.overpas.mauth.core.design.theme.Dimens
 import by.overpas.mauth.core.design.theme.FlatbirdTheme
 import by.overpas.mauth.core.design.ui.Avatar
-import by.overpas.mauth.core.design.ui.ConfirmationSheet
 import by.overpas.mauth.core.design.ui.CountdownRing
 import by.overpas.mauth.core.design.ui.EmptyState
 import by.overpas.mauth.core.design.ui.FabMenu
 import by.overpas.mauth.core.design.ui.FabMenuItem
 import by.overpas.mauth.core.design.ui.FlatbirdButton
 import by.overpas.mauth.core.design.ui.FlatbirdButtonVariant
-import by.overpas.mauth.core.design.ui.FlatbirdMenu
-import by.overpas.mauth.core.design.ui.FlatbirdMenuDivider
-import by.overpas.mauth.core.design.ui.FlatbirdMenuItem
 import by.overpas.mauth.core.design.ui.FlatbirdText
 import by.overpas.mauth.core.design.ui.FlatbirdTone
 import by.overpas.mauth.core.design.ui.ListGroup
@@ -50,17 +43,9 @@ import by.overpas.mauth.core.strings.accounts_empty_description
 import by.overpas.mauth.core.strings.accounts_empty_import_label
 import by.overpas.mauth.core.strings.accounts_empty_title
 import by.overpas.mauth.core.strings.accounts_hint
-import by.overpas.mauth.core.strings.accounts_menu_edit_label
-import by.overpas.mauth.core.strings.accounts_menu_next_code_label
-import by.overpas.mauth.core.strings.accounts_menu_remove_label
 import by.overpas.mauth.core.strings.accounts_no_match_clear_label
 import by.overpas.mauth.core.strings.accounts_no_match_description
 import by.overpas.mauth.core.strings.accounts_no_match_title
-import by.overpas.mauth.core.strings.accounts_remove_sheet_cancel_label
-import by.overpas.mauth.core.strings.accounts_remove_sheet_confirm_label
-import by.overpas.mauth.core.strings.accounts_remove_sheet_message
-import by.overpas.mauth.core.strings.accounts_remove_sheet_title
-import by.overpas.mauth.core.strings.accounts_remove_sheet_warning
 import by.overpas.mauth.core.strings.accounts_search_count
 import by.overpas.mauth.core.strings.accounts_toast_account_added
 import by.overpas.mauth.core.strings.accounts_toast_accounts_imported
@@ -326,88 +311,6 @@ private fun AccountTitleLine(
                 tone = FlatbirdTone.Secondary,
             )
         }
-    }
-}
-
-@Composable
-internal fun RemoveConfirmationSheet(
-    account: AccountItem,
-    onConfirm: () -> Unit,
-    onCancel: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    ConfirmationSheet(
-        title = stringResource(Res.string.accounts_remove_sheet_title, account.title),
-        onDismissRequest = onCancel,
-        actions = {
-            FlatbirdButton(
-                text = stringResource(Res.string.accounts_remove_sheet_cancel_label),
-                onClick = onCancel,
-                modifier = Modifier.testTag(AccountsTags.REMOVE_CANCEL_BUTTON),
-                variant = FlatbirdButtonVariant.Secondary,
-            )
-            FlatbirdButton(
-                text = stringResource(Res.string.accounts_remove_sheet_confirm_label),
-                onClick = onConfirm,
-                modifier = Modifier.testTag(AccountsTags.REMOVE_CONFIRM_BUTTON),
-                variant = FlatbirdButtonVariant.Danger,
-            )
-        },
-        modifier = modifier,
-    ) {
-        FlatbirdText(
-            text = stringResource(
-                Res.string.accounts_remove_sheet_message,
-                account.name?.takeIf(String::isNotBlank) ?: account.title,
-                account.title,
-            ),
-            tone = FlatbirdTone.Secondary,
-        )
-        FlatbirdText(
-            text = stringResource(Res.string.accounts_remove_sheet_warning),
-            modifier = Modifier.padding(top = Dimens.space2),
-            tone = FlatbirdTone.Secondary,
-        )
-    }
-}
-
-@Composable
-private fun AccountMenu(
-    item: AccountItem,
-    isExpanded: Boolean,
-    onDismiss: () -> Unit,
-    onNextCodeClick: () -> Unit,
-    onEditClick: () -> Unit,
-    onRemoveClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    FlatbirdMenu(
-        isExpanded = isExpanded,
-        onDismissRequest = onDismiss,
-        modifier = modifier,
-    ) {
-        if (item.kind is AccountItem.Kind.Hotp) {
-            FlatbirdMenuItem(
-                text = stringResource(Res.string.accounts_menu_next_code_label),
-                icon = DesignRes.drawable.ic_refresh,
-                onClick = onNextCodeClick,
-                modifier = Modifier.testTag(AccountsTags.MENU_NEXT_CODE_ITEM),
-            )
-        }
-        FlatbirdMenuItem(
-            text = stringResource(Res.string.accounts_menu_edit_label),
-            icon = DesignRes.drawable.ic_edit,
-            onClick = onEditClick,
-            modifier = Modifier.testTag(AccountsTags.MENU_EDIT_ITEM),
-        )
-        FlatbirdMenuDivider()
-        FlatbirdMenuItem(
-            text = stringResource(Res.string.accounts_menu_remove_label),
-            icon = DesignRes.drawable.ic_trash,
-            onClick = onRemoveClick,
-            modifier = Modifier.testTag(AccountsTags.MENU_REMOVE_ITEM),
-            isDestructive = true,
-        )
     }
 }
 

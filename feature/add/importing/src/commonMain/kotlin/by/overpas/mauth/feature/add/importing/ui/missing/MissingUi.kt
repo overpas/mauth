@@ -1,4 +1,4 @@
-package by.overpas.mauth.feature.add.importing.ui
+package by.overpas.mauth.feature.add.importing.ui.missing
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -21,6 +21,7 @@ import by.overpas.mauth.core.strings.import_missing_scan_label
 import by.overpas.mauth.core.strings.import_missing_title
 import by.overpas.mauth.core.strings.import_scanner_progress_title
 import by.overpas.mauth.feature.add.importing.ImportScannerState
+import by.overpas.mauth.feature.add.importing.ui.ImportTags
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 

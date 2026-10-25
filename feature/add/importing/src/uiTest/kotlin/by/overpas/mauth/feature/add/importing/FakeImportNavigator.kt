@@ -26,7 +26,7 @@ class FakeImportNavigator : ImportNavigator {
         navigatedToAddManuallyCount++
     }
 
-    override fun onAccountsImported(count: Int) {
+    override fun onImported(count: Int) {
         importedCounts += count
     }
 }

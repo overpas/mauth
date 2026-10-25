@@ -1,4 +1,4 @@
-package by.overpas.mauth.feature.add.importing.ui
+package by.overpas.mauth.feature.add.importing.ui.review
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -25,6 +25,8 @@ import by.overpas.mauth.core.strings.import_review_ticked_line
 import by.overpas.mauth.core.strings.import_review_untick_all_label
 import by.overpas.mauth.feature.add.importing.ImportReviewItem
 import by.overpas.mauth.feature.add.importing.ImportReviewState
+import by.overpas.mauth.feature.add.importing.ui.ImportTags
+import by.overpas.mauth.feature.add.importing.ui.text
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 

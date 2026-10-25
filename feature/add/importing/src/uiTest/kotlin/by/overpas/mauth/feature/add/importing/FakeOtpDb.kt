@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.flow
 class FakeOtpDb(entries: List<OtpInfo> = emptyList()) : OtpDb {
 
     private val insertsRejected = MutableStateFlow(false)
+    private val lookupsRejected = MutableStateFlow(false)
 
     val otpInfos: List<OtpInfo>
         field = entries.toMutableList()
@@ -22,14 +23,20 @@ class FakeOtpDb(entries: List<OtpInfo> = emptyList()) : OtpDb {
         insertsRejected.value = true
     }
 
+    fun rejectLookups() {
+        lookupsRejected.value = true
+    }
+
     override fun all(): Flow<List<OtpInfo>> =
         flow { emit(otpInfos) }
 
     override suspend fun getAll(): List<OtpInfo> =
         otpInfos
 
-    override suspend fun hasSecret(secret: Secret): Boolean =
-        otpInfos.any { entry -> entry.config.secret == secret }
+    override suspend fun hasSecret(secret: Secret): Boolean {
+        check(!lookupsRejected.value) { "lookup rejected" }
+        return otpInfos.any { entry -> entry.config.secret == secret }
+    }
 
     override suspend fun insert(otpInfo: OtpInfo): Long {
         check(!insertsRejected.value) { "insert rejected" }

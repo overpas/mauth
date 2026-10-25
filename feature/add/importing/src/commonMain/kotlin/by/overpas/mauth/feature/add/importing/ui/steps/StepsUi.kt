@@ -1,4 +1,4 @@
-package by.overpas.mauth.feature.add.importing.ui
+package by.overpas.mauth.feature.add.importing.ui.steps
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -37,6 +37,7 @@ import by.overpas.mauth.core.strings.import_steps_step_3
 import by.overpas.mauth.core.strings.import_steps_step_4
 import by.overpas.mauth.core.strings.import_steps_title
 import by.overpas.mauth.core.strings.scan_notice_info_description
+import by.overpas.mauth.feature.add.importing.ui.ImportTags
 import org.jetbrains.compose.resources.stringResource
 import by.overpas.mauth.core.design.Res as DesignRes
 

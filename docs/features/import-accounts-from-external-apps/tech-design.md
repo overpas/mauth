@@ -27,7 +27,7 @@ exists. Desktop is excluded at run time through `CameraAccess.isSupported`.
   error). The session store is kept in the `InstanceKeeper` and never in the `StateKeeper`.
 - Navigation: root `Config.Import`; inside, a child stack (Pick, GoogleSteps, TransferScanner,
   Review) with no serializer, and a child slot for the missing-code sheet. `ImportNavigator`:
-  `close`, `navigateToScan`, `navigateToAddManually`, `onAccountsImported(count)`, implemented by
+  `close`, `navigateToScan`, `navigateToAddManually`, `onImported(count)`, implemented by
   `RootImportNavigator` like `RootScanNavigator`.
 - DI: `ImportGraph` with `ImportAppDependencies` (store factory, dispatchers, `OtpDb`,
   `IdGenerator`, `CameraAccess`, parser) and `ImportRootDependencies` (navigator), provided by

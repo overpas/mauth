@@ -1,4 +1,4 @@
-package by.overpas.mauth.feature.add.importing.ui
+package by.overpas.mauth.feature.add.importing.ui.pick
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -33,6 +33,7 @@ import by.overpas.mauth.core.strings.import_pick_manual_label
 import by.overpas.mauth.core.strings.import_pick_other_description
 import by.overpas.mauth.core.strings.import_pick_other_heading
 import by.overpas.mauth.core.strings.import_pick_scan_label
+import by.overpas.mauth.feature.add.importing.ui.ImportTags
 import org.jetbrains.compose.resources.stringResource
 import by.overpas.mauth.core.design.Res as DesignRes
 

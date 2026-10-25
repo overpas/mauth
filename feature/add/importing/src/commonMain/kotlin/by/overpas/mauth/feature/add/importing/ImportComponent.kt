@@ -177,7 +177,7 @@ internal class DefaultImportComponent(
             }
 
             is ImportSessionStore.Label.Imported -> {
-                navigator.onAccountsImported(label.count)
+                navigator.onImported(label.count)
             }
         }
     }

@@ -33,9 +33,9 @@ the design is in the mAuth design artifact.
   only) holds the read batches and the ticks.
 - Accounts: add menu item and empty-list button "Import from another app" (only when
   `CameraAccess.isSupported`), `AccountsNavigator.navigateToImport()`, and
-  `AccountsComponent.onAccountsImported(count)` that posts the notification "N accounts imported".
+  `AccountsComponent.onImported(count)` that posts the notification "N accounts imported".
 - Root: `RootImportNavigator` with `close()` (pop), `navigateToScan()` (replaceCurrent Scan),
-  `navigateToAddManually()` (replaceCurrent AddManual), `onAccountsImported(count)` (pop, then call
+  `navigateToAddManually()` (replaceCurrent AddManual), `onImported(count)` (pop, then call
   the accounts child, as `RootScanNavigator.onAccountAdded` does).
 
 ## Slices

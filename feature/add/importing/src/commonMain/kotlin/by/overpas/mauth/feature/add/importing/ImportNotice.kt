@@ -13,4 +13,6 @@ sealed interface ImportNotice {
     data object AnotherExport : ImportNotice
 
     data object CameraError : ImportNotice
+
+    data object ReviewFailed : ImportNotice
 }

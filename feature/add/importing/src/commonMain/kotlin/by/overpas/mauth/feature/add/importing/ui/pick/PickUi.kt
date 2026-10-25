@@ -1,4 +1,4 @@
-package by.overpas.mauth.feature.add.importing.ui
+package by.overpas.mauth.feature.add.importing.ui.pick
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,6 +20,8 @@ import by.overpas.mauth.core.strings.import_pick_close_description
 import by.overpas.mauth.core.strings.import_pick_intro
 import by.overpas.mauth.core.strings.import_pick_note
 import by.overpas.mauth.core.strings.import_pick_title
+import by.overpas.mauth.feature.add.importing.ui.ImportCloseTopBar
+import by.overpas.mauth.feature.add.importing.ui.ImportTags
 import org.jetbrains.compose.resources.stringResource
 import by.overpas.mauth.core.design.Res as DesignRes
 

@@ -1,29 +1,21 @@
-package by.overpas.mauth.feature.accounts.ui
+package by.overpas.mauth.feature.accounts.ui.camera
 
 import androidx.compose.runtime.Composable
+import by.overpas.mauth.core.camera.access.CameraAccessSheet
 import by.overpas.mauth.core.camera.access.CameraAccessSheetTags
 import by.overpas.mauth.core.camera.access.CameraAccessSheets
-import by.overpas.mauth.feature.accounts.AccountsState
+import by.overpas.mauth.feature.accounts.ui.AccountsTags
 
 @Composable
-internal fun AccountsSheets(
-    state: AccountsState,
-    onRemoveConfirm: () -> Unit,
-    onRemoveCancel: () -> Unit,
-    onCameraSheetDismiss: () -> Unit,
+internal fun CameraUi(
+    sheet: CameraAccessSheet?,
+    onDismiss: () -> Unit,
     onUseCameraClick: () -> Unit,
-    onCameraOffManualClick: () -> Unit,
+    onEnterManuallyClick: () -> Unit,
     onOpenSettingsClick: () -> Unit,
 ) {
-    state.confirmationAccount?.let { account ->
-        RemoveConfirmationSheet(
-            account = account,
-            onConfirm = onRemoveConfirm,
-            onCancel = onRemoveCancel,
-        )
-    }
     CameraAccessSheets(
-        sheet = state.cameraSheet,
+        sheet = sheet,
         tags = CameraAccessSheetTags(
             rationaleTitle = AccountsTags.CAMERA_RATIONALE_TITLE,
             rationaleMessage = AccountsTags.CAMERA_RATIONALE_MESSAGE,
@@ -35,9 +27,9 @@ internal fun AccountsSheets(
             offManualButton = AccountsTags.CAMERA_OFF_MANUAL_BUTTON,
             offSettingsButton = AccountsTags.CAMERA_OFF_SETTINGS_BUTTON,
         ),
-        onDismiss = onCameraSheetDismiss,
+        onDismiss = onDismiss,
         onUseCameraClick = onUseCameraClick,
-        onEnterManuallyClick = onCameraOffManualClick,
+        onEnterManuallyClick = onEnterManuallyClick,
         onOpenSettingsClick = onOpenSettingsClick,
     )
 }

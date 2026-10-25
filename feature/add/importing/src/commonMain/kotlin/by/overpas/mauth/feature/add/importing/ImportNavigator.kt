@@ -8,5 +8,5 @@ interface ImportNavigator {
 
     fun navigateToAddManually()
 
-    fun onAccountsImported(count: Int)
+    fun onImported(count: Int)
 }

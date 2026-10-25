@@ -80,7 +80,7 @@ internal class RootImportNavigatorTest {
     fun `onAccountsImported returns to Accounts in RootNavigator`() {
         accountsNavigator.navigateToImport()
 
-        sut.onAccountsImported(22)
+        sut.onImported(22)
         val actual = rootNavigator.stack.value
             .active
             .instance
@@ -93,7 +93,7 @@ internal class RootImportNavigatorTest {
         val expected = listOf(22)
         accountsNavigator.navigateToImport()
 
-        sut.onAccountsImported(22)
+        sut.onImported(22)
         val actual = accountsComponent.importedCounts
 
         assertEquals(expected, actual)
