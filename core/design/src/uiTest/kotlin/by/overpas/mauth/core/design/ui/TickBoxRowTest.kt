@@ -1,17 +1,8 @@
 package by.overpas.mauth.core.design.ui
 
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.isOff
-import androidx.compose.ui.test.isOn
-import androidx.compose.ui.test.isToggleable
-import by.overpas.mauth.core.design.theme.FlatbirdTheme
 import by.overpas.mauth.core.ui.test.ComposeUiTestBase
 import com.atiurin.ultron.core.compose.runUltronUiTest
-import com.atiurin.ultron.extensions.assertMatches
-import com.atiurin.ultron.extensions.click
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -21,63 +12,43 @@ class TickBoxRowTest : ComposeUiTestBase() {
     @Test
     fun checkedRowIsExposedAsOn() =
         runUltronUiTest {
-            setContent {
-                FlatbirdTheme {
-                    TickBoxRow(isChecked = true, onClick = {}, modifier = Modifier.testTag("row")) {
-                        FlatbirdText(text = "GitHub")
-                    }
-                }
-            }
+            with(TickBoxRowPage) {
+                setContent(isChecked = true, text = "GitHub", onClick = {})
 
-            hasTestTag("row").assertMatches(isOn())
+                assertRowIsOn()
+            }
         }
 
     @Test
     fun uncheckedRowIsExposedAsOff() =
         runUltronUiTest {
-            setContent {
-                FlatbirdTheme {
-                    TickBoxRow(isChecked = false, onClick = {}, modifier = Modifier.testTag("row")) {
-                        FlatbirdText(text = "GitHub")
-                    }
-                }
-            }
+            with(TickBoxRowPage) {
+                setContent(isChecked = false, text = "GitHub", onClick = {})
 
-            hasTestTag("row").assertMatches(isOff())
+                assertRowIsOff()
+            }
         }
 
     @Test
     fun clickIsReported() =
         runUltronUiTest {
-            val clicks = mutableListOf<String>()
-            setContent {
-                FlatbirdTheme {
-                    TickBoxRow(
-                        isChecked = false,
-                        onClick = { clicks += "click" },
-                        modifier = Modifier.testTag("row"),
-                    ) {
-                        FlatbirdText(text = "GitHub")
-                    }
-                }
+            with(TickBoxRowPage) {
+                val clicks = mutableListOf<String>()
+                setContent(isChecked = false, text = "GitHub", onClick = { clicks += "click" })
+
+                clickRow()
+
+                assertEquals(listOf("click"), clicks)
             }
-
-            hasTestTag("row").click()
-
-            assertEquals(listOf("click"), clicks)
         }
 
     @Test
     fun rowWithoutTickBoxIsNotExposedAsToggleable() =
         runUltronUiTest {
-            setContent {
-                FlatbirdTheme {
-                    TickBoxRow(isChecked = null, onClick = {}, modifier = Modifier.testTag("row")) {
-                        FlatbirdText(text = "GitHub")
-                    }
-                }
-            }
+            with(TickBoxRowPage) {
+                setContent(isChecked = null, text = "GitHub", onClick = {})
 
-            hasTestTag("row").assertMatches(!isToggleable())
+                assertRowIsNotToggleable()
+            }
         }
 }
