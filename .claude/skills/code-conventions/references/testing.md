@@ -1,8 +1,7 @@
 # Testing
 
-Arrange-Act-Assert pattern. newlines between the blocks in unit tests
-Use /testing-on-the-toilet skill.
-When testing compose code also use /compose-ui-testing-patterns skill.
+Arrange-Act-Assert pattern. newlines between the blocks in unit tests Use /testing-on-the-toilet
+skill. When testing compose code also use /compose-ui-testing-patterns skill.
 
 ## Running tests
 
@@ -22,21 +21,20 @@ Two test directories per module:
   device, so keep them free of platform code.
 - `src/commonTest/` — everything else. Never dexed, never runs on a device.
 
-End-to-end tests are the exception and live outside both: `androidApp/src/androidTest/` on
-Android, `iosApp/iosAppUITests/` on iOS.
+End-to-end tests are the exception and live outside both: `androidApp/src/androidTest/` on Android,
+`iosApp/iosAppUITests/` on iOS.
 
 ## Page objects
 
 Each feature keeps its page objects in a nested module beside it — `:feature:<feature>:ui-test` — in
 `commonMain`, in the same `…ui` package as the UI they drive.
 
-There is exactly one page object per piece of UI, used by both. Never write a second page
-object for the same UI. A Swift page object for the iOS end-to-end tests is not a second one: it is
-the same page object on a toolchain that cannot consume Kotlin test code, and it mirrors its method
-names.
+There is exactly one page object per piece of UI, used by both. Never write a second page object for
+the same UI. A Swift page object for the iOS end-to-end tests is not a second one: it is the same
+page object on a toolchain that cannot consume Kotlin test code, and it mirrors its method names.
 
-A page object is an `object`, not a class — Ultron's operations find the test environment on
-their own, so nothing needs to be passed in. The single exception is `setContent`, declared as a
+A page object is an `object`, not a class — Ultron's operations find the test environment on their
+own, so nothing needs to be passed in. The single exception is `setContent`, declared as a
 `ComposeUiTest` extension inside the object:
 
 ```kotlin
@@ -57,15 +55,18 @@ object AccountsPage {
 
 ## End-to-end tests
 
-An iOS end-to-end test mirrors its Android end-to-end test: the same scenario against the same app,
-with the same step names. A test that needs the back camera has no iOS counterpart, because the
-iOS simulator has no camera.
+E2e test must be on point and test the minimum required scenario. Avoid repeating the steps that are
+already covered by other tests.
 
-Name each phase of a test with `step("…") { }` from `:core:ui-test` on Android and from the
-XCUITest `step` shim on iOS, not Ultron's: only they attach the end-of-phase screenshot to the
-report. End each action step with an assertion that waits for the action's visible result, such as
-the next screen, menu or dialog: the app reacts on background dispatchers that neither Compose idling
-nor XCUITest waits for, so a step without it can end, and be shot, too early.
+An iOS end-to-end test mirrors its Android end-to-end test: the same scenario against the same app,
+with the same step names. A test that needs the back camera has no iOS counterpart, because the iOS
+simulator has no camera.
+
+Name each phase of a test with `step("…") { }` from `:core:ui-test` on Android and from the XCUITest
+`step` shim on iOS, not Ultron's: only they attach the end-of-phase screenshot to the report. End
+each action step with an assertion that waits for the action's visible result, such as the next
+screen, menu or dialog: the app reacts on background dispatchers that neither Compose idling nor
+XCUITest waits for, so a step without it can end, and be shot, too early.
 
 Mock the back camera image of an Android e2e test with the `BackCameraImage` rule, or with
 `BackCamera.show` inside a step.
@@ -78,8 +79,8 @@ directory and IDs, not a copy of the script.
 Use `` `backticked names with spaces` `` freely — except in `src/uiTest/` and
 `androidApp/src/androidTest/`, where methods must be camelCase.
 
-A Swift test method carries the `test` prefix XCTest discovers it by, and keeps the Kotlin
-name after it: `accountCodeIsDisplayedAfterAccountIsAddedManually` becomes
+A Swift test method carries the `test` prefix XCTest discovers it by, and keeps the Kotlin name
+after it: `accountCodeIsDisplayedAfterAccountIsAddedManually` becomes
 `testAccountCodeIsDisplayedAfterAccountIsAddedManually`.
 
 ## Ultron drives every UI interaction
@@ -114,10 +115,10 @@ that they install.
 
 ## No helper functions in tests
 
-Never define helper functions inside a test class — no builders/factories with default
-arguments, no shared setup functions. A test case must be readable top to bottom without jumping to
-another function to learn what the data actually is. Verbosity and duplication are the accepted
-cost; do not "clean it up" into helpers later.
+Never define helper functions inside a test class — no builders/factories with default arguments, no
+shared setup functions. A test case must be readable top to bottom without jumping to another
+function to learn what the data actually is. Verbosity and duplication are the accepted cost; do not
+"clean it up" into helpers later.
 
 ## Where tests are not needed
 
