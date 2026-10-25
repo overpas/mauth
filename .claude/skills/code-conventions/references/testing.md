@@ -67,12 +67,8 @@ report. End each action step with an assertion that waits for the action's visib
 the next screen, menu or dialog: the app reacts on background dispatchers that neither Compose idling
 nor XCUITest waits for, so a step without it can end, and be shot, too early.
 
-Keep a QR code in a back camera image inside the left 3:4 part of a centred 4:3 landscape crop,
-about x 0–500, y 270–930 of a 900x1200 image: the camera sees nothing else. Give each QR image a
-secret that no other test uses: the scanner rejects a secret that a leftover account already has.
-
-Keep `:core:ui-test:camera` free of other project modules and of Compose and Ultron, so it can
-leave the project.
+Mock the back camera image of an Android e2e test with the `BackCameraImage` rule, or with
+`BackCamera.show` inside a step.
 
 To run the e2e scripts for another app in the repository, add a thin wrapper that sets the app's
 directory and IDs, not a copy of the script.
