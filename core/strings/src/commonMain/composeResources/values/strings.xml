@@ -32,16 +32,24 @@
     <string name="accounts_add_menu_close_label">Close menu</string>
     <string name="accounts_add_menu_scan_label">Scan QR code</string>
     <string name="accounts_add_menu_manual_label">Enter manually</string>
+    <string name="accounts_add_menu_import_label">Import from another app</string>
+    <string name="accounts_empty_import_label">Import from another app</string>
     <string name="accounts_toast_account_added">Account added</string>
-    <string name="accounts_camera_rationale_title">Let mAuth use the camera?</string>
-    <string name="accounts_camera_rationale_message">mAuth uses the camera only to read the QR code that a site shows when you turn on two-factor sign-in. It records nothing and sends nothing.</string>
-    <string name="accounts_camera_rationale_note">Next, your phone asks you to allow camera access.</string>
-    <string name="accounts_camera_rationale_dismiss_label">Not now</string>
-    <string name="accounts_camera_rationale_confirm_label">Use the camera</string>
-    <string name="accounts_camera_off_title">Camera access is off</string>
-    <string name="accounts_camera_off_message">mAuth needs the camera to read QR codes. Turn on camera access for mAuth in Settings, or type in the account details.</string>
-    <string name="accounts_camera_off_manual_label">Enter manually</string>
-    <string name="accounts_camera_off_settings_label">Open settings</string>
+    <plurals name="accounts_toast_accounts_imported">
+        <item quantity="one">%1$d account imported</item>
+        <item quantity="other">%1$d accounts imported</item>
+    </plurals>
+
+    <!--  Camera access  -->
+    <string name="camera_access_rationale_title">Let mAuth use the camera?</string>
+    <string name="camera_access_rationale_message">mAuth uses the camera only to read the QR code that a site shows when you turn on two-factor sign-in. It records nothing and sends nothing.</string>
+    <string name="camera_access_rationale_note">Next, your phone asks you to allow camera access.</string>
+    <string name="camera_access_rationale_dismiss_label">Not now</string>
+    <string name="camera_access_rationale_confirm_label">Use the camera</string>
+    <string name="camera_access_off_title">Camera access is off</string>
+    <string name="camera_access_off_message">mAuth needs the camera to read QR codes. Turn on camera access for mAuth in Settings, or type in the account details.</string>
+    <string name="camera_access_off_manual_label">Enter manually</string>
+    <string name="camera_access_off_settings_label">Open settings</string>
 
     <!--  Add manual  -->
     <string name="add_manual_title">Add account</string>
@@ -106,4 +114,88 @@
     <string name="scan_notice_camera_error_message">Close other apps that use it, or enter the account manually.</string>
     <string name="scan_notice_save_error_title">Couldn't save this account.</string>
     <string name="scan_notice_save_error_message">Scan the code again.</string>
+
+    <!--  Import  -->
+    <string name="import_pick_title">Import accounts</string>
+    <string name="import_pick_close_description">Close</string>
+    <string name="import_pick_intro">Bring your accounts from the authenticator app you use now. The other app stays as it is.</string>
+    <string name="import_pick_from_heading">Import from</string>
+    <string name="import_pick_google_initial">G</string>
+    <string name="import_pick_google_title">Google Authenticator</string>
+    <string name="import_pick_google_description">Scan its transfer codes. All accounts move at once.</string>
+    <string name="import_pick_other_heading">Another app</string>
+    <string name="import_pick_other_description">Most apps can show the QR code or the secret key of each account. Add them one at a time.</string>
+    <string name="import_pick_scan_label">Scan QR code</string>
+    <string name="import_pick_manual_label">Enter manually</string>
+    <string name="import_pick_note">Imports happen on this phone. mAuth reads the codes, and keeps no copy of them.</string>
+    <string name="import_steps_title">Google Authenticator</string>
+    <string name="import_steps_back_description">Back</string>
+    <string name="import_steps_heading">Show the transfer codes in Google Authenticator</string>
+    <string name="import_steps_intro">Do this on the phone that has Google Authenticator. Keep this screen open here.</string>
+    <string name="import_steps_step_1">Open Google Authenticator and its menu.</string>
+    <string name="import_steps_step_2">Tap Transfer accounts, then Export accounts, and unlock the phone if it asks.</string>
+    <string name="import_steps_step_3">Choose the accounts to move, then tap Next.</string>
+    <string name="import_steps_step_4">Scan the code it shows. With many accounts it shows several codes: scan each one.</string>
+    <string name="import_steps_note_title">Only one phone?</string>
+    <string name="import_steps_note_message">The camera cannot see its own screen. Open Google Authenticator on one device and mAuth on another.</string>
+    <string name="import_steps_scan_label">Scan transfer codes</string>
+    <string name="import_scanner_title">Scan transfer codes</string>
+    <string name="import_scanner_close_description">Close scanner</string>
+    <string name="import_scanner_torch_description">Torch</string>
+    <string name="import_scanner_hint">Point the camera at the transfer code in Google Authenticator.</string>
+    <plurals name="import_scanner_notice_code_read_title">
+        <item quantity="one">Code %1$d of %2$d read: %3$d account.</item>
+        <item quantity="other">Code %1$d of %2$d read: %3$d accounts.</item>
+    </plurals>
+    <string name="import_scanner_notice_code_read_message">Now show the next code in Google Authenticator.</string>
+    <string name="import_scanner_notice_not_transfer_title">This is not a transfer code.</string>
+    <string name="import_scanner_notice_not_transfer_message">Scan the code that Google Authenticator shows after Export accounts.</string>
+    <string name="import_scanner_notice_other_export_title">This code is from another export.</string>
+    <string name="import_scanner_notice_other_export_message">Scan the codes of one export, or close the scanner to start again.</string>
+    <string name="import_scanner_notice_camera_error_title">The camera can't start.</string>
+    <string name="import_scanner_notice_camera_error_message">Close other apps that use it.</string>
+    <string name="import_scanner_notice_review_error_title">Couldn't open the review.</string>
+    <string name="import_scanner_notice_review_error_message">Scan the last code again.</string>
+    <string name="import_notice_info_description">Information</string>
+    <string name="import_notice_warning_description">Warning</string>
+    <string name="import_scanner_progress_title">%1$d of %2$d codes read</string>
+    <plurals name="import_scanner_progress_accounts">
+        <item quantity="one">%1$d account so far</item>
+        <item quantity="other">%1$d accounts so far</item>
+    </plurals>
+    <string name="import_scanner_stop_label">Stop scanning</string>
+    <plurals name="import_missing_title">
+        <item quantity="one">A transfer code is not scanned</item>
+        <item quantity="other">%1$d transfer codes are not scanned</item>
+    </plurals>
+    <plurals name="import_missing_message">
+        <item quantity="one">Google Authenticator made %1$d codes. You scanned %2$d of them, with %3$d accounts. The accounts on code %4$s will not be imported.</item>
+        <item quantity="other">Google Authenticator made %1$d codes. You scanned %2$d of them, with %3$d accounts. The accounts on codes %4$s will not be imported.</item>
+    </plurals>
+    <string name="import_missing_scan_label">Scan code %1$d</string>
+    <string name="import_missing_review_label">Review the %1$d found</string>
+    <string name="import_missing_cancel_label">Cancel import</string>
+    <string name="import_review_title">Review import</string>
+    <string name="import_review_back_description">Back</string>
+    <plurals name="import_review_heading">
+        <item quantity="one">%1$d account found in Google Authenticator</item>
+        <item quantity="other">%1$d accounts found in Google Authenticator</item>
+    </plurals>
+    <string name="import_review_intro">Ticked accounts are added to mAuth. Nothing changes in Google Authenticator.</string>
+    <string name="import_review_ticked_line">%1$d of %2$d new accounts ticked</string>
+    <string name="import_review_tick_all_label">Tick all</string>
+    <string name="import_review_untick_all_label">Untick all</string>
+    <string name="import_review_skipped_heading">Already in mAuth, skipped</string>
+    <string name="import_review_unsupported_heading">Cannot be imported</string>
+    <string name="import_review_unsupported_message">mAuth does not support this account.</string>
+    <string name="import_review_type_totp_period">TOTP · %1$d s</string>
+    <string name="import_review_type_totp_digits">TOTP · %1$d digits</string>
+    <string name="import_review_type_hotp">HOTP</string>
+    <plurals name="import_review_import_label">
+        <item quantity="one">Import %1$d account</item>
+        <item quantity="other">Import %1$d accounts</item>
+    </plurals>
+    <string name="import_review_hint">Tick at least one account</string>
+    <string name="import_review_error_title">Couldn't import the accounts.</string>
+    <string name="import_review_error_message">Try again.</string>
 </resources>

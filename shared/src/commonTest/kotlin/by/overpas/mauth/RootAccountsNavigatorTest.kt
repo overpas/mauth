@@ -48,4 +48,14 @@ internal class RootAccountsNavigatorTest {
 
         assertIs<RootComponent.Child.Scan>(actual)
     }
+
+    @Test
+    fun `navigateToImport brings Import to front in RootNavigator`() {
+        sut.navigateToImport()
+        val actual = rootNavigator.stack.value
+            .active
+            .instance
+
+        assertIs<RootComponent.Child.Import>(actual)
+    }
 }

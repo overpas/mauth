@@ -1,11 +1,13 @@
 package by.overpas.mauth.feature.accounts
 
+import by.overpas.mauth.core.camera.access.CameraAccessStep
+import by.overpas.mauth.core.camera.access.CameraAccessStore
+import by.overpas.mauth.core.camera.access.CameraAccessStoreFactory
 import by.overpas.mauth.core.platform.CameraAccessStatus
 import by.overpas.mauth.core.test.collectCurrentOnBackground
 import by.overpas.mauth.core.test.collectOnBackground
 import by.overpas.mauth.feature.accounts.add.AccountAddStore
 import by.overpas.mauth.feature.accounts.add.AccountAddStoreFactory
-import by.overpas.mauth.feature.accounts.add.AddSheet
 import by.overpas.mauth.feature.accounts.di.AccountsGraph
 import by.overpas.mauth.feature.accounts.list.AccountItem
 import by.overpas.mauth.feature.accounts.list.AccountListStore
@@ -642,6 +644,72 @@ internal class DefaultAccountsComponentStateTest {
         }
 
     @Test
+    fun `imported accounts are announced`() =
+        runTest(testDispatcher) {
+            val sut = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        mainDispatcher = testDispatcher,
+                        computationDispatcher = testDispatcher,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
+            val expected = AccountsNotification.AccountsImported(count = 22)
+            sut.state.collectCurrentOnBackground()
+
+            sut.onImported(22)
+            runCurrent()
+            val actual = sut.state.value.notification
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `imported accounts mark no account`() =
+        runTest(testDispatcher) {
+            val sut = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        mainDispatcher = testDispatcher,
+                        computationDispatcher = testDispatcher,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
+            sut.state.collectCurrentOnBackground()
+
+            sut.onImported(22)
+            runCurrent()
+            val actual = sut.state.value.markedAccountId
+
+            assertNull(actual)
+        }
+
+    @Test
+    fun `import is available where the camera is supported`() =
+        runTest(testDispatcher) {
+            val sut = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        cameraAccess = FakeCameraAccess(CameraAccessStatus.Granted, isSupported = true),
+                        mainDispatcher = testDispatcher,
+                        computationDispatcher = testDispatcher,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
+            sut.state.collectCurrentOnBackground()
+
+            val isImportAvailable = sut.state.value.isImportAvailable
+
+            assertTrue(isImportAvailable)
+        }
+
+    @Test
     fun `added account is marked`() =
         runTest(testDispatcher) {
             val sut = createGraphFactory<AccountsGraph.Factory>()
@@ -689,15 +757,15 @@ internal class DefaultAccountsComponentStateTest {
         }
 
     @Test
-    fun `state contains the add menu and the sheet of the store`() =
+    fun `state contains the add menu and the camera access of the stores`() =
         runTest(testDispatcher) {
             val sut = createDynamicGraphFactory<AccountsGraph.Factory>(
                 FakeBindings(
                     storeFactory = storeFactory,
-                    addState = AccountAddStore.State(
-                        isMenuOpen = true,
-                        sheet = AddSheet.CameraRationale,
-                        isCameraAccessRequested = true,
+                    addState = AccountAddStore.State(isMenuOpen = true),
+                    cameraAccessState = CameraAccessStore.State(
+                        step = CameraAccessStep.Rationale,
+                        isAccessRequested = true,
                     ),
                 ),
             )
@@ -713,7 +781,7 @@ internal class DefaultAccountsComponentStateTest {
             val expected = AccountsState(
                 items = emptyList(),
                 isAddMenuOpen = true,
-                addSheet = AddSheet.CameraRationale,
+                cameraAccessStep = CameraAccessStep.Rationale,
                 isCameraAccessRequested = true,
             )
 
@@ -729,7 +797,18 @@ internal class DefaultAccountsComponentStateTest {
         private val menuState: AccountMenuStore.State = AccountMenuStore.State(),
         private val notificationState: AccountNotificationStore.State = AccountNotificationStore.State(),
         private val addState: AccountAddStore.State = AccountAddStore.State(),
+        private val cameraAccessState: CameraAccessStore.State = CameraAccessStore.State(),
     ) {
+
+        @Provides
+        fun testCameraAccessStoreFactory(): CameraAccessStoreFactory =
+            CameraAccessStoreFactory {
+                storeFactory.create(
+                    name = "TestCameraAccessStore",
+                    initialState = cameraAccessState,
+                    executorFactory = coroutineExecutorFactory { },
+                )
+            }
 
         @Provides
         fun testAccountAddStoreFactory(): AccountAddStoreFactory =

@@ -26,6 +26,10 @@ internal class FakeDefaultRootChildFactory(
             is Config.Scan -> RootComponent.Child.Scan(
                 component = FakeScanComponent(navigator = rootGraphProviders.scanNavigator),
             )
+
+            is Config.Import -> RootComponent.Child.Import(
+                component = FakeImportComponent(navigator = rootGraphProviders.importNavigator),
+            )
         }
 
     companion object {

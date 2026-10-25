@@ -82,7 +82,8 @@ feature/<path>/
 │   │   ├── di/                         # scope, dependency interfaces, bindings, graph
 │   │   └── ui/
 │   │       ├── <Feature>Ui.kt          # the composable UI of the feature
-│   │       └── <Feature>Components.kt  # internal composables and type-to-text mappings of that UI
+│   │       ├── <Feature>Components.kt  # internal composables and type-to-text mappings of that UI
+│   │       └── <destination>/          # one package per further screen, sheet or dialog, if any
 │   ├── commonTest/                     # handler, component and pure-logic tests
 │   └── uiTest/                         # UI tests and their fakes
 ├── tags/…/ui/
@@ -112,8 +113,8 @@ A component is not tied to one store. It owns as many stores as it has independe
 and the UI state it exposes is its own type — a view of one, several or no store states. Never
 expose a store state to the UI.
 
-A component has at most 1 observable state property and at most 1 observable events (one-off)
-property. No other public properties exist in a component.
+A component has at most 3 public properties: 1 observable state, 1 observable events (one-off)
+property and 1 navigation stack.
 
 Organize a feature into packages by meaning. Each store has its own package with its handlers and
 the types that belong to it; the feature package keeps only the component, its UI state and its
@@ -147,6 +148,11 @@ Feature UI has one or two files in the `ui` package:
 - `<Feature>Components.kt` — optional. `internal` composables that set up one design system
   component with feature data (tags, texts, allowed values), and mappings from feature types to
   text.
+
+A feature that shows more than one destination (screen, sheet, dialog) puts each further
+destination in its own package `ui/<destination>/`, with one `<Destination>Ui.kt` and an optional
+`<Destination>Components.kt`. `<Feature>Ui.kt` stays in `ui/` as the entry that switches between
+them.
 
 The design system is Material3 plus `:core:design`. Feature UI calls and combines its components. It
 never sets how they look. When a feature needs a look that the design system does not give, add it

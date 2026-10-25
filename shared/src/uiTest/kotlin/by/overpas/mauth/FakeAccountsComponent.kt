@@ -12,6 +12,9 @@ internal class FakeAccountsComponent : AccountsComponent {
     val addedAccountIds: List<String>
         field = mutableListOf()
 
+    val importedCounts: List<Int>
+        field = mutableListOf()
+
     override fun onAccountClick(accountId: String) =
         Unit
 
@@ -45,10 +48,13 @@ internal class FakeAccountsComponent : AccountsComponent {
     override fun onScanClick() =
         Unit
 
+    override fun onImportClick() =
+        Unit
+
     override fun onEnterManuallyClick() =
         Unit
 
-    override fun onCameraSheetDismiss() =
+    override fun onCameraAccessStepDismiss() =
         Unit
 
     override fun onUseCameraClick() =
@@ -60,6 +66,9 @@ internal class FakeAccountsComponent : AccountsComponent {
     override fun onOpenSettingsClick() =
         Unit
 
+    override fun onCameraOffManualClick() =
+        Unit
+
     override fun onQueryChange(query: String) =
         Unit
 
@@ -68,5 +77,9 @@ internal class FakeAccountsComponent : AccountsComponent {
 
     override fun onAccountAdded(accountId: String) {
         addedAccountIds += accountId
+    }
+
+    override fun onImported(count: Int) {
+        importedCounts += count
     }
 }

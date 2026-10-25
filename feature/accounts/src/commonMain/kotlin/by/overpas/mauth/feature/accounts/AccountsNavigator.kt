@@ -5,4 +5,6 @@ interface AccountsNavigator {
     fun navigateToAddManually()
 
     fun navigateToScan()
+
+    fun navigateToImport()
 }

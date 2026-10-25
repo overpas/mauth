@@ -7,7 +7,10 @@ import by.overpas.mauth.core.otp.OtpInfo
 import by.overpas.mauth.core.otp.Secret
 import by.overpas.mauth.core.otp.TotpConfig
 import by.overpas.mauth.core.test.assertOn
+import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
@@ -300,6 +303,64 @@ class SqliteOtpDbTest {
                 assertEquals(expected, first)
                 assertEquals(expected, second)
             }
+        }
+
+    @Test
+    fun `all otps inserted at once`() =
+        runTest(testDispatcher) {
+            val first = OtpInfo(
+                id = "first",
+                config = TotpConfig(
+                    hashingAlgorithm = HashingAlgorithm.SHA1,
+                    digits = 6,
+                    secret = Secret(byteArrayOf(1)),
+                    period = 30.seconds,
+                ),
+                name = "first",
+                issuer = "issuer",
+            )
+            val second = OtpInfo(
+                id = "second",
+                config = HotpConfig(
+                    hashingAlgorithm = HashingAlgorithm.SHA256,
+                    digits = 8,
+                    secret = Secret(byteArrayOf(2)),
+                    counter = 3L,
+                ),
+                name = "second",
+                issuer = "issuer",
+            )
+            val expected = listOf(first, second)
+
+            sut.insertAll(expected)
+            val actual = sut.getAll()
+
+            assertContentEquals(expected, actual)
+        }
+
+    @Test
+    fun `no otp is stored when one insert fails`() =
+        runTest(testDispatcher) {
+            val first = OtpInfo(
+                id = "same-id",
+                config = TotpConfig(
+                    hashingAlgorithm = HashingAlgorithm.SHA1,
+                    digits = 6,
+                    secret = Secret(byteArrayOf(1)),
+                    period = 30.seconds,
+                ),
+                name = "first",
+                issuer = "issuer",
+            )
+            val second = first.copy(name = "second")
+            val expected = emptyList<OtpInfo>()
+
+            CoroutineScope(testDispatcher + CoroutineExceptionHandler { _, _ -> })
+                .launch { sut.insertAll(listOf(first, second)) }
+                .join()
+            val actual = sut.getAll()
+
+            assertEquals(expected, actual)
         }
 
     @AfterTest

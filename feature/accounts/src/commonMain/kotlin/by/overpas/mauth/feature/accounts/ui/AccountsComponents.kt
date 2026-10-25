@@ -14,27 +14,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
-import by.overpas.mauth.core.design.ic_camera
-import by.overpas.mauth.core.design.ic_edit
+import by.overpas.mauth.core.design.ic_download
 import by.overpas.mauth.core.design.ic_key
 import by.overpas.mauth.core.design.ic_qr_code
-import by.overpas.mauth.core.design.ic_refresh
 import by.overpas.mauth.core.design.ic_search
-import by.overpas.mauth.core.design.ic_trash
 import by.overpas.mauth.core.design.theme.Dimens
 import by.overpas.mauth.core.design.theme.FlatbirdTheme
 import by.overpas.mauth.core.design.ui.Avatar
-import by.overpas.mauth.core.design.ui.ConfirmationSheet
 import by.overpas.mauth.core.design.ui.CountdownRing
 import by.overpas.mauth.core.design.ui.EmptyState
 import by.overpas.mauth.core.design.ui.FabMenu
 import by.overpas.mauth.core.design.ui.FabMenuItem
 import by.overpas.mauth.core.design.ui.FlatbirdButton
 import by.overpas.mauth.core.design.ui.FlatbirdButtonVariant
-import by.overpas.mauth.core.design.ui.FlatbirdMenu
-import by.overpas.mauth.core.design.ui.FlatbirdMenuDivider
-import by.overpas.mauth.core.design.ui.FlatbirdMenuItem
-import by.overpas.mauth.core.design.ui.FlatbirdSheet
 import by.overpas.mauth.core.design.ui.FlatbirdText
 import by.overpas.mauth.core.design.ui.FlatbirdTone
 import by.overpas.mauth.core.design.ui.ListGroup
@@ -42,40 +34,26 @@ import by.overpas.mauth.core.design.ui.SelectableRow
 import by.overpas.mauth.core.strings.Res
 import by.overpas.mauth.core.strings.accounts_add_button_label
 import by.overpas.mauth.core.strings.accounts_add_menu_close_label
+import by.overpas.mauth.core.strings.accounts_add_menu_import_label
 import by.overpas.mauth.core.strings.accounts_add_menu_manual_label
 import by.overpas.mauth.core.strings.accounts_add_menu_scan_label
-import by.overpas.mauth.core.strings.accounts_camera_off_manual_label
-import by.overpas.mauth.core.strings.accounts_camera_off_message
-import by.overpas.mauth.core.strings.accounts_camera_off_settings_label
-import by.overpas.mauth.core.strings.accounts_camera_off_title
-import by.overpas.mauth.core.strings.accounts_camera_rationale_confirm_label
-import by.overpas.mauth.core.strings.accounts_camera_rationale_dismiss_label
-import by.overpas.mauth.core.strings.accounts_camera_rationale_message
-import by.overpas.mauth.core.strings.accounts_camera_rationale_note
-import by.overpas.mauth.core.strings.accounts_camera_rationale_title
 import by.overpas.mauth.core.strings.accounts_countdown_description
 import by.overpas.mauth.core.strings.accounts_counter_meta
 import by.overpas.mauth.core.strings.accounts_empty_description
+import by.overpas.mauth.core.strings.accounts_empty_import_label
 import by.overpas.mauth.core.strings.accounts_empty_title
 import by.overpas.mauth.core.strings.accounts_hint
-import by.overpas.mauth.core.strings.accounts_menu_edit_label
-import by.overpas.mauth.core.strings.accounts_menu_next_code_label
-import by.overpas.mauth.core.strings.accounts_menu_remove_label
 import by.overpas.mauth.core.strings.accounts_no_match_clear_label
 import by.overpas.mauth.core.strings.accounts_no_match_description
 import by.overpas.mauth.core.strings.accounts_no_match_title
-import by.overpas.mauth.core.strings.accounts_remove_sheet_cancel_label
-import by.overpas.mauth.core.strings.accounts_remove_sheet_confirm_label
-import by.overpas.mauth.core.strings.accounts_remove_sheet_message
-import by.overpas.mauth.core.strings.accounts_remove_sheet_title
-import by.overpas.mauth.core.strings.accounts_remove_sheet_warning
 import by.overpas.mauth.core.strings.accounts_search_count
 import by.overpas.mauth.core.strings.accounts_toast_account_added
+import by.overpas.mauth.core.strings.accounts_toast_accounts_imported
 import by.overpas.mauth.core.strings.accounts_toast_code_copied
 import by.overpas.mauth.core.strings.accounts_toast_edit_coming_soon
-import by.overpas.mauth.feature.accounts.add.AddSheet
 import by.overpas.mauth.feature.accounts.list.AccountItem
 import by.overpas.mauth.feature.accounts.notification.AccountsNotification
+import by.overpas.mauth.feature.accounts.ui.menu.MenuUi
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import by.overpas.mauth.core.design.Res as DesignRes
@@ -84,17 +62,42 @@ import by.overpas.mauth.core.design.Res as DesignRes
 internal fun AccountsNotification.text(): String =
     when (this) {
         is AccountsNotification.AccountAdded -> stringResource(Res.string.accounts_toast_account_added)
+
+        is AccountsNotification.AccountsImported -> pluralStringResource(
+            Res.plurals.accounts_toast_accounts_imported,
+            count,
+            count,
+        )
+
         is AccountsNotification.CodeCopied -> stringResource(Res.string.accounts_toast_code_copied, title)
+
         AccountsNotification.EditComingSoon -> stringResource(Res.string.accounts_toast_edit_coming_soon)
     }
 
 @Composable
-internal fun NoAccountsState(modifier: Modifier = Modifier) {
+internal fun NoAccountsState(
+    isImportAvailable: Boolean,
+    onImportClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     EmptyState(
         title = stringResource(Res.string.accounts_empty_title),
         description = stringResource(Res.string.accounts_empty_description),
         icon = DesignRes.drawable.ic_key,
         modifier = modifier.testTag(AccountsTags.EMPTY_STATE),
+        content = if (isImportAvailable) {
+            {
+                FlatbirdButton(
+                    text = stringResource(Res.string.accounts_empty_import_label),
+                    onClick = onImportClick,
+                    modifier = Modifier.testTag(AccountsTags.EMPTY_IMPORT_BUTTON),
+                    variant = FlatbirdButtonVariant.Secondary,
+                    icon = DesignRes.drawable.ic_download,
+                )
+            }
+        } else {
+            null
+        },
     )
 }
 
@@ -248,7 +251,7 @@ private fun AccountRow(
                 )
             }
         }
-        AccountMenu(
+        MenuUi(
             item = item,
             isExpanded = isMenuOpen,
             onDismiss = onMenuDismiss,
@@ -313,88 +316,6 @@ private fun AccountTitleLine(
 }
 
 @Composable
-internal fun RemoveConfirmationSheet(
-    account: AccountItem,
-    onConfirm: () -> Unit,
-    onCancel: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    ConfirmationSheet(
-        title = stringResource(Res.string.accounts_remove_sheet_title, account.title),
-        onDismissRequest = onCancel,
-        actions = {
-            FlatbirdButton(
-                text = stringResource(Res.string.accounts_remove_sheet_cancel_label),
-                onClick = onCancel,
-                modifier = Modifier.testTag(AccountsTags.REMOVE_CANCEL_BUTTON),
-                variant = FlatbirdButtonVariant.Secondary,
-            )
-            FlatbirdButton(
-                text = stringResource(Res.string.accounts_remove_sheet_confirm_label),
-                onClick = onConfirm,
-                modifier = Modifier.testTag(AccountsTags.REMOVE_CONFIRM_BUTTON),
-                variant = FlatbirdButtonVariant.Danger,
-            )
-        },
-        modifier = modifier,
-    ) {
-        FlatbirdText(
-            text = stringResource(
-                Res.string.accounts_remove_sheet_message,
-                account.name?.takeIf(String::isNotBlank) ?: account.title,
-                account.title,
-            ),
-            tone = FlatbirdTone.Secondary,
-        )
-        FlatbirdText(
-            text = stringResource(Res.string.accounts_remove_sheet_warning),
-            modifier = Modifier.padding(top = Dimens.space2),
-            tone = FlatbirdTone.Secondary,
-        )
-    }
-}
-
-@Composable
-private fun AccountMenu(
-    item: AccountItem,
-    isExpanded: Boolean,
-    onDismiss: () -> Unit,
-    onNextCodeClick: () -> Unit,
-    onEditClick: () -> Unit,
-    onRemoveClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    FlatbirdMenu(
-        isExpanded = isExpanded,
-        onDismissRequest = onDismiss,
-        modifier = modifier,
-    ) {
-        if (item.kind is AccountItem.Kind.Hotp) {
-            FlatbirdMenuItem(
-                text = stringResource(Res.string.accounts_menu_next_code_label),
-                icon = DesignRes.drawable.ic_refresh,
-                onClick = onNextCodeClick,
-                modifier = Modifier.testTag(AccountsTags.MENU_NEXT_CODE_ITEM),
-            )
-        }
-        FlatbirdMenuItem(
-            text = stringResource(Res.string.accounts_menu_edit_label),
-            icon = DesignRes.drawable.ic_edit,
-            onClick = onEditClick,
-            modifier = Modifier.testTag(AccountsTags.MENU_EDIT_ITEM),
-        )
-        FlatbirdMenuDivider()
-        FlatbirdMenuItem(
-            text = stringResource(Res.string.accounts_menu_remove_label),
-            icon = DesignRes.drawable.ic_trash,
-            onClick = onRemoveClick,
-            modifier = Modifier.testTag(AccountsTags.MENU_REMOVE_ITEM),
-            isDestructive = true,
-        )
-    }
-}
-
-@Composable
 internal fun AddAccountMenu(
     isVisible: Boolean,
     isOpen: Boolean,
@@ -403,6 +324,7 @@ internal fun AddAccountMenu(
     onDismiss: () -> Unit,
     onScanClick: () -> Unit,
     onEnterManuallyClick: () -> Unit,
+    onImportClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     if (isVisible) {
@@ -412,6 +334,12 @@ internal fun AddAccountMenu(
             isOpen = isOpen,
             isExtended = isExtended,
             items = listOf(
+                FabMenuItem(
+                    label = stringResource(Res.string.accounts_add_menu_import_label),
+                    icon = DesignRes.drawable.ic_download,
+                    tag = AccountsTags.ADD_MENU_IMPORT_ITEM,
+                    onSelect = onImportClick,
+                ),
                 FabMenuItem(
                     label = stringResource(Res.string.accounts_add_menu_manual_label),
                     icon = DesignRes.drawable.ic_key,
@@ -430,77 +358,5 @@ internal fun AddAccountMenu(
             scrimTag = AccountsTags.ADD_MENU_SCRIM,
             modifier = modifier,
         )
-    }
-}
-
-@Composable
-internal fun AddSheetHost(
-    sheet: AddSheet?,
-    onDismiss: () -> Unit,
-    onUseCameraClick: () -> Unit,
-    onEnterManuallyClick: () -> Unit,
-    onOpenSettingsClick: () -> Unit,
-) {
-    when (sheet) {
-        AddSheet.CameraRationale -> FlatbirdSheet(
-            title = stringResource(Res.string.accounts_camera_rationale_title),
-            onDismissRequest = onDismiss,
-            actions = {
-                FlatbirdButton(
-                    text = stringResource(Res.string.accounts_camera_rationale_dismiss_label),
-                    onClick = onDismiss,
-                    modifier = Modifier.testTag(AccountsTags.CAMERA_RATIONALE_DISMISS_BUTTON),
-                    variant = FlatbirdButtonVariant.Secondary,
-                )
-                FlatbirdButton(
-                    text = stringResource(Res.string.accounts_camera_rationale_confirm_label),
-                    onClick = onUseCameraClick,
-                    modifier = Modifier.testTag(AccountsTags.CAMERA_RATIONALE_CONFIRM_BUTTON),
-                )
-            },
-            icon = DesignRes.drawable.ic_camera,
-            titleTag = AccountsTags.CAMERA_RATIONALE_TITLE,
-        ) {
-            FlatbirdText(
-                text = stringResource(Res.string.accounts_camera_rationale_message),
-                modifier = Modifier.testTag(AccountsTags.CAMERA_RATIONALE_MESSAGE),
-                tone = FlatbirdTone.Secondary,
-            )
-            FlatbirdText(
-                text = stringResource(Res.string.accounts_camera_rationale_note),
-                modifier = Modifier
-                    .padding(top = Dimens.space2)
-                    .testTag(AccountsTags.CAMERA_RATIONALE_NOTE),
-                tone = FlatbirdTone.Secondary,
-            )
-        }
-
-        AddSheet.CameraOff -> FlatbirdSheet(
-            title = stringResource(Res.string.accounts_camera_off_title),
-            onDismissRequest = onDismiss,
-            actions = {
-                FlatbirdButton(
-                    text = stringResource(Res.string.accounts_camera_off_manual_label),
-                    onClick = onEnterManuallyClick,
-                    modifier = Modifier.testTag(AccountsTags.CAMERA_OFF_MANUAL_BUTTON),
-                    variant = FlatbirdButtonVariant.Secondary,
-                )
-                FlatbirdButton(
-                    text = stringResource(Res.string.accounts_camera_off_settings_label),
-                    onClick = onOpenSettingsClick,
-                    modifier = Modifier.testTag(AccountsTags.CAMERA_OFF_SETTINGS_BUTTON),
-                )
-            },
-            icon = DesignRes.drawable.ic_camera,
-            titleTag = AccountsTags.CAMERA_OFF_TITLE,
-        ) {
-            FlatbirdText(
-                text = stringResource(Res.string.accounts_camera_off_message),
-                modifier = Modifier.testTag(AccountsTags.CAMERA_OFF_MESSAGE),
-                tone = FlatbirdTone.Secondary,
-            )
-        }
-
-        null -> Unit
     }
 }

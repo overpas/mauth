@@ -56,6 +56,7 @@ struct Node {
     @discardableResult
     func typeText(_ text: String) -> Node {
         awaitHittable().tap()
+        _ = XCUIApplication().keyboards.firstMatch.waitForExistence(timeout: Node.timeoutSeconds)
         XCUIApplication().typeText(text)
         return self
     }

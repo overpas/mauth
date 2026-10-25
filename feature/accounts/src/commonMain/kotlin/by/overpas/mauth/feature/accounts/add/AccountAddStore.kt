@@ -1,5 +1,6 @@
 package by.overpas.mauth.feature.accounts.add
 
+import by.overpas.mauth.core.platform.CameraAccess
 import by.overpas.mauth.feature.accounts.di.AccountsScope
 import com.arkivanov.mvikotlin.core.store.Store
 import com.arkivanov.mvikotlin.core.store.StoreFactory
@@ -12,10 +13,6 @@ internal object AccountAddStore {
         when (message) {
             Message.MenuOpened -> copy(isMenuOpen = true)
             Message.MenuClosed -> copy(isMenuOpen = false)
-            is Message.SheetShown -> copy(sheet = message.sheet)
-            Message.SheetClosed -> copy(sheet = null)
-            Message.CameraAccessRequested -> copy(isCameraAccessRequested = true)
-            Message.CameraAccessAnswered -> copy(isCameraAccessRequested = false)
         }
     }
 
@@ -29,13 +26,7 @@ internal object AccountAddStore {
 
         data object OnEnterManuallyClick : Intent
 
-        data object OnCameraSheetDismiss : Intent
-
-        data object OnUseCameraClick : Intent
-
-        data class OnCameraAccessResult(val isGranted: Boolean) : Intent
-
-        data object OnOpenSettingsClick : Intent
+        data object OnImportClick : Intent
     }
 
     internal sealed interface Message {
@@ -43,27 +34,20 @@ internal object AccountAddStore {
         data object MenuOpened : Message
 
         data object MenuClosed : Message
-
-        data class SheetShown(val sheet: AddSheet) : Message
-
-        data object SheetClosed : Message
-
-        data object CameraAccessRequested : Message
-
-        data object CameraAccessAnswered : Message
     }
 
     internal sealed interface Label {
 
         data object NavigateToAddManually : Label
 
-        data object OpenScanner : Label
+        data object RequestScan : Label
+
+        data object NavigateToImport : Label
     }
 
     internal data class State(
         val isMenuOpen: Boolean = false,
-        val sheet: AddSheet? = null,
-        val isCameraAccessRequested: Boolean = false,
+        val isImportAvailable: Boolean = false,
     )
 
     @Inject
@@ -71,13 +55,14 @@ internal object AccountAddStore {
     internal class Factory(
         private val storeFactory: StoreFactory,
         private val executorFactory: AccountAddExecutorFactory,
+        private val cameraAccess: CameraAccess,
     ) : AccountAddStoreFactory {
 
         override fun create(autoInit: Boolean): Store<Intent, State, Label> =
             storeFactory.create(
                 name = AccountAddStore::class.qualifiedName,
                 autoInit = autoInit,
-                initialState = State(),
+                initialState = State(isImportAvailable = cameraAccess.isSupported),
                 executorFactory = executorFactory,
                 reducer = reducer,
             )

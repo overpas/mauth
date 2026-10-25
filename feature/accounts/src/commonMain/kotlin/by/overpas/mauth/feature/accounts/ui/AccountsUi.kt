@@ -37,6 +37,8 @@ import by.overpas.mauth.core.strings.accounts_search_field_placeholder
 import by.overpas.mauth.core.strings.accounts_title
 import by.overpas.mauth.feature.accounts.AccountsComponent
 import by.overpas.mauth.feature.accounts.AccountsState
+import by.overpas.mauth.feature.accounts.ui.camera.CameraUi
+import by.overpas.mauth.feature.accounts.ui.remove.RemoveUi
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import by.overpas.mauth.core.design.Res as DesignRes
@@ -61,9 +63,11 @@ fun AccountsUi(
         onAddMenuDismiss = component::onNewAccountMenuDismiss,
         onScanClick = component::onScanClick,
         onEnterManuallyClick = component::onEnterManuallyClick,
-        onCameraSheetDismiss = component::onCameraSheetDismiss,
+        onImportClick = component::onImportClick,
+        onCameraAccessStepDismiss = component::onCameraAccessStepDismiss,
         onUseCameraClick = component::onUseCameraClick,
         onOpenSettingsClick = component::onOpenSettingsClick,
+        onCameraOffManualClick = component::onCameraOffManualClick,
         onQueryChange = component::onQueryChange,
         onClear = component::onClear,
         onMenuDismiss = component::onDismiss,
@@ -85,9 +89,11 @@ private fun AccountsContent(
     onAddMenuDismiss: () -> Unit,
     onScanClick: () -> Unit,
     onEnterManuallyClick: () -> Unit,
-    onCameraSheetDismiss: () -> Unit,
+    onImportClick: () -> Unit,
+    onCameraAccessStepDismiss: () -> Unit,
     onUseCameraClick: () -> Unit,
     onOpenSettingsClick: () -> Unit,
+    onCameraOffManualClick: () -> Unit,
     onQueryChange: (String) -> Unit,
     onClear: () -> Unit,
     onMenuDismiss: () -> Unit,
@@ -128,7 +134,11 @@ private fun AccountsContent(
                     },
                 ) {
                     if (state.isLoaded && !state.hasAccounts) {
-                        NoAccountsState(modifier = Modifier.fillMaxWidth())
+                        NoAccountsState(
+                            isImportAvailable = state.isImportAvailable,
+                            onImportClick = onImportClick,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
                     } else if (state.isLoaded) {
                         SearchField(
                             value = state.searchQuery,
@@ -179,21 +189,16 @@ private fun AccountsContent(
             onDismiss = onAddMenuDismiss,
             onScanClick = onScanClick,
             onEnterManuallyClick = onEnterManuallyClick,
+            onImportClick = onImportClick,
             modifier = Modifier.fillMaxSize(),
         )
     }
-    state.confirmationAccount?.let { account ->
-        RemoveConfirmationSheet(
-            account = account,
-            onConfirm = onRemoveConfirm,
-            onCancel = onRemoveCancel,
-        )
-    }
-    AddSheetHost(
-        sheet = state.addSheet,
-        onDismiss = onCameraSheetDismiss,
+    state.confirmationAccount?.let { account -> RemoveUi(account, onRemoveConfirm, onRemoveCancel) }
+    CameraUi(
+        step = state.cameraAccessStep,
+        onDismiss = onCameraAccessStepDismiss,
         onUseCameraClick = onUseCameraClick,
-        onEnterManuallyClick = onEnterManuallyClick,
+        onEnterManuallyClick = onCameraOffManualClick,
         onOpenSettingsClick = onOpenSettingsClick,
     )
 }

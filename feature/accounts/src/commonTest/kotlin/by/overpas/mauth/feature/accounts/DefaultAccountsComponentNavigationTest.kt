@@ -88,7 +88,7 @@ class DefaultAccountsComponentNavigationTest {
         }
 
     @Test
-    fun `access granted in the prompt navigates to the scanner`() =
+    fun `import click navigates to the import screen`() =
         runTest(testDispatcher) {
             val navigator = FakeAccountsNavigator()
             val sut = createGraphFactory<AccountsGraph.Factory>()
@@ -104,6 +104,36 @@ class DefaultAccountsComponentNavigationTest {
                 .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
             sut.state.collectCurrentOnBackground()
 
+            sut.onNewAccountClick()
+            sut.onImportClick()
+            advanceUntilIdle()
+            val isNavigated = navigator.isNavigateToImportCalled
+
+            assertTrue(isNavigated)
+        }
+
+    @Test
+    fun `access granted in the prompt navigates to the scanner`() =
+        runTest(testDispatcher) {
+            val navigator = FakeAccountsNavigator()
+            val sut = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        cameraAccess = FakeCameraAccess(CameraAccessStatus.NotAsked, isSupported = true),
+                        mainDispatcher = testDispatcher,
+                        computationDispatcher = testDispatcher,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(navigator = navigator),
+                )
+                .componentFactory
+                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
+            sut.state.collectCurrentOnBackground()
+
+            sut.onNewAccountClick()
+            sut.onScanClick()
+            advanceUntilIdle()
+            sut.onUseCameraClick()
+            advanceUntilIdle()
             sut.onCameraAccessResult(isGranted = true)
             advanceUntilIdle()
             val isNavigated = navigator.isNavigateToScanCalled

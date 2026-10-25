@@ -28,44 +28,4 @@ class AccountAddStoreTest {
 
         assertEquals(expected, actual)
     }
-
-    @Test
-    fun `sheet shows`() {
-        val state = State()
-        val expected = State(sheet = AddSheet.CameraOff)
-
-        val actual = sut(state, Message.SheetShown(AddSheet.CameraOff))
-
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `sheet closes`() {
-        val state = State(sheet = AddSheet.CameraRationale)
-        val expected = State(sheet = null)
-
-        val actual = sut(state, Message.SheetClosed)
-
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `camera access is requested`() {
-        val state = State()
-        val expected = State(isCameraAccessRequested = true)
-
-        val actual = sut(state, Message.CameraAccessRequested)
-
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `camera access request is answered`() {
-        val state = State(isCameraAccessRequested = true)
-        val expected = State(isCameraAccessRequested = false)
-
-        val actual = sut(state, Message.CameraAccessAnswered)
-
-        assertEquals(expected, actual)
-    }
 }

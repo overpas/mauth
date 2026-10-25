@@ -33,6 +33,10 @@ class FakeOtpDb(
         return entriesFlow.value.size.toLong()
     }
 
+    override suspend fun insertAll(otpInfos: List<OtpInfo>) {
+        entriesFlow.value += otpInfos
+    }
+
     override suspend fun update(otpInfo: OtpInfo) {
         check(!isUpdateFailing) { "update failed" }
         entriesFlow.value = entriesFlow.value.map { entry -> if (entry.id == otpInfo.id) otpInfo else entry }

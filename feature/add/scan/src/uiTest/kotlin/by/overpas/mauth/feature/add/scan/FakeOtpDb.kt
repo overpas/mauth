@@ -37,6 +37,11 @@ class FakeOtpDb(entries: List<OtpInfo> = emptyList()) : OtpDb {
         return 1L
     }
 
+    override suspend fun insertAll(otpInfos: List<OtpInfo>) {
+        check(!insertsRejected.value) { "insert rejected" }
+        this.otpInfos += otpInfos
+    }
+
     override suspend fun update(otpInfo: OtpInfo) {
         val index = otpInfos.indexOfFirst { entry -> entry.id == otpInfo.id }
         if (index >= 0) {

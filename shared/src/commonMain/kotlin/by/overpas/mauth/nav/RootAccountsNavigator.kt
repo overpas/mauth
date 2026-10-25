@@ -19,4 +19,8 @@ internal class RootAccountsNavigator(private val stackNavigation: StackNavigatio
     override fun navigateToScan() {
         stackNavigation.bringToFront(Config.Scan)
     }
+
+    override fun navigateToImport() {
+        stackNavigation.bringToFront(Config.Import)
+    }
 }

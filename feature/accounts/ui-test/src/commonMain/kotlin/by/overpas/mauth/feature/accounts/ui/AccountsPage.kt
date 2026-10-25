@@ -55,6 +55,8 @@ object AccountsPage {
     private val addMenuScrim = hasTestTag(AccountsTags.ADD_MENU_SCRIM)
     private val addMenuScanItem = hasTestTag(AccountsTags.ADD_MENU_SCAN_ITEM)
     private val addMenuManualItem = hasTestTag(AccountsTags.ADD_MENU_MANUAL_ITEM)
+    private val addMenuImportItem = hasTestTag(AccountsTags.ADD_MENU_IMPORT_ITEM)
+    private val emptyImportButton = hasTestTag(AccountsTags.EMPTY_IMPORT_BUTTON)
     private val cameraRationaleTitle = hasTestTag(AccountsTags.CAMERA_RATIONALE_TITLE)
     private val cameraRationaleMessage = hasTestTag(AccountsTags.CAMERA_RATIONALE_MESSAGE)
     private val cameraRationaleNote = hasTestTag(AccountsTags.CAMERA_RATIONALE_NOTE)
@@ -265,6 +267,30 @@ object AccountsPage {
 
     fun clickAddMenuManualItem() {
         addMenuManualItem.click()
+    }
+
+    fun assertAddMenuImportItemIsDisplayed() {
+        addMenuImportItem.assertIsDisplayed()
+    }
+
+    fun assertAddMenuImportItemTextEquals(text: String) {
+        addMenuImportItem.assertTextEquals(text)
+    }
+
+    fun clickAddMenuImportItem() {
+        addMenuImportItem.click()
+    }
+
+    fun assertEmptyImportButtonTextEquals(text: String) {
+        emptyImportButton.assertTextEquals(text)
+    }
+
+    fun assertEmptyImportButtonDoesNotExist() {
+        emptyImportButton.assertDoesNotExist()
+    }
+
+    fun clickEmptyImportButton() {
+        emptyImportButton.click()
     }
 
     fun clickAddMenuScrim() {

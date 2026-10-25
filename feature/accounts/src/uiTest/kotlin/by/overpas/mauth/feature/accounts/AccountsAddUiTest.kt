@@ -150,6 +150,107 @@ class AccountsAddUiTest : ComposeUiTestBase() {
         }
 
     @Test
+    fun importMenuItemIsDisplayedAfterAClickOnTheAddButton() =
+        runUltronUiTest {
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(cameraAccess = FakeCameraAccess(isSupported = true)),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+
+                clickAddButton()
+
+                assertAddMenuImportItemTextEquals("Import from another app")
+            }
+        }
+
+    @Test
+    fun importMenuItemNavigatesToTheImportScreen() =
+        runUltronUiTest {
+            val navigator = FakeAccountsNavigator()
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(cameraAccess = FakeCameraAccess(isSupported = true)),
+                    rootDependencies = FakeAccountsRootDependencies(navigator = navigator),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+
+                clickAddButton()
+                clickAddMenuImportItem()
+                waitUntil { navigator.isNavigateToImportCalled }
+
+                assertTrue(navigator.isNavigateToImportCalled)
+            }
+        }
+
+    @Test
+    fun emptyListOffersTheImportButton() =
+        runUltronUiTest {
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(cameraAccess = FakeCameraAccess(isSupported = true)),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+
+                assertEmptyImportButtonTextEquals("Import from another app")
+            }
+        }
+
+    @Test
+    fun emptyListImportButtonNavigatesToTheImportScreen() =
+        runUltronUiTest {
+            val navigator = FakeAccountsNavigator()
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(cameraAccess = FakeCameraAccess(isSupported = true)),
+                    rootDependencies = FakeAccountsRootDependencies(navigator = navigator),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+
+                clickEmptyImportButton()
+                waitUntil { navigator.isNavigateToImportCalled }
+
+                assertTrue(navigator.isNavigateToImportCalled)
+            }
+        }
+
+    @Test
+    fun emptyListHidesTheImportButtonWhereTheCameraIsNotSupported() =
+        runUltronUiTest {
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(cameraAccess = FakeCameraAccess(isSupported = false)),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(componentContext)
+
+            with(AccountsPage) {
+                setContent(component)
+
+                assertEmptyImportButtonDoesNotExist()
+            }
+        }
+
+    @Test
     fun scanMenuItemExplainsTheCameraBeforeTheFirstAsk() =
         runUltronUiTest {
             val component = createGraphFactory<AccountsGraph.Factory>()

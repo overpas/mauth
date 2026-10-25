@@ -35,6 +35,8 @@ dependencies {
     androidTestImplementation(projects.core.uiTest.camera)
     androidTestImplementation(projects.feature.accounts)
     androidTestImplementation(projects.feature.accounts.uiTest)
+    androidTestImplementation(projects.feature.add.importing)
+    androidTestImplementation(projects.feature.add.importing.uiTest)
     androidTestImplementation(projects.feature.add.manual)
     androidTestImplementation(projects.feature.add.manual.uiTest)
     androidTestImplementation(projects.feature.add.scan)

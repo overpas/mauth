@@ -16,7 +16,6 @@ internal class OnEnterManuallyClickHandler :
         event: Intent.OnEnterManuallyClick,
     ) {
         dispatch(Message.MenuClosed)
-        dispatch(Message.SheetClosed)
         publish(Label.NavigateToAddManually)
     }
 }

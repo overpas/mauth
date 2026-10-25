@@ -7,12 +7,9 @@ import by.overpas.mauth.feature.accounts.DefaultAccountsComponent
 import by.overpas.mauth.feature.accounts.add.AccountAddStore
 import by.overpas.mauth.feature.accounts.add.handlers.OnAddButtonClickHandler
 import by.overpas.mauth.feature.accounts.add.handlers.OnAddMenuDismissHandler
-import by.overpas.mauth.feature.accounts.add.handlers.OnCameraAccessResultHandler
-import by.overpas.mauth.feature.accounts.add.handlers.OnCameraSheetDismissHandler
 import by.overpas.mauth.feature.accounts.add.handlers.OnEnterManuallyClickHandler
-import by.overpas.mauth.feature.accounts.add.handlers.OnOpenSettingsClickHandler
+import by.overpas.mauth.feature.accounts.add.handlers.OnImportClickHandler
 import by.overpas.mauth.feature.accounts.add.handlers.OnScanClickHandler
-import by.overpas.mauth.feature.accounts.add.handlers.OnUseCameraClickHandler
 import by.overpas.mauth.feature.accounts.list.AccountListStore
 import by.overpas.mauth.feature.accounts.list.handlers.LoadAccountsHandler
 import by.overpas.mauth.feature.accounts.list.handlers.OnAccountClickHandler
@@ -175,21 +172,6 @@ internal interface AccountsBindings {
 
     @Binds
     @IntoMap
-    @ClassKey(AccountAddStore.Intent.OnCameraSheetDismiss::class)
-    val OnCameraSheetDismissHandler.bind: AddIntentHandler
-
-    @Binds
-    @IntoMap
-    @ClassKey(AccountAddStore.Intent.OnUseCameraClick::class)
-    val OnUseCameraClickHandler.bind: AddIntentHandler
-
-    @Binds
-    @IntoMap
-    @ClassKey(AccountAddStore.Intent.OnCameraAccessResult::class)
-    val OnCameraAccessResultHandler.bind: AddIntentHandler
-
-    @Binds
-    @IntoMap
-    @ClassKey(AccountAddStore.Intent.OnOpenSettingsClick::class)
-    val OnOpenSettingsClickHandler.bind: AddIntentHandler
+    @ClassKey(AccountAddStore.Intent.OnImportClick::class)
+    val OnImportClickHandler.bind: AddIntentHandler
 }
