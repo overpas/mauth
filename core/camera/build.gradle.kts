@@ -10,9 +10,6 @@ kotlin {
     }
 
     sourceSets {
-        getByName("androidHostTest").dependencies {
-            implementation(libs.zxing.core)
-        }
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose)
             implementation(libs.androidx.camera.camera2)

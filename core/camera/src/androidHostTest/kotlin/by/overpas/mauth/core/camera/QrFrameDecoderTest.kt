@@ -1,7 +1,5 @@
 package by.overpas.mauth.core.camera
 
-import com.google.zxing.BarcodeFormat
-import com.google.zxing.qrcode.QRCodeWriter
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -12,15 +10,13 @@ class QrFrameDecoderTest {
 
     @Test
     fun qrCodeInTheFrameIsRead() {
-        val text = "otpauth://totp/GitHub:octocat?secret=JBSWY3DPEHPK3PXP"
-        val matrix = QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, SIDE, SIDE)
-        val luminance = ByteArray(SIDE * SIDE) { index ->
-            if (matrix[index % SIDE, index / SIDE]) 0 else WHITE
-        }
+        val image = FixtureImage("otpauth-qr.png")
+        val luminance = image.luminance()
+        val expected = "otpauth://totp/GitHub:octocat?secret=JBSWY3DPEHPK3PXP"
 
-        val actual = sut.decode(luminance, SIDE, SIDE)
+        val actual = sut.decode(luminance, image.width, image.height)
 
-        assertEquals(text, actual)
+        assertEquals(expected, actual)
     }
 
     @Test

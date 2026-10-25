@@ -1,7 +1,5 @@
 package by.overpas.mauth.core.camera
 
-import com.google.zxing.BarcodeFormat
-import com.google.zxing.qrcode.QRCodeWriter
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -12,16 +10,11 @@ class QrFrameAnalyzerTest {
 
     @Test
     fun codeInAPaddedFrameIsReported() {
-        val text = "otpauth://totp/GitHub:octocat?secret=JBSWY3DPEHPK3PXP"
-        val matrix = QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, SIDE, SIDE)
-        val data = ByteArray(STRIDE * SIDE) { index ->
-            val x = index % STRIDE
-            val y = index / STRIDE
-            if (x < SIDE && matrix[x, y]) 0 else WHITE
-        }
-        val expected = listOf(text)
+        val image = FixtureImage("otpauth-qr.png")
+        val data = image.luminance(stride = STRIDE)
+        val expected = listOf("otpauth://totp/GitHub:octocat?secret=JBSWY3DPEHPK3PXP")
 
-        FakeImageProxy(width = SIDE, height = SIDE, stride = STRIDE, data = data).use { frame ->
+        FakeImageProxy(width = image.width, height = image.height, stride = STRIDE, data = data).use { frame ->
             sut.analyze(frame)
         }
 
