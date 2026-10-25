@@ -22,6 +22,8 @@ interface OtpDb {
 
     suspend fun insert(otpInfo: OtpInfo): Long
 
+    suspend fun insertAll(otpInfos: List<OtpInfo>)
+
     suspend fun update(otpInfo: OtpInfo)
 
     suspend fun delete(id: String)
@@ -70,6 +72,29 @@ internal class SqliteOtpDb(
                 ).await()
             }
         }
+
+    override suspend fun insertAll(otpInfos: List<OtpInfo>) {
+        withContext(ioDispatcher) {
+            val queries = otpEntriesQueries()
+            queries.transaction {
+                otpInfos.map(mapper::map).forEach { entry ->
+                    queries.insertOtpEntry(
+                        id = entry.id,
+                        otpType = entry.otpType,
+                        name = entry.name,
+                        issuer = entry.issuer,
+                        note = entry.note,
+                        secret = entry.secret,
+                        digits = entry.digits,
+                        hashingAlgorithm = entry.hashingAlgorithm,
+                        counter = entry.counter,
+                        period = entry.period,
+                        usageCount = entry.usageCount,
+                    )
+                }
+            }
+        }
+    }
 
     override suspend fun update(otpInfo: OtpInfo) {
         withContext(ioDispatcher) {
