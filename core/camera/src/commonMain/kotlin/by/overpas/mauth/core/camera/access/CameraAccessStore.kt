@@ -1,18 +1,8 @@
 package by.overpas.mauth.core.camera.access
 
-import by.overpas.mauth.core.arch.di.ComputationDispatcher
-import by.overpas.mauth.core.arch.di.MainDispatcher
-import by.overpas.mauth.core.camera.access.handlers.OnAccessResultHandler
-import by.overpas.mauth.core.camera.access.handlers.OnEnterManuallyClickHandler
-import by.overpas.mauth.core.camera.access.handlers.OnOpenSettingsClickHandler
-import by.overpas.mauth.core.camera.access.handlers.OnScanClickHandler
-import by.overpas.mauth.core.camera.access.handlers.OnStepDismissHandler
-import by.overpas.mauth.core.camera.access.handlers.OnUseCameraClickHandler
-import by.overpas.mauth.core.platform.CameraAccess
 import com.arkivanov.mvikotlin.core.store.Store
 import com.arkivanov.mvikotlin.core.store.StoreFactory
 import dev.zacsweers.metro.Inject
-import kotlinx.coroutines.CoroutineDispatcher
 
 object CameraAccessStore {
 
@@ -68,11 +58,9 @@ object CameraAccessStore {
     )
 
     @Inject
-    class Factory(
+    internal class Factory(
         private val storeFactory: StoreFactory,
-        private val cameraAccess: CameraAccess,
-        @ComputationDispatcher private val computationDispatcher: CoroutineDispatcher,
-        @MainDispatcher private val mainDispatcher: CoroutineDispatcher,
+        private val executorFactory: CameraAccessExecutorFactory,
     ) : CameraAccessStoreFactory {
 
         override fun create(autoInit: Boolean): Store<Intent, State, Label> =
@@ -80,18 +68,7 @@ object CameraAccessStore {
                 name = CameraAccessStore::class.qualifiedName,
                 autoInit = autoInit,
                 initialState = State(),
-                executorFactory = CameraAccessExecutorFactory(
-                    computationDispatcher = computationDispatcher,
-                    mainDispatcher = mainDispatcher,
-                    intentHandlers = mapOf(
-                        Intent.OnScanClick::class to OnScanClickHandler(cameraAccess),
-                        Intent.OnStepDismiss::class to OnStepDismissHandler(),
-                        Intent.OnUseCameraClick::class to OnUseCameraClickHandler(cameraAccess),
-                        Intent.OnAccessResult::class to OnAccessResultHandler(),
-                        Intent.OnOpenSettingsClick::class to OnOpenSettingsClickHandler(cameraAccess),
-                        Intent.OnEnterManuallyClick::class to OnEnterManuallyClickHandler(),
-                    ),
-                ),
+                executorFactory = executorFactory,
                 reducer = reducer,
             )
     }

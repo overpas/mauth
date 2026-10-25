@@ -7,7 +7,9 @@ import by.overpas.mauth.core.camera.access.CameraAccessStore.Label
 import by.overpas.mauth.core.camera.access.CameraAccessStore.Message
 import by.overpas.mauth.core.camera.access.CameraAccessStore.State
 import by.overpas.mauth.core.platform.CameraAccess
+import dev.zacsweers.metro.Inject
 
+@Inject
 internal class OnOpenSettingsClickHandler(private val cameraAccess: CameraAccess) :
     IntentHandler<State, Message, Nothing, Label, Intent.OnOpenSettingsClick> {
 

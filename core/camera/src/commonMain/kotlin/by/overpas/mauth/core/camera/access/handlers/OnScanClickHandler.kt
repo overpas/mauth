@@ -9,7 +9,9 @@ import by.overpas.mauth.core.camera.access.CameraAccessStore.Message
 import by.overpas.mauth.core.camera.access.CameraAccessStore.State
 import by.overpas.mauth.core.platform.CameraAccess
 import by.overpas.mauth.core.platform.CameraAccessStatus
+import dev.zacsweers.metro.Inject
 
+@Inject
 internal class OnScanClickHandler(private val cameraAccess: CameraAccess) :
     IntentHandler<State, Message, Nothing, Label, Intent.OnScanClick> {
 
