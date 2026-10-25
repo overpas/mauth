@@ -88,6 +88,31 @@ class DefaultAccountsComponentNavigationTest {
         }
 
     @Test
+    fun `import click navigates to the import screen`() =
+        runTest(testDispatcher) {
+            val navigator = FakeAccountsNavigator()
+            val sut = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        cameraAccess = FakeCameraAccess(CameraAccessStatus.Granted, isSupported = true),
+                        mainDispatcher = testDispatcher,
+                        computationDispatcher = testDispatcher,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(navigator = navigator),
+                )
+                .componentFactory
+                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
+            sut.state.collectCurrentOnBackground()
+
+            sut.onNewAccountClick()
+            sut.onImportClick()
+            advanceUntilIdle()
+            val isNavigated = navigator.isNavigateToImportCalled
+
+            assertTrue(isNavigated)
+        }
+
+    @Test
     fun `access granted in the prompt navigates to the scanner`() =
         runTest(testDispatcher) {
             val navigator = FakeAccountsNavigator()

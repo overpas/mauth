@@ -13,6 +13,7 @@ kotlin {
             baseName = "Shared"
             isStatic = true
             export(projects.feature.accounts.tags)
+            export(projects.feature.add.importing.tags)
             export(projects.feature.add.manual.tags)
             export(projects.feature.add.scan.tags)
             export(libs.decompose)
@@ -39,6 +40,7 @@ kotlin {
             implementation(projects.core.platform)
             implementation(projects.core.system)
             implementation(projects.feature.accounts)
+            implementation(projects.feature.add.importing)
             implementation(projects.feature.add.manual)
             implementation(projects.feature.add.scan)
 
@@ -56,6 +58,7 @@ kotlin {
             implementation(libs.mvikotlin)
 
             api(projects.feature.accounts.tags)
+            api(projects.feature.add.importing.tags)
             api(projects.feature.add.manual.tags)
             api(projects.feature.add.scan.tags)
 

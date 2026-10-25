@@ -16,6 +16,7 @@ data class AccountsState(
     val notification: AccountsNotification? = null,
     val markedAccountId: String? = null,
     val isAddMenuOpen: Boolean = false,
+    val isImportAvailable: Boolean = false,
     val cameraSheet: CameraAccessSheet? = null,
     val isCameraAccessRequested: Boolean = false,
 )

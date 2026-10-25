@@ -14,9 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
-import by.overpas.mauth.core.camera.access.CameraAccessSheet
-import by.overpas.mauth.core.camera.access.CameraAccessSheetTags
-import by.overpas.mauth.core.camera.access.CameraAccessSheets
+import by.overpas.mauth.core.design.ic_download
 import by.overpas.mauth.core.design.ic_edit
 import by.overpas.mauth.core.design.ic_key
 import by.overpas.mauth.core.design.ic_qr_code
@@ -43,11 +41,13 @@ import by.overpas.mauth.core.design.ui.SelectableRow
 import by.overpas.mauth.core.strings.Res
 import by.overpas.mauth.core.strings.accounts_add_button_label
 import by.overpas.mauth.core.strings.accounts_add_menu_close_label
+import by.overpas.mauth.core.strings.accounts_add_menu_import_label
 import by.overpas.mauth.core.strings.accounts_add_menu_manual_label
 import by.overpas.mauth.core.strings.accounts_add_menu_scan_label
 import by.overpas.mauth.core.strings.accounts_countdown_description
 import by.overpas.mauth.core.strings.accounts_counter_meta
 import by.overpas.mauth.core.strings.accounts_empty_description
+import by.overpas.mauth.core.strings.accounts_empty_import_label
 import by.overpas.mauth.core.strings.accounts_empty_title
 import by.overpas.mauth.core.strings.accounts_hint
 import by.overpas.mauth.core.strings.accounts_menu_edit_label
@@ -63,6 +63,7 @@ import by.overpas.mauth.core.strings.accounts_remove_sheet_title
 import by.overpas.mauth.core.strings.accounts_remove_sheet_warning
 import by.overpas.mauth.core.strings.accounts_search_count
 import by.overpas.mauth.core.strings.accounts_toast_account_added
+import by.overpas.mauth.core.strings.accounts_toast_accounts_imported
 import by.overpas.mauth.core.strings.accounts_toast_code_copied
 import by.overpas.mauth.core.strings.accounts_toast_edit_coming_soon
 import by.overpas.mauth.feature.accounts.list.AccountItem
@@ -75,17 +76,42 @@ import by.overpas.mauth.core.design.Res as DesignRes
 internal fun AccountsNotification.text(): String =
     when (this) {
         is AccountsNotification.AccountAdded -> stringResource(Res.string.accounts_toast_account_added)
+
+        is AccountsNotification.AccountsImported -> pluralStringResource(
+            Res.plurals.accounts_toast_accounts_imported,
+            count,
+            count,
+        )
+
         is AccountsNotification.CodeCopied -> stringResource(Res.string.accounts_toast_code_copied, title)
+
         AccountsNotification.EditComingSoon -> stringResource(Res.string.accounts_toast_edit_coming_soon)
     }
 
 @Composable
-internal fun NoAccountsState(modifier: Modifier = Modifier) {
+internal fun NoAccountsState(
+    isImportAvailable: Boolean,
+    onImportClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     EmptyState(
         title = stringResource(Res.string.accounts_empty_title),
         description = stringResource(Res.string.accounts_empty_description),
         icon = DesignRes.drawable.ic_key,
         modifier = modifier.testTag(AccountsTags.EMPTY_STATE),
+        content = if (isImportAvailable) {
+            {
+                FlatbirdButton(
+                    text = stringResource(Res.string.accounts_empty_import_label),
+                    onClick = onImportClick,
+                    modifier = Modifier.testTag(AccountsTags.EMPTY_IMPORT_BUTTON),
+                    variant = FlatbirdButtonVariant.Secondary,
+                    icon = DesignRes.drawable.ic_download,
+                )
+            }
+        } else {
+            null
+        },
     )
 }
 
@@ -394,6 +420,7 @@ internal fun AddAccountMenu(
     onDismiss: () -> Unit,
     onScanClick: () -> Unit,
     onEnterManuallyClick: () -> Unit,
+    onImportClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     if (isVisible) {
@@ -403,6 +430,12 @@ internal fun AddAccountMenu(
             isOpen = isOpen,
             isExtended = isExtended,
             items = listOf(
+                FabMenuItem(
+                    label = stringResource(Res.string.accounts_add_menu_import_label),
+                    icon = DesignRes.drawable.ic_download,
+                    tag = AccountsTags.ADD_MENU_IMPORT_ITEM,
+                    onSelect = onImportClick,
+                ),
                 FabMenuItem(
                     label = stringResource(Res.string.accounts_add_menu_manual_label),
                     icon = DesignRes.drawable.ic_key,
@@ -422,32 +455,4 @@ internal fun AddAccountMenu(
             modifier = modifier,
         )
     }
-}
-
-@Composable
-internal fun CameraSheetHost(
-    sheet: CameraAccessSheet?,
-    onDismiss: () -> Unit,
-    onUseCameraClick: () -> Unit,
-    onEnterManuallyClick: () -> Unit,
-    onOpenSettingsClick: () -> Unit,
-) {
-    CameraAccessSheets(
-        sheet = sheet,
-        tags = CameraAccessSheetTags(
-            rationaleTitle = AccountsTags.CAMERA_RATIONALE_TITLE,
-            rationaleMessage = AccountsTags.CAMERA_RATIONALE_MESSAGE,
-            rationaleNote = AccountsTags.CAMERA_RATIONALE_NOTE,
-            rationaleDismissButton = AccountsTags.CAMERA_RATIONALE_DISMISS_BUTTON,
-            rationaleConfirmButton = AccountsTags.CAMERA_RATIONALE_CONFIRM_BUTTON,
-            offTitle = AccountsTags.CAMERA_OFF_TITLE,
-            offMessage = AccountsTags.CAMERA_OFF_MESSAGE,
-            offManualButton = AccountsTags.CAMERA_OFF_MANUAL_BUTTON,
-            offSettingsButton = AccountsTags.CAMERA_OFF_SETTINGS_BUTTON,
-        ),
-        onDismiss = onDismiss,
-        onUseCameraClick = onUseCameraClick,
-        onEnterManuallyClick = onEnterManuallyClick,
-        onOpenSettingsClick = onOpenSettingsClick,
-    )
 }

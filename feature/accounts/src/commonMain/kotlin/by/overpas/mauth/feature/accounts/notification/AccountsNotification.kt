@@ -6,5 +6,7 @@ sealed interface AccountsNotification {
 
     data class AccountAdded(val accountId: String) : AccountsNotification
 
+    data class AccountsImported(val count: Int) : AccountsNotification
+
     data object EditComingSoon : AccountsNotification
 }

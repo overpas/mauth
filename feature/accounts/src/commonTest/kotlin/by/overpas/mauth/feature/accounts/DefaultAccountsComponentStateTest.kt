@@ -644,6 +644,72 @@ internal class DefaultAccountsComponentStateTest {
         }
 
     @Test
+    fun `imported accounts are announced`() =
+        runTest(testDispatcher) {
+            val sut = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        mainDispatcher = testDispatcher,
+                        computationDispatcher = testDispatcher,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
+            val expected = AccountsNotification.AccountsImported(count = 22)
+            sut.state.collectCurrentOnBackground()
+
+            sut.onImported(22)
+            runCurrent()
+            val actual = sut.state.value.notification
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `imported accounts mark no account`() =
+        runTest(testDispatcher) {
+            val sut = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        mainDispatcher = testDispatcher,
+                        computationDispatcher = testDispatcher,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
+            sut.state.collectCurrentOnBackground()
+
+            sut.onImported(22)
+            runCurrent()
+            val actual = sut.state.value.markedAccountId
+
+            assertNull(actual)
+        }
+
+    @Test
+    fun `import is available where the camera is supported`() =
+        runTest(testDispatcher) {
+            val sut = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        cameraAccess = FakeCameraAccess(CameraAccessStatus.Granted, isSupported = true),
+                        mainDispatcher = testDispatcher,
+                        computationDispatcher = testDispatcher,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
+            sut.state.collectCurrentOnBackground()
+
+            val isImportAvailable = sut.state.value.isImportAvailable
+
+            assertTrue(isImportAvailable)
+        }
+
+    @Test
     fun `added account is marked`() =
         runTest(testDispatcher) {
             val sut = createGraphFactory<AccountsGraph.Factory>()

@@ -61,6 +61,7 @@ fun AccountsUi(
         onAddMenuDismiss = component::onNewAccountMenuDismiss,
         onScanClick = component::onScanClick,
         onEnterManuallyClick = component::onEnterManuallyClick,
+        onImportClick = component::onImportClick,
         onCameraSheetDismiss = component::onCameraSheetDismiss,
         onUseCameraClick = component::onUseCameraClick,
         onOpenSettingsClick = component::onOpenSettingsClick,
@@ -86,6 +87,7 @@ private fun AccountsContent(
     onAddMenuDismiss: () -> Unit,
     onScanClick: () -> Unit,
     onEnterManuallyClick: () -> Unit,
+    onImportClick: () -> Unit,
     onCameraSheetDismiss: () -> Unit,
     onUseCameraClick: () -> Unit,
     onOpenSettingsClick: () -> Unit,
@@ -130,7 +132,11 @@ private fun AccountsContent(
                     },
                 ) {
                     if (state.isLoaded && !state.hasAccounts) {
-                        NoAccountsState(modifier = Modifier.fillMaxWidth())
+                        NoAccountsState(
+                            isImportAvailable = state.isImportAvailable,
+                            onImportClick = onImportClick,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
                     } else if (state.isLoaded) {
                         SearchField(
                             value = state.searchQuery,
@@ -181,21 +187,17 @@ private fun AccountsContent(
             onDismiss = onAddMenuDismiss,
             onScanClick = onScanClick,
             onEnterManuallyClick = onEnterManuallyClick,
+            onImportClick = onImportClick,
             modifier = Modifier.fillMaxSize(),
         )
     }
-    state.confirmationAccount?.let { account ->
-        RemoveConfirmationSheet(
-            account = account,
-            onConfirm = onRemoveConfirm,
-            onCancel = onRemoveCancel,
-        )
-    }
-    CameraSheetHost(
-        sheet = state.cameraSheet,
-        onDismiss = onCameraSheetDismiss,
+    AccountsSheets(
+        state = state,
+        onRemoveConfirm = onRemoveConfirm,
+        onRemoveCancel = onRemoveCancel,
+        onCameraSheetDismiss = onCameraSheetDismiss,
         onUseCameraClick = onUseCameraClick,
-        onEnterManuallyClick = onCameraOffManualClick,
+        onCameraOffManualClick = onCameraOffManualClick,
         onOpenSettingsClick = onOpenSettingsClick,
     )
 }

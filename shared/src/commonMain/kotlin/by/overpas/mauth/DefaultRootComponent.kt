@@ -2,6 +2,7 @@ package by.overpas.mauth
 
 import by.overpas.mauth.di.RootScope
 import by.overpas.mauth.feature.accounts.AccountsComponent
+import by.overpas.mauth.feature.add.importing.ImportComponent
 import by.overpas.mauth.feature.add.manual.AddManualComponent
 import by.overpas.mauth.feature.add.scan.ScanComponent
 import com.arkivanov.decompose.ComponentContext
@@ -23,6 +24,8 @@ interface RootComponent {
         class AddManual(val component: AddManualComponent) : Child
 
         class Scan(val component: ScanComponent) : Child
+
+        class Import(val component: ImportComponent) : Child
     }
 }
 
@@ -48,5 +51,8 @@ internal class DefaultRootComponent(
 
         @Serializable
         data object Scan : Config
+
+        @Serializable
+        data object Import : Config
     }
 }

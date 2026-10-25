@@ -6,6 +6,8 @@ import by.overpas.mauth.RootChildFactory
 import by.overpas.mauth.RootComponent
 import by.overpas.mauth.feature.accounts.di.AccountsAppDependencies
 import by.overpas.mauth.feature.accounts.di.AccountsGraph
+import by.overpas.mauth.feature.add.importing.di.ImportAppDependencies
+import by.overpas.mauth.feature.add.importing.di.ImportGraph
 import by.overpas.mauth.feature.add.manual.di.AddManualAppDependencies
 import by.overpas.mauth.feature.add.manual.di.AddManualGraph
 import by.overpas.mauth.feature.add.scan.di.ScanAppDependencies
@@ -22,7 +24,8 @@ internal interface AppGraphProviders :
     RootDependencies,
     AccountsAppDependencies,
     AddManualAppDependencies,
-    ScanAppDependencies {
+    ScanAppDependencies,
+    ImportAppDependencies {
 
     @Provides
     @IntoMap
@@ -66,6 +69,23 @@ internal interface AppGraphProviders :
         RootChildBuilder { componentContext, rootGraphProviders ->
             RootComponent.Child.Scan(
                 component = createGraphFactory<ScanGraph.Factory>()
+                    .create(
+                        dependencies = this,
+                        rootDependencies = rootGraphProviders,
+                    )
+                    .componentFactory
+                    .create(componentContext),
+            )
+        }
+
+    @Provides
+    @IntoMap
+    @ClassKey(DefaultRootComponent.Config.Import::class)
+    @SingleIn(AppScope::class)
+    fun importChildBuilder(): RootChildBuilder =
+        RootChildBuilder { componentContext, rootGraphProviders ->
+            RootComponent.Child.Import(
+                component = createGraphFactory<ImportGraph.Factory>()
                     .create(
                         dependencies = this,
                         rootDependencies = rootGraphProviders,

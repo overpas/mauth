@@ -10,6 +10,8 @@ interface AccountsAddComponent {
 
     fun onEnterManuallyClick()
 
+    fun onImportClick()
+
     fun onCameraSheetDismiss()
 
     fun onUseCameraClick()

@@ -1,5 +1,6 @@
 package by.overpas.mauth.feature.accounts.add
 
+import by.overpas.mauth.core.platform.CameraAccess
 import by.overpas.mauth.feature.accounts.di.AccountsScope
 import com.arkivanov.mvikotlin.core.store.Store
 import com.arkivanov.mvikotlin.core.store.StoreFactory
@@ -24,6 +25,8 @@ internal object AccountAddStore {
         data object OnScanClick : Intent
 
         data object OnEnterManuallyClick : Intent
+
+        data object OnImportClick : Intent
     }
 
     internal sealed interface Message {
@@ -38,22 +41,28 @@ internal object AccountAddStore {
         data object NavigateToAddManually : Label
 
         data object RequestScan : Label
+
+        data object NavigateToImport : Label
     }
 
-    internal data class State(val isMenuOpen: Boolean = false)
+    internal data class State(
+        val isMenuOpen: Boolean = false,
+        val isImportAvailable: Boolean = false,
+    )
 
     @Inject
     @ContributesBinding(AccountsScope::class)
     internal class Factory(
         private val storeFactory: StoreFactory,
         private val executorFactory: AccountAddExecutorFactory,
+        private val cameraAccess: CameraAccess,
     ) : AccountAddStoreFactory {
 
         override fun create(autoInit: Boolean): Store<Intent, State, Label> =
             storeFactory.create(
                 name = AccountAddStore::class.qualifiedName,
                 autoInit = autoInit,
-                initialState = State(),
+                initialState = State(isImportAvailable = cameraAccess.isSupported),
                 executorFactory = executorFactory,
                 reducer = reducer,
             )

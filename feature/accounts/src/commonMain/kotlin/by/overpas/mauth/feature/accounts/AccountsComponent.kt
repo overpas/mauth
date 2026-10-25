@@ -38,6 +38,8 @@ interface AccountsComponent :
 
     fun onAccountAdded(accountId: String)
 
+    fun onImported(count: Int)
+
     fun interface Factory {
 
         fun create(componentContext: ComponentContext): AccountsComponent
@@ -96,6 +98,7 @@ internal class DefaultAccountsComponent(
                 notification = notification,
                 markedAccountId = (notification as? AccountsNotification.AccountAdded)?.accountId,
                 isAddMenuOpen = addState.isMenuOpen,
+                isImportAvailable = addState.isImportAvailable,
                 cameraSheet = cameraAccessState.sheet,
                 isCameraAccessRequested = cameraAccessState.isAccessRequested,
             )
@@ -144,6 +147,10 @@ internal class DefaultAccountsComponent(
         when (label) {
             AccountAddStore.Label.NavigateToAddManually -> {
                 navigator.navigateToAddManually()
+            }
+
+            AccountAddStore.Label.NavigateToImport -> {
+                navigator.navigateToImport()
             }
 
             AccountAddStore.Label.RequestScan -> {
@@ -212,6 +219,10 @@ internal class DefaultAccountsComponent(
         addStore.accept(AccountAddStore.Intent.OnAddMenuDismiss)
     }
 
+    override fun onImportClick() {
+        addStore.accept(AccountAddStore.Intent.OnImportClick)
+    }
+
     override fun onScanClick() {
         addStore.accept(AccountAddStore.Intent.OnScanClick)
     }
@@ -242,6 +253,10 @@ internal class DefaultAccountsComponent(
 
     override fun onAccountAdded(accountId: String) {
         notificationStore.accept(AccountNotificationStore.Intent.Post(AccountsNotification.AccountAdded(accountId)))
+    }
+
+    override fun onImported(count: Int) {
+        notificationStore.accept(AccountNotificationStore.Intent.Post(AccountsNotification.AccountsImported(count)))
     }
 
     @AssistedFactory
