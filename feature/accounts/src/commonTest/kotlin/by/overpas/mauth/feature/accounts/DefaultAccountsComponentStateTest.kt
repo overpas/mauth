@@ -1,11 +1,13 @@
 package by.overpas.mauth.feature.accounts
 
+import by.overpas.mauth.core.camera.access.CameraAccessSheet
+import by.overpas.mauth.core.camera.access.CameraAccessStore
+import by.overpas.mauth.core.camera.access.CameraAccessStoreFactory
 import by.overpas.mauth.core.platform.CameraAccessStatus
 import by.overpas.mauth.core.test.collectCurrentOnBackground
 import by.overpas.mauth.core.test.collectOnBackground
 import by.overpas.mauth.feature.accounts.add.AccountAddStore
 import by.overpas.mauth.feature.accounts.add.AccountAddStoreFactory
-import by.overpas.mauth.feature.accounts.add.AddSheet
 import by.overpas.mauth.feature.accounts.di.AccountsGraph
 import by.overpas.mauth.feature.accounts.list.AccountItem
 import by.overpas.mauth.feature.accounts.list.AccountListStore
@@ -689,15 +691,15 @@ internal class DefaultAccountsComponentStateTest {
         }
 
     @Test
-    fun `state contains the add menu and the sheet of the store`() =
+    fun `state contains the add menu and the camera access of the stores`() =
         runTest(testDispatcher) {
             val sut = createDynamicGraphFactory<AccountsGraph.Factory>(
                 FakeBindings(
                     storeFactory = storeFactory,
-                    addState = AccountAddStore.State(
-                        isMenuOpen = true,
-                        sheet = AddSheet.CameraRationale,
-                        isCameraAccessRequested = true,
+                    addState = AccountAddStore.State(isMenuOpen = true),
+                    cameraAccessState = CameraAccessStore.State(
+                        sheet = CameraAccessSheet.Rationale,
+                        isAccessRequested = true,
                     ),
                 ),
             )
@@ -713,7 +715,7 @@ internal class DefaultAccountsComponentStateTest {
             val expected = AccountsState(
                 items = emptyList(),
                 isAddMenuOpen = true,
-                addSheet = AddSheet.CameraRationale,
+                cameraSheet = CameraAccessSheet.Rationale,
                 isCameraAccessRequested = true,
             )
 
@@ -729,7 +731,18 @@ internal class DefaultAccountsComponentStateTest {
         private val menuState: AccountMenuStore.State = AccountMenuStore.State(),
         private val notificationState: AccountNotificationStore.State = AccountNotificationStore.State(),
         private val addState: AccountAddStore.State = AccountAddStore.State(),
+        private val cameraAccessState: CameraAccessStore.State = CameraAccessStore.State(),
     ) {
+
+        @Provides
+        fun testCameraAccessStoreFactory(): CameraAccessStoreFactory =
+            CameraAccessStoreFactory {
+                storeFactory.create(
+                    name = "TestCameraAccessStore",
+                    initialState = cameraAccessState,
+                    executorFactory = coroutineExecutorFactory { },
+                )
+            }
 
         @Provides
         fun testAccountAddStoreFactory(): AccountAddStoreFactory =

@@ -33,15 +33,17 @@
     <string name="accounts_add_menu_scan_label">Scan QR code</string>
     <string name="accounts_add_menu_manual_label">Enter manually</string>
     <string name="accounts_toast_account_added">Account added</string>
-    <string name="accounts_camera_rationale_title">Let mAuth use the camera?</string>
-    <string name="accounts_camera_rationale_message">mAuth uses the camera only to read the QR code that a site shows when you turn on two-factor sign-in. It records nothing and sends nothing.</string>
-    <string name="accounts_camera_rationale_note">Next, your phone asks you to allow camera access.</string>
-    <string name="accounts_camera_rationale_dismiss_label">Not now</string>
-    <string name="accounts_camera_rationale_confirm_label">Use the camera</string>
-    <string name="accounts_camera_off_title">Camera access is off</string>
-    <string name="accounts_camera_off_message">mAuth needs the camera to read QR codes. Turn on camera access for mAuth in Settings, or type in the account details.</string>
-    <string name="accounts_camera_off_manual_label">Enter manually</string>
-    <string name="accounts_camera_off_settings_label">Open settings</string>
+
+    <!--  Camera access  -->
+    <string name="camera_access_rationale_title">Let mAuth use the camera?</string>
+    <string name="camera_access_rationale_message">mAuth uses the camera only to read the QR code that a site shows when you turn on two-factor sign-in. It records nothing and sends nothing.</string>
+    <string name="camera_access_rationale_note">Next, your phone asks you to allow camera access.</string>
+    <string name="camera_access_rationale_dismiss_label">Not now</string>
+    <string name="camera_access_rationale_confirm_label">Use the camera</string>
+    <string name="camera_access_off_title">Camera access is off</string>
+    <string name="camera_access_off_message">mAuth needs the camera to read QR codes. Turn on camera access for mAuth in Settings, or type in the account details.</string>
+    <string name="camera_access_off_manual_label">Enter manually</string>
+    <string name="camera_access_off_settings_label">Open settings</string>
 
     <!--  Add manual  -->
     <string name="add_manual_title">Add account</string>

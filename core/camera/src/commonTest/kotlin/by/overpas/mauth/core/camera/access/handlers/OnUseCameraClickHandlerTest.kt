@@ -1,11 +1,11 @@
-package by.overpas.mauth.feature.accounts.add.handlers
+package by.overpas.mauth.core.camera.access.handlers
 
 import by.overpas.mauth.core.arch.mvi.TestSafeCoroutineExecutorScope
-import by.overpas.mauth.feature.accounts.FakeCameraAccess
-import by.overpas.mauth.feature.accounts.add.AccountAddStore.Intent
-import by.overpas.mauth.feature.accounts.add.AccountAddStore.Label
-import by.overpas.mauth.feature.accounts.add.AccountAddStore.Message
-import by.overpas.mauth.feature.accounts.add.AccountAddStore.State
+import by.overpas.mauth.core.camera.access.CameraAccessStore.Intent
+import by.overpas.mauth.core.camera.access.CameraAccessStore.Label
+import by.overpas.mauth.core.camera.access.CameraAccessStore.Message
+import by.overpas.mauth.core.camera.access.CameraAccessStore.State
+import by.overpas.mauth.core.camera.access.FakeCameraAccess
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlin.test.Test
@@ -24,7 +24,7 @@ class OnUseCameraClickHandlerTest {
     @Test
     fun `sheet closes and camera access is requested`() =
         with(testSafeCoroutineExecutorScope) {
-            val expected = listOf(Message.SheetClosed, Message.CameraAccessRequested)
+            val expected = listOf(Message.SheetClosed, Message.AccessRequested)
 
             sut.runWith(Intent.OnUseCameraClick)
             val actual = dispatchedMessages

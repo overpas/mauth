@@ -3,6 +3,7 @@ package by.overpas.mauth.feature.accounts
 import by.overpas.mauth.core.arch.componentSharing
 import by.overpas.mauth.core.arch.di.ComputationDispatcher
 import by.overpas.mauth.core.arch.instanceScope
+import by.overpas.mauth.core.camera.access.CameraAccessStore
 import by.overpas.mauth.feature.accounts.add.AccountAddStore
 import by.overpas.mauth.feature.accounts.list.AccountListStore
 import by.overpas.mauth.feature.accounts.menu.AccountMenuStore
@@ -24,6 +25,8 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
+
+private const val SCAN_REQUEST_KEY = "scan"
 
 interface AccountsComponent :
     AccountsListComponent,
@@ -66,6 +69,10 @@ internal class DefaultAccountsComponent(
         storeFactories.add.create(autoInit = true)
     }
 
+    private val cameraAccessStore = instanceKeeper.getStore {
+        storeFactories.cameraAccess.create(autoInit = true)
+    }
+
     private val closeAddMenuCallback = BackCallback(isEnabled = false) { onNewAccountMenuDismiss() }
 
     override val state: StateFlow<AccountsState> =
@@ -74,7 +81,8 @@ internal class DefaultAccountsComponent(
             flow2 = menuStore.stateFlow,
             flow3 = notificationStore.stateFlow,
             flow4 = addStore.stateFlow,
-        ) { listState, menuState, notificationState, addState ->
+            flow5 = cameraAccessStore.stateFlow,
+        ) { listState, menuState, notificationState, addState, cameraAccessState ->
             val notification = notificationState.notification?.content
             AccountsState(
                 items = listState.foundItems,
@@ -88,8 +96,8 @@ internal class DefaultAccountsComponent(
                 notification = notification,
                 markedAccountId = (notification as? AccountsNotification.AccountAdded)?.accountId,
                 isAddMenuOpen = addState.isMenuOpen,
-                addSheet = addState.sheet,
-                isCameraAccessRequested = addState.isCameraAccessRequested,
+                cameraSheet = cameraAccessState.sheet,
+                isCameraAccessRequested = cameraAccessState.isAccessRequested,
             )
         }
             .flowOn(computationDispatcher)
@@ -106,6 +114,9 @@ internal class DefaultAccountsComponent(
                 .launchIn(instanceScope)
             addStore.labels
                 .onEach(::handleAddLabel)
+                .launchIn(instanceScope)
+            cameraAccessStore.labels
+                .onEach(::handleCameraAccessLabel)
                 .launchIn(instanceScope)
             addStore.stateFlow
                 .onEach { addState -> closeAddMenuCallback.isEnabled = addState.isMenuOpen }
@@ -135,8 +146,20 @@ internal class DefaultAccountsComponent(
                 navigator.navigateToAddManually()
             }
 
-            AccountAddStore.Label.OpenScanner -> {
+            AccountAddStore.Label.RequestScan -> {
+                cameraAccessStore.accept(CameraAccessStore.Intent.OnScanClick(SCAN_REQUEST_KEY))
+            }
+        }
+    }
+
+    private fun handleCameraAccessLabel(label: CameraAccessStore.Label) {
+        when (label) {
+            is CameraAccessStore.Label.AccessGranted -> {
                 navigator.navigateToScan()
+            }
+
+            CameraAccessStore.Label.NavigateToAddManually -> {
+                navigator.navigateToAddManually()
             }
         }
     }
@@ -198,19 +221,23 @@ internal class DefaultAccountsComponent(
     }
 
     override fun onCameraSheetDismiss() {
-        addStore.accept(AccountAddStore.Intent.OnCameraSheetDismiss)
+        cameraAccessStore.accept(CameraAccessStore.Intent.OnSheetDismiss)
     }
 
     override fun onUseCameraClick() {
-        addStore.accept(AccountAddStore.Intent.OnUseCameraClick)
+        cameraAccessStore.accept(CameraAccessStore.Intent.OnUseCameraClick)
     }
 
     override fun onCameraAccessResult(isGranted: Boolean) {
-        addStore.accept(AccountAddStore.Intent.OnCameraAccessResult(isGranted))
+        cameraAccessStore.accept(CameraAccessStore.Intent.OnAccessResult(isGranted))
     }
 
     override fun onOpenSettingsClick() {
-        addStore.accept(AccountAddStore.Intent.OnOpenSettingsClick)
+        cameraAccessStore.accept(CameraAccessStore.Intent.OnOpenSettingsClick)
+    }
+
+    override fun onCameraOffManualClick() {
+        cameraAccessStore.accept(CameraAccessStore.Intent.OnEnterManuallyClick)
     }
 
     override fun onAccountAdded(accountId: String) {

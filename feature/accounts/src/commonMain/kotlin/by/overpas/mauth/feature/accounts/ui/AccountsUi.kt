@@ -64,6 +64,7 @@ fun AccountsUi(
         onCameraSheetDismiss = component::onCameraSheetDismiss,
         onUseCameraClick = component::onUseCameraClick,
         onOpenSettingsClick = component::onOpenSettingsClick,
+        onCameraOffManualClick = component::onCameraOffManualClick,
         onQueryChange = component::onQueryChange,
         onClear = component::onClear,
         onMenuDismiss = component::onDismiss,
@@ -88,6 +89,7 @@ private fun AccountsContent(
     onCameraSheetDismiss: () -> Unit,
     onUseCameraClick: () -> Unit,
     onOpenSettingsClick: () -> Unit,
+    onCameraOffManualClick: () -> Unit,
     onQueryChange: (String) -> Unit,
     onClear: () -> Unit,
     onMenuDismiss: () -> Unit,
@@ -189,11 +191,11 @@ private fun AccountsContent(
             onCancel = onRemoveCancel,
         )
     }
-    AddSheetHost(
-        sheet = state.addSheet,
+    CameraSheetHost(
+        sheet = state.cameraSheet,
         onDismiss = onCameraSheetDismiss,
         onUseCameraClick = onUseCameraClick,
-        onEnterManuallyClick = onEnterManuallyClick,
+        onEnterManuallyClick = onCameraOffManualClick,
         onOpenSettingsClick = onOpenSettingsClick,
     )
 }

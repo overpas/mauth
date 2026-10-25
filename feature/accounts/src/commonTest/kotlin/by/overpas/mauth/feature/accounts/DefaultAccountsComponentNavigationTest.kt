@@ -94,7 +94,7 @@ class DefaultAccountsComponentNavigationTest {
             val sut = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
-                        cameraAccess = FakeCameraAccess(CameraAccessStatus.Granted, isSupported = true),
+                        cameraAccess = FakeCameraAccess(CameraAccessStatus.NotAsked, isSupported = true),
                         mainDispatcher = testDispatcher,
                         computationDispatcher = testDispatcher,
                     ),
@@ -104,6 +104,11 @@ class DefaultAccountsComponentNavigationTest {
                 .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
             sut.state.collectCurrentOnBackground()
 
+            sut.onNewAccountClick()
+            sut.onScanClick()
+            advanceUntilIdle()
+            sut.onUseCameraClick()
+            advanceUntilIdle()
             sut.onCameraAccessResult(isGranted = true)
             advanceUntilIdle()
             val isNavigated = navigator.isNavigateToScanCalled

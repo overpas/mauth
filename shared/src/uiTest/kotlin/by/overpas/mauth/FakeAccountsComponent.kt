@@ -60,6 +60,9 @@ internal class FakeAccountsComponent : AccountsComponent {
     override fun onOpenSettingsClick() =
         Unit
 
+    override fun onCameraOffManualClick() =
+        Unit
+
     override fun onQueryChange(query: String) =
         Unit
 

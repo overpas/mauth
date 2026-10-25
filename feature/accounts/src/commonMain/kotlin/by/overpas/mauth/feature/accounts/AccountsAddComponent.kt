@@ -17,4 +17,6 @@ interface AccountsAddComponent {
     fun onCameraAccessResult(isGranted: Boolean)
 
     fun onOpenSettingsClick()
+
+    fun onCameraOffManualClick()
 }

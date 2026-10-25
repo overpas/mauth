@@ -12,10 +12,6 @@ internal object AccountAddStore {
         when (message) {
             Message.MenuOpened -> copy(isMenuOpen = true)
             Message.MenuClosed -> copy(isMenuOpen = false)
-            is Message.SheetShown -> copy(sheet = message.sheet)
-            Message.SheetClosed -> copy(sheet = null)
-            Message.CameraAccessRequested -> copy(isCameraAccessRequested = true)
-            Message.CameraAccessAnswered -> copy(isCameraAccessRequested = false)
         }
     }
 
@@ -28,14 +24,6 @@ internal object AccountAddStore {
         data object OnScanClick : Intent
 
         data object OnEnterManuallyClick : Intent
-
-        data object OnCameraSheetDismiss : Intent
-
-        data object OnUseCameraClick : Intent
-
-        data class OnCameraAccessResult(val isGranted: Boolean) : Intent
-
-        data object OnOpenSettingsClick : Intent
     }
 
     internal sealed interface Message {
@@ -43,28 +31,16 @@ internal object AccountAddStore {
         data object MenuOpened : Message
 
         data object MenuClosed : Message
-
-        data class SheetShown(val sheet: AddSheet) : Message
-
-        data object SheetClosed : Message
-
-        data object CameraAccessRequested : Message
-
-        data object CameraAccessAnswered : Message
     }
 
     internal sealed interface Label {
 
         data object NavigateToAddManually : Label
 
-        data object OpenScanner : Label
+        data object RequestScan : Label
     }
 
-    internal data class State(
-        val isMenuOpen: Boolean = false,
-        val sheet: AddSheet? = null,
-        val isCameraAccessRequested: Boolean = false,
-    )
+    internal data class State(val isMenuOpen: Boolean = false)
 
     @Inject
     @ContributesBinding(AccountsScope::class)
