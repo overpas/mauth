@@ -2,7 +2,7 @@
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/device-lock.sh"
 source "$(dirname "${BASH_SOURCE[0]}")/android-emulator.sh"
-source "$(dirname "${BASH_SOURCE[0]}")/android-camera-relay.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/../core/ui-test/camera/scripts/camera-relay.sh"
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 APP_DIR="${APP_DIR:-.}"

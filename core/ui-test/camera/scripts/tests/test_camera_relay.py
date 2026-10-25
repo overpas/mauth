@@ -6,7 +6,7 @@ import time
 import unittest
 
 
-_ROOT = Path(__file__).resolve().parents[2]
+_RELAY = Path(__file__).resolve().parents[1] / "camera-relay.sh"
 _FIRST = "11111111-1111-1111-1111-111111111111"
 _SECOND = "22222222-2222-2222-2222-222222222222"
 _RELOADED = "00000000020801"
@@ -85,7 +85,7 @@ class _Harness:
             "HOME": os.environ.get("HOME", str(self.state)),
             "FAKE_STATE": str(self.state),
             "FAKE_AVD_DIR": str(self.avd),
-            "RELAY": str(_ROOT / "scripts/android-camera-relay.sh"),
+            "RELAY": str(_RELAY),
             "CAMERA_DIR": str(self.camera),
             "CURL_REPLY_HEX": _RELOADED,
             **env,

@@ -96,8 +96,11 @@ class _Harness:
         self.bin = base / "bin"
         self.state.mkdir()
         (self.root / "scripts").mkdir(parents=True)
-        for script in ("android-e2e-test.sh", "android-emulator.sh", "android-camera-relay.sh", "device-lock.sh"):
+        for script in ("android-e2e-test.sh", "android-emulator.sh", "device-lock.sh"):
             shutil.copy2(_ROOT / "scripts" / script, self.root / "scripts")
+        relay = "core/ui-test/camera/scripts/camera-relay.sh"
+        (self.root / relay).parent.mkdir(parents=True)
+        shutil.copy2(_ROOT / relay, self.root / relay)
         _executable(self.root / "gradlew", _GRADLEW)
         _executable(self.bin / "allure", "#!/bin/sh\nexit 0\n")
         _executable(self.bin / "xcrun", "#!/bin/sh\nexit 0\n")

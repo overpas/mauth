@@ -3,8 +3,8 @@
 Investigation, 2026-10-24. Question: can each Android E2E test choose the image that the emulator back
 camera shows, without a reboot?
 
-Setup: emulator 37.2.12, `system-images;android-36.1;google_apis_playstore;arm64-v8a`, the `e2e` AVD
-from `scripts/android-emulator.sh`, headless (`-no-window -gpu lavapipe`), port 5584,
+Setup: emulator 37.2.12, `system-images;android-36.1;google_apis_playstore;arm64-v8a`, the AVD that
+the Android e2e script creates, headless (`-no-window -gpu lavapipe`), port 5584,
 `-camera-back environment`, `environment.ini` written before boot.
 
 ## Answer
@@ -51,7 +51,7 @@ printf '\0\0\0\0\0' | curl -s --http2-prior-knowledge -X POST \
 ### 2. Who can trigger the switch
 
 - **The test process cannot open sockets.** Instrumentation runs as the app UID, and the app has no
-  `INTERNET` permission: `run-as by.overpas.mauth nc 10.0.2.2 8584` fails with
+  `INTERNET` permission: `run-as <app id> nc 10.0.2.2 8584` fails with
   `socket: Operation not permitted`.
 - **The shell UID can.** Through `UiAutomation.executeShellCommand`, `nc 10.0.2.2 5584` reaches the
   console and `nc -z 10.0.2.2 8584` reaches gRPC. But the console cannot change the image, and gRPC
@@ -91,28 +91,33 @@ printf '\0\0\0\0\0' | curl -s --http2-prior-knowledge -X POST \
 
 ## Design, adopted
 
-1. **Images:** all images are in `androidApp/src/androidTest/camera/`. A test names one by file
-   name. `back.png` (or `E2E_CAMERA_IMAGE`) stays the image at boot and between tests, so tests
-   without a choice keep working, and the AVD always boots with an `environment.ini`.
-2. **Script:** `android-e2e-test.sh` starts the relay right before the Gradle run, after the
+1. **A standalone test module:** a camera test module nested in the UI test module holds the
+   whole mechanism: the rule and the switch call (its only public API), the relay script with its
+   tests, and the opt-in probe. Its code depends only on AndroidX Test and JUnit, not on other
+   project modules, Compose or Ultron, so it can leave the project later. Only its build file uses
+   the project's conventions.
+2. **Images:** each app keeps its images in one camera folder of its device-test sources, and a
+   test names one by file name. The boot image (the app's default or `E2E_CAMERA_IMAGE`) stays the
+   image at boot and between tests, so tests without a choice keep working, and the AVD always
+   boots with an `environment.ini`.
+3. **Script:** the Android e2e script starts the relay right before the Gradle run, after the
    `pm clear` reboot check, because a reboot ends the logcat stream. It starts the relay when the
-   app has a camera directory, on its own emulator and on an `ANDROID_SERIAL` emulator, and stops it
+   app has a camera folder, on its own emulator and on an `ANDROID_SERIAL` emulator, and stops it
    after the tests and in its `EXIT` trap. On stop the relay shows the boot image again, so an
    `ANDROID_SERIAL` AVD gets its `environment.ini` back. If the relay cannot start, the script
    prints a warning and runs the tests; a test that chooses an image then fails with "no reply".
    The gRPC port is `E2E_GRPC_PORT`, default the emulator port + 3000.
-3. **Test API:** `@get:Rule val backCameraImage = BackCameraImage("switch-b.png")` in
-   `androidApp/src/androidTest/kotlin/by/overpas/mauth/e2e/`. It shows the image in `before()`,
-   before `runE2eTest` starts the activity, and requests the reserved name `default` (the boot image)
-   in `after()`. Because no old frame arrives after the acknowledgement, the rule needs no wait.
-   `SelectedCameraImageE2eTest` is the first user.
-4. **Test data:** every QR image has its own secret. The duplicate check uses the secret, and the
-   database survives between tests. The first mixed run failed because five E2E tests leave
-   accounts with `JBSWY3DPEHPK3PXP`, which the first `switch-b.png` also used.
+4. **Test API:** a JUnit rule shows the image before the test, before the test starts the activity,
+   and requests the reserved name `default` (the boot image) after it. A switch call does the same
+   inside a test step, for example while the scanner is open. Because no old frame arrives after
+   the acknowledgement, neither needs a wait.
 
-Tests: `scripts/tests/test_android_camera_relay.py` covers the relay with a fake `adb` and `curl`;
-`scripts/tests/test_android_e2e.py` covers the wiring. Run them with
-`python3 -m unittest scripts/tests/test_android_camera_relay.py scripts/tests/test_android_e2e.py`.
+Test data: every QR image has its own secret. The duplicate check uses the secret, and the database
+survives between tests. The first mixed run failed because five E2E tests leave accounts with
+`JBSWY3DPEHPK3PXP`, which the first QR image of the new test also used.
+
+Tests: the relay's own Python tests drive it with a fake `adb` and `curl`; the e2e script's tests
+cover the wiring.
 
 Open points:
 
@@ -124,16 +129,7 @@ Open points:
 
 ## Probe
 
-The measurement code stays opt-in. Default builds do not compile it.
-
-- `androidApp/src/androidTest/cameraProbe/kotlin/`: compiled only with `-Pe2e.cameraProbe`.
-  `CameraSwitchProbe`, `ProbeFrame`, `ProbeFrames`, `ProbeLifecycleOwner` measure the analysis
-  stream.
-- `scripts/android-camera-probe.sh`: boots the E2E emulator under the device lock, starts the relay,
-  runs the probe and `SelectedCameraImageE2eTest`, and prints the measurements.
-- Probe images in `androidApp/src/androidTest/camera/`: `black.png`, `white.png`, `grid.png`,
-  `switch-b-centre.png`.
-
-```bash
-./scripts/android-camera-probe.sh
-```
+The measurement code is an opt-in device test of the camera test module, with its own images: black,
+white, a numbered grid and one QR code at the left and in the centre. Default builds do not compile
+it; the Gradle property `e2e.cameraProbe` adds it. A probe script boots the e2e emulator under the
+device lock, starts the relay on the probe's images, runs the probe and prints the measurements.

@@ -1,4 +1,4 @@
-package by.overpas.mauth.e2e.camera
+package by.overpas.mauth.core.ui.test.camera
 
 import android.graphics.Bitmap
 import java.io.File
@@ -6,7 +6,7 @@ import java.io.File
 private const val LUMA_SAMPLE_STEP = 8
 private const val PNG_QUALITY = 100
 
-class ProbeFrame(
+internal class ProbeFrame(
     val arrivalNanos: Long,
     val width: Int,
     val height: Int,

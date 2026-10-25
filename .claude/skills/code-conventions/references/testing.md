@@ -94,19 +94,24 @@ The back camera shows `E2E_CAMERA_IMAGE` (PNG or JPEG) or the app's own
 the plain `imagefile:` mode gives the guest no back camera. Only the left 3:4 part of a centred 4:3 landscape crop of the image reaches the
 camera, about x 0–500, y 270–930 of a 900x1200 image, so keep the code inside it.
 
-A test chooses another image from `androidApp/src/androidTest/camera/` by its file name with a rule:
+A test chooses another image from `androidApp/src/androidTest/camera/` by its file name with the rule
+from `:core:ui-test:camera`; `BackCamera.show("…")` switches it inside a step, for example while
+the scanner is open:
 
 ```kotlin
 @get:Rule
 val backCameraImage = BackCameraImage("switch-b.png")
 ```
 
-The rule logs a request that the script's camera relay (`scripts/android-camera-relay.sh`) serves
-through the emulator gRPC endpoint, and it returns once the camera shows the image; after the test
-it shows the boot image again (the reserved name `default`). The relay needs an emulator that booted
-with an `environment.ini`, so the rule fails on a physical device. Give each QR image a secret that
-no other test uses: the scanner rejects a secret that a leftover account already has. The iOS
-simulator has no camera, so these tests have no iOS counterpart. Findings and timings:
+The rule logs a request that the module's camera relay (`core/ui-test/camera/scripts/camera-relay.sh`,
+started by the Android e2e script) serves through the emulator gRPC endpoint, and it returns once the
+camera shows the image; after the test it shows the boot image again (the reserved name `default`).
+The relay needs an emulator that booted with an `environment.ini`, so the rule fails on a physical
+device. Give each QR image a secret that no other test uses: the scanner rejects a secret that a
+leftover account already has. The iOS simulator has no camera, so these tests have no iOS
+counterpart. Keep `:core:ui-test:camera` free of other project modules and of Compose and Ultron, so
+it can leave the project. `./scripts/android-camera-probe.sh` measures the switch again with the
+module's opt-in probe (`-Pe2e.cameraProbe`). Findings and timings:
 `docs/investigations/emulator-camera-per-test.md`.
 
 Name each phase of a test with `step("…") { }` from `:core:ui-test`, not Ultron's: with the

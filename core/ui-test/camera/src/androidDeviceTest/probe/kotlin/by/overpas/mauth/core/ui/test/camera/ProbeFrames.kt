@@ -1,4 +1,4 @@
-package by.overpas.mauth.e2e.camera
+package by.overpas.mauth.core.ui.test.camera
 
 import android.os.SystemClock
 import androidx.camera.core.ImageAnalysis
@@ -8,7 +8,7 @@ import java.util.concurrent.TimeUnit
 
 private const val FRAME_TIMEOUT_SECONDS = 10L
 
-class ProbeFrames : ImageAnalysis.Analyzer {
+internal class ProbeFrames : ImageAnalysis.Analyzer {
 
     private val frames = LinkedBlockingQueue<ProbeFrame>()
 

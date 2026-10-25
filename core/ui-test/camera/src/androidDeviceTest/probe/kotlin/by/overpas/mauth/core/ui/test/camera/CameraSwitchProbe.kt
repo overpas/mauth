@@ -1,14 +1,12 @@
-package by.overpas.mauth.e2e.camera
+package by.overpas.mauth.core.ui.test.camera
 
 import android.Manifest
 import android.os.SystemClock
-import android.util.Log
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
-import by.overpas.mauth.e2e.BackCamera
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.BinaryBitmap
 import com.google.zxing.DecodeHintType
@@ -21,7 +19,6 @@ import org.junit.Test
 import java.io.File
 import java.util.concurrent.Executors
 
-private const val TAG = "CameraProbe"
 private const val SWITCHES = 12
 private const val DARK_LUMA = 60
 private const val BRIGHT_LUMA = 190
@@ -60,8 +57,7 @@ class CameraSwitchProbe {
                 .takeWhile { it.arrivalNanos - rateStart < RATE_NANOS }
                 .toList()
             val first = rateFrames.first()
-            Log.i(
-                TAG,
+            ProbeLog.info(
                 "frames ${first.width}x${first.height} rotation ${first.rotationDegrees}: " +
                     "${rateFrames.size} in ${RATE_NANOS / NANOS_PER_MILLI} ms",
             )
@@ -81,8 +77,7 @@ class CameraSwitchProbe {
                 }
                 val switched = framesUntilSwitch.last()
                 val oldFramesAfterAck = framesUntilSwitch.dropLast(1).count { it.arrivalNanos > acknowledged }
-                Log.i(
-                    TAG,
+                ProbeLog.info(
                     "switch $index to $image: relay ${(acknowledged - requested) / NANOS_PER_MILLI} ms, " +
                         "first new frame ${(switched.arrivalNanos - requested) / NANOS_PER_MILLI} ms after request, " +
                         "${(switched.arrivalNanos - acknowledged) / NANOS_PER_MILLI} ms after ack, " +
@@ -96,9 +91,9 @@ class CameraSwitchProbe {
             val grid = generateSequence { frames.awaitFrame() }.first { it.arrivalNanos - gridShown > SETTLE_NANOS }
             val directory = File(context.filesDir, "camera-probe").apply { mkdirs() }
             grid.writePng(File(directory, "grid-frame.png"))
-            Log.i(TAG, "grid frame ${grid.width}x${grid.height} saved to ${directory.absolutePath}")
+            ProbeLog.info("grid frame ${grid.width}x${grid.height} saved to ${directory.absolutePath}")
 
-            listOf("switch-b.png", "switch-b-centre.png", "switch-b.png").forEach { image ->
+            listOf("qr-left.png", "qr-centre.png", "qr-left.png").forEach { image ->
                 val requested = SystemClock.elapsedRealtimeNanos()
                 BackCamera.show(image)
                 frames.clear()
@@ -128,7 +123,7 @@ class CameraSwitchProbe {
                             reader.reset()
                         }
                     }
-                Log.i(TAG, "decode $image: ${decoded ?: "nothing in $DECODE_FRAMES frames"}")
+                ProbeLog.info("decode $image: ${decoded ?: "nothing in $DECODE_FRAMES frames"}")
             }
         } finally {
             instrumentation.runOnMainSync {
@@ -136,7 +131,7 @@ class CameraSwitchProbe {
                 owner.destroy()
             }
             analysisExecutor.shutdown()
-            BackCamera.show(BackCamera.DEFAULT_IMAGE)
+            BackCamera.show(BOOT_IMAGE)
         }
     }
 }

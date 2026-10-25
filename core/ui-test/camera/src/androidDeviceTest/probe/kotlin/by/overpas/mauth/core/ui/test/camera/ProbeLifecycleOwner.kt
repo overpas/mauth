@@ -1,10 +1,10 @@
-package by.overpas.mauth.e2e.camera
+package by.overpas.mauth.core.ui.test.camera
 
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
 
-class ProbeLifecycleOwner : LifecycleOwner {
+internal class ProbeLifecycleOwner : LifecycleOwner {
 
     override val lifecycle: Lifecycle
         field = LifecycleRegistry(this)

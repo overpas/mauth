@@ -4,6 +4,7 @@ import android.Manifest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.test.rule.GrantPermissionRule
 import by.overpas.mauth.MainActivity
+import by.overpas.mauth.core.ui.test.camera.BackCameraImage
 import by.overpas.mauth.core.ui.test.runE2eTest
 import by.overpas.mauth.core.ui.test.step
 import by.overpas.mauth.feature.accounts.ui.AccountsPage
