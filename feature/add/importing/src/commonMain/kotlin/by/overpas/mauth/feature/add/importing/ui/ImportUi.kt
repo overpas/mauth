@@ -16,7 +16,6 @@ import by.overpas.mauth.feature.add.importing.ui.review.ImportReviewContent
 import by.overpas.mauth.feature.add.importing.ui.scanner.ImportScannerContent
 import by.overpas.mauth.feature.add.importing.ui.steps.ImportStepsContent
 import com.arkivanov.decompose.extensions.compose.stack.Children
-import com.arkivanov.decompose.extensions.compose.subscribeAsState
 import com.arkivanov.decompose.router.stack.ChildStack
 import com.arkivanov.decompose.value.Value
 
@@ -26,7 +25,6 @@ fun ImportUi(
     modifier: Modifier = Modifier,
 ) {
     val state by component.state.collectAsStateWithLifecycle()
-    val missingCodesSheet by component.missingCodesSheet.subscribeAsState()
     val requestCameraAccess = rememberCameraAccessRequest(onResult = component::onCameraAccessResult)
     LaunchedEffect(state.isCameraAccessRequested) {
         if (state.isCameraAccessRequested) {
@@ -36,7 +34,6 @@ fun ImportUi(
     ImportContent(
         state = state,
         stack = component.stack,
-        isMissingCodesSheetShown = missingCodesSheet.child != null,
         onCloseClick = component::onCloseClick,
         onGoogleClick = component::onGoogleClick,
         onScanQrClick = component::onScanQrClick,
@@ -66,7 +63,6 @@ fun ImportUi(
 private fun ImportContent(
     state: ImportState,
     stack: Value<ChildStack<*, ImportComponent.Child>>,
-    isMissingCodesSheetShown: Boolean,
     onCloseClick: () -> Unit,
     onGoogleClick: () -> Unit,
     onScanQrClick: () -> Unit,
@@ -136,7 +132,7 @@ private fun ImportContent(
         onEnterManuallyClick = onCameraOffManualClick,
         onOpenSettingsClick = onOpenSettingsClick,
     )
-    if (isMissingCodesSheetShown) {
+    if (state.isMissingCodesShown) {
         MissingCodesSheet(
             scanner = state.scanner,
             onScanClick = onScanMissingClick,

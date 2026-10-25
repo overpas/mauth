@@ -6,11 +6,6 @@ import by.overpas.mauth.core.arch.instanceScope
 import by.overpas.mauth.core.camera.access.CameraAccessStore
 import by.overpas.mauth.feature.add.importing.session.ImportSessionStore
 import com.arkivanov.decompose.ComponentContext
-import com.arkivanov.decompose.router.slot.ChildSlot
-import com.arkivanov.decompose.router.slot.SlotNavigation
-import com.arkivanov.decompose.router.slot.activate
-import com.arkivanov.decompose.router.slot.childSlot
-import com.arkivanov.decompose.router.slot.dismiss
 import com.arkivanov.decompose.router.stack.ChildStack
 import com.arkivanov.decompose.router.stack.StackNavigation
 import com.arkivanov.decompose.router.stack.bringToFront
@@ -31,10 +26,8 @@ import dev.zacsweers.metro.AssistedInject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 
@@ -53,8 +46,6 @@ interface ImportComponent :
 
     val stack: Value<ChildStack<*, Child>>
 
-    val missingCodesSheet: Value<ChildSlot<*, MissingCodesSheet>>
-
     sealed interface Child {
 
         data object Pick : Child
@@ -70,8 +61,6 @@ interface ImportComponent :
 
         fun create(componentContext: ComponentContext): ImportComponent
     }
-
-    data object MissingCodesSheet
 }
 
 @AssistedInject
@@ -84,7 +73,6 @@ internal class DefaultImportComponent(
     ComponentContext by componentContext {
 
     private val stackNavigation = StackNavigation<ImportComponent.Child>()
-    private val missingCodesNavigation = SlotNavigation<Unit>()
 
     private val sessionStore = instanceKeeper.getStore {
         storeFactories.session.create()
@@ -107,14 +95,6 @@ internal class DefaultImportComponent(
             childFactory = { child, _ -> child },
         )
 
-    override val missingCodesSheet: Value<ChildSlot<*, ImportComponent.MissingCodesSheet>> =
-        childSlot(
-            source = missingCodesNavigation,
-            serializer = null,
-            handleBackButton = false,
-            childFactory = { _, _ -> ImportComponent.MissingCodesSheet },
-        )
-
     override val state: StateFlow<ImportState> =
         combine(
             flow = sessionStore.stateFlow,
@@ -125,6 +105,7 @@ internal class DefaultImportComponent(
                 isCameraAccessRequested = cameraAccessState.isAccessRequested,
                 scanner = sessionState.toScannerState(),
                 review = sessionState.toReviewState(),
+                isMissingCodesShown = sessionState.isMissingCodesShown,
             )
         }
             .flowOn(computationDispatcher)
@@ -148,11 +129,6 @@ internal class DefaultImportComponent(
                 .launchIn(instanceScope)
             cameraAccessStore.labels
                 .onEach(::handleCameraAccessLabel)
-                .launchIn(instanceScope)
-            sessionStore.stateFlow
-                .map { sessionState -> sessionState.isMissingCodesShown }
-                .distinctUntilChanged()
-                .onEach(::showMissingCodes)
                 .launchIn(instanceScope)
         }
     }
@@ -194,14 +170,6 @@ internal class DefaultImportComponent(
             CameraAccessStore.Label.NavigateToAddManually -> {
                 navigator.navigateToAddManually()
             }
-        }
-    }
-
-    private fun showMissingCodes(isShown: Boolean) {
-        if (isShown) {
-            missingCodesNavigation.activate(Unit)
-        } else {
-            missingCodesNavigation.dismiss()
         }
     }
 

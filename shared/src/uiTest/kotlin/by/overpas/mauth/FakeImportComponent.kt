@@ -3,7 +3,6 @@ package by.overpas.mauth
 import by.overpas.mauth.feature.add.importing.ImportComponent
 import by.overpas.mauth.feature.add.importing.ImportNavigator
 import by.overpas.mauth.feature.add.importing.ImportState
-import com.arkivanov.decompose.router.slot.ChildSlot
 import com.arkivanov.decompose.router.stack.ChildStack
 import com.arkivanov.decompose.value.MutableValue
 import com.arkivanov.decompose.value.Value
@@ -21,9 +20,6 @@ internal class FakeImportComponent(private val navigator: ImportNavigator) : Imp
                 instance = ImportComponent.Child.Pick,
             ),
         )
-
-    override val missingCodesSheet: Value<ChildSlot<*, ImportComponent.MissingCodesSheet>> =
-        MutableValue(ChildSlot<Unit, ImportComponent.MissingCodesSheet>())
 
     override fun onCloseClick() {
         navigator.close()

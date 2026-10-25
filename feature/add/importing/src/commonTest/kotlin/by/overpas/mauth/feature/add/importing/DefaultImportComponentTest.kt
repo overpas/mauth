@@ -27,8 +27,6 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNotNull
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
@@ -638,9 +636,9 @@ class DefaultImportComponentTest {
 
             sut.onStopScanningClick()
             advanceUntilIdle()
-            val actual = sut.missingCodesSheet.value.child
+            val isShown = sut.state.value.isMissingCodesShown
 
-            assertNotNull(actual)
+            assertTrue(isShown)
         }
 
     @Test
@@ -693,9 +691,9 @@ class DefaultImportComponentTest {
 
             sut.onScanMissingClick()
             advanceUntilIdle()
-            val actual = sut.missingCodesSheet.value.child
+            val isShown = sut.state.value.isMissingCodesShown
 
-            assertNull(actual)
+            assertFalse(isShown)
         }
 
     @Test

@@ -7,4 +7,5 @@ data class ImportState(
     val isCameraAccessRequested: Boolean = false,
     val scanner: ImportScannerState = ImportScannerState(),
     val review: ImportReviewState = ImportReviewState(),
+    val isMissingCodesShown: Boolean = false,
 )
