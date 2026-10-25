@@ -7,6 +7,8 @@ import androidx.compose.ui.test.hasTestTag
 import by.overpas.mauth.core.design.theme.FlatbirdTheme
 import com.atiurin.ultron.extensions.assertIsDisplayed
 
+private const val MARK_TAG = "code-progress-mark"
+
 object CodeProgressPage {
 
     @OptIn(ExperimentalTestApi::class)
@@ -19,7 +21,7 @@ object CodeProgressPage {
                 CodeProgress(
                     marks = marks,
                     description = description,
-                    markTag = { index -> "${DesignTestTags.CODE_PROGRESS_MARK}-$index" },
+                    markTag = { index -> "${MARK_TAG}-$index" },
                 )
             }
         }
@@ -30,6 +32,6 @@ object CodeProgressPage {
     }
 
     fun assertMarkIsDisplayed(index: Int) {
-        hasTestTag("${DesignTestTags.CODE_PROGRESS_MARK}-$index").assertIsDisplayed()
+        hasTestTag("${MARK_TAG}-$index").assertIsDisplayed()
     }
 }

@@ -12,9 +12,11 @@ import by.overpas.mauth.core.design.theme.FlatbirdTheme
 import com.atiurin.ultron.extensions.assertMatches
 import com.atiurin.ultron.extensions.click
 
+private const val ROW_TAG = "tick-box-row"
+
 object TickBoxRowPage {
 
-    private val row = hasTestTag(DesignTestTags.TICK_BOX_ROW)
+    private val row = hasTestTag(ROW_TAG)
 
     @OptIn(ExperimentalTestApi::class)
     fun ComposeUiTest.setContent(
@@ -27,7 +29,7 @@ object TickBoxRowPage {
                 TickBoxRow(
                     isChecked = isChecked,
                     onClick = onClick,
-                    modifier = Modifier.testTag(DesignTestTags.TICK_BOX_ROW),
+                    modifier = Modifier.testTag(ROW_TAG),
                 ) {
                     FlatbirdText(text = text)
                 }

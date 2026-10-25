@@ -7,9 +7,11 @@ import by.overpas.mauth.core.design.theme.FlatbirdTheme
 import com.atiurin.ultron.extensions.assertTextEquals
 import org.jetbrains.compose.resources.DrawableResource
 
+private const val TEXT_TAG = "note-box-text"
+
 object NoteBoxPage {
 
-    private val text = hasTestTag(DesignTestTags.NOTE_BOX_TEXT)
+    private val text = hasTestTag(TEXT_TAG)
 
     @OptIn(ExperimentalTestApi::class)
     fun ComposeUiTest.setContent(
@@ -18,7 +20,7 @@ object NoteBoxPage {
     ) {
         setContent {
             FlatbirdTheme {
-                NoteBox(icon = icon, text = text, textTag = DesignTestTags.NOTE_BOX_TEXT)
+                NoteBox(icon = icon, text = text, textTag = TEXT_TAG)
             }
         }
     }
