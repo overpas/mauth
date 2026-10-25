@@ -269,6 +269,10 @@ object AccountsPage {
         addMenuManualItem.click()
     }
 
+    fun assertAddMenuImportItemIsDisplayed() {
+        addMenuImportItem.assertIsDisplayed()
+    }
+
     fun assertAddMenuImportItemTextEquals(text: String) {
         addMenuImportItem.assertTextEquals(text)
     }

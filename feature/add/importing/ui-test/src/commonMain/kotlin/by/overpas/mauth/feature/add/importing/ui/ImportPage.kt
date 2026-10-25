@@ -214,6 +214,10 @@ object ImportPage {
         reviewRootContainer.assertIsDisplayed()
     }
 
+    fun assertReviewIsDisplayedAfterCodeRead() {
+        reviewRootContainer.withTimeout(CAMERA_READ_TIMEOUT_MILLIS).assertIsDisplayed()
+    }
+
     fun assertReviewHeadingEquals(text: String) {
         reviewHeading.assertTextEquals(text)
     }
