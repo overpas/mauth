@@ -2,7 +2,6 @@ package by.overpas.mauth.feature.add.importing.session.handlers
 
 import by.overpas.mauth.core.arch.mvi.ActionHandler
 import by.overpas.mauth.core.arch.mvi.SafeCoroutineExecutorScope
-import by.overpas.mauth.feature.add.importing.ImportNotice
 import by.overpas.mauth.feature.add.importing.session.ImportSessionStore.Action
 import by.overpas.mauth.feature.add.importing.session.ImportSessionStore.Label
 import by.overpas.mauth.feature.add.importing.session.ImportSessionStore.Message
@@ -21,7 +20,7 @@ internal class PrepareReviewHandler(private val reviewBuilder: ReviewBuilder) :
         val batches = state.batches
         launch {
             flow { emit(reviewBuilder.build(batches)) }
-                .catch { safeDispatch(Message.NoticeShown(ImportNotice.ReviewFailed)) }
+                .catch { safeDispatch(Message.ReviewFailed) }
                 .collect { review ->
                     safeDispatch(Message.ReviewPrepared(review))
                     safePublish(Label.OpenReview)

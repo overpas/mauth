@@ -53,6 +53,7 @@ import by.overpas.mauth.core.strings.accounts_toast_code_copied
 import by.overpas.mauth.core.strings.accounts_toast_edit_coming_soon
 import by.overpas.mauth.feature.accounts.list.AccountItem
 import by.overpas.mauth.feature.accounts.notification.AccountsNotification
+import by.overpas.mauth.feature.accounts.ui.menu.MenuUi
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import by.overpas.mauth.core.design.Res as DesignRes
@@ -250,7 +251,7 @@ private fun AccountRow(
                 )
             }
         }
-        AccountMenu(
+        MenuUi(
             item = item,
             isExpanded = isMenuOpen,
             onDismiss = onMenuDismiss,

@@ -40,6 +40,7 @@ internal class OnCodeReadHandler(private val parser: GoogleMigrationParser) :
         val isOtherExport = current.batchId != null && current.batchId != batch.id
         val isNew = batch.index !in current.batches
         val isLast = current.batches.size + 1 == batch.size
+        val isRetry = !isNew && current.review == null && current.batches.size == batch.size
         when {
             !isValid -> {
                 dispatch(Message.NoticeShown(ImportNotice.NotATransferCode))
@@ -61,6 +62,10 @@ internal class OnCodeReadHandler(private val parser: GoogleMigrationParser) :
                     accounts = batch.accounts.size,
                 )
                 dispatch(Message.BatchAdded(batch = batch, notice = notice))
+            }
+
+            isRetry -> {
+                forward(Action.PrepareReview)
             }
         }
     }

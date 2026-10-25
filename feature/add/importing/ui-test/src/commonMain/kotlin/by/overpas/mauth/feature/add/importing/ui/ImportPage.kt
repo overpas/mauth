@@ -82,10 +82,6 @@ object ImportPage {
         pickNote.assertTextEquals(text)
     }
 
-    fun assertPickDoesNotExist() {
-        pickRootContainer.assertDoesNotExist()
-    }
-
     fun clickPickCloseButton() {
         pickCloseButton.click()
     }
@@ -132,10 +128,6 @@ object ImportPage {
 
     fun assertScannerIsDisplayed() {
         scannerRootContainer.assertIsDisplayed()
-    }
-
-    fun assertScannerDoesNotExist() {
-        scannerRootContainer.assertDoesNotExist()
     }
 
     fun assertScannerTitleEquals(text: String) {
@@ -210,10 +202,6 @@ object ImportPage {
         missingCancelButton.assertTextEquals(text)
     }
 
-    fun assertReviewIsDisplayed() {
-        reviewRootContainer.assertIsDisplayed()
-    }
-
     fun assertReviewIsDisplayedAfterCodeRead() {
         reviewRootContainer.withTimeout(CAMERA_READ_TIMEOUT_MILLIS).assertIsDisplayed()
     }
@@ -228,10 +216,6 @@ object ImportPage {
 
     fun assertReviewTickAllButtonTextEquals(text: String) {
         reviewTickAllButton.assertTextEquals(text)
-    }
-
-    fun assertReviewItemIsDisplayed(index: Int) {
-        hasTestTag(ImportTags.reviewItem(ImportTags.REVIEW_NEW_SECTION, index)).assertIsDisplayed()
     }
 
     fun assertReviewSkippedItemExists(index: Int) {
@@ -256,10 +240,6 @@ object ImportPage {
 
     fun assertReviewHintEquals(text: String) {
         reviewHint.assertTextEquals(text)
-    }
-
-    fun assertReviewHintDoesNotExist() {
-        reviewHint.assertDoesNotExist()
     }
 
     fun assertReviewErrorEquals(text: String) {

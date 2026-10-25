@@ -99,6 +99,18 @@ class OnCodeReadHandlerTest {
             stateFlow = MutableStateFlow(State(lastReadText = firstOfTwoText)),
             context = StandardTestDispatcher(),
         )
+    private val reviewFailedScope =
+        TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
+            stateFlow = MutableStateFlow(
+                State(
+                    batchId = 777,
+                    batchSize = 2,
+                    batches = mapOf(0 to firstOfTwo.accounts, 1 to secondOfTwo.accounts),
+                    notice = ImportNotice.ReviewFailed,
+                ),
+            ),
+            context = StandardTestDispatcher(),
+        )
     private val sheetShownScope =
         TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
             stateFlow = MutableStateFlow(State(isMissingCodesShown = true)),
@@ -150,6 +162,17 @@ class OnCodeReadHandlerTest {
     @Test
     fun `last code opens the review`() =
         with(firstReadScope) {
+            val expected = listOf(Action.PrepareReview)
+
+            sut.runWith(Intent.OnCodeRead(secondOfTwoText))
+            val actual = forwardedActions
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `last code opens the review again after the review failed`() =
+        with(reviewFailedScope) {
             val expected = listOf(Action.PrepareReview)
 
             sut.runWith(Intent.OnCodeRead(secondOfTwoText))

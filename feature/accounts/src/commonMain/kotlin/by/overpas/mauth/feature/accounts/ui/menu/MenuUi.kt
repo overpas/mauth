@@ -1,4 +1,4 @@
-package by.overpas.mauth.feature.accounts.ui
+package by.overpas.mauth.feature.accounts.ui.menu
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -14,11 +14,12 @@ import by.overpas.mauth.core.strings.accounts_menu_edit_label
 import by.overpas.mauth.core.strings.accounts_menu_next_code_label
 import by.overpas.mauth.core.strings.accounts_menu_remove_label
 import by.overpas.mauth.feature.accounts.list.AccountItem
+import by.overpas.mauth.feature.accounts.ui.AccountsTags
 import org.jetbrains.compose.resources.stringResource
 import by.overpas.mauth.core.design.Res as DesignRes
 
 @Composable
-internal fun AccountMenu(
+internal fun MenuUi(
     item: AccountItem,
     isExpanded: Boolean,
     onDismiss: () -> Unit,

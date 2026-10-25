@@ -24,6 +24,8 @@ internal object ImportSessionStore {
                 notice = message.notice,
             )
 
+            Message.ReviewFailed -> copy(notice = ImportNotice.ReviewFailed, lastReadText = null)
+
             Message.TorchToggled -> copy(isTorchOn = !isTorchOn)
 
             is Message.TorchAvailabilityChanged -> copy(
@@ -103,6 +105,8 @@ internal object ImportSessionStore {
             val batch: GoogleMigrationResult.Batch,
             val notice: ImportNotice?,
         ) : Message
+
+        data object ReviewFailed : Message
 
         data object TorchToggled : Message
 

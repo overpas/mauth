@@ -6,11 +6,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import by.overpas.mauth.core.camera.access.CameraAccessSheetTags
-import by.overpas.mauth.core.camera.access.CameraAccessSheets
 import by.overpas.mauth.core.camera.rememberCameraAccessRequest
 import by.overpas.mauth.feature.add.importing.ImportComponent
 import by.overpas.mauth.feature.add.importing.ImportState
+import by.overpas.mauth.feature.add.importing.ui.camera.CameraUi
 import by.overpas.mauth.feature.add.importing.ui.missing.MissingCodesSheet
 import by.overpas.mauth.feature.add.importing.ui.pick.ImportPickContent
 import by.overpas.mauth.feature.add.importing.ui.review.ImportReviewContent
@@ -130,19 +129,8 @@ private fun ImportContent(
             )
         }
     }
-    CameraAccessSheets(
+    CameraUi(
         sheet = state.cameraSheet,
-        tags = CameraAccessSheetTags(
-            rationaleTitle = ImportTags.CAMERA_RATIONALE_TITLE,
-            rationaleMessage = ImportTags.CAMERA_RATIONALE_MESSAGE,
-            rationaleNote = ImportTags.CAMERA_RATIONALE_NOTE,
-            rationaleDismissButton = ImportTags.CAMERA_RATIONALE_DISMISS_BUTTON,
-            rationaleConfirmButton = ImportTags.CAMERA_RATIONALE_CONFIRM_BUTTON,
-            offTitle = ImportTags.CAMERA_OFF_TITLE,
-            offMessage = ImportTags.CAMERA_OFF_MESSAGE,
-            offManualButton = ImportTags.CAMERA_OFF_MANUAL_BUTTON,
-            offSettingsButton = ImportTags.CAMERA_OFF_SETTINGS_BUTTON,
-        ),
         onDismiss = onCameraSheetDismiss,
         onUseCameraClick = onUseCameraClick,
         onEnterManuallyClick = onCameraOffManualClick,

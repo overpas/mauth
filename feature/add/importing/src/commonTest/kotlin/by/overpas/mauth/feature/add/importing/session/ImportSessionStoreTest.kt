@@ -53,6 +53,16 @@ class ImportSessionStoreTest {
     }
 
     @Test
+    fun `failed review shows the notice and forgets the read text`() {
+        val state = State(lastReadText = "text")
+        val expected = State(notice = ImportNotice.ReviewFailed)
+
+        val actual = sut(state, Message.ReviewFailed)
+
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `batch is added to the read ones`() {
         val batch = GoogleMigrationResult.Batch(id = 5, index = 1, size = 3, accounts = listOf(alice))
         val notice = ImportNotice.CodeRead(number = 2, total = 3, accounts = 1)

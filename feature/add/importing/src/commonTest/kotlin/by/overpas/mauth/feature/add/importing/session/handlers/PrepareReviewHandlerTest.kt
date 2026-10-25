@@ -6,7 +6,6 @@ import by.overpas.mauth.core.otp.HashingAlgorithm
 import by.overpas.mauth.core.otp.Secret
 import by.overpas.mauth.core.otp.TotpConfig
 import by.overpas.mauth.feature.add.importing.FakeOtpDb
-import by.overpas.mauth.feature.add.importing.ImportNotice
 import by.overpas.mauth.feature.add.importing.session.ImportSessionStore.Action
 import by.overpas.mauth.feature.add.importing.session.ImportSessionStore.Label
 import by.overpas.mauth.feature.add.importing.session.ImportSessionStore.Message
@@ -74,7 +73,7 @@ class PrepareReviewHandlerTest {
     fun `notice is shown when the review cannot be built`() =
         with(testSafeCoroutineExecutorScope) {
             otpDb.rejectLookups()
-            val expected = listOf(Message.NoticeShown(ImportNotice.ReviewFailed))
+            val expected = listOf(Message.ReviewFailed)
 
             sut.runWith(Action.PrepareReview)
             testDispatcher.scheduler.advanceUntilIdle()

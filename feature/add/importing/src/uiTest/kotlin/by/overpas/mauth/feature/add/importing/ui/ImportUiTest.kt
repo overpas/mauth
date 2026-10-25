@@ -1,28 +1,28 @@
 package by.overpas.mauth.feature.add.importing.ui
 
 import androidx.compose.ui.test.ExperimentalTestApi
+import by.overpas.mauth.core.otp.HashingAlgorithm
+import by.overpas.mauth.core.otp.OtpInfo
+import by.overpas.mauth.core.otp.Secret
+import by.overpas.mauth.core.otp.TotpConfig
+import by.overpas.mauth.core.platform.CameraAccessStatus
 import by.overpas.mauth.core.ui.test.ComposeUiTestBase
-import by.overpas.mauth.feature.add.importing.FakeImportAppDependencies
+import by.overpas.mauth.feature.add.importing.FakeCameraAccess
 import by.overpas.mauth.feature.add.importing.FakeImportNavigator
-import by.overpas.mauth.feature.add.importing.FakeImportRootDependencies
 import by.overpas.mauth.feature.add.importing.FakeOtpDb
 import by.overpas.mauth.feature.add.importing.ImportComponent
-import by.overpas.mauth.feature.add.importing.di.ImportGraph
-import com.arkivanov.decompose.DefaultComponentContext
-import com.arkivanov.essenty.lifecycle.Lifecycle
-import com.arkivanov.essenty.lifecycle.LifecycleRegistry
+import by.overpas.mauth.feature.add.importing.ImportComponentFactory
 import com.atiurin.ultron.core.compose.runUltronUiTest
-import dev.zacsweers.metro.createGraphFactory
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestCoroutineScheduler
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
 class ImportUiTest : ComposeUiTestBase() {
 
-    private val componentContext = DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED))
     private val firstOfTwoText = "otpauth-migration://offline?data=" +
         "CiAKCkFBQUFBQUFBQUESBWFsaWNlGgVBbHBoYSABKAEwAgodCgpCQkJCQkJCQkJCEgNib2IaBEJldGEgASgBMAIQARgCKIkG"
     private val singleText = "otpauth-migration://offline?data=" +
@@ -31,17 +31,12 @@ class ImportUiTest : ComposeUiTestBase() {
     private val otpDb = FakeOtpDb()
     private val navigator = FakeImportNavigator()
     private val testDispatcher = UnconfinedTestDispatcher(TestCoroutineScheduler())
-    private val component: ImportComponent = createGraphFactory<ImportGraph.Factory>()
-        .create(
-            dependencies = FakeImportAppDependencies(
-                mainDispatcher = testDispatcher,
-                computationDispatcher = testDispatcher,
-                otpDb = otpDb,
-            ),
-            rootDependencies = FakeImportRootDependencies(importNavigator = navigator),
-        )
-        .componentFactory
-        .create(componentContext)
+    private val componentFactory = ImportComponentFactory(
+        dispatcher = testDispatcher,
+        otpDb = otpDb,
+        navigator = navigator,
+    )
+    private val component: ImportComponent = componentFactory.create()
 
     @Test
     fun pickTitleIsDisplayed() =
@@ -520,6 +515,91 @@ class ImportUiTest : ComposeUiTestBase() {
                 clickScannerStopButton()
 
                 assertReviewHeadingEquals("4 accounts found in Google Authenticator")
+            }
+        }
+
+    @Test
+    fun scanQrButtonReportsToTheNavigator() =
+        runUltronUiTest {
+            with(ImportPage) {
+                setContent(component)
+
+                clickPickScanQrButton()
+                waitUntil { navigator.navigatedToScanCount == 1 }
+
+                assertEquals(1, navigator.navigatedToScanCount)
+            }
+        }
+
+    @Test
+    fun enterManuallyButtonReportsToTheNavigator() =
+        runUltronUiTest {
+            with(ImportPage) {
+                setContent(component)
+
+                clickPickEnterManuallyButton()
+                waitUntil { navigator.navigatedToAddManuallyCount == 1 }
+
+                assertEquals(1, navigator.navigatedToAddManuallyCount)
+            }
+        }
+
+    @Test
+    fun scanButtonAsksForCameraAccessFirst() =
+        runUltronUiTest {
+            val notAskedComponent = componentFactory.create(
+                FakeCameraAccess(currentStatus = CameraAccessStatus.NotAsked),
+            )
+            with(ImportPage) {
+                setContent(notAskedComponent)
+                clickPickGoogleItem()
+
+                clickStepsScanButton()
+
+                assertCameraRationaleIsDisplayed()
+            }
+        }
+
+    @Test
+    fun cameraOffSheetOffersManualEntry() =
+        runUltronUiTest {
+            val deniedComponent = componentFactory.create(FakeCameraAccess(currentStatus = CameraAccessStatus.Denied))
+            with(ImportPage) {
+                setContent(deniedComponent)
+                clickPickGoogleItem()
+                clickStepsScanButton()
+
+                clickCameraOffManualButton()
+                waitUntil { navigator.navigatedToAddManuallyCount == 1 }
+
+                assertEquals(1, navigator.navigatedToAddManuallyCount)
+            }
+        }
+
+    @Test
+    fun reviewListsTheAccountsAlreadyInMAuth() =
+        runUltronUiTest {
+            otpDb.add(
+                OtpInfo(
+                    id = "known",
+                    name = "alice",
+                    issuer = "Alpha",
+                    config = TotpConfig(
+                        hashingAlgorithm = HashingAlgorithm.SHA1,
+                        digits = 6,
+                        secret = Secret("AAAAAAAAAA".encodeToByteArray()),
+                        period = 30.seconds,
+                    ),
+                ),
+            )
+            with(ImportPage) {
+                setContent(component)
+                clickPickGoogleItem()
+                clickStepsScanButton()
+
+                component.onCodeRead(singleText)
+
+                assertReviewSkippedItemExists(0)
             }
         }
 }

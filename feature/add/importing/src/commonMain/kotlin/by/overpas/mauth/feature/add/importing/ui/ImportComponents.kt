@@ -28,14 +28,14 @@ import by.overpas.mauth.core.strings.import_scanner_notice_camera_error_message
 import by.overpas.mauth.core.strings.import_scanner_notice_camera_error_title
 import by.overpas.mauth.core.strings.import_scanner_notice_code_read_message
 import by.overpas.mauth.core.strings.import_scanner_notice_code_read_title
+import by.overpas.mauth.core.strings.import_scanner_notice_info_description
 import by.overpas.mauth.core.strings.import_scanner_notice_not_transfer_message
 import by.overpas.mauth.core.strings.import_scanner_notice_not_transfer_title
 import by.overpas.mauth.core.strings.import_scanner_notice_other_export_message
 import by.overpas.mauth.core.strings.import_scanner_notice_other_export_title
 import by.overpas.mauth.core.strings.import_scanner_notice_review_error_message
 import by.overpas.mauth.core.strings.import_scanner_notice_review_error_title
-import by.overpas.mauth.core.strings.scan_notice_info_description
-import by.overpas.mauth.core.strings.scan_notice_warning_description
+import by.overpas.mauth.core.strings.import_scanner_notice_warning_description
 import by.overpas.mauth.feature.add.importing.ImportAccountType
 import by.overpas.mauth.feature.add.importing.ImportNotice
 import org.jetbrains.compose.resources.pluralStringResource
@@ -89,9 +89,9 @@ internal fun ImportNoticeBanner(
         message = notice.message(),
         tone = if (isInfo) BannerTone.Info else BannerTone.Warning,
         toneDescription = if (isInfo) {
-            stringResource(Res.string.scan_notice_info_description)
+            stringResource(Res.string.import_scanner_notice_info_description)
         } else {
-            stringResource(Res.string.scan_notice_warning_description)
+            stringResource(Res.string.import_scanner_notice_warning_description)
         },
         textTag = ImportTags.SCANNER_NOTICE,
         modifier = modifier,
