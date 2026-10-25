@@ -569,6 +569,7 @@ class ImportUiTest : ComposeUiTestBase() {
                 clickPickGoogleItem()
                 clickStepsScanButton()
 
+                assertCameraOffIsDisplayed()
                 clickCameraOffManualButton()
                 waitUntil { navigator.navigatedToAddManuallyCount == 1 }
 

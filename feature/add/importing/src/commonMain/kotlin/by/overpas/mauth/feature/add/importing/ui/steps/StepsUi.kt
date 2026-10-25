@@ -25,6 +25,7 @@ import by.overpas.mauth.core.design.ui.FlatbirdTopBar
 import by.overpas.mauth.core.design.ui.IllustrationPanel
 import by.overpas.mauth.core.design.ui.NumberedStep
 import by.overpas.mauth.core.strings.Res
+import by.overpas.mauth.core.strings.import_notice_info_description
 import by.overpas.mauth.core.strings.import_steps_back_description
 import by.overpas.mauth.core.strings.import_steps_heading
 import by.overpas.mauth.core.strings.import_steps_intro
@@ -36,7 +37,6 @@ import by.overpas.mauth.core.strings.import_steps_step_2
 import by.overpas.mauth.core.strings.import_steps_step_3
 import by.overpas.mauth.core.strings.import_steps_step_4
 import by.overpas.mauth.core.strings.import_steps_title
-import by.overpas.mauth.core.strings.scan_notice_info_description
 import by.overpas.mauth.feature.add.importing.ui.ImportTags
 import org.jetbrains.compose.resources.stringResource
 import by.overpas.mauth.core.design.Res as DesignRes
@@ -88,7 +88,7 @@ internal fun ImportStepsContent(
                 title = stringResource(Res.string.import_steps_note_title),
                 message = stringResource(Res.string.import_steps_note_message),
                 tone = BannerTone.Info,
-                toneDescription = stringResource(Res.string.scan_notice_info_description),
+                toneDescription = stringResource(Res.string.import_notice_info_description),
                 textTag = ImportTags.STEPS_NOTE,
             )
         }

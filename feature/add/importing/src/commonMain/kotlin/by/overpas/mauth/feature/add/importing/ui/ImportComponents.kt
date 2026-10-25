@@ -21,6 +21,7 @@ import by.overpas.mauth.core.design.ui.FlatbirdIconButtonSize
 import by.overpas.mauth.core.design.ui.FlatbirdText
 import by.overpas.mauth.core.otp.OtpType
 import by.overpas.mauth.core.strings.Res
+import by.overpas.mauth.core.strings.import_notice_info_description
 import by.overpas.mauth.core.strings.import_review_type_hotp
 import by.overpas.mauth.core.strings.import_review_type_totp_digits
 import by.overpas.mauth.core.strings.import_review_type_totp_period
@@ -28,7 +29,6 @@ import by.overpas.mauth.core.strings.import_scanner_notice_camera_error_message
 import by.overpas.mauth.core.strings.import_scanner_notice_camera_error_title
 import by.overpas.mauth.core.strings.import_scanner_notice_code_read_message
 import by.overpas.mauth.core.strings.import_scanner_notice_code_read_title
-import by.overpas.mauth.core.strings.import_scanner_notice_info_description
 import by.overpas.mauth.core.strings.import_scanner_notice_not_transfer_message
 import by.overpas.mauth.core.strings.import_scanner_notice_not_transfer_title
 import by.overpas.mauth.core.strings.import_scanner_notice_other_export_message
@@ -89,7 +89,7 @@ internal fun ImportNoticeBanner(
         message = notice.message(),
         tone = if (isInfo) BannerTone.Info else BannerTone.Warning,
         toneDescription = if (isInfo) {
-            stringResource(Res.string.import_scanner_notice_info_description)
+            stringResource(Res.string.import_notice_info_description)
         } else {
             stringResource(Res.string.import_scanner_notice_warning_description)
         },

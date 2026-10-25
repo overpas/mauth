@@ -11,7 +11,6 @@ enum ImportPage {
     private static let scannerNotice = Node(ImportTags.shared.SCANNER_NOTICE)
     private static let cameraRationaleTitle = Node(ImportTags.shared.CAMERA_RATIONALE_TITLE)
     private static let cameraRationaleConfirmButton = Node(ImportTags.shared.CAMERA_RATIONALE_CONFIRM_BUTTON)
-    private static let cameraOffTitle = Node(ImportTags.shared.CAMERA_OFF_TITLE)
 
     static func assertPickIsDisplayed() {
         pickRootContainer.assertIsDisplayed()
@@ -43,9 +42,5 @@ enum ImportPage {
 
     static func clickCameraRationaleConfirmButton() {
         cameraRationaleConfirmButton.click()
-    }
-
-    static func assertCameraOffIsDisplayed() {
-        cameraOffTitle.assertIsDisplayed()
     }
 }

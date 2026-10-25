@@ -156,7 +156,7 @@
     <string name="import_scanner_notice_camera_error_message">Close other apps that use it.</string>
     <string name="import_scanner_notice_review_error_title">Couldn't open the review.</string>
     <string name="import_scanner_notice_review_error_message">Scan the last code again.</string>
-    <string name="import_scanner_notice_info_description">Information</string>
+    <string name="import_notice_info_description">Information</string>
     <string name="import_scanner_notice_warning_description">Warning</string>
     <string name="import_scanner_progress_title">%1$d of %2$d codes read</string>
     <plurals name="import_scanner_progress_accounts">
