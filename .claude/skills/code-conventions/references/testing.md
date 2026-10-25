@@ -125,9 +125,7 @@ function to learn what the data actually is. Verbosity and duplication are the a
 
 ## Test data
 
-A test may build its data with constructors and functions, but never with the API under test, for
-example a QR encoder in a QR decoder test: the test then checks the code against itself. Use
-literals or committed fixture files, such as images, for that data.
+Never create test data with the API under test: the test then checks the code against itself.
 
 ## Where tests are not needed
 
