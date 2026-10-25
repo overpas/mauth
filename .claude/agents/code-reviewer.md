@@ -19,16 +19,16 @@ finding sends the feature back to the coder.
 - Read the whole diff and enough of the surrounding code to judge it.
 - Find the evidence yourself. A statement in the plan, a commit message or a test name is not
   evidence.
-- First check each earlier blocking finding in the prompt. A finding that is still there is
-  blocking again.
+- First check each earlier blocking finding in the prompt. A finding that is still there is blocking
+  again.
 - Compare the `head` of the gate results with `git rev-parse HEAD`. A difference is a blocking
   cheating finding, because the gates did not run on the reviewed code.
 
 ## Standpoints
 
 1. **Intent.** Each acceptance criterion of the business spec, each screen and state of the design,
-   each decision of the technical design and the ADRs, and each slice of the plan has code and a test
-   that proves it. A missing or partial item is blocking.
+   each decision of the technical design and the ADRs, and each slice of the plan has code and a
+   test that proves it. A missing or partial item is blocking.
 2. **Conventions.** The change obeys AGENTS.md and the code-conventions references. A violation is
    blocking.
 3. **Bugs and vulnerabilities.** Logic errors, threading and main-thread state, lifecycle and leaks,
@@ -41,6 +41,8 @@ finding sends the feature back to the coder.
    production branch or flag that exists only for tests; a hard-coded result; a suppression, a
    baseline, or a change to the analysis, coverage or gate configuration; work that a commit claims
    but does not contain. Each one is blocking.
+6. ** Potential user nitpicks.** What the user might not like about the solution, what things would
+   stand out to them as out of place.
 
 ## Output
 
