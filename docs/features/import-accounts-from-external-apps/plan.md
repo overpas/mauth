@@ -33,7 +33,8 @@ the design is in the mAuth design artifact.
   only) holds the read batches and the ticks.
 - Accounts: add menu item and empty-list button "Import from another app" (only when
   `CameraAccess.isSupported`), `AccountsNavigator.navigateToImport()`, and
-  `AccountsComponent.onImported(count)` that posts the notification "N accounts imported".
+  `AccountsComponent.onImported(count)` that posts the notification "N accounts imported" (detekt
+  RedundantFunctionName rejects a name that repeats "Accounts" in `AccountsComponent`).
 - Root: `RootImportNavigator` with `close()` (pop), `navigateToScan()` (replaceCurrent Scan),
   `navigateToAddManually()` (replaceCurrent AddManual), `onImported(count)` (pop, then call
   the accounts child, as `RootScanNavigator.onAccountAdded` does).
@@ -111,8 +112,8 @@ the template for module layout, DI (`ScanGraph`, `ScanBindings`, `*AppDependenci
    Code: move the import UI into `ui/` (ImportUi.kt, ImportComponents.kt) plus `ui/pick/`,
    `ui/steps/`, `ui/scanner/`, `ui/review/`, `ui/missing/`; in `:feature:accounts` put each sheet
    destination that `AccountsSheets.kt` draws in its own `ui/<destination>/` package and remove
-   `AccountsSheets.kt`. Page objects, tags and test files keep their paths. Also: rename
-   `AccountsComponent.onImported` to `onAccountsImported`; give the review its own `import_` string
+   `AccountsSheets.kt`. Page objects, tags and test files keep their paths. Also: keep the
+   name `AccountsComponent.onImported`; give the review its own `import_` string
    for the warning description instead of `scan_notice_warning_description`; when building the
    review fails (`PrepareReviewHandler`), show a notice in the scanner instead of a silent catch.
    Check: `./gradlew detekt :feature:add:importing:jvmTest :feature:accounts:jvmTest`.
