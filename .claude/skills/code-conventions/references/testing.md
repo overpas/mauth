@@ -26,8 +26,7 @@ End-to-end tests are the exception and live outside both: `androidApp/src/androi
 
 ## Page objects
 
-Every Compose UI test drives the UI through a page object, in core modules too, never through raw
-matchers in the test.
+Every Compose UI test drives the UI through a page object.
 
 Each feature keeps its page objects in a nested module beside it — `:feature:<feature>:ui-test` — in
 `commonMain`, in the same `…ui` package as the UI they drive. A core module whose page objects only
@@ -126,9 +125,9 @@ function to learn what the data actually is. Verbosity and duplication are the a
 
 ## Test data
 
-Supply test data pre-created: as literals in the test, or as committed fixture files such as images.
-Never generate it in the test, for example by encoding a QR code at run time: the generator becomes
-part of what the test checks.
+A test may build its data with constructors and functions, but never with the API under test, for
+example a QR encoder in a QR decoder test: the test then checks the code against itself. Use
+literals or committed fixture files, such as images, for that data.
 
 ## Where tests are not needed
 
