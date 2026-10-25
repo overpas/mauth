@@ -26,8 +26,12 @@ End-to-end tests are the exception and live outside both: `androidApp/src/androi
 
 ## Page objects
 
+Every Compose UI test drives the UI through a page object, in core modules too, never through raw
+matchers in the test.
+
 Each feature keeps its page objects in a nested module beside it — `:feature:<feature>:ui-test` — in
-`commonMain`, in the same `…ui` package as the UI they drive.
+`commonMain`, in the same `…ui` package as the UI they drive. A core module whose page objects only
+its own tests use keeps them in its `src/uiTest/`, with each test tag in its page object.
 
 There is exactly one page object per piece of UI, used by both. Never write a second page object for
 the same UI. A Swift page object for the iOS end-to-end tests is not a second one: it is the same
@@ -119,6 +123,12 @@ Never define helper functions inside a test class — no builders/factories with
 shared setup functions. A test case must be readable top to bottom without jumping to another
 function to learn what the data actually is. Verbosity and duplication are the accepted cost; do not
 "clean it up" into helpers later.
+
+## Test data
+
+Supply test data pre-created: as literals in the test, or as committed fixture files such as images.
+Never generate it in the test, for example by encoding a QR code at run time: the generator becomes
+part of what the test checks.
 
 ## Where tests are not needed
 
