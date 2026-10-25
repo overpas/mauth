@@ -1,7 +1,7 @@
 package by.overpas.mauth.feature.add.importing.session
 
-import by.overpas.mauth.core.otp.GoogleMigrationAccount
-import by.overpas.mauth.core.otp.GoogleMigrationResult
+import by.overpas.mauth.core.otp.migration.GoogleMigrationAccount
+import by.overpas.mauth.core.otp.migration.GoogleMigrationResult
 import by.overpas.mauth.feature.add.importing.ImportNotice
 import by.overpas.mauth.feature.add.importing.di.ImportScope
 import com.arkivanov.mvikotlin.core.store.Store

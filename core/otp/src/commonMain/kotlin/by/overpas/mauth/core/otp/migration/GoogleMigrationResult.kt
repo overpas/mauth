@@ -1,4 +1,4 @@
-package by.overpas.mauth.core.otp
+package by.overpas.mauth.core.otp.migration
 
 sealed interface GoogleMigrationResult {
 

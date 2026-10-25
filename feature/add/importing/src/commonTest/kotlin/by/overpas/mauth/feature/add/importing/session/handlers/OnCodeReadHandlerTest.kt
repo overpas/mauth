@@ -1,12 +1,12 @@
 package by.overpas.mauth.feature.add.importing.session.handlers
 
 import by.overpas.mauth.core.arch.mvi.TestSafeCoroutineExecutorScope
-import by.overpas.mauth.core.otp.GoogleMigrationAccount
-import by.overpas.mauth.core.otp.GoogleMigrationParser
-import by.overpas.mauth.core.otp.GoogleMigrationResult
 import by.overpas.mauth.core.otp.HashingAlgorithm
 import by.overpas.mauth.core.otp.Secret
 import by.overpas.mauth.core.otp.TotpConfig
+import by.overpas.mauth.core.otp.migration.GoogleMigrationAccount
+import by.overpas.mauth.core.otp.migration.GoogleMigrationParser
+import by.overpas.mauth.core.otp.migration.GoogleMigrationResult
 import by.overpas.mauth.feature.add.importing.ImportNotice
 import by.overpas.mauth.feature.add.importing.session.ImportSessionStore.Action
 import by.overpas.mauth.feature.add.importing.session.ImportSessionStore.Intent

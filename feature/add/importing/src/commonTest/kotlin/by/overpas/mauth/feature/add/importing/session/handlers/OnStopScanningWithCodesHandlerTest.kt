@@ -1,7 +1,7 @@
 package by.overpas.mauth.feature.add.importing.session.handlers
 
 import by.overpas.mauth.core.arch.mvi.TestSafeCoroutineExecutorScope
-import by.overpas.mauth.core.otp.GoogleMigrationAccount
+import by.overpas.mauth.core.otp.migration.GoogleMigrationAccount
 import by.overpas.mauth.feature.add.importing.session.ImportSessionStore.Action
 import by.overpas.mauth.feature.add.importing.session.ImportSessionStore.Intent
 import by.overpas.mauth.feature.add.importing.session.ImportSessionStore.Label

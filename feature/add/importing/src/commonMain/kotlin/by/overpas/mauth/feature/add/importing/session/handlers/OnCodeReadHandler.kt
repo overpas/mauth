@@ -2,8 +2,8 @@ package by.overpas.mauth.feature.add.importing.session.handlers
 
 import by.overpas.mauth.core.arch.mvi.IntentHandler
 import by.overpas.mauth.core.arch.mvi.SafeCoroutineExecutorScope
-import by.overpas.mauth.core.otp.GoogleMigrationParser
-import by.overpas.mauth.core.otp.GoogleMigrationResult
+import by.overpas.mauth.core.otp.migration.GoogleMigrationParser
+import by.overpas.mauth.core.otp.migration.GoogleMigrationResult
 import by.overpas.mauth.feature.add.importing.ImportNotice
 import by.overpas.mauth.feature.add.importing.session.ImportSessionStore.Action
 import by.overpas.mauth.feature.add.importing.session.ImportSessionStore.Intent

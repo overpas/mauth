@@ -1,10 +1,10 @@
 package by.overpas.mauth.feature.add.importing.session
 
-import by.overpas.mauth.core.otp.GoogleMigrationAccount
 import by.overpas.mauth.core.otp.HashingAlgorithm
 import by.overpas.mauth.core.otp.OtpInfo
 import by.overpas.mauth.core.otp.Secret
 import by.overpas.mauth.core.otp.TotpConfig
+import by.overpas.mauth.core.otp.migration.GoogleMigrationAccount
 import by.overpas.mauth.feature.add.importing.FakeOtpDb
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test

@@ -1,5 +1,6 @@
-package by.overpas.mauth.core.otp
+package by.overpas.mauth.core.otp.migration
 
+import by.overpas.mauth.core.otp.HashingAlgorithm
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.protobuf.ProtoNumber
 

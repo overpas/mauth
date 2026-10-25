@@ -1,5 +1,9 @@
-package by.overpas.mauth.core.otp
+package by.overpas.mauth.core.otp.migration
 
+import by.overpas.mauth.core.otp.HotpConfig
+import by.overpas.mauth.core.otp.OtpConfig
+import by.overpas.mauth.core.otp.Secret
+import by.overpas.mauth.core.otp.TotpConfig
 import kotlin.time.Duration.Companion.seconds
 
 private const val TYPE_HOTP = 1

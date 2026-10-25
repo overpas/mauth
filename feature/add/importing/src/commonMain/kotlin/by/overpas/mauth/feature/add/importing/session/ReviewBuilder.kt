@@ -1,7 +1,7 @@
 package by.overpas.mauth.feature.add.importing.session
 
 import by.overpas.mauth.core.db.OtpDb
-import by.overpas.mauth.core.otp.GoogleMigrationAccount
+import by.overpas.mauth.core.otp.migration.GoogleMigrationAccount
 import dev.zacsweers.metro.Inject
 
 @Inject

@@ -1,4 +1,4 @@
-package by.overpas.mauth.core.otp
+package by.overpas.mauth.core.otp.migration
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.protobuf.ProtoNumber

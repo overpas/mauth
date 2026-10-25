@@ -1,5 +1,9 @@
-package by.overpas.mauth.core.otp
+package by.overpas.mauth.core.otp.migration
 
+import by.overpas.mauth.core.otp.HashingAlgorithm
+import by.overpas.mauth.core.otp.HotpConfig
+import by.overpas.mauth.core.otp.Secret
+import by.overpas.mauth.core.otp.TotpConfig
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.seconds
