@@ -7,9 +7,9 @@ import by.overpas.mauth.core.camera.access.CameraAccessStore.Label
 import by.overpas.mauth.core.camera.access.CameraAccessStore.Message
 import by.overpas.mauth.core.camera.access.CameraAccessStore.State
 
-internal class OnSheetDismissHandler : IntentHandler<State, Message, Nothing, Label, Intent.OnSheetDismiss> {
+internal class OnStepDismissHandler : IntentHandler<State, Message, Nothing, Label, Intent.OnStepDismiss> {
 
-    override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(event: Intent.OnSheetDismiss) {
-        dispatch(Message.SheetClosed)
+    override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(event: Intent.OnStepDismiss) {
+        dispatch(Message.StepClosed)
     }
 }

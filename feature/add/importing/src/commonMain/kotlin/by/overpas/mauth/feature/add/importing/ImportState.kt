@@ -1,9 +1,9 @@
 package by.overpas.mauth.feature.add.importing
 
-import by.overpas.mauth.core.camera.access.CameraAccessSheet
+import by.overpas.mauth.core.camera.access.CameraAccessStep
 
 data class ImportState(
-    val cameraSheet: CameraAccessSheet? = null,
+    val cameraAccessStep: CameraAccessStep? = null,
     val isCameraAccessRequested: Boolean = false,
     val scanner: ImportScannerState = ImportScannerState(),
     val review: ImportReviewState = ImportReviewState(),

@@ -13,7 +13,7 @@ internal class OnEnterManuallyClickHandler :
     override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(
         event: Intent.OnEnterManuallyClick,
     ) {
-        dispatch(Message.SheetClosed)
+        dispatch(Message.StepClosed)
         publish(Label.NavigateToAddManually)
     }
 }

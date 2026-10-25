@@ -10,21 +10,21 @@ class CameraAccessStoreTest {
     private val sut = CameraAccessStore.reducer
 
     @Test
-    fun `sheet shows`() {
+    fun `step shows`() {
         val state = State()
-        val expected = State(sheet = CameraAccessSheet.Off)
+        val expected = State(step = CameraAccessStep.Off)
 
-        val actual = sut(state, Message.SheetShown(CameraAccessSheet.Off))
+        val actual = sut(state, Message.StepShown(CameraAccessStep.Off))
 
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `sheet closes`() {
-        val state = State(sheet = CameraAccessSheet.Rationale)
-        val expected = State(sheet = null)
+    fun `step closes`() {
+        val state = State(step = CameraAccessStep.Rationale)
+        val expected = State(step = null)
 
-        val actual = sut(state, Message.SheetClosed)
+        val actual = sut(state, Message.StepClosed)
 
         assertEquals(expected, actual)
     }

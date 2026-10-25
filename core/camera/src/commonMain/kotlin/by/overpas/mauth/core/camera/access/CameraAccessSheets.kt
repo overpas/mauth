@@ -26,7 +26,7 @@ import by.overpas.mauth.core.design.Res as DesignRes
 
 @Composable
 fun CameraAccessSheets(
-    sheet: CameraAccessSheet?,
+    step: CameraAccessStep?,
     tags: CameraAccessSheetTags,
     onDismiss: () -> Unit,
     onUseCameraClick: () -> Unit,
@@ -34,8 +34,8 @@ fun CameraAccessSheets(
     onOpenSettingsClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    when (sheet) {
-        CameraAccessSheet.Rationale -> FlatbirdSheet(
+    when (step) {
+        CameraAccessStep.Rationale -> FlatbirdSheet(
             title = stringResource(Res.string.camera_access_rationale_title),
             onDismissRequest = onDismiss,
             modifier = modifier,
@@ -69,7 +69,7 @@ fun CameraAccessSheets(
             )
         }
 
-        CameraAccessSheet.Off -> FlatbirdSheet(
+        CameraAccessStep.Off -> FlatbirdSheet(
             title = stringResource(Res.string.camera_access_off_title),
             onDismissRequest = onDismiss,
             modifier = modifier,

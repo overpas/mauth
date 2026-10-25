@@ -1,6 +1,6 @@
 package by.overpas.mauth.feature.add.importing
 
-import by.overpas.mauth.core.camera.access.CameraAccessSheet
+import by.overpas.mauth.core.camera.access.CameraAccessStep
 import by.overpas.mauth.core.otp.HashingAlgorithm
 import by.overpas.mauth.core.otp.OtpInfo
 import by.overpas.mauth.core.otp.OtpType
@@ -179,29 +179,29 @@ class DefaultImportComponentTest {
     @Test
     fun `scan transfer codes before the first ask shows the rationale`() =
         runTest(testDispatcher) {
-            val expected = CameraAccessSheet.Rationale
+            val expected = CameraAccessStep.Rationale
             cameraAccess.currentStatus = CameraAccessStatus.NotAsked
             sut.state.collectCurrentOnBackground()
             sut.onGoogleClick()
 
             sut.onScanTransferCodesClick()
             advanceUntilIdle()
-            val actual = sut.state.value.cameraSheet
+            val actual = sut.state.value.cameraAccessStep
 
             assertEquals(expected, actual)
         }
 
     @Test
-    fun `scan transfer codes after a denial shows the camera off sheet`() =
+    fun `scan transfer codes after a denial shows the camera off step`() =
         runTest(testDispatcher) {
-            val expected = CameraAccessSheet.Off
+            val expected = CameraAccessStep.Off
             cameraAccess.currentStatus = CameraAccessStatus.Denied
             sut.state.collectCurrentOnBackground()
             sut.onGoogleClick()
 
             sut.onScanTransferCodesClick()
             advanceUntilIdle()
-            val actual = sut.state.value.cameraSheet
+            val actual = sut.state.value.cameraAccessStep
 
             assertEquals(expected, actual)
         }
@@ -222,7 +222,7 @@ class DefaultImportComponentTest {
         }
 
     @Test
-    fun `enter manually from the camera off sheet is reported to the navigator`() =
+    fun `enter manually from the camera off step is reported to the navigator`() =
         runTest(testDispatcher) {
             val expected = 1
             cameraAccess.currentStatus = CameraAccessStatus.Denied
@@ -627,7 +627,7 @@ class DefaultImportComponentTest {
         }
 
     @Test
-    fun `stop scanning with a code missing shows the sheet`() =
+    fun `stop scanning with a code missing shows the missing codes`() =
         runTest(testDispatcher) {
             sut.state.collectCurrentOnBackground()
             sut.onGoogleClick()
@@ -662,7 +662,7 @@ class DefaultImportComponentTest {
         }
 
     @Test
-    fun `scan the missing code hides the sheet and keeps the scanner`() =
+    fun `scan the missing code hides the missing codes and keeps the scanner`() =
         runTest(testDispatcher) {
             val expected = ImportComponent.Child.TransferScanner
             sut.state.collectCurrentOnBackground()
@@ -681,7 +681,7 @@ class DefaultImportComponentTest {
         }
 
     @Test
-    fun `scan the missing code hides the sheet`() =
+    fun `scan the missing code hides the missing codes`() =
         runTest(testDispatcher) {
             sut.state.collectCurrentOnBackground()
             sut.onGoogleClick()

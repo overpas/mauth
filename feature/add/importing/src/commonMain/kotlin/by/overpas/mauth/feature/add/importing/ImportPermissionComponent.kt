@@ -2,7 +2,7 @@ package by.overpas.mauth.feature.add.importing
 
 interface ImportPermissionComponent {
 
-    fun onCameraSheetDismiss()
+    fun onCameraAccessStepDismiss()
 
     fun onUseCameraClick()
 

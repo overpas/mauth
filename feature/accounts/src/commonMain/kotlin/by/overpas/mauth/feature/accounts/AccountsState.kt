@@ -1,6 +1,6 @@
 package by.overpas.mauth.feature.accounts
 
-import by.overpas.mauth.core.camera.access.CameraAccessSheet
+import by.overpas.mauth.core.camera.access.CameraAccessStep
 import by.overpas.mauth.feature.accounts.list.AccountItem
 import by.overpas.mauth.feature.accounts.notification.AccountsNotification
 
@@ -17,6 +17,6 @@ data class AccountsState(
     val markedAccountId: String? = null,
     val isAddMenuOpen: Boolean = false,
     val isImportAvailable: Boolean = false,
-    val cameraSheet: CameraAccessSheet? = null,
+    val cameraAccessStep: CameraAccessStep? = null,
     val isCameraAccessRequested: Boolean = false,
 )

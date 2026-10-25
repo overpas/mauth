@@ -13,7 +13,7 @@ internal class OnUseCameraClickHandler(private val cameraAccess: CameraAccess) :
 
     override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(event: Intent.OnUseCameraClick) {
         cameraAccess.markAsked()
-        dispatch(Message.SheetClosed)
+        dispatch(Message.StepClosed)
         dispatch(Message.AccessRequested)
     }
 }

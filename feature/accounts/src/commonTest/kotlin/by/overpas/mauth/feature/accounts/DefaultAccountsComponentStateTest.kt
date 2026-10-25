@@ -1,6 +1,6 @@
 package by.overpas.mauth.feature.accounts
 
-import by.overpas.mauth.core.camera.access.CameraAccessSheet
+import by.overpas.mauth.core.camera.access.CameraAccessStep
 import by.overpas.mauth.core.camera.access.CameraAccessStore
 import by.overpas.mauth.core.camera.access.CameraAccessStoreFactory
 import by.overpas.mauth.core.platform.CameraAccessStatus
@@ -764,7 +764,7 @@ internal class DefaultAccountsComponentStateTest {
                     storeFactory = storeFactory,
                     addState = AccountAddStore.State(isMenuOpen = true),
                     cameraAccessState = CameraAccessStore.State(
-                        sheet = CameraAccessSheet.Rationale,
+                        step = CameraAccessStep.Rationale,
                         isAccessRequested = true,
                     ),
                 ),
@@ -781,7 +781,7 @@ internal class DefaultAccountsComponentStateTest {
             val expected = AccountsState(
                 items = emptyList(),
                 isAddMenuOpen = true,
-                cameraSheet = CameraAccessSheet.Rationale,
+                cameraAccessStep = CameraAccessStep.Rationale,
                 isCameraAccessRequested = true,
             )
 

@@ -13,6 +13,6 @@ internal class OnOpenSettingsClickHandler(private val cameraAccess: CameraAccess
 
     override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(event: Intent.OnOpenSettingsClick) {
         cameraAccess.openSettings()
-        dispatch(Message.SheetClosed)
+        dispatch(Message.StepClosed)
     }
 }

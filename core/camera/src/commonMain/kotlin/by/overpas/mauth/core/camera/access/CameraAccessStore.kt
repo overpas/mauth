@@ -6,7 +6,7 @@ import by.overpas.mauth.core.camera.access.handlers.OnAccessResultHandler
 import by.overpas.mauth.core.camera.access.handlers.OnEnterManuallyClickHandler
 import by.overpas.mauth.core.camera.access.handlers.OnOpenSettingsClickHandler
 import by.overpas.mauth.core.camera.access.handlers.OnScanClickHandler
-import by.overpas.mauth.core.camera.access.handlers.OnSheetDismissHandler
+import by.overpas.mauth.core.camera.access.handlers.OnStepDismissHandler
 import by.overpas.mauth.core.camera.access.handlers.OnUseCameraClickHandler
 import by.overpas.mauth.core.platform.CameraAccess
 import com.arkivanov.mvikotlin.core.store.Store
@@ -18,8 +18,8 @@ object CameraAccessStore {
 
     internal val reducer: State.(Message) -> State = { message ->
         when (message) {
-            is Message.SheetShown -> copy(sheet = message.sheet)
-            Message.SheetClosed -> copy(sheet = null)
+            is Message.StepShown -> copy(step = message.step)
+            Message.StepClosed -> copy(step = null)
             Message.AccessRequested -> copy(isAccessRequested = true)
             Message.AccessAnswered -> copy(isAccessRequested = false)
             is Message.RequestKeyChanged -> copy(requestKey = message.requestKey)
@@ -30,7 +30,7 @@ object CameraAccessStore {
 
         data class OnScanClick(val requestKey: String) : Intent
 
-        data object OnSheetDismiss : Intent
+        data object OnStepDismiss : Intent
 
         data object OnUseCameraClick : Intent
 
@@ -43,9 +43,9 @@ object CameraAccessStore {
 
     internal sealed interface Message {
 
-        data class SheetShown(val sheet: CameraAccessSheet) : Message
+        data class StepShown(val step: CameraAccessStep) : Message
 
-        data object SheetClosed : Message
+        data object StepClosed : Message
 
         data object AccessRequested : Message
 
@@ -62,7 +62,7 @@ object CameraAccessStore {
     }
 
     data class State(
-        val sheet: CameraAccessSheet? = null,
+        val step: CameraAccessStep? = null,
         val isAccessRequested: Boolean = false,
         val requestKey: String? = null,
     )
@@ -85,7 +85,7 @@ object CameraAccessStore {
                     mainDispatcher = mainDispatcher,
                     intentHandlers = mapOf(
                         Intent.OnScanClick::class to OnScanClickHandler(cameraAccess),
-                        Intent.OnSheetDismiss::class to OnSheetDismissHandler(),
+                        Intent.OnStepDismiss::class to OnStepDismissHandler(),
                         Intent.OnUseCameraClick::class to OnUseCameraClickHandler(cameraAccess),
                         Intent.OnAccessResult::class to OnAccessResultHandler(),
                         Intent.OnOpenSettingsClick::class to OnOpenSettingsClickHandler(cameraAccess),

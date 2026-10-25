@@ -99,7 +99,7 @@ internal class DefaultAccountsComponent(
                 markedAccountId = (notification as? AccountsNotification.AccountAdded)?.accountId,
                 isAddMenuOpen = addState.isMenuOpen,
                 isImportAvailable = addState.isImportAvailable,
-                cameraSheet = cameraAccessState.sheet,
+                cameraAccessStep = cameraAccessState.step,
                 isCameraAccessRequested = cameraAccessState.isAccessRequested,
             )
         }
@@ -231,8 +231,8 @@ internal class DefaultAccountsComponent(
         addStore.accept(AccountAddStore.Intent.OnEnterManuallyClick)
     }
 
-    override fun onCameraSheetDismiss() {
-        cameraAccessStore.accept(CameraAccessStore.Intent.OnSheetDismiss)
+    override fun onCameraAccessStepDismiss() {
+        cameraAccessStore.accept(CameraAccessStore.Intent.OnStepDismiss)
     }
 
     override fun onUseCameraClick() {

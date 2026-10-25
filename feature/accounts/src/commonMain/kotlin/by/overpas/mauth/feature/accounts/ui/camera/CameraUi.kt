@@ -1,21 +1,21 @@
 package by.overpas.mauth.feature.accounts.ui.camera
 
 import androidx.compose.runtime.Composable
-import by.overpas.mauth.core.camera.access.CameraAccessSheet
 import by.overpas.mauth.core.camera.access.CameraAccessSheetTags
 import by.overpas.mauth.core.camera.access.CameraAccessSheets
+import by.overpas.mauth.core.camera.access.CameraAccessStep
 import by.overpas.mauth.feature.accounts.ui.AccountsTags
 
 @Composable
 internal fun CameraUi(
-    sheet: CameraAccessSheet?,
+    step: CameraAccessStep?,
     onDismiss: () -> Unit,
     onUseCameraClick: () -> Unit,
     onEnterManuallyClick: () -> Unit,
     onOpenSettingsClick: () -> Unit,
 ) {
     CameraAccessSheets(
-        sheet = sheet,
+        step = step,
         tags = CameraAccessSheetTags(
             rationaleTitle = AccountsTags.CAMERA_RATIONALE_TITLE,
             rationaleMessage = AccountsTags.CAMERA_RATIONALE_MESSAGE,

@@ -100,7 +100,7 @@ class ImportSessionStoreTest {
     }
 
     @Test
-    fun `missing codes sheet shows`() {
+    fun `missing codes show`() {
         val state = State()
         val expected = State(isMissingCodesShown = true)
 
@@ -110,7 +110,7 @@ class ImportSessionStoreTest {
     }
 
     @Test
-    fun `missing codes sheet hides`() {
+    fun `missing codes hide`() {
         val state = State(isMissingCodesShown = true)
         val expected = State(isMissingCodesShown = false)
 

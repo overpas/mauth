@@ -51,7 +51,7 @@ fun ImportUi(
         onTickClick = component::onTickClick,
         onTickAllClick = component::onTickAllClick,
         onConfirmClick = component::onConfirmClick,
-        onCameraSheetDismiss = component::onCameraSheetDismiss,
+        onCameraAccessStepDismiss = component::onCameraAccessStepDismiss,
         onUseCameraClick = component::onUseCameraClick,
         onCameraOffManualClick = component::onCameraOffManualClick,
         onOpenSettingsClick = component::onOpenSettingsClick,
@@ -81,7 +81,7 @@ private fun ImportContent(
     onTickClick: (Int) -> Unit,
     onTickAllClick: () -> Unit,
     onConfirmClick: () -> Unit,
-    onCameraSheetDismiss: () -> Unit,
+    onCameraAccessStepDismiss: () -> Unit,
     onUseCameraClick: () -> Unit,
     onCameraOffManualClick: () -> Unit,
     onOpenSettingsClick: () -> Unit,
@@ -130,8 +130,8 @@ private fun ImportContent(
         }
     }
     CameraUi(
-        sheet = state.cameraSheet,
-        onDismiss = onCameraSheetDismiss,
+        step = state.cameraAccessStep,
+        onDismiss = onCameraAccessStepDismiss,
         onUseCameraClick = onUseCameraClick,
         onEnterManuallyClick = onCameraOffManualClick,
         onOpenSettingsClick = onOpenSettingsClick,

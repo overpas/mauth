@@ -20,9 +20,9 @@ class OnEnterManuallyClickHandlerTest {
     private val sut = OnEnterManuallyClickHandler()
 
     @Test
-    fun `sheet closes`() =
+    fun `step closes`() =
         with(testSafeCoroutineExecutorScope) {
-            val expected = listOf(Message.SheetClosed)
+            val expected = listOf(Message.StepClosed)
 
             sut.runWith(Intent.OnEnterManuallyClick)
             val actual = dispatchedMessages

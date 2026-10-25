@@ -22,9 +22,9 @@ class OnUseCameraClickHandlerTest {
     private val sut = OnUseCameraClickHandler(cameraAccess)
 
     @Test
-    fun `sheet closes and camera access is requested`() =
+    fun `step closes and camera access is requested`() =
         with(testSafeCoroutineExecutorScope) {
-            val expected = listOf(Message.SheetClosed, Message.AccessRequested)
+            val expected = listOf(Message.StepClosed, Message.AccessRequested)
 
             sut.runWith(Intent.OnUseCameraClick)
             val actual = dispatchedMessages

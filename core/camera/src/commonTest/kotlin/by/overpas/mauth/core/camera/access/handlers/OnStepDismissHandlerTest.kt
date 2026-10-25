@@ -10,21 +10,21 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-class OnSheetDismissHandlerTest {
+class OnStepDismissHandlerTest {
 
     private val testSafeCoroutineExecutorScope =
         TestSafeCoroutineExecutorScope<State, Message, Nothing, Label>(
             stateFlow = MutableStateFlow(State()),
             context = StandardTestDispatcher(),
         )
-    private val sut = OnSheetDismissHandler()
+    private val sut = OnStepDismissHandler()
 
     @Test
-    fun `sheet closes`() =
+    fun `step closes`() =
         with(testSafeCoroutineExecutorScope) {
-            val expected = listOf(Message.SheetClosed)
+            val expected = listOf(Message.StepClosed)
 
-            sut.runWith(Intent.OnSheetDismiss)
+            sut.runWith(Intent.OnStepDismiss)
             val actual = dispatchedMessages
 
             assertEquals(expected, actual)

@@ -1,7 +1,7 @@
 package by.overpas.mauth.core.camera.access.handlers
 
 import by.overpas.mauth.core.arch.mvi.TestSafeCoroutineExecutorScope
-import by.overpas.mauth.core.camera.access.CameraAccessSheet
+import by.overpas.mauth.core.camera.access.CameraAccessStep
 import by.overpas.mauth.core.camera.access.CameraAccessStore.Intent
 import by.overpas.mauth.core.camera.access.CameraAccessStore.Label
 import by.overpas.mauth.core.camera.access.CameraAccessStore.Message
@@ -53,7 +53,7 @@ class OnScanClickHandlerTest {
             cameraAccess.currentStatus = CameraAccessStatus.NotAsked
             val expected = listOf(
                 Message.RequestKeyChanged("scan"),
-                Message.SheetShown(CameraAccessSheet.Rationale),
+                Message.StepShown(CameraAccessStep.Rationale),
             )
 
             sut.runWith(Intent.OnScanClick("scan"))
@@ -63,12 +63,12 @@ class OnScanClickHandlerTest {
         }
 
     @Test
-    fun `camera off sheet shows when the access is denied`() =
+    fun `camera off step shows when the access is denied`() =
         with(testSafeCoroutineExecutorScope) {
             cameraAccess.currentStatus = CameraAccessStatus.Denied
             val expected = listOf(
                 Message.RequestKeyChanged("scan"),
-                Message.SheetShown(CameraAccessSheet.Off),
+                Message.StepShown(CameraAccessStep.Off),
             )
 
             sut.runWith(Intent.OnScanClick("scan"))

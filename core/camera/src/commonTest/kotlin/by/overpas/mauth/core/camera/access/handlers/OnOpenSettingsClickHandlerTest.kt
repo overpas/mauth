@@ -22,9 +22,9 @@ class OnOpenSettingsClickHandlerTest {
     private val sut = OnOpenSettingsClickHandler(cameraAccess)
 
     @Test
-    fun `sheet closes`() =
+    fun `step closes`() =
         with(testSafeCoroutineExecutorScope) {
-            val expected = listOf(Message.SheetClosed)
+            val expected = listOf(Message.StepClosed)
 
             sut.runWith(Intent.OnOpenSettingsClick)
             val actual = dispatchedMessages

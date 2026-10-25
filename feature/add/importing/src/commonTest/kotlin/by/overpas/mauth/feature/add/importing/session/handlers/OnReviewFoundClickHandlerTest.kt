@@ -21,7 +21,7 @@ class OnReviewFoundClickHandlerTest {
     private val sut = OnReviewFoundClickHandler()
 
     @Test
-    fun `missing codes sheet hides`() =
+    fun `missing codes hide`() =
         with(testSafeCoroutineExecutorScope) {
             val expected = listOf(Message.MissingCodesHidden)
 

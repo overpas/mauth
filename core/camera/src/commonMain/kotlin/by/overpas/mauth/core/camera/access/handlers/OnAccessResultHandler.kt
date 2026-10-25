@@ -2,7 +2,7 @@ package by.overpas.mauth.core.camera.access.handlers
 
 import by.overpas.mauth.core.arch.mvi.IntentHandler
 import by.overpas.mauth.core.arch.mvi.SafeCoroutineExecutorScope
-import by.overpas.mauth.core.camera.access.CameraAccessSheet
+import by.overpas.mauth.core.camera.access.CameraAccessStep
 import by.overpas.mauth.core.camera.access.CameraAccessStore.Intent
 import by.overpas.mauth.core.camera.access.CameraAccessStore.Label
 import by.overpas.mauth.core.camera.access.CameraAccessStore.Message
@@ -15,7 +15,7 @@ internal class OnAccessResultHandler : IntentHandler<State, Message, Nothing, La
         if (event.isGranted) {
             state.requestKey?.let { requestKey -> publish(Label.AccessGranted(requestKey)) }
         } else {
-            dispatch(Message.SheetShown(CameraAccessSheet.Off))
+            dispatch(Message.StepShown(CameraAccessStep.Off))
         }
     }
 }

@@ -1,7 +1,7 @@
 package by.overpas.mauth.core.camera.access.handlers
 
 import by.overpas.mauth.core.arch.mvi.TestSafeCoroutineExecutorScope
-import by.overpas.mauth.core.camera.access.CameraAccessSheet
+import by.overpas.mauth.core.camera.access.CameraAccessStep
 import by.overpas.mauth.core.camera.access.CameraAccessStore.Intent
 import by.overpas.mauth.core.camera.access.CameraAccessStore.Label
 import by.overpas.mauth.core.camera.access.CameraAccessStore.Message
@@ -32,7 +32,7 @@ class OnAccessResultHandlerTest {
         }
 
     @Test
-    fun `camera off sheet does not show when the access is granted`() =
+    fun `camera off step does not show when the access is granted`() =
         with(testSafeCoroutineExecutorScope) {
             val expected = listOf(Message.AccessAnswered)
 
@@ -43,9 +43,9 @@ class OnAccessResultHandlerTest {
         }
 
     @Test
-    fun `camera off sheet shows when the access is denied`() =
+    fun `camera off step shows when the access is denied`() =
         with(testSafeCoroutineExecutorScope) {
-            val expected = listOf(Message.AccessAnswered, Message.SheetShown(CameraAccessSheet.Off))
+            val expected = listOf(Message.AccessAnswered, Message.StepShown(CameraAccessStep.Off))
 
             sut.runWith(Intent.OnAccessResult(isGranted = false))
             val actual = dispatchedMessages

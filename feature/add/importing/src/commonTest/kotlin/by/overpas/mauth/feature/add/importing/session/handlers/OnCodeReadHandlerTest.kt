@@ -271,7 +271,7 @@ class OnCodeReadHandlerTest {
         }
 
     @Test
-    fun `codes are ignored while the missing codes sheet is shown`() =
+    fun `codes are ignored while the missing codes are shown`() =
         with(sheetShownScope) {
             val expected = emptyList<Message>()
 

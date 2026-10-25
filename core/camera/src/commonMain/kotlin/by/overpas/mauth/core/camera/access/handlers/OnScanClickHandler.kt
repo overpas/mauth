@@ -2,7 +2,7 @@ package by.overpas.mauth.core.camera.access.handlers
 
 import by.overpas.mauth.core.arch.mvi.IntentHandler
 import by.overpas.mauth.core.arch.mvi.SafeCoroutineExecutorScope
-import by.overpas.mauth.core.camera.access.CameraAccessSheet
+import by.overpas.mauth.core.camera.access.CameraAccessStep
 import by.overpas.mauth.core.camera.access.CameraAccessStore.Intent
 import by.overpas.mauth.core.camera.access.CameraAccessStore.Label
 import by.overpas.mauth.core.camera.access.CameraAccessStore.Message
@@ -21,11 +21,11 @@ internal class OnScanClickHandler(private val cameraAccess: CameraAccess) :
             }
 
             CameraAccessStatus.NotAsked -> {
-                dispatch(Message.SheetShown(CameraAccessSheet.Rationale))
+                dispatch(Message.StepShown(CameraAccessStep.Rationale))
             }
 
             CameraAccessStatus.Denied -> {
-                dispatch(Message.SheetShown(CameraAccessSheet.Off))
+                dispatch(Message.StepShown(CameraAccessStep.Off))
             }
         }
     }

@@ -35,7 +35,7 @@ class OnStopScanningWithCodesHandlerTest {
     private val sut = OnStopScanningHandler()
 
     @Test
-    fun `missing codes sheet shows when codes are missing`() =
+    fun `missing codes show when codes are missing`() =
         with(readScope) {
             val expected = listOf(Message.MissingCodesShown)
 
@@ -57,7 +57,7 @@ class OnStopScanningWithCodesHandlerTest {
         }
 
     @Test
-    fun `missing codes sheet hides on a second stop`() =
+    fun `missing codes hide on a second stop`() =
         with(shownScope) {
             val expected = listOf(Message.MissingCodesHidden)
 
@@ -79,7 +79,7 @@ class OnStopScanningWithCodesHandlerTest {
         }
 
     @Test
-    fun `missing codes sheet stays hidden when every code is read`() =
+    fun `missing codes stay hidden when every code is read`() =
         with(completeScope) {
             val expected = emptyList<Message>()
 

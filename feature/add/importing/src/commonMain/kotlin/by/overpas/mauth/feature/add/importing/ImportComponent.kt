@@ -121,7 +121,7 @@ internal class DefaultImportComponent(
             flow2 = cameraAccessStore.stateFlow,
         ) { sessionState, cameraAccessState ->
             ImportState(
-                cameraSheet = cameraAccessState.sheet,
+                cameraAccessStep = cameraAccessState.step,
                 isCameraAccessRequested = cameraAccessState.isAccessRequested,
                 scanner = sessionState.toScannerState(),
                 review = sessionState.toReviewState(),
@@ -229,8 +229,8 @@ internal class DefaultImportComponent(
         cameraAccessStore.accept(CameraAccessStore.Intent.OnScanClick(TRANSFER_SCAN_REQUEST_KEY))
     }
 
-    override fun onCameraSheetDismiss() {
-        cameraAccessStore.accept(CameraAccessStore.Intent.OnSheetDismiss)
+    override fun onCameraAccessStepDismiss() {
+        cameraAccessStore.accept(CameraAccessStore.Intent.OnStepDismiss)
     }
 
     override fun onUseCameraClick() {

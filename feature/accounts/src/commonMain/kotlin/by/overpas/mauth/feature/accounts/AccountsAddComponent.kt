@@ -12,7 +12,7 @@ interface AccountsAddComponent {
 
     fun onImportClick()
 
-    fun onCameraSheetDismiss()
+    fun onCameraAccessStepDismiss()
 
     fun onUseCameraClick()
 

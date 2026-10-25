@@ -64,7 +64,7 @@ fun AccountsUi(
         onScanClick = component::onScanClick,
         onEnterManuallyClick = component::onEnterManuallyClick,
         onImportClick = component::onImportClick,
-        onCameraSheetDismiss = component::onCameraSheetDismiss,
+        onCameraAccessStepDismiss = component::onCameraAccessStepDismiss,
         onUseCameraClick = component::onUseCameraClick,
         onOpenSettingsClick = component::onOpenSettingsClick,
         onCameraOffManualClick = component::onCameraOffManualClick,
@@ -90,7 +90,7 @@ private fun AccountsContent(
     onScanClick: () -> Unit,
     onEnterManuallyClick: () -> Unit,
     onImportClick: () -> Unit,
-    onCameraSheetDismiss: () -> Unit,
+    onCameraAccessStepDismiss: () -> Unit,
     onUseCameraClick: () -> Unit,
     onOpenSettingsClick: () -> Unit,
     onCameraOffManualClick: () -> Unit,
@@ -195,8 +195,8 @@ private fun AccountsContent(
     }
     state.confirmationAccount?.let { account -> RemoveUi(account, onRemoveConfirm, onRemoveCancel) }
     CameraUi(
-        sheet = state.cameraSheet,
-        onDismiss = onCameraSheetDismiss,
+        step = state.cameraAccessStep,
+        onDismiss = onCameraAccessStepDismiss,
         onUseCameraClick = onUseCameraClick,
         onEnterManuallyClick = onCameraOffManualClick,
         onOpenSettingsClick = onOpenSettingsClick,

@@ -54,7 +54,7 @@ internal class FakeAccountsComponent : AccountsComponent {
     override fun onEnterManuallyClick() =
         Unit
 
-    override fun onCameraSheetDismiss() =
+    override fun onCameraAccessStepDismiss() =
         Unit
 
     override fun onUseCameraClick() =
