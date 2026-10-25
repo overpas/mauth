@@ -93,7 +93,7 @@ printf '\0\0\0\0\0' | curl -s --http2-prior-knowledge -X POST \
 
 1. **A standalone test module:** a camera test module nested in the UI test module holds the
    whole mechanism: the rule and the switch call (its only public API), the relay script with its
-   tests, and the opt-in probe. Its code depends only on AndroidX Test and JUnit, not on other
+   tests, and its own device test. Its code depends only on AndroidX Test and JUnit, not on other
    project modules, Compose or Ultron, so it can leave the project later. Only its build file uses
    the project's conventions.
 2. **Images:** each app keeps its images in one camera folder of its device-test sources, and a
@@ -127,10 +127,9 @@ Open points:
   `~/Library/Caches/TemporaryItems/avd/running/`, the relay does not start.
 - The iOS simulator has no camera, so the image-choosing tests have no iOS counterpart.
 
-## Probe
+## Device test
 
-The measurement code is an opt-in device test of the camera test module, with its own images: black,
+The measurements came from a device test of the camera test module, with its own images: black,
 white and a numbered grid. It checks the switch only; QR decoding is tested where the scanner is.
-Default builds do not compile it; the Gradle property `e2e.cameraProbe` adds it. A probe script
-boots the e2e emulator under the device lock, starts the relay on the probe's images, runs the probe
-and prints the measurements.
+The Android e2e script runs it after the app's e2e tests, with the relay on the module's images, so
+it needs no setup of its own.

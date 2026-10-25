@@ -15,6 +15,8 @@ fi
 RESULTS_DIR="$ROOT_DIR/$APP_DIR/.allure/android/results"
 REPORTS_DIR="$ROOT_DIR/$APP_DIR/.allure/android/reports"
 CAMERA_DIR="$ROOT_DIR/$APP_DIR/androidApp/src/androidTest/camera"
+CAMERA_TEST_DIR="$ROOT_DIR/core/ui-test/camera/src/androidDeviceTest/camera"
+GRPC_PORT="${E2E_GRPC_PORT:-$((E2E_EMULATOR_PORT + 3000))}"
 
 cd "$ROOT_DIR" || exit 1
 
@@ -44,7 +46,7 @@ if [[ -n "$initial_boot_id" ]]; then
     done
     wait_for_boot || exit 1
 fi
-if [[ -d "$CAMERA_DIR" ]] && ! start_camera_relay "$CAMERA_DIR" "${E2E_GRPC_PORT:-$((E2E_EMULATOR_PORT + 3000))}"; then
+if [[ -d "$CAMERA_DIR" ]] && ! start_camera_relay "$CAMERA_DIR" "$GRPC_PORT"; then
     echo "The camera relay did not start, so tests cannot choose a back camera image" >&2
 fi
 # Run tests
@@ -55,5 +57,12 @@ stop_camera_relay
 adb exec-out run-as "$APP_ID" tar -c -C "/data/data/$APP_ID/files" allure-results | tar -x -C "$RESULTS_DIR" --strip-components=1
 # Generate allure report
 allure generate "$RESULTS_DIR" -o "$REPORTS_DIR"
+if [[ -d "$CAMERA_DIR" ]]; then
+    if ! start_camera_relay "$CAMERA_TEST_DIR" "$GRPC_PORT"; then
+        echo "The camera relay did not start for the camera test module" >&2
+    fi
+    ./gradlew :core:ui-test:camera:connectedAndroidDeviceTest || status=1
+    stop_camera_relay
+fi
 
 exit $status

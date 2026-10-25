@@ -8,13 +8,13 @@ import org.junit.Test
 
 private const val SWITCHES = 12
 
-internal class CameraSwitchProbe {
+internal class BackCameraTest {
 
     @get:Rule(order = 0)
     val cameraPermissionRule: GrantPermissionRule = GrantPermissionRule.grant(Manifest.permission.CAMERA)
 
     @get:Rule(order = 1)
-    val camera = ProbeCamera()
+    val camera = AnalysisCamera()
 
     @Test
     fun noOldFrameArrivesAfterTheSwitchIsAcknowledged() {

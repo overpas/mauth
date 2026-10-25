@@ -18,11 +18,11 @@ private const val NANOS_PER_MILLI = 1_000_000L
 private const val SETTLE_NANOS = 1_000_000_000L
 private const val RATE_NANOS = 3_000_000_000L
 
-internal class ProbeCamera : ExternalResource() {
+internal class AnalysisCamera : ExternalResource() {
 
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
-    private val frames = ProbeFrames()
-    private val owner = ProbeLifecycleOwner()
+    private val frames = AnalysisFrames()
+    private val owner = TestLifecycleOwner()
     private lateinit var provider: ProcessCameraProvider
     private lateinit var analysisExecutor: ExecutorService
 
@@ -45,7 +45,7 @@ internal class ProbeCamera : ExternalResource() {
             .takeWhile { it.arrivalNanos - rateStart < RATE_NANOS }
             .toList()
         val first = rateFrames.first()
-        ProbeLog.info(
+        TestLog.info(
             "frames ${first.width}x${first.height} rotation ${first.rotationDegrees}: " +
                 "${rateFrames.size} in ${RATE_NANOS / NANOS_PER_MILLI} ms",
         )
@@ -70,7 +70,7 @@ internal class ProbeCamera : ExternalResource() {
         val framesUntilSwitch = frames.awaitFramesUntil { it.isShowing(image) }
         val switched = framesUntilSwitch.last()
         val oldFramesAfterAcknowledgement = framesUntilSwitch.dropLast(1).count { it.arrivalNanos > acknowledged }
-        ProbeLog.info(
+        TestLog.info(
             "switch to $image: relay ${(acknowledged - requested) / NANOS_PER_MILLI} ms, " +
                 "first new frame ${(switched.arrivalNanos - requested) / NANOS_PER_MILLI} ms after request, " +
                 "${(switched.arrivalNanos - acknowledged) / NANOS_PER_MILLI} ms after ack, " +
@@ -83,16 +83,16 @@ internal class ProbeCamera : ExternalResource() {
     fun settledFrameAfter(
         image: String,
         show: (String) -> Unit,
-    ): ProbeFrame {
+    ): AnalysisFrame {
         show(image)
         val shown = SystemClock.elapsedRealtimeNanos()
         val frame = generateSequence { frames.awaitFrame() }.first { it.arrivalNanos - shown > SETTLE_NANOS }
-        val directory = File(instrumentation.targetContext.filesDir, "camera-probe").apply { mkdirs() }
+        val directory = File(instrumentation.targetContext.filesDir, "back-camera-test").apply { mkdirs() }
         frame.writePng(File(directory, image))
-        ProbeLog.info("$image frame ${frame.width}x${frame.height} saved to ${directory.absolutePath}")
+        TestLog.info("$image frame ${frame.width}x${frame.height} saved to ${directory.absolutePath}")
         return frame
     }
 
-    private fun ProbeFrame.isShowing(image: String): Boolean =
+    private fun AnalysisFrame.isShowing(image: String): Boolean =
         if (image == DARK_IMAGE) meanLuma < DARK_LUMA else meanLuma > BRIGHT_LUMA
 }

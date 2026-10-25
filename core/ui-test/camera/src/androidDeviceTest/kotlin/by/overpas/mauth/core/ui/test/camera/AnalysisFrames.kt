@@ -9,9 +9,9 @@ import java.util.concurrent.TimeUnit
 private const val FRAME_TIMEOUT_SECONDS = 10L
 private const val FRAME_LIMIT = 90
 
-internal class ProbeFrames : ImageAnalysis.Analyzer {
+internal class AnalysisFrames : ImageAnalysis.Analyzer {
 
-    private val frames = LinkedBlockingQueue<ProbeFrame>()
+    private val frames = LinkedBlockingQueue<AnalysisFrame>()
 
     override fun analyze(image: ImageProxy) {
         image.use { frame ->
@@ -23,7 +23,7 @@ internal class ProbeFrames : ImageAnalysis.Analyzer {
                 buffer.get(luminance, row * frame.width, frame.width)
             }
             frames.put(
-                ProbeFrame(
+                AnalysisFrame(
                     arrivalNanos = SystemClock.elapsedRealtimeNanos(),
                     width = frame.width,
                     height = frame.height,
@@ -34,12 +34,12 @@ internal class ProbeFrames : ImageAnalysis.Analyzer {
         }
     }
 
-    fun awaitFrame(): ProbeFrame =
+    fun awaitFrame(): AnalysisFrame =
         checkNotNull(
             frames.poll(FRAME_TIMEOUT_SECONDS, TimeUnit.SECONDS),
         ) { "No camera frame in $FRAME_TIMEOUT_SECONDS s" }
 
-    fun awaitFramesUntil(isWanted: (ProbeFrame) -> Boolean): List<ProbeFrame> {
+    fun awaitFramesUntil(isWanted: (AnalysisFrame) -> Boolean): List<AnalysisFrame> {
         val awaited = buildList {
             do {
                 add(awaitFrame())

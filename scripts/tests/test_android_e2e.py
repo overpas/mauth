@@ -75,6 +75,7 @@ echo "${ANDROID_SERIAL:-}" >> "$FAKE_STATE/gradle-serial.log"
 case "$1" in
     *:installDebug) : > "$FAKE_STATE/installed" ;;
 esac
+if [ "$1" = "${GRADLEW_FAILING_TASK:-}" ]; then exit 1; fi
 exit "${GRADLEW_EXIT:-0}"
 """
 
@@ -160,7 +161,10 @@ class ReusedDeviceTests(unittest.TestCase):
             completed = harness.run(ANDROID_SERIAL="emulator-5554", ADB_LATER_BOOT_ID="rebooted", ADB_STATE="device")
 
             self.assertEqual(0, completed.returncode, completed.stderr)
-            self.assertEqual([":androidApp:connectedAndroidTest"], harness.lines("gradle.log"))
+            self.assertEqual(
+                [":androidApp:connectedAndroidTest", ":core:ui-test:camera:connectedAndroidDeviceTest"],
+                harness.lines("gradle.log"),
+            )
 
     def test_fails_without_the_tests_when_the_device_does_not_boot_in_time(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -179,7 +183,10 @@ class ReusedDeviceTests(unittest.TestCase):
             completed = harness.run(ANDROID_SERIAL="emulator-5554", ADB_PACKAGE_MISSING="1", ADB_STATE="device")
 
             self.assertEqual(0, completed.returncode, completed.stderr)
-            self.assertEqual([":androidApp:installDebug", ":androidApp:connectedAndroidTest"], harness.lines("gradle.log"))
+            self.assertEqual(
+                [":androidApp:installDebug", ":androidApp:connectedAndroidTest", ":core:ui-test:camera:connectedAndroidDeviceTest"],
+                harness.lines("gradle.log"),
+            )
 
     def test_fails_without_the_tests_when_the_app_data_cannot_be_cleared(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -198,7 +205,7 @@ class ReusedDeviceTests(unittest.TestCase):
             completed = harness.run(ANDROID_SERIAL="emulator-5554", ADB_STATE="device")
 
             self.assertEqual(0, completed.returncode, completed.stderr)
-            self.assertEqual(["emulator-5554"], harness.lines("gradle-serial.log"))
+            self.assertEqual(["emulator-5554", "emulator-5554"], harness.lines("gradle-serial.log"))
             self.assertFalse((harness.state / "emulator-arguments").exists())
 
 
@@ -212,7 +219,7 @@ class ManagedEmulatorTests(unittest.TestCase):
 
             self.assertEqual(0, completed.returncode, completed.stderr)
             self.assertIn("-avd e2e -port 5584 -no-window", harness.text("emulator-arguments"))
-            self.assertEqual(["emulator-5584"], harness.lines("gradle-serial.log"))
+            self.assertEqual(["emulator-5584", "emulator-5584"], harness.lines("gradle-serial.log"))
 
     def test_shows_the_camera_image_on_the_back_camera(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -266,7 +273,31 @@ class ManagedEmulatorTests(unittest.TestCase):
 
             self.assertEqual(0, completed.returncode, completed.stderr)
             self.assertIn("The camera relay did not start", completed.stderr)
-            self.assertEqual([":androidApp:connectedAndroidTest"], harness.lines("gradle.log"))
+            self.assertEqual(
+                [":androidApp:connectedAndroidTest", ":core:ui-test:camera:connectedAndroidDeviceTest"],
+                harness.lines("gradle.log"),
+            )
+
+    def test_runs_the_camera_module_tests_with_their_own_camera_images(self):
+        with tempfile.TemporaryDirectory() as directory:
+            harness = _Harness(directory)
+            harness.add_camera_image("core/ui-test/camera/src/androidDeviceTest/camera/black.png")
+            (harness.state / "discovery.ini").write_text("grpc.port=8584\ngrpc.token=secret-token\n", encoding="utf-8")
+
+            completed = harness.run(FAKE_GRPC="1")
+
+            commands = [line.split("|", 1)[1] for line in harness.lines("adb.log")]
+            self.assertEqual(0, completed.returncode, completed.stderr)
+            self.assertEqual(2, commands.count("logcat -v raw -T 10-24 12:00:00.000 -s E2eCamera:I"))
+            self.assertEqual(":core:ui-test:camera:connectedAndroidDeviceTest", harness.lines("gradle.log")[-1])
+
+    def test_fails_when_only_the_camera_module_tests_fail(self):
+        with tempfile.TemporaryDirectory() as directory:
+            harness = _Harness(directory)
+
+            completed = harness.run(GRADLEW_FAILING_TASK=":core:ui-test:camera:connectedAndroidDeviceTest")
+
+            self.assertEqual(1, completed.returncode)
 
     def test_starts_no_camera_relay_when_the_app_has_no_camera_images(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -276,6 +307,14 @@ class ManagedEmulatorTests(unittest.TestCase):
 
             commands = [line.split("|", 1)[1] for line in harness.lines("adb.log")]
             self.assertNotIn("emu avd grpc", commands)
+
+    def test_runs_no_camera_module_tests_when_the_app_has_no_camera_images(self):
+        with tempfile.TemporaryDirectory() as directory:
+            harness = _Harness(directory)
+
+            harness.run(APP_DIR="sample", APP_ID="by.overpas.notes")
+
+            self.assertEqual([":sample:androidApp:connectedAndroidTest"], harness.lines("gradle.log"))
 
     def test_fails_without_the_tests_when_the_given_camera_image_does_not_exist(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -6,7 +6,7 @@ import java.io.File
 private const val LUMA_SAMPLE_STEP = 8
 private const val PNG_QUALITY = 100
 
-internal class ProbeFrame(
+internal class AnalysisFrame(
     val arrivalNanos: Long,
     val width: Int,
     val height: Int,
