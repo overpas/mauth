@@ -1,6 +1,7 @@
 plugins {
     id("kmp-di")
     id("kmp-lib")
+    alias(libs.plugins.kotlinx.serialization)
 }
 
 kotlin {
@@ -18,6 +19,7 @@ kotlin {
             implementation(libs.encoding.base32)
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.datetime)
+            implementation(libs.kotlinx.serialization.protobuf)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
