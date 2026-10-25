@@ -16,7 +16,6 @@ mauth/
 │   ├── system/                  # current time provider, replaceable in tests
 │   ├── test/                    # unit-test helpers: assertions, flow collection
 │   ├── ui-test/                 # Compose UI test base, Ultron config, matchers, e2e entry point
-│   │   └── camera/              # per-test emulator camera image: rule, relay script, probe
 │   └── ...
 │
 ├── feature/                     # one module per feature: accounts, add/manual
