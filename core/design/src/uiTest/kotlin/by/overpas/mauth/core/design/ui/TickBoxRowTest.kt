@@ -6,6 +6,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isOff
 import androidx.compose.ui.test.isOn
+import androidx.compose.ui.test.isToggleable
 import by.overpas.mauth.core.design.theme.FlatbirdTheme
 import by.overpas.mauth.core.ui.test.ComposeUiTestBase
 import com.atiurin.ultron.core.compose.runUltronUiTest
@@ -64,5 +65,19 @@ class TickBoxRowTest : ComposeUiTestBase() {
             hasTestTag("row").click()
 
             assertEquals(listOf("click"), clicks)
+        }
+
+    @Test
+    fun rowWithoutTickBoxIsNotExposedAsToggleable() =
+        runUltronUiTest {
+            setContent {
+                FlatbirdTheme {
+                    TickBoxRow(isChecked = null, onClick = {}, modifier = Modifier.testTag("row")) {
+                        FlatbirdText(text = "GitHub")
+                    }
+                }
+            }
+
+            hasTestTag("row").assertMatches(!isToggleable())
         }
 }

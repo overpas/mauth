@@ -1,0 +1,57 @@
+package by.overpas.mauth.feature.add.importing.ui
+
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import by.overpas.mauth.core.camera.QrCameraPreview
+import by.overpas.mauth.core.design.theme.FlatbirdTheme
+import by.overpas.mauth.core.design.ui.ScannerViewfinder
+import by.overpas.mauth.core.strings.Res
+import by.overpas.mauth.core.strings.import_scanner_hint
+import by.overpas.mauth.feature.add.importing.ImportScannerState
+import org.jetbrains.compose.resources.stringResource
+
+@Composable
+internal fun ImportScannerContent(
+    state: ImportScannerState,
+    onCodeRead: (String) -> Unit,
+    onTorchClick: () -> Unit,
+    onTorchAvailabilityChange: (Boolean) -> Unit,
+    onCameraError: () -> Unit,
+    onCloseClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    FlatbirdTheme(darkTheme = true) {
+        ScannerViewfinder(
+            hint = stringResource(Res.string.import_scanner_hint),
+            hintTag = ImportTags.SCANNER_HINT,
+            feed = {
+                QrCameraPreview(
+                    isTorchOn = state.isTorchOn,
+                    onCodeRead = onCodeRead,
+                    onTorchAvailabilityChange = onTorchAvailabilityChange,
+                    onCameraError = onCameraError,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            },
+            modifier = modifier.testTag(ImportTags.SCANNER_ROOT_CONTAINER),
+            topBar = {
+                ScannerTopBar(
+                    isTorchAvailable = state.isTorchAvailable,
+                    isTorchOn = state.isTorchOn,
+                    onCloseClick = onCloseClick,
+                    onTorchClick = onTorchClick,
+                )
+            },
+            banner = {
+                state.notice?.let { notice -> ImportNoticeBanner(notice = notice) }
+            },
+            bottomBar = {
+                if (state.readMarks.any { isRead -> isRead }) {
+                    ScannerProgressPanel(state = state, onStopClick = onCloseClick)
+                }
+            },
+        )
+    }
+}

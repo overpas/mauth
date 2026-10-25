@@ -14,15 +14,18 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.semantics.Role
 import by.overpas.mauth.core.design.Res
 import by.overpas.mauth.core.design.ic_check
 import by.overpas.mauth.core.design.theme.Dimens
 import by.overpas.mauth.core.design.theme.FlatbirdTheme
 
+private const val DIMMED_ALPHA = 0.6f
+
 @Composable
 fun TickBoxRow(
-    isChecked: Boolean,
+    isChecked: Boolean?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     content: @Composable RowScope.() -> Unit,
@@ -30,12 +33,21 @@ fun TickBoxRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .toggleable(value = isChecked, role = Role.Checkbox, onValueChange = { onClick() })
+            .alpha(if (isChecked == null) DIMMED_ALPHA else 1f)
+            .then(
+                if (isChecked == null) {
+                    Modifier
+                } else {
+                    Modifier.toggleable(value = isChecked, role = Role.Checkbox, onValueChange = { onClick() })
+                },
+            )
             .padding(horizontal = Dimens.space4, vertical = Dimens.space3),
         horizontalArrangement = Arrangement.spacedBy(Dimens.space3),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        TickBox(isChecked = isChecked)
+        if (isChecked != null) {
+            TickBox(isChecked = isChecked)
+        }
         content()
     }
 }

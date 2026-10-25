@@ -20,7 +20,7 @@ class CodeProgressTest : ComposeUiTestBase() {
                     CodeProgress(
                         marks = listOf(true, true, false),
                         description = "2 of 3 codes read",
-                        markTag = "mark",
+                        markTag = { index -> "mark-$index" },
                     )
                 }
             }
@@ -36,7 +36,7 @@ class CodeProgressTest : ComposeUiTestBase() {
                     CodeProgress(
                         marks = listOf(true, true, false),
                         description = "2 of 3 codes read",
-                        markTag = "mark",
+                        markTag = { index -> "mark-$index" },
                     )
                 }
             }

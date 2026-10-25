@@ -1,0 +1,508 @@
+package by.overpas.mauth.feature.add.importing.ui
+
+import androidx.compose.ui.test.ExperimentalTestApi
+import by.overpas.mauth.core.ui.test.ComposeUiTestBase
+import by.overpas.mauth.feature.add.importing.FakeImportAppDependencies
+import by.overpas.mauth.feature.add.importing.FakeImportNavigator
+import by.overpas.mauth.feature.add.importing.FakeImportRootDependencies
+import by.overpas.mauth.feature.add.importing.FakeOtpDb
+import by.overpas.mauth.feature.add.importing.ImportComponent
+import by.overpas.mauth.feature.add.importing.di.ImportGraph
+import com.arkivanov.decompose.DefaultComponentContext
+import com.arkivanov.essenty.lifecycle.Lifecycle
+import com.arkivanov.essenty.lifecycle.LifecycleRegistry
+import com.atiurin.ultron.core.compose.runUltronUiTest
+import dev.zacsweers.metro.createGraphFactory
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.TestCoroutineScheduler
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+@OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
+class ImportUiTest : ComposeUiTestBase() {
+
+    private val componentContext = DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED))
+    private val firstOfTwoText = "otpauth-migration://offline?data=" +
+        "CiAKCkFBQUFBQUFBQUESBWFsaWNlGgVBbHBoYSABKAEwAgodCgpCQkJCQkJCQkJCEgNib2IaBEJldGEgASgBMAIQARgCKIkG"
+    private val singleText = "otpauth-migration://offline?data=" +
+        "CiAKCkFBQUFBQUFBQUESBWFsaWNlGgVBbHBoYSABKAEwAgodCgpCQkJCQkJCQkJCEgNib2IaBEJldGEgASgCMAIKIgoKQ0NDQ0NDQ0ND" +
+        "QxIFY2Fyb2waBUdhbW1hIAEoATABOAMKHwoKRERERERERERERBIEZGF2ZRoFRGVsdGEgBCgBMAIQARgBKKsE"
+    private val otpDb = FakeOtpDb()
+    private val navigator = FakeImportNavigator()
+    private val testDispatcher = UnconfinedTestDispatcher(TestCoroutineScheduler())
+    private val component: ImportComponent = createGraphFactory<ImportGraph.Factory>()
+        .create(
+            dependencies = FakeImportAppDependencies(
+                mainDispatcher = testDispatcher,
+                computationDispatcher = testDispatcher,
+                otpDb = otpDb,
+            ),
+            rootDependencies = FakeImportRootDependencies(importNavigator = navigator),
+        )
+        .componentFactory
+        .create(componentContext)
+
+    @Test
+    fun pickTitleIsDisplayed() =
+        runUltronUiTest {
+            with(ImportPage) {
+                setContent(component)
+
+                assertPickTitleEquals("Import accounts")
+            }
+        }
+
+    @Test
+    fun pickNoteTellsThatNothingIsKept() =
+        runUltronUiTest {
+            with(ImportPage) {
+                setContent(component)
+
+                assertPickNoteEquals(
+                    "Imports happen on this phone. mAuth reads the codes, and keeps no copy of them.",
+                )
+            }
+        }
+
+    @Test
+    fun pickOffersTheTwoOtherWays() =
+        runUltronUiTest {
+            with(ImportPage) {
+                setContent(component)
+
+                assertPickScanQrButtonTextEquals("Scan QR code")
+                assertPickEnterManuallyButtonTextEquals("Enter manually")
+            }
+        }
+
+    @Test
+    fun closeButtonReportsToTheNavigator() =
+        runUltronUiTest {
+            with(ImportPage) {
+                setContent(component)
+
+                clickPickCloseButton()
+                waitUntil { navigator.closedCount == 1 }
+
+                assertEquals(1, navigator.closedCount)
+            }
+        }
+
+    @Test
+    fun googleItemOpensTheSteps() =
+        runUltronUiTest {
+            with(ImportPage) {
+                setContent(component)
+
+                clickPickGoogleItem()
+
+                assertStepsNoteEquals(
+                    "Only one phone? The camera cannot see its own screen. " +
+                        "Open Google Authenticator on one device and mAuth on another.",
+                )
+            }
+        }
+
+    @Test
+    fun stepsOfferToScanTheTransferCodes() =
+        runUltronUiTest {
+            with(ImportPage) {
+                setContent(component)
+
+                clickPickGoogleItem()
+
+                assertStepsScanButtonTextEquals("Scan transfer codes")
+            }
+        }
+
+    @Test
+    fun backFromTheStepsReturnsToTheChoice() =
+        runUltronUiTest {
+            with(ImportPage) {
+                setContent(component)
+                clickPickGoogleItem()
+
+                clickStepsBackButton()
+
+                assertPickIsDisplayed()
+            }
+        }
+
+    @Test
+    fun scanButtonOpensTheScanner() =
+        runUltronUiTest {
+            with(ImportPage) {
+                setContent(component)
+                clickPickGoogleItem()
+
+                clickStepsScanButton()
+
+                assertScannerTitleEquals("Scan transfer codes")
+            }
+        }
+
+    @Test
+    fun scannerHintIsDisplayed() =
+        runUltronUiTest {
+            with(ImportPage) {
+                setContent(component)
+                clickPickGoogleItem()
+
+                clickStepsScanButton()
+
+                assertScannerHintEquals("Point the camera at the transfer code in Google Authenticator.")
+            }
+        }
+
+    @Test
+    fun scannerShowsNoProgressBeforeTheFirstCode() =
+        runUltronUiTest {
+            with(ImportPage) {
+                setContent(component)
+                clickPickGoogleItem()
+
+                clickStepsScanButton()
+
+                assertScannerStopButtonDoesNotExist()
+            }
+        }
+
+    @Test
+    fun scannerShowsTheNoticeOfAReadCode() =
+        runUltronUiTest {
+            with(ImportPage) {
+                setContent(component)
+                clickPickGoogleItem()
+                clickStepsScanButton()
+
+                waitForIdle()
+                component.onCodeRead(firstOfTwoText)
+
+                assertScannerNoticeEquals(
+                    "Code 1 of 2 read: 2 accounts. Now show the next code in Google Authenticator.",
+                )
+            }
+        }
+
+    @Test
+    fun scannerShowsTheProgressAfterTheFirstCode() =
+        runUltronUiTest {
+            with(ImportPage) {
+                setContent(component)
+                clickPickGoogleItem()
+                clickStepsScanButton()
+
+                component.onCodeRead(firstOfTwoText)
+
+                assertScannerProgressTitleEquals("1 of 2 codes read")
+            }
+        }
+
+    @Test
+    fun scannerShowsTheAccountsFoundSoFar() =
+        runUltronUiTest {
+            with(ImportPage) {
+                setContent(component)
+                clickPickGoogleItem()
+                clickStepsScanButton()
+
+                component.onCodeRead(firstOfTwoText)
+
+                assertScannerProgressAccountsEquals("2 accounts so far")
+            }
+        }
+
+    @Test
+    fun scannerWarnsAboutOtherText() =
+        runUltronUiTest {
+            with(ImportPage) {
+                setContent(component)
+                clickPickGoogleItem()
+                clickStepsScanButton()
+
+                waitForIdle()
+                component.onCodeRead("hello")
+
+                assertScannerNoticeEquals(
+                    "This is not a transfer code. " +
+                        "Scan the code that Google Authenticator shows after Export accounts.",
+                )
+            }
+        }
+
+    @Test
+    fun closeWithNoCodeReadReturnsToTheSteps() =
+        runUltronUiTest {
+            with(ImportPage) {
+                setContent(component)
+                clickPickGoogleItem()
+                clickStepsScanButton()
+
+                clickScannerCloseButton()
+
+                assertStepsAreDisplayed()
+            }
+        }
+
+    @Test
+    fun closeWithACodeMissingShowsTheSheet() =
+        runUltronUiTest {
+            with(ImportPage) {
+                setContent(component)
+                clickPickGoogleItem()
+                clickStepsScanButton()
+                component.onCodeRead(firstOfTwoText)
+
+                clickScannerStopButton()
+
+                assertMissingTitleEquals("A transfer code is not scanned")
+            }
+        }
+
+    @Test
+    fun sheetTellsWhichCodeIsMissing() =
+        runUltronUiTest {
+            with(ImportPage) {
+                setContent(component)
+                clickPickGoogleItem()
+                clickStepsScanButton()
+                component.onCodeRead(firstOfTwoText)
+
+                clickScannerStopButton()
+
+                assertMissingMessageEquals(
+                    "Google Authenticator made 2 codes. You scanned 1 of them, with 2 accounts. " +
+                        "The accounts on code 2 will not be imported.",
+                )
+            }
+        }
+
+    @Test
+    fun sheetOffersThreeWaysOut() =
+        runUltronUiTest {
+            with(ImportPage) {
+                setContent(component)
+                clickPickGoogleItem()
+                clickStepsScanButton()
+                component.onCodeRead(firstOfTwoText)
+
+                clickScannerStopButton()
+
+                assertMissingScanButtonTextEquals("Scan code 2")
+                assertMissingReviewButtonTextEquals("Review the 2 found")
+                assertMissingCancelButtonTextEquals("Cancel import")
+            }
+        }
+
+    @Test
+    fun scanTheMissingCodeClosesTheSheet() =
+        runUltronUiTest {
+            with(ImportPage) {
+                setContent(component)
+                clickPickGoogleItem()
+                clickStepsScanButton()
+                component.onCodeRead(firstOfTwoText)
+                clickScannerStopButton()
+
+                clickMissingScanButton()
+
+                assertMissingSheetDoesNotExist()
+            }
+        }
+
+    @Test
+    fun cancelImportReportsToTheNavigator() =
+        runUltronUiTest {
+            with(ImportPage) {
+                setContent(component)
+                clickPickGoogleItem()
+                clickStepsScanButton()
+                component.onCodeRead(firstOfTwoText)
+                clickScannerStopButton()
+
+                clickMissingCancelButton()
+                waitUntil { navigator.closedCount == 1 }
+
+                assertEquals(1, navigator.closedCount)
+            }
+        }
+
+    @Test
+    fun reviewOfTheFoundCodesOpensTheReview() =
+        runUltronUiTest {
+            with(ImportPage) {
+                setContent(component)
+                clickPickGoogleItem()
+                clickStepsScanButton()
+                component.onCodeRead(firstOfTwoText)
+                clickScannerStopButton()
+
+                clickMissingReviewButton()
+
+                assertReviewHeadingEquals("2 accounts found in Google Authenticator")
+            }
+        }
+
+    @Test
+    fun lastCodeOpensTheReview() =
+        runUltronUiTest {
+            with(ImportPage) {
+                setContent(component)
+                clickPickGoogleItem()
+                clickStepsScanButton()
+
+                component.onCodeRead(singleText)
+
+                assertReviewHeadingEquals("4 accounts found in Google Authenticator")
+            }
+        }
+
+    @Test
+    fun reviewShowsHowManyAccountsAreTicked() =
+        runUltronUiTest {
+            with(ImportPage) {
+                setContent(component)
+                clickPickGoogleItem()
+                clickStepsScanButton()
+
+                component.onCodeRead(singleText)
+
+                assertReviewTickedLineEquals("3 of 3 new accounts ticked")
+            }
+        }
+
+    @Test
+    fun reviewOffersToUntickAll() =
+        runUltronUiTest {
+            with(ImportPage) {
+                setContent(component)
+                clickPickGoogleItem()
+                clickStepsScanButton()
+
+                component.onCodeRead(singleText)
+
+                assertReviewTickAllButtonTextEquals("Untick all")
+            }
+        }
+
+    @Test
+    fun reviewListsTheAccountsThatCannotBeImported() =
+        runUltronUiTest {
+            with(ImportPage) {
+                setContent(component)
+                clickPickGoogleItem()
+                clickStepsScanButton()
+
+                component.onCodeRead(singleText)
+
+                assertReviewUnsupportedItemExists(0)
+            }
+        }
+
+    @Test
+    fun importButtonNamesTheTickedAccounts() =
+        runUltronUiTest {
+            with(ImportPage) {
+                setContent(component)
+                clickPickGoogleItem()
+                clickStepsScanButton()
+
+                component.onCodeRead(singleText)
+
+                assertReviewImportButtonTextEquals("Import 3 accounts")
+            }
+        }
+
+    @Test
+    fun clickOnARowUnticksIt() =
+        runUltronUiTest {
+            with(ImportPage) {
+                setContent(component)
+                clickPickGoogleItem()
+                clickStepsScanButton()
+                component.onCodeRead(singleText)
+
+                clickReviewItem(0)
+
+                assertReviewTickedLineEquals("2 of 3 new accounts ticked")
+            }
+        }
+
+    @Test
+    fun importButtonIsDisabledWithoutATick() =
+        runUltronUiTest {
+            with(ImportPage) {
+                setContent(component)
+                clickPickGoogleItem()
+                clickStepsScanButton()
+                component.onCodeRead(singleText)
+
+                clickReviewTickAllButton()
+
+                assertReviewImportButtonIsNotEnabled()
+            }
+        }
+
+    @Test
+    fun hintAsksForATickWithoutATick() =
+        runUltronUiTest {
+            with(ImportPage) {
+                setContent(component)
+                clickPickGoogleItem()
+                clickStepsScanButton()
+                component.onCodeRead(singleText)
+
+                clickReviewTickAllButton()
+
+                assertReviewHintEquals("Tick at least one account")
+            }
+        }
+
+    @Test
+    fun importButtonReportsTheCountToTheNavigator() =
+        runUltronUiTest {
+            with(ImportPage) {
+                setContent(component)
+                clickPickGoogleItem()
+                clickStepsScanButton()
+                component.onCodeRead(singleText)
+
+                clickReviewImportButton()
+                waitUntil { navigator.importedCounts.isNotEmpty() }
+
+                assertEquals(listOf(3), navigator.importedCounts)
+            }
+        }
+
+    @Test
+    fun failedImportShowsTheWarning() =
+        runUltronUiTest {
+            otpDb.rejectInserts()
+            with(ImportPage) {
+                setContent(component)
+                clickPickGoogleItem()
+                clickStepsScanButton()
+                component.onCodeRead(singleText)
+
+                clickReviewImportButton()
+
+                assertReviewErrorEquals("Couldn't import the accounts. Try again.")
+            }
+        }
+
+    @Test
+    fun backFromTheReviewReturnsToTheSteps() =
+        runUltronUiTest {
+            with(ImportPage) {
+                setContent(component)
+                clickPickGoogleItem()
+                clickStepsScanButton()
+                component.onCodeRead(singleText)
+
+                clickReviewBackButton()
+
+                assertStepsAreDisplayed()
+            }
+        }
+}

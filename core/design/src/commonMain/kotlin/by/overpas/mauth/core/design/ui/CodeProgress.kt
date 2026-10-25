@@ -19,7 +19,7 @@ import by.overpas.mauth.core.design.theme.FlatbirdTheme
 fun CodeProgress(
     marks: List<Boolean>,
     description: String,
-    markTag: String,
+    markTag: (Int) -> String,
     modifier: Modifier = Modifier,
 ) {
     val colors = FlatbirdTheme.colors
@@ -36,7 +36,7 @@ fun CodeProgress(
                     .height(Dimens.codeMark)
                     .clip(FlatbirdTheme.shapes.full)
                     .background(if (isRead) colors.ember else colors.line)
-                    .testTag("$markTag-$index"),
+                    .testTag(markTag(index)),
             )
         }
     }
