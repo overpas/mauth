@@ -47,4 +47,19 @@ class AppDataPathProviderTest {
 
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `data dir property overrides os app data path`() {
+        val properties = Properties().apply {
+            setProperty("os.name", "Mac OS X")
+            setProperty("user.name", "username")
+            setProperty("mauth.data.dir", "data")
+        }
+        val expected = "data"
+        val sut = AppDataPathProvider(properties)
+
+        val actual = sut.invoke()
+
+        assertEquals(expected, actual)
+    }
 }

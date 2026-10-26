@@ -53,8 +53,8 @@ After the hand-off in step 5, no step asks the user anything.
   that concern the feature.
 - Write the plan with the sections of the plan template, also when plan mode is off.
 - Choose the gates from the catalog in the template and apply the AGENTS.md verification levels.
-  `integrity` is always mandatory. Added or changed UI makes `unit`, `e2e-android` and `e2e-ios`
-  mandatory.
+  `integrity` is always mandatory. Added or changed UI makes `unit`, `e2e-desktop`, `e2e-android`
+  and `e2e-ios` mandatory.
 - If the plan meets a trigger of step 4, do step 4 before the plan is final.
 
 ## 4. Technical design (optional)

@@ -16,6 +16,7 @@ androidx-test-services = "1.6.0"
 compose-multiplatform = "1.11.1"
 androidx-compose-ui-test = "1.11.4"
 junit = "4.13.2"
+junit-jupiter = "5.14.4"
 kotlin = "2.4.10"
 kotlinx-coroutines = "1.11.0"
 kotlinx-datetime = "0.8.0"
@@ -34,6 +35,7 @@ mvikotlin = "4.4.0"
 encoding = "2.6.0"
 zxing = "3.5.4"
 ultron = "2.6.5"
+allure = "2.35.5"
 kover = "0.9.9"
 okio = "3.18.2"
 detekt = "2.0.0-alpha.6"
@@ -104,6 +106,8 @@ zxing-core = { module = "com.google.zxing:core", version.ref = "zxing" }
 encoding-base32 = { module = "io.matthewnelson.encoding:base32", version.ref = "encoding" }
 ultron-compose = { module = "com.atiurin:ultron-compose", version.ref = "ultron" }
 ultron-allure = { module = "com.atiurin:ultron-allure", version.ref = "ultron" }
+allure-java-commons = { module = "io.qameta.allure:allure-java-commons", version.ref = "allure" }
+allure-junit5 = { module = "io.qameta.allure:allure-junit5", version.ref = "allure" }
 okio = { module = "com.squareup.okio:okio", version.ref = "okio" }
 detekt-compose-rules = { module = "io.nlopez.compose.rules:detekt", version.ref = "compose-rules" }
 detekt-ktlint-wrapper = { module = "dev.detekt:detekt-rules-ktlint-wrapper", version.ref = "detekt" }

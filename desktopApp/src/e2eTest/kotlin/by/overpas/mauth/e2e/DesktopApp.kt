@@ -1,0 +1,33 @@
+package by.overpas.mauth.e2e
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import by.overpas.mauth.App
+import by.overpas.mauth.core.platform.di.JvmPlatformGraph
+import by.overpas.mauth.createRootComponent
+import com.arkivanov.essenty.lifecycle.LifecycleRegistry
+import com.arkivanov.essenty.lifecycle.resume
+import dev.zacsweers.metro.createGraphFactory
+import java.nio.file.Path
+import java.util.Properties
+
+private const val DATA_DIR_PROPERTY = "mauth.data.dir"
+private const val SAVED_STATE_FILE_NAME = "saved_state.dat"
+
+@Composable
+fun DesktopApp(appDataDir: Path) {
+    val rootComponent = remember(appDataDir) {
+        val properties = Properties().apply {
+            putAll(System.getProperties())
+            setProperty(DATA_DIR_PROPERTY, appDataDir.toString())
+        }
+        val platformApi = createGraphFactory<JvmPlatformGraph.Factory>()
+            .create(
+                properties = properties,
+                savedStateFile = appDataDir.resolve(SAVED_STATE_FILE_NAME).toFile(),
+            )
+        val lifecycle = LifecycleRegistry()
+        platformApi.createRootComponent(lifecycle).also { lifecycle.resume() }
+    }
+    App(rootComponent = rootComponent)
+}

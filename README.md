@@ -42,6 +42,7 @@ For iOS, open `iosApp` in Xcode and run it there.
 ./gradlew :shared:jvmTest              # fastest feedback on shared logic
 ./gradlew koverVerify                  # fails under 80% line coverage
 
+./scripts/desktop-e2e.sh               # desktop end-to-end tests, with an Allure report
 ./scripts/android-e2e-test.sh          # Android end-to-end tests, with an Allure report
 ./scripts/ios-e2e.sh                   # iOS end-to-end tests, with an Allure report
 ```

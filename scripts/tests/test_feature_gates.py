@@ -132,6 +132,7 @@ def _project(tools=("allure", "xcodebuild", "xcrun", "ffmpeg")):
         _executable(root / "gradlew", _GRADLEW)
         _executable(root / "scripts/android-e2e-test.sh", _E2E)
         _executable(root / "scripts/ios-e2e.sh", _E2E)
+        _executable(root / "scripts/desktop-e2e.sh", _E2E)
         _executable(root / "scripts/android-emulator.sh", _EMULATOR_SCRIPT)
         _write(root, ".gitignore", "build/\nlocal.properties\n")
         _write(root, "local.properties", f"sdk.dir={sdk}\n")
@@ -349,11 +350,11 @@ class OrderTests(unittest.TestCase):
         with _project() as (root, base_sha, env):
             failing = {**env, "GRADLEW_EXIT": "1", "ADB_DEVICE": "emulator-5554"}
 
-            gates = _by_id(_gates(root, base_sha, failing, "unit", "coverage", "e2e-android"))
+            gates = _by_id(_gates(root, base_sha, failing, "unit", "coverage", "e2e-desktop", "e2e-android"))
 
             self.assertEqual(
-                ["fail", "skipped", "skipped"],
-                [gates["unit"]["status"], gates["coverage"]["status"], gates["e2e-android"]["status"]],
+                ["fail", "skipped", "skipped", "skipped"],
+                [gates["unit"]["status"], gates["coverage"]["status"], gates["e2e-desktop"]["status"], gates["e2e-android"]["status"]],
             )
 
     def test_unknown_gate_is_rejected(self):
@@ -416,6 +417,25 @@ class E2eGateTests(unittest.TestCase):
 
             self.assertTrue((Path(env["FAKE_STATE"]) / "killed").exists())
 
+    def test_desktop_gate_runs_without_the_device_lock_and_devices(self):
+        with _project() as (root, base_sha, env):
+
+            gate = _by_id(_gates(root, base_sha, {**env, "ADB_DEVICE": "emulator-5554"}, "e2e-desktop"))["e2e-desktop"]
+
+            self.assertEqual("pass", gate["status"])
+            self.assertIn("desktop-e2e.sh lock=none serial=none", (root / gate["log"]).read_text(encoding="utf-8"))
+            self.assertFalse((Path(env["FAKE_STATE"]) / "emulator.log").exists())
+            self.assertFalse((Path(env["FAKE_STATE"]) / "killed").exists())
+
+    def test_desktop_failure_is_reported_without_a_retry(self):
+        with _project() as (root, base_sha, env):
+            failing = {**env, "E2E_FAIL_ONCE": str(root.parent / "failed-once")}
+
+            gate = _by_id(_gates(root, base_sha, failing, "e2e-desktop"))["e2e-desktop"]
+
+            self.assertEqual(("fail", 1), (gate["status"], gate["exitCode"]))
+            self.assertNotIn("retrying once", (root / gate["log"]).read_text(encoding="utf-8"))
+
     def test_emulator_that_does_not_start_is_an_environment_error(self):
         with _project() as (root, base_sha, env):
 
@@ -437,24 +457,34 @@ class PreflightTests(unittest.TestCase):
     def test_ready_environment_passes(self):
         with _project() as (root, base_sha, env):
 
-            code, result = _run(root, env, "preflight", "--demo", "android,ios", "detekt", "e2e-android", "e2e-ios")
+            code, result = _run(root, env, "preflight", "--demo", "android,ios", "detekt", "e2e-desktop", "e2e-android", "e2e-ios")
 
             self.assertEqual((0, "ok"), (code, result["status"]))
 
     def test_missing_tools_are_reported(self):
         with _project(tools=()) as (root, base_sha, env):
 
-            code, result = _run(root, env, "preflight", "--demo", "ios", "e2e-android", "e2e-ios")
+            code, result = _run(root, env, "preflight", "--demo", "ios", "e2e-desktop", "e2e-android", "e2e-ios")
 
             self.assertEqual(3, code)
             self.assertEqual(
                 {
+                    "e2e-desktop": ["allure is missing"],
                     "e2e-android": ["allure is missing"],
                     "e2e-ios": ["xcodebuild is missing", "allure is missing"],
                     "demo-ios": ["xcodebuild is missing", "ffmpeg is missing"],
                 },
                 result["problems"],
             )
+
+    def test_desktop_gate_needs_gradlew(self):
+        with _project() as (root, base_sha, env):
+            (root / "gradlew").unlink()
+
+            code, result = _run(root, env, "preflight", "e2e-desktop")
+
+            self.assertEqual(3, code)
+            self.assertEqual({"e2e-desktop": ["./gradlew is missing or not executable"]}, result["problems"])
 
     def test_missing_emulator_is_reported(self):
         with _project() as (root, base_sha, env):

@@ -24,6 +24,7 @@ mauth/
 │       └── ui-test/             # page objects of the feature
 ├── androidApp/                  # Android entry point: MainActivity → App()
 ├── desktopApp/                  # Desktop entry point: main → Window → App()
+│   └── src/e2eTest/             # desktop e2e tests on the real app, offscreen
 ├── iosApp/                      # Xcode project, entry point calls MainViewController()
 │   └── iosAppUITests/           # XCUITest e2e tests
 ├── build-logic/                 # convention plugins: kmp-lib.gradle.kts, …

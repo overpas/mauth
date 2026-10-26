@@ -69,7 +69,7 @@ Compose:
 intellij-android-kotlin:
   IllegalIdentifier:
     active: true
-    excludes: ['**/test/**', '**/androidTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/uiTest/**', '**/ui-test/**']
+    excludes: ['**/test/**', '**/androidTest/**', '**/e2eTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/uiTest/**', '**/ui-test/**']
 
 overpas-architecture:
   NonInjectedDependency:
@@ -141,7 +141,7 @@ overpas-coroutines:
     allowedFunctions: ['main']
   SharingInFunction:
     active: true
-    excludes: ['**/test/**', '**/androidTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/uiTest/**', '**/ui-test/**']
+    excludes: ['**/test/**', '**/androidTest/**', '**/e2eTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/uiTest/**', '**/ui-test/**']
     sharingCalls: ['stateIn', 'shareIn']
   StoredCoroutineScope:
     active: true
@@ -179,7 +179,7 @@ overpas-style:
   RedundantFunctionName:
     active: true
     ignoredWords: ['And', 'At', 'By', 'For', 'From', 'In', 'Of', 'On', 'Or', 'To', 'With']
-    excludes: ['**/test/**', '**/androidTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/uiTest/**', '**/ui-test/**']
+    excludes: ['**/test/**', '**/androidTest/**', '**/e2eTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/uiTest/**', '**/ui-test/**']
   SetupWithoutApply:
     active: true
     minUseCount: 2
@@ -192,12 +192,12 @@ overpas-style:
 overpas-testing:
   ComplexAssertion:
     active: true
-    excludes: ['**/androidTest/**', '**/androidInstrumentedTest/**', '**/uiTest/**', '**/feature/*/ui-test/**']
+    excludes: ['**/androidTest/**', '**/e2eTest/**', '**/androidInstrumentedTest/**', '**/uiTest/**', '**/feature/*/ui-test/**']
     testAnnotations: ['Test']
     assertionPrefixes: ['assert', 'verify', 'fail']
   ExceptionMessageAssertion:
     active: true
-    excludes: ['**/androidTest/**', '**/androidInstrumentedTest/**', '**/uiTest/**', '**/feature/*/ui-test/**']
+    excludes: ['**/androidTest/**', '**/e2eTest/**', '**/androidInstrumentedTest/**', '**/uiTest/**', '**/feature/*/ui-test/**']
     testAnnotations: ['Test']
     exceptionAccessors: ['message', 'localizedMessage', 'stackTraceToString']
   HelperFunctionInTest:
@@ -206,23 +206,23 @@ overpas-testing:
     lifecycleAnnotations: ['Test', 'BeforeTest', 'AfterTest', 'Before', 'After', 'BeforeClass', 'AfterClass', 'BeforeEach', 'AfterEach', 'BeforeAll', 'AfterAll']
   IncorrectUnitTestFormat:
     active: true
-    excludes: ['**/androidTest/**', '**/androidInstrumentedTest/**', '**/uiTest/**', '**/feature/*/ui-test/**']
+    excludes: ['**/androidTest/**', '**/e2eTest/**', '**/androidInstrumentedTest/**', '**/uiTest/**', '**/feature/*/ui-test/**']
     testAnnotations: ['Test']
     assertionPrefixes: ['assert', 'verify', 'fail']
   MisplacedAssertion:
     active: true
-    excludes: ['**/androidTest/**', '**/androidInstrumentedTest/**', '**/uiTest/**', '**/feature/*/ui-test/**']
+    excludes: ['**/androidTest/**', '**/e2eTest/**', '**/androidInstrumentedTest/**', '**/uiTest/**', '**/feature/*/ui-test/**']
     testAnnotations: ['Test']
     assertionPrefixes: ['assert', 'verify', 'fail']
   MissingSubjectUnderTest:
     active: true
-    excludes: ['**/androidTest/**', '**/androidInstrumentedTest/**', '**/uiTest/**', '**/feature/*/ui-test/**']
+    excludes: ['**/androidTest/**', '**/e2eTest/**', '**/androidInstrumentedTest/**', '**/uiTest/**', '**/feature/*/ui-test/**']
     testAnnotations: ['Test']
     assertionPrefixes: ['assert', 'verify', 'fail']
     subjectName: 'sut'
   MultipleAssertions:
     active: true
-    excludes: ['**/androidTest/**', '**/androidInstrumentedTest/**', '**/uiTest/**', '**/feature/*/ui-test/**']
+    excludes: ['**/androidTest/**', '**/e2eTest/**', '**/androidInstrumentedTest/**', '**/uiTest/**', '**/feature/*/ui-test/**']
     testAnnotations: ['Test']
     assertionPrefixes: ['assert', 'verify', 'fail']
   PreviewInTest:
@@ -261,7 +261,7 @@ complexity:
   LabeledExpression:
     active: true
   LargeClass:
-    excludes: ['**/test/**', '**/androidTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/uiTest/**', '**/ui-test/**']
+    excludes: ['**/test/**', '**/androidTest/**', '**/e2eTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/uiTest/**', '**/ui-test/**']
   LongMethod:
     allowedLines: 100
     ignoreAnnotated: ['Test']
@@ -269,9 +269,9 @@ complexity:
     active: true
   StringLiteralDuplication:
     active: true
-    excludes: ['**/test/**', '**/androidTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/uiTest/**', '**/ui-test/**']
+    excludes: ['**/test/**', '**/androidTest/**', '**/e2eTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/uiTest/**', '**/ui-test/**']
   TooManyFunctions:
-    excludes: ['**/test/**', '**/androidTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/uiTest/**', '**/ui-test/**']
+    excludes: ['**/test/**', '**/androidTest/**', '**/e2eTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/uiTest/**', '**/ui-test/**']
     allowedFunctionsPerFile: 15
     allowedFunctionsPerClass: 15
     allowedFunctionsPerInterface: 15
@@ -294,7 +294,7 @@ naming:
     active: true
   FunctionNameMaxLength:
     active: true
-    excludes: ['**/test/**', '**/androidTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/uiTest/**', '**/ui-test/**']
+    excludes: ['**/test/**', '**/androidTest/**', '**/e2eTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/uiTest/**', '**/ui-test/**']
   FunctionNameMinLength:
     active: true
   FunctionNaming:
