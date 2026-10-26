@@ -10,7 +10,7 @@ export const meta = {
   ],
 }
 
-const GATE_IDS = ['integrity', 'detekt', 'unit', 'coverage', 'e2e-android', 'e2e-ios']
+const GATE_IDS = ['integrity', 'detekt', 'unit', 'coverage', 'e2e-desktop', 'e2e-android', 'e2e-ios']
 const UI_MODES = ['added', 'changed', 'none']
 const PLATFORMS = ['android', 'ios']
 const DEFAULT_LIMITS = { attempts: 5, rounds: 3, stall: 3 }

@@ -7,8 +7,6 @@ import androidx.compose.ui.window.rememberWindowState
 import by.overpas.mauth.core.platform.di.JvmPlatformGraph
 import by.overpas.mauth.core.strings.Res
 import by.overpas.mauth.core.strings.app_name
-import by.overpas.mauth.di.createAppEntryPoint
-import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.decompose.extensions.compose.lifecycle.LifecycleController
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import dev.zacsweers.metro.createGraphFactory
@@ -25,14 +23,8 @@ fun main() {
             properties = System.getProperties(),
             savedStateFile = File("saved_state.dat"),
         )
-    val entryPoint = platformApi.createAppEntryPoint()
     val rootComponent = runOnUiThread {
-        val componentContext = DefaultComponentContext(
-            lifecycle = lifecycle,
-            stateKeeper = platformApi.stateSaver,
-        )
-        val rootEntryPoint = entryPoint.rootEntryPointFactory.create(componentContext)
-        rootEntryPoint.rootComponent
+        platformApi.createRootComponent(lifecycle)
     }
     application {
         val windowState = rememberWindowState()

@@ -22,7 +22,7 @@ Two test directories per module:
 - `src/commonTest/` — everything else. Never dexed, never runs on a device.
 
 End-to-end tests are the exception and live outside both: `androidApp/src/androidTest/` on Android,
-`iosApp/iosAppUITests/` on iOS.
+`iosApp/iosAppUITests/` on iOS, `desktopApp/src/e2eTest/` on desktop.
 
 ## Page objects
 
@@ -65,7 +65,12 @@ An iOS end-to-end test mirrors its Android end-to-end test: the same scenario ag
 with the same step names. A test that needs the back camera has no iOS counterpart, because the iOS
 simulator has no camera.
 
-Name each phase of a test with `step("…") { }` from `:core:ui-test` on Android and from the XCUITest
+A desktop end-to-end test mirrors its Android end-to-end test in the same way. Desktop has no camera,
+so the Add button opens the manual screen directly, and a test that needs the camera or the import
+flow has no desktop counterpart. Each desktop test runs the real app offscreen on an empty JUnit
+`@TempDir` data directory, so it never touches the user's desktop data.
+
+Name each phase of a test with `step("…") { }` from `:core:ui-test` on Android and desktop and from the XCUITest
 `step` shim on iOS, not Ultron's: only they attach the end-of-phase screenshot to the report. End
 each action step with an assertion that waits for the action's visible result, such as the next
 screen, menu or dialog: the app reacts on background dispatchers that neither Compose idling nor
@@ -79,8 +84,8 @@ directory and IDs, not a copy of the script.
 
 ## Test method naming
 
-Use `` `backticked names with spaces` `` freely — except in `src/uiTest/` and
-`androidApp/src/androidTest/`, where methods must be camelCase.
+Use `` `backticked names with spaces` `` freely — except in `src/uiTest/`,
+`androidApp/src/androidTest/` and `desktopApp/src/e2eTest/`, where methods must be camelCase.
 
 A Swift test method carries the `test` prefix XCTest discovers it by, and keeps the Kotlin name
 after it: `accountCodeIsDisplayedAfterAccountIsAddedManually` becomes
@@ -113,7 +118,8 @@ Use the Ultron name for an operation, not the Compose one: `click`, `typeText`, 
 `clearText`, `scrollTo`, `setSelection`, `assertMatches`, `getNodeConfigProperty`.
 
 Start a UI test with `runUltronUiTest { }`, not `runComposeUiTest { }`, and an e2e test with
-`runE2eTest<MainActivity> { }` from `:core:ui-test`: Ultron's operations need the test environment
+`runE2eTest<MainActivity> { }` (Android) or `runE2eTest(content = { DesktopApp(appDataDir) }) { }`
+(desktop) from `:core:ui-test`: Ultron's operations need the test environment
 that they install.
 
 ## No helper functions in tests

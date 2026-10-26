@@ -1,5 +1,6 @@
 plugins {
     id("kmp-lib")
+    alias(libs.plugins.compose.compiler)
 }
 
 kotlin {
@@ -19,6 +20,9 @@ kotlin {
 
             implementation(libs.compose.ui.test)
             implementation(libs.ultron.compose)
+        }
+        jvmMain.dependencies {
+            implementation(libs.allure.java.commons)
         }
     }
 }

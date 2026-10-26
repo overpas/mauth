@@ -24,6 +24,48 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
 }
 
+testing {
+    suites {
+        register<JvmTestSuite>("e2eTest") {
+            useJUnitJupiter(libs.versions.junit.jupiter)
+
+            dependencies {
+                implementation(project())
+                implementation(projects.core.platform)
+                implementation(projects.core.uiTest)
+                implementation(projects.feature.accounts.uiTest)
+                implementation(projects.feature.add.manual.uiTest)
+                implementation(projects.shared)
+
+                implementation(libs.allure.junit5)
+                implementation(libs.essenty.lifecycle)
+                implementation(libs.kotlinx.coroutines.swing)
+                implementation(project.dependencies.compose.desktop.currentOs)
+
+                implementation(libs.compose.ui.test)
+                implementation(libs.ultron.compose)
+            }
+
+            targets.configureEach {
+                testTask.configure {
+                    systemProperty(
+                        "allure.results.directory",
+                        rootProject.layout.projectDirectory.dir(".allure/desktop/results").asFile.absolutePath,
+                    )
+                }
+            }
+        }
+    }
+}
+
+kover {
+    currentProject {
+        instrumentation {
+            disabledForTestTasks.add("e2eTest")
+        }
+    }
+}
+
 compose.desktop {
     application {
         mainClass = "by.overpas.mauth.MainKt"

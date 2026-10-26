@@ -92,6 +92,7 @@ The gate runner is `scripts/feature-factory/gates.py`. It runs the requested gat
 | `detekt` | L1 static analysis | code changes |
 | `unit` | L2 unit tests, L3 UI tests | code changes |
 | `coverage` | L4 test coverage | production code changes |
+| `e2e-desktop` | L5 E2E tests | UI is added or changed |
 | `e2e-android` | L5 E2E tests | UI is added or changed |
 | `e2e-ios` | L5 E2E tests | UI is added or changed |
 
@@ -168,7 +169,7 @@ Path: `docs/decisions/NNNN-<title>.md`.
     "decisions": ["docs/decisions/NNNN-<title>.md"],
     "design": ["<artifact link>"]
   },
-  "gates": ["integrity", "detekt", "unit", "coverage", "e2e-android", "e2e-ios"],
+  "gates": ["integrity", "detekt", "unit", "coverage", "e2e-desktop", "e2e-android", "e2e-ios"],
   "allowProtected": [],
   "ui": "added",
   "demo": {"platforms": ["android", "ios"], "spec": "<the Demo section of the plan>"},

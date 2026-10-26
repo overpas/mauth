@@ -15,10 +15,14 @@ import time
 from pathlib import Path
 
 
-ORDER = ("integrity", "detekt", "unit", "coverage", "e2e-android", "e2e-ios")
+ORDER = ("integrity", "detekt", "unit", "coverage", "e2e-desktop", "e2e-android", "e2e-ios")
 BASIC = ("integrity", "detekt", "unit", "coverage")
 GRADLE_TASKS = {"detekt": "detekt", "unit": "allTests", "coverage": "koverVerify"}
-E2E_SCRIPTS = {"e2e-android": "scripts/android-e2e-test.sh", "e2e-ios": "scripts/ios-e2e.sh"}
+E2E_SCRIPTS = {
+    "e2e-desktop": "scripts/desktop-e2e.sh",
+    "e2e-android": "scripts/android-e2e-test.sh",
+    "e2e-ios": "scripts/ios-e2e.sh",
+}
 E2E_PLATFORMS = {"e2e-android": "android", "e2e-ios": "ios"}
 EMULATOR_SCRIPT = "scripts/android-emulator.sh"
 PLATFORMS = ("android", "ios")
@@ -49,7 +53,7 @@ ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 NOISE = re.compile(r"\b\d+(?:\.\d+)?\s?(?:ms|s|m|h)\b|\b\d{1,2}:\d{2}:\d{2}(?:\.\d+)?\b|0x[0-9a-fA-F]+")
 IOS_DEVICE = os.environ.get("DEVICE", "iPhone 17 Pro")
 IOS_VERSION = os.environ.get("OS_VERSION", "26.5")
-GATE_TIMEOUTS = {"detekt": 1800, "unit": 3600, "coverage": 3600, "e2e-android": 2700, "e2e-ios": 2700}
+GATE_TIMEOUTS = {"detekt": 1800, "unit": 3600, "coverage": 3600, "e2e-desktop": 1800, "e2e-android": 2700, "e2e-ios": 2700}
 EMULATOR_START_TIMEOUT = 1800
 EMULATOR_STOP_TIMEOUT = 300
 WAIT_SECONDS = 540
@@ -247,7 +251,7 @@ def preflight(root, gates, demo, env):
     problems = {}
     for gate in gates:
         found = []
-        if gate in GRADLE_TASKS:
+        if gate in GRADLE_TASKS or (gate in E2E_SCRIPTS and gate not in E2E_PLATFORMS):
             if not os.access(root / "gradlew", os.X_OK):
                 found.append("./gradlew is missing or not executable")
             sdk = sdk_dir(root)
@@ -255,8 +259,8 @@ def preflight(root, gates, demo, env):
                 found.append("sdk.dir in local.properties does not point to an Android SDK")
         if gate in E2E_PLATFORMS:
             found.extend(platform_problems(root, E2E_PLATFORMS[gate], env))
-            if shutil.which("allure", path=env.get("PATH")) is None:
-                found.append("allure is missing")
+        if gate in E2E_SCRIPTS and shutil.which("allure", path=env.get("PATH")) is None:
+            found.append("allure is missing")
         if found:
             problems[gate] = found
     for platform in demo:
@@ -388,6 +392,8 @@ def outcome(gate, status, exit_code, lines, log, started, root):
 
 def run_e2e(gate, root, log, env, note):
     command = [str(root / E2E_SCRIPTS[gate])]
+    if gate not in E2E_PLATFORMS:
+        return run_command(command, root, log, GATE_TIMEOUTS[gate], env)
     emulator = root / EMULATOR_SCRIPT
     child = dict(env, E2E_DEVICE_LOCK_HELD="1")
     lock = acquire_lock(root, note)
