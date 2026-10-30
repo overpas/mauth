@@ -56,8 +56,10 @@ first time, and Escape acts as back on desktop.
     while reading.
   - Component: owns the image store, maps its state into `AccountsState`, and on `AccountAdded`
     posts the existing `AccountsNotification.AccountAdded(id)` (scroll + mark + "Account added").
-    `AccountsAddComponent` gets `onChooseImageClick`, `onImagePicked`, `onImageProblemDismiss`,
-    `onChooseAnotherImageClick`. `FakeAccountsComponent` (shared uiTest) follows.
+    A new component interface that `AccountsComponent` extends gets `onChooseImageClick`,
+    `onImagePicked`, `onImageProblemDismiss` and `onChooseAnotherImageClick`, because detekt
+    `ComplexInterface` limits `AccountsAddComponent`. The add button click is ignored while an image
+    is read. Compose UI tests use the real component from `AccountsGraph`.
   - DI: `AccountsAppDependencies` gets `idGenerator` and `qrImageReader`; `AppGraphProviders`
     implements them.
   - UI: menu item "Choose QR image" (new `ic_image`) above "Scan QR code"; `rememberQrImagePicker`
@@ -109,8 +111,8 @@ first time, and Escape acts as back on desktop.
    `desktopApp/src/main/.../RootComponentFactory.kt`, `main.kt`, e2e `DesktopApp.kt`. Check:
    `./gradlew :desktopApp:e2eTest`.
 8. Phone E2E. Android `ChooseQrImageE2eTest.accountIsAddedFromPickedImage` (`GalleryImage` rule
-   with an `otpauth` QR asset of issuer "QR Image Test", `PhotoPicker.pickNewestImage()`, search the
-   account, remove it); `androidApp` adds `:core:ui-test:gallery` to androidTest. iOS mirror
+   with an `otpauth` QR asset of issuer "QR Image Test", `PhotoPicker.pickNewestImage()`, the account
+   in the list, no UI cleanup steps; `EmptyDatabaseRule` keeps a rerun safe); `androidApp` adds `:core:ui-test:gallery` to androidTest. iOS mirror
    `iosAppUITests/ChooseQrImageE2eTest.testAccountIsAddedFromPickedImage` with `GalleryImage.add` /
    `remove` and `PhotoPicker`; `UITestSupport` and the QR image are added to the `iosAppUITests`
    target; `Pages/AccountsPage.swift` mirrors the new page object methods. Check:
