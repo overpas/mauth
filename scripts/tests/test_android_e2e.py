@@ -162,7 +162,11 @@ class ReusedDeviceTests(unittest.TestCase):
 
             self.assertEqual(0, completed.returncode, completed.stderr)
             self.assertEqual(
-                [":androidApp:connectedAndroidTest", ":core:ui-test:camera:connectedAndroidDeviceTest"],
+                [
+                    ":androidApp:connectedAndroidTest",
+                    ":core:ui-test:camera:connectedAndroidDeviceTest",
+                    ":core:ui-test:gallery:connectedAndroidDeviceTest",
+                ],
                 harness.lines("gradle.log"),
             )
 
@@ -184,7 +188,12 @@ class ReusedDeviceTests(unittest.TestCase):
 
             self.assertEqual(0, completed.returncode, completed.stderr)
             self.assertEqual(
-                [":androidApp:installDebug", ":androidApp:connectedAndroidTest", ":core:ui-test:camera:connectedAndroidDeviceTest"],
+                [
+                    ":androidApp:installDebug",
+                    ":androidApp:connectedAndroidTest",
+                    ":core:ui-test:camera:connectedAndroidDeviceTest",
+                    ":core:ui-test:gallery:connectedAndroidDeviceTest",
+                ],
                 harness.lines("gradle.log"),
             )
 
@@ -205,7 +214,7 @@ class ReusedDeviceTests(unittest.TestCase):
             completed = harness.run(ANDROID_SERIAL="emulator-5554", ADB_STATE="device")
 
             self.assertEqual(0, completed.returncode, completed.stderr)
-            self.assertEqual(["emulator-5554", "emulator-5554"], harness.lines("gradle-serial.log"))
+            self.assertEqual(["emulator-5554", "emulator-5554", "emulator-5554"], harness.lines("gradle-serial.log"))
             self.assertFalse((harness.state / "emulator-arguments").exists())
 
 
@@ -219,7 +228,7 @@ class ManagedEmulatorTests(unittest.TestCase):
 
             self.assertEqual(0, completed.returncode, completed.stderr)
             self.assertIn("-avd e2e -port 5584 -no-window", harness.text("emulator-arguments"))
-            self.assertEqual(["emulator-5584", "emulator-5584"], harness.lines("gradle-serial.log"))
+            self.assertEqual(["emulator-5584", "emulator-5584", "emulator-5584"], harness.lines("gradle-serial.log"))
 
     def test_shows_its_emulator_in_a_window_in_visual_mode(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -283,7 +292,11 @@ class ManagedEmulatorTests(unittest.TestCase):
             self.assertEqual(0, completed.returncode, completed.stderr)
             self.assertIn("The camera relay did not start", completed.stderr)
             self.assertEqual(
-                [":androidApp:connectedAndroidTest", ":core:ui-test:camera:connectedAndroidDeviceTest"],
+                [
+                    ":androidApp:connectedAndroidTest",
+                    ":core:ui-test:camera:connectedAndroidDeviceTest",
+                    ":core:ui-test:gallery:connectedAndroidDeviceTest",
+                ],
                 harness.lines("gradle.log"),
             )
 
@@ -298,13 +311,21 @@ class ManagedEmulatorTests(unittest.TestCase):
             commands = [line.split("|", 1)[1] for line in harness.lines("adb.log")]
             self.assertEqual(0, completed.returncode, completed.stderr)
             self.assertEqual(2, commands.count("logcat -v raw -T 10-24 12:00:00.000 -s E2eCamera:I"))
-            self.assertEqual(":core:ui-test:camera:connectedAndroidDeviceTest", harness.lines("gradle.log")[-1])
+            self.assertIn(":core:ui-test:camera:connectedAndroidDeviceTest", harness.lines("gradle.log"))
 
     def test_fails_when_only_the_camera_module_tests_fail(self):
         with tempfile.TemporaryDirectory() as directory:
             harness = _Harness(directory)
 
             completed = harness.run(GRADLEW_FAILING_TASK=":core:ui-test:camera:connectedAndroidDeviceTest")
+
+            self.assertEqual(1, completed.returncode)
+
+    def test_fails_when_only_the_gallery_module_tests_fail(self):
+        with tempfile.TemporaryDirectory() as directory:
+            harness = _Harness(directory)
+
+            completed = harness.run(GRADLEW_FAILING_TASK=":core:ui-test:gallery:connectedAndroidDeviceTest")
 
             self.assertEqual(1, completed.returncode)
 

@@ -104,5 +104,26 @@ class VisualModeTests(unittest.TestCase):
             self.assertNotIn("open", [call.split(" ", 1)[0] for call in harness.calls()])
 
 
+class GalleryTests(unittest.TestCase):
+
+    def test_runs_the_gallery_tests_after_the_app_tests(self):
+        with tempfile.TemporaryDirectory() as directory:
+            harness = _Harness(directory)
+
+            completed = harness.run()
+
+            schemes = [call.split("-scheme ", 1)[1].split(" ", 1)[0] for call in harness.calls() if call.startswith("xcodebuild")]
+            self.assertEqual(0, completed.returncode, completed.stderr)
+            self.assertEqual(["iosAppUITests", "GalleryTestHostUITests"], schemes)
+
+    def test_runs_no_gallery_tests_for_another_app(self):
+        with tempfile.TemporaryDirectory() as directory:
+            harness = _Harness(directory)
+
+            harness.run(APP_DIR="sample", BUNDLE_ID="by.overpas.notes")
+
+            self.assertNotIn("GalleryTestHostUITests", " ".join(harness.calls()))
+
+
 if __name__ == "__main__":
     unittest.main()
