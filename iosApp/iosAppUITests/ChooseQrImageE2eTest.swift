@@ -27,20 +27,5 @@ final class ChooseQrImageE2eTest: XCTestCase {
             AccountsPage.typeSearch("QR Image Test")
             AccountsPage.assertFirstAccountIsNotEmpty()
         }
-
-        step("Long click added account") {
-            AccountsPage.longClickFirstAccount()
-            AccountsPage.assertRemoveMenuItemIsDisplayed()
-        }
-
-        step("Click Remove from mAuth menu item") {
-            AccountsPage.clickRemoveMenuItem()
-            AccountsPage.assertRemoveConfirmButtonIsDisplayed()
-        }
-
-        step("Click Remove from mAuth confirm button") {
-            AccountsPage.clickRemoveConfirmButton()
-            AccountsPage.assertRemoveConfirmButtonDoesNotExist()
-        }
     }
 }

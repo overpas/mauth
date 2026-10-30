@@ -122,7 +122,8 @@ first time, and Escape acts as back on desktop.
 - Assumed: the five problem sheets are bottom sheets on desktop too (user decision); the business
   spec drops "a centred dialog on desktop".
 - Assumed: Escape is back app-wide on desktop (user decision).
-- Assumed: iOS uses Vision, not `CIDetector`.
+- Assumed: iOS uses Vision first and `CIDetector` as the fallback when Vision fails or finds no
+  code, because Vision gives no results on the simulator.
 - Assumed: a picked image larger than 2048 px on its longest side is decoded at a lower sample size on
   Android; Vision and Skia read it as is.
 - Assumed: `ic_image` is drawn in the Flatbird stroke style, since the Flatbird icon set has no

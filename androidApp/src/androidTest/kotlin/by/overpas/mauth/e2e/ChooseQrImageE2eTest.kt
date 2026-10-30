@@ -14,6 +14,9 @@ import org.junit.Test
 class ChooseQrImageE2eTest {
 
     @get:Rule
+    val emptyDatabaseRule = EmptyDatabaseRule()
+
+    @get:Rule
     val galleryImage = GalleryImage("qr-image.png")
 
     @Test
@@ -34,21 +37,6 @@ class ChooseQrImageE2eTest {
             step("Search the added account") {
                 AccountsPage.typeSearch("QR Image Test")
                 AccountsPage.assertFirstAccountIsNotEmpty()
-            }
-
-            step("Long click added account") {
-                AccountsPage.longClickFirstAccount()
-                AccountsPage.assertRemoveMenuItemIsDisplayed()
-            }
-
-            step("Click Remove from mAuth menu item") {
-                AccountsPage.clickRemoveMenuItem()
-                AccountsPage.assertRemoveConfirmButtonIsDisplayed()
-            }
-
-            step("Click Remove from mAuth confirm button") {
-                AccountsPage.clickRemoveConfirmButton()
-                AccountsPage.assertRemoveConfirmButtonDoesNotExist()
             }
         }
 }

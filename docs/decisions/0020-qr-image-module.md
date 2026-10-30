@@ -14,7 +14,8 @@ picker exists, and the JDK ImageIO cannot read WebP.
 
 A new `:core:qr-image` module holds the picker as a composable UI launcher, as in ADR 0016, and a
 `QrImageReader` service that is bound per platform. Android uses the Photo Picker, `BitmapFactory`
-and ZXing. iOS uses `PHPickerViewController` and Vision. Desktop uses the FileKit 0.15.0 open-file
+and ZXing. iOS uses `PHPickerViewController` and Vision, with `CIDetector` as the fallback when Vision fails or
+finds no code, because Vision gives no results on the simulator. Desktop uses the FileKit 0.15.0 open-file
 dialog, Skia from Compose Desktop to decode PNG, JPEG and WebP, and ZXing. The ZXing code is shared
 by Android and JVM. FileKit is a `jvmMain` dependency only. 0.15.0 is the newest FileKit release on
 Kotlin 2.4.10 and Compose 1.11.1, the versions of the project.

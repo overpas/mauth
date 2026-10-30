@@ -237,7 +237,9 @@ internal class DefaultAccountsComponent(
     }
 
     override fun onNewAccountClick() {
-        addStore.accept(AccountAddStore.Intent.OnAddButtonClick)
+        if (!imageStore.state.isReading) {
+            addStore.accept(AccountAddStore.Intent.OnAddButtonClick)
+        }
     }
 
     override fun onNewAccountMenuDismiss() {

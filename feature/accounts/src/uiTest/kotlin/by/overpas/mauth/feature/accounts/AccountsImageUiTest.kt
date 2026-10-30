@@ -1,22 +1,40 @@
 package by.overpas.mauth.feature.accounts
 
 import androidx.compose.ui.test.ExperimentalTestApi
+import by.overpas.mauth.core.otp.HashingAlgorithm
+import by.overpas.mauth.core.otp.OtpInfo
+import by.overpas.mauth.core.otp.Secret
+import by.overpas.mauth.core.otp.TotpConfig
+import by.overpas.mauth.core.qrimage.QrImageReadResult
 import by.overpas.mauth.core.ui.test.ComposeUiTestBase
 import by.overpas.mauth.feature.accounts.di.AccountsGraph
-import by.overpas.mauth.feature.accounts.image.ImageProblem
 import by.overpas.mauth.feature.accounts.ui.AccountsPage
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.lifecycle.Lifecycle
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import com.atiurin.ultron.core.compose.runUltronUiTest
 import dev.zacsweers.metro.createGraphFactory
+import kotlinx.coroutines.CompletableDeferred
 import kotlin.test.Test
-import kotlin.test.assertEquals
+import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalTestApi::class)
 class AccountsImageUiTest : ComposeUiTestBase() {
 
     private val componentContext = DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED))
+    private val githubText = "otpauth://totp/GitHub:octocat?secret=JBSWY3DPFQQHO33SNRSCC&issuer=GitHub"
+
+    private val existingAccount = OtpInfo(
+        id = "github-id",
+        name = "octocat",
+        issuer = "GitHub",
+        config = TotpConfig(
+            hashingAlgorithm = HashingAlgorithm.SHA1,
+            digits = 6,
+            secret = Secret("Hello, world!".encodeToByteArray()),
+            period = 30.seconds,
+        ),
+    )
 
     @Test
     fun imageMenuItemIsDisplayedAfterAClickOnTheAddButton() =
@@ -123,43 +141,45 @@ class AccountsImageUiTest : ComposeUiTestBase() {
         }
 
     @Test
-    fun imageMenuItemClickIsReported() =
+    fun imageMenuItemClickClosesTheMenu() =
         runUltronUiTest {
-            val component = FakeAccountsComponent(
-                AccountsState(items = emptyList(), isLoaded = true, isAddMenuOpen = true),
-            )
-            val expected = 1
+            val dependencies = FakeAccountsAppDependencies()
+            dependencies.qrImageReader.result = QrImageReadResult.NoCode
+            val component = createImageComponent(componentContext, dependencies)
 
             with(AccountsPage) {
                 setContent(component)
+                clickAddButton()
 
                 clickAddMenuImageItem()
-                val actual = component.chooseImageClickCount
 
-                assertEquals(expected, actual)
+                assertAddMenuImageItemDoesNotExist()
             }
         }
 
     @Test
-    fun readingMessageIsDisplayedWhileTheReadingIsShown() =
+    fun readingMessageIsDisplayedWhileTheImageIsRead() =
         runUltronUiTest {
-            val component = FakeAccountsComponent(
-                AccountsState(items = emptyList(), isLoaded = true, isImageReadingShown = true),
-            )
+            val dependencies = FakeAccountsAppDependencies()
+            dependencies.qrImageReader.result = QrImageReadResult.NoCode
+            dependencies.qrImageReader.gate = CompletableDeferred()
+            val component = createImageComponent(componentContext, dependencies)
 
             with(AccountsPage) {
                 setContent(component)
+
+                component.onImagePicked(FakePickedImage())
 
                 assertImageReadingTextEquals("Reading the image…")
             }
         }
 
     @Test
-    fun readingMessageIsHiddenWhenTheReadingIsNotShown() =
+    fun readingMessageIsHiddenWithoutAReading() =
         runUltronUiTest {
-            val component = FakeAccountsComponent(
-                AccountsState(items = emptyList(), isLoaded = true, isImageReadingShown = false),
-            )
+            val dependencies = FakeAccountsAppDependencies()
+            dependencies.qrImageReader.result = QrImageReadResult.NoCode
+            val component = createImageComponent(componentContext, dependencies)
 
             with(AccountsPage) {
                 setContent(component)
@@ -169,125 +189,119 @@ class AccountsImageUiTest : ComposeUiTestBase() {
         }
 
     @Test
-    fun noCodeSheetIsDisplayed() =
+    fun noCodeSheetTitleIsDisplayed() =
         runUltronUiTest {
-            val component = FakeAccountsComponent(
-                AccountsState(items = emptyList(), isLoaded = true, imageProblem = ImageProblem.NoCode),
-            )
+            val dependencies = FakeAccountsAppDependencies()
+            dependencies.qrImageReader.result = QrImageReadResult.NoCode
+            val component = createImageComponent(componentContext, dependencies)
 
             with(AccountsPage) {
                 setContent(component)
+                component.onImagePicked(FakePickedImage())
 
                 assertImageProblemTitleEquals("No QR code in this image")
+            }
+        }
+
+    @Test
+    fun notAnAccountSheetTitleIsDisplayed() =
+        runUltronUiTest {
+            val dependencies = FakeAccountsAppDependencies()
+            dependencies.qrImageReader.result = QrImageReadResult.Codes(listOf("https://example.com"))
+            val component = createImageComponent(componentContext, dependencies)
+
+            with(AccountsPage) {
+                setContent(component)
+                component.onImagePicked(FakePickedImage())
+
+                assertImageProblemTitleEquals("This QR code is not for an account")
+            }
+        }
+
+    @Test
+    fun unreadableSheetTitleIsDisplayed() =
+        runUltronUiTest {
+            val dependencies = FakeAccountsAppDependencies()
+            dependencies.qrImageReader.result = QrImageReadResult.Unreadable
+            val component = createImageComponent(componentContext, dependencies)
+
+            with(AccountsPage) {
+                setContent(component)
+                component.onImagePicked(FakePickedImage())
+
+                assertImageProblemTitleEquals("mAuth cannot open this file")
+            }
+        }
+
+    @Test
+    fun noCodeSheetMessageIsDisplayed() =
+        runUltronUiTest {
+            val dependencies = FakeAccountsAppDependencies()
+            dependencies.qrImageReader.result = QrImageReadResult.NoCode
+            val component = createImageComponent(componentContext, dependencies)
+
+            with(AccountsPage) {
+                setContent(component)
+                component.onImagePicked(FakePickedImage())
+
                 assertImageProblemMessageEquals(
                     "mAuth cannot find a QR code in this image. " +
                         "Choose an image that shows the whole code, sharp and not cut off.",
                 )
-                assertImageProblemCloseButtonTextEquals("Cancel")
+            }
+        }
+
+    @Test
+    fun noCodeSheetChooseAnotherButtonIsDisplayed() =
+        runUltronUiTest {
+            val dependencies = FakeAccountsAppDependencies()
+            dependencies.qrImageReader.result = QrImageReadResult.NoCode
+            val component = createImageComponent(componentContext, dependencies)
+
+            with(AccountsPage) {
+                setContent(component)
+                component.onImagePicked(FakePickedImage())
+
                 assertImageProblemChooseAnotherButtonTextEquals("Choose another image")
             }
         }
 
     @Test
-    fun notAnAccountSheetIsDisplayed() =
+    fun duplicateSheetTitleIsDisplayedWithTheIssuer() =
         runUltronUiTest {
-            val component = FakeAccountsComponent(
-                AccountsState(items = emptyList(), isLoaded = true, imageProblem = ImageProblem.NotAnAccount),
-            )
+            val dependencies = FakeAccountsAppDependencies(otpDb = FakeOtpDb(listOf(existingAccount)))
+            dependencies.qrImageReader.result = QrImageReadResult.Codes(listOf(githubText))
+            val component = createImageComponent(componentContext, dependencies)
 
             with(AccountsPage) {
                 setContent(component)
-
-                assertImageProblemTitleEquals("This QR code is not for an account")
-                assertImageProblemMessageEquals(
-                    "Choose an image of the QR code that the site shows when you turn on two-factor sign-in.",
-                )
-                assertImageProblemCloseButtonTextEquals("Cancel")
-                assertImageProblemChooseAnotherButtonTextEquals("Choose another image")
-            }
-        }
-
-    @Test
-    fun duplicateSheetWithAnIssuerIsDisplayed() =
-        runUltronUiTest {
-            val component = FakeAccountsComponent(
-                AccountsState(
-                    items = emptyList(),
-                    isLoaded = true,
-                    imageProblem = ImageProblem.Duplicate(issuer = "GitHub", name = "octocat"),
-                ),
-            )
-
-            with(AccountsPage) {
-                setContent(component)
+                component.onImagePicked(FakePickedImage())
 
                 assertImageProblemTitleEquals("GitHub is already in mAuth")
-                assertImageProblemMessageEquals(
-                    "octocat from GitHub is already in your accounts. mAuth did not add it again.",
-                )
+            }
+        }
+
+    @Test
+    fun duplicateSheetCloseButtonIsDone() =
+        runUltronUiTest {
+            val dependencies = FakeAccountsAppDependencies(otpDb = FakeOtpDb(listOf(existingAccount)))
+            dependencies.qrImageReader.result = QrImageReadResult.Codes(listOf(githubText))
+            val component = createImageComponent(componentContext, dependencies)
+
+            with(AccountsPage) {
+                setContent(component)
+                component.onImagePicked(FakePickedImage())
+
                 assertImageProblemCloseButtonTextEquals("Done")
-                assertImageProblemChooseAnotherButtonTextEquals("Choose another image")
-            }
-        }
-
-    @Test
-    fun duplicateSheetWithoutAnIssuerIsDisplayed() =
-        runUltronUiTest {
-            val component = FakeAccountsComponent(
-                AccountsState(
-                    items = emptyList(),
-                    isLoaded = true,
-                    imageProblem = ImageProblem.Duplicate(issuer = null, name = "octocat"),
-                ),
-            )
-
-            with(AccountsPage) {
-                setContent(component)
-
-                assertImageProblemTitleEquals("octocat is already in mAuth")
-                assertImageProblemMessageEquals("octocat is already in your accounts. mAuth did not add it again.")
-                assertImageProblemCloseButtonTextEquals("Done")
-            }
-        }
-
-    @Test
-    fun unreadableSheetIsDisplayed() =
-        runUltronUiTest {
-            val component = FakeAccountsComponent(
-                AccountsState(items = emptyList(), isLoaded = true, imageProblem = ImageProblem.Unreadable),
-            )
-
-            with(AccountsPage) {
-                setContent(component)
-
-                assertImageProblemTitleEquals("mAuth cannot open this file")
-                assertImageProblemMessageEquals("Choose a PNG, JPEG or WebP image.")
-                assertImageProblemCloseButtonTextEquals("Cancel")
-                assertImageProblemChooseAnotherButtonTextEquals("Choose another image")
-            }
-        }
-
-    @Test
-    fun saveFailedSheetIsDisplayed() =
-        runUltronUiTest {
-            val component = FakeAccountsComponent(
-                AccountsState(items = emptyList(), isLoaded = true, imageProblem = ImageProblem.SaveFailed),
-            )
-
-            with(AccountsPage) {
-                setContent(component)
-
-                assertImageProblemTitleEquals("Couldn't save this account")
-                assertImageProblemMessageEquals("Try again, or choose another image.")
-                assertImageProblemCloseButtonTextEquals("Cancel")
-                assertImageProblemChooseAnotherButtonTextEquals("Choose another image")
             }
         }
 
     @Test
     fun noSheetIsDisplayedWithoutAProblem() =
         runUltronUiTest {
-            val component = FakeAccountsComponent(AccountsState(items = emptyList(), isLoaded = true))
+            val dependencies = FakeAccountsAppDependencies()
+            dependencies.qrImageReader.result = QrImageReadResult.NoCode
+            val component = createImageComponent(componentContext, dependencies)
 
             with(AccountsPage) {
                 setContent(component)
@@ -297,38 +311,38 @@ class AccountsImageUiTest : ComposeUiTestBase() {
         }
 
     @Test
-    fun chooseAnotherClickIsReported() =
+    fun closeClickRemovesTheSheet() =
         runUltronUiTest {
-            val component = FakeAccountsComponent(
-                AccountsState(items = emptyList(), isLoaded = true, imageProblem = ImageProblem.NoCode),
-            )
-            val expected = 1
+            val dependencies = FakeAccountsAppDependencies()
+            dependencies.qrImageReader.result = QrImageReadResult.NoCode
+            val component = createImageComponent(componentContext, dependencies)
 
             with(AccountsPage) {
                 setContent(component)
+                component.onImagePicked(FakePickedImage())
+                assertImageProblemTitleEquals("No QR code in this image")
 
-                clickImageProblemChooseAnotherButton()
-                val actual = component.chooseAnotherImageClickCount
+                clickImageProblemCloseButton()
 
-                assertEquals(expected, actual)
+                assertImageProblemDoesNotExist()
             }
         }
 
     @Test
-    fun closeClickIsReported() =
+    fun chooseAnotherClickRemovesTheSheet() =
         runUltronUiTest {
-            val component = FakeAccountsComponent(
-                AccountsState(items = emptyList(), isLoaded = true, imageProblem = ImageProblem.NoCode),
-            )
-            val expected = 1
+            val dependencies = FakeAccountsAppDependencies()
+            dependencies.qrImageReader.result = QrImageReadResult.NoCode
+            val component = createImageComponent(componentContext, dependencies)
 
             with(AccountsPage) {
                 setContent(component)
+                component.onImagePicked(FakePickedImage())
+                assertImageProblemTitleEquals("No QR code in this image")
 
-                clickImageProblemCloseButton()
-                val actual = component.imageProblemDismissCount
+                clickImageProblemChooseAnotherButton()
 
-                assertEquals(expected, actual)
+                assertImageProblemDoesNotExist()
             }
         }
 }

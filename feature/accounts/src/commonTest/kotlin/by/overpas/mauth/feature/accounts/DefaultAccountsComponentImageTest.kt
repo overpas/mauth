@@ -9,6 +9,7 @@ import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.lifecycle.Lifecycle
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import dev.zacsweers.metro.createGraphFactory
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -238,5 +239,31 @@ internal class DefaultAccountsComponentImageTest {
             val isShown = sut.state.value.isImageReadingShown
 
             assertFalse(isShown)
+        }
+
+    @Test
+    fun `add menu stays closed while an image is read`() =
+        runTest(testDispatcher) {
+            val dependencies = FakeAccountsAppDependencies(
+                mainDispatcher = testDispatcher,
+                computationDispatcher = testDispatcher,
+            )
+            dependencies.qrImageReader.gate = CompletableDeferred()
+            val sut = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = dependencies,
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
+            sut.state.collectCurrentOnBackground()
+            sut.onImagePicked(FakePickedImage())
+            runCurrent()
+
+            sut.onNewAccountClick()
+            runCurrent()
+            val isMenuOpen = sut.state.value.isAddMenuOpen
+
+            assertFalse(isMenuOpen)
         }
 }

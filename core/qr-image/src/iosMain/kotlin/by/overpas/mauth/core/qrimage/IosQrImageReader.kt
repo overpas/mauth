@@ -28,11 +28,15 @@ internal class IosQrImageReader(private val dispatcher: CoroutineDispatcher) : Q
                 val request = VNDetectBarcodesRequest().apply {
                     symbologies = listOf(VNBarcodeSymbologyQR)
                 }
-                VNImageRequestHandler(cGImage = cgImage, options = emptyMap<Any?, Any?>())
+                val isPerformed = VNImageRequestHandler(cGImage = cgImage, options = emptyMap<Any?, Any?>())
                     .performRequests(listOf(request), error = null)
-                val visionTexts = request.results.orEmpty()
-                    .filterIsInstance<VNBarcodeObservation>()
-                    .mapNotNull { observation -> observation.payloadStringValue }
+                val visionTexts = if (isPerformed) {
+                    request.results.orEmpty()
+                        .filterIsInstance<VNBarcodeObservation>()
+                        .mapNotNull { observation -> observation.payloadStringValue }
+                } else {
+                    emptyList()
+                }
                 val texts = visionTexts.ifEmpty { cgImage.detectedTexts() }
                 if (texts.isEmpty()) QrImageReadResult.NoCode else QrImageReadResult.Codes(texts)
             }
