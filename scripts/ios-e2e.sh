@@ -37,6 +37,15 @@ xcodebuild test \
     "$@"
 status=$?
 
+if [[ "$APP_DIR" == "." ]]; then
+    xcodebuild test \
+        -project "$PROJECT_DIR/iosApp/iosApp.xcodeproj" \
+        -scheme GalleryTestHostUITests \
+        -destination "platform=iOS Simulator,id=$UDID" \
+        -resultBundlePath "$RESULTS_DIR/gallery.xcresult" \
+        || status=1
+fi
+
 # Generate allure report
 allure generate "$RESULTS_DIR/e2e.xcresult" -o "$REPORTS_DIR"
 
