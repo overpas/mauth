@@ -11,6 +11,7 @@ class FakeOtpDb(
     entries: List<OtpInfo> = emptyList(),
     private val isUpdateFailing: Boolean = false,
     private val isEmitting: Boolean = true,
+    private val isInsertFailing: Boolean = false,
 ) : OtpDb {
 
     private val entriesFlow = MutableStateFlow(entries)
@@ -31,6 +32,15 @@ class FakeOtpDb(
     override suspend fun insert(otpInfo: OtpInfo): Long {
         entriesFlow.value += otpInfo
         return entriesFlow.value.size.toLong()
+    }
+
+    override suspend fun insertIfNewSecret(info: OtpInfo): Boolean {
+        check(!isInsertFailing) { "insert failed" }
+        val isNew = entriesFlow.value.none { entry -> entry.config.secret == info.config.secret }
+        if (isNew) {
+            entriesFlow.value += info
+        }
+        return isNew
     }
 
     override suspend fun insertAll(otpInfos: List<OtpInfo>) {

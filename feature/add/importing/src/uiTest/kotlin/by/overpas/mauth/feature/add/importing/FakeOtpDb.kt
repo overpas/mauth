@@ -44,6 +44,15 @@ class FakeOtpDb(entries: List<OtpInfo> = emptyList()) : OtpDb {
         return 1L
     }
 
+    override suspend fun insertIfNewSecret(info: OtpInfo): Boolean {
+        check(!insertsRejected.value) { "insert rejected" }
+        val isNew = otpInfos.none { entry -> entry.config.secret == info.config.secret }
+        if (isNew) {
+            otpInfos += info
+        }
+        return isNew
+    }
+
     override suspend fun insertAll(otpInfos: List<OtpInfo>) {
         check(!insertsRejected.value) { "insert rejected" }
         this.otpInfos += otpInfos
