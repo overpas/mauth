@@ -3,8 +3,10 @@ package by.overpas.mauth.e2e
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import by.overpas.mauth.App
+import by.overpas.mauth.EscapeAsBack
 import by.overpas.mauth.core.platform.di.JvmPlatformGraph
 import by.overpas.mauth.createRootComponent
+import com.arkivanov.essenty.backhandler.BackDispatcher
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import com.arkivanov.essenty.lifecycle.resume
 import dev.zacsweers.metro.createGraphFactory
@@ -16,6 +18,7 @@ private const val SAVED_STATE_FILE_NAME = "saved_state.dat"
 
 @Composable
 fun DesktopApp(appDataDir: Path) {
+    val backDispatcher = remember(appDataDir) { BackDispatcher() }
     val rootComponent = remember(appDataDir) {
         val properties = Properties().apply {
             putAll(System.getProperties())
@@ -27,7 +30,9 @@ fun DesktopApp(appDataDir: Path) {
                 savedStateFile = appDataDir.resolve(SAVED_STATE_FILE_NAME).toFile(),
             )
         val lifecycle = LifecycleRegistry()
-        platformApi.createRootComponent(lifecycle).also { lifecycle.resume() }
+        platformApi.createRootComponent(lifecycle, backDispatcher).also { lifecycle.resume() }
     }
-    App(rootComponent = rootComponent)
+    EscapeAsBack(backDispatcher = backDispatcher) {
+        App(rootComponent = rootComponent)
+    }
 }

@@ -2,6 +2,7 @@ package by.overpas.mauth.feature.accounts.ui
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
@@ -10,6 +11,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performKeyInput
 import by.overpas.mauth.core.design.theme.FlatbirdTheme
 import by.overpas.mauth.core.ui.test.CAMERA_READ_TIMEOUT_MILLIS
 import by.overpas.mauth.core.ui.test.textIsNotEmpty
@@ -26,6 +28,7 @@ import com.atiurin.ultron.extensions.assertTextEquals
 import com.atiurin.ultron.extensions.click
 import com.atiurin.ultron.extensions.getNode
 import com.atiurin.ultron.extensions.longClick
+import com.atiurin.ultron.extensions.perform
 import com.atiurin.ultron.extensions.swipeUp
 import com.atiurin.ultron.extensions.typeText
 import com.atiurin.ultron.extensions.withTimeout
@@ -293,6 +296,19 @@ object AccountsPage {
 
     fun assertAddMenuImageItemIsDisplayed() {
         addMenuImageItem.assertIsDisplayed()
+    }
+
+    fun assertAddMenuImageItemDoesNotExist() {
+        addMenuImageItem.assertDoesNotExist()
+    }
+
+    fun pressEscape() {
+        rootContainer.perform { interaction ->
+            interaction.performKeyInput {
+                keyDown(Key.Escape)
+                keyUp(Key.Escape)
+            }
+        }
     }
 
     fun assertAddMenuImageItemTextEquals(text: String) {

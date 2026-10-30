@@ -8,6 +8,7 @@ import by.overpas.mauth.core.platform.di.JvmPlatformGraph
 import by.overpas.mauth.core.strings.Res
 import by.overpas.mauth.core.strings.app_name
 import com.arkivanov.decompose.extensions.compose.lifecycle.LifecycleController
+import com.arkivanov.essenty.backhandler.BackDispatcher
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import dev.zacsweers.metro.createGraphFactory
 import org.jetbrains.compose.resources.stringResource
@@ -18,13 +19,14 @@ import javax.swing.SwingUtilities
 
 fun main() {
     val lifecycle = LifecycleRegistry()
+    val backDispatcher = BackDispatcher()
     val platformApi = createGraphFactory<JvmPlatformGraph.Factory>()
         .create(
             properties = System.getProperties(),
             savedStateFile = File("saved_state.dat"),
         )
     val rootComponent = runOnUiThread {
-        platformApi.createRootComponent(lifecycle)
+        platformApi.createRootComponent(lifecycle, backDispatcher)
     }
     application {
         val windowState = rememberWindowState()
@@ -41,9 +43,11 @@ fun main() {
                 windowState = windowState,
                 windowInfo = LocalWindowInfo.current,
             )
-            App(
-                rootComponent = rootComponent,
-            )
+            EscapeAsBack(backDispatcher = backDispatcher) {
+                App(
+                    rootComponent = rootComponent,
+                )
+            }
         }
     }
 }

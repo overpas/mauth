@@ -17,6 +17,11 @@ class HotpNextCodeE2eTest {
         runE2eTest(content = { DesktopApp(appDataDir) }) {
             step("Click Add account button") {
                 AccountsPage.clickAddButton()
+                AccountsPage.assertAddMenuManualItemIsDisplayed()
+            }
+
+            step("Click Enter manually") {
+                AccountsPage.clickAddMenuManualItem()
                 AddManualPage.assertAddManualRootContainerIsDisplayed()
             }
 
