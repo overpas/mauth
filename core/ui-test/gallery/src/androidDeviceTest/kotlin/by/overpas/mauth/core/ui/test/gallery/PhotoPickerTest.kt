@@ -1,9 +1,8 @@
 package by.overpas.mauth.core.ui.test.gallery
 
-import android.graphics.BitmapFactory
+import android.content.ContentUris
 import android.net.Uri
 import androidx.test.core.app.ActivityScenario
-import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -20,21 +19,14 @@ internal class PhotoPickerTest {
     @Test
     fun pickedImageIsTheSuppliedImage() {
         val sut = PhotoPicker
+        val suppliedImageId = ContentUris.parseId(galleryImage.uri)
+        val scenario = ActivityScenario.launch(PickImageActivity::class.java)
+        lateinit var result: CompletableFuture<Uri?>
+        scenario.onActivity { activity -> result = activity.pickedImage }
 
-        val pickedImageSize = ActivityScenario.launch(PickImageActivity::class.java).use { scenario ->
-            val result = CompletableFuture<Uri?>()
-            scenario.onActivity { activity -> activity.pickedImage.thenAccept(result::complete) }
-            sut.pickNewestImage()
-            val pickedImage = checkNotNull(result.get(PICK_TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
-                "The picker returned no image"
-            }
-            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            InstrumentationRegistry.getInstrumentation().targetContext.contentResolver
-                .openInputStream(pickedImage)
-                .use { BitmapFactory.decodeStream(it, null, bounds) }
-            "${bounds.outWidth}x${bounds.outHeight}"
-        }
+        sut.pickNewestImage()
+        val pickedImageId = ContentUris.parseId(checkNotNull(result.get(PICK_TIMEOUT_SECONDS, TimeUnit.SECONDS)))
 
-        assertEquals("900x1200", pickedImageSize)
+        assertEquals(suppliedImageId, pickedImageId)
     }
 }

@@ -13,7 +13,10 @@ internal class PickImageActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val picker = registerForActivityResult(PickVisualMedia()) { pickedImage.complete(it) }
+        val picker = registerForActivityResult(PickVisualMedia()) { image ->
+            pickedImage.complete(image)
+            finish()
+        }
         if (savedInstanceState == null) {
             picker.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly))
         }

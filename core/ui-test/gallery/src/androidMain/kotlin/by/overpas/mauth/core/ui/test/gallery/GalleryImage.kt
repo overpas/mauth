@@ -5,7 +5,8 @@ import org.junit.rules.ExternalResource
 
 class GalleryImage(private val image: String) : ExternalResource() {
 
-    private lateinit var uri: Uri
+    internal lateinit var uri: Uri
+        private set
 
     override fun before() {
         uri = Gallery.add(image)
