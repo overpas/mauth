@@ -23,6 +23,19 @@ class AccountsImageUiTest : ComposeUiTestBase() {
 
     private val componentContext = DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED))
     private val githubText = "otpauth://totp/GitHub:octocat?secret=JBSWY3DPFQQHO33SNRSCC&issuer=GitHub"
+    private val nameOnlyText = "otpauth://totp/octocat?secret=JBSWY3DPFQQHO33SNRSCC"
+
+    private val existingNameOnlyAccount = OtpInfo(
+        id = "octocat-id",
+        name = "octocat",
+        issuer = null,
+        config = TotpConfig(
+            hashingAlgorithm = HashingAlgorithm.SHA1,
+            digits = 6,
+            secret = Secret("Hello, world!".encodeToByteArray()),
+            period = 30.seconds,
+        ),
+    )
 
     private val existingAccount = OtpInfo(
         id = "github-id",
@@ -278,6 +291,68 @@ class AccountsImageUiTest : ComposeUiTestBase() {
                 component.onImagePicked(FakePickedImage())
 
                 assertImageProblemTitleEquals("GitHub is already in mAuth")
+            }
+        }
+
+    @Test
+    fun duplicateSheetTitleIsDisplayedWithoutTheIssuer() =
+        runUltronUiTest {
+            val dependencies = FakeAccountsAppDependencies(otpDb = FakeOtpDb(listOf(existingNameOnlyAccount)))
+            dependencies.qrImageReader.result = QrImageReadResult.Codes(listOf(nameOnlyText))
+            val component = createImageComponent(componentContext, dependencies)
+
+            with(AccountsPage) {
+                setContent(component)
+                component.onImagePicked(FakePickedImage())
+
+                assertImageProblemTitleEquals("octocat is already in mAuth")
+            }
+        }
+
+    @Test
+    fun duplicateSheetMessageIsDisplayedWithTheIssuer() =
+        runUltronUiTest {
+            val dependencies = FakeAccountsAppDependencies(otpDb = FakeOtpDb(listOf(existingAccount)))
+            dependencies.qrImageReader.result = QrImageReadResult.Codes(listOf(githubText))
+            val component = createImageComponent(componentContext, dependencies)
+
+            with(AccountsPage) {
+                setContent(component)
+                component.onImagePicked(FakePickedImage())
+
+                assertImageProblemMessageEquals(
+                    "octocat from GitHub is already in your accounts. mAuth did not add it again.",
+                )
+            }
+        }
+
+    @Test
+    fun duplicateSheetMessageIsDisplayedWithoutTheIssuer() =
+        runUltronUiTest {
+            val dependencies = FakeAccountsAppDependencies(otpDb = FakeOtpDb(listOf(existingNameOnlyAccount)))
+            dependencies.qrImageReader.result = QrImageReadResult.Codes(listOf(nameOnlyText))
+            val component = createImageComponent(componentContext, dependencies)
+
+            with(AccountsPage) {
+                setContent(component)
+                component.onImagePicked(FakePickedImage())
+
+                assertImageProblemMessageEquals("octocat is already in your accounts. mAuth did not add it again.")
+            }
+        }
+
+    @Test
+    fun saveFailedSheetTitleIsDisplayed() =
+        runUltronUiTest {
+            val dependencies = FakeAccountsAppDependencies(otpDb = FakeOtpDb(isInsertFailing = true))
+            dependencies.qrImageReader.result = QrImageReadResult.Codes(listOf(githubText))
+            val component = createImageComponent(componentContext, dependencies)
+
+            with(AccountsPage) {
+                setContent(component)
+                component.onImagePicked(FakePickedImage())
+
+                assertImageProblemTitleEquals("Couldn't save this account")
             }
         }
 
