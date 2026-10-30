@@ -19,6 +19,7 @@ enum AccountsPage {
     private static let addMenuManualItem = Node(AccountsTags.shared.ADD_MENU_MANUAL_ITEM)
     private static let addMenuImportItem = Node(AccountsTags.shared.ADD_MENU_IMPORT_ITEM)
     private static let addMenuImageItem = Node(AccountsTags.shared.ADD_MENU_IMAGE_ITEM)
+    private static let imageProblemTitle = Node(AccountsTags.shared.IMAGE_PROBLEM_TITLE)
     private static let cameraRationaleTitle = Node(AccountsTags.shared.CAMERA_RATIONALE_TITLE)
     private static let cameraRationaleConfirmButton = Node(AccountsTags.shared.CAMERA_RATIONALE_CONFIRM_BUTTON)
     private static let cameraOffTitle = Node(AccountsTags.shared.CAMERA_OFF_TITLE)
@@ -137,6 +138,10 @@ enum AccountsPage {
 
     static func clickAddMenuImageItem() {
         addMenuImageItem.click()
+    }
+
+    static func assertImageProblemTitleEquals(_ text: String) {
+        imageProblemTitle.assertTextEquals(text)
     }
 
     static func assertAddMenuImportItemIsDisplayed() {

@@ -93,6 +93,12 @@ struct Node {
     }
 
     @discardableResult
+    func assertTextEquals(_ text: String) -> Node {
+        awaitMatching(NSPredicate(format: "label == %@", text), "never showed the text \(text)")
+        return self
+    }
+
+    @discardableResult
     func assertDoesNotExist() -> Node {
         awaitMatching(NSPredicate(format: "exists == false"), "still exists")
         return self
