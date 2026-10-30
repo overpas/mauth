@@ -29,7 +29,8 @@ first time, and Escape acts as back on desktop.
     ZXing `QRCodeMultiReader` (`TRY_HARDER`) on an `RGBLuminanceSource`.
   - iOS: `PHPickerViewController` (images, one item) presented from the key window's root view
     controller, delegate kept alive by the composable; image data through the item provider; reader
-    uses Vision `VNDetectBarcodesRequest` (QR symbology) on the `CGImage` of `UIImage(data:)`.
+    uses Vision `VNDetectBarcodesRequest` (QR symbology) on the `CGImage` of `UIImage(data:)`, and
+    `CIDetector` (QR type) when Vision fails or finds no code.
   - Desktop: FileKit (`io.github.vinceglb:filekit-dialogs-compose` 0.15.0, in `jvmMain` only)
     `rememberFilePickerLauncher(type = FileKitType.File(extensions = png, jpg, jpeg, webp), mode =
     Single)` for the native open-file dialog; `PickedImage` wraps its `PlatformFile`. The reader reads
@@ -143,6 +144,8 @@ first time, and Escape acts as back on desktop.
 
 - `.claude/skills/code-conventions/references/testing.md` (desktop add button now opens a menu)
 - `.claude/skills/code-conventions/references/architecture.md` (module tree)
+- `docs/decisions/0020-qr-image-module.md` and `docs/features/add-account-from-image/tech-design.md`
+  (the iOS CIDetector fallback, recorded by the user decision before the second run)
 
 ## Demo
 

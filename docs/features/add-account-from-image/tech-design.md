@@ -26,7 +26,8 @@ row from `AccountsNotification.AccountAdded(id)`. Gallery test tools exist for A
     with ZXing `QRCodeMultiReader` and `TRY_HARDER` on an `RGBLuminanceSource`.
   - iOS: `PHPickerViewController` (images, one item), presented from the root view controller of
     the key window, with a delegate that the composable keeps alive; the reader uses Vision
-    `VNDetectBarcodesRequest` with the QR symbology on the `CGImage` of `UIImage(data:)`.
+    `VNDetectBarcodesRequest` with the QR symbology on the `CGImage` of `UIImage(data:)`, and
+    `CIDetector` with the QR type when Vision fails or finds no code.
   - Desktop: FileKit `filekit-dialogs-compose` 0.15.0 in `jvmMain` only,
     `rememberFilePickerLauncher` for one file with the extensions png, jpg, jpeg and webp; the reader
     reads the bytes, decodes them with `org.jetbrains.skia.Image.makeFromEncoded` and uses ZXing.
@@ -72,6 +73,8 @@ row from `AccountsNotification.AccountAdded(id)`. Gallery test tools exist for A
 ## Risks
 
 - The iOS picker delegate must stay alive while the picker is open.
+- Vision finds no code in a picked image on the iOS simulator, so the E2E test there goes through
+  the `CIDetector` fallback.
 - The Photo Picker UI on the E2E emulator can change with Google Play updates; `PhotoPicker` finds
   the photo by "Photo taken on".
 - Skia is a transitive Compose Desktop API, so a Compose update can move it.
