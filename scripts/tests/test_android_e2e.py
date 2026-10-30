@@ -221,6 +221,15 @@ class ManagedEmulatorTests(unittest.TestCase):
             self.assertIn("-avd e2e -port 5584 -no-window", harness.text("emulator-arguments"))
             self.assertEqual(["emulator-5584", "emulator-5584"], harness.lines("gradle-serial.log"))
 
+    def test_shows_its_emulator_in_a_window_in_visual_mode(self):
+        with tempfile.TemporaryDirectory() as directory:
+            harness = _Harness(directory)
+
+            completed = harness.run(E2E_VISUAL="1")
+
+            self.assertEqual(0, completed.returncode, completed.stderr)
+            self.assertIn("-avd e2e -port 5584 -gpu host -no-snapshot", harness.text("emulator-arguments"))
+
     def test_shows_the_camera_image_on_the_back_camera(self):
         with tempfile.TemporaryDirectory() as directory:
             harness = _Harness(directory)

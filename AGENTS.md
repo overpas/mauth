@@ -81,6 +81,9 @@ E2E tests are required when a UI functionality is added or modified.
 ./scripts/ios-e2e.sh # runs on iOS simulator
 ```
 
+Set `E2E_VISUAL=1` on the Android or iOS script to show the emulator or simulator window during
+the run.
+
 The e2e scripts share one device lock across all worktrees, so a second run waits until the first
 one ends. Close the emulator/simulator before running the other platform e2e tests because of RAM
 constraints.

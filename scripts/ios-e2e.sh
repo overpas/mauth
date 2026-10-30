@@ -23,6 +23,9 @@ fi
 
 xcrun simctl boot "$UDID" 2>/dev/null || true
 xcrun simctl bootstatus "$UDID"
+if [[ "${E2E_VISUAL:-}" == "1" ]]; then
+    open "devices://device/open?id=$UDID" 2>/dev/null || open -a Simulator --args -CurrentDeviceUDID "$UDID"
+fi
 xcrun simctl uninstall "$UDID" "$BUNDLE_ID" 2>/dev/null || true
 
 xcodebuild test \
