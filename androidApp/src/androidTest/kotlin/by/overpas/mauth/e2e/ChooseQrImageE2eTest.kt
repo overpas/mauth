@@ -26,6 +26,7 @@ class ChooseQrImageE2eTest {
 
             step("Click Choose QR image and pick the image") {
                 AccountsPage.clickAddMenuImageItem()
+                AccountsPage.assertAddMenuImageItemDoesNotExist()
                 PhotoPicker.pickNewestImage()
                 AccountsPage.assertFirstAccountIsNotEmpty()
             }
