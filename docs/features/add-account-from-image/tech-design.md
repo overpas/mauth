@@ -26,9 +26,7 @@ row from `AccountsNotification.AccountAdded(id)`. Gallery test tools exist for A
     with ZXing `QRCodeMultiReader` and `TRY_HARDER` on an `RGBLuminanceSource`.
   - iOS: `PHPickerViewController` (images, one item), presented from the root view controller of
     the key window, with a delegate that the composable keeps alive; the reader uses Vision
-    `VNDetectBarcodesRequest` with the QR symbology on the `CGImage` of `UIImage(data:)`. When Vision
-    fails or finds no code, `CIDetector` reads the same `CGImage`, because Vision gives no results
-    on the simulator.
+    `VNDetectBarcodesRequest` with the QR symbology on the `CGImage` of `UIImage(data:)`.
   - Desktop: FileKit `filekit-dialogs-compose` 0.15.0 in `jvmMain` only,
     `rememberFilePickerLauncher` for one file with the extensions png, jpg, jpeg and webp; the reader
     reads the bytes, decodes them with `org.jetbrains.skia.Image.makeFromEncoded` and uses ZXing.
