@@ -20,7 +20,7 @@ final class ChooseQrImageE2eTest: XCTestCase {
         step("Click Choose QR image and pick the image") {
             AccountsPage.clickAddMenuImageItem()
             PhotoPicker.pickNewestImage()
-            AccountsPage.assertToastIsNotEmpty()
+            AccountsPage.assertFirstAccountIsNotEmpty()
         }
 
         step("Search the added account") {

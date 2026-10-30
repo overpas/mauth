@@ -3,6 +3,13 @@ package by.overpas.mauth.core.qrimage
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
+import platform.CoreGraphics.CGImageRef
+import platform.CoreImage.CIDetector
+import platform.CoreImage.CIDetectorAccuracy
+import platform.CoreImage.CIDetectorAccuracyHigh
+import platform.CoreImage.CIDetectorTypeQRCode
+import platform.CoreImage.CIImage
+import platform.CoreImage.CIQRCodeFeature
 import platform.UIKit.UIImage
 import platform.Vision.VNBarcodeObservation
 import platform.Vision.VNBarcodeSymbologyQR
@@ -23,10 +30,23 @@ internal class IosQrImageReader(private val dispatcher: CoroutineDispatcher) : Q
                 }
                 VNImageRequestHandler(cGImage = cgImage, options = emptyMap<Any?, Any?>())
                     .performRequests(listOf(request), error = null)
-                val texts = request.results.orEmpty()
+                val visionTexts = request.results.orEmpty()
                     .filterIsInstance<VNBarcodeObservation>()
                     .mapNotNull { observation -> observation.payloadStringValue }
+                val texts = visionTexts.ifEmpty { cgImage.detectedTexts() }
                 if (texts.isEmpty()) QrImageReadResult.NoCode else QrImageReadResult.Codes(texts)
             }
         }
 }
+
+@OptIn(ExperimentalForeignApi::class)
+private fun CGImageRef.detectedTexts(): List<String> =
+    CIDetector.detectorOfType(
+        type = CIDetectorTypeQRCode,
+        context = null,
+        options = mapOf(CIDetectorAccuracy to CIDetectorAccuracyHigh),
+    )
+        ?.featuresInImage(CIImage(cGImage = this))
+        .orEmpty()
+        .filterIsInstance<CIQRCodeFeature>()
+        .mapNotNull { feature -> feature.messageString }
