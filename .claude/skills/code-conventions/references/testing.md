@@ -81,8 +81,7 @@ Mock the back camera image of an Android e2e test with the `BackCameraImage` rul
 
 Supply the image a test picks from the gallery with the `GalleryImage` rule and pick it with
 `PhotoPicker.pickNewestImage()` on Android (`:core:ui-test:gallery`), and with `GalleryImage.add`,
-`GalleryImage.remove` and `PhotoPicker.pickNewestImage()` from `iosApp/UITestSupport/` on iOS. Unlike
-the camera, picking an image works on the iOS simulator, so such a test has an iOS counterpart.
+`GalleryImage.remove` and `PhotoPicker.pickNewestImage()` from `iosApp/UITestSupport/` on iOS.
 
 To run the e2e scripts for another app in the repository, add a thin wrapper that sets the app's
 directory and IDs, not a copy of the script.
