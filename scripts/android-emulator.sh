@@ -200,7 +200,11 @@ start_emulator() {
     fi
     ensure_system_image "$image" "$sysdir" || return 1
     write_avd "$platform" "$tag" "$abi" "$sysdir"
-    local arguments=(-avd "$AVD_NAME" -port "$E2E_EMULATOR_PORT" -no-window -gpu lavapipe -no-snapshot -no-boot-anim -no-audio -no-metrics -skip-adb-auth -netfast)
+    local display=(-no-window -gpu lavapipe)
+    if [[ "${E2E_VISUAL:-}" == "1" ]]; then
+        display=(-gpu host)
+    fi
+    local arguments=(-avd "$AVD_NAME" -port "$E2E_EMULATOR_PORT" "${display[@]}" -no-snapshot -no-boot-anim -no-audio -no-metrics -skip-adb-auth -netfast)
     if [[ "$(cat "$avd_dir/system-image" 2>/dev/null)" != "$image" ]]; then
         arguments+=(-wipe-data)
     fi
