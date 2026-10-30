@@ -16,6 +16,9 @@ class FakeOtpDb(
 
     private val entriesFlow = MutableStateFlow(entries)
 
+    val currentEntries: List<OtpInfo>
+        get() = entriesFlow.value
+
     fun replaceAll(entries: List<OtpInfo>) {
         entriesFlow.value = entries
     }

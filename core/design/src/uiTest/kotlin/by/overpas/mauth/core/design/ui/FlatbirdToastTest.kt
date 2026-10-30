@@ -22,4 +22,16 @@ class FlatbirdToastTest : ComposeUiTestBase() {
 
             hasText("GitHub code copied").assertIsDisplayed()
         }
+
+    @Test
+    fun textIsDisplayedWithTheProgressIcon() =
+        runUltronUiTest {
+            setContent {
+                FlatbirdTheme {
+                    FlatbirdToast(text = "Reading the image…", icon = FlatbirdToastIcon.Progress)
+                }
+            }
+
+            hasText("Reading the image…").assertIsDisplayed()
+        }
 }

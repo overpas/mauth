@@ -1,5 +1,6 @@
 package by.overpas.mauth
 
+import by.overpas.mauth.core.qrimage.PickedImage
 import by.overpas.mauth.feature.accounts.AccountsComponent
 import by.overpas.mauth.feature.accounts.AccountsState
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -52,6 +53,18 @@ internal class FakeAccountsComponent : AccountsComponent {
         Unit
 
     override fun onEnterManuallyClick() =
+        Unit
+
+    override fun onChooseImageClick() =
+        Unit
+
+    override fun onImagePicked(image: PickedImage?) =
+        Unit
+
+    override fun onImageProblemDismiss() =
+        Unit
+
+    override fun onChooseAnotherImageClick() =
         Unit
 
     override fun onCameraAccessStepDismiss() =

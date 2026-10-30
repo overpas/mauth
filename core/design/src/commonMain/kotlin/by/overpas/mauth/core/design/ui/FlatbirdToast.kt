@@ -39,6 +39,7 @@ private val ExitOffset = 4.dp
 fun FlatbirdToast(
     text: String?,
     modifier: Modifier = Modifier,
+    icon: FlatbirdToastIcon = FlatbirdToastIcon.Check,
 ) {
     val colors = FlatbirdTheme.colors
     val motion = FlatbirdTheme.motion
@@ -77,7 +78,10 @@ fun FlatbirdToast(
             horizontalArrangement = Arrangement.spacedBy(Dimens.space2),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            FlatbirdIcon(icon = Res.drawable.ic_check, tone = FlatbirdTone.Default)
+            when (icon) {
+                FlatbirdToastIcon.Check -> FlatbirdIcon(icon = Res.drawable.ic_check, tone = FlatbirdTone.Default)
+                FlatbirdToastIcon.Progress -> FlatbirdSpinner()
+            }
             FlatbirdText(text = shownText, style = FlatbirdTheme.typography.button)
         }
     }

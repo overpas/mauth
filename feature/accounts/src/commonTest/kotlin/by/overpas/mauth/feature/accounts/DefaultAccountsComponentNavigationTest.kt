@@ -57,6 +57,7 @@ class DefaultAccountsComponentNavigationTest {
             runCurrent()
 
             sut.onNewAccountClick()
+            sut.onEnterManuallyClick()
             advanceUntilIdle()
 
             assertTrue(fakeAccountsNavigator.isNavigateToAddManuallyCalled)

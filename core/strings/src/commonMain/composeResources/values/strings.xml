@@ -33,12 +33,28 @@
     <string name="accounts_add_menu_scan_label">Scan QR code</string>
     <string name="accounts_add_menu_manual_label">Enter manually</string>
     <string name="accounts_add_menu_import_label">Import from another app</string>
+    <string name="accounts_add_menu_image_label">Choose QR image</string>
     <string name="accounts_empty_import_label">Import from another app</string>
     <string name="accounts_toast_account_added">Account added</string>
     <plurals name="accounts_toast_accounts_imported">
         <item quantity="one">%1$d account imported</item>
         <item quantity="other">%1$d accounts imported</item>
     </plurals>
+    <string name="accounts_image_reading_label">Reading the image…</string>
+    <string name="accounts_image_no_code_title">No QR code in this image</string>
+    <string name="accounts_image_no_code_message">mAuth cannot find a QR code in this image. Choose an image that shows the whole code, sharp and not cut off.</string>
+    <string name="accounts_image_not_account_title">This QR code is not for an account</string>
+    <string name="accounts_image_not_account_message">Choose an image of the QR code that the site shows when you turn on two-factor sign-in.</string>
+    <string name="accounts_image_duplicate_title">%1$s is already in mAuth</string>
+    <string name="accounts_image_duplicate_message">%1$s from %2$s is already in your accounts. mAuth did not add it again.</string>
+    <string name="accounts_image_duplicate_name_message">%1$s is already in your accounts. mAuth did not add it again.</string>
+    <string name="accounts_image_unreadable_title">mAuth cannot open this file</string>
+    <string name="accounts_image_unreadable_message">Choose a PNG, JPEG or WebP image.</string>
+    <string name="accounts_image_save_failed_title">Couldn't save this account</string>
+    <string name="accounts_image_save_failed_message">Try again, or choose another image.</string>
+    <string name="accounts_image_cancel_label">Cancel</string>
+    <string name="accounts_image_done_label">Done</string>
+    <string name="accounts_image_choose_another_label">Choose another image</string>
 
     <!--  Camera access  -->
     <string name="camera_access_rationale_title">Let mAuth use the camera?</string>

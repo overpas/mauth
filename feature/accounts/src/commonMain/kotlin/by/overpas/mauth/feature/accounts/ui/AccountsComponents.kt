@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import by.overpas.mauth.core.design.ic_download
+import by.overpas.mauth.core.design.ic_image
 import by.overpas.mauth.core.design.ic_key
 import by.overpas.mauth.core.design.ic_qr_code
 import by.overpas.mauth.core.design.ic_search
@@ -27,16 +28,20 @@ import by.overpas.mauth.core.design.ui.FabMenu
 import by.overpas.mauth.core.design.ui.FabMenuItem
 import by.overpas.mauth.core.design.ui.FlatbirdButton
 import by.overpas.mauth.core.design.ui.FlatbirdButtonVariant
+import by.overpas.mauth.core.design.ui.FlatbirdIconButton
 import by.overpas.mauth.core.design.ui.FlatbirdText
+import by.overpas.mauth.core.design.ui.FlatbirdToast
 import by.overpas.mauth.core.design.ui.FlatbirdTone
 import by.overpas.mauth.core.design.ui.ListGroup
 import by.overpas.mauth.core.design.ui.SelectableRow
 import by.overpas.mauth.core.strings.Res
 import by.overpas.mauth.core.strings.accounts_add_button_label
 import by.overpas.mauth.core.strings.accounts_add_menu_close_label
+import by.overpas.mauth.core.strings.accounts_add_menu_image_label
 import by.overpas.mauth.core.strings.accounts_add_menu_import_label
 import by.overpas.mauth.core.strings.accounts_add_menu_manual_label
 import by.overpas.mauth.core.strings.accounts_add_menu_scan_label
+import by.overpas.mauth.core.strings.accounts_bar_search_description
 import by.overpas.mauth.core.strings.accounts_countdown_description
 import by.overpas.mauth.core.strings.accounts_counter_meta
 import by.overpas.mauth.core.strings.accounts_empty_description
@@ -53,10 +58,39 @@ import by.overpas.mauth.core.strings.accounts_toast_code_copied
 import by.overpas.mauth.core.strings.accounts_toast_edit_coming_soon
 import by.overpas.mauth.feature.accounts.list.AccountItem
 import by.overpas.mauth.feature.accounts.notification.AccountsNotification
+import by.overpas.mauth.feature.accounts.ui.image.ImageReadingToast
 import by.overpas.mauth.feature.accounts.ui.menu.MenuUi
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import by.overpas.mauth.core.design.Res as DesignRes
+
+@Composable
+internal fun SearchBarAction(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    FlatbirdIconButton(
+        icon = DesignRes.drawable.ic_search,
+        contentDescription = stringResource(Res.string.accounts_bar_search_description),
+        onClick = onClick,
+        modifier = modifier.testTag(AccountsTags.BAR_SEARCH_BUTTON),
+    )
+}
+
+@Composable
+internal fun AccountsToasts(
+    notification: AccountsNotification?,
+    isImageReadingShown: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    Box(modifier = modifier) {
+        FlatbirdToast(
+            text = notification?.text(),
+            modifier = Modifier.testTag(AccountsTags.TOAST),
+        )
+        ImageReadingToast(isShown = isImageReadingShown)
+    }
+}
 
 @Composable
 internal fun AccountsNotification.text(): String =
@@ -76,7 +110,7 @@ internal fun AccountsNotification.text(): String =
 
 @Composable
 internal fun NoAccountsState(
-    isImportAvailable: Boolean,
+    isCameraAvailable: Boolean,
     onImportClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -85,7 +119,7 @@ internal fun NoAccountsState(
         description = stringResource(Res.string.accounts_empty_description),
         icon = DesignRes.drawable.ic_key,
         modifier = modifier.testTag(AccountsTags.EMPTY_STATE),
-        content = if (isImportAvailable) {
+        content = if (isCameraAvailable) {
             {
                 FlatbirdButton(
                     text = stringResource(Res.string.accounts_empty_import_label),
@@ -320,11 +354,13 @@ internal fun AddAccountMenu(
     isVisible: Boolean,
     isOpen: Boolean,
     isExtended: Boolean,
+    isCameraAvailable: Boolean,
     onAddClick: () -> Unit,
     onDismiss: () -> Unit,
     onScanClick: () -> Unit,
     onEnterManuallyClick: () -> Unit,
     onImportClick: () -> Unit,
+    onChooseImageClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     if (isVisible) {
@@ -333,13 +369,17 @@ internal fun AddAccountMenu(
             closeLabel = stringResource(Res.string.accounts_add_menu_close_label),
             isOpen = isOpen,
             isExtended = isExtended,
-            items = listOf(
-                FabMenuItem(
-                    label = stringResource(Res.string.accounts_add_menu_import_label),
-                    icon = DesignRes.drawable.ic_download,
-                    tag = AccountsTags.ADD_MENU_IMPORT_ITEM,
-                    onSelect = onImportClick,
-                ),
+            items = listOfNotNull(
+                if (isCameraAvailable) {
+                    FabMenuItem(
+                        label = stringResource(Res.string.accounts_add_menu_import_label),
+                        icon = DesignRes.drawable.ic_download,
+                        tag = AccountsTags.ADD_MENU_IMPORT_ITEM,
+                        onSelect = onImportClick,
+                    )
+                } else {
+                    null
+                },
                 FabMenuItem(
                     label = stringResource(Res.string.accounts_add_menu_manual_label),
                     icon = DesignRes.drawable.ic_key,
@@ -347,11 +387,21 @@ internal fun AddAccountMenu(
                     onSelect = onEnterManuallyClick,
                 ),
                 FabMenuItem(
-                    label = stringResource(Res.string.accounts_add_menu_scan_label),
-                    icon = DesignRes.drawable.ic_qr_code,
-                    tag = AccountsTags.ADD_MENU_SCAN_ITEM,
-                    onSelect = onScanClick,
+                    label = stringResource(Res.string.accounts_add_menu_image_label),
+                    icon = DesignRes.drawable.ic_image,
+                    tag = AccountsTags.ADD_MENU_IMAGE_ITEM,
+                    onSelect = onChooseImageClick,
                 ),
+                if (isCameraAvailable) {
+                    FabMenuItem(
+                        label = stringResource(Res.string.accounts_add_menu_scan_label),
+                        icon = DesignRes.drawable.ic_qr_code,
+                        tag = AccountsTags.ADD_MENU_SCAN_ITEM,
+                        onSelect = onScanClick,
+                    )
+                } else {
+                    null
+                },
             ),
             onOpenChange = { willOpen -> if (willOpen) onAddClick() else onDismiss() },
             buttonTag = AccountsTags.ADD_BUTTON,

@@ -38,6 +38,7 @@ kotlin {
             implementation(projects.core.design)
             implementation(projects.core.otp)
             implementation(projects.core.platform)
+            implementation(projects.core.qrImage)
             implementation(projects.core.system)
             implementation(projects.feature.accounts)
             implementation(projects.feature.add.importing)

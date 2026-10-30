@@ -1,5 +1,6 @@
 package by.overpas.mauth.feature.accounts
 
+import by.overpas.mauth.core.db.IdGenerator
 import by.overpas.mauth.core.db.OtpDb
 import by.overpas.mauth.core.otp.RefreshingOtpGenerator
 import by.overpas.mauth.core.platform.CameraAccess
@@ -20,4 +21,8 @@ class FakeAccountsAppDependencies(
 ) : AccountsAppDependencies {
 
     override val storeFactory: StoreFactory = DefaultStoreFactory()
+
+    override val idGenerator: IdGenerator = FakeIdGenerator()
+
+    override val qrImageReader: FakeQrImageReader = FakeQrImageReader()
 }
