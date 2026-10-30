@@ -64,5 +64,8 @@ if [[ -d "$CAMERA_DIR" ]]; then
     ./gradlew :core:ui-test:camera:connectedAndroidDeviceTest || status=1
     stop_camera_relay
 fi
+if [[ "$APP_DIR" == "." ]]; then
+    ./gradlew :core:ui-test:gallery:connectedAndroidDeviceTest || status=1
+fi
 
 exit $status
