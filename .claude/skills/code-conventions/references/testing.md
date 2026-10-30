@@ -79,6 +79,11 @@ XCUITest waits for, so a step without it can end, and be shot, too early.
 Mock the back camera image of an Android e2e test with the `BackCameraImage` rule, or with
 `BackCamera.show` inside a step.
 
+Supply the image a test picks from the gallery with the `GalleryImage` rule and pick it with
+`PhotoPicker.pickNewestImage()` on Android (`:core:ui-test:gallery`), and with `GalleryImage.add`,
+`GalleryImage.remove` and `PhotoPicker.pickNewestImage()` from `iosApp/UITestSupport/` on iOS. Unlike
+the camera, picking an image works on the iOS simulator, so such a test has an iOS counterpart.
+
 To run the e2e scripts for another app in the repository, add a thin wrapper that sets the app's
 directory and IDs, not a copy of the script.
 
