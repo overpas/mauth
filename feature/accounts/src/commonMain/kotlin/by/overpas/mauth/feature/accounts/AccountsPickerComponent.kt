@@ -2,7 +2,7 @@ package by.overpas.mauth.feature.accounts
 
 import by.overpas.mauth.core.qrimage.PickedImage
 
-interface AccountsQrComponent {
+interface AccountsPickerComponent {
 
     fun onChooseImageClick()
 

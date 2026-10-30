@@ -35,7 +35,7 @@ interface AccountsComponent :
     AccountsSearchComponent,
     AccountsMenuComponent,
     AccountsAddComponent,
-    AccountsQrComponent {
+    AccountsPickerComponent {
 
     val state: StateFlow<AccountsState>
 
