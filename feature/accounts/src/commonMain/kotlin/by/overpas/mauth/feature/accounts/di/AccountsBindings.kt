@@ -12,11 +12,13 @@ import by.overpas.mauth.feature.accounts.add.handlers.OnEnterManuallyClickHandle
 import by.overpas.mauth.feature.accounts.add.handlers.OnImportClickHandler
 import by.overpas.mauth.feature.accounts.add.handlers.OnScanClickHandler
 import by.overpas.mauth.feature.accounts.image.AccountImageStore
+import by.overpas.mauth.feature.accounts.image.handlers.FindAccountHandler
 import by.overpas.mauth.feature.accounts.image.handlers.OnChooseAnotherClickHandler
 import by.overpas.mauth.feature.accounts.image.handlers.OnImagePickedHandler
 import by.overpas.mauth.feature.accounts.image.handlers.OnImageRequestHandler
 import by.overpas.mauth.feature.accounts.image.handlers.OnProblemDismissHandler
 import by.overpas.mauth.feature.accounts.image.handlers.ReadImageHandler
+import by.overpas.mauth.feature.accounts.image.handlers.SaveAccountHandler
 import by.overpas.mauth.feature.accounts.image.handlers.ShowReadingHandler
 import by.overpas.mauth.feature.accounts.list.AccountListStore
 import by.overpas.mauth.feature.accounts.list.handlers.LoadAccountsHandler
@@ -228,6 +230,16 @@ internal interface AccountsBindings {
     @IntoMap
     @ClassKey(AccountImageStore.Action.Read::class)
     val ReadImageHandler.bind: ImageActionHandler
+
+    @Binds
+    @IntoMap
+    @ClassKey(AccountImageStore.Action.FindAccount::class)
+    val FindAccountHandler.bind: ImageActionHandler
+
+    @Binds
+    @IntoMap
+    @ClassKey(AccountImageStore.Action.Save::class)
+    val SaveAccountHandler.bind: ImageActionHandler
 
     @Binds
     @IntoMap

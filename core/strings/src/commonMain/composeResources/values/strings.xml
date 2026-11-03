@@ -50,8 +50,6 @@
     <string name="accounts_image_duplicate_name_message">%1$s is already in your accounts. mAuth did not add it again.</string>
     <string name="accounts_image_unreadable_title">mAuth cannot open this file</string>
     <string name="accounts_image_unreadable_message">Choose a PNG, JPEG or WebP image.</string>
-    <string name="accounts_image_save_failed_title">Couldn't save this account</string>
-    <string name="accounts_image_save_failed_message">Try again, or choose another image.</string>
     <string name="accounts_image_cancel_label">Cancel</string>
     <string name="accounts_image_done_label">Done</string>
     <string name="accounts_image_choose_another_label">Choose another image</string>

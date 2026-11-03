@@ -342,21 +342,6 @@ class AccountsImageUiTest : ComposeUiTestBase() {
         }
 
     @Test
-    fun saveFailedSheetTitleIsDisplayed() =
-        runUltronUiTest {
-            val dependencies = FakeAccountsAppDependencies(otpDb = FakeOtpDb(isInsertFailing = true))
-            dependencies.qrImageReader.result = QrImageReadResult.Codes(listOf(githubText))
-            val component = createImageComponent(componentContext, dependencies)
-
-            with(AccountsPage) {
-                setContent(component)
-                component.onImagePicked(FakePickedImage())
-
-                assertImageProblemTitleEquals("Couldn't save this account")
-            }
-        }
-
-    @Test
     fun duplicateSheetCloseButtonIsDone() =
         runUltronUiTest {
             val dependencies = FakeAccountsAppDependencies(otpDb = FakeOtpDb(listOf(existingAccount)))

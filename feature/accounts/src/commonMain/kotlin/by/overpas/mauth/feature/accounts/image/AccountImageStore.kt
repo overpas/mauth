@@ -1,5 +1,6 @@
 package by.overpas.mauth.feature.accounts.image
 
+import by.overpas.mauth.core.otp.OtpAuthUriResult
 import by.overpas.mauth.core.qrimage.PickedImage
 import by.overpas.mauth.feature.accounts.di.AccountsScope
 import com.arkivanov.mvikotlin.core.store.Store
@@ -35,6 +36,10 @@ internal object AccountImageStore {
     internal sealed interface Action {
 
         data class Read(val image: PickedImage) : Action
+
+        data class FindAccount(val texts: List<String>) : Action
+
+        data class Save(val account: OtpAuthUriResult.Account) : Action
 
         data object ShowReading : Action
     }

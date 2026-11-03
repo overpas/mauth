@@ -81,7 +81,7 @@ class AccountImageStoreTest {
 
     @Test
     fun `problem is cleared`() {
-        val state = State(problem = ImageProblem.SaveFailed)
+        val state = State(problem = ImageProblem.Unreadable)
         val expected = State(problem = null)
 
         val actual = sut(state, Message.ProblemCleared)

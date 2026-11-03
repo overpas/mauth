@@ -12,13 +12,11 @@ import java.nio.ByteOrder
 @Inject
 internal class SkiaImageDecoder(private val decoder: ZxingQrDecoder) {
 
-    fun decode(bytes: ByteArray): List<String>? =
-        try {
+    fun decode(bytes: ByteArray): Result<List<String>> =
+        runCatching {
             Image.makeFromEncoded(bytes).use { image ->
-                decoder.decode(image.pixels(), image.width, image.height)
+                decoder.decode(image.pixels(), image.width, image.height).getOrDefault(emptyList())
             }
-        } catch (_: IllegalArgumentException) {
-            null
         }
 
     private fun Image.pixels(): IntArray {

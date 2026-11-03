@@ -12,6 +12,4 @@ sealed interface ImageProblem {
     ) : ImageProblem
 
     data object Unreadable : ImageProblem
-
-    data object SaveFailed : ImageProblem
 }

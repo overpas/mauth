@@ -14,8 +14,6 @@ import by.overpas.mauth.core.strings.accounts_image_no_code_title
 import by.overpas.mauth.core.strings.accounts_image_not_account_message
 import by.overpas.mauth.core.strings.accounts_image_not_account_title
 import by.overpas.mauth.core.strings.accounts_image_reading_label
-import by.overpas.mauth.core.strings.accounts_image_save_failed_message
-import by.overpas.mauth.core.strings.accounts_image_save_failed_title
 import by.overpas.mauth.core.strings.accounts_image_unreadable_message
 import by.overpas.mauth.core.strings.accounts_image_unreadable_title
 import by.overpas.mauth.feature.accounts.image.ImageProblem
@@ -41,7 +39,6 @@ internal fun ImageProblem.title(): String =
         ImageProblem.NotAnAccount -> stringResource(Res.string.accounts_image_not_account_title)
         is ImageProblem.Duplicate -> stringResource(Res.string.accounts_image_duplicate_title, label())
         ImageProblem.Unreadable -> stringResource(Res.string.accounts_image_unreadable_title)
-        ImageProblem.SaveFailed -> stringResource(Res.string.accounts_image_save_failed_title)
     }
 
 @Composable
@@ -58,8 +55,6 @@ internal fun ImageProblem.message(): String =
         }
 
         ImageProblem.Unreadable -> stringResource(Res.string.accounts_image_unreadable_message)
-
-        ImageProblem.SaveFailed -> stringResource(Res.string.accounts_image_save_failed_message)
     }
 
 private fun ImageProblem.Duplicate.label(): String =

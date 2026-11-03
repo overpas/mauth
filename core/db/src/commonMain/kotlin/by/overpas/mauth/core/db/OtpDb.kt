@@ -77,26 +77,21 @@ internal class SqliteOtpDb(
 
     override suspend fun insertIfNewSecret(info: OtpInfo): Boolean =
         withContext(ioDispatcher) {
-            val queries = otpEntriesQueries()
-            val entry = mapper.map(info)
-            queries.transactionWithResult {
-                val isNew = queries.countOtpEntriesBySecret(entry.secret).executeAsOne() == 0L
-                if (isNew) {
-                    queries.insertOtpEntry(
-                        id = entry.id,
-                        otpType = entry.otpType,
-                        name = entry.name,
-                        issuer = entry.issuer,
-                        note = entry.note,
-                        secret = entry.secret,
-                        digits = entry.digits,
-                        hashingAlgorithm = entry.hashingAlgorithm,
-                        counter = entry.counter,
-                        period = entry.period,
-                        usageCount = entry.usageCount,
-                    )
-                }
-                isNew
+            with(mapper.map(info)) {
+                otpEntriesQueries().insertOtpEntryIfNewSecret(
+                    id = id,
+                    otpType = otpType,
+                    name = name,
+                    issuer = issuer,
+                    note = note,
+                    secret = secret,
+                    digits = digits,
+                    hashingAlgorithm = hashingAlgorithm,
+                    counter = counter,
+                    period = period,
+                    usageCount = usageCount,
+                    secret_ = secret,
+                ).await() > 0L
             }
         }
 

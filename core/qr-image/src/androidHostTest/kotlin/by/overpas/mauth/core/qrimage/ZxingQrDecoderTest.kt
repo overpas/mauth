@@ -15,7 +15,7 @@ class ZxingQrDecoderTest {
         val pixels = image.pixels()
         val expected = listOf("otpauth://totp/GitHub:octocat?secret=JBSWY3DPEHPK3PXP")
 
-        val actual = sut.decode(pixels, image.width, image.height)
+        val actual = sut.decode(pixels, image.width, image.height).getOrNull()
 
         assertEquals(expected, actual)
     }
@@ -28,7 +28,7 @@ class ZxingQrDecoderTest {
             .toIntArray()
         val expected = listOf("otpauth://totp/GitHub:octocat?secret=JBSWY3DPEHPK3PXP")
 
-        val actual = sut.decode(pixels, image.width, image.height)
+        val actual = sut.decode(pixels, image.width, image.height).getOrNull()
 
         assertEquals(expected, actual)
     }
@@ -37,10 +37,9 @@ class ZxingQrDecoderTest {
     fun blankPixelsReadNothing() {
         val pixels = IntArray(SIDE * SIDE) { WHITE }
 
-        val texts = sut.decode(pixels, SIDE, SIDE)
-        val isEmpty = texts.isEmpty()
+        val isFailure = sut.decode(pixels, SIDE, SIDE).isFailure
 
-        assertTrue(isEmpty)
+        assertTrue(isFailure)
     }
 
     @Test

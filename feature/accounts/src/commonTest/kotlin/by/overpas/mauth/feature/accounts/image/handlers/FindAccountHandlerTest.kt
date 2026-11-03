@@ -1,0 +1,93 @@
+package by.overpas.mauth.feature.accounts.image.handlers
+
+import by.overpas.mauth.core.arch.mvi.TestSafeCoroutineExecutorScope
+import by.overpas.mauth.core.otp.HashingAlgorithm
+import by.overpas.mauth.core.otp.OtpAuthUriParser
+import by.overpas.mauth.core.otp.OtpAuthUriResult
+import by.overpas.mauth.core.otp.Secret
+import by.overpas.mauth.core.otp.TotpConfig
+import by.overpas.mauth.core.otp.base32DecodeNoPadding
+import by.overpas.mauth.feature.accounts.image.AccountImageStore.Action
+import by.overpas.mauth.feature.accounts.image.AccountImageStore.Label
+import by.overpas.mauth.feature.accounts.image.AccountImageStore.Message
+import by.overpas.mauth.feature.accounts.image.AccountImageStore.State
+import by.overpas.mauth.feature.accounts.image.ImageProblem
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.time.Duration.Companion.seconds
+
+class FindAccountHandlerTest {
+
+    private val testDispatcher = StandardTestDispatcher()
+    private val testSafeCoroutineExecutorScope =
+        TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
+            stateFlow = MutableStateFlow(State(isReading = true)),
+            context = testDispatcher,
+        )
+    private val sut = FindAccountHandler(parser = OtpAuthUriParser())
+    private val githubText = "otpauth://totp/GitHub:octocat?secret=JBSWY3DPEHPK3PXP&issuer=GitHub"
+    private val githubConfig = TotpConfig(
+        hashingAlgorithm = HashingAlgorithm.SHA1,
+        digits = 6,
+        secret = Secret("JBSWY3DPEHPK3PXP".base32DecodeNoPadding()),
+        period = 30.seconds,
+    )
+
+    @Test
+    fun `first account text is forwarded to be saved`() =
+        with(testSafeCoroutineExecutorScope) {
+            val texts = listOf(
+                "https://example.com",
+                githubText,
+                "otpauth://totp/Other:ana?secret=GEZDGNBVGY3TQOJQ&issuer=Other",
+            )
+            val expected = listOf(
+                Action.Save(OtpAuthUriResult.Account(name = "octocat", issuer = "GitHub", config = githubConfig)),
+            )
+
+            sut.runWith(Action.FindAccount(texts))
+            testDispatcher.scheduler.advanceUntilIdle()
+            val actual = forwardedActions
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `found account dispatches no message`() =
+        with(testSafeCoroutineExecutorScope) {
+            val expected = emptyList<Message>()
+
+            sut.runWith(Action.FindAccount(listOf(githubText)))
+            testDispatcher.scheduler.advanceUntilIdle()
+            val actual = dispatchedMessages
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `texts that are not accounts show the not an account problem`() =
+        with(testSafeCoroutineExecutorScope) {
+            val texts = listOf("https://example.com", "otpauth-migration://offline?data=abc")
+            val expected = listOf(Message.ReadingFailed(ImageProblem.NotAnAccount))
+
+            sut.runWith(Action.FindAccount(texts))
+            testDispatcher.scheduler.advanceUntilIdle()
+            val actual = dispatchedMessages
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `texts that are not accounts forward nothing`() =
+        with(testSafeCoroutineExecutorScope) {
+            val expected = emptyList<Action>()
+
+            sut.runWith(Action.FindAccount(listOf("https://example.com")))
+            testDispatcher.scheduler.advanceUntilIdle()
+            val actual = forwardedActions
+
+            assertEquals(expected, actual)
+        }
+}
