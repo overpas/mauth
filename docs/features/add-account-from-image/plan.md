@@ -39,8 +39,8 @@ first time, and Escape acts as back on desktop.
     1.11.1, the versions of the project; 0.16.0 and later need Compose 1.12 and Kotlin 2.4.20.
   - The ZXing pixel decoding is one internal class in an intermediate source set shared by
     `androidMain` and `jvmMain`; `libs.zxing.core` is added to it.
-- `:core:db`: `OtpDb.insertIfNewSecret(info: OtpInfo): Boolean` checks the secret and inserts in one
-  transaction, `false` when the secret exists. The scan feature stays unchanged.
+- `:core:db`: `OtpDb.insertIfNewSecret(info: OtpInfo): Boolean` inserts with one `INSERT ... SELECT ...
+  WHERE NOT EXISTS` query, `false` when no row is inserted because the secret exists. The scan feature stays unchanged.
 - `:feature:accounts`:
   - `add` store: `OnAddButtonClickHandler` always opens the menu; `State.isImportAvailable` becomes
     `isCameraAvailable` and hides "Scan QR code" and "Import from another app" on desktop. New
@@ -48,10 +48,11 @@ first time, and Escape acts as back on desktop.
   - New `image` store package: intents `OnImageRequest` (from the add label and from "Choose another
     image"), `OnImagePicked(image: PickedImage?)`, `OnProblemDismiss`, `OnChooseAnotherClick`;
     state `isPickerRequested`, `isReading`, `isReadingShown`, `problem: ImageProblem?`;
-    `ImageProblem { NoCode, NotAnAccount, Duplicate(issuer, name), Unreadable, SaveFailed }`; label
-    `AccountAdded(accountId)`. Handlers: read the image with `QrImageReader`, take the first text
-    that `OtpAuthUriParser` reads as an account (else `NotAnAccount`, empty list → `NoCode`), save
-    with `insertIfNewSecret` (`false` → `Duplicate`, exception → `SaveFailed`). `isReadingShown`
+    `ImageProblem { NoCode, NotAnAccount, Duplicate(issuer, name), Unreadable }`; label
+    `AccountAdded(accountId)`. Three actions with one handler each: read the image with
+    `QrImageReader`; take the first text that `OtpAuthUriParser` reads as an account (else
+    `NotAnAccount`, empty list → `NoCode`); save with `insertIfNewSecret` (`false` → `Duplicate`,
+    any other database failure fails fast). `isReadingShown`
     turns on 300 ms after the reading starts, off when it ends. `OnChooseImageClick` is ignored
     while reading.
   - Component: owns the image store, maps its state into `AccountsState`, and on `AccountAdded`
@@ -63,7 +64,7 @@ first time, and Escape acts as back on desktop.
   - DI: `AccountsAppDependencies` gets `idGenerator` and `qrImageReader`; `AppGraphProviders`
     implements them.
   - UI: menu item "Choose QR image" (new `ic_image`) above "Scan QR code"; `rememberQrImagePicker`
-    launched from a `LaunchedEffect(state.isImagePickerRequested)`; the reading pill and the five
+    launched from a `LaunchedEffect(state.isImagePickerRequested)`; the reading pill and the four
     problem sheets in `ui/image/ImageUi.kt` (+ `ImageComponents.kt`).
 - `:core:design`: `ic_image` glyph in the Flatbird stroke style; `FlatbirdToast` gets a leading
   icon choice so that one variant shows a turning ring (honours reduced motion); `FlatbirdSheet` gets
@@ -80,7 +81,7 @@ first time, and Escape acts as back on desktop.
 
 1. DB insert-if-new. Test: `core/db/src/commonTest/.../SqliteOtpDbTest` (or its existing test) —
    `insertIfNewSecret` returns false and keeps one row for a known secret; true and inserts for a new
-   one; fails to compile first. Code: `OtpDb.kt`, `SqliteOtpDb`, `.sq` transaction use, every
+   one; fails to compile first. Code: `OtpDb.kt`, `SqliteOtpDb`, new `.sq` insert-if-new query, every
    `FakeOtpDb`. Check: `./gradlew :core:db:jvmTest`.
 2. `:core:qr-image` reader. Test: `jvmTest` `JvmQrImageReaderTest` (fixture PNG and WebP of
    `otpauth://totp/GitHub:octocat?secret=JBSWY3DPEHPK3PXP`, a blank image → `NoCode`, a text file →
@@ -96,7 +97,7 @@ first time, and Escape acts as back on desktop.
    Check: `./gradlew :feature:accounts:jvmTest`.
 5. Image store. Tests: one test class per handler under `feature/accounts/src/commonTest/.../image/
    handlers/` (picked null → nothing, first account code saved, not an account, no code,
-   unreadable, duplicate with and without issuer, save failure, reading shown after 300 ms and not
+   unreadable, duplicate with and without issuer, reading shown after 300 ms and not
    before, choose another re-requests the picker, dismiss clears the problem) and `ImageStoreTest`.
    Code: `image/` package, fakes `FakeQrImageReader`, `FakePickedImage`. Check: `./gradlew
    :feature:accounts:jvmTest`.
@@ -122,7 +123,12 @@ first time, and Escape acts as back on desktop.
 
 ## Assumptions
 
-- Assumed: the five problem sheets are bottom sheets on desktop too (user decision); the business
+- Library calls that throw for an anticipated case return `Result` through `runCatching`; no
+  `try`/`catch` (user decision).
+- A known secret is the only anticipated save outcome; other database failures fail fast, so there
+  is no save error sheet (user decision).
+
+- Assumed: the four problem sheets are bottom sheets on desktop too (user decision); the business
   spec drops "a centred dialog on desktop".
 - Assumed: Escape is back app-wide on desktop (user decision).
 - Assumed: iOS uses Vision first and `CIDetector` as the fallback when Vision fails or finds no

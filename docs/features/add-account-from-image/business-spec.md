@@ -21,8 +21,7 @@ chooses the image in mAuth, and mAuth saves the account at once, with no camera 
 - Good code: the image holds an account QR code. mAuth saves the account, the accounts screen
   scrolls to the new account, marks it and shows "Account added", as after a scan.
 - Problem: a sheet shows on the accounts screen for no QR code, a code
-  that is not for an account, an account that is already in mAuth, a file that cannot be opened and
-  an account that cannot be saved. "Choose another image" opens the picker again; "Cancel" or
+  that is not for an account, an account that is already in mAuth and a file that cannot be opened. "Choose another image" opens the picker again; "Cancel" or
   "Done" closes the sheet and shows the accounts screen.
 
 ## Acceptance criteria
@@ -57,20 +56,18 @@ chooses the image in mAuth, and mAuth saves the account at once, with no camera 
    mAuth did not add it again.".
 10. A file that is not an image or cannot be opened shows the sheet "mAuth cannot open this file"
     with "Choose a PNG, JPEG or WebP image." and the buttons "Cancel" and "Choose another image".
-11. If the account cannot be stored, the sheet "Couldn't save this account" shows with "Try again,
-    or choose another image." and the buttons "Cancel" and "Choose another image".
-12. On each sheet "Choose another image" closes the sheet and opens the picker again; "Cancel" and
+11. On each sheet "Choose another image" closes the sheet and opens the picker again; "Cancel" and
     "Done" close the sheet and the accounts screen shows. System back and a tap on the scrim close
     the sheet as "Cancel" does.
-13. An account code follows the same rules as in the scanner: a text that starts with
+12. An account code follows the same rules as in the scanner: a text that starts with
     `otpauth://totp/` or `otpauth://hotp/` with a valid secret key and valid values.
-14. When the image holds more than one QR code, mAuth uses the first account code that it finds.
-15. The menu, the message and the sheets follow the light or dark appearance of the system.
+13. When the image holds more than one QR code, mAuth uses the first account code that it finds.
+14. The menu, the message and the sheets follow the light or dark appearance of the system.
 
 ## Scope
 
 - In: "Choose QR image" in the add menu on Android, iOS and desktop; the add menu on desktop; the
-  system picker; the "Reading the image…" message; the five problem sheets; the save at once with
+  system picker; the "Reading the image…" message; the four problem sheets; the save at once with
   "Account added" and the marked row.
 - Out: drag and drop of an image on the desktop window, Google Authenticator transfer codes and other
   imports from images ("Choose screenshots"), "Import from another app" on desktop, more than one
@@ -130,5 +127,3 @@ Android, iOS and desktop.
 - Desktop problem (DesktopNoCode): the phone sheet content. Adjusted: a bottom sheet, as the other
   desktop sheets today, not a centred dialog.
 - Desktop account added (DesktopAdded): the marked row and the "Account added" pill.
-- Not in the design, decided here: the save error sheet "Couldn't save this account" with the
-  warning icon, "Cancel" and "Choose another image".

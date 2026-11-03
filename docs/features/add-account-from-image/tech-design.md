@@ -33,8 +33,9 @@ row from `AccountsNotification.AccountAdded(id)`. Gallery test tools exist for A
     reads the bytes, decodes them with `org.jetbrains.skia.Image.makeFromEncoded` and uses ZXing.
   - The ZXing pixel decoding is one internal class in a source set that `androidMain` and `jvmMain`
     share.
-- Data: `OtpDb.insertIfNewSecret(info: OtpInfo): Boolean` in `:core:db`, one transaction. No schema
-  change and no migration.
+- Data: `OtpDb.insertIfNewSecret(info: OtpInfo): Boolean` in `:core:db`, one `INSERT ... SELECT ...
+  WHERE NOT EXISTS` statement; no inserted row means the secret is already stored. No schema change
+  and no migration.
 - State, `:feature:accounts`:
   - `add` store: the add button always opens the menu. `isImportAvailable` becomes
     `isCameraAvailable` and hides "Scan QR code" and "Import from another app" on desktop.
@@ -42,14 +43,15 @@ row from `AccountsNotification.AccountAdded(id)`. Gallery test tools exist for A
   - New `image` store: intents for the image request, the picked image (or none), "Choose another
     image" and the sheet dismiss. State: the picker request flag, reading, the reading message shown
     after 300 ms, and the problem (`NoCode`, `NotAnAccount`, `Duplicate(issuer, name)`,
-    `Unreadable`, `SaveFailed`). Label `AccountAdded(accountId)`. The first text that
+    `Unreadable`). Label `AccountAdded(accountId)`. The first text that
     `OtpAuthUriParser` reads as an account is saved; no account text gives `NotAnAccount`, no text
-    gives `NoCode`.
+    gives `NoCode`. Reading the image, finding the account code and saving it are three actions
+    with one handler each.
   - The component owns the image store, maps its state into `AccountsState` and posts
     `AccountsNotification.AccountAdded(id)` on the label.
 - UI: "Choose QR image" with a new `ic_image` above "Scan QR code"; the picker launches from a
   `LaunchedEffect` on the request flag, as the camera access prompt does; the reading message and
-  the five sheets in `ui/image/`. The sheets are bottom sheets on all platforms.
+  the four sheets in `ui/image/`. The sheets are bottom sheets on all platforms.
 - Design system: `ic_image` in the Flatbird stroke style; `FlatbirdToast` gets a leading icon choice
   with a turning ring variant that honours reduced motion; `FlatbirdSheet` gets an optional icon tone
   for the warning and info icons.
@@ -61,6 +63,9 @@ row from `AccountsNotification.AccountAdded(id)`. Gallery test tools exist for A
   `androidHostTest` decoder test over pixel arrays, Compose UI tests through the component
   callbacks, one Android and one iOS E2E test that picks a QR image from the gallery, and a desktop
   E2E test for Escape. The desktop E2E tests that add an account get the "Enter manually" step.
+- Errors: a library call that throws for an anticipated case (no code found, bad image data, a
+  file that cannot be read) returns a `Result` through `runCatching`. A known secret is the only
+  anticipated save outcome; any other database failure fails fast.
 - Security: the image and the file path stay in memory only; the QR text and the secret never go to
   logs, messages or the state keeper.
 
