@@ -27,7 +27,7 @@ fun main() {
         )
     val rootComponent = runOnUiThread {
         platformApi.createRootComponent(lifecycle, backDispatcher)
-    }
+    }.getOrThrow()
     application {
         val windowState = rememberWindowState()
         Window(
@@ -53,15 +53,15 @@ fun main() {
 }
 
 // Anything the block throws on the event dispatch thread has to reach the caller, errors included.
-internal fun <T> runOnUiThread(block: () -> T): T {
+internal fun <T> runOnUiThread(block: () -> T): Result<T> {
     if (SwingUtilities.isEventDispatchThread()) {
-        return block()
+        return runCatching(block)
     }
     val task = FutureTask(block)
     SwingUtilities.invokeAndWait(task)
     return try {
-        task.get()
+        Result.success(task.get())
     } catch (e: ExecutionException) {
-        throw e.cause ?: e
+        Result.failure(e.cause ?: e)
     }
 }

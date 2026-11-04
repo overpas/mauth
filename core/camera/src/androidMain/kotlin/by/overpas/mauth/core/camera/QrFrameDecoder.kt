@@ -14,12 +14,12 @@ internal class QrFrameDecoder {
         luminance: ByteArray,
         width: Int,
         height: Int,
-    ): String? {
+    ): Result<String> {
         val source = PlanarYUVLuminanceSource(luminance, width, height, 0, 0, width, height, false)
         return try {
-            reader.decode(BinaryBitmap(HybridBinarizer(source))).text
-        } catch (_: ReaderException) {
-            null
+            Result.success(reader.decode(BinaryBitmap(HybridBinarizer(source))).text)
+        } catch (e: ReaderException) {
+            Result.failure(e)
         } finally {
             reader.reset()
         }
