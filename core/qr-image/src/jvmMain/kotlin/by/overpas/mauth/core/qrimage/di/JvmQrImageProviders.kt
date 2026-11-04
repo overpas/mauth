@@ -1,6 +1,6 @@
 package by.overpas.mauth.core.qrimage.di
 
-import by.overpas.mauth.core.arch.di.IoDispatcher
+import by.overpas.mauth.core.arch.di.ComputationDispatcher
 import by.overpas.mauth.core.qrimage.JvmQrImageReader
 import by.overpas.mauth.core.qrimage.QrImageReader
 import by.overpas.mauth.core.qrimage.SkiaImageDecoder
@@ -19,10 +19,10 @@ object JvmQrImageProviders {
     @SingleIn(AppScope::class)
     internal fun reader(
         decoder: SkiaImageDecoder,
-        @IoDispatcher ioDispatcher: CoroutineDispatcher,
+        @ComputationDispatcher computationDispatcher: CoroutineDispatcher,
     ): QrImageReader =
         JvmQrImageReader(
             decoder = decoder,
-            dispatcher = ioDispatcher,
+            dispatcher = computationDispatcher,
         )
 }

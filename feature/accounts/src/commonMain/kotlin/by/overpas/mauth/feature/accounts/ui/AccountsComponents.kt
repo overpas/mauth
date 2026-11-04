@@ -39,7 +39,6 @@ import by.overpas.mauth.core.strings.Res
 import by.overpas.mauth.core.strings.accounts_add_button_label
 import by.overpas.mauth.core.strings.accounts_add_menu_close_label
 import by.overpas.mauth.core.strings.accounts_add_menu_image_label
-import by.overpas.mauth.core.strings.accounts_image_reading_label
 import by.overpas.mauth.core.strings.accounts_add_menu_import_label
 import by.overpas.mauth.core.strings.accounts_add_menu_manual_label
 import by.overpas.mauth.core.strings.accounts_add_menu_scan_label
@@ -50,6 +49,7 @@ import by.overpas.mauth.core.strings.accounts_empty_description
 import by.overpas.mauth.core.strings.accounts_empty_import_label
 import by.overpas.mauth.core.strings.accounts_empty_title
 import by.overpas.mauth.core.strings.accounts_hint
+import by.overpas.mauth.core.strings.accounts_image_reading_label
 import by.overpas.mauth.core.strings.accounts_no_match_clear_label
 import by.overpas.mauth.core.strings.accounts_no_match_description
 import by.overpas.mauth.core.strings.accounts_no_match_title

@@ -1,7 +1,7 @@
 package by.overpas.mauth.core.qrimage.di
 
 import android.content.Context
-import by.overpas.mauth.core.arch.di.IoDispatcher
+import by.overpas.mauth.core.arch.di.ComputationDispatcher
 import by.overpas.mauth.core.qrimage.AndroidQrImageReader
 import by.overpas.mauth.core.qrimage.QrImageReader
 import by.overpas.mauth.core.qrimage.ZxingQrDecoder
@@ -21,11 +21,11 @@ object AndroidQrImageProviders {
     internal fun reader(
         context: Context,
         decoder: ZxingQrDecoder,
-        @IoDispatcher ioDispatcher: CoroutineDispatcher,
+        @ComputationDispatcher computationDispatcher: CoroutineDispatcher,
     ): QrImageReader =
         AndroidQrImageReader(
             contentResolver = context.contentResolver,
             decoder = decoder,
-            dispatcher = ioDispatcher,
+            dispatcher = computationDispatcher,
         )
 }
