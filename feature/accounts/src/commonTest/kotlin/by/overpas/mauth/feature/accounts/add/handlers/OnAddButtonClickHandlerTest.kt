@@ -12,9 +12,10 @@ import kotlin.test.assertEquals
 
 class OnAddButtonClickHandlerTest {
 
+    private val stateFlow = MutableStateFlow(State(isCameraAvailable = false))
     private val testSafeCoroutineExecutorScope =
         TestSafeCoroutineExecutorScope<State, Message, Nothing, Label>(
-            stateFlow = MutableStateFlow(State(isCameraAvailable = false)),
+            stateFlow = stateFlow,
             context = StandardTestDispatcher(),
         )
     private val sut = OnAddButtonClickHandler()
@@ -37,6 +38,18 @@ class OnAddButtonClickHandlerTest {
 
             sut.runWith(Intent.OnAddButtonClick)
             val actual = publishedLabels
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `menu stays closed while an image is being read`() =
+        with(testSafeCoroutineExecutorScope) {
+            stateFlow.value = State(isReading = true)
+            val expected = emptyList<Message>()
+
+            sut.runWith(Intent.OnAddButtonClick)
+            val actual = dispatchedMessages
 
             assertEquals(expected, actual)
         }

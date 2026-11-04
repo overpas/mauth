@@ -13,6 +13,7 @@ internal object AccountAddStore {
         when (message) {
             Message.MenuOpened -> copy(isMenuOpen = true)
             Message.MenuClosed -> copy(isMenuOpen = false)
+            is Message.ReadingChanged -> copy(isReading = message.isReading)
         }
     }
 
@@ -29,6 +30,8 @@ internal object AccountAddStore {
         data object OnImportClick : Intent
 
         data object OnChooseImageClick : Intent
+
+        data class OnReadingChange(val isReading: Boolean) : Intent
     }
 
     internal sealed interface Message {
@@ -36,6 +39,8 @@ internal object AccountAddStore {
         data object MenuOpened : Message
 
         data object MenuClosed : Message
+
+        data class ReadingChanged(val isReading: Boolean) : Message
     }
 
     internal sealed interface Label {
@@ -52,6 +57,7 @@ internal object AccountAddStore {
     internal data class State(
         val isMenuOpen: Boolean = false,
         val isCameraAvailable: Boolean = false,
+        val isReading: Boolean = false,
     )
 
     @Inject

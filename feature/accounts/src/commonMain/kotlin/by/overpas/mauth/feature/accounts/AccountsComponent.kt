@@ -137,6 +137,9 @@ internal class DefaultAccountsComponent(
             addStore.stateFlow
                 .onEach { addState -> closeAddMenuCallback.isEnabled = addState.isMenuOpen }
                 .launchIn(instanceScope)
+            imageStore.stateFlow
+                .onEach { imageState -> addStore.accept(AccountAddStore.Intent.OnReadingChange(imageState.isReading)) }
+                .launchIn(instanceScope)
         }
     }
 
@@ -237,9 +240,7 @@ internal class DefaultAccountsComponent(
     }
 
     override fun onNewAccountClick() {
-        if (!imageStore.state.isReading) {
-            addStore.accept(AccountAddStore.Intent.OnAddButtonClick)
-        }
+        addStore.accept(AccountAddStore.Intent.OnAddButtonClick)
     }
 
     override fun onNewAccountMenuDismiss() {

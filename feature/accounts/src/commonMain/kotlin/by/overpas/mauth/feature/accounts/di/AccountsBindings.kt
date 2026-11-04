@@ -10,6 +10,7 @@ import by.overpas.mauth.feature.accounts.add.handlers.OnAddMenuDismissHandler
 import by.overpas.mauth.feature.accounts.add.handlers.OnChooseImageClickHandler
 import by.overpas.mauth.feature.accounts.add.handlers.OnEnterManuallyClickHandler
 import by.overpas.mauth.feature.accounts.add.handlers.OnImportClickHandler
+import by.overpas.mauth.feature.accounts.add.handlers.OnReadingChangeHandler
 import by.overpas.mauth.feature.accounts.add.handlers.OnScanClickHandler
 import by.overpas.mauth.feature.accounts.image.AccountImageStore
 import by.overpas.mauth.feature.accounts.image.handlers.FindAccountHandler
@@ -186,6 +187,11 @@ internal interface AccountsBindings {
     @IntoMap
     @ClassKey(AccountAddStore.Intent.OnAddMenuDismiss::class)
     val OnAddMenuDismissHandler.bind: AddIntentHandler
+
+    @Binds
+    @IntoMap
+    @ClassKey(AccountAddStore.Intent.OnReadingChange::class)
+    val OnReadingChangeHandler.bind: AddIntentHandler
 
     @Binds
     @IntoMap
