@@ -3,7 +3,6 @@ package by.overpas.mauth.core.qrimage
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 class ZxingQrDecoderTest {
 
@@ -13,9 +12,9 @@ class ZxingQrDecoderTest {
     fun qrCodeInThePixelsIsRead() {
         val image = FixtureImage("otpauth-qr.png")
         val pixels = image.pixels()
-        val expected = listOf("otpauth://totp/GitHub:octocat?secret=JBSWY3DPEHPK3PXP")
+        val expected = QrImageReadResult.Codes(listOf("otpauth://totp/GitHub:octocat?secret=JBSWY3DPEHPK3PXP"))
 
-        val actual = sut.decode(pixels, image.width, image.height).getOrNull()
+        val actual = sut.decode(pixels, image.width, image.height)
 
         assertEquals(expected, actual)
     }
@@ -26,9 +25,9 @@ class ZxingQrDecoderTest {
         val pixels = image.pixels()
             .map { pixel -> if (pixel and BLUE_MASK > HALF) 0 else pixel }
             .toIntArray()
-        val expected = listOf("otpauth://totp/GitHub:octocat?secret=JBSWY3DPEHPK3PXP")
+        val expected = QrImageReadResult.Codes(listOf("otpauth://totp/GitHub:octocat?secret=JBSWY3DPEHPK3PXP"))
 
-        val actual = sut.decode(pixels, image.width, image.height).getOrNull()
+        val actual = sut.decode(pixels, image.width, image.height)
 
         assertEquals(expected, actual)
     }
@@ -36,10 +35,11 @@ class ZxingQrDecoderTest {
     @Test
     fun blankPixelsReadNothing() {
         val pixels = IntArray(SIDE * SIDE) { WHITE }
+        val expected = QrImageReadResult.NoCode
 
-        val isFailure = sut.decode(pixels, SIDE, SIDE).isFailure
+        val actual = sut.decode(pixels, SIDE, SIDE)
 
-        assertTrue(isFailure)
+        assertEquals(expected, actual)
     }
 
     @Test

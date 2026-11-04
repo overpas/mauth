@@ -10,15 +10,7 @@ internal class JvmQrImageReader(
 
     override suspend fun read(image: PickedImage): QrImageReadResult =
         withContext(dispatcher) {
-            val texts = (image as? JvmPickedImage)?.readBytes()?.getOrNull()?.let { bytes ->
-                decoder.decode(
-                    bytes,
-                ).getOrNull()
-            }
-            when {
-                texts == null -> QrImageReadResult.Unreadable
-                texts.isEmpty() -> QrImageReadResult.NoCode
-                else -> QrImageReadResult.Codes(texts)
-            }
+            (image as? JvmPickedImage)?.readBytes()?.getOrNull()?.let(decoder::decode)
+                ?: QrImageReadResult.Unreadable
         }
 }

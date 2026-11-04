@@ -17,10 +17,11 @@ internal class ZxingQrDecoder {
         pixels: IntArray,
         width: Int,
         height: Int,
-    ): Result<List<String>> {
+    ): QrImageReadResult {
         val source = RGBLuminanceSource(width, height, pixels.flattenedOnWhite())
-        return runCatching {
+        val texts = runCatching {
             reader.decodeMultiple(BinaryBitmap(HybridBinarizer(source)), hints).map { result -> result.text }
-        }
+        }.getOrDefault(emptyList())
+        return if (texts.isEmpty()) QrImageReadResult.NoCode else QrImageReadResult.Codes(texts)
     }
 }

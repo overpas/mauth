@@ -13,15 +13,16 @@ internal class AndroidQrImageReader(
     override suspend fun read(image: PickedImage): QrImageReadResult =
         withContext(dispatcher) {
             val bitmap = (image as? AndroidPickedImage)
-                ?.let { picked -> contentResolver.decodeSampledBitmap(picked.uri).getOrNull() }
+                ?.let { picked -> contentResolver.decodeSampledBitmap(picked.uri) }
             if (bitmap == null) {
                 QrImageReadResult.Unreadable
             } else {
-                val pixels = IntArray(bitmap.width * bitmap.height)
-                bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
-                val texts = decoder.decode(pixels, bitmap.width, bitmap.height).getOrDefault(emptyList())
+                val width = bitmap.width
+                val height = bitmap.height
+                val pixels = IntArray(width * height)
+                bitmap.getPixels(pixels, 0, width, 0, 0, width, height)
                 bitmap.recycle()
-                if (texts.isEmpty()) QrImageReadResult.NoCode else QrImageReadResult.Codes(texts)
+                decoder.decode(pixels, width, height)
             }
         }
 }
