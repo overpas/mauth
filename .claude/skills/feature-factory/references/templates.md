@@ -38,7 +38,7 @@ Path: `docs/features/<slug>/business-spec.md`.
 
 ## Design
 
-<Links to the design artifacts, or "none".>
+<Link to the decision board, and links to the design artifacts, or "none".>
 
 - <Screen or state>: <short description>
 ```
@@ -53,7 +53,7 @@ Path: `docs/features/<slug>/business-spec.md`.
 - Business spec: docs/features/<slug>/business-spec.md
 - Technical design: docs/features/<slug>/tech-design.md, or none
 - Decisions: docs/decisions/NNNN-<title>.md, or none
-- Design: <artifact links>, or none
+- Design: <decision board link>, <artifact links>, or none
 
 ## Approach
 
@@ -149,7 +149,7 @@ Path: `docs/decisions/NNNN-<title>.md`.
 
 ## Alternatives
 
-- <Option>: <why not>
+- <Rejected option from the board>: <why not>
 
 ## Consequences
 ```
@@ -167,7 +167,7 @@ Path: `docs/decisions/NNNN-<title>.md`.
     "businessSpec": "docs/features/<slug>/business-spec.md",
     "techDesign": "docs/features/<slug>/tech-design.md",
     "decisions": ["docs/decisions/NNNN-<title>.md"],
-    "design": ["<artifact link>"]
+    "design": ["<decision board link>", "<artifact link>"]
   },
   "gates": ["integrity", "detekt", "unit", "coverage", "e2e-desktop", "e2e-android", "e2e-ios"],
   "allowProtected": [],
@@ -177,7 +177,8 @@ Path: `docs/decisions/NNNN-<title>.md`.
 }
 ```
 
-- `techDesign` is `null` and `decisions` and `design` are empty when the step did not happen.
+- `techDesign` is `null` and `decisions` is empty when the step did not happen. `design` holds at
+  least the decision board.
 - `allowProtected` holds glob patterns from the protected-path exceptions of the plan.
 - `limits` is optional: verification attempts per review round, review rounds, and the number of
   identical gate failures in a row that stops the run.
