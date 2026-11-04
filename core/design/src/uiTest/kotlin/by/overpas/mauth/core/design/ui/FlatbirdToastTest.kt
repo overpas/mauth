@@ -11,6 +11,7 @@ import by.overpas.mauth.core.ui.test.ComposeUiTestBase
 import com.atiurin.ultron.core.compose.runUltronUiTest
 import com.atiurin.ultron.extensions.assertDoesNotExist
 import com.atiurin.ultron.extensions.assertIsDisplayed
+import com.atiurin.ultron.extensions.withUseUnmergedTree
 import kotlin.test.Test
 
 @OptIn(ExperimentalTestApi::class)
@@ -61,5 +62,6 @@ class FlatbirdToastTest : ComposeUiTestBase() {
 
             hasTestTag("toast").assertIsDisplayed()
             hasTestTag("reading").assertDoesNotExist()
+            hasTestTag(TOAST_PROGRESS_TAG).withUseUnmergedTree(true).assertDoesNotExist()
         }
 }

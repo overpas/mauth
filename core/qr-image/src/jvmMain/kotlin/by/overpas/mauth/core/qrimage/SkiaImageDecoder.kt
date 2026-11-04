@@ -21,7 +21,7 @@ internal class SkiaImageDecoder(private val decoder: ZxingQrDecoder) {
             }
         }.getOrDefault(QrImageReadResult.Unreadable)
 
-    private fun Image.pixels(target: ImageSize): IntArray {
+    internal fun Image.pixels(target: ImageSize): IntArray {
         val info = ImageInfo(
             width = target.width,
             height = target.height,
@@ -30,15 +30,12 @@ internal class SkiaImageDecoder(private val decoder: ZxingQrDecoder) {
         )
         val raw = Bitmap().use { bitmap ->
             bitmap.allocPixels(info)
-            if (target.width == width && target.height == height) {
+            val isCopied = if (target.width == width && target.height == height) {
                 readPixels(bitmap)
             } else {
-                require(
-                    bitmap.peekPixels()?.use { pixmap -> scalePixels(pixmap, SamplingMode.LINEAR, false) } == true,
-                ) {
-                    "pixels are not scalable"
-                }
+                bitmap.peekPixels()?.use { pixmap -> scalePixels(pixmap, SamplingMode.LINEAR, false) } == true
             }
+            require(isCopied) { "pixels are not copied" }
             requireNotNull(bitmap.readPixels(info)) { "pixels are not readable" }
         }
         return IntArray(target.width * target.height).also { pixels ->

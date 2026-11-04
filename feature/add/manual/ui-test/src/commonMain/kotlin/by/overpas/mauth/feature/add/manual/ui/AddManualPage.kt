@@ -299,6 +299,15 @@ object AddManualPage {
         backButton.click()
     }
 
+    fun pressEscape() {
+        rootContainer.perform { interaction ->
+            interaction.performKeyInput {
+                keyDown(Key.Escape)
+                keyUp(Key.Escape)
+            }
+        }
+    }
+
     fun clickRevealSecret() {
         secretRevealButton.click()
     }

@@ -63,4 +63,23 @@ class AddMenuE2eTest {
                 AccountsPage.assertAddMenuImageItemDoesNotExist()
             }
         }
+
+    @Test
+    fun manualScreenClosesOnEscape(@TempDir appDataDir: Path) =
+        runE2eTest(content = { DesktopApp(appDataDir) }) {
+            step("Click Add account button") {
+                AccountsPage.clickAddButton()
+                AccountsPage.assertAddMenuManualItemIsDisplayed()
+            }
+
+            step("Click Enter manually") {
+                AccountsPage.clickAddMenuManualItem()
+                AddManualPage.assertAddManualRootContainerIsDisplayed()
+            }
+
+            step("Press Escape") {
+                AddManualPage.pressEscape()
+                AccountsPage.assertRootContainerIsDisplayed()
+            }
+        }
 }
