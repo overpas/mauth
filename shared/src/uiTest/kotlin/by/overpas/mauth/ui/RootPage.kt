@@ -17,6 +17,7 @@ object RootPage {
         setContent {
             RootUi(
                 component = component,
+                rememberImagePicker = { {} },
                 modifier = Modifier.fillMaxSize(),
             )
         }

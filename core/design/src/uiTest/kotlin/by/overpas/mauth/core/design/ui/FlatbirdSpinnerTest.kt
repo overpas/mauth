@@ -4,8 +4,6 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import by.overpas.mauth.core.ui.test.ComposeUiTestBase
 import com.atiurin.ultron.core.compose.runUltronUiTest
 import kotlin.test.Test
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 
 @OptIn(ExperimentalTestApi::class)
 class FlatbirdSpinnerTest : ComposeUiTestBase() {
@@ -16,9 +14,9 @@ class FlatbirdSpinnerTest : ComposeUiTestBase() {
             with(FlatbirdSpinnerPage) {
                 setContent(isReduced = true)
 
-                val isSame = isSameAfterATurnPart()
+                waitForATurnPart()
 
-                assertTrue(isSame)
+                assertTurnIsAtStart()
             }
         }
 
@@ -28,9 +26,9 @@ class FlatbirdSpinnerTest : ComposeUiTestBase() {
             with(FlatbirdSpinnerPage) {
                 setContent(isReduced = false)
 
-                val isSame = isSameAfterATurnPart()
+                waitForATurnPart()
 
-                assertFalse(isSame)
+                assertTurnLeftTheStart()
             }
         }
 }

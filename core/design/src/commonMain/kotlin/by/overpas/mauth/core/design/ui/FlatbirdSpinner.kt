@@ -9,6 +9,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -24,11 +27,9 @@ private const val ARC_START = -90f
 private const val STROKE_RATIO = 0.2f
 
 @Composable
-internal fun FlatbirdSpinner(modifier: Modifier = Modifier) {
-    val colors = FlatbirdTheme.colors
-    val isReduced = FlatbirdTheme.motion.isReduced
-    val turn = if (isReduced) {
-        null
+internal fun rememberSpinnerTurn(): State<Float> =
+    if (FlatbirdTheme.motion.isReduced) {
+        remember { mutableFloatStateOf(0f) }
     } else {
         rememberInfiniteTransition().animateFloat(
             initialValue = 0f,
@@ -36,6 +37,11 @@ internal fun FlatbirdSpinner(modifier: Modifier = Modifier) {
             animationSpec = infiniteRepeatable(tween(TURN_MILLIS, easing = LinearEasing), RepeatMode.Restart),
         )
     }
+
+@Composable
+internal fun FlatbirdSpinner(modifier: Modifier = Modifier) {
+    val colors = FlatbirdTheme.colors
+    val turn = rememberSpinnerTurn()
     Canvas(modifier = modifier.size(Dimens.icon)) {
         val strokeWidth = size.minDimension * STROKE_RATIO
         val inset = strokeWidth / 2
@@ -52,7 +58,7 @@ internal fun FlatbirdSpinner(modifier: Modifier = Modifier) {
         )
         drawArc(
             color = colors.ink,
-            startAngle = ARC_START + (turn?.value ?: 0f),
+            startAngle = ARC_START + turn.value,
             sweepAngle = ARC_SWEEP,
             useCenter = false,
             topLeft = Offset(inset, inset),
