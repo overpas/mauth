@@ -26,11 +26,13 @@ row from `AccountsNotification.AccountAdded(id)`. Gallery test tools exist for A
     with ZXing `QRCodeMultiReader` and `TRY_HARDER` on an `RGBLuminanceSource`.
   - iOS: `PHPickerViewController` (images, one item), presented from the root view controller of
     the key window, with a delegate that the composable keeps alive; the reader uses Vision
-    `VNDetectBarcodesRequest` with the QR symbology on the `CGImage` of `UIImage(data:)`, and
+    `VNDetectBarcodesRequest` with the QR symbology on a `CGImage` thumbnail from ImageIO with the
+    longest side up to 2048 px, and
     `CIDetector` with the QR type when Vision fails or finds no code.
   - Desktop: FileKit `filekit-dialogs-compose` 0.15.0 in `jvmMain` only,
     `rememberFilePickerLauncher` for one file with the extensions png, jpg, jpeg and webp; the reader
-    reads the bytes, decodes them with `org.jetbrains.skia.Image.makeFromEncoded` and uses ZXing.
+    reads the bytes, decodes them with `org.jetbrains.skia.Image.makeFromEncoded`, scales the pixels
+    to a longest side of up to 2048 px and uses ZXing.
   - The ZXing pixel decoding is one internal class in a source set that `androidMain` and `jvmMain`
     share.
 - Data: `OtpDb.insertIfNewSecret(info: OtpInfo): Boolean` in `:core:db`, one `INSERT ... SELECT ...

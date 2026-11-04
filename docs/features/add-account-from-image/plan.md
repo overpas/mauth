@@ -133,8 +133,9 @@ first time, and Escape acts as back on desktop.
 - Assumed: Escape is back app-wide on desktop (user decision).
 - Assumed: iOS uses Vision first and `CIDetector` as the fallback when Vision fails or finds no
   code, because Vision gives no results on the simulator.
-- Assumed: a picked image larger than 2048 px on its longest side is decoded at a lower sample size on
-  Android; Vision and Skia read it as is.
+- Assumed: a picked image larger than 2048 px on its longest side is read in a smaller copy on all
+  platforms: a lower sample size on Android, a thumbnail through ImageIO on iOS, and scaled pixels
+  through Skia on desktop.
 - Assumed: `ic_image` is drawn in the Flatbird stroke style, since the Flatbird icon set has no
   image glyph.
 - Assumed: the Android and iOS pickers need no permission, so no new manifest or plist entry.
