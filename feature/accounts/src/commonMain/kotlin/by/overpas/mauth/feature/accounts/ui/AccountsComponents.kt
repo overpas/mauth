@@ -31,6 +31,7 @@ import by.overpas.mauth.core.design.ui.FlatbirdButtonVariant
 import by.overpas.mauth.core.design.ui.FlatbirdIconButton
 import by.overpas.mauth.core.design.ui.FlatbirdText
 import by.overpas.mauth.core.design.ui.FlatbirdToast
+import by.overpas.mauth.core.design.ui.FlatbirdToastIcon
 import by.overpas.mauth.core.design.ui.FlatbirdTone
 import by.overpas.mauth.core.design.ui.ListGroup
 import by.overpas.mauth.core.design.ui.SelectableRow
@@ -38,6 +39,7 @@ import by.overpas.mauth.core.strings.Res
 import by.overpas.mauth.core.strings.accounts_add_button_label
 import by.overpas.mauth.core.strings.accounts_add_menu_close_label
 import by.overpas.mauth.core.strings.accounts_add_menu_image_label
+import by.overpas.mauth.core.strings.accounts_image_reading_label
 import by.overpas.mauth.core.strings.accounts_add_menu_import_label
 import by.overpas.mauth.core.strings.accounts_add_menu_manual_label
 import by.overpas.mauth.core.strings.accounts_add_menu_scan_label
@@ -58,7 +60,6 @@ import by.overpas.mauth.core.strings.accounts_toast_code_copied
 import by.overpas.mauth.core.strings.accounts_toast_edit_coming_soon
 import by.overpas.mauth.feature.accounts.list.AccountItem
 import by.overpas.mauth.feature.accounts.notification.AccountsNotification
-import by.overpas.mauth.feature.accounts.ui.image.ImageReadingToast
 import by.overpas.mauth.feature.accounts.ui.menu.MenuUi
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -85,10 +86,14 @@ internal fun AccountsToasts(
 ) {
     Box(modifier = modifier) {
         FlatbirdToast(
-            text = notification?.text(),
-            modifier = Modifier.testTag(AccountsTags.TOAST),
+            text = notification?.text() ?: if (isImageReadingShown) {
+                stringResource(Res.string.accounts_image_reading_label)
+            } else {
+                null
+            },
+            modifier = Modifier.testTag(if (notification != null) AccountsTags.TOAST else AccountsTags.IMAGE_READING),
+            icon = if (notification != null) FlatbirdToastIcon.Check else FlatbirdToastIcon.Progress,
         )
-        ImageReadingToast(isShown = isImageReadingShown)
     }
 }
 

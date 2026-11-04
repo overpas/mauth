@@ -9,7 +9,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -22,19 +21,23 @@ private const val TURN_MILLIS = 900
 private const val FULL_TURN = 360f
 private const val ARC_SWEEP = 100f
 private const val ARC_START = -90f
-private const val STROKE_RATIO = 0.1f
+private const val STROKE_RATIO = 0.2f
 
 @Composable
 internal fun FlatbirdSpinner(modifier: Modifier = Modifier) {
     val colors = FlatbirdTheme.colors
     val isReduced = FlatbirdTheme.motion.isReduced
-    val turn by rememberInfiniteTransition().animateFloat(
-        initialValue = 0f,
-        targetValue = FULL_TURN,
-        animationSpec = infiniteRepeatable(tween(TURN_MILLIS, easing = LinearEasing), RepeatMode.Restart),
-    )
+    val turn = if (isReduced) {
+        null
+    } else {
+        rememberInfiniteTransition().animateFloat(
+            initialValue = 0f,
+            targetValue = FULL_TURN,
+            animationSpec = infiniteRepeatable(tween(TURN_MILLIS, easing = LinearEasing), RepeatMode.Restart),
+        )
+    }
     Canvas(modifier = modifier.size(Dimens.icon)) {
-        val strokeWidth = size.minDimension * STROKE_RATIO * 2
+        val strokeWidth = size.minDimension * STROKE_RATIO
         val inset = strokeWidth / 2
         val arcSize = Size(size.width - strokeWidth, size.height - strokeWidth)
         val stroke = Stroke(width = strokeWidth, cap = StrokeCap.Round)
@@ -49,7 +52,7 @@ internal fun FlatbirdSpinner(modifier: Modifier = Modifier) {
         )
         drawArc(
             color = colors.ink,
-            startAngle = ARC_START + if (isReduced) 0f else turn,
+            startAngle = ARC_START + (turn?.value ?: 0f),
             sweepAngle = ARC_SWEEP,
             useCenter = false,
             topLeft = Offset(inset, inset),

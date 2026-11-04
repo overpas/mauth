@@ -1,10 +1,6 @@
 package by.overpas.mauth.feature.accounts.ui.image
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
-import by.overpas.mauth.core.design.ui.FlatbirdToast
-import by.overpas.mauth.core.design.ui.FlatbirdToastIcon
 import by.overpas.mauth.core.strings.Res
 import by.overpas.mauth.core.strings.accounts_image_duplicate_message
 import by.overpas.mauth.core.strings.accounts_image_duplicate_name_message
@@ -13,24 +9,10 @@ import by.overpas.mauth.core.strings.accounts_image_no_code_message
 import by.overpas.mauth.core.strings.accounts_image_no_code_title
 import by.overpas.mauth.core.strings.accounts_image_not_account_message
 import by.overpas.mauth.core.strings.accounts_image_not_account_title
-import by.overpas.mauth.core.strings.accounts_image_reading_label
 import by.overpas.mauth.core.strings.accounts_image_unreadable_message
 import by.overpas.mauth.core.strings.accounts_image_unreadable_title
 import by.overpas.mauth.feature.accounts.image.ImageProblem
-import by.overpas.mauth.feature.accounts.ui.AccountsTags
 import org.jetbrains.compose.resources.stringResource
-
-@Composable
-internal fun ImageReadingToast(
-    isShown: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    FlatbirdToast(
-        text = if (isShown) stringResource(Res.string.accounts_image_reading_label) else null,
-        modifier = modifier.testTag(AccountsTags.IMAGE_READING),
-        icon = FlatbirdToastIcon.Progress,
-    )
-}
 
 @Composable
 internal fun ImageProblem.title(): String =
