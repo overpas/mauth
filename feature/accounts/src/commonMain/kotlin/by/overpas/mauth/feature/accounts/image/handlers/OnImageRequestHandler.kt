@@ -13,7 +13,7 @@ import dev.zacsweers.metro.Inject
 internal class OnImageRequestHandler : IntentHandler<State, Message, Action, Label, Intent.OnImageRequest> {
 
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(event: Intent.OnImageRequest) {
-        if (!state.isReading) {
+        if (!state.isReading && !state.isPickerOpen) {
             dispatch(Message.PickerRequested)
         }
     }

@@ -77,12 +77,16 @@ object AccountsPage {
     private val cameraOffSettingsButton = hasTestTag(AccountsTags.CAMERA_OFF_SETTINGS_BUTTON)
 
     @OptIn(ExperimentalTestApi::class)
-    fun ComposeUiTest.setContent(component: AccountsComponent) {
+    fun ComposeUiTest.setContent(
+        component: AccountsComponent,
+        onImagePickerLaunch: () -> Unit = {},
+    ) {
         setContent {
             FlatbirdTheme {
                 AccountsUi(
                     component = component,
                     modifier = Modifier.fillMaxSize(),
+                    rememberImagePicker = { onImagePickerLaunch },
                 )
             }
         }

@@ -323,4 +323,61 @@ internal class DefaultAccountsComponentImageTest {
 
             assertFalse(isMenuOpen)
         }
+
+    @Test
+    fun `add menu stays closed while an image is being read`() =
+        runTest(testDispatcher) {
+            val dependencies = FakeAccountsAppDependencies(
+                mainDispatcher = testDispatcher,
+                computationDispatcher = testDispatcher,
+            )
+            dependencies.qrImageReader.result = QrImageReadResult.NoCode
+            dependencies.qrImageReader.gate = CompletableDeferred()
+            val sut = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = dependencies,
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
+            sut.state.collectCurrentOnBackground()
+
+            sut.onImagePicked(FakePickedImage())
+            runCurrent()
+            sut.onNewAccountClick()
+            runCurrent()
+            val isOpen = sut.state.value.isAddMenuOpen
+
+            assertFalse(isOpen)
+        }
+
+    @Test
+    fun `second request waits until the open picker answers`() =
+        runTest(testDispatcher) {
+            val sut = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        mainDispatcher = testDispatcher,
+                        computationDispatcher = testDispatcher,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
+            sut.state.collectCurrentOnBackground()
+            sut.onChooseImageClick()
+            runCurrent()
+            sut.onImageLaunch()
+            runCurrent()
+
+            sut.onChooseImageClick()
+            runCurrent()
+            val isRequestedWhileOpen = sut.state.value.isImagePickerRequested
+            sut.onImagePicked(null)
+            sut.onChooseImageClick()
+            runCurrent()
+            val isRequestedAfterAnswer = sut.state.value.isImagePickerRequested
+
+            assertEquals(false to true, isRequestedWhileOpen to isRequestedAfterAnswer)
+        }
 }

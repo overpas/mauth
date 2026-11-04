@@ -14,9 +14,9 @@ internal object AccountImageStore {
         when (message) {
             Message.PickerRequested -> copy(isPickerRequested = true)
 
-            Message.PickerLaunched -> copy(isPickerRequested = false)
+            Message.PickerLaunched -> copy(isPickerRequested = false, isPickerOpen = true)
 
-            Message.PickerAnswered -> copy(isPickerRequested = false)
+            Message.PickerAnswered -> copy(isPickerRequested = false, isPickerOpen = false)
 
             is Message.ReadingStarted -> copy(isReading = true, readingId = message.id, problem = null)
 
@@ -81,6 +81,7 @@ internal object AccountImageStore {
 
     internal data class State(
         val isPickerRequested: Boolean = false,
+        val isPickerOpen: Boolean = false,
         val isReading: Boolean = false,
         val isReadingShown: Boolean = false,
         val readingId: Int = 0,

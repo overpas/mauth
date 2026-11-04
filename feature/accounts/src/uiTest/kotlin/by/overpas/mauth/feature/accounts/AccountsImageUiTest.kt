@@ -1,6 +1,7 @@
 package by.overpas.mauth.feature.accounts
 
 import androidx.compose.ui.test.ExperimentalTestApi
+import by.overpas.mauth.core.design.theme.FlatbirdTheme
 import by.overpas.mauth.core.otp.HashingAlgorithm
 import by.overpas.mauth.core.otp.OtpInfo
 import by.overpas.mauth.core.otp.Secret
@@ -8,7 +9,9 @@ import by.overpas.mauth.core.otp.TotpConfig
 import by.overpas.mauth.core.qrimage.QrImageReadResult
 import by.overpas.mauth.core.ui.test.ComposeUiTestBase
 import by.overpas.mauth.feature.accounts.di.AccountsGraph
+import by.overpas.mauth.feature.accounts.notification.AccountsNotification
 import by.overpas.mauth.feature.accounts.ui.AccountsPage
+import by.overpas.mauth.feature.accounts.ui.AccountsToast
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.lifecycle.Lifecycle
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
@@ -170,6 +173,25 @@ class AccountsImageUiTest : ComposeUiTestBase() {
                 clickAddMenuImageItem()
 
                 assertAddMenuImageItemDoesNotExist()
+            }
+        }
+
+    @Test
+    fun imageMenuItemClickLaunchesThePickerOnce() =
+        runUltronUiTest {
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(dependencies = FakeAccountsAppDependencies(), rootDependencies = FakeAccountsRootDependencies())
+                .componentFactory
+                .create(componentContext)
+            val launches = mutableListOf<Unit>()
+
+            with(AccountsPage) {
+                setContent(component, onImagePickerLaunch = { launches.add(Unit) })
+                clickAddButton()
+
+                clickAddMenuImageItem()
+
+                waitUntil { launches.size == 1 && !component.state.value.isImagePickerRequested }
             }
         }
 
@@ -452,5 +474,17 @@ class AccountsImageUiTest : ComposeUiTestBase() {
 
                 assertImageProblemDoesNotExist()
             }
+        }
+
+    @Test
+    fun notificationTakesTheOnlyToastWhileTheImageIsRead() =
+        runUltronUiTest {
+            setContent {
+                FlatbirdTheme {
+                    AccountsToast(notification = AccountsNotification.EditComingSoon, isImageReadingShown = true)
+                }
+            }
+
+            AccountsPage.assertToastTextEquals("Editing accounts is coming soon")
         }
 }

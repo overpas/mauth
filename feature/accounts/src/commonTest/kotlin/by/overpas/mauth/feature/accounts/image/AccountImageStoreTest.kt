@@ -30,9 +30,9 @@ class AccountImageStoreTest {
     }
 
     @Test
-    fun `picker launch clears the request`() {
+    fun `picker launch clears the request and opens the picker`() {
         val state = State(isPickerRequested = true)
-        val expected = State(isPickerRequested = false)
+        val expected = State(isPickerRequested = false, isPickerOpen = true)
 
         val actual = sut(state, Message.PickerLaunched)
 

@@ -33,6 +33,8 @@ import by.overpas.mauth.core.design.ic_check
 import by.overpas.mauth.core.design.theme.Dimens
 import by.overpas.mauth.core.design.theme.FlatbirdTheme
 
+internal const val TOAST_PROGRESS_TAG = "flatbird-toast-progress"
+
 private val EnterOffset = 8.dp
 private val ExitOffset = 4.dp
 
@@ -95,7 +97,7 @@ fun FlatbirdToast(
         ) {
             when (shown.icon) {
                 FlatbirdToastIcon.Check -> FlatbirdIcon(icon = Res.drawable.ic_check, tone = FlatbirdTone.Default)
-                FlatbirdToastIcon.Progress -> FlatbirdSpinner()
+                FlatbirdToastIcon.Progress -> FlatbirdSpinner(modifier = Modifier.testTag(TOAST_PROGRESS_TAG))
             }
             FlatbirdText(text = shown.text, style = FlatbirdTheme.typography.button)
         }

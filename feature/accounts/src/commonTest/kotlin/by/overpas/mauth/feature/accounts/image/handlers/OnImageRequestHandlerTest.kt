@@ -43,4 +43,16 @@ class OnImageRequestHandlerTest {
 
             assertEquals(expected, actual)
         }
+
+    @Test
+    fun `picker is not requested while the picker is open`() =
+        with(testSafeCoroutineExecutorScope) {
+            stateFlow.value = State(isPickerOpen = true)
+            val expected = emptyList<Message>()
+
+            sut.runWith(Intent.OnImageRequest)
+            val actual = dispatchedMessages
+
+            assertEquals(expected, actual)
+        }
 }

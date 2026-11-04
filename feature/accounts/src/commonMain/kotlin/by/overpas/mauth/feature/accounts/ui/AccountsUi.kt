@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -27,6 +28,7 @@ import by.overpas.mauth.core.design.ui.CollapsingTitleScaffold
 import by.overpas.mauth.core.design.ui.FlatbirdScreen
 import by.overpas.mauth.core.design.ui.FloatingActionButtonDefaults
 import by.overpas.mauth.core.design.ui.SearchField
+import by.overpas.mauth.core.qrimage.PickedImage
 import by.overpas.mauth.core.qrimage.rememberQrImagePicker
 import by.overpas.mauth.core.strings.Res
 import by.overpas.mauth.core.strings.accounts_search_clear_description
@@ -44,6 +46,9 @@ import org.jetbrains.compose.resources.stringResource
 fun AccountsUi(
     component: AccountsComponent,
     modifier: Modifier = Modifier,
+    rememberImagePicker: @Composable (onResult: (PickedImage?) -> Unit) -> () -> Unit = { onResult ->
+        rememberQrImagePicker(onResult)
+    },
 ) {
     val state by component.state.collectAsStateWithLifecycle()
     val requestCameraAccess = rememberCameraAccessRequest(onResult = component::onCameraAccessResult)
@@ -52,7 +57,10 @@ fun AccountsUi(
             requestCameraAccess()
         }
     }
-    val requestImage = rememberQrImagePicker(onResult = component::onImagePicked)
+    val requestImage = rememberImagePicker(component::onImagePicked)
+    DisposableEffect(component) {
+        onDispose { component.onImagePicked(null) }
+    }
     LaunchedEffect(state.isImagePickerRequested) {
         if (state.isImagePickerRequested) {
             requestImage()

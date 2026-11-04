@@ -11,6 +11,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(projects.core.design)
+            implementation(projects.core.qrImage)
             implementation(projects.core.uiTest)
             implementation(projects.feature.accounts)
             implementation(projects.feature.accounts.tags)
