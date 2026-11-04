@@ -154,6 +154,10 @@ first time, and Escape acts as back on desktop.
 - `.claude/skills/code-conventions/references/architecture.md` (module tree)
 - `docs/decisions/0020-qr-image-module.md` and `docs/features/add-account-from-image/tech-design.md`
   (the iOS CIDetector fallback, recorded by the user decision before the second run)
+- `docs/decisions/0021-otp-db-insert-if-new-secret.md`, `docs/features/add-account-from-image/business-spec.md`
+  and the tech design again (the review decisions on errors, the save query and the save error sheet)
+- `.claude/skills/code-conventions/references/coding.md` (prefer result types to thrown exceptions)
+- `config/detekt/*` (detekt rules 0.8.0 with `CatchWithoutResultType`)
 
 ## Demo
 
