@@ -692,6 +692,9 @@ intellij-kotlin-style-issues:
   VerboseNullabilityAndEmptiness:
     active: true
 overpas-architecture:
+  CatchWithoutResultType:
+    active: true
+    severity: 'error'
   HiddenAbstraction:
     active: true
   LowCohesion:
