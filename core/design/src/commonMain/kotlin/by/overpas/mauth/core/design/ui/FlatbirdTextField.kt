@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -41,11 +42,14 @@ fun FlatbirdTextField(
     hint: String? = null,
     error: String? = null,
     imeAction: ImeAction = ImeAction.Next,
+    normalizeInput: (String) -> String? = { input -> input },
     content: (@Composable () -> Unit)? = null,
 ) {
     val colors = FlatbirdTheme.colors
     val shape = FlatbirdTheme.shapes.medium
     var isFocused by remember { mutableStateOf(false) }
+    val fieldText = remember { FieldText(value) }
+    LaunchedEffect(value) { fieldText.onValue(value) }
     val borderColor = when {
         error != null -> colors.error
         isFocused -> colors.ink
@@ -68,8 +72,13 @@ fun FlatbirdTextField(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             BasicTextField(
-                value = value,
-                onValueChange = onValueChange,
+                value = fieldText.text,
+                onValueChange = { input ->
+                    normalizeInput(input)?.let { text ->
+                        fieldText.onInput(text)
+                        onValueChange(text)
+                    }
+                },
                 modifier = Modifier
                     .weight(1f)
                     .padding(vertical = kind.verticalPadding)
@@ -94,7 +103,7 @@ fun FlatbirdTextField(
                         modifier = Modifier.fillMaxWidth(),
                         contentAlignment = kind.alignment,
                     ) {
-                        if (value.isEmpty() && placeholder != null) {
+                        if (fieldText.text.isEmpty() && placeholder != null) {
                             FlatbirdText(text = placeholder, tone = FlatbirdTone.Muted, maxLines = kind.lines)
                         }
                         innerTextField()

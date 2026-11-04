@@ -297,4 +297,44 @@ class FlatbirdTextFieldTest : ComposeUiTestBase() {
 
             hasTestTag("field").assertTextEquals("z")
         }
+
+    @Test
+    fun rejectedInputLeavesTheText() =
+        runUltronUiTest {
+            setContent {
+                FlatbirdTheme {
+                    FlatbirdTextField(
+                        value = "old",
+                        onValueChange = {},
+                        label = "Issuer",
+                        fieldTag = "field",
+                        normalizeInput = { null },
+                    )
+                }
+            }
+
+            hasTestTag("field").replaceText("new")
+
+            hasTestTag("field").assertTextEquals("old")
+        }
+
+    @Test
+    fun normalizedInputIsDisplayed() =
+        runUltronUiTest {
+            setContent {
+                FlatbirdTheme {
+                    FlatbirdTextField(
+                        value = "7",
+                        onValueChange = {},
+                        label = "Counter",
+                        fieldTag = "field",
+                        normalizeInput = { input -> input.trimStart('0') },
+                    )
+                }
+            }
+
+            hasTestTag("field").replaceText("05")
+
+            hasTestTag("field").assertTextEquals("5")
+        }
 }

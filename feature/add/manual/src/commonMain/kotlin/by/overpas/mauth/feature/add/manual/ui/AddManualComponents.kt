@@ -398,5 +398,11 @@ internal fun CounterField(
         kind = FlatbirdTextFieldKind.Number,
         placeholder = stringResource(Res.string.add_manual_counter_placeholder),
         imeAction = ImeAction.Done,
+        normalizeInput = { input ->
+            when (val sanitized = CounterInputSanitizer.sanitize(input)) {
+                is CounterInput.Accepted -> sanitized.counter.toString()
+                CounterInput.Discarded -> null
+            }
+        },
     )
 }
