@@ -15,8 +15,9 @@ internal class OnImagePickedHandler : IntentHandler<State, Message, Action, Labe
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(event: Intent.OnImagePicked) {
         dispatch(Message.PickerAnswered)
         event.image?.let { image ->
-            dispatch(Message.ReadingStarted)
-            forward(Action.ShowReading)
+            val readingId = state.readingId + 1
+            dispatch(Message.ReadingStarted(readingId))
+            forward(Action.ShowReading(readingId))
             forward(Action.Read(image))
         }
     }

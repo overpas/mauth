@@ -25,6 +25,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -236,6 +237,38 @@ internal class DefaultAccountsComponentImageTest {
 
             sut.onImagePicked(FakePickedImage())
             advanceTimeBy(1.seconds)
+            val isShown = sut.state.value.isImageReadingShown
+
+            assertFalse(isShown)
+        }
+
+    @Test
+    fun `second reading is not shown by the timer of the first one`() =
+        runTest(testDispatcher) {
+            val dependencies = FakeAccountsAppDependencies(
+                mainDispatcher = testDispatcher,
+                computationDispatcher = testDispatcher,
+            )
+            val firstGate = CompletableDeferred<Unit>()
+            val secondGate = CompletableDeferred<Unit>()
+            dependencies.qrImageReader.result = QrImageReadResult.NoCode
+            dependencies.qrImageReader.gate = firstGate
+            val sut = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = dependencies,
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
+            sut.state.collectCurrentOnBackground()
+
+            sut.onImagePicked(FakePickedImage())
+            advanceTimeBy(200.milliseconds)
+            firstGate.complete(Unit)
+            runCurrent()
+            dependencies.qrImageReader.gate = secondGate
+            sut.onImagePicked(FakePickedImage())
+            advanceTimeBy(200.milliseconds)
             val isShown = sut.state.value.isImageReadingShown
 
             assertFalse(isShown)

@@ -32,19 +32,19 @@ class AccountImageStoreTest {
     @Test
     fun `reading start clears the old problem`() {
         val state = State(problem = ImageProblem.NoCode)
-        val expected = State(isReading = true, problem = null)
+        val expected = State(isReading = true, readingId = 1, problem = null)
 
-        val actual = sut(state, Message.ReadingStarted)
+        val actual = sut(state, Message.ReadingStarted(1))
 
         assertEquals(expected, actual)
     }
 
     @Test
     fun `reading is shown while it lasts`() {
-        val state = State(isReading = true)
-        val expected = State(isReading = true, isReadingShown = true)
+        val state = State(isReading = true, readingId = 2)
+        val expected = State(isReading = true, isReadingShown = true, readingId = 2)
 
-        val actual = sut(state, Message.ReadingShown)
+        val actual = sut(state, Message.ReadingShown(2))
 
         assertEquals(expected, actual)
     }
@@ -54,7 +54,17 @@ class AccountImageStoreTest {
         val state = State(isReading = false)
         val expected = State(isReading = false, isReadingShown = false)
 
-        val actual = sut(state, Message.ReadingShown)
+        val actual = sut(state, Message.ReadingShown(0))
+
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `reading is not shown by the timer of an older reading`() {
+        val state = State(isReading = true, readingId = 2)
+        val expected = State(isReading = true, isReadingShown = false, readingId = 2)
+
+        val actual = sut(state, Message.ReadingShown(1))
 
         assertEquals(expected, actual)
     }

@@ -46,7 +46,7 @@ class OnImagePickedHandlerTest {
     @Test
     fun `picked image starts the reading`() =
         with(testSafeCoroutineExecutorScope) {
-            val expected = listOf(Message.PickerAnswered, Message.ReadingStarted)
+            val expected = listOf(Message.PickerAnswered, Message.ReadingStarted(1))
 
             sut.runWith(Intent.OnImagePicked(image = FakePickedImage()))
             val actual = dispatchedMessages
@@ -58,7 +58,7 @@ class OnImagePickedHandlerTest {
     fun `picked image is read and its reading is shown later`() =
         with(testSafeCoroutineExecutorScope) {
             val image = FakePickedImage()
-            val expected = listOf(Action.ShowReading, Action.Read(image))
+            val expected = listOf(Action.ShowReading(1), Action.Read(image))
 
             sut.runWith(Intent.OnImagePicked(image = image))
             val actual = forwardedActions

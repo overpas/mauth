@@ -19,7 +19,7 @@ internal class ShowReadingHandler : ActionHandler<State, Message, Action, Label,
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(event: Action.ShowReading) {
         launch {
             delay(READING_SHOWN_DELAY)
-            safeDispatch(Message.ReadingShown)
+            safeDispatch(Message.ReadingShown(event.id))
         }
     }
 }

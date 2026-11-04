@@ -14,8 +14,9 @@ internal object AccountImageStore {
         when (message) {
             Message.PickerRequested -> copy(isPickerRequested = true)
             Message.PickerAnswered -> copy(isPickerRequested = false)
-            Message.ReadingStarted -> copy(isReading = true, problem = null)
-            Message.ReadingShown -> if (isReading) copy(isReadingShown = true) else this
+            is Message.ReadingStarted -> copy(isReading = true, readingId = message.id, problem = null)
+            is Message.ReadingShown ->
+                if (isReading && message.id == readingId) copy(isReadingShown = true) else this
             Message.ReadingFinished -> copy(isReading = false, isReadingShown = false)
             is Message.ReadingFailed -> copy(isReading = false, isReadingShown = false, problem = message.problem)
             Message.ProblemCleared -> copy(problem = null)
@@ -41,7 +42,7 @@ internal object AccountImageStore {
 
         data class Save(val account: OtpAuthUriResult.Account) : Action
 
-        data object ShowReading : Action
+        data class ShowReading(val id: Int) : Action
     }
 
     internal sealed interface Message {
@@ -50,9 +51,9 @@ internal object AccountImageStore {
 
         data object PickerAnswered : Message
 
-        data object ReadingStarted : Message
+        data class ReadingStarted(val id: Int) : Message
 
-        data object ReadingShown : Message
+        data class ReadingShown(val id: Int) : Message
 
         data object ReadingFinished : Message
 
@@ -70,6 +71,7 @@ internal object AccountImageStore {
         val isPickerRequested: Boolean = false,
         val isReading: Boolean = false,
         val isReadingShown: Boolean = false,
+        val readingId: Int = 0,
         val problem: ImageProblem? = null,
     )
 

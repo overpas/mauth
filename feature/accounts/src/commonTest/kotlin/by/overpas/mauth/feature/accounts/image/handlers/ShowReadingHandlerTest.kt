@@ -25,9 +25,9 @@ class ShowReadingHandlerTest {
     fun `reading is shown after 300 ms`() =
         runTest(testDispatcher) {
             with(testSafeCoroutineExecutorScope) {
-                val expected = listOf(Message.ReadingShown)
+                val expected = listOf(Message.ReadingShown(1))
 
-                sut.runWith(Action.ShowReading)
+                sut.runWith(Action.ShowReading(1))
                 testScheduler.advanceTimeBy(301L)
                 testScheduler.runCurrent()
                 val actual = dispatchedMessages
@@ -42,7 +42,7 @@ class ShowReadingHandlerTest {
             with(testSafeCoroutineExecutorScope) {
                 val expected = emptyList<Message>()
 
-                sut.runWith(Action.ShowReading)
+                sut.runWith(Action.ShowReading(1))
                 testScheduler.advanceTimeBy(299L)
                 testScheduler.runCurrent()
                 val actual = dispatchedMessages
