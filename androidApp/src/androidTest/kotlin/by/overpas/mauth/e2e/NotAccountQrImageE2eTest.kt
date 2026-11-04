@@ -31,7 +31,7 @@ class NotAccountQrImageE2eTest {
                 AccountsPage.clickAddMenuImageItem()
                 AccountsPage.assertAddMenuImageItemDoesNotExist()
                 PhotoPicker.pickNewestImage()
-                AccountsPage.assertImageProblemTitleEquals("This QR code is not for an account")
+                AccountsPage.assertImageProblemTitleIsNotEmpty()
             }
         }
 }

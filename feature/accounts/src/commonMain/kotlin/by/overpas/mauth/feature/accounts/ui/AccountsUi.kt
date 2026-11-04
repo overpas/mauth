@@ -56,6 +56,7 @@ fun AccountsUi(
     LaunchedEffect(state.isImagePickerRequested) {
         if (state.isImagePickerRequested) {
             requestImage()
+            component.onImageLaunch()
         }
     }
     AccountsContent(
@@ -179,7 +180,7 @@ private fun AccountsContent(
                     Spacer(modifier = Modifier.height(FloatingActionButtonDefaults.contentClearance))
                     Spacer(modifier = Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
                 }
-                AccountsToasts(
+                AccountsToast(
                     notification = state.notification,
                     isImageReadingShown = state.isImageReadingShown,
                     modifier = Modifier.align(Alignment.TopCenter),

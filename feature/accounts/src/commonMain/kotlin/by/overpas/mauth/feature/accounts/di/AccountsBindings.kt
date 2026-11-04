@@ -16,6 +16,7 @@ import by.overpas.mauth.feature.accounts.image.handlers.FindAccountHandler
 import by.overpas.mauth.feature.accounts.image.handlers.OnChooseAnotherClickHandler
 import by.overpas.mauth.feature.accounts.image.handlers.OnImagePickedHandler
 import by.overpas.mauth.feature.accounts.image.handlers.OnImageRequestHandler
+import by.overpas.mauth.feature.accounts.image.handlers.OnPickerLaunchHandler
 import by.overpas.mauth.feature.accounts.image.handlers.OnProblemDismissHandler
 import by.overpas.mauth.feature.accounts.image.handlers.ReadImageHandler
 import by.overpas.mauth.feature.accounts.image.handlers.SaveAccountHandler
@@ -210,6 +211,11 @@ internal interface AccountsBindings {
     @IntoMap
     @ClassKey(AccountImageStore.Intent.OnImageRequest::class)
     val OnImageRequestHandler.bind: ImageIntentHandler
+
+    @Binds
+    @IntoMap
+    @ClassKey(AccountImageStore.Intent.OnPickerLaunch::class)
+    val OnPickerLaunchHandler.bind: ImageIntentHandler
 
     @Binds
     @IntoMap

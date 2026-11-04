@@ -262,6 +262,10 @@ internal class DefaultAccountsComponent(
         addStore.accept(AccountAddStore.Intent.OnChooseImageClick)
     }
 
+    override fun onImageLaunch() {
+        imageStore.accept(AccountImageStore.Intent.OnPickerLaunch)
+    }
+
     override fun onImagePicked(image: PickedImage?) {
         imageStore.accept(AccountImageStore.Intent.OnImagePicked(image))
     }

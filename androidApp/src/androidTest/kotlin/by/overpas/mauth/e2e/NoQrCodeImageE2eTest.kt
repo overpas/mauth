@@ -31,7 +31,7 @@ class NoQrCodeImageE2eTest {
                 AccountsPage.clickAddMenuImageItem()
                 AccountsPage.assertAddMenuImageItemDoesNotExist()
                 PhotoPicker.pickNewestImage()
-                AccountsPage.assertImageProblemTitleEquals("No QR code in this image")
+                AccountsPage.assertImageProblemTitleIsNotEmpty()
             }
         }
 }

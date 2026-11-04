@@ -339,6 +339,10 @@ object AccountsPage {
         imageProblemTitle.assertTextEquals(text)
     }
 
+    fun assertImageProblemTitleIsNotEmpty() {
+        (imageProblemTitle and textIsNotEmpty()).assertExists()
+    }
+
     fun assertImageProblemMessageEquals(text: String) {
         imageProblemMessage.assertTextEquals(text)
     }

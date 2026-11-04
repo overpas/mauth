@@ -91,6 +91,30 @@ internal class DefaultAccountsComponentImageTest {
         }
 
     @Test
+    fun `picker request is answered when the picker launches`() =
+        runTest(testDispatcher) {
+            val sut = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        mainDispatcher = testDispatcher,
+                        computationDispatcher = testDispatcher,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+                .componentFactory
+                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
+            sut.state.collectCurrentOnBackground()
+            sut.onChooseImageClick()
+            runCurrent()
+
+            sut.onImageLaunch()
+            runCurrent()
+            val isRequested = sut.state.value.isImagePickerRequested
+
+            assertFalse(isRequested)
+        }
+
+    @Test
     fun `added account is marked after an image is picked`() =
         runTest(testDispatcher) {
             val dependencies = FakeAccountsAppDependencies(

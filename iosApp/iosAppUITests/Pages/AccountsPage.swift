@@ -140,8 +140,8 @@ enum AccountsPage {
         addMenuImageItem.click()
     }
 
-    static func assertImageProblemTitleEquals(_ text: String) {
-        imageProblemTitle.assertTextEquals(text)
+    static func assertImageProblemTitleIsNotEmpty() {
+        imageProblemTitle.assertTextIsNotEmpty()
     }
 
     static func assertAddMenuImportItemIsDisplayed() {

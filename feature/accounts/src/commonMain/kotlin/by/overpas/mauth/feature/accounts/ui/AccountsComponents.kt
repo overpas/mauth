@@ -79,22 +79,21 @@ internal fun SearchBarAction(
 }
 
 @Composable
-internal fun AccountsToasts(
+internal fun AccountsToast(
     notification: AccountsNotification?,
     isImageReadingShown: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    Box(modifier = modifier) {
-        FlatbirdToast(
-            text = notification?.text() ?: if (isImageReadingShown) {
-                stringResource(Res.string.accounts_image_reading_label)
-            } else {
-                null
-            },
-            modifier = Modifier.testTag(if (notification != null) AccountsTags.TOAST else AccountsTags.IMAGE_READING),
-            icon = if (notification != null) FlatbirdToastIcon.Check else FlatbirdToastIcon.Progress,
-        )
-    }
+    FlatbirdToast(
+        text = notification?.text() ?: if (isImageReadingShown) {
+            stringResource(Res.string.accounts_image_reading_label)
+        } else {
+            null
+        },
+        modifier = modifier,
+        icon = if (notification != null) FlatbirdToastIcon.Check else FlatbirdToastIcon.Progress,
+        testTag = if (notification != null) AccountsTags.TOAST else AccountsTags.IMAGE_READING,
+    )
 }
 
 @Composable

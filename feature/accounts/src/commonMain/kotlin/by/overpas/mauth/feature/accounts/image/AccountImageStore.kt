@@ -14,6 +14,8 @@ internal object AccountImageStore {
         when (message) {
             Message.PickerRequested -> copy(isPickerRequested = true)
 
+            Message.PickerLaunched -> copy(isPickerRequested = false)
+
             Message.PickerAnswered -> copy(isPickerRequested = false)
 
             is Message.ReadingStarted -> copy(isReading = true, readingId = message.id, problem = null)
@@ -32,6 +34,8 @@ internal object AccountImageStore {
     internal sealed interface Intent {
 
         data object OnImageRequest : Intent
+
+        data object OnPickerLaunch : Intent
 
         data class OnImagePicked(val image: PickedImage?) : Intent
 
@@ -54,6 +58,8 @@ internal object AccountImageStore {
     internal sealed interface Message {
 
         data object PickerRequested : Message
+
+        data object PickerLaunched : Message
 
         data object PickerAnswered : Message
 

@@ -6,6 +6,8 @@ interface AccountsPickerComponent {
 
     fun onChooseImageClick()
 
+    fun onImageLaunch()
+
     fun onImagePicked(image: PickedImage?)
 
     fun onImageProblemDismiss()

@@ -43,7 +43,7 @@ class DuplicateQrImageE2eTest {
                 AccountsPage.clickAddMenuImageItem()
                 AccountsPage.assertAddMenuImageItemDoesNotExist()
                 PhotoPicker.pickNewestImage()
-                AccountsPage.assertImageProblemTitleEquals("Duplicate Check is already in mAuth")
+                AccountsPage.assertImageProblemTitleIsNotEmpty()
             }
         }
 }

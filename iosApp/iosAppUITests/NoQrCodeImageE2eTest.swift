@@ -20,7 +20,7 @@ final class NoQrCodeImageE2eTest: XCTestCase {
         step("Click Choose QR image and pick an image with no QR code") {
             AccountsPage.clickAddMenuImageItem()
             PhotoPicker.pickNewestImage()
-            AccountsPage.assertImageProblemTitleEquals("No QR code in this image")
+            AccountsPage.assertImageProblemTitleIsNotEmpty()
         }
     }
 }

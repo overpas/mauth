@@ -158,7 +158,10 @@ class AccountsImageUiTest : ComposeUiTestBase() {
         runUltronUiTest {
             val dependencies = FakeAccountsAppDependencies()
             dependencies.qrImageReader.result = QrImageReadResult.NoCode
-            val component = createImageComponent(componentContext, dependencies)
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(dependencies = dependencies, rootDependencies = FakeAccountsRootDependencies())
+                .componentFactory
+                .create(componentContext)
 
             with(AccountsPage) {
                 setContent(component)
@@ -176,7 +179,10 @@ class AccountsImageUiTest : ComposeUiTestBase() {
             val dependencies = FakeAccountsAppDependencies()
             dependencies.qrImageReader.result = QrImageReadResult.NoCode
             dependencies.qrImageReader.gate = CompletableDeferred()
-            val component = createImageComponent(componentContext, dependencies)
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(dependencies = dependencies, rootDependencies = FakeAccountsRootDependencies())
+                .componentFactory
+                .create(componentContext)
 
             with(AccountsPage) {
                 setContent(component)
@@ -192,7 +198,10 @@ class AccountsImageUiTest : ComposeUiTestBase() {
         runUltronUiTest {
             val dependencies = FakeAccountsAppDependencies()
             dependencies.qrImageReader.result = QrImageReadResult.NoCode
-            val component = createImageComponent(componentContext, dependencies)
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(dependencies = dependencies, rootDependencies = FakeAccountsRootDependencies())
+                .componentFactory
+                .create(componentContext)
 
             with(AccountsPage) {
                 setContent(component)
@@ -206,7 +215,10 @@ class AccountsImageUiTest : ComposeUiTestBase() {
         runUltronUiTest {
             val dependencies = FakeAccountsAppDependencies()
             dependencies.qrImageReader.result = QrImageReadResult.NoCode
-            val component = createImageComponent(componentContext, dependencies)
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(dependencies = dependencies, rootDependencies = FakeAccountsRootDependencies())
+                .componentFactory
+                .create(componentContext)
 
             with(AccountsPage) {
                 setContent(component)
@@ -221,7 +233,10 @@ class AccountsImageUiTest : ComposeUiTestBase() {
         runUltronUiTest {
             val dependencies = FakeAccountsAppDependencies()
             dependencies.qrImageReader.result = QrImageReadResult.Codes(listOf("https://example.com"))
-            val component = createImageComponent(componentContext, dependencies)
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(dependencies = dependencies, rootDependencies = FakeAccountsRootDependencies())
+                .componentFactory
+                .create(componentContext)
 
             with(AccountsPage) {
                 setContent(component)
@@ -236,7 +251,10 @@ class AccountsImageUiTest : ComposeUiTestBase() {
         runUltronUiTest {
             val dependencies = FakeAccountsAppDependencies()
             dependencies.qrImageReader.result = QrImageReadResult.Unreadable
-            val component = createImageComponent(componentContext, dependencies)
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(dependencies = dependencies, rootDependencies = FakeAccountsRootDependencies())
+                .componentFactory
+                .create(componentContext)
 
             with(AccountsPage) {
                 setContent(component)
@@ -251,7 +269,10 @@ class AccountsImageUiTest : ComposeUiTestBase() {
         runUltronUiTest {
             val dependencies = FakeAccountsAppDependencies()
             dependencies.qrImageReader.result = QrImageReadResult.NoCode
-            val component = createImageComponent(componentContext, dependencies)
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(dependencies = dependencies, rootDependencies = FakeAccountsRootDependencies())
+                .componentFactory
+                .create(componentContext)
 
             with(AccountsPage) {
                 setContent(component)
@@ -269,7 +290,10 @@ class AccountsImageUiTest : ComposeUiTestBase() {
         runUltronUiTest {
             val dependencies = FakeAccountsAppDependencies()
             dependencies.qrImageReader.result = QrImageReadResult.NoCode
-            val component = createImageComponent(componentContext, dependencies)
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(dependencies = dependencies, rootDependencies = FakeAccountsRootDependencies())
+                .componentFactory
+                .create(componentContext)
 
             with(AccountsPage) {
                 setContent(component)
@@ -284,7 +308,10 @@ class AccountsImageUiTest : ComposeUiTestBase() {
         runUltronUiTest {
             val dependencies = FakeAccountsAppDependencies(otpDb = FakeOtpDb(listOf(existingAccount)))
             dependencies.qrImageReader.result = QrImageReadResult.Codes(listOf(githubText))
-            val component = createImageComponent(componentContext, dependencies)
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(dependencies = dependencies, rootDependencies = FakeAccountsRootDependencies())
+                .componentFactory
+                .create(componentContext)
 
             with(AccountsPage) {
                 setContent(component)
@@ -299,7 +326,10 @@ class AccountsImageUiTest : ComposeUiTestBase() {
         runUltronUiTest {
             val dependencies = FakeAccountsAppDependencies(otpDb = FakeOtpDb(listOf(existingNameOnlyAccount)))
             dependencies.qrImageReader.result = QrImageReadResult.Codes(listOf(nameOnlyText))
-            val component = createImageComponent(componentContext, dependencies)
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(dependencies = dependencies, rootDependencies = FakeAccountsRootDependencies())
+                .componentFactory
+                .create(componentContext)
 
             with(AccountsPage) {
                 setContent(component)
@@ -314,7 +344,10 @@ class AccountsImageUiTest : ComposeUiTestBase() {
         runUltronUiTest {
             val dependencies = FakeAccountsAppDependencies(otpDb = FakeOtpDb(listOf(existingAccount)))
             dependencies.qrImageReader.result = QrImageReadResult.Codes(listOf(githubText))
-            val component = createImageComponent(componentContext, dependencies)
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(dependencies = dependencies, rootDependencies = FakeAccountsRootDependencies())
+                .componentFactory
+                .create(componentContext)
 
             with(AccountsPage) {
                 setContent(component)
@@ -331,7 +364,10 @@ class AccountsImageUiTest : ComposeUiTestBase() {
         runUltronUiTest {
             val dependencies = FakeAccountsAppDependencies(otpDb = FakeOtpDb(listOf(existingNameOnlyAccount)))
             dependencies.qrImageReader.result = QrImageReadResult.Codes(listOf(nameOnlyText))
-            val component = createImageComponent(componentContext, dependencies)
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(dependencies = dependencies, rootDependencies = FakeAccountsRootDependencies())
+                .componentFactory
+                .create(componentContext)
 
             with(AccountsPage) {
                 setContent(component)
@@ -346,7 +382,10 @@ class AccountsImageUiTest : ComposeUiTestBase() {
         runUltronUiTest {
             val dependencies = FakeAccountsAppDependencies(otpDb = FakeOtpDb(listOf(existingAccount)))
             dependencies.qrImageReader.result = QrImageReadResult.Codes(listOf(githubText))
-            val component = createImageComponent(componentContext, dependencies)
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(dependencies = dependencies, rootDependencies = FakeAccountsRootDependencies())
+                .componentFactory
+                .create(componentContext)
 
             with(AccountsPage) {
                 setContent(component)
@@ -361,7 +400,10 @@ class AccountsImageUiTest : ComposeUiTestBase() {
         runUltronUiTest {
             val dependencies = FakeAccountsAppDependencies()
             dependencies.qrImageReader.result = QrImageReadResult.NoCode
-            val component = createImageComponent(componentContext, dependencies)
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(dependencies = dependencies, rootDependencies = FakeAccountsRootDependencies())
+                .componentFactory
+                .create(componentContext)
 
             with(AccountsPage) {
                 setContent(component)
@@ -375,7 +417,10 @@ class AccountsImageUiTest : ComposeUiTestBase() {
         runUltronUiTest {
             val dependencies = FakeAccountsAppDependencies()
             dependencies.qrImageReader.result = QrImageReadResult.NoCode
-            val component = createImageComponent(componentContext, dependencies)
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(dependencies = dependencies, rootDependencies = FakeAccountsRootDependencies())
+                .componentFactory
+                .create(componentContext)
 
             with(AccountsPage) {
                 setContent(component)
@@ -393,7 +438,10 @@ class AccountsImageUiTest : ComposeUiTestBase() {
         runUltronUiTest {
             val dependencies = FakeAccountsAppDependencies()
             dependencies.qrImageReader.result = QrImageReadResult.NoCode
-            val component = createImageComponent(componentContext, dependencies)
+            val component = createGraphFactory<AccountsGraph.Factory>()
+                .create(dependencies = dependencies, rootDependencies = FakeAccountsRootDependencies())
+                .componentFactory
+                .create(componentContext)
 
             with(AccountsPage) {
                 setContent(component)

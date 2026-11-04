@@ -58,6 +58,9 @@ internal class FakeAccountsComponent : AccountsComponent {
     override fun onChooseImageClick() =
         Unit
 
+    override fun onImageLaunch() =
+        Unit
+
     override fun onImagePicked(image: PickedImage?) =
         Unit
 

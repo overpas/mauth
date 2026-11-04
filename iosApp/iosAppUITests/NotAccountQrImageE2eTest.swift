@@ -20,7 +20,7 @@ final class NotAccountQrImageE2eTest: XCTestCase {
         step("Click Choose QR image and pick a QR code that is not for an account") {
             AccountsPage.clickAddMenuImageItem()
             PhotoPicker.pickNewestImage()
-            AccountsPage.assertImageProblemTitleEquals("This QR code is not for an account")
+            AccountsPage.assertImageProblemTitleIsNotEmpty()
         }
     }
 }

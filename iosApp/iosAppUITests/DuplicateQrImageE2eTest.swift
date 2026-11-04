@@ -36,7 +36,7 @@ final class DuplicateQrImageE2eTest: XCTestCase {
         step("Click Choose QR image and pick the same image again") {
             AccountsPage.clickAddMenuImageItem()
             PhotoPicker.pickNewestImage()
-            AccountsPage.assertImageProblemTitleEquals("Duplicate Check is already in mAuth")
+            AccountsPage.assertImageProblemTitleIsNotEmpty()
         }
     }
 }

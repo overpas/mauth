@@ -22,13 +22,6 @@ kotlin {
                 implementation(libs.androidx.activity.compose)
             }
         }
-        jvmMain {
-            dependsOn(zxingMain)
-            dependencies {
-                implementation(compose.desktop.currentOs)
-                implementation(libs.filekit.dialogs.compose)
-            }
-        }
         commonMain.dependencies {
             implementation(projects.core.arch)
 
@@ -38,6 +31,13 @@ kotlin {
         commonTest.dependencies {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
+        }
+        jvmMain {
+            dependsOn(zxingMain)
+            dependencies {
+                implementation(compose.desktop.currentOs)
+                implementation(libs.filekit.dialogs.compose)
+            }
         }
     }
 }

@@ -30,6 +30,16 @@ class AccountImageStoreTest {
     }
 
     @Test
+    fun `picker launch clears the request`() {
+        val state = State(isPickerRequested = true)
+        val expected = State(isPickerRequested = false)
+
+        val actual = sut(state, Message.PickerLaunched)
+
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `reading start clears the old problem`() {
         val state = State(problem = ImageProblem.NoCode)
         val expected = State(isReading = true, readingId = 1, problem = null)
