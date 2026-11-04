@@ -5,8 +5,6 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 
-private const val MAX_SIDE = 2048
-
 internal fun ContentResolver.decodeSampledBitmap(uri: Uri): Bitmap? {
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
     runCatching {
@@ -22,7 +20,7 @@ internal fun ContentResolver.decodeSampledBitmap(uri: Uri): Bitmap? {
 
 private fun sampleSize(longestSide: Int): Int {
     var sampleSize = 1
-    while (longestSide / sampleSize > MAX_SIDE) {
+    while (longestSide / sampleSize > MAX_IMAGE_SIDE) {
         sampleSize *= 2
     }
     return sampleSize

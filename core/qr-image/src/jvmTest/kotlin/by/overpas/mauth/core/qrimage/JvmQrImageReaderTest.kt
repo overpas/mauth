@@ -27,6 +27,17 @@ class JvmQrImageReaderTest {
         }
 
     @Test
+    fun `png larger than the limit with a qr code is read`() =
+        runTest(testDispatcher) {
+            val image = JvmPickedImage(PlatformFile(File(javaClass.getResource("/large-qr.png")!!.toURI())))
+            val expected = QrImageReadResult.Codes(listOf("otpauth://totp/GitHub:octocat?secret=JBSWY3DPEHPK3PXP"))
+
+            val actual = sut.read(image)
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
     fun `webp with a qr code is read`() =
         runTest(testDispatcher) {
             val image = JvmPickedImage(PlatformFile(File(javaClass.getResource("/otpauth-qr.webp")!!.toURI())))

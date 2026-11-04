@@ -6,6 +6,7 @@ import org.jetbrains.skia.ColorAlphaType
 import org.jetbrains.skia.ColorType
 import org.jetbrains.skia.Image
 import org.jetbrains.skia.ImageInfo
+import org.jetbrains.skia.SamplingMode
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
@@ -15,23 +16,32 @@ internal class SkiaImageDecoder(private val decoder: ZxingQrDecoder) {
     fun decode(bytes: ByteArray): QrImageReadResult =
         runCatching {
             Image.makeFromEncoded(bytes).use { image ->
-                decoder.decode(image.pixels(), image.width, image.height)
+                val target = ImageSize(image.width, image.height).fitted()
+                decoder.decode(image.pixels(target), target.width, target.height)
             }
         }.getOrDefault(QrImageReadResult.Unreadable)
 
-    private fun Image.pixels(): IntArray {
+    private fun Image.pixels(target: ImageSize): IntArray {
         val info = ImageInfo(
-            width = width,
-            height = height,
+            width = target.width,
+            height = target.height,
             colorType = ColorType.BGRA_8888,
             alphaType = ColorAlphaType.UNPREMUL,
         )
         val raw = Bitmap().use { bitmap ->
             bitmap.allocPixels(info)
-            readPixels(bitmap)
+            if (target.width == width && target.height == height) {
+                readPixels(bitmap)
+            } else {
+                require(
+                    bitmap.peekPixels()?.use { pixmap -> scalePixels(pixmap, SamplingMode.LINEAR, false) } == true,
+                ) {
+                    "pixels are not scalable"
+                }
+            }
             requireNotNull(bitmap.readPixels(info)) { "pixels are not readable" }
         }
-        return IntArray(width * height).also { pixels ->
+        return IntArray(target.width * target.height).also { pixels ->
             ByteBuffer.wrap(raw).order(ByteOrder.LITTLE_ENDIAN).asIntBuffer().get(pixels)
         }
     }
