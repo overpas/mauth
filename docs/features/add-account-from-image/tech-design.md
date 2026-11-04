@@ -24,8 +24,8 @@ row from `AccountsNotification.AccountAdded(id)`. Gallery test tools exist for A
   - Android: `PickVisualMedia(ImageOnly)`; the reader opens the `Uri` through `ContentResolver`,
     decodes with `BitmapFactory` and `inSampleSize` (longest side up to 2048 px), and reads the codes
     with ZXing `QRCodeMultiReader` and `TRY_HARDER` on an `RGBLuminanceSource`.
-  - iOS: `PHPickerViewController` (images, one item), presented from the root view controller of
-    the key window, with a delegate that the composable keeps alive; the reader uses Vision
+  - iOS: `PHPickerViewController` (images, one item), presented from the view controller that
+    hosts the Compose UI, with a delegate that the composable keeps alive; the reader uses Vision
     `VNDetectBarcodesRequest` with the QR symbology on a `CGImage` thumbnail from ImageIO with the
     longest side up to 2048 px, and
     `CIDetector` with the QR type when Vision fails or finds no code.

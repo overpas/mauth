@@ -27,8 +27,8 @@ first time, and Escape acts as back on desktop.
   - Android: `PickVisualMedia(ImageOnly)` launcher; reader opens the `Uri` through `ContentResolver`,
     decodes with `BitmapFactory` and `inSampleSize` (longest side ≤ 2048 px), and reads QR codes with
     ZXing `QRCodeMultiReader` (`TRY_HARDER`) on an `RGBLuminanceSource`.
-  - iOS: `PHPickerViewController` (images, one item) presented from the key window's root view
-    controller, delegate kept alive by the composable; image data through the item provider; reader
+  - iOS: `PHPickerViewController` (images, one item) presented from the view controller that hosts
+    the Compose UI, delegate kept alive by the composable; image data through the item provider; reader
     uses Vision `VNDetectBarcodesRequest` (QR symbology) on the `CGImage` of `UIImage(data:)`, and
     `CIDetector` (QR type) when Vision fails or finds no code.
   - Desktop: FileKit (`io.github.vinceglb:filekit-dialogs-compose` 0.15.0, in `jvmMain` only)

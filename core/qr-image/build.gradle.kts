@@ -32,6 +32,9 @@ kotlin {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
         }
+        iosMain.dependencies {
+            implementation(libs.compose.ui)
+        }
         jvmMain {
             dependsOn(zxingMain)
             dependencies {
