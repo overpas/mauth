@@ -1,6 +1,9 @@
 package by.overpas.mauth.core.design.ui
 
 import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
@@ -250,5 +253,48 @@ class FlatbirdTextFieldTest : ComposeUiTestBase() {
                 ?.invoke(layouts)
 
             assertEquals("tnum", layouts.last().layoutInput.style.fontFeatureSettings)
+        }
+
+    @Test
+    fun typedTextStaysWhenAnOlderValueArrives() =
+        runUltronUiTest {
+            var value by mutableStateOf("")
+            setContent {
+                FlatbirdTheme {
+                    FlatbirdTextField(
+                        value = value,
+                        onValueChange = {},
+                        label = "Issuer",
+                        fieldTag = "field",
+                    )
+                }
+            }
+            hasTestTag("field").replaceText("a")
+            hasTestTag("field").replaceText("ab")
+
+            value = "a"
+
+            hasTestTag("field").assertTextEquals("ab")
+        }
+
+    @Test
+    fun newValueReplacesTypedText() =
+        runUltronUiTest {
+            var value by mutableStateOf("")
+            setContent {
+                FlatbirdTheme {
+                    FlatbirdTextField(
+                        value = value,
+                        onValueChange = {},
+                        label = "Issuer",
+                        fieldTag = "field",
+                    )
+                }
+            }
+            hasTestTag("field").replaceText("a")
+
+            value = "z"
+
+            hasTestTag("field").assertTextEquals("z")
         }
 }
