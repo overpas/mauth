@@ -7,9 +7,21 @@ import by.overpas.mauth.feature.accounts.DefaultAccountsComponent
 import by.overpas.mauth.feature.accounts.add.AccountAddStore
 import by.overpas.mauth.feature.accounts.add.handlers.OnAddButtonClickHandler
 import by.overpas.mauth.feature.accounts.add.handlers.OnAddMenuDismissHandler
+import by.overpas.mauth.feature.accounts.add.handlers.OnChooseImageClickHandler
 import by.overpas.mauth.feature.accounts.add.handlers.OnEnterManuallyClickHandler
 import by.overpas.mauth.feature.accounts.add.handlers.OnImportClickHandler
+import by.overpas.mauth.feature.accounts.add.handlers.OnReadingChangeHandler
 import by.overpas.mauth.feature.accounts.add.handlers.OnScanClickHandler
+import by.overpas.mauth.feature.accounts.image.AccountImageStore
+import by.overpas.mauth.feature.accounts.image.handlers.FindAccountHandler
+import by.overpas.mauth.feature.accounts.image.handlers.OnChooseAnotherClickHandler
+import by.overpas.mauth.feature.accounts.image.handlers.OnImagePickedHandler
+import by.overpas.mauth.feature.accounts.image.handlers.OnImageRequestHandler
+import by.overpas.mauth.feature.accounts.image.handlers.OnPickerLaunchHandler
+import by.overpas.mauth.feature.accounts.image.handlers.OnProblemDismissHandler
+import by.overpas.mauth.feature.accounts.image.handlers.ReadImageHandler
+import by.overpas.mauth.feature.accounts.image.handlers.SaveAccountHandler
+import by.overpas.mauth.feature.accounts.image.handlers.ShowReadingHandler
 import by.overpas.mauth.feature.accounts.list.AccountListStore
 import by.overpas.mauth.feature.accounts.list.handlers.LoadAccountsHandler
 import by.overpas.mauth.feature.accounts.list.handlers.OnAccountClickHandler
@@ -69,6 +81,22 @@ private typealias NotificationActionHandler = ActionHandler<
     AccountNotificationStore.Action,
     Nothing,
     AccountNotificationStore.Action,
+    >
+
+private typealias ImageIntentHandler = IntentHandler<
+    AccountImageStore.State,
+    AccountImageStore.Message,
+    AccountImageStore.Action,
+    AccountImageStore.Label,
+    AccountImageStore.Intent,
+    >
+
+private typealias ImageActionHandler = ActionHandler<
+    AccountImageStore.State,
+    AccountImageStore.Message,
+    AccountImageStore.Action,
+    AccountImageStore.Label,
+    AccountImageStore.Action,
     >
 
 private typealias AddIntentHandler = IntentHandler<
@@ -162,6 +190,11 @@ internal interface AccountsBindings {
 
     @Binds
     @IntoMap
+    @ClassKey(AccountAddStore.Intent.OnReadingChange::class)
+    val OnReadingChangeHandler.bind: AddIntentHandler
+
+    @Binds
+    @IntoMap
     @ClassKey(AccountAddStore.Intent.OnScanClick::class)
     val OnScanClickHandler.bind: AddIntentHandler
 
@@ -174,4 +207,54 @@ internal interface AccountsBindings {
     @IntoMap
     @ClassKey(AccountAddStore.Intent.OnImportClick::class)
     val OnImportClickHandler.bind: AddIntentHandler
+
+    @Binds
+    @IntoMap
+    @ClassKey(AccountAddStore.Intent.OnChooseImageClick::class)
+    val OnChooseImageClickHandler.bind: AddIntentHandler
+
+    @Binds
+    @IntoMap
+    @ClassKey(AccountImageStore.Intent.OnImageRequest::class)
+    val OnImageRequestHandler.bind: ImageIntentHandler
+
+    @Binds
+    @IntoMap
+    @ClassKey(AccountImageStore.Intent.OnPickerLaunch::class)
+    val OnPickerLaunchHandler.bind: ImageIntentHandler
+
+    @Binds
+    @IntoMap
+    @ClassKey(AccountImageStore.Intent.OnImagePicked::class)
+    val OnImagePickedHandler.bind: ImageIntentHandler
+
+    @Binds
+    @IntoMap
+    @ClassKey(AccountImageStore.Intent.OnProblemDismiss::class)
+    val OnProblemDismissHandler.bind: ImageIntentHandler
+
+    @Binds
+    @IntoMap
+    @ClassKey(AccountImageStore.Intent.OnChooseAnotherClick::class)
+    val OnChooseAnotherClickHandler.bind: ImageIntentHandler
+
+    @Binds
+    @IntoMap
+    @ClassKey(AccountImageStore.Action.Read::class)
+    val ReadImageHandler.bind: ImageActionHandler
+
+    @Binds
+    @IntoMap
+    @ClassKey(AccountImageStore.Action.FindAccount::class)
+    val FindAccountHandler.bind: ImageActionHandler
+
+    @Binds
+    @IntoMap
+    @ClassKey(AccountImageStore.Action.Save::class)
+    val SaveAccountHandler.bind: ImageActionHandler
+
+    @Binds
+    @IntoMap
+    @ClassKey(AccountImageStore.Action.ShowReading::class)
+    val ShowReadingHandler.bind: ImageActionHandler
 }

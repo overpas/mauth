@@ -4,6 +4,8 @@
 
 - Don't edit the code that doesn't affect the task you are working on.
 - Keep visibility of interfaces, classes, functions, properties minimal.
+- In error handling, prefer `kotlin.Result` or custom result types (enums, sealed interfaces, sealed
+  classes) to throwing exceptions.
 
 ## Kotlin
 

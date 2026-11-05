@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -32,27 +33,44 @@ import by.overpas.mauth.core.design.ic_check
 import by.overpas.mauth.core.design.theme.Dimens
 import by.overpas.mauth.core.design.theme.FlatbirdTheme
 
+internal const val TOAST_PROGRESS_TAG = "flatbird-toast-progress"
+
 private val EnterOffset = 8.dp
 private val ExitOffset = 4.dp
+
+private data class ShownToast(
+    val text: String,
+    val icon: FlatbirdToastIcon,
+    val testTag: String?,
+)
 
 @Composable
 fun FlatbirdToast(
     text: String?,
     modifier: Modifier = Modifier,
+    icon: FlatbirdToastIcon = FlatbirdToastIcon.Check,
+    testTag: String? = null,
 ) {
     val colors = FlatbirdTheme.colors
     val motion = FlatbirdTheme.motion
     val density = LocalDensity.current
-    val shownText by produceState(initialValue = text.orEmpty(), key1 = text) {
+    val shown by produceState(
+        initialValue = ShownToast(text.orEmpty(), icon, testTag),
+        key1 = text,
+        key2 = icon,
+        key3 = testTag,
+    ) {
         if (text != null) {
-            value = text
+            value = ShownToast(text, icon, testTag)
         }
     }
     val enterOffset = with(density) { EnterOffset.roundToPx() }
     val exitOffset = with(density) { ExitOffset.roundToPx() }
     AnimatedVisibility(
         visible = text != null,
-        modifier = modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+        modifier = modifier
+            .let { base -> shown.testTag?.let { tag -> base.testTag(tag) } ?: base }
+            .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
         enter = fadeIn(tween(motion.durationBase, easing = motion.easeStandard)) +
             if (motion.isReduced) {
                 EnterTransition.None
@@ -77,8 +95,11 @@ fun FlatbirdToast(
             horizontalArrangement = Arrangement.spacedBy(Dimens.space2),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            FlatbirdIcon(icon = Res.drawable.ic_check, tone = FlatbirdTone.Default)
-            FlatbirdText(text = shownText, style = FlatbirdTheme.typography.button)
+            when (shown.icon) {
+                FlatbirdToastIcon.Check -> FlatbirdIcon(icon = Res.drawable.ic_check, tone = FlatbirdTone.Default)
+                FlatbirdToastIcon.Progress -> FlatbirdSpinner(modifier = Modifier.testTag(TOAST_PROGRESS_TAG))
+            }
+            FlatbirdText(text = shown.text, style = FlatbirdTheme.typography.button)
         }
     }
 }

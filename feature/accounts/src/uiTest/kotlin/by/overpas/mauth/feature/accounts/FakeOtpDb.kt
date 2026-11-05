@@ -15,6 +15,9 @@ class FakeOtpDb(
 
     private val entriesFlow = MutableStateFlow(entries)
 
+    val currentEntries: List<OtpInfo>
+        get() = entriesFlow.value
+
     fun replaceAll(entries: List<OtpInfo>) {
         entriesFlow.value = entries
     }
@@ -31,6 +34,14 @@ class FakeOtpDb(
     override suspend fun insert(otpInfo: OtpInfo): Long {
         entriesFlow.value += otpInfo
         return entriesFlow.value.size.toLong()
+    }
+
+    override suspend fun insertIfNewSecret(info: OtpInfo): Boolean {
+        val isNew = entriesFlow.value.none { entry -> entry.config.secret == info.config.secret }
+        if (isNew) {
+            entriesFlow.value += info
+        }
+        return isNew
     }
 
     override suspend fun insertAll(otpInfos: List<OtpInfo>) {

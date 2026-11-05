@@ -6,6 +6,8 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasTestTag
 import by.overpas.mauth.core.design.Res
 import by.overpas.mauth.core.design.ic_camera
+import by.overpas.mauth.core.design.ic_info
+import by.overpas.mauth.core.design.ic_warning
 import by.overpas.mauth.core.design.theme.FlatbirdTheme
 import by.overpas.mauth.core.ui.test.ComposeUiTestBase
 import com.atiurin.ultron.core.compose.runUltronUiTest
@@ -79,5 +81,43 @@ class FlatbirdSheetTest : ComposeUiTestBase() {
             hasTestTag("use").click()
 
             assertEquals(listOf("use"), clicks)
+        }
+
+    @Test
+    fun titleIsDisplayedWithAWarningIcon() =
+        runUltronUiTest {
+            setContent {
+                FlatbirdTheme {
+                    FlatbirdSheet(
+                        title = "No QR code in this image",
+                        onDismissRequest = {},
+                        actions = {},
+                        icon = Res.drawable.ic_warning,
+                        iconTone = FlatbirdTone.Warning,
+                        titleTag = "title",
+                    ) {}
+                }
+            }
+
+            hasTestTag("title").assertTextEquals("No QR code in this image")
+        }
+
+    @Test
+    fun titleIsDisplayedWithAnInfoIcon() =
+        runUltronUiTest {
+            setContent {
+                FlatbirdTheme {
+                    FlatbirdSheet(
+                        title = "GitHub is already in mAuth",
+                        onDismissRequest = {},
+                        actions = {},
+                        icon = Res.drawable.ic_info,
+                        iconTone = FlatbirdTone.Info,
+                        titleTag = "title",
+                    ) {}
+                }
+            }
+
+            hasTestTag("title").assertTextEquals("GitHub is already in mAuth")
         }
 }

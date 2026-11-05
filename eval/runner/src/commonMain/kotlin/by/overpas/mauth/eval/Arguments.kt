@@ -22,12 +22,11 @@ internal data class Arguments(
     val selectedCases: List<Case>,
 )
 
-internal fun Array<String>.toArgumentsOrNull(): Arguments? =
+internal fun Array<String>.parseArguments(): Result<Arguments> =
     try {
-        toArguments()
+        Result.success(toArguments())
     } catch (exception: UsageException) {
-        printLine(exception.message.orEmpty())
-        null
+        Result.failure(exception)
     }
 
 private fun Array<String>.toArguments(): Arguments {

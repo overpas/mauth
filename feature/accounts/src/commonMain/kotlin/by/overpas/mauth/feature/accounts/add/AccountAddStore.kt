@@ -13,6 +13,7 @@ internal object AccountAddStore {
         when (message) {
             Message.MenuOpened -> copy(isMenuOpen = true)
             Message.MenuClosed -> copy(isMenuOpen = false)
+            is Message.ReadingChanged -> copy(isReading = message.isReading)
         }
     }
 
@@ -27,6 +28,10 @@ internal object AccountAddStore {
         data object OnEnterManuallyClick : Intent
 
         data object OnImportClick : Intent
+
+        data object OnChooseImageClick : Intent
+
+        data class OnReadingChange(val isReading: Boolean) : Intent
     }
 
     internal sealed interface Message {
@@ -34,6 +39,8 @@ internal object AccountAddStore {
         data object MenuOpened : Message
 
         data object MenuClosed : Message
+
+        data class ReadingChanged(val isReading: Boolean) : Message
     }
 
     internal sealed interface Label {
@@ -43,11 +50,14 @@ internal object AccountAddStore {
         data object RequestScan : Label
 
         data object NavigateToImport : Label
+
+        data object RequestImage : Label
     }
 
     internal data class State(
         val isMenuOpen: Boolean = false,
-        val isImportAvailable: Boolean = false,
+        val isCameraAvailable: Boolean = false,
+        val isReading: Boolean = false,
     )
 
     @Inject
@@ -62,7 +72,7 @@ internal object AccountAddStore {
             storeFactory.create(
                 name = AccountAddStore::class.qualifiedName,
                 autoInit = autoInit,
-                initialState = State(isImportAvailable = cameraAccess.isSupported),
+                initialState = State(isCameraAvailable = cameraAccess.isSupported),
                 executorFactory = executorFactory,
                 reducer = reducer,
             )

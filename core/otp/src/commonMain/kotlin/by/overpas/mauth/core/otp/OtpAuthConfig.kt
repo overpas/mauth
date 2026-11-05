@@ -10,7 +10,7 @@ private const val MAX_COUNTER = 2_147_483_647L
 private val DIGITS_RANGE = 5L..9L
 
 internal fun Map<String, String>.toOtpConfig(type: OtpType): OtpConfig? {
-    val secret = get("secret").toSecret()
+    val secret = get("secret").toSecret().getOrNull()
     val algorithm = get("algorithm").toHashingAlgorithm()
     val digits = get("digits").toBoundedNumber(default = DEFAULT_DIGITS, range = DIGITS_RANGE)
     return if (secret != null && algorithm != null && digits != null) {

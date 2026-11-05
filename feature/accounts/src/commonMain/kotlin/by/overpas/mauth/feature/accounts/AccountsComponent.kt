@@ -4,7 +4,9 @@ import by.overpas.mauth.core.arch.componentSharing
 import by.overpas.mauth.core.arch.di.ComputationDispatcher
 import by.overpas.mauth.core.arch.instanceScope
 import by.overpas.mauth.core.camera.access.CameraAccessStore
+import by.overpas.mauth.core.qrimage.PickedImage
 import by.overpas.mauth.feature.accounts.add.AccountAddStore
+import by.overpas.mauth.feature.accounts.image.AccountImageStore
 import by.overpas.mauth.feature.accounts.list.AccountListStore
 import by.overpas.mauth.feature.accounts.menu.AccountMenuStore
 import by.overpas.mauth.feature.accounts.notification.AccountNotificationStore
@@ -32,7 +34,8 @@ interface AccountsComponent :
     AccountsListComponent,
     AccountsSearchComponent,
     AccountsMenuComponent,
-    AccountsAddComponent {
+    AccountsAddComponent,
+    AccountsPickerComponent {
 
     val state: StateFlow<AccountsState>
 
@@ -75,6 +78,10 @@ internal class DefaultAccountsComponent(
         storeFactories.cameraAccess.create(autoInit = true)
     }
 
+    private val imageStore = instanceKeeper.getStore {
+        storeFactories.image.create(autoInit = true)
+    }
+
     private val closeAddMenuCallback = BackCallback(isEnabled = false) { onNewAccountMenuDismiss() }
 
     override val state: StateFlow<AccountsState> =
@@ -83,8 +90,8 @@ internal class DefaultAccountsComponent(
             flow2 = menuStore.stateFlow,
             flow3 = notificationStore.stateFlow,
             flow4 = addStore.stateFlow,
-            flow5 = cameraAccessStore.stateFlow,
-        ) { listState, menuState, notificationState, addState, cameraAccessState ->
+            flow5 = combine(cameraAccessStore.stateFlow, imageStore.stateFlow, ::Pair),
+        ) { listState, menuState, notificationState, addState, (cameraAccessState, imageState) ->
             val notification = notificationState.notification?.content
             AccountsState(
                 items = listState.foundItems,
@@ -98,9 +105,12 @@ internal class DefaultAccountsComponent(
                 notification = notification,
                 markedAccountId = (notification as? AccountsNotification.AccountAdded)?.accountId,
                 isAddMenuOpen = addState.isMenuOpen,
-                isImportAvailable = addState.isImportAvailable,
+                isCameraAvailable = addState.isCameraAvailable,
                 cameraAccessStep = cameraAccessState.step,
                 isCameraAccessRequested = cameraAccessState.isAccessRequested,
+                isImagePickerRequested = imageState.isPickerRequested,
+                isImageReadingShown = imageState.isReadingShown,
+                imageProblem = imageState.problem,
             )
         }
             .flowOn(computationDispatcher)
@@ -121,8 +131,14 @@ internal class DefaultAccountsComponent(
             cameraAccessStore.labels
                 .onEach(::handleCameraAccessLabel)
                 .launchIn(instanceScope)
+            imageStore.labels
+                .onEach(::handleImageLabel)
+                .launchIn(instanceScope)
             addStore.stateFlow
                 .onEach { addState -> closeAddMenuCallback.isEnabled = addState.isMenuOpen }
+                .launchIn(instanceScope)
+            imageStore.stateFlow
+                .onEach { imageState -> addStore.accept(AccountAddStore.Intent.OnReadingChange(imageState.isReading)) }
                 .launchIn(instanceScope)
         }
     }
@@ -155,6 +171,18 @@ internal class DefaultAccountsComponent(
 
             AccountAddStore.Label.RequestScan -> {
                 cameraAccessStore.accept(CameraAccessStore.Intent.OnScanClick(SCAN_REQUEST_KEY))
+            }
+
+            AccountAddStore.Label.RequestImage -> {
+                imageStore.accept(AccountImageStore.Intent.OnImageRequest)
+            }
+        }
+    }
+
+    private fun handleImageLabel(label: AccountImageStore.Label) {
+        when (label) {
+            is AccountImageStore.Label.AccountAdded -> {
+                onAccountAdded(label.accountId)
             }
         }
     }
@@ -229,6 +257,26 @@ internal class DefaultAccountsComponent(
 
     override fun onEnterManuallyClick() {
         addStore.accept(AccountAddStore.Intent.OnEnterManuallyClick)
+    }
+
+    override fun onChooseImageClick() {
+        addStore.accept(AccountAddStore.Intent.OnChooseImageClick)
+    }
+
+    override fun onImageLaunch() {
+        imageStore.accept(AccountImageStore.Intent.OnPickerLaunch)
+    }
+
+    override fun onImagePicked(image: PickedImage?) {
+        imageStore.accept(AccountImageStore.Intent.OnImagePicked(image))
+    }
+
+    override fun onImageProblemDismiss() {
+        imageStore.accept(AccountImageStore.Intent.OnProblemDismiss)
+    }
+
+    override fun onChooseAnotherImageClick() {
+        imageStore.accept(AccountImageStore.Intent.OnChooseAnotherClick)
     }
 
     override fun onCameraAccessStepDismiss() {

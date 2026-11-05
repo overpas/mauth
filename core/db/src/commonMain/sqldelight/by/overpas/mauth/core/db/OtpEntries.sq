@@ -43,6 +43,23 @@ INSERT INTO OtpEntry(
 VALUES (?, ?, ?, ?, ?, ?, ?, ?,
  ?, ?, ?);
 
+insertOtpEntryIfNewSecret:
+INSERT INTO OtpEntry(
+    id,
+    otpType,
+    name,
+    issuer,
+    note,
+    secret,
+    digits,
+    hashingAlgorithm,
+    counter,
+    period,
+    usageCount
+)
+SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+WHERE NOT EXISTS (SELECT 1 FROM OtpEntry WHERE secret = ?);
+
 updateOtpEntry:
 UPDATE OtpEntry
 SET otpType = ?, name = ?, issuer = ?, note = ?, secret = ?, digits = ?, hashingAlgorithm = ?,

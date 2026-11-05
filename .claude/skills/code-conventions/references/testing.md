@@ -66,9 +66,10 @@ with the same step names. A test that needs the back camera has no iOS counterpa
 simulator has no camera.
 
 A desktop end-to-end test mirrors its Android end-to-end test in the same way. Desktop has no camera,
-so the Add button opens the manual screen directly, and a test that needs the camera or the import
-flow has no desktop counterpart. Each desktop test runs the real app offscreen on an empty JUnit
-`@TempDir` data directory, so it never touches the user's desktop data.
+so the Add button opens a menu with "Enter manually" and "Choose QR image", and a test that needs the
+camera, the import flow or the system picker has no desktop counterpart. Each desktop test runs the
+real app offscreen on an empty JUnit `@TempDir` data directory, so it never touches the user's desktop
+data.
 
 Name each phase of a test with `step("…") { }` from `:core:ui-test` on Android and desktop and from the XCUITest
 `step` shim on iOS, not Ultron's: only they attach the end-of-phase screenshot to the report. End

@@ -22,6 +22,8 @@ interface OtpDb {
 
     suspend fun insert(otpInfo: OtpInfo): Long
 
+    suspend fun insertIfNewSecret(info: OtpInfo): Boolean
+
     suspend fun insertAll(otpInfos: List<OtpInfo>)
 
     suspend fun update(otpInfo: OtpInfo)
@@ -70,6 +72,26 @@ internal class SqliteOtpDb(
                     period = period,
                     usageCount = usageCount,
                 ).await()
+            }
+        }
+
+    override suspend fun insertIfNewSecret(info: OtpInfo): Boolean =
+        withContext(ioDispatcher) {
+            with(mapper.map(info)) {
+                otpEntriesQueries().insertOtpEntryIfNewSecret(
+                    id = id,
+                    otpType = otpType,
+                    name = name,
+                    issuer = issuer,
+                    note = note,
+                    secret = secret,
+                    digits = digits,
+                    hashingAlgorithm = hashingAlgorithm,
+                    counter = counter,
+                    period = period,
+                    usageCount = usageCount,
+                    secret_ = secret,
+                ).await() > 0L
             }
         }
 
