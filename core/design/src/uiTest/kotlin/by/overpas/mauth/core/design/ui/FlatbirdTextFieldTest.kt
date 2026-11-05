@@ -1,6 +1,9 @@
 package by.overpas.mauth.core.design.ui
 
 import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
@@ -250,5 +253,88 @@ class FlatbirdTextFieldTest : ComposeUiTestBase() {
                 ?.invoke(layouts)
 
             assertEquals("tnum", layouts.last().layoutInput.style.fontFeatureSettings)
+        }
+
+    @Test
+    fun typedTextStaysWhenAnOlderValueArrives() =
+        runUltronUiTest {
+            var value by mutableStateOf("")
+            setContent {
+                FlatbirdTheme {
+                    FlatbirdTextField(
+                        value = value,
+                        onValueChange = {},
+                        label = "Issuer",
+                        fieldTag = "field",
+                    )
+                }
+            }
+            hasTestTag("field").replaceText("a")
+            hasTestTag("field").replaceText("ab")
+
+            value = "a"
+
+            hasTestTag("field").assertTextEquals("ab")
+        }
+
+    @Test
+    fun newValueReplacesTypedText() =
+        runUltronUiTest {
+            var value by mutableStateOf("")
+            setContent {
+                FlatbirdTheme {
+                    FlatbirdTextField(
+                        value = value,
+                        onValueChange = {},
+                        label = "Issuer",
+                        fieldTag = "field",
+                    )
+                }
+            }
+            hasTestTag("field").replaceText("a")
+
+            value = "z"
+
+            hasTestTag("field").assertTextEquals("z")
+        }
+
+    @Test
+    fun rejectedInputLeavesTheText() =
+        runUltronUiTest {
+            setContent {
+                FlatbirdTheme {
+                    FlatbirdTextField(
+                        value = "old",
+                        onValueChange = {},
+                        label = "Issuer",
+                        fieldTag = "field",
+                        normalizeInput = { null },
+                    )
+                }
+            }
+
+            hasTestTag("field").replaceText("new")
+
+            hasTestTag("field").assertTextEquals("old")
+        }
+
+    @Test
+    fun normalizedInputIsDisplayed() =
+        runUltronUiTest {
+            setContent {
+                FlatbirdTheme {
+                    FlatbirdTextField(
+                        value = "7",
+                        onValueChange = {},
+                        label = "Counter",
+                        fieldTag = "field",
+                        normalizeInput = { input -> input.trimStart('0') },
+                    )
+                }
+            }
+
+            hasTestTag("field").replaceText("05")
+
+            hasTestTag("field").assertTextEquals("5")
         }
 }

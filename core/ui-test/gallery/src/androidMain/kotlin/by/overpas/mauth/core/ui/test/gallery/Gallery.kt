@@ -8,14 +8,19 @@ import androidx.test.platform.app.InstrumentationRegistry
 
 private const val GALLERY_DIRECTORY = "Pictures/mauth-e2e"
 private const val IMAGE_MIME_TYPE = "image/png"
+private const val UNSUPPORTED_ANDROID_MESSAGE = "The gallery needs Android 10 or later"
 
 object Gallery {
 
     val images: Uri
-        get() = MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+        get() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+        } else {
+            error(UNSUPPORTED_ANDROID_MESSAGE)
+        }
 
     fun add(image: String): Uri {
-        check(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) { "The gallery needs Android 10 or later" }
+        check(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) { UNSUPPORTED_ANDROID_MESSAGE }
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val resolver = instrumentation.targetContext.contentResolver
         val pending = ContentValues().apply {
