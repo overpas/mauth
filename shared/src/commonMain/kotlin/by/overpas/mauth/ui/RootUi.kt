@@ -5,6 +5,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import by.overpas.mauth.RootComponent
+import by.overpas.mauth.core.qrimage.PickedImage
+import by.overpas.mauth.core.qrimage.rememberQrImagePicker
 import by.overpas.mauth.feature.accounts.ui.AccountsUi
 import by.overpas.mauth.feature.add.importing.ui.ImportUi
 import by.overpas.mauth.feature.add.manual.ui.AddManualUi
@@ -15,6 +17,9 @@ import com.arkivanov.decompose.extensions.compose.stack.Children
 fun RootUi(
     component: RootComponent,
     modifier: Modifier = Modifier,
+    rememberImagePicker: @Composable (onResult: (PickedImage?) -> Unit) -> () -> Unit = { onResult ->
+        rememberQrImagePicker(onResult)
+    },
 ) {
     Children(
         stack = component.stack,
@@ -25,6 +30,7 @@ fun RootUi(
                 AccountsUi(
                     component = child.component,
                     modifier = Modifier.fillMaxSize(),
+                    rememberImagePicker = rememberImagePicker,
                 )
             }
 

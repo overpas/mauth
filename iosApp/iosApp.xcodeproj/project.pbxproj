@@ -181,6 +181,7 @@
 			);
 			fileSystemSynchronizedGroups = (
 				C1A0F0E1B2D34A5F96071003 /* iosAppUITests */,
+				E2A0F0E1B2D34A5F96071015 /* UITestSupport */,
 			);
 			name = iosAppUITests;
 			packageProductDependencies = (

@@ -9,6 +9,11 @@ enum GalleryImage {
 
     static func add(named name: String) throws -> String {
         let url = try XCTUnwrap(Bundle(for: GalleryBundle.self).url(forResource: name, withExtension: nil), "No \(name) in the test bundle")
+        return try add(fileAt: url)
+    }
+
+    static func add(fileAt url: URL) throws -> String {
+        let name = url.lastPathComponent
         allowFullAccess()
         var identifier: String?
         let added = XCTestExpectation(description: "Add \(name) to the gallery")

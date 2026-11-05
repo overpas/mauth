@@ -142,6 +142,50 @@ class SqliteOtpDbTest {
         }
 
     @Test
+    fun `new secret is inserted and reported as new`() =
+        runTest(testDispatcher) {
+            val entry = OtpInfo(
+                id = "new",
+                config = TotpConfig(
+                    hashingAlgorithm = HashingAlgorithm.SHA1,
+                    digits = 6,
+                    secret = Secret(byteArrayOf(5, 6, 7)),
+                    period = 30.seconds,
+                ),
+                name = "name",
+                issuer = "issuer",
+            )
+            val expected = true to listOf(entry)
+
+            val actual = sut.insertIfNewSecret(entry) to sut.getAll()
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `known secret is not inserted and reported as known`() =
+        runTest(testDispatcher) {
+            val stored = OtpInfo(
+                id = "stored",
+                config = TotpConfig(
+                    hashingAlgorithm = HashingAlgorithm.SHA1,
+                    digits = 6,
+                    secret = Secret(byteArrayOf(5, 6, 7)),
+                    period = 30.seconds,
+                ),
+                name = "stored",
+                issuer = "issuer",
+            )
+            val duplicate = stored.copy(id = "duplicate", name = "duplicate")
+            sut.insert(stored)
+            val expected = false to listOf(stored)
+
+            val actual = sut.insertIfNewSecret(duplicate) to sut.getAll()
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
     fun `otp deleted`() =
         runTest(testDispatcher) {
             val deletedEntry = OtpInfo(

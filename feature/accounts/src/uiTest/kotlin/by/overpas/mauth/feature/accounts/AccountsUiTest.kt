@@ -317,7 +317,8 @@ class AccountsUiTest : ComposeUiTestBase() {
                 setContent(component)
 
                 clickAddButton()
-                awaitIdle()
+                clickAddMenuManualItem()
+                waitUntil { navigator.isNavigateToAddManuallyCalled }
 
                 assertTrue(navigator.isNavigateToAddManuallyCalled)
             }

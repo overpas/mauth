@@ -12,6 +12,7 @@ mauth/
 │   ├── design/                  # design system: themes, typography, icons, reusable UI components
 │   ├── otp/                     # HOTP and TOTP generation, Secret, Base32 decoding
 │   ├── platform/                # current platform and per-target services
+│   ├── qr-image/                # system image picker and QR reader for a still image
 │   ├── strings/                 # all user-visible strings as Compose resources
 │   ├── system/                  # current time provider, replaceable in tests
 │   ├── test/                    # unit-test helpers: assertions, flow collection

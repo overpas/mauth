@@ -8,6 +8,7 @@ import by.overpas.mauth.core.platform.di.JvmPlatformGraph
 import by.overpas.mauth.core.strings.Res
 import by.overpas.mauth.core.strings.app_name
 import com.arkivanov.decompose.extensions.compose.lifecycle.LifecycleController
+import com.arkivanov.essenty.backhandler.BackDispatcher
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import dev.zacsweers.metro.createGraphFactory
 import org.jetbrains.compose.resources.stringResource
@@ -18,14 +19,15 @@ import javax.swing.SwingUtilities
 
 fun main() {
     val lifecycle = LifecycleRegistry()
+    val backDispatcher = BackDispatcher()
     val platformApi = createGraphFactory<JvmPlatformGraph.Factory>()
         .create(
             properties = System.getProperties(),
             savedStateFile = File("saved_state.dat"),
         )
     val rootComponent = runOnUiThread {
-        platformApi.createRootComponent(lifecycle)
-    }
+        platformApi.createRootComponent(lifecycle, backDispatcher)
+    }.getOrThrow()
     application {
         val windowState = rememberWindowState()
         Window(
@@ -41,23 +43,25 @@ fun main() {
                 windowState = windowState,
                 windowInfo = LocalWindowInfo.current,
             )
-            App(
-                rootComponent = rootComponent,
-            )
+            EscapeAsBack(backDispatcher = backDispatcher) {
+                App(
+                    rootComponent = rootComponent,
+                )
+            }
         }
     }
 }
 
 // Anything the block throws on the event dispatch thread has to reach the caller, errors included.
-internal fun <T> runOnUiThread(block: () -> T): T {
+internal fun <T> runOnUiThread(block: () -> T): Result<T> {
     if (SwingUtilities.isEventDispatchThread()) {
-        return block()
+        return runCatching(block)
     }
     val task = FutureTask(block)
     SwingUtilities.invokeAndWait(task)
     return try {
-        task.get()
+        Result.success(task.get())
     } catch (e: ExecutionException) {
-        throw e.cause ?: e
+        Result.failure(e.cause ?: e)
     }
 }

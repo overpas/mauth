@@ -34,6 +34,7 @@ fun FlatbirdSheet(
     actions: @Composable ColumnScope.() -> Unit,
     modifier: Modifier = Modifier,
     icon: DrawableResource? = null,
+    iconTone: FlatbirdTone = FlatbirdTone.Secondary,
     titleTag: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -66,6 +67,7 @@ fun FlatbirdSheet(
                 FlatbirdIcon(
                     icon = icon,
                     modifier = Modifier.padding(bottom = Dimens.space2),
+                    tone = iconTone,
                     size = Dimens.iconLarge,
                 )
             }

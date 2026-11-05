@@ -2,6 +2,7 @@ package by.overpas.mauth.feature.accounts.ui
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
@@ -10,6 +11,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performKeyInput
 import by.overpas.mauth.core.design.theme.FlatbirdTheme
 import by.overpas.mauth.core.ui.test.CAMERA_READ_TIMEOUT_MILLIS
 import by.overpas.mauth.core.ui.test.textIsNotEmpty
@@ -26,6 +28,7 @@ import com.atiurin.ultron.extensions.assertTextEquals
 import com.atiurin.ultron.extensions.click
 import com.atiurin.ultron.extensions.getNode
 import com.atiurin.ultron.extensions.longClick
+import com.atiurin.ultron.extensions.perform
 import com.atiurin.ultron.extensions.swipeUp
 import com.atiurin.ultron.extensions.typeText
 import com.atiurin.ultron.extensions.withTimeout
@@ -56,6 +59,12 @@ object AccountsPage {
     private val addMenuScanItem = hasTestTag(AccountsTags.ADD_MENU_SCAN_ITEM)
     private val addMenuManualItem = hasTestTag(AccountsTags.ADD_MENU_MANUAL_ITEM)
     private val addMenuImportItem = hasTestTag(AccountsTags.ADD_MENU_IMPORT_ITEM)
+    private val addMenuImageItem = hasTestTag(AccountsTags.ADD_MENU_IMAGE_ITEM)
+    private val imageReading = hasTestTag(AccountsTags.IMAGE_READING)
+    private val imageProblemTitle = hasTestTag(AccountsTags.IMAGE_PROBLEM_TITLE)
+    private val imageProblemMessage = hasTestTag(AccountsTags.IMAGE_PROBLEM_MESSAGE)
+    private val imageProblemCloseButton = hasTestTag(AccountsTags.IMAGE_PROBLEM_CLOSE_BUTTON)
+    private val imageProblemChooseAnotherButton = hasTestTag(AccountsTags.IMAGE_PROBLEM_CHOOSE_ANOTHER_BUTTON)
     private val emptyImportButton = hasTestTag(AccountsTags.EMPTY_IMPORT_BUTTON)
     private val cameraRationaleTitle = hasTestTag(AccountsTags.CAMERA_RATIONALE_TITLE)
     private val cameraRationaleMessage = hasTestTag(AccountsTags.CAMERA_RATIONALE_MESSAGE)
@@ -68,12 +77,16 @@ object AccountsPage {
     private val cameraOffSettingsButton = hasTestTag(AccountsTags.CAMERA_OFF_SETTINGS_BUTTON)
 
     @OptIn(ExperimentalTestApi::class)
-    fun ComposeUiTest.setContent(component: AccountsComponent) {
+    fun ComposeUiTest.setContent(
+        component: AccountsComponent,
+        onImagePickerLaunch: () -> Unit = {},
+    ) {
         setContent {
             FlatbirdTheme {
                 AccountsUi(
                     component = component,
                     modifier = Modifier.fillMaxSize(),
+                    rememberImagePicker = { onImagePickerLaunch },
                 )
             }
         }
@@ -279,6 +292,83 @@ object AccountsPage {
 
     fun clickAddMenuImportItem() {
         addMenuImportItem.click()
+    }
+
+    fun assertAddMenuImportItemDoesNotExist() {
+        addMenuImportItem.assertDoesNotExist()
+    }
+
+    fun assertAddMenuImageItemIsDisplayed() {
+        addMenuImageItem.assertIsDisplayed()
+    }
+
+    fun assertAddMenuImageItemDoesNotExist() {
+        addMenuImageItem.assertDoesNotExist()
+    }
+
+    fun pressEscape() {
+        rootContainer.perform { interaction ->
+            interaction.performKeyInput {
+                keyDown(Key.Escape)
+                keyUp(Key.Escape)
+            }
+        }
+    }
+
+    fun assertAddMenuImageItemTextEquals(text: String) {
+        addMenuImageItem.assertTextEquals(text)
+    }
+
+    fun clickAddMenuImageItem() {
+        addMenuImageItem.click()
+    }
+
+    fun assertAddMenuItemsAreInOrder() {
+        val tops = listOf(addMenuImportItem, addMenuManualItem, addMenuImageItem, addMenuScanItem)
+            .map { item -> item.getNode().boundsInRoot.top }
+        check(tops == tops.sorted() && tops.distinct().size == tops.size) {
+            "Add menu items are not ordered from top to bottom: $tops"
+        }
+    }
+
+    fun assertImageReadingTextEquals(text: String) {
+        imageReading.assertTextEquals(text)
+    }
+
+    fun assertImageReadingDoesNotExist() {
+        imageReading.assertDoesNotExist()
+    }
+
+    fun assertImageProblemTitleEquals(text: String) {
+        imageProblemTitle.assertTextEquals(text)
+    }
+
+    fun assertImageProblemTitleIsNotEmpty() {
+        (imageProblemTitle and textIsNotEmpty()).assertExists()
+    }
+
+    fun assertImageProblemMessageEquals(text: String) {
+        imageProblemMessage.assertTextEquals(text)
+    }
+
+    fun assertImageProblemCloseButtonTextEquals(text: String) {
+        imageProblemCloseButton.assertTextEquals(text)
+    }
+
+    fun assertImageProblemChooseAnotherButtonTextEquals(text: String) {
+        imageProblemChooseAnotherButton.assertTextEquals(text)
+    }
+
+    fun assertImageProblemDoesNotExist() {
+        imageProblemTitle.assertDoesNotExist()
+    }
+
+    fun clickImageProblemCloseButton() {
+        imageProblemCloseButton.click()
+    }
+
+    fun clickImageProblemChooseAnotherButton() {
+        imageProblemChooseAnotherButton.click()
     }
 
     fun assertEmptyImportButtonTextEquals(text: String) {

@@ -20,6 +20,7 @@ dependencies {
     implementation(libs.compose.ui.tooling.preview)
     implementation(libs.decompose)
     implementation(libs.decompose.extensions.compose)
+    implementation(libs.essenty.back.handler)
     implementation(libs.kotlinx.coroutines.swing)
     implementation(libs.kotlinx.serialization.json)
 }
@@ -38,6 +39,7 @@ testing {
                 implementation(projects.shared)
 
                 implementation(libs.allure.junit5)
+                implementation(libs.essenty.back.handler)
                 implementation(libs.essenty.lifecycle)
                 implementation(libs.kotlinx.coroutines.swing)
                 implementation(project.dependencies.compose.desktop.currentOs)

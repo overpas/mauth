@@ -9,11 +9,17 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
-internal suspend fun Array<String>.runEvaluation(): Int {
-    val arguments = toArgumentsOrNull() ?: return 1
-    arguments.evaluate()
-    return 0
-}
+internal suspend fun Array<String>.runEvaluation(): Int =
+    parseArguments().fold(
+        onSuccess = { arguments ->
+            arguments.evaluate()
+            0
+        },
+        onFailure = { exception ->
+            printLine(exception.message.orEmpty())
+            1
+        },
+    )
 
 private suspend fun Arguments.evaluate() {
     val runId = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).toRunId()
