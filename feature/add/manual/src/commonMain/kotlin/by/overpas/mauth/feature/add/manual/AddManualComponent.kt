@@ -65,7 +65,7 @@ internal class DefaultAddManualComponent(
     ) { storeState, isSecretRevealed ->
         AddManualState(storeState).copy(isSecretRevealed = isSecretRevealed)
     }
-        .stateIn(instanceScope, componentSharing, AddManualState())
+        .stateIn(scope = instanceScope, started = componentSharing, initialValue = AddManualState())
 
     init {
         stateKeeper.register(SAVED_INPUT_KEY, AddManualSavedInput.serializer()) {

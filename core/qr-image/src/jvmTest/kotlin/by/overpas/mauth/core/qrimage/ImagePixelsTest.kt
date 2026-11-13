@@ -14,7 +14,11 @@ class ImagePixelsTest {
         val target = ImageSize(width = 200, height = 100)
 
         val pixels = with(sut) {
-            Image.makeRaster(TwoSidedImage.info, TwoSidedImage.bytes(), TwoSidedImage.ROW_BYTES)
+            Image.makeRaster(
+                imageInfo = TwoSidedImage.info,
+                bytes = TwoSidedImage.bytes(),
+                rowBytes = TwoSidedImage.ROW_BYTES,
+            )
                 .use { image -> image.pixels(target) }
         }
         val actual = pixels[target.width * RIGHT_SIDE_ROW + RIGHT_SIDE_COLUMN]

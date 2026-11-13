@@ -112,7 +112,11 @@ internal class DefaultImportComponent(
             )
         }
             .flowOn(computationDispatcher)
-            .stateIn(instanceScope, componentSharing, ImportState())
+            .stateIn(
+                scope = instanceScope,
+                started = componentSharing,
+                initialValue = ImportState(),
+            )
 
     init {
         backHandler.register(scannerBackCallback)

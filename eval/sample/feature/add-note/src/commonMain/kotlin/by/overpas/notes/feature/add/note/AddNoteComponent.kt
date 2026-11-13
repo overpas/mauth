@@ -49,7 +49,7 @@ internal class DefaultAddNoteComponent(
 
     override val state: StateFlow<AddNoteState> = store.stateFlow
         .map { state -> AddNoteState(content = state.content, isSaveEnabled = state.isSaveEnabled) }
-        .stateIn(instanceScope, componentSharing, AddNoteState())
+        .stateIn(scope = instanceScope, started = componentSharing, initialValue = AddNoteState())
 
     init {
         lifecycle.doOnCreate {

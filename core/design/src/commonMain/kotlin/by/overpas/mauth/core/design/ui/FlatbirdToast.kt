@@ -55,13 +55,13 @@ fun FlatbirdToast(
     val motion = FlatbirdTheme.motion
     val density = LocalDensity.current
     val shown by produceState(
-        initialValue = ShownToast(text.orEmpty(), icon, testTag),
+        initialValue = ShownToast(text = text.orEmpty(), icon = icon, testTag = testTag),
         key1 = text,
         key2 = icon,
         key3 = testTag,
     ) {
         if (text != null) {
-            value = ShownToast(text, icon, testTag)
+            value = ShownToast(text = text, icon = icon, testTag = testTag)
         }
     }
     val enterOffset = with(density) { EnterOffset.roundToPx() }

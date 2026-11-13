@@ -13,8 +13,8 @@ internal fun ImageSize.fitted(maxSide: Int = MAX_IMAGE_SIDE): ImageSize {
         this
     } else {
         ImageSize(
-            width = scaledSide(width, longestSide, maxSide),
-            height = scaledSide(height, longestSide, maxSide),
+            width = scaledSide(side = width, longestSide = longestSide, maxSide = maxSide),
+            height = scaledSide(side = height, longestSide = longestSide, maxSide = maxSide),
         )
     }
 }

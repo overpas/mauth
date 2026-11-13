@@ -27,7 +27,11 @@ internal class RootStackNavigator(
             initialStack = { listOf(Config.Accounts) },
             handleBackButton = true,
             childFactory = { config, componentContext ->
-                childFactory.create(config, componentContext, rootGraphProviders)
+                childFactory.create(
+                    config = config,
+                    componentContext = componentContext,
+                    rootGraphProviders = rootGraphProviders,
+                )
             },
         )
 }

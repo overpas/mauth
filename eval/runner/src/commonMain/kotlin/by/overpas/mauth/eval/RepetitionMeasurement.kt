@@ -15,11 +15,7 @@ internal fun Repetition.measure(): RepetitionResult? {
             ?.let { execution ->
                 RepetitionResult(
                     values = run.metrics.map { metric ->
-                        metric.measurement(
-                            case,
-                            number,
-                            execution,
-                        )
+                        metric.measurement(case = case, rep = number, execution = execution)
                     },
                     expectation = case.expected?.compare(rep = number, execution = execution),
                 )

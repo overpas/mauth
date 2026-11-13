@@ -57,7 +57,11 @@ fun <T> FlatbirdSelect(
                 .focusRing(color = colors.focus, shape = shape)
                 .clip(shape)
                 .background(colors.surfaceRaised)
-                .border(Dimens.hairline, if (isExpanded) colors.ink else colors.line, shape)
+                .border(
+                    width = Dimens.hairline,
+                    color = if (isExpanded) colors.ink else colors.line,
+                    shape = shape,
+                )
                 .clickable(role = Role.DropdownList) { isExpanded = true }
                 .semantics {
                     contentDescription = label
