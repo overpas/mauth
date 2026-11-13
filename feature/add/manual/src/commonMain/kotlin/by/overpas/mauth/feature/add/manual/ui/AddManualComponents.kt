@@ -153,19 +153,14 @@ val AddManualState.summary: String
 @Composable
 internal fun AdditionalPropertiesSection(
     state: AddManualState,
-    onToggle: () -> Unit,
-    onSelectType: (OtpType) -> Unit,
-    onSelectHashingAlgorithm: (HashingAlgorithm) -> Unit,
-    onPeriodChange: (Duration) -> Unit,
-    onCounterChange: (Long) -> Unit,
-    onDigitsChange: (Int) -> Unit,
+    actions: AdditionalPropertiesActions,
     modifier: Modifier = Modifier,
 ) {
     Disclosure(
         title = stringResource(Res.string.add_manual_additional_properties_title),
         summary = state.summary,
         isOpen = state.areAdditionalPropertiesShown,
-        onToggle = onToggle,
+        onToggle = actions.onToggle,
         headerTag = AddManualTags.ADDITIONAL_PROPERTIES_LABEL,
         expandedDescription = stringResource(
             Res.string.add_manual_additional_properties_expanded_description,
@@ -175,10 +170,10 @@ internal fun AdditionalPropertiesSection(
         ),
         modifier = modifier,
     ) {
-        TypeControl(selected = state.type, onSelect = onSelectType)
+        TypeControl(selected = state.type, onSelect = actions.onSelectType)
         HashingAlgorithmControl(
             selected = state.hashingAlgorithm,
-            onSelect = onSelectHashingAlgorithm,
+            onSelect = actions.onSelectHashingAlgorithm,
         )
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -186,14 +181,14 @@ internal fun AdditionalPropertiesSection(
         ) {
             DigitsField(
                 selected = state.digits,
-                onSelect = onDigitsChange,
+                onSelect = actions.onDigitsChange,
                 modifier = Modifier.weight(1f),
             )
             when (state.type) {
                 OtpType.HOTP -> {
                     CounterField(
                         value = state.counter,
-                        onValueChange = onCounterChange,
+                        onValueChange = actions.onCounterChange,
                         modifier = Modifier.weight(1f),
                     )
                 }
@@ -201,7 +196,7 @@ internal fun AdditionalPropertiesSection(
                 OtpType.TOTP -> {
                     PeriodField(
                         selected = state.period,
-                        onSelect = onPeriodChange,
+                        onSelect = actions.onPeriodChange,
                         modifier = Modifier.weight(1f),
                     )
                 }

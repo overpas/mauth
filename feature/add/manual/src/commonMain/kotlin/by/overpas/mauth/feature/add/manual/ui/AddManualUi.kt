@@ -9,6 +9,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
@@ -22,8 +23,6 @@ import by.overpas.mauth.core.design.ui.FlatbirdScreen
 import by.overpas.mauth.core.design.ui.FlatbirdText
 import by.overpas.mauth.core.design.ui.FlatbirdTone
 import by.overpas.mauth.core.design.ui.FlatbirdTopBar
-import by.overpas.mauth.core.otp.HashingAlgorithm
-import by.overpas.mauth.core.otp.OtpType
 import by.overpas.mauth.core.strings.Res
 import by.overpas.mauth.core.strings.add_manual_back_description
 import by.overpas.mauth.core.strings.add_manual_intro
@@ -34,7 +33,6 @@ import by.overpas.mauth.feature.add.manual.AddManualComponent
 import by.overpas.mauth.feature.add.manual.AddManualState
 import by.overpas.mauth.feature.add.manual.PreviewAddManualComponent
 import org.jetbrains.compose.resources.stringResource
-import kotlin.time.Duration
 
 @Preview
 @Composable
@@ -43,21 +41,30 @@ fun AddManualUi(
     component: AddManualComponent = PreviewAddManualComponent(),
 ) {
     val state by component.state.collectAsStateWithLifecycle()
+    val actions = remember(component) {
+        AddManualActions(
+            onBackClick = component::onBackClick,
+            onSaveClick = component::onSaveClick,
+            fields = AddManualFieldsActions(
+                onNameChange = component::onNameChanged,
+                onIssuerChange = component::onIssuerChanged,
+                onSecretChange = component::onSecretChanged,
+                onSecretRevealClick = component::onSecretRevealClick,
+                onNoteChange = component::onNoteChanged,
+            ),
+            additionalProperties = AdditionalPropertiesActions(
+                onToggle = component::onAdditionalPropertiesClick,
+                onSelectType = component::onSelectType,
+                onSelectHashingAlgorithm = component::onSelectHashingAlgorithm,
+                onPeriodChange = component::onPeriodChanged,
+                onCounterChange = component::onCounterChanged,
+                onDigitsChange = component::onDigitsChanged,
+            ),
+        )
+    }
     AddManualContent(
         state = state,
-        onNameChange = component::onNameChanged,
-        onIssuerChange = component::onIssuerChanged,
-        onSecretChange = component::onSecretChanged,
-        onSecretRevealClick = component::onSecretRevealClick,
-        onNoteChange = component::onNoteChanged,
-        onAdditionalPropertiesClick = component::onAdditionalPropertiesClick,
-        onSelectType = component::onSelectType,
-        onSelectHashingAlgorithm = component::onSelectHashingAlgorithm,
-        onPeriodChange = component::onPeriodChanged,
-        onCounterChange = component::onCounterChanged,
-        onDigitsChange = component::onDigitsChanged,
-        onSaveClick = component::onSaveClick,
-        onBackClick = component::onBackClick,
+        actions = actions,
         modifier = modifier,
     )
 }
@@ -65,19 +72,7 @@ fun AddManualUi(
 @Composable
 private fun AddManualContent(
     state: AddManualState,
-    onNameChange: (String) -> Unit,
-    onIssuerChange: (String) -> Unit,
-    onSecretChange: (String) -> Unit,
-    onSecretRevealClick: () -> Unit,
-    onNoteChange: (String) -> Unit,
-    onAdditionalPropertiesClick: () -> Unit,
-    onSelectType: (OtpType) -> Unit,
-    onSelectHashingAlgorithm: (HashingAlgorithm) -> Unit,
-    onPeriodChange: (Duration) -> Unit,
-    onCounterChange: (Long) -> Unit,
-    onDigitsChange: (Int) -> Unit,
-    onSaveClick: () -> Unit,
-    onBackClick: () -> Unit,
+    actions: AddManualActions,
     modifier: Modifier = Modifier,
 ) {
     val scrollState = rememberScrollState()
@@ -91,7 +86,7 @@ private fun AddManualContent(
         FlatbirdTopBar(
             title = stringResource(Res.string.add_manual_title),
             backDescription = stringResource(Res.string.add_manual_back_description),
-            onBackClick = onBackClick,
+            onBackClick = actions.onBackClick,
             backTag = AddManualTags.BACK_BUTTON,
         )
         Column(
@@ -118,24 +113,23 @@ private fun AddManualContent(
                 verticalArrangement = Arrangement.spacedBy(Dimens.space5),
             ) {
                 SaveErrorCallout(isVisible = saveErrorId != null)
-                NameField(value = state.name, error = state.nameError, onValueChange = onNameChange)
-                IssuerField(value = state.issuer, onValueChange = onIssuerChange)
+                NameField(
+                    value = state.name,
+                    error = state.nameError,
+                    onValueChange = actions.fields.onNameChange,
+                )
+                IssuerField(value = state.issuer, onValueChange = actions.fields.onIssuerChange)
                 SecretField(
                     value = state.secret,
                     error = state.secretError,
                     isRevealed = state.isSecretRevealed,
-                    onValueChange = onSecretChange,
-                    onRevealClick = onSecretRevealClick,
+                    onValueChange = actions.fields.onSecretChange,
+                    onRevealClick = actions.fields.onSecretRevealClick,
                 )
-                NoteField(value = state.note, onValueChange = onNoteChange)
+                NoteField(value = state.note, onValueChange = actions.fields.onNoteChange)
                 AdditionalPropertiesSection(
                     state = state,
-                    onToggle = onAdditionalPropertiesClick,
-                    onSelectType = onSelectType,
-                    onSelectHashingAlgorithm = onSelectHashingAlgorithm,
-                    onPeriodChange = onPeriodChange,
-                    onCounterChange = onCounterChange,
-                    onDigitsChange = onDigitsChange,
+                    actions = actions.additionalProperties,
                 )
             }
         }
@@ -154,7 +148,7 @@ private fun AddManualContent(
             }
             FlatbirdButton(
                 text = stringResource(Res.string.add_manual_save_button_label),
-                onClick = onSaveClick,
+                onClick = actions.onSaveClick,
                 modifier = Modifier.testTag(AddManualTags.SAVE_BUTTON),
                 enabled = state.isSaveEnabled,
             )

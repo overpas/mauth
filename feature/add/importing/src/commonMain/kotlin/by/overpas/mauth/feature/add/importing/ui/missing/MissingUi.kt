@@ -28,15 +28,13 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun MissingCodesSheet(
     scanner: ImportScannerState,
-    onScanClick: () -> Unit,
-    onReviewClick: () -> Unit,
-    onCancelClick: () -> Unit,
+    actions: MissingCodesActions,
     modifier: Modifier = Modifier,
 ) {
     val missingCount = scanner.missingNumbers.size
     FlatbirdSheet(
         title = pluralStringResource(Res.plurals.import_missing_title, missingCount, missingCount),
-        onDismissRequest = onScanClick,
+        onDismissRequest = actions.onScanClick,
         modifier = modifier,
         actions = {
             FlatbirdButton(
@@ -44,7 +42,7 @@ internal fun MissingCodesSheet(
                     Res.string.import_missing_scan_label,
                     scanner.missingNumbers.firstOrNull() ?: 0,
                 ),
-                onClick = onScanClick,
+                onClick = actions.onScanClick,
                 modifier = Modifier.testTag(ImportTags.MISSING_SCAN_BUTTON),
             )
             FlatbirdButton(
@@ -52,13 +50,13 @@ internal fun MissingCodesSheet(
                     Res.string.import_missing_review_label,
                     scanner.accountsFound,
                 ),
-                onClick = onReviewClick,
+                onClick = actions.onReviewClick,
                 modifier = Modifier.testTag(ImportTags.MISSING_REVIEW_BUTTON),
                 variant = FlatbirdButtonVariant.Secondary,
             )
             TextAction(
                 text = stringResource(Res.string.import_missing_cancel_label),
-                onClick = onCancelClick,
+                onClick = actions.onCancelClick,
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag(ImportTags.MISSING_CANCEL_BUTTON),

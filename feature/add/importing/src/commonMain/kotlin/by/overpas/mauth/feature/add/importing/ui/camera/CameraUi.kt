@@ -9,10 +9,7 @@ import by.overpas.mauth.feature.add.importing.ui.ImportTags
 @Composable
 internal fun CameraUi(
     step: CameraAccessStep?,
-    onDismiss: () -> Unit,
-    onUseCameraClick: () -> Unit,
-    onEnterManuallyClick: () -> Unit,
-    onOpenSettingsClick: () -> Unit,
+    actions: CameraActions,
 ) {
     CameraAccessSheets(
         step = step,
@@ -27,9 +24,9 @@ internal fun CameraUi(
             offManualButton = ImportTags.CAMERA_OFF_MANUAL_BUTTON,
             offSettingsButton = ImportTags.CAMERA_OFF_SETTINGS_BUTTON,
         ),
-        onDismiss = onDismiss,
-        onUseCameraClick = onUseCameraClick,
-        onEnterManuallyClick = onEnterManuallyClick,
-        onOpenSettingsClick = onOpenSettingsClick,
+        onDismiss = actions.onDismiss,
+        onUseCameraClick = actions.onUseCameraClick,
+        onEnterManuallyClick = actions.onEnterManuallyClick,
+        onOpenSettingsClick = actions.onOpenSettingsClick,
     )
 }
