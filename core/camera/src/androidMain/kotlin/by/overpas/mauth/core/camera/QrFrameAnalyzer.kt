@@ -17,7 +17,7 @@ internal class QrFrameAnalyzer(
                 buffer.position(row * plane.rowStride)
                 buffer.get(luminance, row * frame.width, frame.width)
             }
-            decoder.decode(luminance, frame.width, frame.height).onSuccess(onCodeRead)
+            decoder.decode(luminance = luminance, width = frame.width, height = frame.height).onSuccess(onCodeRead)
         }
     }
 }

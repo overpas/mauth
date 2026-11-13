@@ -122,12 +122,27 @@ private fun FabMenuEntry(
     val riseOffset = with(LocalDensity.current) { Dimens.menuItemRise.roundToPx() }
     AnimatedVisibility(
         visible = isOpen,
-        enter = fadeIn(tween(motion.durationBase, delayMillis, motion.easeStandard)) +
+        enter = fadeIn(
+            tween(durationMillis = motion.durationBase, delayMillis = delayMillis, easing = motion.easeStandard),
+        ) +
             if (motion.isReduced) {
                 EnterTransition.None
             } else {
-                slideInVertically(tween(motion.durationBase, delayMillis, motion.easeStandard)) { riseOffset } +
-                    scaleIn(tween(motion.durationBase, delayMillis, motion.easeStandard), ITEM_INITIAL_SCALE)
+                slideInVertically(
+                    tween(
+                        durationMillis = motion.durationBase,
+                        delayMillis = delayMillis,
+                        easing = motion.easeStandard,
+                    ),
+                ) { riseOffset } +
+                    scaleIn(
+                        tween(
+                            durationMillis = motion.durationBase,
+                            delayMillis = delayMillis,
+                            easing = motion.easeStandard,
+                        ),
+                        ITEM_INITIAL_SCALE,
+                    )
             },
         exit = fadeOut(tween(motion.durationQuick, easing = motion.easeExit)),
     ) {

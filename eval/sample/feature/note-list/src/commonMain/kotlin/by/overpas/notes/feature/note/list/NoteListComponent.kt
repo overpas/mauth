@@ -47,7 +47,7 @@ internal class DefaultNoteListComponent(
 
     override val state: StateFlow<NoteListState> = store.stateFlow
         .map { state -> NoteListState(notes = state.notes) }
-        .stateIn(instanceScope, componentSharing, NoteListState())
+        .stateIn(scope = instanceScope, started = componentSharing, initialValue = NoteListState())
 
     init {
         lifecycle.doOnCreate {

@@ -101,7 +101,7 @@ private fun RowScope.Segment(
             .focusRing(color = colors.focus, shape = shape)
             .clip(shape)
             .drawBehind {
-                val outline = shape.createOutline(size, layoutDirection, this)
+                val outline = shape.createOutline(size = size, layoutDirection = layoutDirection, density = this)
                 drawOutline(outline = outline, color = fillColor)
                 drawOutline(
                     outline = outline,

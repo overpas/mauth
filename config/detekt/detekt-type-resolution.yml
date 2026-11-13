@@ -28,7 +28,7 @@ complexity:
     excludes: ['**/di/**']
   NamedArguments:
     active: true
-    allowedArguments: 3
+    allowedArguments: 2
     ignoreMethods: []
     ignoreArgumentsMatchingNames: false
   NestedScopeFunctions:

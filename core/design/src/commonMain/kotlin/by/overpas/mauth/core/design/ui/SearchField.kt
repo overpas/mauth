@@ -54,7 +54,7 @@ fun SearchField(
             .height(Dimens.controlMedium)
             .clip(shape)
             .background(colors.surfaceRaised)
-            .border(Dimens.hairline, if (isFocused) colors.ink else colors.line, shape)
+            .border(width = Dimens.hairline, color = if (isFocused) colors.ink else colors.line, shape = shape)
             .padding(start = Dimens.space3, end = Dimens.space1),
         horizontalArrangement = Arrangement.spacedBy(Dimens.space2),
         verticalAlignment = Alignment.CenterVertically,

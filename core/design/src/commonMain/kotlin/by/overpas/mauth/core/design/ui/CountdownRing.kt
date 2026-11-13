@@ -43,7 +43,7 @@ fun CountdownRing(
     val isReduced = FlatbirdTheme.motion.isReduced
     val total = periodSeconds.coerceAtLeast(1)
     val remaining = remember { Animatable(secondsLeft.toFloat() / total) }
-    LaunchedEffect(secondsLeft, total, isReduced) {
+    LaunchedEffect(key1 = secondsLeft, key2 = total, key3 = isReduced) {
         remaining.snapTo(secondsLeft.toFloat() / total)
         if (!isReduced) {
             remaining.animateTo(

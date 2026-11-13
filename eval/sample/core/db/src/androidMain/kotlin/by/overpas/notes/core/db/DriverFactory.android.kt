@@ -15,5 +15,5 @@ internal actual class DriverFactory(
 ) {
 
     actual fun create(): SqlDriver =
-        AndroidSqliteDriver(schema, context, dbFileName)
+        AndroidSqliteDriver(schema = schema, context = context, name = dbFileName)
 }

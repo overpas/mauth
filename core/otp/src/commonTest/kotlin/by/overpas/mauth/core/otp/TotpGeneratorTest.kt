@@ -291,7 +291,11 @@ internal class TotpGeneratorTest {
 
             val actual = sut.generate(config)
 
-            assertEquals(testData.expected, actual, "$config at ${testData.epochSeconds}")
+            assertEquals(
+                expected = testData.expected,
+                actual = actual,
+                message = "$config at ${testData.epochSeconds}",
+            )
         }
     }
 }

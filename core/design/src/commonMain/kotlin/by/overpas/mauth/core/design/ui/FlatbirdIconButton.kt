@@ -41,7 +41,13 @@ fun FlatbirdIconButton(
             .focusRing(color = colors.focus, shape = shape)
             .clip(shape)
             .background(if (isActive) colors.ink else colors.surface.copy(alpha = 0f))
-            .then(if (isOutlined) Modifier.border(Dimens.hairline, colors.lineStrong, shape) else Modifier)
+            .then(
+                if (isOutlined) {
+                    Modifier.border(width = Dimens.hairline, color = colors.lineStrong, shape = shape)
+                } else {
+                    Modifier
+                },
+            )
             .clickable(role = Role.Button, onClick = onClick)
             .then(if (isOutlined) Modifier.semantics { selected = isActive } else Modifier),
         contentAlignment = Alignment.Center,

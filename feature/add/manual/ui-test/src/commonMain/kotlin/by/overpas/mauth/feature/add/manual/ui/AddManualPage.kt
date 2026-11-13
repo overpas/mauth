@@ -138,7 +138,7 @@ object AddManualPage {
             .getNodeConfigProperty(SemanticsProperties.EditableText)
             .text
             .length
-        counterField.setSelection(currentLength, currentLength, false)
+        counterField.setSelection(startIndex = currentLength, endIndex = currentLength, traversalMode = false)
         counterField.scrollTo().typeText(counter)
     }
 
@@ -151,7 +151,7 @@ object AddManualPage {
             .scrollTo()
             .getNodeConfigProperty(SemanticsProperties.EditableText)
             .length
-        secretField.setSelection(length, length, false)
+        secretField.setSelection(startIndex = length, endIndex = length, traversalMode = false)
         secretField.perform { node -> node.performKeyInput { pressKey(Key.Backspace) } }
     }
 
