@@ -10,7 +10,8 @@ import dev.zacsweers.metro.Inject
 
 @Inject
 @ContributesBinding(RootScope::class)
-internal class RootAddNoteNavigator(private val slotNavigation: SlotNavigation<SheetConfig>) : AddNoteNavigator {
+internal class RootAddNoteNavigator(private val slotNavigation: SlotNavigation<SheetConfig>) :
+    AddNoteNavigator {
 
     override fun close() {
         slotNavigation.dismiss()

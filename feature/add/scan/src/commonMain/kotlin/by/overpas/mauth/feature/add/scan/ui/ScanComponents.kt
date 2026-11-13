@@ -61,7 +61,9 @@ internal fun ScanTopBar(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
+            .windowInsetsPadding(
+                WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+            )
             .height(Dimens.topBar)
             .padding(horizontal = Dimens.space2),
         horizontalArrangement = Arrangement.spacedBy(Dimens.space3),
@@ -137,8 +139,14 @@ internal fun ScanNoticeBanner(
 private fun ScanNotice.title(): String =
     when (this) {
         ScanNotice.NotAnAccount -> stringResource(Res.string.scan_notice_not_account_title)
-        is ScanNotice.Duplicate -> stringResource(Res.string.scan_notice_duplicate_title, accountLabel())
+
+        is ScanNotice.Duplicate -> stringResource(
+            Res.string.scan_notice_duplicate_title,
+            accountLabel(),
+        )
+
         ScanNotice.CameraError -> stringResource(Res.string.scan_notice_camera_error_title)
+
         ScanNotice.SaveFailed -> stringResource(Res.string.scan_notice_save_error_title)
     }
 

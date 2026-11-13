@@ -70,14 +70,21 @@ class DefaultAccountsComponentNavigationTest {
             val sut = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
-                        cameraAccess = FakeCameraAccess(CameraAccessStatus.Granted, isSupported = true),
+                        cameraAccess = FakeCameraAccess(
+                            CameraAccessStatus.Granted,
+                            isSupported = true,
+                        ),
                         mainDispatcher = testDispatcher,
                         computationDispatcher = testDispatcher,
                     ),
                     rootDependencies = FakeAccountsRootDependencies(navigator = navigator),
                 )
                 .componentFactory
-                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
+                .create(
+                    DefaultComponentContext(
+                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                    ),
+                )
             sut.state.collectCurrentOnBackground()
 
             sut.onNewAccountClick()
@@ -95,14 +102,21 @@ class DefaultAccountsComponentNavigationTest {
             val sut = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
-                        cameraAccess = FakeCameraAccess(CameraAccessStatus.Granted, isSupported = true),
+                        cameraAccess = FakeCameraAccess(
+                            CameraAccessStatus.Granted,
+                            isSupported = true,
+                        ),
                         mainDispatcher = testDispatcher,
                         computationDispatcher = testDispatcher,
                     ),
                     rootDependencies = FakeAccountsRootDependencies(navigator = navigator),
                 )
                 .componentFactory
-                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
+                .create(
+                    DefaultComponentContext(
+                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                    ),
+                )
             sut.state.collectCurrentOnBackground()
 
             sut.onNewAccountClick()
@@ -120,14 +134,21 @@ class DefaultAccountsComponentNavigationTest {
             val sut = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
-                        cameraAccess = FakeCameraAccess(CameraAccessStatus.NotAsked, isSupported = true),
+                        cameraAccess = FakeCameraAccess(
+                            CameraAccessStatus.NotAsked,
+                            isSupported = true,
+                        ),
                         mainDispatcher = testDispatcher,
                         computationDispatcher = testDispatcher,
                     ),
                     rootDependencies = FakeAccountsRootDependencies(navigator = navigator),
                 )
                 .componentFactory
-                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
+                .create(
+                    DefaultComponentContext(
+                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                    ),
+                )
             sut.state.collectCurrentOnBackground()
 
             sut.onNewAccountClick()
@@ -149,14 +170,21 @@ class DefaultAccountsComponentNavigationTest {
             val sut = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
-                        cameraAccess = FakeCameraAccess(CameraAccessStatus.Granted, isSupported = true),
+                        cameraAccess = FakeCameraAccess(
+                            CameraAccessStatus.Granted,
+                            isSupported = true,
+                        ),
                         mainDispatcher = testDispatcher,
                         computationDispatcher = testDispatcher,
                     ),
                     rootDependencies = FakeAccountsRootDependencies(navigator = navigator),
                 )
                 .componentFactory
-                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
+                .create(
+                    DefaultComponentContext(
+                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                    ),
+                )
             sut.state.collectCurrentOnBackground()
 
             sut.onCameraAccessResult(isGranted = false)
@@ -173,7 +201,10 @@ class DefaultAccountsComponentNavigationTest {
             val sut = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
-                        cameraAccess = FakeCameraAccess(CameraAccessStatus.Granted, isSupported = true),
+                        cameraAccess = FakeCameraAccess(
+                            CameraAccessStatus.Granted,
+                            isSupported = true,
+                        ),
                         mainDispatcher = testDispatcher,
                         computationDispatcher = testDispatcher,
                     ),

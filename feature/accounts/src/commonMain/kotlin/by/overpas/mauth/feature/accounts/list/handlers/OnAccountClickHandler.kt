@@ -15,7 +15,9 @@ import dev.zacsweers.metro.Inject
 internal class OnAccountClickHandler(private val secureClipboard: SecureClipboard) :
     IntentHandler<State, Message, Action, Label, Intent.OnAccountClick> {
 
-    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(event: Intent.OnAccountClick) {
+    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
+        event: Intent.OnAccountClick,
+    ) {
         val account = state.items.find { item -> item.id == event.accountId }
         if (account != null) {
             secureClipboard.copy(account.code)

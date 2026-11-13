@@ -11,9 +11,12 @@ import by.overpas.mauth.feature.add.scan.scan.ScanStore.State
 import dev.zacsweers.metro.Inject
 
 @Inject
-internal class OnCameraErrorHandler : IntentHandler<State, Message, Action, Label, Intent.OnCameraError> {
+internal class OnCameraErrorHandler :
+    IntentHandler<State, Message, Action, Label, Intent.OnCameraError> {
 
-    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(event: Intent.OnCameraError) {
+    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
+        event: Intent.OnCameraError,
+    ) {
         dispatch(Message.NoticeShown(ScanNotice.CameraError))
     }
 }

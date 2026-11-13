@@ -35,7 +35,10 @@ class OnImportClickHandlerTest {
     )
     private val bob = alice.copy(name = "bob", issuer = "Beta")
     private val review = ReviewData(
-        fresh = listOf(ReviewAccount(key = 0, account = alice), ReviewAccount(key = 1, account = bob)),
+        fresh = listOf(
+            ReviewAccount(key = 0, account = alice),
+            ReviewAccount(key = 1, account = bob),
+        ),
         skipped = emptyList(),
         unsupported = emptyList(),
     )
@@ -54,14 +57,18 @@ class OnImportClickHandlerTest {
         )
     private val busyScope =
         TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
-            stateFlow = MutableStateFlow(State(review = review, tickedKeys = setOf(0), isImporting = true)),
+            stateFlow = MutableStateFlow(
+                State(review = review, tickedKeys = setOf(0), isImporting = true),
+            ),
             context = testDispatcher,
         )
 
     @Test
     fun `ticked accounts are stored at once`() =
         with(tickedScope) {
-            val expected = listOf(OtpInfo(id = "new_id-1", name = "bob", issuer = "Beta", config = bob.config))
+            val expected = listOf(
+                OtpInfo(id = "new_id-1", name = "bob", issuer = "Beta", config = bob.config),
+            )
 
             sut.runWith(Intent.OnImportClick)
             testDispatcher.scheduler.advanceUntilIdle()

@@ -25,7 +25,9 @@ internal class PhotoPickerTest {
         scenario.onActivity { activity -> result = activity.pickedImage }
 
         sut.pickNewestImage()
-        val pickedImageId = ContentUris.parseId(checkNotNull(result.get(PICK_TIMEOUT_SECONDS, TimeUnit.SECONDS)))
+        val pickedImageId = ContentUris.parseId(
+            checkNotNull(result.get(PICK_TIMEOUT_SECONDS, TimeUnit.SECONDS)),
+        )
 
         assertEquals(suppliedImageId, pickedImageId)
     }

@@ -11,7 +11,10 @@ internal object AccountNotificationStore {
     internal val reducer: State.(Message) -> State = { message ->
         when (message) {
             is Message.NotificationPosted -> {
-                copy(notification = message.notification, lastNotificationId = message.notification.id)
+                copy(
+                    notification = message.notification,
+                    lastNotificationId = message.notification.id,
+                )
             }
 
             is Message.NotificationExpired -> {

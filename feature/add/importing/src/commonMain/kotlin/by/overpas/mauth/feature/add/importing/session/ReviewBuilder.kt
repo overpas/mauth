@@ -8,7 +8,9 @@ import dev.zacsweers.metro.Inject
 internal class ReviewBuilder(private val otpDb: OtpDb) {
 
     suspend fun build(batches: Map<Int, List<GoogleMigrationAccount>>): ReviewData {
-        val accounts = batches.entries.sortedBy { entry -> entry.key }.flatMap { entry -> entry.value }
+        val accounts = batches.entries
+            .sortedBy { entry -> entry.key }
+            .flatMap { entry -> entry.value }
         val supported = accounts.asSequence()
             .filterIsInstance<GoogleMigrationAccount.Supported>()
             .distinctBy { account -> account.config.secret }

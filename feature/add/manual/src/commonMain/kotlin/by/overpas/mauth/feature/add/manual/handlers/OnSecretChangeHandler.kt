@@ -16,7 +16,9 @@ import kotlinx.coroutines.launch
 internal class OnSecretChangeHandler(private val secretValidator: SecretValidator) :
     IntentHandler<State, Message, Action, Label, Intent.OnSecretChange> {
 
-    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(event: Intent.OnSecretChange) {
+    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
+        event: Intent.OnSecretChange,
+    ) {
         launch {
             safeDispatch(Message.SecretChanged(event.secret))
             val error = secretValidator.validate(event.secret)

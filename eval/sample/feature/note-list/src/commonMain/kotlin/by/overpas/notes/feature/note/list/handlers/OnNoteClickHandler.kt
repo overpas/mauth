@@ -10,9 +10,12 @@ import by.overpas.notes.feature.note.list.NoteListStore.State
 import dev.zacsweers.metro.Inject
 
 @Inject
-internal class OnNoteClickHandler : IntentHandler<State, Message, Action, Label, Intent.OnNoteClick> {
+internal class OnNoteClickHandler :
+    IntentHandler<State, Message, Action, Label, Intent.OnNoteClick> {
 
-    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(event: Intent.OnNoteClick) {
+    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
+        event: Intent.OnNoteClick,
+    ) {
         publish(Label.OpenNote(event.noteId))
     }
 }

@@ -46,7 +46,11 @@ fun FlatbirdButton(
     }
     val border = when (variant) {
         FlatbirdButtonVariant.Secondary -> BorderStroke(Dimens.hairline, colors.lineStrong)
-        FlatbirdButtonVariant.Primary, FlatbirdButtonVariant.Danger -> BorderStroke(Dimens.hairline, fill)
+
+        FlatbirdButtonVariant.Primary, FlatbirdButtonVariant.Danger -> BorderStroke(
+            Dimens.hairline,
+            fill,
+        )
     }
     Row(
         modifier = modifier

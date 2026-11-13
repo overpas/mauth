@@ -33,7 +33,9 @@ class DispatcherSafeCoroutineExecutorScopeTest {
             Unit
     }
 
-    private val sut: SafeCoroutineExecutorScope<Unit, Unit, Unit, Unit> = delegate.safeIn(testDispatcher)
+    private val sut: SafeCoroutineExecutorScope<Unit, Unit, Unit, Unit> = delegate.safeIn(
+        testDispatcher,
+    )
 
     @Test
     fun `post dispatch calls dispatch`() =

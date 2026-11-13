@@ -51,7 +51,8 @@ private fun Array<String>.toArguments(): Arguments {
         caseId = caseId,
         reps = reps,
         outputDir = outputDir,
-        baselineFile = (option("baseline") ?: "$outputDir/$DEFAULT_BASELINE_FILE").toAbsolutePath(workingDir),
+        baselineFile = (option("baseline") ?: "$outputDir/$DEFAULT_BASELINE_FILE")
+            .toAbsolutePath(workingDir),
         isBaselineUpdate = caseId == null && WRITE_BASELINE_FLAG in toSet(),
         areBranchesKept = KEEP_BRANCHES_FLAG in toSet(),
         selectedCases = caseId

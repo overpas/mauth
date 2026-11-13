@@ -14,7 +14,12 @@ class QrFrameAnalyzerTest {
         val data = image.luminance(stride = STRIDE)
         val expected = listOf("otpauth://totp/GitHub:octocat?secret=JBSWY3DPEHPK3PXP")
 
-        FakeImageProxy(width = image.width, height = image.height, stride = STRIDE, data = data).use { frame ->
+        FakeImageProxy(
+            width = image.width,
+            height = image.height,
+            stride = STRIDE,
+            data = data,
+        ).use { frame ->
             sut.analyze(frame)
         }
 

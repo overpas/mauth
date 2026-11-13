@@ -14,7 +14,9 @@ import kotlinx.coroutines.launch
 internal class OnRemoveConfirmHandler(private val otpDb: OtpDb) :
     IntentHandler<State, Message, Nothing, Label, Intent.OnRemoveConfirm> {
 
-    override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(event: Intent.OnRemoveConfirm) {
+    override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(
+        event: Intent.OnRemoveConfirm,
+    ) {
         val accountId = state.confirmationAccountId
         if (accountId != null) {
             dispatch(Message.ConfirmationClosed)

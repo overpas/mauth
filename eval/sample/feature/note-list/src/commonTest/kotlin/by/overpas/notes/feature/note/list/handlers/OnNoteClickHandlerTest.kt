@@ -13,10 +13,11 @@ import kotlin.test.assertContains
 
 class OnNoteClickHandlerTest {
 
-    private val testSafeCoroutineExecutorScope = TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
-        stateFlow = MutableStateFlow(State()),
-        context = StandardTestDispatcher(),
-    )
+    private val testSafeCoroutineExecutorScope =
+        TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
+            stateFlow = MutableStateFlow(State()),
+            context = StandardTestDispatcher(),
+        )
     private val sut = OnNoteClickHandler()
 
     @Test

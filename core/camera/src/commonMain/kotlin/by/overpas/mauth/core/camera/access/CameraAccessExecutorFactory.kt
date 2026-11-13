@@ -20,7 +20,8 @@ internal class CameraAccessExecutorFactory(
     private val computationDispatcher: CoroutineDispatcher,
     @MainDispatcher
     private val mainDispatcher: CoroutineDispatcher,
-    private val intentHandlers: Map<KClass<*>, IntentHandler<State, Message, Nothing, Label, Intent>>,
+    private val intentHandlers:
+    Map<KClass<*>, IntentHandler<State, Message, Nothing, Label, Intent>>,
 ) : () -> Executor<Intent, Nothing, State, Message, Label> {
 
     override fun invoke(): Executor<Intent, Nothing, State, Message, Label> =

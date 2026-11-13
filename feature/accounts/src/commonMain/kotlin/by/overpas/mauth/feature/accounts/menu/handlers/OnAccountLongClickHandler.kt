@@ -9,9 +9,12 @@ import by.overpas.mauth.feature.accounts.menu.AccountMenuStore.State
 import dev.zacsweers.metro.Inject
 
 @Inject
-internal class OnAccountLongClickHandler : IntentHandler<State, Message, Nothing, Label, Intent.OnAccountLongClick> {
+internal class OnAccountLongClickHandler :
+    IntentHandler<State, Message, Nothing, Label, Intent.OnAccountLongClick> {
 
-    override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(event: Intent.OnAccountLongClick) {
+    override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(
+        event: Intent.OnAccountLongClick,
+    ) {
         dispatch(Message.MenuOpened(event.accountId))
     }
 }

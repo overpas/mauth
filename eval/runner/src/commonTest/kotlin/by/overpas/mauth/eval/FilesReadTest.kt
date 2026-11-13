@@ -14,7 +14,12 @@ class FilesReadTest {
         val events = """
             {"type":"assistant","message":{"content":[{"type":"tool_use","name":"Read","input":{"file_path":"/wt/eval/sample/Note.kt"}}]}}
         """.trimIndent().events()
-        val execution = Execution(output = JsonObject(emptyMap()), events = events, worktree = "/wt", base = "base")
+        val execution = Execution(
+            output = JsonObject(emptyMap()),
+            events = events,
+            worktree = "/wt",
+            base = "base",
+        )
 
         val files = sut(execution)
 
@@ -27,7 +32,12 @@ class FilesReadTest {
         val events = """
             {"type":"assistant","message":{"content":[{"type":"tool_use","name":"Read","input":{"file_path":"/other/Note.kt"}}]}}
         """.trimIndent().events()
-        val execution = Execution(output = JsonObject(emptyMap()), events = events, worktree = "/wt", base = "base")
+        val execution = Execution(
+            output = JsonObject(emptyMap()),
+            events = events,
+            worktree = "/wt",
+            base = "base",
+        )
 
         val files = sut(execution)
 
@@ -41,7 +51,12 @@ class FilesReadTest {
             {"type":"assistant","message":{"content":[{"type":"tool_use","name":"Read","input":{"file_path":"/wt/a.kt"}}]}}
             {"type":"assistant","message":{"content":[{"type":"tool_use","name":"Read","input":{"file_path":"/wt/a.kt"}}]}}
         """.trimIndent().events()
-        val execution = Execution(output = JsonObject(emptyMap()), events = events, worktree = "/wt", base = "base")
+        val execution = Execution(
+            output = JsonObject(emptyMap()),
+            events = events,
+            worktree = "/wt",
+            base = "base",
+        )
 
         val files = sut(execution)
 
@@ -54,7 +69,12 @@ class FilesReadTest {
         val events = """
             {"type":"assistant","message":{"content":[{"type":"tool_use","name":"Bash","input":{"command":"grep x /wt/a.kt"}}]}}
         """.trimIndent().events()
-        val execution = Execution(output = JsonObject(emptyMap()), events = events, worktree = "/wt", base = "base")
+        val execution = Execution(
+            output = JsonObject(emptyMap()),
+            events = events,
+            worktree = "/wt",
+            base = "base",
+        )
 
         val files = sut(execution)
 
@@ -68,7 +88,12 @@ class FilesReadTest {
             {"type":"assistant","message":{"content":[{"type":"tool_use","id":"t1","name":"Bash","input":{"command":"cat eval/sample/Note.kt"}}]}}
             {"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"t1","is_error":false,"content":"text"}]}}
         """.trimIndent().events()
-        val execution = Execution(output = JsonObject(emptyMap()), events = events, worktree = "/wt", base = "base")
+        val execution = Execution(
+            output = JsonObject(emptyMap()),
+            events = events,
+            worktree = "/wt",
+            base = "base",
+        )
 
         val files = sut(execution)
 
@@ -82,7 +107,12 @@ class FilesReadTest {
             {"type":"assistant","message":{"content":[{"type":"tool_use","id":"t1","name":"Bash","input":{"command":"cat a.kt"}}]}}
             {"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"t1","is_error":true,"content":"This command is too complex to verify"}]}}
         """.trimIndent().events()
-        val execution = Execution(output = JsonObject(emptyMap()), events = events, worktree = "/wt", base = "base")
+        val execution = Execution(
+            output = JsonObject(emptyMap()),
+            events = events,
+            worktree = "/wt",
+            base = "base",
+        )
 
         val files = sut(execution)
 
@@ -96,7 +126,12 @@ class FilesReadTest {
             {"type":"assistant","message":{"content":[{"type":"tool_use","id":"t1","name":"Bash","input":{"command":"cat a.kt; false"}}]}}
             {"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"t1","is_error":true,"content":"Exit code 1"}]}}
         """.trimIndent().events()
-        val execution = Execution(output = JsonObject(emptyMap()), events = events, worktree = "/wt", base = "base")
+        val execution = Execution(
+            output = JsonObject(emptyMap()),
+            events = events,
+            worktree = "/wt",
+            base = "base",
+        )
 
         val files = sut(execution)
 

@@ -55,7 +55,10 @@ internal fun ImportPickContent(
                 tone = FlatbirdTone.Secondary,
             )
             ImportSourceSection(onGoogleClick = onGoogleClick)
-            OtherAppSection(onScanQrClick = onScanQrClick, onEnterManuallyClick = onEnterManuallyClick)
+            OtherAppSection(
+                onScanQrClick = onScanQrClick,
+                onEnterManuallyClick = onEnterManuallyClick,
+            )
             Spacer(modifier = Modifier.weight(1f))
             NoteBox(
                 icon = DesignRes.drawable.ic_lock,

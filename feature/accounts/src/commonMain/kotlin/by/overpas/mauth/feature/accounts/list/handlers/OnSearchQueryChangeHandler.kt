@@ -10,9 +10,12 @@ import by.overpas.mauth.feature.accounts.list.AccountListStore.State
 import dev.zacsweers.metro.Inject
 
 @Inject
-internal class OnSearchQueryChangeHandler : IntentHandler<State, Message, Action, Label, Intent.OnSearchQueryChange> {
+internal class OnSearchQueryChangeHandler :
+    IntentHandler<State, Message, Action, Label, Intent.OnSearchQueryChange> {
 
-    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(event: Intent.OnSearchQueryChange) {
+    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
+        event: Intent.OnSearchQueryChange,
+    ) {
         dispatch(Message.SearchQueryChanged(event.query))
     }
 }

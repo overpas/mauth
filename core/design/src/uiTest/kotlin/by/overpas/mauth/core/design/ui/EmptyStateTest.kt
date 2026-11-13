@@ -18,7 +18,11 @@ class EmptyStateTest : ComposeUiTestBase() {
         runUltronUiTest {
             setContent {
                 FlatbirdTheme {
-                    EmptyState(title = "No accounts yet", description = "Add one.", icon = Res.drawable.ic_key)
+                    EmptyState(
+                        title = "No accounts yet",
+                        description = "Add one.",
+                        icon = Res.drawable.ic_key,
+                    )
                 }
             }
 

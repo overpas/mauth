@@ -24,6 +24,10 @@ fun TextAction(
             .padding(horizontal = Dimens.space2),
         contentAlignment = Alignment.Center,
     ) {
-        FlatbirdText(text = text, style = FlatbirdTheme.typography.button, tone = FlatbirdTone.Ember)
+        FlatbirdText(
+            text = text,
+            style = FlatbirdTheme.typography.button,
+            tone = FlatbirdTone.Ember,
+        )
     }
 }

@@ -14,7 +14,8 @@ internal class TotpGenerator(
                 hashingAlgorithm = config.hashingAlgorithm,
                 digits = config.digits,
                 secret = config.secret,
-                counter = currentTimeProvider().toEpochMilliseconds() / config.period.inWholeMilliseconds,
+                counter = currentTimeProvider().toEpochMilliseconds() /
+                    config.period.inWholeMilliseconds,
             ),
         )
 }

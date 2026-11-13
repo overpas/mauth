@@ -33,7 +33,13 @@ internal class SkiaImageDecoder(private val decoder: ZxingQrDecoder) {
             val isCopied = if (target.width == width && target.height == height) {
                 readPixels(bitmap)
             } else {
-                bitmap.peekPixels()?.use { pixmap -> scalePixels(pixmap, SamplingMode.LINEAR, false) } == true
+                bitmap.peekPixels()?.use { pixmap ->
+                    scalePixels(
+                        pixmap,
+                        SamplingMode.LINEAR,
+                        false,
+                    )
+                } == true
             }
             require(isCopied) { "pixels are not copied" }
             requireNotNull(bitmap.readPixels(info)) { "pixels are not readable" }

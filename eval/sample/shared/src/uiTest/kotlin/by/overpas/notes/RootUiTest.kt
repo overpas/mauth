@@ -17,7 +17,9 @@ import kotlin.test.Test
 @OptIn(ExperimentalTestApi::class)
 class RootUiTest : ComposeUiTestBase() {
 
-    private val componentContext = DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED))
+    private val componentContext = DefaultComponentContext(
+        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+    )
 
     @Test
     fun storedNoteIsListed() =

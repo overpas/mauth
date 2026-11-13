@@ -14,9 +14,12 @@ import kotlin.time.Duration.Companion.milliseconds
 private val READING_SHOWN_DELAY = 300.milliseconds
 
 @Inject
-internal class ShowReadingHandler : ActionHandler<State, Message, Action, Label, Action.ShowReading> {
+internal class ShowReadingHandler :
+    ActionHandler<State, Message, Action, Label, Action.ShowReading> {
 
-    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(event: Action.ShowReading) {
+    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
+        event: Action.ShowReading,
+    ) {
         launch {
             delay(READING_SHOWN_DELAY)
             safeDispatch(Message.ReadingShown(event.id))

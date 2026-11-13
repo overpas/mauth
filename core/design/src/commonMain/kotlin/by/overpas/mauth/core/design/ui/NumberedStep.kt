@@ -29,7 +29,10 @@ fun NumberedStep(
         Box(
             modifier = Modifier
                 .size(Dimens.iconStandalone + Dimens.space1)
-                .border(BorderStroke(Dimens.hairline, FlatbirdTheme.colors.lineStrong), FlatbirdTheme.shapes.full)
+                .border(
+                    BorderStroke(Dimens.hairline, FlatbirdTheme.colors.lineStrong),
+                    FlatbirdTheme.shapes.full,
+                )
                 .clearAndSetSemantics { },
             contentAlignment = Alignment.Center,
         ) {

@@ -9,9 +9,12 @@ import by.overpas.mauth.feature.accounts.add.AccountAddStore.State
 import dev.zacsweers.metro.Inject
 
 @Inject
-internal class OnAddMenuDismissHandler : IntentHandler<State, Message, Nothing, Label, Intent.OnAddMenuDismiss> {
+internal class OnAddMenuDismissHandler :
+    IntentHandler<State, Message, Nothing, Label, Intent.OnAddMenuDismiss> {
 
-    override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(event: Intent.OnAddMenuDismiss) {
+    override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(
+        event: Intent.OnAddMenuDismiss,
+    ) {
         dispatch(Message.MenuClosed)
     }
 }

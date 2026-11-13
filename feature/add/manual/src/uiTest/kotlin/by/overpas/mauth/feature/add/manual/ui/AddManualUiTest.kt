@@ -20,7 +20,9 @@ import kotlin.test.Test
 @OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
 class AddManualUiTest : ComposeUiTestBase() {
 
-    private val componentContext = DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED))
+    private val componentContext = DefaultComponentContext(
+        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+    )
     private val otpDb = FakeOtpDb()
     private val scheduler = TestCoroutineScheduler()
     private val testDispatcher = UnconfinedTestDispatcher(scheduler)
@@ -129,7 +131,8 @@ class AddManualUiTest : ComposeUiTestBase() {
                 typeSecret("Hello, World!")
 
                 assertSecretErrorEquals(
-                    "This isn't a valid Base32 key. Base32 uses only the letters A to Z and the digits 2 to 7.",
+                    "This isn't a valid Base32 key. Base32 uses only the letters A to Z and the " +
+                        "digits 2 to 7.",
                 )
             }
         }
@@ -751,7 +754,9 @@ class AddManualUiTest : ComposeUiTestBase() {
                 typeSecret("JBS")
                 scheduler.advanceTimeBy(1_001L)
 
-                assertSecretErrorEquals("This key looks incomplete. Check that you typed all of it.")
+                assertSecretErrorEquals(
+                    "This key looks incomplete. Check that you typed all of it.",
+                )
             }
         }
 

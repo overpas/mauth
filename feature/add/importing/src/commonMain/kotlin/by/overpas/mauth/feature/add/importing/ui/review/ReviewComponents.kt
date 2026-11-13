@@ -38,7 +38,11 @@ internal fun ReviewHeader(
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Dimens.space2)) {
         FlatbirdText(
-            text = pluralStringResource(Res.plurals.import_review_heading, state.foundCount, state.foundCount),
+            text = pluralStringResource(
+                Res.plurals.import_review_heading,
+                state.foundCount,
+                state.foundCount,
+            ),
             modifier = Modifier
                 .padding(top = Dimens.space2)
                 .testTag(ImportTags.REVIEW_HEADING),
@@ -133,15 +137,32 @@ internal fun ReviewItemTexts(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Dimens.spaceHalf)) {
-        item.issuer?.let { issuer -> FlatbirdText(text = issuer, style = FlatbirdTheme.typography.bodyStrong) }
+        item.issuer?.let { issuer ->
+            FlatbirdText(
+                text = issuer,
+                style = FlatbirdTheme.typography.bodyStrong,
+            )
+        }
         item.name?.let { name ->
-            FlatbirdText(text = name, style = FlatbirdTheme.typography.bodySmall, tone = FlatbirdTone.Secondary)
+            FlatbirdText(
+                text = name,
+                style = FlatbirdTheme.typography.bodySmall,
+                tone = FlatbirdTone.Secondary,
+            )
         }
         item.type?.let { type ->
-            FlatbirdText(text = type.text(), style = FlatbirdTheme.typography.caption, tone = FlatbirdTone.Muted)
+            FlatbirdText(
+                text = type.text(),
+                style = FlatbirdTheme.typography.caption,
+                tone = FlatbirdTone.Muted,
+            )
         }
         supportingText?.let { text ->
-            FlatbirdText(text = text, style = FlatbirdTheme.typography.caption, tone = FlatbirdTone.Muted)
+            FlatbirdText(
+                text = text,
+                style = FlatbirdTheme.typography.caption,
+                tone = FlatbirdTone.Muted,
+            )
         }
     }
 }

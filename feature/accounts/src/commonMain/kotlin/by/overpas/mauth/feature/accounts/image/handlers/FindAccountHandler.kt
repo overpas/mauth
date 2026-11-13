@@ -16,7 +16,9 @@ import kotlinx.coroutines.launch
 internal class FindAccountHandler(private val parser: OtpAuthUriParser) :
     ActionHandler<State, Message, Action, Label, Action.FindAccount> {
 
-    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(event: Action.FindAccount) {
+    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
+        event: Action.FindAccount,
+    ) {
         launch {
             val account = event.texts
                 .firstNotNullOfOrNull { text -> parser.parse(text) as? OtpAuthUriResult.Account }

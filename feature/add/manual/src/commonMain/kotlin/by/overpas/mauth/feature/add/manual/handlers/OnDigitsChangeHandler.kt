@@ -11,9 +11,12 @@ import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.launch
 
 @Inject
-internal class OnDigitsChangeHandler : IntentHandler<State, Message, Action, Label, Intent.OnDigitsChange> {
+internal class OnDigitsChangeHandler :
+    IntentHandler<State, Message, Action, Label, Intent.OnDigitsChange> {
 
-    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(event: Intent.OnDigitsChange) {
+    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
+        event: Intent.OnDigitsChange,
+    ) {
         launch {
             safeDispatch(Message.DigitsChanged(event.digits))
         }

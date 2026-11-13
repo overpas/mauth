@@ -9,9 +9,12 @@ import by.overpas.mauth.feature.accounts.add.AccountAddStore.State
 import dev.zacsweers.metro.Inject
 
 @Inject
-internal class OnReadingChangeHandler : IntentHandler<State, Message, Nothing, Label, Intent.OnReadingChange> {
+internal class OnReadingChangeHandler :
+    IntentHandler<State, Message, Nothing, Label, Intent.OnReadingChange> {
 
-    override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(event: Intent.OnReadingChange) {
+    override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(
+        event: Intent.OnReadingChange,
+    ) {
         dispatch(Message.ReadingChanged(event.isReading))
     }
 }

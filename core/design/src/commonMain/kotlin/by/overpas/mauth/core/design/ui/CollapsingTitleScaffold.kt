@@ -95,7 +95,9 @@ fun CollapsingTitleScaffold(
                     style = FlatbirdTheme.typography.title3,
                 )
                 if (action != null) {
-                    Box(modifier = Modifier.align(Alignment.CenterEnd).padding(end = Dimens.space2)) {
+                    Box(
+                        modifier = Modifier.align(Alignment.CenterEnd).padding(end = Dimens.space2),
+                    ) {
                         action()
                     }
                 }

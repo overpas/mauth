@@ -14,14 +14,24 @@ internal fun Repetition.measure(): RepetitionResult? {
         execute(worktree = worktree)
             ?.let { execution ->
                 RepetitionResult(
-                    values = run.metrics.map { metric -> metric.measurement(case, number, execution) },
+                    values = run.metrics.map { metric ->
+                        metric.measurement(
+                            case,
+                            number,
+                            execution,
+                        )
+                    },
                     expectation = case.expected?.compare(rep = number, execution = execution),
                 )
             }
     } finally {
         val branches = removeClaudeWorktree(project = run.project, path = worktree)
         if (!run.areBranchesKept) {
-            deleteNewBranches(project = run.project, branches = branches, branchesBefore = run.branchesBefore)
+            deleteNewBranches(
+                project = run.project,
+                branches = branches,
+                branchesBefore = run.branchesBefore,
+            )
         }
     }
 }
@@ -43,7 +53,13 @@ private fun Repetition.execute(worktree: String): Execution? {
     }
     val events = runCatching { result.output.events() }.getOrDefault(emptyList())
     return events.result
-        .also { output -> if (output == null) printLine("$label: $outputFilePath has no result object") }
+        .also { output ->
+            if (output == null) {
+                printLine(
+                    "$label: $outputFilePath has no result object",
+                )
+            }
+        }
         ?.takeUnless { output -> output.isError }
         ?.let { output ->
             Execution(

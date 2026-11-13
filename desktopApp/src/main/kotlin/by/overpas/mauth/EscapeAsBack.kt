@@ -40,7 +40,8 @@ fun EscapeAsBack(
             .onFocusChanged { hasFocus = it.hasFocus }
             .focusable()
             .onPreviewKeyEvent { event ->
-                event.type == KeyEventType.KeyDown && event.key == Key.Escape && backDispatcher.back()
+                event.type == KeyEventType.KeyDown && event.key == Key.Escape &&
+                    backDispatcher.back()
             },
     ) {
         content()

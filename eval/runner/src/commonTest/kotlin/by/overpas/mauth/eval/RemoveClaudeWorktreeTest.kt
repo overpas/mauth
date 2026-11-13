@@ -43,7 +43,10 @@ class RemoveClaudeWorktreeTest {
     @Test
     fun `a removed worktree is not listed`() {
         sut(repo.path, worktree)
-        val worktrees = repo.git(repo.path, "worktree list --porcelain").lines().count { it.startsWith("worktree ") }
+        val worktrees = repo.git(
+            repo.path,
+            "worktree list --porcelain",
+        ).lines().count { it.startsWith("worktree ") }
 
         assertEquals(1, worktrees)
     }

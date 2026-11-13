@@ -4,5 +4,7 @@ import com.arkivanov.mvikotlin.core.store.Store
 
 fun interface CameraAccessStoreFactory {
 
-    fun create(autoInit: Boolean): Store<CameraAccessStore.Intent, CameraAccessStore.State, CameraAccessStore.Label>
+    fun create(
+        autoInit: Boolean,
+    ): Store<CameraAccessStore.Intent, CameraAccessStore.State, CameraAccessStore.Label>
 }

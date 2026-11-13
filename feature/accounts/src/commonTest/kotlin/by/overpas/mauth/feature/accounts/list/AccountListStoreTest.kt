@@ -140,7 +140,10 @@ class AccountListStoreTest {
 
     @Test
     fun `a query change marks the store as searching`() {
-        val state = State(items = listOf(githubItem, vpnItem), foundItems = listOf(githubItem, vpnItem))
+        val state = State(
+            items = listOf(githubItem, vpnItem),
+            foundItems = listOf(githubItem, vpnItem),
+        )
 
         val actual = sut(state, Message.SearchQueryChanged(query = "git"))
 
@@ -149,7 +152,10 @@ class AccountListStoreTest {
 
     @Test
     fun `a blank query change does not mark the store as searching`() {
-        val state = State(items = listOf(githubItem, vpnItem), foundItems = listOf(githubItem, vpnItem))
+        val state = State(
+            items = listOf(githubItem, vpnItem),
+            foundItems = listOf(githubItem, vpnItem),
+        )
 
         val actual = sut(state, Message.SearchQueryChanged(query = "  "))
 
@@ -167,7 +173,10 @@ class AccountListStoreTest {
 
     @Test
     fun `a query change keeps the trimmed query`() {
-        val state = State(items = listOf(githubItem, vpnItem), foundItems = listOf(githubItem, vpnItem))
+        val state = State(
+            items = listOf(githubItem, vpnItem),
+            foundItems = listOf(githubItem, vpnItem),
+        )
         val expected = "zzz"
 
         val actual = sut(state, Message.SearchQueryChanged(query = "  zzz "))

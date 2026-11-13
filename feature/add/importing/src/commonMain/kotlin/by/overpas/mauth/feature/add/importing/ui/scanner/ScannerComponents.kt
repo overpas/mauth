@@ -54,7 +54,9 @@ internal fun ScannerTopBar(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
+            .windowInsetsPadding(
+                WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+            )
             .height(Dimens.topBar)
             .padding(horizontal = Dimens.space2),
         horizontalArrangement = Arrangement.spacedBy(Dimens.space3),

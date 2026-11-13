@@ -11,9 +11,12 @@ import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.launch
 
 @Inject
-internal class OnTypeChangeHandler : IntentHandler<State, Message, Action, Label, Intent.OnTypeChange> {
+internal class OnTypeChangeHandler :
+    IntentHandler<State, Message, Action, Label, Intent.OnTypeChange> {
 
-    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(event: Intent.OnTypeChange) {
+    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
+        event: Intent.OnTypeChange,
+    ) {
         launch {
             safeDispatch(Message.TypeChanged(event.type))
         }

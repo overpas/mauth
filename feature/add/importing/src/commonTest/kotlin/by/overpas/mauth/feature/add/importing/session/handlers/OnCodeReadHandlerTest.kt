@@ -22,7 +22,8 @@ import kotlin.time.Duration.Companion.seconds
 class OnCodeReadHandlerTest {
 
     private val firstOfTwoText = "otpauth-migration://offline?data=" +
-        "CiAKCkFBQUFBQUFBQUESBWFsaWNlGgVBbHBoYSABKAEwAgodCgpCQkJCQkJCQkJCEgNib2IaBEJldGEgASgBMAIQARgCKIkG"
+        "CiAKCkFBQUFBQUFBQUESBWFsaWNlGgVBbHBoYSABKAEwAgodCgpCQkJCQkJCQkJCEgNib2IaBEJldGEgASgBMAIQ" +
+        "ARgCKIkG"
     private val secondOfTwoText = "otpauth-migration://offline?data=" +
         "CiAKCkNDQ0NDQ0NDQ0MSBWNhcm9sGgVHYW1tYSABKAEwAhABGAIgASiJBg%3D%3D"
     private val otherExportText = "otpauth-migration://offline?data=" +
@@ -60,8 +61,18 @@ class OnCodeReadHandlerTest {
             period = 30.seconds,
         ),
     )
-    private val firstOfTwo = GoogleMigrationResult.Batch(id = 777, index = 0, size = 2, accounts = listOf(alice, bob))
-    private val secondOfTwo = GoogleMigrationResult.Batch(id = 777, index = 1, size = 2, accounts = listOf(carol))
+    private val firstOfTwo = GoogleMigrationResult.Batch(
+        id = 777,
+        index = 0,
+        size = 2,
+        accounts = listOf(alice, bob),
+    )
+    private val secondOfTwo = GoogleMigrationResult.Batch(
+        id = 777,
+        index = 1,
+        size = 2,
+        accounts = listOf(carol),
+    )
     private val sut = OnCodeReadHandler(GoogleMigrationParser())
     private val emptyScope =
         TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
@@ -217,7 +228,10 @@ class OnCodeReadHandlerTest {
     @Test
     fun `code from another export shows a notice and is not kept`() =
         with(secondReadScope) {
-            val expected = listOf(Message.CodeRead(otherExportText), Message.NoticeShown(ImportNotice.AnotherExport))
+            val expected = listOf(
+                Message.CodeRead(otherExportText),
+                Message.NoticeShown(ImportNotice.AnotherExport),
+            )
 
             sut.runWith(Intent.OnCodeRead(otherExportText))
             val actual = dispatchedMessages
@@ -259,7 +273,12 @@ class OnCodeReadHandlerTest {
             val expected = listOf(
                 Message.CodeRead(emptyBatchText),
                 Message.BatchAdded(
-                    batch = GoogleMigrationResult.Batch(id = 558, index = 0, size = 2, accounts = emptyList()),
+                    batch = GoogleMigrationResult.Batch(
+                        id = 558,
+                        index = 0,
+                        size = 2,
+                        accounts = emptyList(),
+                    ),
                     notice = ImportNotice.CodeRead(number = 1, total = 2, accounts = 0),
                 ),
             )

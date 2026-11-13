@@ -11,7 +11,9 @@ private const val SWITCHES = 12
 internal class BackCameraTest {
 
     @get:Rule(order = 0)
-    val cameraPermissionRule: GrantPermissionRule = GrantPermissionRule.grant(Manifest.permission.CAMERA)
+    val cameraPermissionRule: GrantPermissionRule = GrantPermissionRule.grant(
+        Manifest.permission.CAMERA,
+    )
 
     @get:Rule(order = 1)
     val camera = AnalysisCamera()

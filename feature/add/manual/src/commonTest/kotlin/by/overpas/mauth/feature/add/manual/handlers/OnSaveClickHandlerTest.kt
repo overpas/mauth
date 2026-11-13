@@ -64,7 +64,9 @@ class OnSaveClickHandlerTest {
                 config = TotpConfig(
                     hashingAlgorithm = HashingAlgorithm.SHA1,
                     digits = 6,
-                    secret = Secret(byteArrayOf(72, 101, 108, 108, 111, 44, 32, 87, 111, 114, 108, 100, 33)),
+                    secret = Secret(
+                        byteArrayOf(72, 101, 108, 108, 111, 44, 32, 87, 111, 114, 108, 100, 33),
+                    ),
                     period = 30.seconds,
                 ),
             )
@@ -88,7 +90,9 @@ class OnSaveClickHandlerTest {
     fun `lowercase spaced secret is inserted with the decoded key`() =
         with(testSafeCoroutineExecutorScope) {
             stateFlow.value = stateFlow.value.copy(secret = "jbswy3dpfqqfo33snrscc ")
-            val expected = Secret(byteArrayOf(72, 101, 108, 108, 111, 44, 32, 87, 111, 114, 108, 100, 33))
+            val expected = Secret(
+                byteArrayOf(72, 101, 108, 108, 111, 44, 32, 87, 111, 114, 108, 100, 33),
+            )
 
             sut.runWith(AddManualStore.Intent.OnSaveClick)
             testDispatcher.scheduler.advanceUntilIdle()
@@ -142,7 +146,9 @@ class OnSaveClickHandlerTest {
             val expected = HotpConfig(
                 hashingAlgorithm = HashingAlgorithm.SHA1,
                 digits = 6,
-                secret = Secret(byteArrayOf(72, 101, 108, 108, 111, 44, 32, 87, 111, 114, 108, 100, 33)),
+                secret = Secret(
+                    byteArrayOf(72, 101, 108, 108, 111, 44, 32, 87, 111, 114, 108, 100, 33),
+                ),
                 counter = 7L,
             )
 

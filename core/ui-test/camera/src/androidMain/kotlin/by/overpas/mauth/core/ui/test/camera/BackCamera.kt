@@ -25,13 +25,16 @@ object BackCamera {
             .onEach { SystemClock.sleep(RELAY_POLL_MILLIS) }
             .first { it.startsWith("$request:") || SystemClock.uptimeMillis() >= deadline }
         check(reply == "$request:shown") {
-            val outcome = reply.takeIf { it.startsWith("$request:") } ?: "no reply, start the camera relay first"
+            val outcome = reply.takeIf { it.startsWith("$request:") }
+                ?: "no reply, start the camera relay first"
             "The camera relay did not show $image: $outcome"
         }
     }
 
     private fun readRelayReply(): String =
         ParcelFileDescriptor.AutoCloseInputStream(
-            InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("getprop $RELAY_PROPERTY"),
+            InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(
+                "getprop $RELAY_PROPERTY",
+            ),
         ).bufferedReader().use { it.readText().trim() }
 }

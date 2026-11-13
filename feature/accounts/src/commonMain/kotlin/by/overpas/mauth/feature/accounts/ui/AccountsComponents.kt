@@ -99,7 +99,9 @@ internal fun AccountsToast(
 @Composable
 internal fun AccountsNotification.text(): String =
     when (this) {
-        is AccountsNotification.AccountAdded -> stringResource(Res.string.accounts_toast_account_added)
+        is AccountsNotification.AccountAdded -> stringResource(
+            Res.string.accounts_toast_account_added,
+        )
 
         is AccountsNotification.AccountsImported -> pluralStringResource(
             Res.plurals.accounts_toast_accounts_imported,
@@ -107,9 +109,14 @@ internal fun AccountsNotification.text(): String =
             count,
         )
 
-        is AccountsNotification.CodeCopied -> stringResource(Res.string.accounts_toast_code_copied, title)
+        is AccountsNotification.CodeCopied -> stringResource(
+            Res.string.accounts_toast_code_copied,
+            title,
+        )
 
-        AccountsNotification.EditComingSoon -> stringResource(Res.string.accounts_toast_edit_coming_soon)
+        AccountsNotification.EditComingSoon -> stringResource(
+            Res.string.accounts_toast_edit_coming_soon,
+        )
     }
 
 @Composable
@@ -151,7 +158,9 @@ internal fun SearchHint(
         } else {
             stringResource(Res.string.accounts_hint)
         },
-        modifier = modifier.testTag(if (isSearching) AccountsTags.SEARCH_COUNT else AccountsTags.HINT),
+        modifier = modifier.testTag(
+            if (isSearching) AccountsTags.SEARCH_COUNT else AccountsTags.HINT,
+        ),
         style = FlatbirdTheme.typography.bodySmall,
         tone = FlatbirdTone.Secondary,
     )
@@ -284,7 +293,10 @@ private fun AccountRow(
                 CountdownRing(
                     secondsLeft = kind.secondsLeft,
                     periodSeconds = kind.periodSeconds,
-                    contentDescription = stringResource(Res.string.accounts_countdown_description, kind.secondsLeft),
+                    contentDescription = stringResource(
+                        Res.string.accounts_countdown_description,
+                        kind.secondsLeft,
+                    ),
                     modifier = Modifier.align(Alignment.CenterVertically),
                 )
             }

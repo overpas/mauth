@@ -16,7 +16,11 @@ class CountdownRingTest : ComposeUiTestBase() {
         runUltronUiTest {
             setContent {
                 FlatbirdTheme {
-                    CountdownRing(secondsLeft = 18, periodSeconds = 30, contentDescription = "18 seconds left")
+                    CountdownRing(
+                        secondsLeft = 18,
+                        periodSeconds = 30,
+                        contentDescription = "18 seconds left",
+                    )
                 }
             }
 

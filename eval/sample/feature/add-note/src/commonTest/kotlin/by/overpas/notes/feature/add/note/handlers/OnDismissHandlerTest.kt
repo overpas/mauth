@@ -12,10 +12,11 @@ import kotlin.test.assertContains
 
 class OnDismissHandlerTest {
 
-    private val testSafeCoroutineExecutorScope = TestSafeCoroutineExecutorScope<State, Message, Nothing, Label>(
-        stateFlow = MutableStateFlow(State()),
-        context = StandardTestDispatcher(),
-    )
+    private val testSafeCoroutineExecutorScope =
+        TestSafeCoroutineExecutorScope<State, Message, Nothing, Label>(
+            stateFlow = MutableStateFlow(State()),
+            context = StandardTestDispatcher(),
+        )
     private val sut = OnDismissHandler()
 
     @Test

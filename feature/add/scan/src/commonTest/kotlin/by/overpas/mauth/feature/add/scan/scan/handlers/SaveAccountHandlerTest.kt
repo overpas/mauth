@@ -38,12 +38,18 @@ class SaveAccountHandlerTest {
         secret = secret,
         period = 60.seconds,
     )
-    private val account = OtpAuthUriResult.Account(name = "octocat", issuer = "GitHub", config = totpConfig)
+    private val account = OtpAuthUriResult.Account(
+        name = "octocat",
+        issuer = "GitHub",
+        config = totpConfig,
+    )
 
     @Test
     fun `account is inserted with a generated id`() =
         with(testSafeCoroutineExecutorScope) {
-            val expected = listOf(OtpInfo(id = "new_id", name = "octocat", issuer = "GitHub", config = totpConfig))
+            val expected = listOf(
+                OtpInfo(id = "new_id", name = "octocat", issuer = "GitHub", config = totpConfig),
+            )
 
             sut.runWith(Action.Save(account))
             testDispatcher.scheduler.advanceUntilIdle()
@@ -63,7 +69,11 @@ class SaveAccountHandlerTest {
             )
             val expected = hotpConfig
 
-            sut.runWith(Action.Save(OtpAuthUriResult.Account(name = "ana", issuer = null, config = hotpConfig)))
+            sut.runWith(
+                Action.Save(
+                    OtpAuthUriResult.Account(name = "ana", issuer = null, config = hotpConfig),
+                ),
+            )
             testDispatcher.scheduler.advanceUntilIdle()
             val actual = otpDb.otpInfos.single().config
 
@@ -86,7 +96,9 @@ class SaveAccountHandlerTest {
     fun `account with a known secret shows the duplicate notice`() =
         with(testSafeCoroutineExecutorScope) {
             otpDb.add(OtpInfo(id = "old_id", name = "other", issuer = "Other", config = totpConfig))
-            val expected = listOf(Message.NoticeShown(ScanNotice.Duplicate(issuer = "GitHub", name = "octocat")))
+            val expected = listOf(
+                Message.NoticeShown(ScanNotice.Duplicate(issuer = "GitHub", name = "octocat")),
+            )
 
             sut.runWith(Action.Save(account))
             testDispatcher.scheduler.advanceUntilIdle()
@@ -99,9 +111,15 @@ class SaveAccountHandlerTest {
     fun `duplicate notice has no issuer when the code has none`() =
         with(testSafeCoroutineExecutorScope) {
             otpDb.add(OtpInfo(id = "old_id", name = "other", issuer = "Other", config = totpConfig))
-            val expected = listOf(Message.NoticeShown(ScanNotice.Duplicate(issuer = null, name = "octocat")))
+            val expected = listOf(
+                Message.NoticeShown(ScanNotice.Duplicate(issuer = null, name = "octocat")),
+            )
 
-            sut.runWith(Action.Save(OtpAuthUriResult.Account(name = "octocat", issuer = null, config = totpConfig)))
+            sut.runWith(
+                Action.Save(
+                    OtpAuthUriResult.Account(name = "octocat", issuer = null, config = totpConfig),
+                ),
+            )
             testDispatcher.scheduler.advanceUntilIdle()
             val actual = dispatchedMessages
 

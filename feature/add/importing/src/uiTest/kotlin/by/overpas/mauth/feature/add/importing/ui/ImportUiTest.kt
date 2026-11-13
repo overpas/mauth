@@ -24,9 +24,11 @@ import kotlin.time.Duration.Companion.seconds
 class ImportUiTest : ComposeUiTestBase() {
 
     private val firstOfTwoText = "otpauth-migration://offline?data=" +
-        "CiAKCkFBQUFBQUFBQUESBWFsaWNlGgVBbHBoYSABKAEwAgodCgpCQkJCQkJCQkJCEgNib2IaBEJldGEgASgBMAIQARgCKIkG"
+        "CiAKCkFBQUFBQUFBQUESBWFsaWNlGgVBbHBoYSABKAEwAgodCgpCQkJCQkJCQkJCEgNib2IaBEJldGEgASgBMAIQ" +
+        "ARgCKIkG"
     private val singleText = "otpauth-migration://offline?data=" +
-        "CiAKCkFBQUFBQUFBQUESBWFsaWNlGgVBbHBoYSABKAEwAgodCgpCQkJCQkJCQkJCEgNib2IaBEJldGEgASgCMAIKIgoKQ0NDQ0NDQ0ND" +
+        "CiAKCkFBQUFBQUFBQUESBWFsaWNlGgVBbHBoYSABKAEwAgodCgpCQkJCQkJCQkJCEgNib2IaBEJldGEgASgCMAIK" +
+        "IgoKQ0NDQ0NDQ0ND" +
         "QxIFY2Fyb2waBUdhbW1hIAEoATABOAMKHwoKRERERERERERERBIEZGF2ZRoFRGVsdGEgBCgBMAIQARgBKKsE"
     private val otpDb = FakeOtpDb()
     private val navigator = FakeImportNavigator()
@@ -55,7 +57,8 @@ class ImportUiTest : ComposeUiTestBase() {
                 setContent(component)
 
                 assertPickNoteEquals(
-                    "Imports happen on this phone. mAuth reads the codes, and keeps no copy of them.",
+                    "Imports happen on this phone. mAuth reads the codes, and keeps no copy of " +
+                        "them.",
                 )
             }
         }
@@ -146,7 +149,9 @@ class ImportUiTest : ComposeUiTestBase() {
 
                 clickStepsScanButton()
 
-                assertScannerHintEquals("Point the camera at the transfer code in Google Authenticator.")
+                assertScannerHintEquals(
+                    "Point the camera at the transfer code in Google Authenticator.",
+                )
             }
         }
 
@@ -580,7 +585,9 @@ class ImportUiTest : ComposeUiTestBase() {
     @Test
     fun cameraOffSheetOffersManualEntry() =
         runUltronUiTest {
-            val deniedComponent = componentFactory.create(FakeCameraAccess(currentStatus = CameraAccessStatus.Denied))
+            val deniedComponent = componentFactory.create(
+                FakeCameraAccess(currentStatus = CameraAccessStatus.Denied),
+            )
             with(ImportPage) {
                 setContent(deniedComponent)
                 clickPickGoogleItem()

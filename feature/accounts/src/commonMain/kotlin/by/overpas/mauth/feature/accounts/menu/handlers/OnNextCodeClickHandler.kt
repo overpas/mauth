@@ -17,7 +17,9 @@ import kotlinx.coroutines.launch
 internal class OnNextCodeClickHandler(private val otpDb: OtpDb) :
     IntentHandler<State, Message, Nothing, Label, Intent.OnNextCodeClick> {
 
-    override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(event: Intent.OnNextCodeClick) {
+    override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(
+        event: Intent.OnNextCodeClick,
+    ) {
         val accountId = state.menuAccountId
         dispatch(Message.MenuClosed)
         if (accountId != null) {
@@ -25,7 +27,13 @@ internal class OnNextCodeClickHandler(private val otpDb: OtpDb) :
                 val otpInfo = otpDb.getAll().find { info -> info.id == accountId }
                 val config = otpInfo?.config
                 if (otpInfo != null && config is HotpConfig) {
-                    flow { emit(otpDb.update(otpInfo.copy(config = config.copy(counter = config.counter + 1)))) }
+                    flow {
+                        emit(
+                            otpDb.update(
+                                otpInfo.copy(config = config.copy(counter = config.counter + 1)),
+                            ),
+                        )
+                    }
                         .catch { }
                         .collect { }
                 }

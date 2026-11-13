@@ -10,7 +10,8 @@ import dev.zacsweers.metro.Inject
 
 @Inject
 @ContributesBinding(RootScope::class)
-internal class RootNoteDetailNavigator(private val stackNavigation: StackNavigation<Config>) : NoteDetailNavigator {
+internal class RootNoteDetailNavigator(private val stackNavigation: StackNavigation<Config>) :
+    NoteDetailNavigator {
 
     override fun navigateBack() {
         stackNavigation.pop()

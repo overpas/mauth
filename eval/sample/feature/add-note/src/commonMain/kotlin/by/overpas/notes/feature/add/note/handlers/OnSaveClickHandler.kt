@@ -14,7 +14,9 @@ import kotlinx.coroutines.launch
 internal class OnSaveClickHandler(private val notesDb: NotesDb) :
     IntentHandler<State, Message, Nothing, Label, Intent.OnSaveClick> {
 
-    override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(event: Intent.OnSaveClick) {
+    override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(
+        event: Intent.OnSaveClick,
+    ) {
         launch {
             notesDb.insert(state.content)
             safePublish(Label.Saved)

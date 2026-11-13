@@ -20,7 +20,9 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalTestApi::class)
 class NoteDetailUiTest : ComposeUiTestBase() {
 
-    private val componentContext = DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED))
+    private val componentContext = DefaultComponentContext(
+        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+    )
     private val notesDb = FakeNotesDb(listOf(Note(id = 1L, content = "Draft")))
     private val navigator = FakeNoteDetailNavigator()
     private val graph = createGraphFactory<NoteDetailGraph.Factory>()

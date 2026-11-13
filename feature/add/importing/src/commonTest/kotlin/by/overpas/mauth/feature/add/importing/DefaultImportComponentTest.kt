@@ -34,11 +34,13 @@ import kotlin.time.Duration.Companion.seconds
 class DefaultImportComponentTest {
 
     private val firstOfTwoText = "otpauth-migration://offline?data=" +
-        "CiAKCkFBQUFBQUFBQUESBWFsaWNlGgVBbHBoYSABKAEwAgodCgpCQkJCQkJCQkJCEgNib2IaBEJldGEgASgBMAIQARgCKIkG"
+        "CiAKCkFBQUFBQUFBQUESBWFsaWNlGgVBbHBoYSABKAEwAgodCgpCQkJCQkJCQkJCEgNib2IaBEJldGEgASgBMAIQ" +
+        "ARgCKIkG"
     private val secondOfTwoText = "otpauth-migration://offline?data=" +
         "CiAKCkNDQ0NDQ0NDQ0MSBWNhcm9sGgVHYW1tYSABKAEwAhABGAIgASiJBg%3D%3D"
     private val singleText = "otpauth-migration://offline?data=" +
-        "CiAKCkFBQUFBQUFBQUESBWFsaWNlGgVBbHBoYSABKAEwAgodCgpCQkJCQkJCQkJCEgNib2IaBEJldGEgASgCMAIKIgoKQ0NDQ0NDQ0ND" +
+        "CiAKCkFBQUFBQUFBQUESBWFsaWNlGgVBbHBoYSABKAEwAgodCgpCQkJCQkJCQkJCEgNib2IaBEJldGEgASgCMAIK" +
+        "IgoKQ0NDQ0NDQ0ND" +
         "QxIFY2Fyb2waBUdhbW1hIAEoATABOAMKHwoKRERERERERERERBIEZGF2ZRoFRGVsdGEgBCgBMAIQARgBKKsE"
     private val aliceConfig = TotpConfig(
         hashingAlgorithm = HashingAlgorithm.SHA1,
@@ -66,7 +68,10 @@ class DefaultImportComponentTest {
 
     private val sut: ImportComponent by lazy {
         graph.componentFactory.create(
-            componentContext = DefaultComponentContext(lifecycle = lifecycle, backHandler = backDispatcher),
+            componentContext = DefaultComponentContext(
+                lifecycle = lifecycle,
+                backHandler = backDispatcher,
+            ),
         )
     }
 

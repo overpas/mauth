@@ -21,7 +21,9 @@ internal class OnSaveClickHandler(
     private val idGenerator: IdGenerator,
 ) : IntentHandler<State, Message, Action, Label, Intent.OnSaveClick> {
 
-    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(event: Intent.OnSaveClick) {
+    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
+        event: Intent.OnSaveClick,
+    ) {
         launch {
             val current = state
             if (current.isSaveEnabled) {

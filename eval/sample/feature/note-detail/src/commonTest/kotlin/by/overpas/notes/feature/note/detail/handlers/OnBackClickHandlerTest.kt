@@ -13,10 +13,11 @@ import kotlin.test.assertContains
 
 class OnBackClickHandlerTest {
 
-    private val testSafeCoroutineExecutorScope = TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
-        stateFlow = MutableStateFlow(State(noteId = 1L)),
-        context = StandardTestDispatcher(),
-    )
+    private val testSafeCoroutineExecutorScope =
+        TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
+            stateFlow = MutableStateFlow(State(noteId = 1L)),
+            context = StandardTestDispatcher(),
+        )
     private val sut = OnBackClickHandler()
 
     @Test

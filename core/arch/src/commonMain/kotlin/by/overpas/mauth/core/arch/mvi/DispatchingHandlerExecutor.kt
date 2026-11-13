@@ -13,11 +13,19 @@ import kotlinx.coroutines.cancel
 import kotlin.reflect.KClass
 
 @OptIn(InternalMviKotlinApi::class)
-class DispatchingHandlerExecutor<in Intent : Any, Action : Any, State : Any, Message : Any, Label : Any>(
+class DispatchingHandlerExecutor<
+    in Intent : Any,
+    Action : Any,
+    State : Any,
+    Message : Any,
+    Label : Any,
+    >(
     private val executionScope: CoroutineScope = CoroutineScope(Dispatchers.Default),
     mainDispatcher: CoroutineDispatcher = Dispatchers.Main.immediate,
-    private val intentHandlers: Map<KClass<*>, IntentHandler<State, Message, Action, Label, Intent>> = emptyMap(),
-    private val actionHandlers: Map<KClass<*>, ActionHandler<State, Message, Action, Label, Action>> = emptyMap(),
+    private val intentHandlers:
+    Map<KClass<*>, IntentHandler<State, Message, Action, Label, Intent>> = emptyMap(),
+    private val actionHandlers:
+    Map<KClass<*>, ActionHandler<State, Message, Action, Label, Action>> = emptyMap(),
 ) : Executor<Intent, Action, State, Message, Label>,
     SafeCoroutineExecutorScope<State, Message, Action, Label>,
     CoroutineExecutorScope<State, Message, Action, Label>,

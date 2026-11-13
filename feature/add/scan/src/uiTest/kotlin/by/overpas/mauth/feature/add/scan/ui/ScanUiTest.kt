@@ -29,7 +29,9 @@ import kotlin.time.Duration.Companion.seconds
 @OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
 class ScanUiTest : ComposeUiTestBase() {
 
-    private val componentContext = DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED))
+    private val componentContext = DefaultComponentContext(
+        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+    )
     private val githubSecret = Secret("JBSWY3DPEHPK3PXP".base32DecodeNoPadding())
     private val githubEntry = OtpInfo(
         id = "github-id",
@@ -85,7 +87,8 @@ class ScanUiTest : ComposeUiTestBase() {
                 setContent(component)
 
                 assertHintEquals(
-                    "Point the camera at the QR code the site shows when you turn on two-factor sign-in.",
+                    "Point the camera at the QR code the site shows when you turn on two-factor " +
+                        "sign-in.",
                 )
             }
         }
@@ -165,7 +168,8 @@ class ScanUiTest : ComposeUiTestBase() {
                 component.onCodeRead("https://example.com")
 
                 assertNoticeEquals(
-                    "This QR code is not for an account. Scan the code on the two-factor page of the site.",
+                    "This QR code is not for an account. Scan the code on the two-factor page of " +
+                        "the site.",
                 )
             }
         }
@@ -177,10 +181,13 @@ class ScanUiTest : ComposeUiTestBase() {
             with(ScanPage) {
                 setContent(component)
 
-                component.onCodeRead("otpauth://totp/GitHub:octocat%40example.com?secret=JBSWY3DPEHPK3PXP")
+                component.onCodeRead(
+                    "otpauth://totp/GitHub:octocat%40example.com?secret=JBSWY3DPEHPK3PXP",
+                )
 
                 assertNoticeEquals(
-                    "GitHub (octocat@example.com) is already in mAuth. Scan another code, or close the scanner.",
+                    "GitHub (octocat@example.com) is already in mAuth. Scan another code, or " +
+                        "close the scanner.",
                 )
             }
         }
@@ -194,7 +201,9 @@ class ScanUiTest : ComposeUiTestBase() {
 
                 component.onCodeRead("otpauth://totp/octocat?secret=JBSWY3DPEHPK3PXP")
 
-                assertNoticeEquals("octocat is already in mAuth. Scan another code, or close the scanner.")
+                assertNoticeEquals(
+                    "octocat is already in mAuth. Scan another code, or close the scanner.",
+                )
             }
         }
 
@@ -207,7 +216,8 @@ class ScanUiTest : ComposeUiTestBase() {
                 component.onCameraError()
 
                 assertNoticeEquals(
-                    "The camera can't start. Close other apps that use it, or enter the account manually.",
+                    "The camera can't start. Close other apps that use it, or enter the account " +
+                        "manually.",
                 )
             }
         }

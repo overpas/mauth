@@ -74,7 +74,12 @@ class ScannerViewfinderTest : ComposeUiTestBase() {
                         hint = "Hint",
                         hintTag = "hint",
                         feed = {},
-                        banner = { FlatbirdText(text = "Banner", modifier = Modifier.testTag("banner")) },
+                        banner = {
+                            FlatbirdText(
+                                text = "Banner",
+                                modifier = Modifier.testTag("banner"),
+                            )
+                        },
                     )
                 }
             }
@@ -91,7 +96,12 @@ class ScannerViewfinderTest : ComposeUiTestBase() {
                         hint = "Hint",
                         hintTag = "hint",
                         feed = {},
-                        bottomBar = { FlatbirdText(text = "Bottom", modifier = Modifier.testTag("bottom")) },
+                        bottomBar = {
+                            FlatbirdText(
+                                text = "Bottom",
+                                modifier = Modifier.testTag("bottom"),
+                            )
+                        },
                     )
                 }
             }

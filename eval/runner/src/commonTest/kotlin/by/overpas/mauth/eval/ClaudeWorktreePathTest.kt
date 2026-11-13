@@ -23,7 +23,8 @@ class ClaudeWorktreePathTest {
 
     @Test
     fun `a linked worktree project resolves to the main checkout worktrees directory`() {
-        val expected = "${repo.git(repo.path, "rev-parse --show-toplevel")}/.claude/worktrees/eval-x"
+        val topLevel = repo.git(repo.path, "rev-parse --show-toplevel")
+        val expected = "$topLevel/.claude/worktrees/eval-x"
 
         val actual = sut(linkedWorktree, "eval-x")
 

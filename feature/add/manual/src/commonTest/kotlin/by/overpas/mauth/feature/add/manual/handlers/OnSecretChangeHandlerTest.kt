@@ -18,10 +18,11 @@ internal class OnSecretChangeHandlerTest {
 
     private val stateFlow = MutableStateFlow(State())
     private val testDispatcher = StandardTestDispatcher()
-    private val testSafeCoroutineExecutorScope = TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
-        stateFlow = stateFlow,
-        context = testDispatcher,
-    )
+    private val testSafeCoroutineExecutorScope =
+        TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
+            stateFlow = stateFlow,
+            context = testDispatcher,
+        )
     private val sut = OnSecretChangeHandler(
         secretValidator = SecretValidator(),
     )
@@ -73,7 +74,9 @@ internal class OnSecretChangeHandlerTest {
     @Test
     fun `incomplete secret dispatches no error and forwards the length check`() =
         with(testSafeCoroutineExecutorScope) {
-            val expected = listOf(Message.SecretErrorChanged(null)) to listOf(Action.CheckSecretLength("JBS"))
+            val expected = listOf(
+                Message.SecretErrorChanged(null),
+            ) to listOf(Action.CheckSecretLength("JBS"))
 
             sut.runWith(Intent.OnSecretChange("JBS"))
             testDispatcher.scheduler.runCurrent()

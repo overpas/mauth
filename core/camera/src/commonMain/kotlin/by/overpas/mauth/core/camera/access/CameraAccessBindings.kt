@@ -25,30 +25,36 @@ abstract class CameraAccessBindings {
     @Binds
     @IntoMap
     @ClassKey(Intent.OnScanClick::class)
-    internal abstract val OnScanClickHandler.bind: IntentHandler<State, Message, Nothing, Label, Intent>
+    internal abstract val OnScanClickHandler.bind:
+        IntentHandler<State, Message, Nothing, Label, Intent>
 
     @Binds
     @IntoMap
     @ClassKey(Intent.OnStepDismiss::class)
-    internal abstract val OnStepDismissHandler.bind: IntentHandler<State, Message, Nothing, Label, Intent>
+    internal abstract val OnStepDismissHandler.bind:
+        IntentHandler<State, Message, Nothing, Label, Intent>
 
     @Binds
     @IntoMap
     @ClassKey(Intent.OnUseCameraClick::class)
-    internal abstract val OnUseCameraClickHandler.bind: IntentHandler<State, Message, Nothing, Label, Intent>
+    internal abstract val OnUseCameraClickHandler.bind:
+        IntentHandler<State, Message, Nothing, Label, Intent>
 
     @Binds
     @IntoMap
     @ClassKey(Intent.OnAccessResult::class)
-    internal abstract val OnAccessResultHandler.bind: IntentHandler<State, Message, Nothing, Label, Intent>
+    internal abstract val OnAccessResultHandler.bind:
+        IntentHandler<State, Message, Nothing, Label, Intent>
 
     @Binds
     @IntoMap
     @ClassKey(Intent.OnOpenSettingsClick::class)
-    internal abstract val OnOpenSettingsClickHandler.bind: IntentHandler<State, Message, Nothing, Label, Intent>
+    internal abstract val OnOpenSettingsClickHandler.bind:
+        IntentHandler<State, Message, Nothing, Label, Intent>
 
     @Binds
     @IntoMap
     @ClassKey(Intent.OnEnterManuallyClick::class)
-    internal abstract val OnEnterManuallyClickHandler.bind: IntentHandler<State, Message, Nothing, Label, Intent>
+    internal abstract val OnEnterManuallyClickHandler.bind:
+        IntentHandler<State, Message, Nothing, Label, Intent>
 }

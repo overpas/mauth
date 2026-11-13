@@ -13,7 +13,9 @@ import dev.zacsweers.metro.Inject
 internal class OnChooseAnotherClickHandler :
     IntentHandler<State, Message, Action, Label, Intent.OnChooseAnotherClick> {
 
-    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(event: Intent.OnChooseAnotherClick) {
+    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
+        event: Intent.OnChooseAnotherClick,
+    ) {
         dispatch(Message.ProblemCleared)
         dispatch(Message.PickerRequested)
     }

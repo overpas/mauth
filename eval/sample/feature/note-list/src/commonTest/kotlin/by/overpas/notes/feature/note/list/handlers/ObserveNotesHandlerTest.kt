@@ -18,10 +18,11 @@ class ObserveNotesHandlerTest {
 
     private val notesDb = FakeNotesDb(listOf(Note(id = 1L, content = "Buy milk")))
     private val testDispatcher = StandardTestDispatcher()
-    private val testSafeCoroutineExecutorScope = TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
-        stateFlow = MutableStateFlow(State()),
-        context = testDispatcher,
-    )
+    private val testSafeCoroutineExecutorScope =
+        TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
+            stateFlow = MutableStateFlow(State()),
+            context = testDispatcher,
+        )
     private val sut = ObserveNotesHandler(notesDb)
 
     @Test

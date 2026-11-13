@@ -48,7 +48,9 @@ class OnAccountClickHandlerTest {
     @Test
     fun `the copied notification is published when the platform shows no confirmation`() =
         with(testSafeCoroutineExecutorScope) {
-            val sut = OnAccountClickHandler(secureClipboard = FakeSecureClipboard(hasSystemConfirmation = false))
+            val sut = OnAccountClickHandler(
+                secureClipboard = FakeSecureClipboard(hasSystemConfirmation = false),
+            )
             val expected = Label.Notify(AccountsNotification.CodeCopied(title = "GitHub"))
 
             sut.runWith(Intent.OnAccountClick(accountId = "id"))
@@ -59,7 +61,9 @@ class OnAccountClickHandlerTest {
     @Test
     fun `no notification is published when the platform shows its own confirmation`() =
         with(testSafeCoroutineExecutorScope) {
-            val sut = OnAccountClickHandler(secureClipboard = FakeSecureClipboard(hasSystemConfirmation = true))
+            val sut = OnAccountClickHandler(
+                secureClipboard = FakeSecureClipboard(hasSystemConfirmation = true),
+            )
             val expected = emptyList<Label>()
 
             sut.runWith(Intent.OnAccountClick(accountId = "id"))

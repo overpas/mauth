@@ -32,7 +32,8 @@ class OtpAuthUriParserTest {
 
     @Test
     fun `hotp uri with all values becomes an account`() {
-        val text = "otpauth://hotp/GitHub:octocat?secret=$secretText&algorithm=SHA512&digits=7&counter=42"
+        val text =
+            "otpauth://hotp/GitHub:octocat?secret=$secretText&algorithm=SHA512&digits=7&counter=42"
         val expected = OtpAuthUriResult.Account(
             name = "octocat",
             issuer = "GitHub",
@@ -127,7 +128,8 @@ class OtpAuthUriParserTest {
 
     @Test
     fun `label and values are url decoded and trimmed`() {
-        val text = "otpauth://totp/My%20Site%3A%20octo%40cat?secret=$secretText&issuer=%20Caf%C3%A9%20"
+        val text =
+            "otpauth://totp/My%20Site%3A%20octo%40cat?secret=$secretText&issuer=%20Caf%C3%A9%20"
         val expected = OtpAuthUriResult.Account(
             name = "octo@cat",
             issuer = "Café",

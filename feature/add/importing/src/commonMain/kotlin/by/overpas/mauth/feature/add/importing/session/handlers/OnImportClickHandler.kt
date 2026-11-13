@@ -21,9 +21,12 @@ internal class OnImportClickHandler(
     private val idGenerator: IdGenerator,
 ) : IntentHandler<State, Message, Action, Label, Intent.OnImportClick> {
 
-    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(event: Intent.OnImportClick) {
+    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
+        event: Intent.OnImportClick,
+    ) {
         val current = state
-        val accounts = current.review?.fresh.orEmpty().filter { account -> account.key in current.tickedKeys }
+        val accounts = current.review?.fresh.orEmpty()
+            .filter { account -> account.key in current.tickedKeys }
         if (!current.isImporting && accounts.isNotEmpty()) {
             dispatch(Message.ImportStarted)
             launch {

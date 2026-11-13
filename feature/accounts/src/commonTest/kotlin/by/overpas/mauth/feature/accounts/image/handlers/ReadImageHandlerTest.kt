@@ -28,8 +28,12 @@ class ReadImageHandlerTest {
     @Test
     fun `read texts are forwarded to find the account`() =
         with(testSafeCoroutineExecutorScope) {
-            qrImageReader.result = QrImageReadResult.Codes(listOf("https://example.com", "otpauth://totp/a"))
-            val expected = listOf(Action.FindAccount(listOf("https://example.com", "otpauth://totp/a")))
+            qrImageReader.result = QrImageReadResult.Codes(
+                listOf("https://example.com", "otpauth://totp/a"),
+            )
+            val expected = listOf(
+                Action.FindAccount(listOf("https://example.com", "otpauth://totp/a")),
+            )
 
             sut.runWith(Action.Read(FakePickedImage()))
             testDispatcher.scheduler.advanceUntilIdle()

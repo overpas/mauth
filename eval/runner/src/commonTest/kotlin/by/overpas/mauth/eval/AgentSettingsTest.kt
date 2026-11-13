@@ -15,8 +15,10 @@ class AgentSettingsTest {
     private val sut = ::agentSettings
 
     init {
-        "mkdir -p ${"$project/src".quoted()} ${"$project/.claude/worktrees/eval-x".quoted()}".execOrThrow()
-        "touch ${"$project/AGENTS.md".quoted()} ${"$project/.claude/settings.json".quoted()}".execOrThrow()
+        "mkdir -p ${"$project/src".quoted()} ${"$project/.claude/worktrees/eval-x".quoted()}"
+            .execOrThrow()
+        "touch ${"$project/AGENTS.md".quoted()} ${"$project/.claude/settings.json".quoted()}"
+            .execOrThrow()
     }
 
     @AfterTest
@@ -26,7 +28,11 @@ class AgentSettingsTest {
 
     @Test
     fun `the project is denied except the claude worktrees`() {
-        val expected = listOf("/$project/.claude/settings.json", "/$project/AGENTS.md", "/$project/src/**")
+        val expected = listOf(
+            "/$project/.claude/settings.json",
+            "/$project/AGENTS.md",
+            "/$project/src/**",
+        )
             .flatMap { path -> listOf("Edit($path)", "Write($path)", "NotebookEdit($path)") }
             .toSet()
 

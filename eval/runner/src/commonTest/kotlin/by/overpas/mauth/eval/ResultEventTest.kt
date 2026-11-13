@@ -12,7 +12,9 @@ class ResultEventTest {
 
     @Test
     fun `the result is the result event of the transcript`() {
-        val expected = JsonObject(mapOf("type" to JsonPrimitive("result"), "duration_ms" to JsonPrimitive(10)))
+        val expected = JsonObject(
+            mapOf("type" to JsonPrimitive("result"), "duration_ms" to JsonPrimitive(10)),
+        )
         val events = """
             {"type":"system","subtype":"init"}
             {"type":"assistant","message":{"content":[]}}

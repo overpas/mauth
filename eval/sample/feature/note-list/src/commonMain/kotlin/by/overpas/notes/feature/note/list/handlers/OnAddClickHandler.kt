@@ -12,7 +12,9 @@ import dev.zacsweers.metro.Inject
 @Inject
 internal class OnAddClickHandler : IntentHandler<State, Message, Action, Label, Intent.OnAddClick> {
 
-    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(event: Intent.OnAddClick) {
+    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
+        event: Intent.OnAddClick,
+    ) {
         publish(Label.OpenAddNote)
     }
 }

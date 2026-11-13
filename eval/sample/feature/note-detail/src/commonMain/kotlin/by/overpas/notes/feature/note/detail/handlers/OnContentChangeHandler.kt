@@ -15,7 +15,9 @@ import kotlinx.coroutines.launch
 internal class OnContentChangeHandler(private val notesDb: NotesDb) :
     IntentHandler<State, Message, Action, Label, Intent.OnContentChange> {
 
-    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(event: Intent.OnContentChange) {
+    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
+        event: Intent.OnContentChange,
+    ) {
         launch {
             safeDispatch(Message.ContentChanged(event.content))
             notesDb.update(id = state.noteId, content = event.content)

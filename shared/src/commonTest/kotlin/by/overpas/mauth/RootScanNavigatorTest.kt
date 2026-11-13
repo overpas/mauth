@@ -16,11 +16,13 @@ internal class RootScanNavigatorTest {
 
     private val context = DefaultComponentContext(LifecycleRegistry())
     private val accountsComponent = FakeAccountsComponent()
-    private val testRootScanNavigatorGraph = createGraphFactory<TestRootScanNavigatorGraph.Factory>()
-        .create(
+    private val testRootScanNavigatorGraph =
+        createGraphFactory<TestRootScanNavigatorGraph.Factory>().create(
             componentContext = context,
             rootDependencies = FakeRootDependencies(
-                rootChildFactory = FakeDefaultRootChildFactory(accountsComponent = accountsComponent),
+                rootChildFactory = FakeDefaultRootChildFactory(
+                    accountsComponent = accountsComponent,
+                ),
             ),
         )
 

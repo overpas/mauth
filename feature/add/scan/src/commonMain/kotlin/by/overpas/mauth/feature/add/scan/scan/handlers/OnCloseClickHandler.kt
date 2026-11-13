@@ -10,9 +10,12 @@ import by.overpas.mauth.feature.add.scan.scan.ScanStore.State
 import dev.zacsweers.metro.Inject
 
 @Inject
-internal class OnCloseClickHandler : IntentHandler<State, Message, Action, Label, Intent.OnCloseClick> {
+internal class OnCloseClickHandler :
+    IntentHandler<State, Message, Action, Label, Intent.OnCloseClick> {
 
-    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(event: Intent.OnCloseClick) {
+    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
+        event: Intent.OnCloseClick,
+    ) {
         publish(Label.Close)
     }
 }

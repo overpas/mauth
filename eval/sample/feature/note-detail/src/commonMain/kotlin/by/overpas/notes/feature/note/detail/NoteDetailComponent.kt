@@ -89,7 +89,9 @@ internal class DefaultNoteDetailComponent(
 
 class PreviewNoteDetailComponent : NoteDetailComponent {
 
-    override val state: StateFlow<NoteDetailState> = MutableStateFlow(NoteDetailState(content = "Buy milk"))
+    override val state: StateFlow<NoteDetailState> = MutableStateFlow(
+        NoteDetailState(content = "Buy milk"),
+    )
 
     override fun onContentChange(content: String) =
         Unit

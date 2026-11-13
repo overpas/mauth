@@ -44,7 +44,13 @@ class FindAccountHandlerTest {
                 "otpauth://totp/Other:ana?secret=GEZDGNBVGY3TQOJQ&issuer=Other",
             )
             val expected = listOf(
-                Action.Save(OtpAuthUriResult.Account(name = "octocat", issuer = "GitHub", config = githubConfig)),
+                Action.Save(
+                    OtpAuthUriResult.Account(
+                        name = "octocat",
+                        issuer = "GitHub",
+                        config = githubConfig,
+                    ),
+                ),
             )
 
             sut.runWith(Action.FindAccount(texts))

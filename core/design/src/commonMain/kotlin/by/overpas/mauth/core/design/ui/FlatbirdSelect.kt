@@ -110,7 +110,10 @@ private fun SelectOption(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        FlatbirdText(text = text, tone = if (isSelected) FlatbirdTone.Ember else FlatbirdTone.Default)
+        FlatbirdText(
+            text = text,
+            tone = if (isSelected) FlatbirdTone.Ember else FlatbirdTone.Default,
+        )
         if (isSelected) {
             FlatbirdIcon(icon = Res.drawable.ic_check, tone = FlatbirdTone.Ember)
         }

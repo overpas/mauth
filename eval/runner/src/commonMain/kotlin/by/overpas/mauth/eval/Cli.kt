@@ -2,7 +2,8 @@ package by.overpas.mauth.eval
 
 private const val USAGE_MESSAGE =
     "usage: runner --project <dir> --golden-set <file> --repetitions <n> " +
-        "[--output <dir>] [--baseline <file>] [--write-baseline] [--case <id>] [--keep-branches]\n" +
+        "[--output <dir>] [--baseline <file>] [--write-baseline] " +
+        "[--case <id>] [--keep-branches]\n" +
         "--keep-branches keeps the branches with the code changes of each repetition\n" +
         "--case runs the given case one time and ignores --repetitions and --write-baseline"
 

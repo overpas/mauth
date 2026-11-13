@@ -19,7 +19,11 @@ internal class MigrationAccountMapper {
             ?: label.substringBefore(':', missingDelimiterValue = "").trim().ifEmpty { null }
         val config = toOtpConfig(parameters)
         return if (config != null && (accountName != null || accountIssuer != null)) {
-            GoogleMigrationAccount.Supported(name = accountName, issuer = accountIssuer, config = config)
+            GoogleMigrationAccount.Supported(
+                name = accountName,
+                issuer = accountIssuer,
+                config = config,
+            )
         } else {
             GoogleMigrationAccount.Unsupported(name = accountName, issuer = accountIssuer)
         }
@@ -28,7 +32,9 @@ internal class MigrationAccountMapper {
     private fun toOtpConfig(parameters: MigrationOtpParameters): OtpConfig? {
         val hashingAlgorithm = parameters.hashingAlgorithm()
         val digitCount = parameters.digitCount()
-        return if (parameters.secret.isNotEmpty() && hashingAlgorithm != null && digitCount != null) {
+        return if (
+            parameters.secret.isNotEmpty() && hashingAlgorithm != null && digitCount != null
+        ) {
             val secret = Secret(parameters.secret)
             when (parameters.type) {
                 TYPE_TOTP -> TotpConfig(

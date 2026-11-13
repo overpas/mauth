@@ -36,7 +36,12 @@ fun BottomActionBar(
                 )
             }
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
-            .padding(start = Dimens.space4, top = Dimens.space3, end = Dimens.space4, bottom = Dimens.space3),
+            .padding(
+                start = Dimens.space4,
+                top = Dimens.space3,
+                end = Dimens.space4,
+                bottom = Dimens.space3,
+            ),
         content = content,
     )
 }

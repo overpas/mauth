@@ -51,8 +51,16 @@ internal object ImageThumbnail {
                 kCFTypeDictionaryKeyCallBacks.ptr,
                 kCFTypeDictionaryValueCallBacks.ptr,
             )
-            CFDictionarySetValue(options, kCGImageSourceCreateThumbnailFromImageAlways, kCFBooleanTrue)
-            CFDictionarySetValue(options, kCGImageSourceCreateThumbnailWithTransform, kCFBooleanTrue)
+            CFDictionarySetValue(
+                options,
+                kCGImageSourceCreateThumbnailFromImageAlways,
+                kCFBooleanTrue,
+            )
+            CFDictionarySetValue(
+                options,
+                kCGImageSourceCreateThumbnailWithTransform,
+                kCFBooleanTrue,
+            )
             CFDictionarySetValue(options, kCGImageSourceThumbnailMaxPixelSize, maxSideNumber)
             try {
                 CGImageSourceCreateThumbnailAtIndex(source, 0u, options)

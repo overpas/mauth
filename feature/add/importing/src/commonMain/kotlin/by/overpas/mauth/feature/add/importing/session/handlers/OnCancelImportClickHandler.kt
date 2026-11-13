@@ -10,9 +10,12 @@ import by.overpas.mauth.feature.add.importing.session.ImportSessionStore.State
 import dev.zacsweers.metro.Inject
 
 @Inject
-internal class OnCancelImportClickHandler : IntentHandler<State, Message, Action, Label, Intent.OnCancelImportClick> {
+internal class OnCancelImportClickHandler :
+    IntentHandler<State, Message, Action, Label, Intent.OnCancelImportClick> {
 
-    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(event: Intent.OnCancelImportClick) {
+    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
+        event: Intent.OnCancelImportClick,
+    ) {
         dispatch(Message.Cleared)
         publish(Label.Close)
     }

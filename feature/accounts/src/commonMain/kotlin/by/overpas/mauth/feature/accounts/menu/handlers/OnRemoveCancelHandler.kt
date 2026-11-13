@@ -9,9 +9,12 @@ import by.overpas.mauth.feature.accounts.menu.AccountMenuStore.State
 import dev.zacsweers.metro.Inject
 
 @Inject
-internal class OnRemoveCancelHandler : IntentHandler<State, Message, Nothing, Label, Intent.OnRemoveCancel> {
+internal class OnRemoveCancelHandler :
+    IntentHandler<State, Message, Nothing, Label, Intent.OnRemoveCancel> {
 
-    override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(event: Intent.OnRemoveCancel) {
+    override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(
+        event: Intent.OnRemoveCancel,
+    ) {
         dispatch(Message.ConfirmationClosed)
     }
 }

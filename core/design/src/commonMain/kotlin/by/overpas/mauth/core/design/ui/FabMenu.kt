@@ -126,8 +126,13 @@ private fun FabMenuEntry(
             if (motion.isReduced) {
                 EnterTransition.None
             } else {
-                slideInVertically(tween(motion.durationBase, delayMillis, motion.easeStandard)) { riseOffset } +
-                    scaleIn(tween(motion.durationBase, delayMillis, motion.easeStandard), ITEM_INITIAL_SCALE)
+                slideInVertically(
+                    tween(motion.durationBase, delayMillis, motion.easeStandard),
+                ) { riseOffset } +
+                    scaleIn(
+                        tween(motion.durationBase, delayMillis, motion.easeStandard),
+                        ITEM_INITIAL_SCALE,
+                    )
             },
         exit = fadeOut(tween(motion.durationQuick, easing = motion.easeExit)),
     ) {
@@ -143,7 +148,11 @@ private fun FabMenuEntry(
             horizontalArrangement = Arrangement.spacedBy(Dimens.space2),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            FlatbirdText(text = item.label, style = FlatbirdTheme.typography.bodyStrong, maxLines = 1)
+            FlatbirdText(
+                text = item.label,
+                style = FlatbirdTheme.typography.bodyStrong,
+                maxLines = 1,
+            )
             FlatbirdIcon(icon = item.icon, tone = FlatbirdTone.Secondary)
         }
     }

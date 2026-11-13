@@ -34,15 +34,25 @@ fun ScannerViewfinder(
         Canvas(modifier = Modifier.fillMaxSize()) {
             val window = scannerWindow()
             drawScannerScrim(color = colors.scrim, window = window, radius = windowRadius.toPx())
-            drawScannerCornerMarks(color = colors.ink, window = window, radius = windowRadius.toPx())
+            drawScannerCornerMarks(
+                color = colors.ink,
+                window = window,
+                radius = windowRadius.toPx(),
+            )
         }
         Column(modifier = Modifier.fillMaxSize()) {
             Spacer(modifier = Modifier.weight(1f))
             Spacer(modifier = Modifier.size(Dimens.scannerWindow))
-            Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+            Box(
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                contentAlignment = Alignment.TopCenter,
+            ) {
                 FlatbirdText(
                     text = hint,
-                    modifier = Modifier.padding(horizontal = Dimens.space8, vertical = Dimens.space6).testTag(hintTag),
+                    modifier = Modifier.padding(
+                        horizontal = Dimens.space8,
+                        vertical = Dimens.space6,
+                    ).testTag(hintTag),
                     textAlign = TextAlign.Center,
                 )
             }

@@ -85,13 +85,22 @@ private fun RowScope.Segment(
     val shape = FlatbirdTheme.shapes.small
     val transition = updateTransition(targetState = isSelected, label = "segment")
     val colorSpec = tween<Color>(motion.durationQuick, easing = motion.easeStandard)
-    val fillColor by transition.animateColor(transitionSpec = { colorSpec }, label = "fill") { selected ->
+    val fillColor by transition.animateColor(
+        transitionSpec = { colorSpec },
+        label = "fill",
+    ) { selected ->
         if (selected) colors.surfaceRaised else colors.surfaceRaised.copy(alpha = 0f)
     }
-    val edgeColor by transition.animateColor(transitionSpec = { colorSpec }, label = "edge") { selected ->
+    val edgeColor by transition.animateColor(
+        transitionSpec = { colorSpec },
+        label = "edge",
+    ) { selected ->
         if (selected) colors.lineStrong else colors.lineStrong.copy(alpha = 0f)
     }
-    val textColor by transition.animateColor(transitionSpec = { colorSpec }, label = "text") { selected ->
+    val textColor by transition.animateColor(
+        transitionSpec = { colorSpec },
+        label = "text",
+    ) { selected ->
         if (selected) colors.ember else colors.inkSecondary
     }
     Box(

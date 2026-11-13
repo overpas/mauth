@@ -59,7 +59,12 @@ actual fun QrCameraPreview(
                             },
                         )
                         provider.unbindAll()
-                        provider.bindToLifecycle(lifecycleOwner, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis)
+                        provider.bindToLifecycle(
+                            lifecycleOwner,
+                            CameraSelector.DEFAULT_BACK_CAMERA,
+                            preview,
+                            analysis,
+                        )
                     }.onSuccess { bound ->
                         camera = bound
                         currentOnTorchAvailabilityChange(bound.cameraInfo.hasFlashUnit())

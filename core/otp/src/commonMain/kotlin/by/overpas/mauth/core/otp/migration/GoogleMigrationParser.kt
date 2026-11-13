@@ -38,7 +38,10 @@ class GoogleMigrationParser {
 
     private fun dataValue(text: String): String? {
         val trimmed = text.trim()
-        val query = trimmed.drop(prefix.length).substringAfter('?', missingDelimiterValue = "").substringBefore('#')
+        val query = trimmed
+            .drop(prefix.length)
+            .substringAfter('?', missingDelimiterValue = "")
+            .substringBefore('#')
         val data = query.split('&')
             .firstOrNull { it.substringBefore('=').equals(dataKey, ignoreCase = true) }
             ?.substringAfter('=', missingDelimiterValue = "")

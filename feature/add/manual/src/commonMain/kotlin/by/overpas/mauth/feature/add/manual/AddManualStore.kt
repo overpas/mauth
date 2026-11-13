@@ -27,7 +27,9 @@ internal object AddManualStore {
 
             is Message.NoteChanged -> copy(note = msg.note)
 
-            is Message.ToggleAdditionalProperties -> copy(areAdditionalPropertiesShown = !areAdditionalPropertiesShown)
+            is Message.ToggleAdditionalProperties -> copy(
+                areAdditionalPropertiesShown = !areAdditionalPropertiesShown,
+            )
 
             is Message.TypeChanged -> copy(type = msg.type)
 

@@ -14,8 +14,9 @@ internal fun interface RootChildFactory<Config> {
     ): RootComponent.Child
 }
 
-internal class DefaultRootChildFactory(private val childBuilders: Map<KClass<*>, RootChildBuilder>) :
-    RootChildFactory<Config> {
+internal class DefaultRootChildFactory(
+    private val childBuilders: Map<KClass<*>, RootChildBuilder>,
+) : RootChildFactory<Config> {
 
     override fun create(
         config: Config,

@@ -9,5 +9,7 @@ internal fun ImportSessionStore.State.toScannerState(): ImportScannerState =
         isTorchAvailable = isTorchAvailable,
         readMarks = (0..<batchSize).map { index -> index in batches },
         accountsFound = batches.values.sumOf { accounts -> accounts.size },
-        missingNumbers = (0..<batchSize).filter { index -> index !in batches }.map { index -> index + 1 },
+        missingNumbers = (0..<batchSize)
+            .filter { index -> index !in batches }
+            .map { index -> index + 1 },
     )

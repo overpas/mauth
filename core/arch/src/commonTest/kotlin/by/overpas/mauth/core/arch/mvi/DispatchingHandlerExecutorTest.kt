@@ -8,6 +8,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 
+private typealias TestScope = SafeCoroutineExecutorScope<String, String, TestAction, String>
+
 class DispatchingHandlerExecutorTest {
 
     @Test
@@ -19,17 +21,13 @@ class DispatchingHandlerExecutorTest {
                 intentHandlers = mapOf(
                     TestIntent.First::class to object :
                         IntentHandler<String, String, TestAction, String, TestIntent> {
-                        override fun SafeCoroutineExecutorScope<String, String, TestAction, String>.handle(
-                            event: TestIntent,
-                        ) {
+                        override fun TestScope.handle(event: TestIntent) {
                             dispatch("from first")
                         }
                     },
                     TestIntent.Second::class to object :
                         IntentHandler<String, String, TestAction, String, TestIntent> {
-                        override fun SafeCoroutineExecutorScope<String, String, TestAction, String>.handle(
-                            event: TestIntent,
-                        ) {
+                        override fun TestScope.handle(event: TestIntent) {
                             dispatch("from second")
                         }
                     },

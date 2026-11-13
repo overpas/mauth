@@ -15,7 +15,9 @@ import kotlinx.coroutines.launch
 internal class ObserveNotesHandler(private val notesDb: NotesDb) :
     ActionHandler<State, Message, Action, Label, Action.ObserveNotes> {
 
-    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(event: Action.ObserveNotes) {
+    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
+        event: Action.ObserveNotes,
+    ) {
         launch {
             notesDb.all().collect { notes ->
                 safeDispatch(

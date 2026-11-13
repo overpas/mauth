@@ -53,7 +53,8 @@ class GoogleMigrationParserTest {
 
     @Test
     fun `hotp account keeps its counter`() {
-        val text = "otpauth-migration://offline?data=CiQKCkhlbGxvId6tvu8SBWFsaWNlGgdFeGFtcGxlIAEoATABOAcQARgBKLlg"
+        val text = "otpauth-migration://offline?data=" +
+            "CiQKCkhlbGxvId6tvu8SBWFsaWNlGgdFeGFtcGxlIAEoATABOAcQARgBKLlg"
         val expected = GoogleMigrationResult.Batch(
             id = 12_345,
             index = 0,
@@ -79,7 +80,8 @@ class GoogleMigrationParserTest {
 
     @Test
     fun `sha512 algorithm is supported`() {
-        val text = "otpauth-migration://offline?data=CiIKCkhlbGxvId6tvu8SBWFsaWNlGgdFeGFtcGxlIAMoATACEAEYASi5YA%3D%3D"
+        val text = "otpauth-migration://offline?data=" +
+            "CiIKCkhlbGxvId6tvu8SBWFsaWNlGgdFeGFtcGxlIAMoATACEAEYASi5YA%3D%3D"
         val expected = GoogleMigrationResult.Batch(
             id = 12_345,
             index = 0,
@@ -105,7 +107,8 @@ class GoogleMigrationParserTest {
 
     @Test
     fun `name with issuer prefix and no issuer gives the issuer`() {
-        val text = "otpauth-migration://offline?data=CiMKCkhlbGxvId6tvu8SDUV4YW1wbGU6YWxpY2UaACABKAEwAhABGAEouWA%3D"
+        val text = "otpauth-migration://offline?data=" +
+            "CiMKCkhlbGxvId6tvu8SDUV4YW1wbGU6YWxpY2UaACABKAEwAhABGAEouWA%3D"
         val expected = GoogleMigrationResult.Batch(
             id = 12_345,
             index = 0,
@@ -131,12 +134,15 @@ class GoogleMigrationParserTest {
 
     @Test
     fun `md5 algorithm is unsupported`() {
-        val text = "otpauth-migration://offline?data=CiIKCkhlbGxvId6tvu8SBWFsaWNlGgdFeGFtcGxlIAQoATACEAEYASi5YA%3D%3D"
+        val text = "otpauth-migration://offline?data=" +
+            "CiIKCkhlbGxvId6tvu8SBWFsaWNlGgdFeGFtcGxlIAQoATACEAEYASi5YA%3D%3D"
         val expected = GoogleMigrationResult.Batch(
             id = 12_345,
             index = 0,
             size = 1,
-            accounts = listOf(GoogleMigrationAccount.Unsupported(name = "alice", issuer = "Example")),
+            accounts = listOf(
+                GoogleMigrationAccount.Unsupported(name = "alice", issuer = "Example"),
+            ),
         )
 
         val actual = sut.parse(text)
@@ -146,12 +152,15 @@ class GoogleMigrationParserTest {
 
     @Test
     fun `empty secret is unsupported`() {
-        val text = "otpauth-migration://offline?data=ChgKABIFYWxpY2UaB0V4YW1wbGUgASgBMAIQARgBKLlg"
+        val text = "otpauth-migration://offline?data=" +
+            "ChgKABIFYWxpY2UaB0V4YW1wbGUgASgBMAIQARgBKLlg"
         val expected = GoogleMigrationResult.Batch(
             id = 12_345,
             index = 0,
             size = 1,
-            accounts = listOf(GoogleMigrationAccount.Unsupported(name = "alice", issuer = "Example")),
+            accounts = listOf(
+                GoogleMigrationAccount.Unsupported(name = "alice", issuer = "Example"),
+            ),
         )
 
         val actual = sut.parse(text)
@@ -161,12 +170,15 @@ class GoogleMigrationParserTest {
 
     @Test
     fun `unknown type is unsupported`() {
-        val text = "otpauth-migration://offline?data=CiAKCkhlbGxvId6tvu8SBWFsaWNlGgdFeGFtcGxlIAEoARABGAEouWA%3D"
+        val text = "otpauth-migration://offline?data=" +
+            "CiAKCkhlbGxvId6tvu8SBWFsaWNlGgdFeGFtcGxlIAEoARABGAEouWA%3D"
         val expected = GoogleMigrationResult.Batch(
             id = 12_345,
             index = 0,
             size = 1,
-            accounts = listOf(GoogleMigrationAccount.Unsupported(name = "alice", issuer = "Example")),
+            accounts = listOf(
+                GoogleMigrationAccount.Unsupported(name = "alice", issuer = "Example"),
+            ),
         )
 
         val actual = sut.parse(text)
@@ -176,7 +188,8 @@ class GoogleMigrationParserTest {
 
     @Test
     fun `data without padding is read`() {
-        val text = "otpauth-migration://offline?data=CiIKCkhlbGxvId6tvu8SBWFsaWNlGgdFeGFtcGxlIAEoATACEAEYASi5YA"
+        val text = "otpauth-migration://offline?data=" +
+            "CiIKCkhlbGxvId6tvu8SBWFsaWNlGgdFeGFtcGxlIAEoATACEAEYASi5YA"
         val expected = GoogleMigrationResult.Batch(
             id = 12_345,
             index = 0,
@@ -202,7 +215,8 @@ class GoogleMigrationParserTest {
 
     @Test
     fun `plus sign in data is kept`() {
-        val text = "otpauth-migration://offline?data=ChUKB/++++++++8SAWEaAUkgASgBMAIQARgBKLlg"
+        val text = "otpauth-migration://offline?data=" +
+            "ChUKB/++++++++8SAWEaAUkgASgBMAIQARgBKLlg"
         val expected = GoogleMigrationResult.Batch(
             id = 12_345,
             index = 0,
@@ -237,7 +251,8 @@ class GoogleMigrationParserTest {
 
     @Test
     fun `bad base64 is not a transfer code`() {
-        val text = "otpauth-migration://offline?data=!!!not-base64!!!"
+        val text = "otpauth-migration://offline?data=" +
+            "!!!not-base64!!!"
 
         val actual = sut.parse(text)
 

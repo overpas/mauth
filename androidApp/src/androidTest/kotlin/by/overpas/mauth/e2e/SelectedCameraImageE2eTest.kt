@@ -16,7 +16,9 @@ import org.junit.Test
 class SelectedCameraImageE2eTest {
 
     @get:Rule
-    val cameraPermissionRule: GrantPermissionRule = GrantPermissionRule.grant(Manifest.permission.CAMERA)
+    val cameraPermissionRule: GrantPermissionRule = GrantPermissionRule.grant(
+        Manifest.permission.CAMERA,
+    )
 
     @get:Rule
     val backCameraImage = BackCameraImage("switch-b.png")

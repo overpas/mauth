@@ -16,6 +16,8 @@ object IosQrImageProviders {
 
     @Provides
     @SingleIn(AppScope::class)
-    internal fun reader(@ComputationDispatcher computationDispatcher: CoroutineDispatcher): QrImageReader =
+    internal fun reader(
+        @ComputationDispatcher computationDispatcher: CoroutineDispatcher,
+    ): QrImageReader =
         IosQrImageReader(computationDispatcher)
 }

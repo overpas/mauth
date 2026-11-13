@@ -28,9 +28,21 @@ fun FlatbirdMenu(
         DropdownMenu(
             expanded = isExpanded,
             onDismissRequest = onDismissRequest,
-            modifier = if (isAnchorWidth) Modifier.width(maxWidth) else Modifier.widthIn(min = MenuMinWidth),
+            modifier = if (isAnchorWidth) {
+                Modifier.width(
+                    maxWidth,
+                )
+            } else {
+                Modifier.widthIn(min = MenuMinWidth)
+            },
             offset = DpOffset(
-                x = if (isAnchorWidth) 0.dp else (maxWidth - MenuMinWidth - Dimens.space2).coerceAtLeast(Dimens.space2),
+                x = if (isAnchorWidth) {
+                    0.dp
+                } else {
+                    (maxWidth - MenuMinWidth - Dimens.space2).coerceAtLeast(
+                        Dimens.space2,
+                    )
+                },
                 y = Dimens.space1,
             ),
             shape = FlatbirdTheme.shapes.medium,

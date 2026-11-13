@@ -41,7 +41,10 @@ class ReviewBuilderTest {
     @Test
     fun `new accounts are listed in the order of the codes`() =
         runTest {
-            val expected = listOf(ReviewAccount(key = 0, account = alice), ReviewAccount(key = 1, account = bob))
+            val expected = listOf(
+                ReviewAccount(key = 0, account = alice),
+                ReviewAccount(key = 1, account = bob),
+            )
 
             val actual = sut.build(mapOf(1 to listOf(bob), 0 to listOf(alice))).fresh
 
@@ -51,7 +54,9 @@ class ReviewBuilderTest {
     @Test
     fun `account with a known secret is skipped`() =
         runTest {
-            otpDb.add(OtpInfo(id = "known", name = "alice", issuer = "Alpha", config = alice.config))
+            otpDb.add(
+                OtpInfo(id = "known", name = "alice", issuer = "Alpha", config = alice.config),
+            )
             val expected = listOf(ReviewAccount(key = 0, account = alice))
 
             val actual = sut.build(mapOf(0 to listOf(alice, bob))).skipped
@@ -62,7 +67,9 @@ class ReviewBuilderTest {
     @Test
     fun `account with a known secret is not new`() =
         runTest {
-            otpDb.add(OtpInfo(id = "known", name = "alice", issuer = "Alpha", config = alice.config))
+            otpDb.add(
+                OtpInfo(id = "known", name = "alice", issuer = "Alpha", config = alice.config),
+            )
             val expected = listOf(ReviewAccount(key = 1, account = bob))
 
             val actual = sut.build(mapOf(0 to listOf(alice, bob))).fresh
