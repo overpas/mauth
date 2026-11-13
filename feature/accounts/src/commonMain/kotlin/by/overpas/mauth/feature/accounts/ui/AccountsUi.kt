@@ -63,30 +63,42 @@ fun AccountsUi(
             component.onImageLaunch()
         }
     }
+    val actions = remember(component) {
+        AccountsActions(
+            onImportClick = component::onImportClick,
+            searchActions = AccountsSearchActions(
+                onAccountClick = component::onAccountClick,
+                onAccountLongClick = component::onAccountLongClick,
+                onQueryChange = component::onQueryChange,
+                onClear = component::onClear,
+                onMenuDismiss = component::onDismiss,
+                onNextCodeClick = component::onNextCodeClick,
+                onEditClick = component::onEditClick,
+                onRemoveClick = component::onRemoveClick,
+            ),
+            addAccountMenuActions = AddAccountMenuActions(
+                onAddClick = component::onNewAccountClick,
+                onDismiss = component::onNewAccountMenuDismiss,
+                onScanClick = component::onScanClick,
+                onEnterManuallyClick = component::onEnterManuallyClick,
+                onImportClick = component::onImportClick,
+                onChooseImageClick = component::onChooseImageClick,
+            ),
+            sheetsActions = AccountsSheetsActions(
+                onRemoveConfirm = component::onRemoveConfirm,
+                onChooseAnotherImageClick = component::onChooseAnotherImageClick,
+                onRemoveCancel = component::onRemoveCancel,
+                onImageProblemDismiss = component::onImageProblemDismiss,
+                onCameraAccessStepDismiss = component::onCameraAccessStepDismiss,
+                onUseCameraClick = component::onUseCameraClick,
+                onCameraOffManualClick = component::onCameraOffManualClick,
+                onOpenSettingsClick = component::onOpenSettingsClick,
+            ),
+        )
+    }
     AccountsContent(
         state = state,
-        onAccountClick = component::onAccountClick,
-        onAccountLongClick = component::onAccountLongClick,
-        onAddClick = component::onNewAccountClick,
-        onAddMenuDismiss = component::onNewAccountMenuDismiss,
-        onScanClick = component::onScanClick,
-        onEnterManuallyClick = component::onEnterManuallyClick,
-        onImportClick = component::onImportClick,
-        onChooseImageClick = component::onChooseImageClick,
-        onImageProblemDismiss = component::onImageProblemDismiss,
-        onChooseAnotherImageClick = component::onChooseAnotherImageClick,
-        onCameraAccessStepDismiss = component::onCameraAccessStepDismiss,
-        onUseCameraClick = component::onUseCameraClick,
-        onOpenSettingsClick = component::onOpenSettingsClick,
-        onCameraOffManualClick = component::onCameraOffManualClick,
-        onQueryChange = component::onQueryChange,
-        onClear = component::onClear,
-        onMenuDismiss = component::onDismiss,
-        onNextCodeClick = component::onNextCodeClick,
-        onEditClick = component::onEditClick,
-        onRemoveClick = component::onRemoveClick,
-        onRemoveConfirm = component::onRemoveConfirm,
-        onRemoveCancel = component::onRemoveCancel,
+        actions = actions,
         modifier = modifier,
     )
 }
@@ -94,28 +106,7 @@ fun AccountsUi(
 @Composable
 private fun AccountsContent(
     state: AccountsState,
-    onAccountClick: (String) -> Unit,
-    onAccountLongClick: (String) -> Unit,
-    onAddClick: () -> Unit,
-    onAddMenuDismiss: () -> Unit,
-    onScanClick: () -> Unit,
-    onEnterManuallyClick: () -> Unit,
-    onImportClick: () -> Unit,
-    onChooseImageClick: () -> Unit,
-    onImageProblemDismiss: () -> Unit,
-    onChooseAnotherImageClick: () -> Unit,
-    onCameraAccessStepDismiss: () -> Unit,
-    onUseCameraClick: () -> Unit,
-    onOpenSettingsClick: () -> Unit,
-    onCameraOffManualClick: () -> Unit,
-    onQueryChange: (String) -> Unit,
-    onClear: () -> Unit,
-    onMenuDismiss: () -> Unit,
-    onNextCodeClick: () -> Unit,
-    onEditClick: () -> Unit,
-    onRemoveClick: () -> Unit,
-    onRemoveConfirm: () -> Unit,
-    onRemoveCancel: () -> Unit,
+    actions: AccountsActions,
     modifier: Modifier = Modifier,
 ) {
     val scrollState = rememberScrollState()
@@ -147,21 +138,14 @@ private fun AccountsContent(
                     if (state.isLoaded && !state.hasAccounts) {
                         NoAccountsState(
                             isCameraAvailable = state.isCameraAvailable,
-                            onImportClick = onImportClick,
+                            onImportClick = actions.onImportClick,
                             modifier = Modifier.fillMaxWidth(),
                         )
                     } else if (state.isLoaded) {
                         AccountsSearch(
                             state = state,
                             focusRequester = focusRequester,
-                            onQueryChange = onQueryChange,
-                            onClear = onClear,
-                            onAccountClick = onAccountClick,
-                            onAccountLongClick = onAccountLongClick,
-                            onMenuDismiss = onMenuDismiss,
-                            onNextCodeClick = onNextCodeClick,
-                            onEditClick = onEditClick,
-                            onRemoveClick = onRemoveClick,
+                            actions = actions.searchActions,
                             modifier = Modifier.fillMaxWidth(),
                         )
                     }
@@ -184,24 +168,12 @@ private fun AccountsContent(
             isOpen = state.isAddMenuOpen,
             isExtended = isExtended,
             isCameraAvailable = state.isCameraAvailable,
-            onAddClick = onAddClick,
-            onDismiss = onAddMenuDismiss,
-            onScanClick = onScanClick,
-            onEnterManuallyClick = onEnterManuallyClick,
-            onImportClick = onImportClick,
-            onChooseImageClick = onChooseImageClick,
+            actions = actions.addAccountMenuActions,
             modifier = Modifier.fillMaxSize(),
         )
     }
     AccountsSheets(
         state = state,
-        onRemoveConfirm = onRemoveConfirm,
-        onRemoveCancel = onRemoveCancel,
-        onImageProblemDismiss = onImageProblemDismiss,
-        onChooseAnotherImageClick = onChooseAnotherImageClick,
-        onCameraAccessStepDismiss = onCameraAccessStepDismiss,
-        onUseCameraClick = onUseCameraClick,
-        onCameraOffManualClick = onCameraOffManualClick,
-        onOpenSettingsClick = onOpenSettingsClick,
+        actions = actions.sheetsActions,
     )
 }

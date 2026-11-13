@@ -9,30 +9,27 @@ import by.overpas.mauth.feature.accounts.ui.remove.RemoveUi
 @Composable
 internal fun AccountsSheets(
     state: AccountsState,
-    onRemoveConfirm: () -> Unit,
-    onRemoveCancel: () -> Unit,
-    onImageProblemDismiss: () -> Unit,
-    onChooseAnotherImageClick: () -> Unit,
-    onCameraAccessStepDismiss: () -> Unit,
-    onUseCameraClick: () -> Unit,
-    onCameraOffManualClick: () -> Unit,
-    onOpenSettingsClick: () -> Unit,
+    actions: AccountsSheetsActions,
 ) {
     state.confirmationAccount?.let { account ->
-        RemoveUi(account = account, onConfirm = onRemoveConfirm, onCancel = onRemoveCancel)
+        RemoveUi(
+            account = account,
+            onConfirm = actions.onRemoveConfirm,
+            onCancel = actions.onRemoveCancel,
+        )
     }
     state.imageProblem?.let { problem ->
         ImageUi(
             problem = problem,
-            onDismiss = onImageProblemDismiss,
-            onChooseAnotherClick = onChooseAnotherImageClick,
+            onDismiss = actions.onImageProblemDismiss,
+            onChooseAnotherClick = actions.onChooseAnotherImageClick,
         )
     }
     CameraUi(
         step = state.cameraAccessStep,
-        onDismiss = onCameraAccessStepDismiss,
-        onUseCameraClick = onUseCameraClick,
-        onEnterManuallyClick = onCameraOffManualClick,
-        onOpenSettingsClick = onOpenSettingsClick,
+        onDismiss = actions.onCameraAccessStepDismiss,
+        onUseCameraClick = actions.onUseCameraClick,
+        onEnterManuallyClick = actions.onCameraOffManualClick,
+        onOpenSettingsClick = actions.onOpenSettingsClick,
     )
 }

@@ -371,12 +371,7 @@ internal fun AddAccountMenu(
     isOpen: Boolean,
     isExtended: Boolean,
     isCameraAvailable: Boolean,
-    onAddClick: () -> Unit,
-    onDismiss: () -> Unit,
-    onScanClick: () -> Unit,
-    onEnterManuallyClick: () -> Unit,
-    onImportClick: () -> Unit,
-    onChooseImageClick: () -> Unit,
+    actions: AddAccountMenuActions,
     modifier: Modifier = Modifier,
 ) {
     if (isVisible) {
@@ -391,7 +386,7 @@ internal fun AddAccountMenu(
                         label = stringResource(Res.string.accounts_add_menu_import_label),
                         icon = DesignRes.drawable.ic_download,
                         tag = AccountsTags.ADD_MENU_IMPORT_ITEM,
-                        onSelect = onImportClick,
+                        onSelect = actions.onImportClick,
                     )
                 } else {
                     null
@@ -400,26 +395,28 @@ internal fun AddAccountMenu(
                     label = stringResource(Res.string.accounts_add_menu_manual_label),
                     icon = DesignRes.drawable.ic_key,
                     tag = AccountsTags.ADD_MENU_MANUAL_ITEM,
-                    onSelect = onEnterManuallyClick,
+                    onSelect = actions.onEnterManuallyClick,
                 ),
                 FabMenuItem(
                     label = stringResource(Res.string.accounts_add_menu_image_label),
                     icon = DesignRes.drawable.ic_image,
                     tag = AccountsTags.ADD_MENU_IMAGE_ITEM,
-                    onSelect = onChooseImageClick,
+                    onSelect = actions.onChooseImageClick,
                 ),
                 if (isCameraAvailable) {
                     FabMenuItem(
                         label = stringResource(Res.string.accounts_add_menu_scan_label),
                         icon = DesignRes.drawable.ic_qr_code,
                         tag = AccountsTags.ADD_MENU_SCAN_ITEM,
-                        onSelect = onScanClick,
+                        onSelect = actions.onScanClick,
                     )
                 } else {
                     null
                 },
             ),
-            onOpenChange = { willOpen -> if (willOpen) onAddClick() else onDismiss() },
+            onOpenChange = { willOpen ->
+                if (willOpen) actions.onAddClick() else actions.onDismiss()
+            },
             buttonTag = AccountsTags.ADD_BUTTON,
             scrimTag = AccountsTags.ADD_MENU_SCRIM,
             modifier = modifier,
