@@ -38,7 +38,7 @@ internal class JsonSavedStateFileSerializer(private val json: Json) : SavedState
         file: File,
     ) {
         file.outputStream().use { output ->
-            json.encodeToStream(SerializableContainer.serializer(), container, output)
+            json.encodeToStream(serializer = SerializableContainer.serializer(), value = container, stream = output)
         }
     }
 }

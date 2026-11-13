@@ -36,9 +36,6 @@ import by.overpas.mauth.core.strings.accounts_search_field_placeholder
 import by.overpas.mauth.core.strings.accounts_title
 import by.overpas.mauth.feature.accounts.AccountsComponent
 import by.overpas.mauth.feature.accounts.AccountsState
-import by.overpas.mauth.feature.accounts.ui.camera.CameraUi
-import by.overpas.mauth.feature.accounts.ui.image.ImageUi
-import by.overpas.mauth.feature.accounts.ui.remove.RemoveUi
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
@@ -209,13 +206,15 @@ private fun AccountsContent(
             modifier = Modifier.fillMaxSize(),
         )
     }
-    state.confirmationAccount?.let { account -> RemoveUi(account, onRemoveConfirm, onRemoveCancel) }
-    state.imageProblem?.let { problem -> ImageUi(problem, onImageProblemDismiss, onChooseAnotherImageClick) }
-    CameraUi(
-        step = state.cameraAccessStep,
-        onDismiss = onCameraAccessStepDismiss,
+    AccountsSheets(
+        state = state,
+        onRemoveConfirm = onRemoveConfirm,
+        onRemoveCancel = onRemoveCancel,
+        onImageProblemDismiss = onImageProblemDismiss,
+        onChooseAnotherImageClick = onChooseAnotherImageClick,
+        onCameraAccessStepDismiss = onCameraAccessStepDismiss,
         onUseCameraClick = onUseCameraClick,
-        onEnterManuallyClick = onCameraOffManualClick,
+        onCameraOffManualClick = onCameraOffManualClick,
         onOpenSettingsClick = onOpenSettingsClick,
     )
 }

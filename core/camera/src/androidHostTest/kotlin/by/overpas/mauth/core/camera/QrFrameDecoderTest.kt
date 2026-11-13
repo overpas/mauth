@@ -14,7 +14,7 @@ class QrFrameDecoderTest {
         val luminance = image.luminance()
         val expected = "otpauth://totp/GitHub:octocat?secret=JBSWY3DPEHPK3PXP"
 
-        val actual = sut.decode(luminance, image.width, image.height).getOrNull()
+        val actual = sut.decode(luminance = luminance, width = image.width, height = image.height).getOrNull()
 
         assertEquals(expected, actual)
     }
@@ -23,7 +23,7 @@ class QrFrameDecoderTest {
     fun blankFrameReadsNothing() {
         val luminance = ByteArray(SIDE * SIDE) { WHITE }
 
-        val actual = sut.decode(luminance, SIDE, SIDE).getOrNull()
+        val actual = sut.decode(luminance = luminance, width = SIDE, height = SIDE).getOrNull()
 
         assertNull(actual)
     }

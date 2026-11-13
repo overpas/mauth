@@ -22,7 +22,7 @@ internal class AndroidQrImageReader(
                 val pixels = IntArray(width * height)
                 bitmap.getPixels(pixels, 0, width, 0, 0, width, height)
                 bitmap.recycle()
-                decoder.decode(pixels, width, height)
+                decoder.decode(pixels = pixels, width = width, height = height)
             }
         }
 }

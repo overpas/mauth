@@ -61,7 +61,7 @@ internal class DefaultScanComponent(
                 isTorchAvailable = storeState.isTorchAvailable,
             )
         }
-        .stateIn(instanceScope, componentSharing, ScanState())
+        .stateIn(scope = instanceScope, started = componentSharing, initialValue = ScanState())
 
     init {
         lifecycle.doOnResume {

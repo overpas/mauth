@@ -90,7 +90,7 @@ internal class DefaultAccountsComponent(
             flow2 = menuStore.stateFlow,
             flow3 = notificationStore.stateFlow,
             flow4 = addStore.stateFlow,
-            flow5 = combine(cameraAccessStore.stateFlow, imageStore.stateFlow, ::Pair),
+            flow5 = combine(flow = cameraAccessStore.stateFlow, flow2 = imageStore.stateFlow, transform = ::Pair),
         ) { listState, menuState, notificationState, addState, (cameraAccessState, imageState) ->
             val notification = notificationState.notification?.content
             AccountsState(
@@ -114,7 +114,11 @@ internal class DefaultAccountsComponent(
             )
         }
             .flowOn(computationDispatcher)
-            .stateIn(instanceScope, componentSharing, AccountsState(items = emptyList()))
+            .stateIn(
+                scope = instanceScope,
+                started = componentSharing,
+                initialValue = AccountsState(items = emptyList()),
+            )
 
     init {
         backHandler.register(closeAddMenuCallback)

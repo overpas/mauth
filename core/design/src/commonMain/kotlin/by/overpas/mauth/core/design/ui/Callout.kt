@@ -62,7 +62,7 @@ fun Callout(
                 .fillMaxWidth()
                 .clip(shape)
                 .background(colors.errorSoft)
-                .border(Dimens.hairline, colors.line, shape)
+                .border(width = Dimens.hairline, color = colors.line, shape = shape)
                 .padding(horizontal = Dimens.space5, vertical = Dimens.space4)
                 .semantics { liveRegion = LiveRegionMode.Assertive },
             horizontalArrangement = Arrangement.spacedBy(Dimens.space3),

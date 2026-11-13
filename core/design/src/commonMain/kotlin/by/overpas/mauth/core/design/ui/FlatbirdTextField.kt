@@ -66,7 +66,7 @@ fun FlatbirdTextField(
                 .height(kind.height)
                 .clip(shape)
                 .background(colors.surfaceRaised)
-                .border(Dimens.hairline, borderColor, shape)
+                .border(width = Dimens.hairline, color = borderColor, shape = shape)
                 .padding(start = Dimens.space4, end = if (content == null) Dimens.space4 else Dimens.space1),
             horizontalArrangement = Arrangement.spacedBy(Dimens.space2),
             verticalAlignment = Alignment.CenterVertically,

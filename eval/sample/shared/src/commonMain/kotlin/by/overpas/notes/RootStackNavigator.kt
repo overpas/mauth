@@ -35,7 +35,11 @@ internal class RootStackNavigator(
             initialStack = { listOf(Config.NoteList) },
             handleBackButton = true,
             childFactory = { config, childContext ->
-                childFactory.create(config, childContext, rootGraphProviders)
+                childFactory.create(
+                    config = config,
+                    componentContext = childContext,
+                    rootGraphProviders = rootGraphProviders,
+                )
             },
         )
 
@@ -45,7 +49,11 @@ internal class RootStackNavigator(
             serializer = SheetConfig.serializer(),
             handleBackButton = true,
             childFactory = { config, childContext ->
-                sheetChildFactory.create(config, childContext, rootGraphProviders)
+                sheetChildFactory.create(
+                    config = config,
+                    componentContext = childContext,
+                    rootGraphProviders = rootGraphProviders,
+                )
             },
         )
 }

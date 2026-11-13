@@ -40,9 +40,9 @@ internal fun DrawScope.drawScannerCornerMarks(
     ).forEach { (origin, direction) ->
         withTransform({
             translate(origin.x, origin.y)
-            scale(direction.x, direction.y, Offset.Zero)
+            scale(scaleX = direction.x, scaleY = direction.y, pivot = Offset.Zero)
         }) {
-            drawPath(corner, color, style = style)
+            drawPath(path = corner, color = color, style = style)
         }
     }
 }
