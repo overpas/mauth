@@ -66,9 +66,8 @@ After the hand-off in step 5, no step asks the user anything.
 - Explore with CodeGraph and the code-conventions references. Read the records in `docs/decisions/`
   that concern the feature.
 - Write the plan with the sections of the plan template, also when plan mode is off.
-- Keep the plan only in the conversation and in the workflow `args`. Never write it to a file, the
-  board, an artifact or memory, and never commit it. After ExitPlanMode, delete the plan file that
-  plan mode made.
+- Never write the plan inside the repository and never commit it. Keep it in the plan file of plan
+  mode or in the scratchpad directory.
 - Choose the gates from the catalog in the template and apply the AGENTS.md verification levels.
   `integrity` is always mandatory. Added or changed UI makes `unit`, `e2e-desktop`, `e2e-android`
   and `e2e-ios` mandatory.

@@ -45,7 +45,7 @@ Path: `docs/features/<slug>/business-spec.md`.
 
 ## Plan
 
-No path. The plan stays in the conversation and in the workflow `args` only.
+Path: the plan file of plan mode or the scratchpad directory, never inside the repository.
 
 ```markdown
 # <Feature name>: plan
