@@ -34,7 +34,10 @@ internal fun rememberSpinnerTurn(): State<Float> =
         rememberInfiniteTransition().animateFloat(
             initialValue = 0f,
             targetValue = FULL_TURN,
-            animationSpec = infiniteRepeatable(tween(TURN_MILLIS, easing = LinearEasing), RepeatMode.Restart),
+            animationSpec = infiniteRepeatable(
+                tween(TURN_MILLIS, easing = LinearEasing),
+                RepeatMode.Restart,
+            ),
         )
     }
 

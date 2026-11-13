@@ -47,19 +47,25 @@ object OtpBindingContainer {
     @IntoMap
     @ClassKey(HotpConfig::class)
     @SingleIn(AppScope::class)
-    fun hotpConfigGenerator(@Hotp hotpGenerator: OtpGenerator<HotpConfig>): OtpGenerator<OtpConfig> =
+    fun hotpConfigGenerator(
+        @Hotp hotpGenerator: OtpGenerator<HotpConfig>,
+    ): OtpGenerator<OtpConfig> =
         hotpGenerator.asCommon()
 
     @Provides
     @IntoMap
     @ClassKey(TotpConfig::class)
     @SingleIn(AppScope::class)
-    fun totpConfigGenerator(@Totp totpGenerator: OtpGenerator<TotpConfig>): OtpGenerator<OtpConfig> =
+    fun totpConfigGenerator(
+        @Totp totpGenerator: OtpGenerator<TotpConfig>,
+    ): OtpGenerator<OtpConfig> =
         totpGenerator.asCommon()
 
     @Provides
     @SingleIn(AppScope::class)
-    fun commonOtpGenerator(generators: Map<KClass<*>, OtpGenerator<OtpConfig>>): CommonOtpGenerator =
+    fun commonOtpGenerator(
+        generators: Map<KClass<*>, OtpGenerator<OtpConfig>>,
+    ): CommonOtpGenerator =
         DispatchingCommonOtpGenerator(
             generators = generators,
         )

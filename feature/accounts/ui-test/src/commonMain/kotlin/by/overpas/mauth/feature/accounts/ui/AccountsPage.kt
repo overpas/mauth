@@ -48,7 +48,8 @@ object AccountsPage {
     private val noMatchClearButton = hasTestTag(AccountsTags.NO_MATCH_CLEAR_BUTTON)
     private val firstAccount = hasTestTag(AccountsTags.account(0))
     private val hotpAccount = SemanticsMatcher("Account row of a counter based account") { node ->
-        node.config.getOrNull(SemanticsProperties.TestTag)?.startsWith(AccountsTags.ACCOUNT_PREFIX) == true
+        node.config.getOrNull(SemanticsProperties.TestTag)
+            ?.startsWith(AccountsTags.ACCOUNT_PREFIX) == true
     } and hasText("Counter", substring = true)
     private val toast = hasTestTag(AccountsTags.TOAST)
     private val nextCodeMenuItem = hasTestTag(AccountsTags.MENU_NEXT_CODE_ITEM)
@@ -64,13 +65,19 @@ object AccountsPage {
     private val imageProblemTitle = hasTestTag(AccountsTags.IMAGE_PROBLEM_TITLE)
     private val imageProblemMessage = hasTestTag(AccountsTags.IMAGE_PROBLEM_MESSAGE)
     private val imageProblemCloseButton = hasTestTag(AccountsTags.IMAGE_PROBLEM_CLOSE_BUTTON)
-    private val imageProblemChooseAnotherButton = hasTestTag(AccountsTags.IMAGE_PROBLEM_CHOOSE_ANOTHER_BUTTON)
+    private val imageProblemChooseAnotherButton = hasTestTag(
+        AccountsTags.IMAGE_PROBLEM_CHOOSE_ANOTHER_BUTTON,
+    )
     private val emptyImportButton = hasTestTag(AccountsTags.EMPTY_IMPORT_BUTTON)
     private val cameraRationaleTitle = hasTestTag(AccountsTags.CAMERA_RATIONALE_TITLE)
     private val cameraRationaleMessage = hasTestTag(AccountsTags.CAMERA_RATIONALE_MESSAGE)
     private val cameraRationaleNote = hasTestTag(AccountsTags.CAMERA_RATIONALE_NOTE)
-    private val cameraRationaleDismissButton = hasTestTag(AccountsTags.CAMERA_RATIONALE_DISMISS_BUTTON)
-    private val cameraRationaleConfirmButton = hasTestTag(AccountsTags.CAMERA_RATIONALE_CONFIRM_BUTTON)
+    private val cameraRationaleDismissButton = hasTestTag(
+        AccountsTags.CAMERA_RATIONALE_DISMISS_BUTTON,
+    )
+    private val cameraRationaleConfirmButton = hasTestTag(
+        AccountsTags.CAMERA_RATIONALE_CONFIRM_BUTTON,
+    )
     private val cameraOffTitle = hasTestTag(AccountsTags.CAMERA_OFF_TITLE)
     private val cameraOffMessage = hasTestTag(AccountsTags.CAMERA_OFF_MESSAGE)
     private val cameraOffManualButton = hasTestTag(AccountsTags.CAMERA_OFF_MANUAL_BUTTON)

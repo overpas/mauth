@@ -54,7 +54,12 @@ internal fun ImportSourceSection(
                     .fillMaxWidth()
                     .defaultMinSize(minHeight = Dimens.space20 - Dimens.space2)
                     .clickable(role = Role.Button, onClick = onGoogleClick)
-                    .padding(start = Dimens.space4, end = Dimens.space3, top = Dimens.space3, bottom = Dimens.space3)
+                    .padding(
+                        start = Dimens.space4,
+                        end = Dimens.space3,
+                        top = Dimens.space3,
+                        bottom = Dimens.space3,
+                    )
                     .testTag(ImportTags.PICK_GOOGLE_ITEM),
                 horizontalArrangement = Arrangement.spacedBy(Dimens.space3),
                 verticalAlignment = Alignment.CenterVertically,
@@ -63,7 +68,10 @@ internal fun ImportSourceSection(
                     initial = stringResource(Res.string.import_pick_google_initial),
                     size = Dimens.controlMedium,
                 )
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Dimens.spaceHalf)) {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(Dimens.spaceHalf),
+                ) {
                     FlatbirdText(
                         text = stringResource(Res.string.import_pick_google_title),
                         style = FlatbirdTheme.typography.bodyStrong,

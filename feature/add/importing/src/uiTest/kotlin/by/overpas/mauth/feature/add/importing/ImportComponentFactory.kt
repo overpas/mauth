@@ -25,5 +25,7 @@ class ImportComponentFactory(
                 rootDependencies = FakeImportRootDependencies(importNavigator = navigator),
             )
             .componentFactory
-            .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
+            .create(
+                DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)),
+            )
 }

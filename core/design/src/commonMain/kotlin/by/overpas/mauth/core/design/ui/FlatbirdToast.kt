@@ -75,13 +75,17 @@ fun FlatbirdToast(
             if (motion.isReduced) {
                 EnterTransition.None
             } else {
-                slideInVertically(tween(motion.durationBase, easing = motion.easeStandard)) { -enterOffset }
+                slideInVertically(
+                    tween(motion.durationBase, easing = motion.easeStandard),
+                ) { -enterOffset }
             },
         exit = fadeOut(tween(motion.durationQuick, easing = motion.easeExit)) +
             if (motion.isReduced) {
                 ExitTransition.None
             } else {
-                slideOutVertically(tween(motion.durationQuick, easing = motion.easeExit)) { -exitOffset }
+                slideOutVertically(
+                    tween(motion.durationQuick, easing = motion.easeExit),
+                ) { -exitOffset }
             },
     ) {
         Row(
@@ -96,8 +100,14 @@ fun FlatbirdToast(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             when (shown.icon) {
-                FlatbirdToastIcon.Check -> FlatbirdIcon(icon = Res.drawable.ic_check, tone = FlatbirdTone.Default)
-                FlatbirdToastIcon.Progress -> FlatbirdSpinner(modifier = Modifier.testTag(TOAST_PROGRESS_TAG))
+                FlatbirdToastIcon.Check -> FlatbirdIcon(
+                    icon = Res.drawable.ic_check,
+                    tone = FlatbirdTone.Default,
+                )
+
+                FlatbirdToastIcon.Progress -> FlatbirdSpinner(
+                    modifier = Modifier.testTag(TOAST_PROGRESS_TAG),
+                )
             }
             FlatbirdText(text = shown.text, style = FlatbirdTheme.typography.button)
         }

@@ -15,7 +15,9 @@ import dev.zacsweers.metro.Inject
 internal class OnScanClickHandler(private val cameraAccess: CameraAccess) :
     IntentHandler<State, Message, Nothing, Label, Intent.OnScanClick> {
 
-    override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(event: Intent.OnScanClick) {
+    override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(
+        event: Intent.OnScanClick,
+    ) {
         dispatch(Message.RequestKeyChanged(event.requestKey))
         when (cameraAccess.status()) {
             CameraAccessStatus.Granted -> {

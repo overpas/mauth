@@ -47,7 +47,9 @@ internal class BashSession(
             CD_COMMAND -> {
                 BashSession(
                     cwd = WorkingDirectory(
-                        args.singleOrNull()?.let { arg -> variables.expand(arg).singleOrNull() }?.let(cwd::resolve),
+                        args.singleOrNull()
+                            ?.let { arg -> variables.expand(arg).singleOrNull() }
+                            ?.let(cwd::resolve),
                     ),
                     variables = variables,
                     filesRead = filesRead,
@@ -57,7 +59,9 @@ internal class BashSession(
             FOR_COMMAND if args.getOrNull(1) == IN_KEYWORD -> {
                 BashSession(
                     cwd = cwd,
-                    variables = variables + (args.first() to args.drop(2).flatMap { arg -> arg.withBracesExpanded() }),
+                    variables = variables + (
+                        args.first() to args.drop(2).flatMap { arg -> arg.withBracesExpanded() }
+                        ),
                     filesRead = filesRead,
                 )
             }

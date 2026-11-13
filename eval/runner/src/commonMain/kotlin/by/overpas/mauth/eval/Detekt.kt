@@ -32,7 +32,8 @@ internal class Detekt(logDir: String) {
         base: String,
     ): Long? {
         val counts = KotlinChanges(worktree).filesByBuildDir(base).map { (buildDir, files) ->
-            sarifReports(buildDir)?.sumOf { sarif -> countSarifResults(sarif = sarif, files = files) }
+            sarifReports(buildDir)
+                ?.sumOf { sarif -> countSarifResults(sarif = sarif, files = files) }
         }
         return if (counts.any { it == null }) null else counts.sumOf { it ?: 0L }
     }

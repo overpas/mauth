@@ -9,9 +9,12 @@ import by.overpas.mauth.feature.accounts.add.AccountAddStore.State
 import dev.zacsweers.metro.Inject
 
 @Inject
-internal class OnAddButtonClickHandler : IntentHandler<State, Message, Nothing, Label, Intent.OnAddButtonClick> {
+internal class OnAddButtonClickHandler :
+    IntentHandler<State, Message, Nothing, Label, Intent.OnAddButtonClick> {
 
-    override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(event: Intent.OnAddButtonClick) {
+    override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(
+        event: Intent.OnAddButtonClick,
+    ) {
         if (!state.isReading) {
             dispatch(Message.MenuOpened)
         }

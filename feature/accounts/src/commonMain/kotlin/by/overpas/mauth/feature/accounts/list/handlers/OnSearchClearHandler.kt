@@ -10,9 +10,12 @@ import by.overpas.mauth.feature.accounts.list.AccountListStore.State
 import dev.zacsweers.metro.Inject
 
 @Inject
-internal class OnSearchClearHandler : IntentHandler<State, Message, Action, Label, Intent.OnSearchClear> {
+internal class OnSearchClearHandler :
+    IntentHandler<State, Message, Action, Label, Intent.OnSearchClear> {
 
-    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(event: Intent.OnSearchClear) {
+    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
+        event: Intent.OnSearchClear,
+    ) {
         dispatch(Message.SearchQueryChanged(""))
     }
 }

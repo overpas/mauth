@@ -109,29 +109,56 @@ private fun ImportNotice.title(): String =
             accounts,
         )
 
-        ImportNotice.NotATransferCode -> stringResource(Res.string.import_scanner_notice_not_transfer_title)
+        ImportNotice.NotATransferCode -> stringResource(
+            Res.string.import_scanner_notice_not_transfer_title,
+        )
 
-        ImportNotice.AnotherExport -> stringResource(Res.string.import_scanner_notice_other_export_title)
+        ImportNotice.AnotherExport -> stringResource(
+            Res.string.import_scanner_notice_other_export_title,
+        )
 
-        ImportNotice.CameraError -> stringResource(Res.string.import_scanner_notice_camera_error_title)
+        ImportNotice.CameraError -> stringResource(
+            Res.string.import_scanner_notice_camera_error_title,
+        )
 
-        ImportNotice.ReviewFailed -> stringResource(Res.string.import_scanner_notice_review_error_title)
+        ImportNotice.ReviewFailed -> stringResource(
+            Res.string.import_scanner_notice_review_error_title,
+        )
     }
 
 @Composable
 private fun ImportNotice.message(): String =
     when (this) {
-        is ImportNotice.CodeRead -> stringResource(Res.string.import_scanner_notice_code_read_message)
-        ImportNotice.NotATransferCode -> stringResource(Res.string.import_scanner_notice_not_transfer_message)
-        ImportNotice.AnotherExport -> stringResource(Res.string.import_scanner_notice_other_export_message)
-        ImportNotice.CameraError -> stringResource(Res.string.import_scanner_notice_camera_error_message)
-        ImportNotice.ReviewFailed -> stringResource(Res.string.import_scanner_notice_review_error_message)
+        is ImportNotice.CodeRead -> stringResource(
+            Res.string.import_scanner_notice_code_read_message,
+        )
+
+        ImportNotice.NotATransferCode -> stringResource(
+            Res.string.import_scanner_notice_not_transfer_message,
+        )
+
+        ImportNotice.AnotherExport -> stringResource(
+            Res.string.import_scanner_notice_other_export_message,
+        )
+
+        ImportNotice.CameraError -> stringResource(
+            Res.string.import_scanner_notice_camera_error_message,
+        )
+
+        ImportNotice.ReviewFailed -> stringResource(
+            Res.string.import_scanner_notice_review_error_message,
+        )
     }
 
 @Composable
 internal fun ImportAccountType.text(): String =
     when {
         kind == OtpType.HOTP -> stringResource(Res.string.import_review_type_hotp)
-        digits == DEFAULT_DIGITS -> stringResource(Res.string.import_review_type_totp_period, periodSeconds)
+
+        digits == DEFAULT_DIGITS -> stringResource(
+            Res.string.import_review_type_totp_period,
+            periodSeconds,
+        )
+
         else -> stringResource(Res.string.import_review_type_totp_digits, digits)
     }

@@ -15,13 +15,16 @@ import kotlinx.coroutines.launch
 internal class CheckInputHandler(private val validator: AddManualValidator) :
     ActionHandler<State, Message, Action, Label, Action.CheckInput> {
 
-    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(event: Action.CheckInput) {
+    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
+        event: Action.CheckInput,
+    ) {
         launch {
             val current = state
             safeDispatch(
                 Message.InputChecked(
                     isSaveEnabled = validator.isValid(current),
-                    isRequiredInputMissing = current.name.isBlank() || current.secret.normalizeSecret().isEmpty(),
+                    isRequiredInputMissing = current.name.isBlank() ||
+                        current.secret.normalizeSecret().isEmpty(),
                 ),
             )
         }

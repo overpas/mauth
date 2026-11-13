@@ -32,7 +32,8 @@ object AccountsTags {
     const val IMAGE_PROBLEM_TITLE = "$TAG_PREFIX-image-problem-title"
     const val IMAGE_PROBLEM_MESSAGE = "$TAG_PREFIX-image-problem-message"
     const val IMAGE_PROBLEM_CLOSE_BUTTON = "$TAG_PREFIX-image-problem-close-button"
-    const val IMAGE_PROBLEM_CHOOSE_ANOTHER_BUTTON = "$TAG_PREFIX-image-problem-choose-another-button"
+    const val IMAGE_PROBLEM_CHOOSE_ANOTHER_BUTTON =
+        "$TAG_PREFIX-image-problem-choose-another-button"
     const val CAMERA_RATIONALE_TITLE = "$TAG_PREFIX-camera-rationale-title"
     const val CAMERA_RATIONALE_MESSAGE = "$TAG_PREFIX-camera-rationale-message"
     const val CAMERA_RATIONALE_NOTE = "$TAG_PREFIX-camera-rationale-note"

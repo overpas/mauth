@@ -18,12 +18,21 @@ fun ScreenHeader(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = Dimens.space4, top = Dimens.space6, end = Dimens.space4, bottom = Dimens.space4),
+            .padding(
+                start = Dimens.space4,
+                top = Dimens.space6,
+                end = Dimens.space4,
+                bottom = Dimens.space4,
+            ),
         verticalArrangement = Arrangement.spacedBy(Dimens.space1),
     ) {
         FlatbirdText(text = title, style = FlatbirdTheme.typography.title1)
         if (hint != null) {
-            FlatbirdText(text = hint, style = FlatbirdTheme.typography.bodySmall, tone = FlatbirdTone.Secondary)
+            FlatbirdText(
+                text = hint,
+                style = FlatbirdTheme.typography.bodySmall,
+                tone = FlatbirdTone.Secondary,
+            )
         }
     }
 }

@@ -53,7 +53,11 @@ private fun AddNoteContent(
             TextField(
                 value = state.content,
                 onValueChange = onContentChange,
-                placeholder = { Text(text = stringResource(Res.string.add_note_content_placeholder)) },
+                placeholder = {
+                    Text(
+                        text = stringResource(Res.string.add_note_content_placeholder),
+                    )
+                },
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag(AddNoteTags.CONTENT_FIELD),

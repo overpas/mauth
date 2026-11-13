@@ -10,9 +10,12 @@ import by.overpas.mauth.feature.add.importing.session.ImportSessionStore.State
 import dev.zacsweers.metro.Inject
 
 @Inject
-internal class OnTickAllClickHandler : IntentHandler<State, Message, Action, Label, Intent.OnTickAllClick> {
+internal class OnTickAllClickHandler :
+    IntentHandler<State, Message, Action, Label, Intent.OnTickAllClick> {
 
-    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(event: Intent.OnTickAllClick) {
+    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
+        event: Intent.OnTickAllClick,
+    ) {
         dispatch(Message.AllTickToggled)
     }
 }

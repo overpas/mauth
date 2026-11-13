@@ -10,9 +10,12 @@ import by.overpas.mauth.feature.accounts.image.AccountImageStore.State
 import dev.zacsweers.metro.Inject
 
 @Inject
-internal class OnProblemDismissHandler : IntentHandler<State, Message, Action, Label, Intent.OnProblemDismiss> {
+internal class OnProblemDismissHandler :
+    IntentHandler<State, Message, Action, Label, Intent.OnProblemDismiss> {
 
-    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(event: Intent.OnProblemDismiss) {
+    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
+        event: Intent.OnProblemDismiss,
+    ) {
         dispatch(Message.ProblemCleared)
     }
 }

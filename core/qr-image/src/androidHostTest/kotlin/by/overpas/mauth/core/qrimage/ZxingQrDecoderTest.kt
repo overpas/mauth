@@ -12,7 +12,9 @@ class ZxingQrDecoderTest {
     fun qrCodeInThePixelsIsRead() {
         val image = FixtureImage("otpauth-qr.png")
         val pixels = image.pixels()
-        val expected = QrImageReadResult.Codes(listOf("otpauth://totp/GitHub:octocat?secret=JBSWY3DPEHPK3PXP"))
+        val expected = QrImageReadResult.Codes(
+            listOf("otpauth://totp/GitHub:octocat?secret=JBSWY3DPEHPK3PXP"),
+        )
 
         val actual = sut.decode(pixels = pixels, width = image.width, height = image.height)
 
@@ -25,7 +27,9 @@ class ZxingQrDecoderTest {
         val pixels = image.pixels()
             .map { pixel -> if (pixel and BLUE_MASK > HALF) 0 else pixel }
             .toIntArray()
-        val expected = QrImageReadResult.Codes(listOf("otpauth://totp/GitHub:octocat?secret=JBSWY3DPEHPK3PXP"))
+        val expected = QrImageReadResult.Codes(
+            listOf("otpauth://totp/GitHub:octocat?secret=JBSWY3DPEHPK3PXP"),
+        )
 
         val actual = sut.decode(pixels = pixels, width = image.width, height = image.height)
 

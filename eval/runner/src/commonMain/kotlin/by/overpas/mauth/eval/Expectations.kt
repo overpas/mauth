@@ -53,7 +53,9 @@ private class Transcript(private val events: List<JsonObject>) {
         events
             .asSequence()
             .filter { event -> event.string(TYPE_FIELD) == eventType }
-            .flatMap { event -> event["message"].objectOrNull?.get("content").arrayOrNull.orEmpty() }
+            .flatMap { event ->
+                event["message"].objectOrNull?.get("content").arrayOrNull.orEmpty()
+            }
             .mapNotNull { block -> block.objectOrNull }
             .filter { block -> block.string(TYPE_FIELD) == blockType }
 }

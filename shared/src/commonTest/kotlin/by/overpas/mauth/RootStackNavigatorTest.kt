@@ -24,7 +24,10 @@ internal class RootStackNavigatorTest {
     private val stackNavigation = StackNavigation<Config>()
     private val backDispatcher = BackDispatcher()
     private val sut = RootStackNavigator(
-        componentContext = DefaultComponentContext(lifecycle = LifecycleRegistry(), backHandler = backDispatcher),
+        componentContext = DefaultComponentContext(
+            lifecycle = LifecycleRegistry(),
+            backHandler = backDispatcher,
+        ),
         rootGraphProviders = graph,
         childFactory = FakeDefaultRootChildFactory.create(),
         stackNavigation = stackNavigation,

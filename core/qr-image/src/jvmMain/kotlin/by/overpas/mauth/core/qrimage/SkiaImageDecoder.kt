@@ -17,7 +17,11 @@ internal class SkiaImageDecoder(private val decoder: ZxingQrDecoder) {
         runCatching {
             Image.makeFromEncoded(bytes).use { image ->
                 val target = ImageSize(image.width, image.height).fitted()
-                decoder.decode(pixels = image.pixels(target), width = target.width, height = target.height)
+                decoder.decode(
+                    pixels = image.pixels(target),
+                    width = target.width,
+                    height = target.height,
+                )
             }
         }.getOrDefault(QrImageReadResult.Unreadable)
 

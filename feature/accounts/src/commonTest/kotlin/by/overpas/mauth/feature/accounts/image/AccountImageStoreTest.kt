@@ -92,7 +92,11 @@ class AccountImageStoreTest {
     @Test
     fun `failed reading hides the reading and keeps the problem`() {
         val state = State(isReading = true, isReadingShown = true)
-        val expected = State(isReading = false, isReadingShown = false, problem = ImageProblem.Unreadable)
+        val expected = State(
+            isReading = false,
+            isReadingShown = false,
+            problem = ImageProblem.Unreadable,
+        )
 
         val actual = sut(state, Message.ReadingFailed(ImageProblem.Unreadable))
 

@@ -17,7 +17,9 @@ internal fun countSarifResults(
                 ?.array("results")
                 .orEmpty()
                 .mapNotNull { it.objectOrNull }
-                .count { result -> result.array("suppressions").isNullOrEmpty() && result.uri() in files }
+                .count { result ->
+                    result.array("suppressions").isNullOrEmpty() && result.uri() in files
+                }
                 .toLong()
         }
         ?: 0L

@@ -138,7 +138,11 @@ object AddManualPage {
             .getNodeConfigProperty(SemanticsProperties.EditableText)
             .text
             .length
-        counterField.setSelection(startIndex = currentLength, endIndex = currentLength, traversalMode = false)
+        counterField.setSelection(
+            startIndex = currentLength,
+            endIndex = currentLength,
+            traversalMode = false,
+        )
         counterField.scrollTo().typeText(counter)
     }
 

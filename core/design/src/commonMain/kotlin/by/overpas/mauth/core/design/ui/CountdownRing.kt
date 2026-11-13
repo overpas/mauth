@@ -64,47 +64,16 @@ fun CountdownRing(
             drawRoundRect(
                 color = colors.surfaceSunken,
                 topLeft = Offset(RING_INSET * unit, RING_INSET * unit),
-                size = Size((DESIGN_SIZE - 2 * RING_INSET) * unit, (DESIGN_SIZE - 2 * RING_INSET) * unit),
+                size = Size(
+                    (DESIGN_SIZE - 2 * RING_INSET) * unit,
+                    (DESIGN_SIZE - 2 * RING_INSET) * unit,
+                ),
                 cornerRadius = CornerRadius(RING_RADIUS * unit),
                 style = stroke,
             )
             val fraction = remaining.value.coerceIn(0f, 1f)
             if (fraction > 0f) {
-                val outline = Path().apply {
-                    val near = RING_INSET * unit
-                    val far = (DESIGN_SIZE - RING_INSET) * unit
-                    val diameter = 2 * RING_RADIUS * unit
-                    moveTo(DESIGN_SIZE / 2 * unit, near)
-                    lineTo(far - RING_RADIUS * unit, near)
-                    arcTo(
-                        rect = Rect(left = far - diameter, top = near, right = far, bottom = near + diameter),
-                        startAngleDegrees = -90f,
-                        sweepAngleDegrees = 90f,
-                        forceMoveTo = false,
-                    )
-                    lineTo(far, far - RING_RADIUS * unit)
-                    arcTo(
-                        rect = Rect(left = far - diameter, top = far - diameter, right = far, bottom = far),
-                        startAngleDegrees = 0f,
-                        sweepAngleDegrees = 90f,
-                        forceMoveTo = false,
-                    )
-                    lineTo(near + RING_RADIUS * unit, far)
-                    arcTo(
-                        rect = Rect(left = near, top = far - diameter, right = near + diameter, bottom = far),
-                        startAngleDegrees = 90f,
-                        sweepAngleDegrees = 90f,
-                        forceMoveTo = false,
-                    )
-                    lineTo(near, near + RING_RADIUS * unit)
-                    arcTo(
-                        rect = Rect(left = near, top = near, right = near + diameter, bottom = near + diameter),
-                        startAngleDegrees = 180f,
-                        sweepAngleDegrees = 90f,
-                        forceMoveTo = false,
-                    )
-                    lineTo(DESIGN_SIZE / 2 * unit, near)
-                }
+                val outline = ringOutline(unit)
                 val measure = PathMeasure().apply { setPath(outline, false) }
                 val visible = Path()
                 measure.getSegment(
@@ -125,3 +94,40 @@ fun CountdownRing(
         )
     }
 }
+
+private fun ringOutline(unit: Float): Path =
+    Path().apply {
+        val near = RING_INSET * unit
+        val far = (DESIGN_SIZE - RING_INSET) * unit
+        val diameter = 2 * RING_RADIUS * unit
+        moveTo(DESIGN_SIZE / 2 * unit, near)
+        lineTo(far - RING_RADIUS * unit, near)
+        arcTo(
+            rect = Rect(left = far - diameter, top = near, right = far, bottom = near + diameter),
+            startAngleDegrees = -90f,
+            sweepAngleDegrees = 90f,
+            forceMoveTo = false,
+        )
+        lineTo(far, far - RING_RADIUS * unit)
+        arcTo(
+            rect = Rect(left = far - diameter, top = far - diameter, right = far, bottom = far),
+            startAngleDegrees = 0f,
+            sweepAngleDegrees = 90f,
+            forceMoveTo = false,
+        )
+        lineTo(near + RING_RADIUS * unit, far)
+        arcTo(
+            rect = Rect(left = near, top = far - diameter, right = near + diameter, bottom = far),
+            startAngleDegrees = 90f,
+            sweepAngleDegrees = 90f,
+            forceMoveTo = false,
+        )
+        lineTo(near, near + RING_RADIUS * unit)
+        arcTo(
+            rect = Rect(left = near, top = near, right = near + diameter, bottom = near + diameter),
+            startAngleDegrees = 180f,
+            sweepAngleDegrees = 90f,
+            forceMoveTo = false,
+        )
+        lineTo(DESIGN_SIZE / 2 * unit, near)
+    }

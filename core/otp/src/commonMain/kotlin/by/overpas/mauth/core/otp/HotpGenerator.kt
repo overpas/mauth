@@ -21,7 +21,10 @@ internal class HotpGenerator : OtpGenerator<HotpConfig> {
         }
         val hMac = provider.get(HMAC)
         val decoder = hMac.keyDecoder(digest)
-        val hMacKey = decoder.decodeFromByteArrayBlocking(HMAC.Key.Format.RAW, config.secret.bytes())
+        val hMacKey = decoder.decodeFromByteArrayBlocking(
+            HMAC.Key.Format.RAW,
+            config.secret.bytes(),
+        )
         val counterBytes = config.counter.asByteArray()
         val signatureGenerator = hMacKey.signatureGenerator()
         val mac = signatureGenerator.generateSignatureBlocking(counterBytes)

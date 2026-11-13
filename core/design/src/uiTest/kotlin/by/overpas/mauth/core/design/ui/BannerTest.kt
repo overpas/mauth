@@ -29,7 +29,8 @@ class BannerTest : ComposeUiTestBase() {
             }
 
             hasTestTag("text").assertTextEquals(
-                "This QR code is not for an account. Scan the code on the two-factor page of the site.",
+                "This QR code is not for an account. Scan the code on the two-factor page of the " +
+                    "site.",
             )
         }
 

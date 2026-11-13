@@ -31,7 +31,10 @@ object FlatbirdSpinnerPage {
                     LocalFlatbirdMotion provides DefaultFlatbirdMotion.copy(isReduced = isReduced),
                 ) {
                     val spinnerTurn = rememberSpinnerTurn()
-                    BasicText(text = spinnerTurn.value.toString(), modifier = Modifier.testTag(TURN))
+                    BasicText(
+                        text = spinnerTurn.value.toString(),
+                        modifier = Modifier.testTag(TURN),
+                    )
                 }
             }
         }

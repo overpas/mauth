@@ -4,7 +4,9 @@ private val HEREDOC = Regex("""(?<!<)<<(?!<)-?\s*(['"]?)([A-Za-z_]\w*)\1""")
 
 internal fun String.segments(): List<List<String>> =
     indices
-        .fold(ShellLexer()) { lexer, index -> lexer.read(char = this[index], next = getOrNull(index + 1)) }
+        .fold(
+            ShellLexer(),
+        ) { lexer, index -> lexer.read(char = this[index], next = getOrNull(index + 1)) }
         .segments()
 
 internal fun String.withoutHeredocBodies(): String {

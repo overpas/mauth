@@ -69,10 +69,13 @@ internal class AnalysisCamera : ExternalResource() {
         val acknowledged = SystemClock.elapsedRealtimeNanos()
         val framesUntilSwitch = frames.awaitFramesUntil { it.isShowing(image) }
         val switched = framesUntilSwitch.last()
-        val oldFramesAfterAcknowledgement = framesUntilSwitch.dropLast(1).count { it.arrivalNanos > acknowledged }
+        val oldFramesAfterAcknowledgement = framesUntilSwitch
+            .dropLast(1)
+            .count { it.arrivalNanos > acknowledged }
         TestLog.info(
             "switch to $image: relay ${(acknowledged - requested) / NANOS_PER_MILLI} ms, " +
-                "first new frame ${(switched.arrivalNanos - requested) / NANOS_PER_MILLI} ms after request, " +
+                "first new frame ${(switched.arrivalNanos - requested) / NANOS_PER_MILLI} ms " +
+                "after request, " +
                 "${(switched.arrivalNanos - acknowledged) / NANOS_PER_MILLI} ms after ack, " +
                 "old frames after ack $oldFramesAfterAcknowledgement, " +
                 "luma ${switched.meanLuma}",
@@ -86,10 +89,16 @@ internal class AnalysisCamera : ExternalResource() {
     ): AnalysisFrame {
         show(image)
         val shown = SystemClock.elapsedRealtimeNanos()
-        val frame = generateSequence { frames.awaitFrame() }.first { it.arrivalNanos - shown > SETTLE_NANOS }
-        val directory = File(instrumentation.targetContext.filesDir, "back-camera-test").apply { mkdirs() }
+        val frame = generateSequence { frames.awaitFrame() }
+            .first { it.arrivalNanos - shown > SETTLE_NANOS }
+        val directory = File(
+            instrumentation.targetContext.filesDir,
+            "back-camera-test",
+        ).apply { mkdirs() }
         frame.writePng(File(directory, image))
-        TestLog.info("$image frame ${frame.width}x${frame.height} saved to ${directory.absolutePath}")
+        TestLog.info(
+            "$image frame ${frame.width}x${frame.height} saved to ${directory.absolutePath}",
+        )
         return frame
     }
 

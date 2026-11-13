@@ -12,8 +12,8 @@ import kotlin.test.assertIs
 internal class RootAccountsNavigatorTest {
 
     private val context = DefaultComponentContext(LifecycleRegistry())
-    private val testRootAccountsNavigatorGraph = createGraphFactory<TestRootAccountsNavigatorGraph.Factory>()
-        .create(
+    private val testRootAccountsNavigatorGraph =
+        createGraphFactory<TestRootAccountsNavigatorGraph.Factory>().create(
             componentContext = context,
             rootDependencies = FakeRootDependencies(),
         )

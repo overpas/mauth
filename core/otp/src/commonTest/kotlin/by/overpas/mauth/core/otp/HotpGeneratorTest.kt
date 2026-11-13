@@ -10,6 +10,9 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
+private const val SHA512_SECRET_TEXT =
+    "1234567890123456789012345678901234567890123456789012345678901234"
+
 @DependencyGraph(AppScope::class)
 internal interface HotpGeneratorTestGraph {
 
@@ -119,17 +122,13 @@ internal class HotpGeneratorTest {
                 HotpConfig(
                     hashingAlgorithm = HashingAlgorithm.SHA512,
                     digits = 8,
-                    secret = Secret(
-                        "1234567890123456789012345678901234567890123456789012345678901234".encodeToByteArray(),
-                    ),
+                    secret = Secret(SHA512_SECRET_TEXT.encodeToByteArray()),
                     counter = 1L,
                 ) to "90693936",
                 HotpConfig(
                     hashingAlgorithm = HashingAlgorithm.SHA512,
                     digits = 8,
-                    secret = Secret(
-                        "1234567890123456789012345678901234567890123456789012345678901234".encodeToByteArray(),
-                    ),
+                    secret = Secret(SHA512_SECRET_TEXT.encodeToByteArray()),
                     counter = 41_152_263L,
                 ) to "93441116",
             ).forEach { (config, expected) ->

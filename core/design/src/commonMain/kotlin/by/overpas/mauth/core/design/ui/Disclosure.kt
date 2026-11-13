@@ -46,7 +46,10 @@ fun Disclosure(
     val motion = FlatbirdTheme.motion
     val chevronRotation by animateFloatAsState(
         targetValue = if (isOpen) HALF_TURN else 0f,
-        animationSpec = tween(if (motion.isReduced) 0 else motion.durationBase, easing = motion.easeStandard),
+        animationSpec = tween(
+            if (motion.isReduced) 0 else motion.durationBase,
+            easing = motion.easeStandard,
+        ),
         label = "chevronRotation",
     )
     Column(

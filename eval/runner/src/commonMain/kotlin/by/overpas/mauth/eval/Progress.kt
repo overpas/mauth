@@ -126,7 +126,10 @@ private fun ExpectationResult.description(): String =
     } else {
         listOf("skills" to skillsUsed.missing, "files" to filesRead.missing)
             .filter { (_, missing) -> missing.isNotEmpty() }
-            .joinToString(separator = "; ", prefix = "expectations failed, missing ") { (kind, missing) ->
+            .joinToString(
+                separator = "; ",
+                prefix = "expectations failed, missing ",
+            ) { (kind, missing) ->
                 "$kind: ${missing.joinToString(", ")}"
             }
     }

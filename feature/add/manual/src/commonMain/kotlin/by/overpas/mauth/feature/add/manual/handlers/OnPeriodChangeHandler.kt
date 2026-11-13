@@ -11,9 +11,12 @@ import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.launch
 
 @Inject
-internal class OnPeriodChangeHandler : IntentHandler<State, Message, Action, Label, Intent.OnPeriodChange> {
+internal class OnPeriodChangeHandler :
+    IntentHandler<State, Message, Action, Label, Intent.OnPeriodChange> {
 
-    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(event: Intent.OnPeriodChange) {
+    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
+        event: Intent.OnPeriodChange,
+    ) {
         launch {
             safeDispatch(Message.PeriodChanged(event.period))
         }

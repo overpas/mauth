@@ -90,7 +90,11 @@ internal class DefaultAccountsComponent(
             flow2 = menuStore.stateFlow,
             flow3 = notificationStore.stateFlow,
             flow4 = addStore.stateFlow,
-            flow5 = combine(flow = cameraAccessStore.stateFlow, flow2 = imageStore.stateFlow, transform = ::Pair),
+            flow5 = combine(
+                flow = cameraAccessStore.stateFlow,
+                flow2 = imageStore.stateFlow,
+                transform = ::Pair,
+            ),
         ) { listState, menuState, notificationState, addState, (cameraAccessState, imageState) ->
             val notification = notificationState.notification?.content
             AccountsState(
@@ -101,7 +105,9 @@ internal class DefaultAccountsComponent(
                 trimmedSearchQuery = listState.trimmedQuery,
                 isSearching = listState.isSearching,
                 menuAccount = listState.items.find { item -> item.id == menuState.menuAccountId },
-                confirmationAccount = listState.items.find { item -> item.id == menuState.confirmationAccountId },
+                confirmationAccount = listState.items.find { item ->
+                    item.id == menuState.confirmationAccountId
+                },
                 notification = notification,
                 markedAccountId = (notification as? AccountsNotification.AccountAdded)?.accountId,
                 isAddMenuOpen = addState.isMenuOpen,
@@ -142,7 +148,11 @@ internal class DefaultAccountsComponent(
                 .onEach { addState -> closeAddMenuCallback.isEnabled = addState.isMenuOpen }
                 .launchIn(instanceScope)
             imageStore.stateFlow
-                .onEach { imageState -> addStore.accept(AccountAddStore.Intent.OnReadingChange(imageState.isReading)) }
+                .onEach { imageState ->
+                    addStore.accept(
+                        AccountAddStore.Intent.OnReadingChange(imageState.isReading),
+                    )
+                }
                 .launchIn(instanceScope)
         }
     }
@@ -304,11 +314,15 @@ internal class DefaultAccountsComponent(
     }
 
     override fun onAccountAdded(accountId: String) {
-        notificationStore.accept(AccountNotificationStore.Intent.Post(AccountsNotification.AccountAdded(accountId)))
+        notificationStore.accept(
+            AccountNotificationStore.Intent.Post(AccountsNotification.AccountAdded(accountId)),
+        )
     }
 
     override fun onImported(count: Int) {
-        notificationStore.accept(AccountNotificationStore.Intent.Post(AccountsNotification.AccountsImported(count)))
+        notificationStore.accept(
+            AccountNotificationStore.Intent.Post(AccountsNotification.AccountsImported(count)),
+        )
     }
 
     @AssistedFactory

@@ -18,10 +18,11 @@ class OnContentChangeHandlerTest {
 
     private val notesDb = FakeNotesDb(listOf(Note(id = 1L, content = "Draft")))
     private val testDispatcher = StandardTestDispatcher()
-    private val testSafeCoroutineExecutorScope = TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
-        stateFlow = MutableStateFlow(State(noteId = 1L, content = "Draft")),
-        context = testDispatcher,
-    )
+    private val testSafeCoroutineExecutorScope =
+        TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
+            stateFlow = MutableStateFlow(State(noteId = 1L, content = "Draft")),
+            context = testDispatcher,
+        )
     private val sut = OnContentChangeHandler(notesDb)
 
     @Test

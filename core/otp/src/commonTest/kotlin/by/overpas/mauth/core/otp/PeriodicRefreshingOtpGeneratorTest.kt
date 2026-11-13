@@ -17,7 +17,11 @@ internal class PeriodicRefreshingOtpGeneratorTest {
     @Test
     fun `a time based code reports the whole seconds left in its period`() =
         runTest {
-            val currentTimeProvider = { Instant.fromEpochMilliseconds(12_300L + testScheduler.currentTime) }
+            val currentTimeProvider = {
+                Instant.fromEpochMilliseconds(
+                    12_300L + testScheduler.currentTime,
+                )
+            }
             val sut = PeriodicRefreshingOtpGenerator(
                 otpGenerator = FakeCommonOtpGenerator(currentTimeProvider),
                 currentTimeProvider = currentTimeProvider,
@@ -44,7 +48,11 @@ internal class PeriodicRefreshingOtpGeneratorTest {
     @Test
     fun `a time based code is regenerated on a period boundary with the full period left`() =
         runTest {
-            val currentTimeProvider = { Instant.fromEpochMilliseconds(28_000L + testScheduler.currentTime) }
+            val currentTimeProvider = {
+                Instant.fromEpochMilliseconds(
+                    28_000L + testScheduler.currentTime,
+                )
+            }
             val sut = PeriodicRefreshingOtpGenerator(
                 otpGenerator = FakeCommonOtpGenerator(currentTimeProvider),
                 currentTimeProvider = currentTimeProvider,
@@ -71,7 +79,11 @@ internal class PeriodicRefreshingOtpGeneratorTest {
     @Test
     fun `the period of the config is honoured`() =
         runTest {
-            val currentTimeProvider = { Instant.fromEpochMilliseconds(44_000L + testScheduler.currentTime) }
+            val currentTimeProvider = {
+                Instant.fromEpochMilliseconds(
+                    44_000L + testScheduler.currentTime,
+                )
+            }
             val sut = PeriodicRefreshingOtpGenerator(
                 otpGenerator = FakeCommonOtpGenerator(currentTimeProvider),
                 currentTimeProvider = currentTimeProvider,

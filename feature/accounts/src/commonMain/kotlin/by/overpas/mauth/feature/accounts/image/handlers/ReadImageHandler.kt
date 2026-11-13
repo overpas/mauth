@@ -16,11 +16,17 @@ import kotlinx.coroutines.launch
 internal class ReadImageHandler(private val qrImageReader: QrImageReader) :
     ActionHandler<State, Message, Action, Label, Action.Read> {
 
-    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(event: Action.Read) {
+    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
+        event: Action.Read,
+    ) {
         launch {
             when (val result = qrImageReader.read(event.image)) {
-                QrImageReadResult.Unreadable -> safeDispatch(Message.ReadingFailed(ImageProblem.Unreadable))
+                QrImageReadResult.Unreadable -> safeDispatch(
+                    Message.ReadingFailed(ImageProblem.Unreadable),
+                )
+
                 QrImageReadResult.NoCode -> safeDispatch(Message.ReadingFailed(ImageProblem.NoCode))
+
                 is QrImageReadResult.Codes -> safeForward(Action.FindAccount(result.texts))
             }
         }

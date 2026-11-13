@@ -10,7 +10,14 @@ class RunIdTest {
 
     @Test
     fun `run id is the zero padded date and time`() {
-        val dateTime = LocalDateTime(year = 2026, month = 9, day = 8, hour = 7, minute = 5, second = 3)
+        val dateTime = LocalDateTime(
+            year = 2026,
+            month = 9,
+            day = 8,
+            hour = 7,
+            minute = 5,
+            second = 3,
+        )
 
         val runId = sut(dateTime)
 

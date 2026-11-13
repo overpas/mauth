@@ -15,7 +15,8 @@ internal class TempGitRepo {
         dir: String,
         command: String,
     ): String =
-        "git -C ${dir.quoted()} -c user.name=eval -c user.email=eval@example.com $command".execOrThrow()
+        "git -C ${dir.quoted()} -c user.name=eval -c user.email=eval@example.com $command"
+            .execOrThrow()
 
     fun commit(
         dir: String,

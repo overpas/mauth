@@ -21,7 +21,8 @@ class CaseTest {
     @Test
     fun `a case with expected decodes the skills and the files`() {
         val expected = Expected(skillsUsed = listOf("a"), filesRead = listOf("b.kt"))
-        val text = """{"id":"case_1","input":"input","expected":{"skillsUsed":["a"],"filesRead":["b.kt"]}}"""
+        val text =
+            """{"id":"case_1","input":"input","expected":{"skillsUsed":["a"],"filesRead":["b.kt"]}}"""
 
         val case = sut(text)
 

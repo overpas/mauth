@@ -26,7 +26,10 @@ internal class PeriodicRefreshingOtpGenerator(
     override fun generate(config: OtpConfig): Flow<GeneratedOtp> =
         when (config) {
             is TotpConfig -> periodic(config.period) { otpGenerator.generate(config) }
-            is HotpConfig -> flowOf(GeneratedOtp(code = otpGenerator.generate(config), secondsLeft = null))
+
+            is HotpConfig -> flowOf(
+                GeneratedOtp(code = otpGenerator.generate(config), secondsLeft = null),
+            )
         }
 
     private fun periodic(
@@ -45,10 +48,11 @@ internal class PeriodicRefreshingOtpGenerator(
             .runningFold<Long, Tick?>(null) { previous, nowMillis ->
                 val window = nowMillis.floorDiv(periodMillis)
                 val remainingMillis = periodMillis - nowMillis.mod(periodMillis)
+                val secondsLeft = (remainingMillis + MILLIS_PER_SECOND - 1) / MILLIS_PER_SECOND
                 Tick(
                     window = window,
                     code = previous?.takeIf { it.window == window }?.code ?: code(),
-                    secondsLeft = ((remainingMillis + MILLIS_PER_SECOND - 1) / MILLIS_PER_SECOND).toInt(),
+                    secondsLeft = secondsLeft.toInt(),
                 )
             }
             .filterNotNull()

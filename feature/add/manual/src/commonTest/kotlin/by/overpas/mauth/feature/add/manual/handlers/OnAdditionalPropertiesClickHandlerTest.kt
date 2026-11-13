@@ -15,10 +15,11 @@ class OnAdditionalPropertiesClickHandlerTest {
 
     private val stateFlow = MutableStateFlow(State())
     private val testDispatcher = StandardTestDispatcher()
-    private val testSafeCoroutineExecutorScope = TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
-        stateFlow = stateFlow,
-        context = testDispatcher,
-    )
+    private val testSafeCoroutineExecutorScope =
+        TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
+            stateFlow = stateFlow,
+            context = testDispatcher,
+        )
 
     private val sut = OnAdditionalPropertiesClickHandler()
 

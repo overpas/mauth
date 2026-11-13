@@ -28,7 +28,11 @@ class CollapsingTitleScaffoldTest : ComposeUiTestBase() {
             val scrollState = ScrollState(initial = 0)
             setContent {
                 FlatbirdTheme {
-                    CollapsingTitleScaffold(title = "Accounts", scrollState = scrollState, barTag = "bar") {
+                    CollapsingTitleScaffold(
+                        title = "Accounts",
+                        scrollState = scrollState,
+                        barTag = "bar",
+                    ) {
                         Spacer(modifier = Modifier.height(3000.dp))
                     }
                 }
@@ -43,7 +47,11 @@ class CollapsingTitleScaffoldTest : ComposeUiTestBase() {
             val scrollState = ScrollState(initial = 1000)
             setContent {
                 FlatbirdTheme {
-                    CollapsingTitleScaffold(title = "Accounts", scrollState = scrollState, barTag = "bar") {
+                    CollapsingTitleScaffold(
+                        title = "Accounts",
+                        scrollState = scrollState,
+                        barTag = "bar",
+                    ) {
                         Spacer(modifier = Modifier.height(3000.dp))
                     }
                 }

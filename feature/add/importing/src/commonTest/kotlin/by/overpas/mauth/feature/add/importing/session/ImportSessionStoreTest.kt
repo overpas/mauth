@@ -26,7 +26,10 @@ class ImportSessionStoreTest {
     )
     private val bob = alice.copy(name = "bob")
     private val review = ReviewData(
-        fresh = listOf(ReviewAccount(key = 0, account = alice), ReviewAccount(key = 1, account = bob)),
+        fresh = listOf(
+            ReviewAccount(key = 0, account = alice),
+            ReviewAccount(key = 1, account = bob),
+        ),
         skipped = emptyList(),
         unsupported = emptyList(),
     )
@@ -64,7 +67,12 @@ class ImportSessionStoreTest {
 
     @Test
     fun `batch is added to the read ones`() {
-        val batch = GoogleMigrationResult.Batch(id = 5, index = 1, size = 3, accounts = listOf(alice))
+        val batch = GoogleMigrationResult.Batch(
+            id = 5,
+            index = 1,
+            size = 3,
+            accounts = listOf(alice),
+        )
         val notice = ImportNotice.CodeRead(number = 2, total = 3, accounts = 1)
         val state = State(batchId = 5, batchSize = 3, batches = mapOf(0 to listOf(bob)))
         val expected = State(
@@ -182,7 +190,12 @@ class ImportSessionStoreTest {
     @Test
     fun `import fails and keeps the ticks`() {
         val state = State(review = review, tickedKeys = setOf(0), isImporting = true)
-        val expected = State(review = review, tickedKeys = setOf(0), isImporting = false, hasImportFailed = true)
+        val expected = State(
+            review = review,
+            tickedKeys = setOf(0),
+            isImporting = false,
+            hasImportFailed = true,
+        )
 
         val actual = sut(state, Message.ImportFailed)
 
@@ -191,7 +204,13 @@ class ImportSessionStoreTest {
 
     @Test
     fun `session is cleared`() {
-        val state = State(batchId = 5, batchSize = 3, lastReadText = "text", review = review, tickedKeys = setOf(0))
+        val state = State(
+            batchId = 5,
+            batchSize = 3,
+            lastReadText = "text",
+            review = review,
+            tickedKeys = setOf(0),
+        )
         val expected = State()
 
         val actual = sut(state, Message.Cleared)

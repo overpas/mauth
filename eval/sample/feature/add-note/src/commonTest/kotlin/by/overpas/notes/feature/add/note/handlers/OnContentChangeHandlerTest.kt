@@ -13,10 +13,11 @@ import kotlin.test.assertContains
 class OnContentChangeHandlerTest {
 
     private val testDispatcher = StandardTestDispatcher()
-    private val testSafeCoroutineExecutorScope = TestSafeCoroutineExecutorScope<State, Message, Nothing, Label>(
-        stateFlow = MutableStateFlow(State()),
-        context = testDispatcher,
-    )
+    private val testSafeCoroutineExecutorScope =
+        TestSafeCoroutineExecutorScope<State, Message, Nothing, Label>(
+            stateFlow = MutableStateFlow(State()),
+            context = testDispatcher,
+        )
     private val sut = OnContentChangeHandler()
 
     @Test

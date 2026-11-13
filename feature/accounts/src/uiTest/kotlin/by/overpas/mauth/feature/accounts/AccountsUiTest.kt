@@ -47,14 +47,18 @@ class AccountsUiTest : ComposeUiTestBase() {
         issuer = "Office VPN",
         config = hotpConfig,
     )
-    private val manyEntries = List(12) { index -> totpEntry.copy(id = "totp-$index", issuer = "Issuer $index") }
+    private val manyEntries = List(12) { index ->
+        totpEntry.copy(id = "totp-$index", issuer = "Issuer $index")
+    }
     private val otpGenerator = FakeOtpGenerator(
         otps = mapOf(
             totpConfig to GeneratedOtp(code = "482913", secondsLeft = 18),
             hotpConfig to GeneratedOtp(code = "640285", secondsLeft = null),
         ),
     )
-    private val componentContext = DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED))
+    private val componentContext = DefaultComponentContext(
+        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+    )
 
     @Test
     fun accountRowShowsTheIssuer() =
@@ -142,7 +146,9 @@ class AccountsUiTest : ComposeUiTestBase() {
         runUltronUiTest {
             val component = createGraphFactory<AccountsGraph.Factory>()
                 .create(
-                    dependencies = FakeAccountsAppDependencies(otpDb = FakeOtpDb(isEmitting = false)),
+                    dependencies = FakeAccountsAppDependencies(
+                        otpDb = FakeOtpDb(isEmitting = false),
+                    ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
                 .componentFactory

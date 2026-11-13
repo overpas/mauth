@@ -16,7 +16,12 @@ interface SafeCoroutineExecutorScope<State : Any, Message : Any, Action : Any, L
     suspend fun safePublish(label: Label)
 }
 
-internal class DispatcherSafeCoroutineExecutorScope<State : Any, Message : Any, Action : Any, Label : Any>(
+internal class DispatcherSafeCoroutineExecutorScope<
+    State : Any,
+    Message : Any,
+    Action : Any,
+    Label : Any,
+>(
     private val dispatcher: CoroutineDispatcher,
     private val delegate: CoroutineExecutorScope<State, Message, Action, Label>,
 ) : SafeCoroutineExecutorScope<State, Message, Action, Label>,

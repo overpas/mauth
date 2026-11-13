@@ -51,7 +51,11 @@ internal class DefaultNoteDetailComponent(
 
     override val state: StateFlow<NoteDetailState> = store.stateFlow
         .map { state -> NoteDetailState(content = state.content) }
-        .stateIn(scope = instanceScope, started = componentSharing, initialValue = NoteDetailState())
+        .stateIn(
+            scope = instanceScope,
+            started = componentSharing,
+            initialValue = NoteDetailState(),
+        )
 
     init {
         lifecycle.doOnCreate {
@@ -89,7 +93,9 @@ internal class DefaultNoteDetailComponent(
 
 class PreviewNoteDetailComponent : NoteDetailComponent {
 
-    override val state: StateFlow<NoteDetailState> = MutableStateFlow(NoteDetailState(content = "Buy milk"))
+    override val state: StateFlow<NoteDetailState> = MutableStateFlow(
+        NoteDetailState(content = "Buy milk"),
+    )
 
     override fun onContentChange(content: String) =
         Unit

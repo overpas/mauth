@@ -22,7 +22,11 @@ internal fun AccountsSheets(
         RemoveUi(account = account, onConfirm = onRemoveConfirm, onCancel = onRemoveCancel)
     }
     state.imageProblem?.let { problem ->
-        ImageUi(problem = problem, onDismiss = onImageProblemDismiss, onChooseAnotherClick = onChooseAnotherImageClick)
+        ImageUi(
+            problem = problem,
+            onDismiss = onImageProblemDismiss,
+            onChooseAnotherClick = onChooseAnotherImageClick,
+        )
     }
     CameraUi(
         step = state.cameraAccessStep,

@@ -17,7 +17,8 @@ class RemoveEmptyClaudeWorktreeDirsTest {
             "eval-0123abcd-case_3_1/src",
             "my-worktree",
         ).forEach { dir -> "mkdir -p ${claudeWorktreePath(repo.path, dir).quoted()}".execOrThrow() }
-        "touch ${claudeWorktreePath(repo.path, "eval-0123abcd-case_3_1/src/Main.kt").quoted()}".execOrThrow()
+        val file = claudeWorktreePath(repo.path, "eval-0123abcd-case_3_1/src/Main.kt")
+        "touch ${file.quoted()}".execOrThrow()
     }
 
     @AfterTest

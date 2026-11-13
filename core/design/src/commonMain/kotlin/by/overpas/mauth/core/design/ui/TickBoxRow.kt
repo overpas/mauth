@@ -38,7 +38,11 @@ fun TickBoxRow(
                 if (isChecked == null) {
                     Modifier
                 } else {
-                    Modifier.toggleable(value = isChecked, role = Role.Checkbox, onValueChange = { onClick() })
+                    Modifier.toggleable(
+                        value = isChecked,
+                        role = Role.Checkbox,
+                        onValueChange = { onClick() },
+                    )
                 },
             )
             .padding(horizontal = Dimens.space4, vertical = Dimens.space3),
@@ -63,11 +67,21 @@ private fun TickBox(
         modifier = modifier
             .size(Dimens.tickBox)
             .background(if (isChecked) colors.ember else colors.surfaceRaised, shape)
-            .border(BorderStroke(Dimens.scannerStroke, if (isChecked) colors.ember else colors.lineStrong), shape),
+            .border(
+                BorderStroke(
+                    Dimens.scannerStroke,
+                    if (isChecked) colors.ember else colors.lineStrong,
+                ),
+                shape,
+            ),
         contentAlignment = Alignment.Center,
     ) {
         if (isChecked) {
-            FlatbirdIcon(icon = Res.drawable.ic_check, tone = FlatbirdTone.Inverse, size = Dimens.iconSmall)
+            FlatbirdIcon(
+                icon = Res.drawable.ic_check,
+                tone = FlatbirdTone.Inverse,
+                size = Dimens.iconSmall,
+            )
         }
     }
 }

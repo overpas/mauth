@@ -31,7 +31,9 @@ class AndroidSecureClipboardTest {
     @Test
     fun copiedClipIsMarkedSensitive() {
         sut.copy("482913")
-        val isSensitive = clipboardManager.primaryClip?.description?.extras?.getBoolean(EXTRA_IS_SENSITIVE)
+        val isSensitive = clipboardManager.primaryClip?.description?.extras?.getBoolean(
+            EXTRA_IS_SENSITIVE,
+        )
 
         assertEquals(true, isSensitive)
     }

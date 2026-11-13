@@ -10,9 +10,12 @@ import by.overpas.mauth.feature.accounts.image.AccountImageStore.State
 import dev.zacsweers.metro.Inject
 
 @Inject
-internal class OnPickerLaunchHandler : IntentHandler<State, Message, Action, Label, Intent.OnPickerLaunch> {
+internal class OnPickerLaunchHandler :
+    IntentHandler<State, Message, Action, Label, Intent.OnPickerLaunch> {
 
-    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(event: Intent.OnPickerLaunch) {
+    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
+        event: Intent.OnPickerLaunch,
+    ) {
         dispatch(Message.PickerLaunched)
     }
 }

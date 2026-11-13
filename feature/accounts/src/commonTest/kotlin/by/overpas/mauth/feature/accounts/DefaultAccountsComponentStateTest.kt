@@ -101,7 +101,11 @@ internal class DefaultAccountsComponentStateTest {
                 )
                 .componentFactory
                 .create(componentContext)
-            val expected = AccountsState(items = listOf(githubItem, vpnItem), isLoaded = true, hasAccounts = true)
+            val expected = AccountsState(
+                items = listOf(githubItem, vpnItem),
+                isLoaded = true,
+                hasAccounts = true,
+            )
 
             val actual = sut.state.collectCurrentOnBackground().last()
 
@@ -257,7 +261,11 @@ internal class DefaultAccountsComponentStateTest {
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
                 .componentFactory
-                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
+                .create(
+                    DefaultComponentContext(
+                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                    ),
+                )
             val expected = AccountsNotification.CodeCopied(title = "GitHub")
 
             val actual = sut.state
@@ -467,7 +475,11 @@ internal class DefaultAccountsComponentStateTest {
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
                 .componentFactory
-                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
+                .create(
+                    DefaultComponentContext(
+                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                    ),
+                )
             val expected = "git"
 
             val actual = sut.state
@@ -496,7 +508,11 @@ internal class DefaultAccountsComponentStateTest {
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
                 .componentFactory
-                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
+                .create(
+                    DefaultComponentContext(
+                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                    ),
+                )
             val expected = ""
 
             val actual = sut.state
@@ -559,7 +575,11 @@ internal class DefaultAccountsComponentStateTest {
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
                 .componentFactory
-                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
+                .create(
+                    DefaultComponentContext(
+                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                    ),
+                )
             val expected = "git"
 
             val actual = sut.state
@@ -580,14 +600,21 @@ internal class DefaultAccountsComponentStateTest {
             val sut = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
-                        cameraAccess = FakeCameraAccess(CameraAccessStatus.Granted, isSupported = true),
+                        cameraAccess = FakeCameraAccess(
+                            CameraAccessStatus.Granted,
+                            isSupported = true,
+                        ),
                         mainDispatcher = testDispatcher,
                         computationDispatcher = testDispatcher,
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
                 .componentFactory
-                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
+                .create(
+                    DefaultComponentContext(
+                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                    ),
+                )
             sut.state.collectCurrentOnBackground()
 
             sut.onUseCameraClick()
@@ -603,14 +630,21 @@ internal class DefaultAccountsComponentStateTest {
             val sut = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
-                        cameraAccess = FakeCameraAccess(CameraAccessStatus.Granted, isSupported = true),
+                        cameraAccess = FakeCameraAccess(
+                            CameraAccessStatus.Granted,
+                            isSupported = true,
+                        ),
                         mainDispatcher = testDispatcher,
                         computationDispatcher = testDispatcher,
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
                 .componentFactory
-                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
+                .create(
+                    DefaultComponentContext(
+                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                    ),
+                )
             sut.state.collectCurrentOnBackground()
             sut.onUseCameraClick()
             advanceUntilIdle()
@@ -634,7 +668,11 @@ internal class DefaultAccountsComponentStateTest {
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
                 .componentFactory
-                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
+                .create(
+                    DefaultComponentContext(
+                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                    ),
+                )
             val expected = AccountsNotification.AccountAdded("github-id")
             sut.state.collectCurrentOnBackground()
 
@@ -657,7 +695,11 @@ internal class DefaultAccountsComponentStateTest {
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
                 .componentFactory
-                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
+                .create(
+                    DefaultComponentContext(
+                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                    ),
+                )
             val expected = AccountsNotification.AccountsImported(count = 22)
             sut.state.collectCurrentOnBackground()
 
@@ -680,7 +722,11 @@ internal class DefaultAccountsComponentStateTest {
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
                 .componentFactory
-                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
+                .create(
+                    DefaultComponentContext(
+                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                    ),
+                )
             sut.state.collectCurrentOnBackground()
 
             sut.onImported(22)
@@ -696,14 +742,21 @@ internal class DefaultAccountsComponentStateTest {
             val sut = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
-                        cameraAccess = FakeCameraAccess(CameraAccessStatus.Granted, isSupported = true),
+                        cameraAccess = FakeCameraAccess(
+                            CameraAccessStatus.Granted,
+                            isSupported = true,
+                        ),
                         mainDispatcher = testDispatcher,
                         computationDispatcher = testDispatcher,
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
                 .componentFactory
-                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
+                .create(
+                    DefaultComponentContext(
+                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                    ),
+                )
             sut.state.collectCurrentOnBackground()
 
             val isCameraAvailable = sut.state.value.isCameraAvailable
@@ -723,7 +776,11 @@ internal class DefaultAccountsComponentStateTest {
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
                 .componentFactory
-                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
+                .create(
+                    DefaultComponentContext(
+                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                    ),
+                )
             val expected = "github-id"
             sut.state.collectCurrentOnBackground()
 
@@ -746,7 +803,11 @@ internal class DefaultAccountsComponentStateTest {
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
                 .componentFactory
-                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
+                .create(
+                    DefaultComponentContext(
+                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                    ),
+                )
             sut.state.collectCurrentOnBackground()
 
             sut.onAccountAdded("github-id")
@@ -797,7 +858,8 @@ internal class DefaultAccountsComponentStateTest {
         private val storeFactory: StoreFactory,
         private val listState: AccountListStore.State = AccountListStore.State(),
         private val menuState: AccountMenuStore.State = AccountMenuStore.State(),
-        private val notificationState: AccountNotificationStore.State = AccountNotificationStore.State(),
+        private val notificationState: AccountNotificationStore.State =
+            AccountNotificationStore.State(),
         private val addState: AccountAddStore.State = AccountAddStore.State(),
         private val cameraAccessState: CameraAccessStore.State = CameraAccessStore.State(),
     ) {
@@ -923,7 +985,10 @@ internal class DefaultAccountsComponentStateTest {
                         onIntent<AccountNotificationStore.Intent.Post> { intent ->
                             dispatch(
                                 AccountNotificationStore.Message.NotificationPosted(
-                                    AccountNotificationStore.Notification(id = 1L, content = intent.content),
+                                    AccountNotificationStore.Notification(
+                                        id = 1L,
+                                        content = intent.content,
+                                    ),
                                 ),
                             )
                         }

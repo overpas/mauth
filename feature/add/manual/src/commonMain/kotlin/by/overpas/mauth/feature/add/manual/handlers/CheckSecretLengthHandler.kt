@@ -15,9 +15,12 @@ import kotlin.time.Duration.Companion.seconds
 private val INCOMPLETE_SECRET_PAUSE = 1.seconds
 
 @Inject
-internal class CheckSecretLengthHandler : ActionHandler<State, Message, Action, Label, Action.CheckSecretLength> {
+internal class CheckSecretLengthHandler :
+    ActionHandler<State, Message, Action, Label, Action.CheckSecretLength> {
 
-    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(event: Action.CheckSecretLength) {
+    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
+        event: Action.CheckSecretLength,
+    ) {
         launch {
             delay(INCOMPLETE_SECRET_PAUSE)
             if (state.secret == event.secret) {

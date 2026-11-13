@@ -353,6 +353,8 @@ style:
     active: false
   MandatoryBracesLoops:
     active: true
+  MaxLineLength:
+    maxLineLength: 100
   MultilineRawStringIndentation:
     active: true
   NoTabs:
@@ -383,17 +385,43 @@ style:
     active: true
 
 ktlint:
+  ArgumentListWrapping:
+    maxLineLength: 100
+  BinaryExpressionWrapping:
+    maxLineLength: 100
   ClassSignature:
     forceMultilineWhenParameterCountGreaterOrEqualThan: '2'
+    maxLineLength: 100
+  ContextReceiverListWrapping:
+    maxLineLength: 100
+  ContextReceiverMapping:
+    maxLineLength: 100
   Filename:
     active: false
+  FunctionExpressionBody:
+    maxLineLength: 100
+  FunctionLiteral:
+    maxLineLength: 100
+  FunctionReturnTypeSpacing:
+    maxLineLength: 100
   FunctionSignature:
     excludes: ['**/SafeCoroutineExecutorScope.kt']
     forceMultilineWhenParameterCountGreaterOrEqualThan: 2
     functionBodyExpressionWrapping: 'always'
+    maxLineLength: 100
   Indentation:
     excludes: ['**/SafeCoroutineExecutorScope.kt']
   MaximumLineLength:
     active: false
+  ParameterListSpacing:
+    maxLineLength: 100
+  ParameterListWrapping:
+    maxLineLength: 100
+  ParameterWrapping:
+    maxLineLength: 100
+  PropertyWrapping:
+    maxLineLength: 100
   TypeParameterListSpacing:
     excludes: ['**/SafeCoroutineExecutorScope.kt']
+  Wrapping:
+    maxLineLength: 100

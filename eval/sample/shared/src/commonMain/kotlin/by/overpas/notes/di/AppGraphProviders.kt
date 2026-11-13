@@ -63,7 +63,9 @@ internal interface AppGraphProviders :
 
     @Provides
     @SingleIn(AppScope::class)
-    fun rootChildFactory(childBuilders: Map<KClass<*>, RootChildBuilder>): RootChildFactory<Config> =
+    fun rootChildFactory(
+        childBuilders: Map<KClass<*>, RootChildBuilder>,
+    ): RootChildFactory<Config> =
         DefaultRootChildFactory(
             childBuilders = childBuilders,
         )

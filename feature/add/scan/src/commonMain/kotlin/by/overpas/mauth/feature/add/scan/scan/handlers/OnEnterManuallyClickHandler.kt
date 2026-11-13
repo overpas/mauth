@@ -10,9 +10,12 @@ import by.overpas.mauth.feature.add.scan.scan.ScanStore.State
 import dev.zacsweers.metro.Inject
 
 @Inject
-internal class OnEnterManuallyClickHandler : IntentHandler<State, Message, Action, Label, Intent.OnEnterManuallyClick> {
+internal class OnEnterManuallyClickHandler :
+    IntentHandler<State, Message, Action, Label, Intent.OnEnterManuallyClick> {
 
-    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(event: Intent.OnEnterManuallyClick) {
+    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
+        event: Intent.OnEnterManuallyClick,
+    ) {
         publish(Label.NavigateToAddManually)
     }
 }

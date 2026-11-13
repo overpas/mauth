@@ -19,7 +19,10 @@ internal class ImagePickerDelegate(private val onResult: (PickedImage?) -> Unit)
         didFinishPicking: List<*>,
     ) {
         picker.dismissViewControllerAnimated(true, completion = null)
-        val provider = didFinishPicking.filterIsInstance<PHPickerResult>().firstOrNull()?.itemProvider
+        val provider = didFinishPicking
+            .filterIsInstance<PHPickerResult>()
+            .firstOrNull()
+            ?.itemProvider
         if (provider == null) {
             onResult(null)
         } else {

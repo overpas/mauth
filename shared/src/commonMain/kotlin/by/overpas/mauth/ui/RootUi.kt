@@ -17,7 +17,9 @@ import com.arkivanov.decompose.extensions.compose.stack.Children
 fun RootUi(
     component: RootComponent,
     modifier: Modifier = Modifier,
-    rememberImagePicker: @Composable (onResult: (PickedImage?) -> Unit) -> () -> Unit = { onResult ->
+    rememberImagePicker: @Composable (
+        onResult: (PickedImage?) -> Unit,
+    ) -> () -> Unit = { onResult ->
         rememberQrImagePicker(onResult)
     },
 ) {

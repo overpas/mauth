@@ -13,7 +13,9 @@ import dev.zacsweers.metro.Inject
 internal class OnOpenSettingsClickHandler(private val cameraAccess: CameraAccess) :
     IntentHandler<State, Message, Nothing, Label, Intent.OnOpenSettingsClick> {
 
-    override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(event: Intent.OnOpenSettingsClick) {
+    override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(
+        event: Intent.OnOpenSettingsClick,
+    ) {
         cameraAccess.openSettings()
         dispatch(Message.StepClosed)
     }

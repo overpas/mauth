@@ -16,7 +16,9 @@ import org.junit.Test
 class ScanQrCodeE2eTest {
 
     @get:Rule
-    val cameraPermissionRule: GrantPermissionRule = GrantPermissionRule.grant(Manifest.permission.CAMERA)
+    val cameraPermissionRule: GrantPermissionRule = GrantPermissionRule.grant(
+        Manifest.permission.CAMERA,
+    )
 
     @Test
     fun accountIsAddedAfterQrCodeIsScanned() =

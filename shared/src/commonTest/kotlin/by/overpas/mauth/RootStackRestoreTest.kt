@@ -14,7 +14,10 @@ internal class RootStackRestoreTest {
     private val stateKeeper = StateKeeperDispatcher()
     private val previousGraph = createGraphFactory<RootGraph.Factory>()
         .create(
-            componentContext = DefaultComponentContext(lifecycle = LifecycleRegistry(), stateKeeper = stateKeeper),
+            componentContext = DefaultComponentContext(
+                lifecycle = LifecycleRegistry(),
+                stateKeeper = stateKeeper,
+            ),
             rootDependencies = FakeRootDependencies(),
         )
     private val previous: RootComponent = previousGraph.rootComponent

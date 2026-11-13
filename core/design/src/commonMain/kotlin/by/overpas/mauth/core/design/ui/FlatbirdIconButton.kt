@@ -43,7 +43,11 @@ fun FlatbirdIconButton(
             .background(if (isActive) colors.ink else colors.surface.copy(alpha = 0f))
             .then(
                 if (isOutlined) {
-                    Modifier.border(width = Dimens.hairline, color = colors.lineStrong, shape = shape)
+                    Modifier.border(
+                        width = Dimens.hairline,
+                        color = colors.lineStrong,
+                        shape = shape,
+                    )
                 } else {
                     Modifier
                 },

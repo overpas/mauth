@@ -145,7 +145,8 @@ class FlatbirdTextFieldTest : ComposeUiTestBase() {
                 }
             }
 
-            hasTestTag("field").assertMatches(SemanticsMatcher.keyIsDefined(SemanticsProperties.Password))
+            hasTestTag("field")
+                .assertMatches(SemanticsMatcher.keyIsDefined(SemanticsProperties.Password))
         }
 
     @Test
@@ -164,7 +165,8 @@ class FlatbirdTextFieldTest : ComposeUiTestBase() {
                 }
             }
 
-            hasTestTag("field").assertMatches(SemanticsMatcher.keyNotDefined(SemanticsProperties.Password))
+            hasTestTag("field")
+                .assertMatches(SemanticsMatcher.keyNotDefined(SemanticsProperties.Password))
         }
 
     @Test
@@ -178,7 +180,12 @@ class FlatbirdTextFieldTest : ComposeUiTestBase() {
                         label = "Secret key",
                         fieldTag = "field",
                         errorTag = "error",
-                        content = { FlatbirdText(text = "eye", modifier = Modifier.testTag("trailing")) },
+                        content = {
+                            FlatbirdText(
+                                text = "eye",
+                                modifier = Modifier.testTag("trailing"),
+                            )
+                        },
                     )
                 }
             }

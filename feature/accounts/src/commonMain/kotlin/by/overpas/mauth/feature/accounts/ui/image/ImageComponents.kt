@@ -18,8 +18,14 @@ import org.jetbrains.compose.resources.stringResource
 internal fun ImageProblem.title(): String =
     when (this) {
         ImageProblem.NoCode -> stringResource(Res.string.accounts_image_no_code_title)
+
         ImageProblem.NotAnAccount -> stringResource(Res.string.accounts_image_not_account_title)
-        is ImageProblem.Duplicate -> stringResource(Res.string.accounts_image_duplicate_title, label())
+
+        is ImageProblem.Duplicate -> stringResource(
+            Res.string.accounts_image_duplicate_title,
+            label(),
+        )
+
         ImageProblem.Unreadable -> stringResource(Res.string.accounts_image_unreadable_title)
     }
 

@@ -32,7 +32,13 @@ fun <T> ComposeUiTest.step(
 private fun awaitStableScreen() {
     val uiAutomation = InstrumentationRegistry.getInstrumentation().uiAutomation
     val deadline = SystemClock.uptimeMillis() + STABLE_SCREEN_TIMEOUT_MILLIS
-    generateSequence { uiAutomation.takeScreenshot().also { SystemClock.sleep(STABLE_SCREEN_POLL_MILLIS) } }
+    generateSequence {
+        uiAutomation.takeScreenshot().also {
+            SystemClock.sleep(
+                STABLE_SCREEN_POLL_MILLIS,
+            )
+        }
+    }
         .zipWithNext()
         .takeWhile { SystemClock.uptimeMillis() < deadline }
         .firstOrNull { (previous, current) -> previous.sameAs(current) }

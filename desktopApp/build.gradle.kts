@@ -52,7 +52,10 @@ testing {
                 testTask.configure {
                     systemProperty(
                         "allure.results.directory",
-                        rootProject.layout.projectDirectory.dir(".allure/desktop/results").asFile.absolutePath,
+                        rootProject.layout.projectDirectory
+                            .dir(".allure/desktop/results")
+                            .asFile
+                            .absolutePath,
                     )
                 }
             }

@@ -7,6 +7,11 @@ internal fun String.withBracesExpanded(): List<String> =
         ?.let { match ->
             match.groupValues[1]
                 .split(",")
-                .flatMap { alternative -> replaceRange(match.range, alternative).withBracesExpanded() }
+                .flatMap { alternative ->
+                    replaceRange(
+                        match.range,
+                        alternative,
+                    ).withBracesExpanded()
+                }
         }
         ?: listOf(this)

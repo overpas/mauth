@@ -18,14 +18,22 @@ internal object AccountImageStore {
 
             Message.PickerAnswered -> copy(isPickerRequested = false, isPickerOpen = false)
 
-            is Message.ReadingStarted -> copy(isReading = true, readingId = message.id, problem = null)
+            is Message.ReadingStarted -> copy(
+                isReading = true,
+                readingId = message.id,
+                problem = null,
+            )
 
             is Message.ReadingShown ->
                 if (isReading && message.id == readingId) copy(isReadingShown = true) else this
 
             Message.ReadingFinished -> copy(isReading = false, isReadingShown = false)
 
-            is Message.ReadingFailed -> copy(isReading = false, isReadingShown = false, problem = message.problem)
+            is Message.ReadingFailed -> copy(
+                isReading = false,
+                isReadingShown = false,
+                problem = message.problem,
+            )
 
             Message.ProblemCleared -> copy(problem = null)
         }

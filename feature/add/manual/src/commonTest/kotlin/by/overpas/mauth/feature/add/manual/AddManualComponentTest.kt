@@ -27,7 +27,9 @@ import kotlin.time.Duration.Companion.seconds
 @OptIn(ExperimentalCoroutinesApi::class)
 class AddManualComponentTest {
 
-    private val componentContext = DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED))
+    private val componentContext = DefaultComponentContext(
+        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+    )
     private val testDispatcher = StandardTestDispatcher()
     private val otpDb = FakeOtpDb()
     private val navigator = FakeAddManualNavigator()
@@ -236,7 +238,12 @@ class AddManualComponentTest {
             testScheduler.advanceTimeBy(600L)
             testScheduler.runCurrent()
             val after = sut.state.value
-            val actual = listOf(before.secretError, before.isSaveEnabled, after.secretError, after.isSaveEnabled)
+            val actual = listOf(
+                before.secretError,
+                before.isSaveEnabled,
+                after.secretError,
+                after.isSaveEnabled,
+            )
 
             assertEquals(expected, actual)
         }

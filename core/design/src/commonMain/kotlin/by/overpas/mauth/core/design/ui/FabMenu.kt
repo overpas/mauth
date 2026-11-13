@@ -123,7 +123,11 @@ private fun FabMenuEntry(
     AnimatedVisibility(
         visible = isOpen,
         enter = fadeIn(
-            tween(durationMillis = motion.durationBase, delayMillis = delayMillis, easing = motion.easeStandard),
+            tween(
+                durationMillis = motion.durationBase,
+                delayMillis = delayMillis,
+                easing = motion.easeStandard,
+            ),
         ) +
             if (motion.isReduced) {
                 EnterTransition.None
@@ -158,7 +162,11 @@ private fun FabMenuEntry(
             horizontalArrangement = Arrangement.spacedBy(Dimens.space2),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            FlatbirdText(text = item.label, style = FlatbirdTheme.typography.bodyStrong, maxLines = 1)
+            FlatbirdText(
+                text = item.label,
+                style = FlatbirdTheme.typography.bodyStrong,
+                maxLines = 1,
+            )
             FlatbirdIcon(icon = item.icon, tone = FlatbirdTone.Secondary)
         }
     }

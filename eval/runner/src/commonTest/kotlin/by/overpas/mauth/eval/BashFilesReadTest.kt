@@ -31,7 +31,8 @@ class BashFilesReadTest {
     fun `a for loop variable expands to the literal words of the loop`() {
         val expected = listOf("/wt/a.kt", "/wt/b.kt")
         val commands = listOf(
-            $$"""for f in a.kt b.kt $(find . -name '*.sq') *.swift; do echo "=== $f"; cat "$f"; done""",
+            """for f in a.kt b.kt $(find . -name '*.sq') *.swift; do """ +
+                $$"""echo "=== $f"; cat "$f"; done""",
         )
 
         val files = sut(commands, "/wt")

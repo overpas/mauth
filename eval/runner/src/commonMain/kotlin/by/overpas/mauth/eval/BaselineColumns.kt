@@ -21,6 +21,8 @@ internal class BaselineColumns(
 
     private fun metricValues(columns: List<String>): Map<String, Long> =
         indicesByMetricName
-            .mapNotNull { (name, index) -> columns.getOrNull(index)?.toLongOrNull()?.let { name to it } }
+            .mapNotNull { (name, index) ->
+                columns.getOrNull(index)?.toLongOrNull()?.let { name to it }
+            }
             .toMap()
 }

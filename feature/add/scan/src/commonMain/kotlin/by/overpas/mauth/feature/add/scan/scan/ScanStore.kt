@@ -18,7 +18,11 @@ internal object ScanStore {
 
             is Message.NoticeShown -> copy(notice = message.notice, isSaving = false)
 
-            Message.SaveFailed -> copy(notice = ScanNotice.SaveFailed, isSaving = false, lastReadText = null)
+            Message.SaveFailed -> copy(
+                notice = ScanNotice.SaveFailed,
+                isSaving = false,
+                lastReadText = null,
+            )
 
             Message.TorchToggled -> copy(isTorchOn = !isTorchOn)
 

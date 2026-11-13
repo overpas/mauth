@@ -25,7 +25,9 @@ fun ImportUi(
     modifier: Modifier = Modifier,
 ) {
     val state by component.state.collectAsStateWithLifecycle()
-    val requestCameraAccess = rememberCameraAccessRequest(onResult = component::onCameraAccessResult)
+    val requestCameraAccess = rememberCameraAccessRequest(
+        onResult = component::onCameraAccessResult,
+    )
     LaunchedEffect(state.isCameraAccessRequested) {
         if (state.isCameraAccessRequested) {
             requestCameraAccess()

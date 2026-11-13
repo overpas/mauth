@@ -82,7 +82,10 @@ internal class DefaultImportComponent(
         storeFactories.cameraAccess.create(autoInit = true)
     }
 
-    private val scannerBackCallback = BackCallback(isEnabled = false, priority = SCANNER_BACK_PRIORITY) {
+    private val scannerBackCallback = BackCallback(
+        isEnabled = false,
+        priority = SCANNER_BACK_PRIORITY,
+    ) {
         onStopScanningClick()
     }
 
@@ -109,17 +112,23 @@ internal class DefaultImportComponent(
             )
         }
             .flowOn(computationDispatcher)
-            .stateIn(scope = instanceScope, started = componentSharing, initialValue = ImportState())
+            .stateIn(
+                scope = instanceScope,
+                started = componentSharing,
+                initialValue = ImportState(),
+            )
 
     init {
         backHandler.register(scannerBackCallback)
         stack.subscribe(lifecycle) { childStack ->
-            scannerBackCallback.isEnabled = childStack.active.instance == ImportComponent.Child.TransferScanner
+            scannerBackCallback.isEnabled =
+                childStack.active.instance == ImportComponent.Child.TransferScanner
         }
         lifecycle.doOnResume {
             sessionStore.accept(
                 ImportSessionStore.Intent.OnResume(
-                    isScannerOpen = stack.value.active.instance == ImportComponent.Child.TransferScanner,
+                    isScannerOpen = stack.value.active.instance ==
+                        ImportComponent.Child.TransferScanner,
                 ),
             )
         }
@@ -137,7 +146,11 @@ internal class DefaultImportComponent(
         when (label) {
             ImportSessionStore.Label.CloseScanner -> {
                 stackNavigation.navigate { stack ->
-                    if (stack.lastOrNull() == ImportComponent.Child.TransferScanner) stack.dropLast(1) else stack
+                    if (stack.lastOrNull() == ImportComponent.Child.TransferScanner) {
+                        stack.dropLast(1)
+                    } else {
+                        stack
+                    }
                 }
             }
 
@@ -163,7 +176,10 @@ internal class DefaultImportComponent(
             is CameraAccessStore.Label.AccessGranted -> {
                 when (label.requestKey) {
                     QR_SCAN_REQUEST_KEY -> navigator.navigateToScan()
-                    TRANSFER_SCAN_REQUEST_KEY -> stackNavigation.bringToFront(ImportComponent.Child.TransferScanner)
+
+                    TRANSFER_SCAN_REQUEST_KEY -> stackNavigation.bringToFront(
+                        ImportComponent.Child.TransferScanner,
+                    )
                 }
             }
 

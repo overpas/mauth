@@ -18,8 +18,12 @@ class JvmQrImageReaderTest {
     @Test
     fun `png with a qr code is read`() =
         runTest(testDispatcher) {
-            val image = JvmPickedImage(PlatformFile(File(javaClass.getResource("/otpauth-qr.png")!!.toURI())))
-            val expected = QrImageReadResult.Codes(listOf("otpauth://totp/GitHub:octocat?secret=JBSWY3DPEHPK3PXP"))
+            val image = JvmPickedImage(
+                PlatformFile(File(javaClass.getResource("/otpauth-qr.png")!!.toURI())),
+            )
+            val expected = QrImageReadResult.Codes(
+                listOf("otpauth://totp/GitHub:octocat?secret=JBSWY3DPEHPK3PXP"),
+            )
 
             val actual = sut.read(image)
 
@@ -29,8 +33,12 @@ class JvmQrImageReaderTest {
     @Test
     fun `png larger than the limit with a qr code is read`() =
         runTest(testDispatcher) {
-            val image = JvmPickedImage(PlatformFile(File(javaClass.getResource("/large-qr.png")!!.toURI())))
-            val expected = QrImageReadResult.Codes(listOf("otpauth://totp/GitHub:octocat?secret=JBSWY3DPEHPK3PXP"))
+            val image = JvmPickedImage(
+                PlatformFile(File(javaClass.getResource("/large-qr.png")!!.toURI())),
+            )
+            val expected = QrImageReadResult.Codes(
+                listOf("otpauth://totp/GitHub:octocat?secret=JBSWY3DPEHPK3PXP"),
+            )
 
             val actual = sut.read(image)
 
@@ -40,8 +48,12 @@ class JvmQrImageReaderTest {
     @Test
     fun `webp with a qr code is read`() =
         runTest(testDispatcher) {
-            val image = JvmPickedImage(PlatformFile(File(javaClass.getResource("/otpauth-qr.webp")!!.toURI())))
-            val expected = QrImageReadResult.Codes(listOf("otpauth://totp/GitHub:octocat?secret=JBSWY3DPEHPK3PXP"))
+            val image = JvmPickedImage(
+                PlatformFile(File(javaClass.getResource("/otpauth-qr.webp")!!.toURI())),
+            )
+            val expected = QrImageReadResult.Codes(
+                listOf("otpauth://totp/GitHub:octocat?secret=JBSWY3DPEHPK3PXP"),
+            )
 
             val actual = sut.read(image)
 
@@ -51,7 +63,9 @@ class JvmQrImageReaderTest {
     @Test
     fun `image with two qr codes gives both texts`() =
         runTest(testDispatcher) {
-            val image = JvmPickedImage(PlatformFile(File(javaClass.getResource("/two-codes.png")!!.toURI())))
+            val image = JvmPickedImage(
+                PlatformFile(File(javaClass.getResource("/two-codes.png")!!.toURI())),
+            )
             val expected = setOf(
                 "otpauth://totp/First:one?secret=JBSWY3DPEHPK3PXP&issuer=First",
                 "otpauth://totp/Second:two?secret=GEZDGNBVGY3TQOJQ&issuer=Second",
@@ -65,7 +79,9 @@ class JvmQrImageReaderTest {
     @Test
     fun `blank image has no code`() =
         runTest(testDispatcher) {
-            val image = JvmPickedImage(PlatformFile(File(javaClass.getResource("/blank.png")!!.toURI())))
+            val image = JvmPickedImage(
+                PlatformFile(File(javaClass.getResource("/blank.png")!!.toURI())),
+            )
             val expected = QrImageReadResult.NoCode
 
             val actual = sut.read(image)
@@ -76,7 +92,9 @@ class JvmQrImageReaderTest {
     @Test
     fun `text file is unreadable`() =
         runTest(testDispatcher) {
-            val image = JvmPickedImage(PlatformFile(File(javaClass.getResource("/not-an-image.txt")!!.toURI())))
+            val image = JvmPickedImage(
+                PlatformFile(File(javaClass.getResource("/not-an-image.txt")!!.toURI())),
+            )
             val expected = QrImageReadResult.Unreadable
 
             val actual = sut.read(image)

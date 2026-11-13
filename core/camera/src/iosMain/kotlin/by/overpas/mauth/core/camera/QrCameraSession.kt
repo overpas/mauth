@@ -30,7 +30,9 @@ internal class QrCameraSession(onCodeRead: (String) -> Unit) {
     fun configure(): Boolean {
         val input = device?.let { AVCaptureDeviceInput.deviceInputWithDevice(it, error = null) }
         val output = AVCaptureMetadataOutput()
-        val isConfigured = input != null && session.canAddInput(input) && session.canAddOutput(output)
+        val isConfigured = input != null &&
+            session.canAddInput(input) &&
+            session.canAddOutput(output)
         if (isConfigured) {
             session.addInput(input)
             session.addOutput(output)

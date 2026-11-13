@@ -33,7 +33,11 @@ class ScanStoreTest {
     @Test
     fun `a shown notice ends the saving`() {
         val state = State(isSaving = true, lastReadText = "code")
-        val expected = State(notice = ScanNotice.NotAnAccount, isSaving = false, lastReadText = "code")
+        val expected = State(
+            notice = ScanNotice.NotAnAccount,
+            isSaving = false,
+            lastReadText = "code",
+        )
 
         val actual = sut(state, Message.NoticeShown(ScanNotice.NotAnAccount))
 

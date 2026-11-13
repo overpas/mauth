@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
@@ -23,16 +22,12 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.testTag
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import by.overpas.mauth.core.camera.rememberCameraAccessRequest
-import by.overpas.mauth.core.design.theme.Dimens
 import by.overpas.mauth.core.design.ui.CollapsingTitleScaffold
 import by.overpas.mauth.core.design.ui.FlatbirdScreen
 import by.overpas.mauth.core.design.ui.FloatingActionButtonDefaults
-import by.overpas.mauth.core.design.ui.SearchField
 import by.overpas.mauth.core.qrimage.PickedImage
 import by.overpas.mauth.core.qrimage.rememberQrImagePicker
 import by.overpas.mauth.core.strings.Res
-import by.overpas.mauth.core.strings.accounts_search_clear_description
-import by.overpas.mauth.core.strings.accounts_search_field_placeholder
 import by.overpas.mauth.core.strings.accounts_title
 import by.overpas.mauth.feature.accounts.AccountsComponent
 import by.overpas.mauth.feature.accounts.AccountsState
@@ -43,12 +38,16 @@ import org.jetbrains.compose.resources.stringResource
 fun AccountsUi(
     component: AccountsComponent,
     modifier: Modifier = Modifier,
-    rememberImagePicker: @Composable (onResult: (PickedImage?) -> Unit) -> () -> Unit = { onResult ->
+    rememberImagePicker: @Composable (
+        onResult: (PickedImage?) -> Unit,
+    ) -> () -> Unit = { onResult ->
         rememberQrImagePicker(onResult)
     },
 ) {
     val state by component.state.collectAsStateWithLifecycle()
-    val requestCameraAccess = rememberCameraAccessRequest(onResult = component::onCameraAccessResult)
+    val requestCameraAccess = rememberCameraAccessRequest(
+        onResult = component::onCameraAccessResult,
+    )
     LaunchedEffect(state.isCameraAccessRequested) {
         if (state.isCameraAccessRequested) {
             requestCameraAccess()
@@ -152,29 +151,13 @@ private fun AccountsContent(
                             modifier = Modifier.fillMaxWidth(),
                         )
                     } else if (state.isLoaded) {
-                        SearchField(
-                            value = state.searchQuery,
-                            onValueChange = onQueryChange,
-                            onClear = onClear,
-                            placeholder = stringResource(Res.string.accounts_search_field_placeholder),
-                            clearDescription = stringResource(Res.string.accounts_search_clear_description),
-                            fieldTag = AccountsTags.SEARCH_FIELD,
-                            clearTag = AccountsTags.SEARCH_CLEAR_BUTTON,
+                        AccountsSearch(
+                            state = state,
                             focusRequester = focusRequester,
-                        )
-                        SearchHint(
-                            isSearching = state.isSearching,
-                            foundCount = state.items.size,
-                            modifier = Modifier.padding(top = Dimens.space3, bottom = Dimens.space4),
-                        )
-                        SearchResults(
-                            items = state.items,
-                            trimmedSearchQuery = state.trimmedSearchQuery,
-                            menuAccount = state.menuAccount,
-                            markedAccountId = state.markedAccountId,
+                            onQueryChange = onQueryChange,
+                            onClear = onClear,
                             onAccountClick = onAccountClick,
                             onAccountLongClick = onAccountLongClick,
-                            onClear = onClear,
                             onMenuDismiss = onMenuDismiss,
                             onNextCodeClick = onNextCodeClick,
                             onEditClick = onEditClick,
@@ -182,8 +165,12 @@ private fun AccountsContent(
                             modifier = Modifier.fillMaxWidth(),
                         )
                     }
-                    Spacer(modifier = Modifier.height(FloatingActionButtonDefaults.contentClearance))
-                    Spacer(modifier = Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
+                    Spacer(
+                        modifier = Modifier.height(FloatingActionButtonDefaults.contentClearance),
+                    )
+                    Spacer(
+                        modifier = Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars),
+                    )
                 }
                 AccountsToast(
                     notification = state.notification,

@@ -39,12 +39,18 @@ class SaveAccountHandlerTest {
         secret = Secret("JBSWY3DPEHPK3PXP".base32DecodeNoPadding()),
         period = 30.seconds,
     )
-    private val githubAccount = OtpAuthUriResult.Account(name = "octocat", issuer = "GitHub", config = githubConfig)
+    private val githubAccount = OtpAuthUriResult.Account(
+        name = "octocat",
+        issuer = "GitHub",
+        config = githubConfig,
+    )
 
     @Test
     fun `account is saved with a generated id`() =
         with(testSafeCoroutineExecutorScope) {
-            val expected = listOf(OtpInfo(id = "new_id", name = "octocat", issuer = "GitHub", config = githubConfig))
+            val expected = listOf(
+                OtpInfo(id = "new_id", name = "octocat", issuer = "GitHub", config = githubConfig),
+            )
 
             sut.runWith(Action.Save(githubAccount))
             testDispatcher.scheduler.advanceUntilIdle()
@@ -80,8 +86,14 @@ class SaveAccountHandlerTest {
     @Test
     fun `known secret shows the duplicate problem with the issuer`() =
         with(testSafeCoroutineExecutorScope) {
-            otpDb.replaceAll(listOf(OtpInfo(id = "old_id", name = "other", issuer = "Other", config = githubConfig)))
-            val expected = listOf(Message.ReadingFailed(ImageProblem.Duplicate(issuer = "GitHub", name = "octocat")))
+            otpDb.replaceAll(
+                listOf(
+                    OtpInfo(id = "old_id", name = "other", issuer = "Other", config = githubConfig),
+                ),
+            )
+            val expected = listOf(
+                Message.ReadingFailed(ImageProblem.Duplicate(issuer = "GitHub", name = "octocat")),
+            )
 
             sut.runWith(Action.Save(githubAccount))
             testDispatcher.scheduler.advanceUntilIdle()
@@ -93,8 +105,14 @@ class SaveAccountHandlerTest {
     @Test
     fun `known secret shows the duplicate problem without an issuer`() =
         with(testSafeCoroutineExecutorScope) {
-            otpDb.replaceAll(listOf(OtpInfo(id = "old_id", name = "other", issuer = "Other", config = githubConfig)))
-            val expected = listOf(Message.ReadingFailed(ImageProblem.Duplicate(issuer = null, name = "octocat")))
+            otpDb.replaceAll(
+                listOf(
+                    OtpInfo(id = "old_id", name = "other", issuer = "Other", config = githubConfig),
+                ),
+            )
+            val expected = listOf(
+                Message.ReadingFailed(ImageProblem.Duplicate(issuer = null, name = "octocat")),
+            )
 
             sut.runWith(Action.Save(githubAccount.copy(issuer = null)))
             testDispatcher.scheduler.advanceUntilIdle()
@@ -106,7 +124,12 @@ class SaveAccountHandlerTest {
     @Test
     fun `known secret is not saved again`() =
         with(testSafeCoroutineExecutorScope) {
-            val old = OtpInfo(id = "old_id", name = "other", issuer = "Other", config = githubConfig)
+            val old = OtpInfo(
+                id = "old_id",
+                name = "other",
+                issuer = "Other",
+                config = githubConfig,
+            )
             otpDb.replaceAll(listOf(old))
             val expected = listOf(old)
 
@@ -120,7 +143,11 @@ class SaveAccountHandlerTest {
     @Test
     fun `known secret publishes no label`() =
         with(testSafeCoroutineExecutorScope) {
-            otpDb.replaceAll(listOf(OtpInfo(id = "old_id", name = "other", issuer = "Other", config = githubConfig)))
+            otpDb.replaceAll(
+                listOf(
+                    OtpInfo(id = "old_id", name = "other", issuer = "Other", config = githubConfig),
+                ),
+            )
             val expected = emptyList<Label>()
 
             sut.runWith(Action.Save(githubAccount))

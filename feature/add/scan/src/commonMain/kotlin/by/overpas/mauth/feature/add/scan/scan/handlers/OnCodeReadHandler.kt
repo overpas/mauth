@@ -16,7 +16,9 @@ import dev.zacsweers.metro.Inject
 internal class OnCodeReadHandler(private val parser: OtpAuthUriParser) :
     IntentHandler<State, Message, Action, Label, Intent.OnCodeRead> {
 
-    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(event: Intent.OnCodeRead) {
+    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
+        event: Intent.OnCodeRead,
+    ) {
         val current = state
         if (!current.isSaving && event.text != current.lastReadText) {
             dispatch(Message.CodeRead(event.text))

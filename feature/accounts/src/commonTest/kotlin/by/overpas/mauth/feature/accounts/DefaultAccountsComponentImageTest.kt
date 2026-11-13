@@ -56,7 +56,11 @@ internal class DefaultAccountsComponentImageTest {
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
                 .componentFactory
-                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
+                .create(
+                    DefaultComponentContext(
+                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                    ),
+                )
             sut.state.collectCurrentOnBackground()
 
             sut.onChooseImageClick()
@@ -78,7 +82,11 @@ internal class DefaultAccountsComponentImageTest {
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
                 .componentFactory
-                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
+                .create(
+                    DefaultComponentContext(
+                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                    ),
+                )
             sut.state.collectCurrentOnBackground()
             sut.onChooseImageClick()
             runCurrent()
@@ -102,7 +110,11 @@ internal class DefaultAccountsComponentImageTest {
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
                 .componentFactory
-                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
+                .create(
+                    DefaultComponentContext(
+                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                    ),
+                )
             sut.state.collectCurrentOnBackground()
             sut.onChooseImageClick()
             runCurrent()
@@ -128,7 +140,11 @@ internal class DefaultAccountsComponentImageTest {
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
                 .componentFactory
-                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
+                .create(
+                    DefaultComponentContext(
+                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                    ),
+                )
             val expected = "test_id"
             sut.state.collectCurrentOnBackground()
 
@@ -153,7 +169,11 @@ internal class DefaultAccountsComponentImageTest {
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
                 .componentFactory
-                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
+                .create(
+                    DefaultComponentContext(
+                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                    ),
+                )
             val expected = AccountsNotification.AccountAdded("test_id")
             sut.state.collectCurrentOnBackground()
 
@@ -178,7 +198,11 @@ internal class DefaultAccountsComponentImageTest {
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
                 .componentFactory
-                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
+                .create(
+                    DefaultComponentContext(
+                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                    ),
+                )
             val expected = ImageProblem.NoCode
             sut.state.collectCurrentOnBackground()
 
@@ -203,7 +227,11 @@ internal class DefaultAccountsComponentImageTest {
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
                 .componentFactory
-                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
+                .create(
+                    DefaultComponentContext(
+                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                    ),
+                )
             sut.state.collectCurrentOnBackground()
             sut.onImagePicked(FakePickedImage())
             runCurrent()
@@ -229,7 +257,11 @@ internal class DefaultAccountsComponentImageTest {
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
                 .componentFactory
-                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
+                .create(
+                    DefaultComponentContext(
+                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                    ),
+                )
             val expected = null to true
             sut.state.collectCurrentOnBackground()
             sut.onImagePicked(FakePickedImage())
@@ -256,7 +288,11 @@ internal class DefaultAccountsComponentImageTest {
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
                 .componentFactory
-                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
+                .create(
+                    DefaultComponentContext(
+                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                    ),
+                )
             sut.state.collectCurrentOnBackground()
 
             sut.onImagePicked(FakePickedImage())
@@ -283,7 +319,11 @@ internal class DefaultAccountsComponentImageTest {
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
                 .componentFactory
-                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
+                .create(
+                    DefaultComponentContext(
+                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                    ),
+                )
             sut.state.collectCurrentOnBackground()
 
             sut.onImagePicked(FakePickedImage())
@@ -312,7 +352,11 @@ internal class DefaultAccountsComponentImageTest {
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
                 .componentFactory
-                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
+                .create(
+                    DefaultComponentContext(
+                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                    ),
+                )
             sut.state.collectCurrentOnBackground()
             sut.onImagePicked(FakePickedImage())
             runCurrent()
@@ -339,7 +383,11 @@ internal class DefaultAccountsComponentImageTest {
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
                 .componentFactory
-                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
+                .create(
+                    DefaultComponentContext(
+                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                    ),
+                )
             sut.state.collectCurrentOnBackground()
 
             sut.onImagePicked(FakePickedImage())
@@ -363,7 +411,11 @@ internal class DefaultAccountsComponentImageTest {
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
                 .componentFactory
-                .create(DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)))
+                .create(
+                    DefaultComponentContext(
+                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                    ),
+                )
             sut.state.collectCurrentOnBackground()
             sut.onChooseImageClick()
             runCurrent()

@@ -17,7 +17,12 @@ class SkillsUsedTest {
             {"type":"assistant","message":{"content":[{"type":"tool_use","name":"Skill","input":{"skill":"kotlin-api-design"}}]}}
             {"type":"assistant","message":{"content":[{"type":"tool_use","name":"Skill","input":{"skill":"code-conventions"}}]}}
         """.trimIndent().events()
-        val execution = Execution(output = JsonObject(emptyMap()), events = events, worktree = "/wt", base = "base")
+        val execution = Execution(
+            output = JsonObject(emptyMap()),
+            events = events,
+            worktree = "/wt",
+            base = "base",
+        )
 
         val skills = sut(execution)
 

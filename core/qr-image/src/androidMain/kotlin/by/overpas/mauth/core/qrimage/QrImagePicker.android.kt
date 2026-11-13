@@ -13,6 +13,10 @@ actual fun rememberQrImagePicker(onResult: (PickedImage?) -> Unit): () -> Unit {
         onResult = { uri -> onResult(uri?.let(::AndroidPickedImage)) },
     )
     return remember(launcher) {
-        { launcher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+        {
+            launcher.launch(
+                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+            )
+        }
     }
 }

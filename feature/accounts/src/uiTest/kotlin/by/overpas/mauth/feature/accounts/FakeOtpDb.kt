@@ -50,7 +50,8 @@ class FakeOtpDb(
 
     override suspend fun update(otpInfo: OtpInfo) {
         check(!isUpdateFailing) { "update failed" }
-        entriesFlow.value = entriesFlow.value.map { entry -> if (entry.id == otpInfo.id) otpInfo else entry }
+        entriesFlow.value =
+            entriesFlow.value.map { entry -> if (entry.id == otpInfo.id) otpInfo else entry }
     }
 
     override suspend fun delete(id: String) {

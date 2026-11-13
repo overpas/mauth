@@ -65,7 +65,10 @@ class OnCodeReadHandlerTest {
     @Test
     fun `other text shows the not an account notice`() =
         with(testSafeCoroutineExecutorScope) {
-            val expected = listOf(Message.CodeRead("hello"), Message.NoticeShown(ScanNotice.NotAnAccount))
+            val expected = listOf(
+                Message.CodeRead("hello"),
+                Message.NoticeShown(ScanNotice.NotAnAccount),
+            )
 
             sut.runWith(Intent.OnCodeRead("hello"))
             val actual = dispatchedMessages
@@ -100,7 +103,10 @@ class OnCodeReadHandlerTest {
     fun `another text after a notice is handled`() =
         with(testSafeCoroutineExecutorScope) {
             stateFlow.value = State(lastReadText = "hello", notice = ScanNotice.NotAnAccount)
-            val expected = listOf(Message.CodeRead("world"), Message.NoticeShown(ScanNotice.NotAnAccount))
+            val expected = listOf(
+                Message.CodeRead("world"),
+                Message.NoticeShown(ScanNotice.NotAnAccount),
+            )
 
             sut.runWith(Intent.OnCodeRead("world"))
             val actual = dispatchedMessages

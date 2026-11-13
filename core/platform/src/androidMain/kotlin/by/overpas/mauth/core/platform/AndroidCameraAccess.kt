@@ -12,13 +12,18 @@ internal const val CAMERA_ASKED_KEY = "asked"
 
 internal class AndroidCameraAccess(private val context: Context) : CameraAccess {
 
-    private val preferences = context.getSharedPreferences(CAMERA_ACCESS_PREFERENCES, Context.MODE_PRIVATE)
+    private val preferences = context.getSharedPreferences(
+        CAMERA_ACCESS_PREFERENCES,
+        Context.MODE_PRIVATE,
+    )
 
     override val isSupported: Boolean = true
 
     override fun status(): CameraAccessStatus =
         when {
-            context.checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED ->
+            context.checkSelfPermission(
+                Manifest.permission.CAMERA,
+            ) == PackageManager.PERMISSION_GRANTED ->
                 CameraAccessStatus.Granted
 
             preferences.getBoolean(CAMERA_ASKED_KEY, false) -> CameraAccessStatus.Denied

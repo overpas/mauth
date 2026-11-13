@@ -16,7 +16,10 @@ fun readBaseline(
     metrics: List<Metric>,
 ): Map<String, BaselineEntry> {
     val lines = baselineLines(path)
-    val columns = BaselineColumns(header = lines.firstOrNull()?.split(",").orEmpty(), metrics = metrics)
+    val columns = BaselineColumns(
+        header = lines.firstOrNull()?.split(",").orEmpty(),
+        metrics = metrics,
+    )
     if (columns.caseIndex < 0) return emptyMap()
     return lines.drop(1)
         .mapNotNull(columns::entry)

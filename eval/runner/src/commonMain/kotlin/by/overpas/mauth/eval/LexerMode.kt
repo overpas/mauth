@@ -21,11 +21,20 @@ internal sealed interface LexerMode {
         ): ShellLexer =
             when {
                 char in QUOTES -> ShellLexer(Quoted(char), tokens.startWord())
-                char == '$' && next == '(' -> ShellLexer(Substitution(depth = 0), tokens.append(char))
+
+                char == '$' && next == '(' -> ShellLexer(
+                    Substitution(depth = 0),
+                    tokens.append(char),
+                )
+
                 char == '\\' -> ShellLexer(Escaped(after = this), tokens.startWord())
+
                 char == '&' && tokens.wordEndsWith(">") -> ShellLexer(this, tokens.append(char))
+
                 char in SEPARATORS -> ShellLexer(this, tokens.endSegment())
+
                 char.isWhitespace() -> ShellLexer(this, tokens.endWord())
+
                 else -> ShellLexer(this, tokens.append(char))
             }
     }
@@ -56,7 +65,10 @@ internal sealed interface LexerMode {
                 ')' -> depth - 1
                 else -> depth
             }
-            return ShellLexer(if (depthAfter > 0) Substitution(depthAfter) else Plain, tokens.append(char))
+            return ShellLexer(
+                if (depthAfter > 0) Substitution(depthAfter) else Plain,
+                tokens.append(char),
+            )
         }
     }
 

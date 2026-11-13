@@ -10,9 +10,12 @@ import by.overpas.mauth.feature.add.importing.session.ImportSessionStore.State
 import dev.zacsweers.metro.Inject
 
 @Inject
-internal class OnReviewFoundClickHandler : IntentHandler<State, Message, Action, Label, Intent.OnReviewFoundClick> {
+internal class OnReviewFoundClickHandler :
+    IntentHandler<State, Message, Action, Label, Intent.OnReviewFoundClick> {
 
-    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(event: Intent.OnReviewFoundClick) {
+    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
+        event: Intent.OnReviewFoundClick,
+    ) {
         dispatch(Message.MissingCodesHidden)
         forward(Action.PrepareReview)
     }

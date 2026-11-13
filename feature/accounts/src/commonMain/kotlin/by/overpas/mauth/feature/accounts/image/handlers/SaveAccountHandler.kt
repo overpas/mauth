@@ -19,7 +19,9 @@ internal class SaveAccountHandler(
     private val idGenerator: IdGenerator,
 ) : ActionHandler<State, Message, Action, Label, Action.Save> {
 
-    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(event: Action.Save) {
+    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
+        event: Action.Save,
+    ) {
         launch {
             val account = event.account
             val info = OtpInfo(
@@ -32,7 +34,9 @@ internal class SaveAccountHandler(
                 safeDispatch(Message.ReadingFinished)
                 safePublish(Label.AccountAdded(info.id))
             } else {
-                safeDispatch(Message.ReadingFailed(ImageProblem.Duplicate(account.issuer, account.name)))
+                safeDispatch(
+                    Message.ReadingFailed(ImageProblem.Duplicate(account.issuer, account.name)),
+                )
             }
         }
     }

@@ -57,7 +57,8 @@ internal interface AddManualBindings {
     @Binds
     @IntoMap
     @ClassKey(Intent.OnAdditionalPropertiesClick::class)
-    val OnAdditionalPropertiesClickHandler.bind: IntentHandler<State, Message, Action, Label, Intent>
+    val OnAdditionalPropertiesClickHandler.bind:
+        IntentHandler<State, Message, Action, Label, Intent>
 
     @Binds
     @IntoMap

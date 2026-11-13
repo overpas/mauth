@@ -28,7 +28,9 @@ internal class LoadAccountsHandler(
     private val mapper: AccountItemMapper,
 ) : ActionHandler<State, Message, Action, Label, Action.Load> {
 
-    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(event: Action.Load) {
+    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
+        event: Action.Load,
+    ) {
         launch {
             otpDb.all()
                 .flatMapLatest(::accountItems)

@@ -14,7 +14,9 @@ import kotlinx.coroutines.launch
 internal class LoadNoteHandler(private val notesDb: NotesDb) :
     ActionHandler<State, Message, Action, Label, Action.LoadNote> {
 
-    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(event: Action.LoadNote) {
+    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
+        event: Action.LoadNote,
+    ) {
         launch {
             notesDb.get(state.noteId)?.let { note ->
                 safeDispatch(Message.ContentLoaded(note.content))

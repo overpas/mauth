@@ -45,7 +45,11 @@ internal object ImportSessionStore {
             )
 
             is Message.TickToggled -> copy(
-                tickedKeys = if (message.key in tickedKeys) tickedKeys - message.key else tickedKeys + message.key,
+                tickedKeys = if (message.key in tickedKeys) {
+                    tickedKeys - message.key
+                } else {
+                    tickedKeys + message.key
+                },
             )
 
             Message.AllTickToggled -> copy(

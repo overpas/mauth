@@ -22,14 +22,18 @@ import kotlin.time.Duration.Companion.seconds
 @OptIn(ExperimentalTestApi::class)
 class AccountsAddUiTest : ComposeUiTestBase() {
 
-    private val componentContext = DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED))
+    private val componentContext = DefaultComponentContext(
+        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+    )
 
     @Test
     fun menuItemsAreDisplayedAfterAClickOnTheAddButton() =
         runUltronUiTest {
             val component = createGraphFactory<AccountsGraph.Factory>()
                 .create(
-                    dependencies = FakeAccountsAppDependencies(cameraAccess = FakeCameraAccess(isSupported = true)),
+                    dependencies = FakeAccountsAppDependencies(
+                        cameraAccess = FakeCameraAccess(isSupported = true),
+                    ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
                 .componentFactory
@@ -49,7 +53,9 @@ class AccountsAddUiTest : ComposeUiTestBase() {
         runUltronUiTest {
             val component = createGraphFactory<AccountsGraph.Factory>()
                 .create(
-                    dependencies = FakeAccountsAppDependencies(cameraAccess = FakeCameraAccess(isSupported = true)),
+                    dependencies = FakeAccountsAppDependencies(
+                        cameraAccess = FakeCameraAccess(isSupported = true),
+                    ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
                 .componentFactory
@@ -69,7 +75,9 @@ class AccountsAddUiTest : ComposeUiTestBase() {
         runUltronUiTest {
             val component = createGraphFactory<AccountsGraph.Factory>()
                 .create(
-                    dependencies = FakeAccountsAppDependencies(cameraAccess = FakeCameraAccess(isSupported = true)),
+                    dependencies = FakeAccountsAppDependencies(
+                        cameraAccess = FakeCameraAccess(isSupported = true),
+                    ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
                 .componentFactory
@@ -89,7 +97,9 @@ class AccountsAddUiTest : ComposeUiTestBase() {
         runUltronUiTest {
             val component = createGraphFactory<AccountsGraph.Factory>()
                 .create(
-                    dependencies = FakeAccountsAppDependencies(cameraAccess = FakeCameraAccess(isSupported = true)),
+                    dependencies = FakeAccountsAppDependencies(
+                        cameraAccess = FakeCameraAccess(isSupported = true),
+                    ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
                 .componentFactory
@@ -110,7 +120,9 @@ class AccountsAddUiTest : ComposeUiTestBase() {
         runUltronUiTest {
             val component = createGraphFactory<AccountsGraph.Factory>()
                 .create(
-                    dependencies = FakeAccountsAppDependencies(cameraAccess = FakeCameraAccess(isSupported = true)),
+                    dependencies = FakeAccountsAppDependencies(
+                        cameraAccess = FakeCameraAccess(isSupported = true),
+                    ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
                 .componentFactory
@@ -132,7 +144,9 @@ class AccountsAddUiTest : ComposeUiTestBase() {
             val navigator = FakeAccountsNavigator()
             val component = createGraphFactory<AccountsGraph.Factory>()
                 .create(
-                    dependencies = FakeAccountsAppDependencies(cameraAccess = FakeCameraAccess(isSupported = true)),
+                    dependencies = FakeAccountsAppDependencies(
+                        cameraAccess = FakeCameraAccess(isSupported = true),
+                    ),
                     rootDependencies = FakeAccountsRootDependencies(navigator = navigator),
                 )
                 .componentFactory
@@ -154,7 +168,9 @@ class AccountsAddUiTest : ComposeUiTestBase() {
         runUltronUiTest {
             val component = createGraphFactory<AccountsGraph.Factory>()
                 .create(
-                    dependencies = FakeAccountsAppDependencies(cameraAccess = FakeCameraAccess(isSupported = true)),
+                    dependencies = FakeAccountsAppDependencies(
+                        cameraAccess = FakeCameraAccess(isSupported = true),
+                    ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
                 .componentFactory
@@ -175,7 +191,9 @@ class AccountsAddUiTest : ComposeUiTestBase() {
             val navigator = FakeAccountsNavigator()
             val component = createGraphFactory<AccountsGraph.Factory>()
                 .create(
-                    dependencies = FakeAccountsAppDependencies(cameraAccess = FakeCameraAccess(isSupported = true)),
+                    dependencies = FakeAccountsAppDependencies(
+                        cameraAccess = FakeCameraAccess(isSupported = true),
+                    ),
                     rootDependencies = FakeAccountsRootDependencies(navigator = navigator),
                 )
                 .componentFactory
@@ -197,7 +215,9 @@ class AccountsAddUiTest : ComposeUiTestBase() {
         runUltronUiTest {
             val component = createGraphFactory<AccountsGraph.Factory>()
                 .create(
-                    dependencies = FakeAccountsAppDependencies(cameraAccess = FakeCameraAccess(isSupported = true)),
+                    dependencies = FakeAccountsAppDependencies(
+                        cameraAccess = FakeCameraAccess(isSupported = true),
+                    ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
                 .componentFactory
@@ -216,7 +236,9 @@ class AccountsAddUiTest : ComposeUiTestBase() {
             val navigator = FakeAccountsNavigator()
             val component = createGraphFactory<AccountsGraph.Factory>()
                 .create(
-                    dependencies = FakeAccountsAppDependencies(cameraAccess = FakeCameraAccess(isSupported = true)),
+                    dependencies = FakeAccountsAppDependencies(
+                        cameraAccess = FakeCameraAccess(isSupported = true),
+                    ),
                     rootDependencies = FakeAccountsRootDependencies(navigator = navigator),
                 )
                 .componentFactory
@@ -237,7 +259,9 @@ class AccountsAddUiTest : ComposeUiTestBase() {
         runUltronUiTest {
             val component = createGraphFactory<AccountsGraph.Factory>()
                 .create(
-                    dependencies = FakeAccountsAppDependencies(cameraAccess = FakeCameraAccess(isSupported = false)),
+                    dependencies = FakeAccountsAppDependencies(
+                        cameraAccess = FakeCameraAccess(isSupported = false),
+                    ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
                 .componentFactory
@@ -256,7 +280,10 @@ class AccountsAddUiTest : ComposeUiTestBase() {
             val component = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
-                        cameraAccess = FakeCameraAccess(CameraAccessStatus.NotAsked, isSupported = true),
+                        cameraAccess = FakeCameraAccess(
+                            CameraAccessStatus.NotAsked,
+                            isSupported = true,
+                        ),
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
@@ -279,7 +306,10 @@ class AccountsAddUiTest : ComposeUiTestBase() {
             val component = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
-                        cameraAccess = FakeCameraAccess(CameraAccessStatus.NotAsked, isSupported = true),
+                        cameraAccess = FakeCameraAccess(
+                            CameraAccessStatus.NotAsked,
+                            isSupported = true,
+                        ),
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
@@ -293,8 +323,8 @@ class AccountsAddUiTest : ComposeUiTestBase() {
                 clickAddMenuScanItem()
 
                 assertCameraRationaleMessageEquals(
-                    "mAuth uses the camera only to read the QR code that a site shows when you turn on " +
-                        "two-factor sign-in. It records nothing and sends nothing.",
+                    "mAuth uses the camera only to read the QR code that a site shows when you " +
+                        "turn on two-factor sign-in. It records nothing and sends nothing.",
                 )
             }
         }
@@ -305,7 +335,10 @@ class AccountsAddUiTest : ComposeUiTestBase() {
             val component = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
-                        cameraAccess = FakeCameraAccess(CameraAccessStatus.NotAsked, isSupported = true),
+                        cameraAccess = FakeCameraAccess(
+                            CameraAccessStatus.NotAsked,
+                            isSupported = true,
+                        ),
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
@@ -328,7 +361,10 @@ class AccountsAddUiTest : ComposeUiTestBase() {
             val component = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
-                        cameraAccess = FakeCameraAccess(CameraAccessStatus.NotAsked, isSupported = true),
+                        cameraAccess = FakeCameraAccess(
+                            CameraAccessStatus.NotAsked,
+                            isSupported = true,
+                        ),
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
@@ -351,7 +387,10 @@ class AccountsAddUiTest : ComposeUiTestBase() {
             val component = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
-                        cameraAccess = FakeCameraAccess(CameraAccessStatus.NotAsked, isSupported = true),
+                        cameraAccess = FakeCameraAccess(
+                            CameraAccessStatus.NotAsked,
+                            isSupported = true,
+                        ),
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
@@ -374,7 +413,10 @@ class AccountsAddUiTest : ComposeUiTestBase() {
             val component = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
-                        cameraAccess = FakeCameraAccess(CameraAccessStatus.NotAsked, isSupported = true),
+                        cameraAccess = FakeCameraAccess(
+                            CameraAccessStatus.NotAsked,
+                            isSupported = true,
+                        ),
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
@@ -422,7 +464,10 @@ class AccountsAddUiTest : ComposeUiTestBase() {
             val component = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
-                        cameraAccess = FakeCameraAccess(CameraAccessStatus.Denied, isSupported = true),
+                        cameraAccess = FakeCameraAccess(
+                            CameraAccessStatus.Denied,
+                            isSupported = true,
+                        ),
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
@@ -445,7 +490,10 @@ class AccountsAddUiTest : ComposeUiTestBase() {
             val component = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
-                        cameraAccess = FakeCameraAccess(CameraAccessStatus.Denied, isSupported = true),
+                        cameraAccess = FakeCameraAccess(
+                            CameraAccessStatus.Denied,
+                            isSupported = true,
+                        ),
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
@@ -459,8 +507,8 @@ class AccountsAddUiTest : ComposeUiTestBase() {
                 clickAddMenuScanItem()
 
                 assertCameraOffMessageEquals(
-                    "mAuth needs the camera to read QR codes. Turn on camera access for mAuth in Settings, " +
-                        "or type in the account details.",
+                    "mAuth needs the camera to read QR codes. Turn on camera access for mAuth " +
+                        "in Settings, or type in the account details.",
                 )
             }
         }
@@ -471,7 +519,10 @@ class AccountsAddUiTest : ComposeUiTestBase() {
             val component = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
-                        cameraAccess = FakeCameraAccess(CameraAccessStatus.Denied, isSupported = true),
+                        cameraAccess = FakeCameraAccess(
+                            CameraAccessStatus.Denied,
+                            isSupported = true,
+                        ),
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
@@ -494,7 +545,10 @@ class AccountsAddUiTest : ComposeUiTestBase() {
             val component = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
-                        cameraAccess = FakeCameraAccess(CameraAccessStatus.Denied, isSupported = true),
+                        cameraAccess = FakeCameraAccess(
+                            CameraAccessStatus.Denied,
+                            isSupported = true,
+                        ),
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
@@ -518,7 +572,10 @@ class AccountsAddUiTest : ComposeUiTestBase() {
             val component = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
-                        cameraAccess = FakeCameraAccess(CameraAccessStatus.Denied, isSupported = true),
+                        cameraAccess = FakeCameraAccess(
+                            CameraAccessStatus.Denied,
+                            isSupported = true,
+                        ),
                     ),
                     rootDependencies = FakeAccountsRootDependencies(navigator = navigator),
                 )
@@ -568,7 +625,10 @@ class AccountsAddUiTest : ComposeUiTestBase() {
             val component = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
-                        cameraAccess = FakeCameraAccess(CameraAccessStatus.Granted, isSupported = true),
+                        cameraAccess = FakeCameraAccess(
+                            CameraAccessStatus.Granted,
+                            isSupported = true,
+                        ),
                     ),
                     rootDependencies = FakeAccountsRootDependencies(navigator = navigator),
                 )

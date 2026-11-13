@@ -16,10 +16,11 @@ class OnSaveClickHandlerTest {
 
     private val notesDb = FakeNotesDb()
     private val testDispatcher = StandardTestDispatcher()
-    private val testSafeCoroutineExecutorScope = TestSafeCoroutineExecutorScope<State, Message, Nothing, Label>(
-        stateFlow = MutableStateFlow(State(content = "Buy milk")),
-        context = testDispatcher,
-    )
+    private val testSafeCoroutineExecutorScope =
+        TestSafeCoroutineExecutorScope<State, Message, Nothing, Label>(
+            stateFlow = MutableStateFlow(State(content = "Buy milk")),
+            context = testDispatcher,
+        )
     private val sut = OnSaveClickHandler(notesDb)
 
     @Test

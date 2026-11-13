@@ -15,7 +15,9 @@ import kotlin.test.Test
 @OptIn(ExperimentalTestApi::class)
 class RootUiTest : ComposeUiTestBase() {
 
-    private val componentContext = DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED))
+    private val componentContext = DefaultComponentContext(
+        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+    )
     private val rootGraph = createGraphFactory<RootGraph.Factory>()
         .create(
             componentContext = componentContext,

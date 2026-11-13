@@ -40,7 +40,9 @@ class DefaultScanComponentTest {
         )
 
     private val sut: ScanComponent by lazy {
-        graph.componentFactory.create(componentContext = DefaultComponentContext(lifecycle = lifecycle))
+        graph.componentFactory.create(
+            componentContext = DefaultComponentContext(lifecycle = lifecycle),
+        )
     }
 
     @BeforeTest

@@ -21,8 +21,10 @@ import kotlin.reflect.KClass
 @SingleIn(AddManualScope::class)
 internal class AddManualExecutorFactory(
     @MainDispatcher private val mainDispatcher: CoroutineDispatcher,
-    private val intentHandlers: Map<KClass<*>, IntentHandler<State, Message, Action, Label, Intent>>,
-    private val actionHandlers: Map<KClass<*>, ActionHandler<State, Message, Action, Label, Action>>,
+    private val intentHandlers:
+    Map<KClass<*>, IntentHandler<State, Message, Action, Label, Intent>>,
+    private val actionHandlers:
+    Map<KClass<*>, ActionHandler<State, Message, Action, Label, Action>>,
 ) : () -> Executor<Intent, Action, State, Message, Label> {
 
     override fun invoke(): Executor<Intent, Action, State, Message, Label> =

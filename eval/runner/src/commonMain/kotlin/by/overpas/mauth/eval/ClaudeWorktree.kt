@@ -18,7 +18,9 @@ private fun claudeWorktreesDir(project: String): String =
     "${mainWorktree(project)}/$CLAUDE_WORKTREES_DIR"
 
 private fun mainWorktree(project: String): String =
-    "git -C ${project.quoted()} rev-parse --path-format=absolute --git-common-dir".execOrThrow().parentDir()
+    "git -C ${project.quoted()} rev-parse --path-format=absolute --git-common-dir"
+        .execOrThrow()
+        .parentDir()
 
 internal fun removeClaudeWorktree(
     project: String,
@@ -47,7 +49,11 @@ internal fun removeEmptyClaudeWorktreeDirs(project: String) {
     val registered = registeredWorktrees(project)
     systemFileSystem.listOrNull(dir)
         .orEmpty()
-        .filter { path -> EVAL_WORKTREE_NAME.matches(path.name) && path.toString() !in registered && path.isEmpty() }
+        .filter { path ->
+            EVAL_WORKTREE_NAME.matches(path.name) &&
+                path.toString() !in registered &&
+                path.isEmpty()
+        }
         .forEach { path -> "rm -rf ${path.toString().quoted()}".exec() }
 }
 

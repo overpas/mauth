@@ -95,9 +95,17 @@ val HashingAlgorithm.text: String
     @Composable
     get() =
         when (this) {
-            HashingAlgorithm.SHA1 -> stringResource(Res.string.add_manual_hashing_algorithm_sha1_label)
-            HashingAlgorithm.SHA256 -> stringResource(Res.string.add_manual_hashing_algorithm_sha256_label)
-            HashingAlgorithm.SHA512 -> stringResource(Res.string.add_manual_hashing_algorithm_sha512_label)
+            HashingAlgorithm.SHA1 -> stringResource(
+                Res.string.add_manual_hashing_algorithm_sha1_label,
+            )
+
+            HashingAlgorithm.SHA256 -> stringResource(
+                Res.string.add_manual_hashing_algorithm_sha256_label,
+            )
+
+            HashingAlgorithm.SHA512 -> stringResource(
+                Res.string.add_manual_hashing_algorithm_sha512_label,
+            )
         }
 
 val SecretError.text: String
@@ -105,8 +113,14 @@ val SecretError.text: String
     get() =
         when (this) {
             SecretError.Empty -> stringResource(Res.string.add_manual_secret_error_empty_message)
-            SecretError.InvalidBase32 -> stringResource(Res.string.add_manual_secret_error_invalid_message)
-            SecretError.Incomplete -> stringResource(Res.string.add_manual_secret_error_incomplete_message)
+
+            SecretError.InvalidBase32 -> stringResource(
+                Res.string.add_manual_secret_error_invalid_message,
+            )
+
+            SecretError.Incomplete -> stringResource(
+                Res.string.add_manual_secret_error_incomplete_message,
+            )
         }
 
 val NameError.text: String
@@ -153,12 +167,19 @@ internal fun AdditionalPropertiesSection(
         isOpen = state.areAdditionalPropertiesShown,
         onToggle = onToggle,
         headerTag = AddManualTags.ADDITIONAL_PROPERTIES_LABEL,
-        expandedDescription = stringResource(Res.string.add_manual_additional_properties_expanded_description),
-        collapsedDescription = stringResource(Res.string.add_manual_additional_properties_collapsed_description),
+        expandedDescription = stringResource(
+            Res.string.add_manual_additional_properties_expanded_description,
+        ),
+        collapsedDescription = stringResource(
+            Res.string.add_manual_additional_properties_collapsed_description,
+        ),
         modifier = modifier,
     ) {
         TypeControl(selected = state.type, onSelect = onSelectType)
-        HashingAlgorithmControl(selected = state.hashingAlgorithm, onSelect = onSelectHashingAlgorithm)
+        HashingAlgorithmControl(
+            selected = state.hashingAlgorithm,
+            onSelect = onSelectHashingAlgorithm,
+        )
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(Dimens.space3),
@@ -274,7 +295,12 @@ internal fun PeriodField(
         selected = selected,
         onSelect = onSelect,
         label = stringResource(Res.string.add_manual_period_label),
-        optionText = { period -> stringResource(Res.string.add_manual_period_option_label, period.inWholeSeconds) },
+        optionText = { period ->
+            stringResource(
+                Res.string.add_manual_period_option_label,
+                period.inWholeSeconds,
+            )
+        },
         fieldTag = AddManualTags.PERIOD_FIELD,
         optionTag = AddManualTags::periodMenuItem,
         modifier = modifier,

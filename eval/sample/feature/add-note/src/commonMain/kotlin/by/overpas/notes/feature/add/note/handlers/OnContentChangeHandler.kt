@@ -10,9 +10,12 @@ import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.launch
 
 @Inject
-internal class OnContentChangeHandler : IntentHandler<State, Message, Nothing, Label, Intent.OnContentChange> {
+internal class OnContentChangeHandler :
+    IntentHandler<State, Message, Nothing, Label, Intent.OnContentChange> {
 
-    override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(event: Intent.OnContentChange) {
+    override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(
+        event: Intent.OnContentChange,
+    ) {
         launch {
             safeDispatch(Message.ContentChanged(event.content))
         }

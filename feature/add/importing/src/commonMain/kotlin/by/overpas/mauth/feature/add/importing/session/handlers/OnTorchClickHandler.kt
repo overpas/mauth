@@ -10,9 +10,12 @@ import by.overpas.mauth.feature.add.importing.session.ImportSessionStore.State
 import dev.zacsweers.metro.Inject
 
 @Inject
-internal class OnTorchClickHandler : IntentHandler<State, Message, Action, Label, Intent.OnTorchClick> {
+internal class OnTorchClickHandler :
+    IntentHandler<State, Message, Action, Label, Intent.OnTorchClick> {
 
-    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(event: Intent.OnTorchClick) {
+    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
+        event: Intent.OnTorchClick,
+    ) {
         dispatch(Message.TorchToggled)
     }
 }

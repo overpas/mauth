@@ -10,9 +10,12 @@ import by.overpas.notes.feature.note.detail.NoteDetailStore.State
 import dev.zacsweers.metro.Inject
 
 @Inject
-internal class OnBackClickHandler : IntentHandler<State, Message, Action, Label, Intent.OnBackClick> {
+internal class OnBackClickHandler :
+    IntentHandler<State, Message, Action, Label, Intent.OnBackClick> {
 
-    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(event: Intent.OnBackClick) {
+    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
+        event: Intent.OnBackClick,
+    ) {
         publish(Label.NavigateBack)
     }
 }

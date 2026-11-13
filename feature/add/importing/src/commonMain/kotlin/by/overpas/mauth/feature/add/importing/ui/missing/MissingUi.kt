@@ -40,12 +40,18 @@ internal fun MissingCodesSheet(
         modifier = modifier,
         actions = {
             FlatbirdButton(
-                text = stringResource(Res.string.import_missing_scan_label, scanner.missingNumbers.firstOrNull() ?: 0),
+                text = stringResource(
+                    Res.string.import_missing_scan_label,
+                    scanner.missingNumbers.firstOrNull() ?: 0,
+                ),
                 onClick = onScanClick,
                 modifier = Modifier.testTag(ImportTags.MISSING_SCAN_BUTTON),
             )
             FlatbirdButton(
-                text = stringResource(Res.string.import_missing_review_label, scanner.accountsFound),
+                text = stringResource(
+                    Res.string.import_missing_review_label,
+                    scanner.accountsFound,
+                ),
                 onClick = onReviewClick,
                 modifier = Modifier.testTag(ImportTags.MISSING_REVIEW_BUTTON),
                 variant = FlatbirdButtonVariant.Secondary,
@@ -75,7 +81,11 @@ internal fun MissingCodesSheet(
         )
         CodeProgress(
             marks = scanner.readMarks,
-            description = stringResource(Res.string.import_scanner_progress_title, total - missingCount, total),
+            description = stringResource(
+                Res.string.import_scanner_progress_title,
+                total - missingCount,
+                total,
+            ),
             markTag = ImportTags::progressMark,
             modifier = Modifier.padding(top = Dimens.space4),
         )

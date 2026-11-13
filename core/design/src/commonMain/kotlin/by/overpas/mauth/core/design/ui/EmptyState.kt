@@ -68,7 +68,9 @@ fun EmptyState(
             textAlign = TextAlign.Center,
         )
         if (content != null) {
-            Box(modifier = Modifier.padding(top = Dimens.space3).widthIn(max = DescriptionMaxWidth)) {
+            Box(
+                modifier = Modifier.padding(top = Dimens.space3).widthIn(max = DescriptionMaxWidth),
+            ) {
                 content()
             }
         }

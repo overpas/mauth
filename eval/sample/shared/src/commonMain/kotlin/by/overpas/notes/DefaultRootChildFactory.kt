@@ -14,8 +14,9 @@ internal fun interface RootChildFactory<Config> {
     ): RootComponent.Child
 }
 
-internal class DefaultRootChildFactory(private val childBuilders: Map<KClass<*>, RootChildBuilder>) :
-    RootChildFactory<Config> {
+internal class DefaultRootChildFactory(
+    private val childBuilders: Map<KClass<*>, RootChildBuilder>,
+) : RootChildFactory<Config> {
 
     override fun create(
         config: Config,
@@ -23,5 +24,9 @@ internal class DefaultRootChildFactory(private val childBuilders: Map<KClass<*>,
         rootGraphProviders: RootGraphProviders,
     ): RootComponent.Child =
         childBuilders.getValue(config::class)
-            .build(config = config, componentContext = componentContext, rootGraphProviders = rootGraphProviders)
+            .build(
+                config = config,
+                componentContext = componentContext,
+                rootGraphProviders = rootGraphProviders,
+            )
 }

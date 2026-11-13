@@ -10,9 +10,12 @@ import by.overpas.mauth.feature.add.importing.session.ImportSessionStore.State
 import dev.zacsweers.metro.Inject
 
 @Inject
-internal class OnStopScanningHandler : IntentHandler<State, Message, Action, Label, Intent.OnStopScanning> {
+internal class OnStopScanningHandler :
+    IntentHandler<State, Message, Action, Label, Intent.OnStopScanning> {
 
-    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(event: Intent.OnStopScanning) {
+    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
+        event: Intent.OnStopScanning,
+    ) {
         when {
             state.isMissingCodesShown -> dispatch(Message.MissingCodesHidden)
             state.batches.isEmpty() -> publish(Label.CloseScanner)

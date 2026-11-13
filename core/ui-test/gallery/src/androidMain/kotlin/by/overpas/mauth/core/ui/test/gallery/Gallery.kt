@@ -30,16 +30,27 @@ object Gallery {
             put(MediaStore.Images.Media.DATE_TAKEN, System.currentTimeMillis())
             put(MediaStore.Images.Media.IS_PENDING, 1)
         }
-        val uri = checkNotNull(resolver.insert(images, pending)) { "The gallery did not accept $image" }
+        val uri = checkNotNull(
+            resolver.insert(images, pending),
+        ) { "The gallery did not accept $image" }
         val written = resolver.openOutputStream(uri)?.use { output ->
             instrumentation.context.assets.open(image).use { it.copyTo(output) }
         }
         checkNotNull(written) { "The gallery cannot write $image" }
-        resolver.update(uri, ContentValues().apply { put(MediaStore.Images.Media.IS_PENDING, 0) }, null, null)
+        resolver.update(
+            uri,
+            ContentValues().apply { put(MediaStore.Images.Media.IS_PENDING, 0) },
+            null,
+            null,
+        )
         return uri
     }
 
     fun remove(uri: Uri) {
-        InstrumentationRegistry.getInstrumentation().targetContext.contentResolver.delete(uri, null, null)
+        InstrumentationRegistry.getInstrumentation().targetContext.contentResolver.delete(
+            uri,
+            null,
+            null,
+        )
     }
 }

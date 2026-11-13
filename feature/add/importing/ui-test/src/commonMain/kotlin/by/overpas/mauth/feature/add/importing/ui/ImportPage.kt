@@ -53,7 +53,9 @@ object ImportPage {
     private val reviewHint = hasTestTag(ImportTags.REVIEW_HINT)
     private val reviewError = hasTestTag(ImportTags.REVIEW_ERROR)
     private val cameraRationaleTitle = hasTestTag(ImportTags.CAMERA_RATIONALE_TITLE)
-    private val cameraRationaleConfirmButton = hasTestTag(ImportTags.CAMERA_RATIONALE_CONFIRM_BUTTON)
+    private val cameraRationaleConfirmButton = hasTestTag(
+        ImportTags.CAMERA_RATIONALE_CONFIRM_BUTTON,
+    )
     private val cameraOffTitle = hasTestTag(ImportTags.CAMERA_OFF_TITLE)
     private val cameraOffManualButton = hasTestTag(ImportTags.CAMERA_OFF_MANUAL_BUTTON)
 
@@ -147,7 +149,9 @@ object ImportPage {
     }
 
     fun assertScannerProgressIsNotEmptyAfterCodeRead() {
-        (scannerProgressTitle and textIsNotEmpty()).withTimeout(CAMERA_READ_TIMEOUT_MILLIS).assertExists()
+        (scannerProgressTitle and textIsNotEmpty())
+            .withTimeout(CAMERA_READ_TIMEOUT_MILLIS)
+            .assertExists()
     }
 
     fun assertScannerProgressTitleEquals(text: String) {
@@ -227,7 +231,9 @@ object ImportPage {
     }
 
     fun assertReviewUnsupportedItemExists(index: Int) {
-        hasTestTag(ImportTags.reviewItem(ImportTags.REVIEW_UNSUPPORTED_SECTION, index)).assertExists()
+        hasTestTag(
+            ImportTags.reviewItem(ImportTags.REVIEW_UNSUPPORTED_SECTION, index),
+        ).assertExists()
     }
 
     fun assertReviewImportButtonTextEquals(text: String) {

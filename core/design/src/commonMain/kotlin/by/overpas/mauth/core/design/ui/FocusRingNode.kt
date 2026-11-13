@@ -50,7 +50,11 @@ internal class FocusRingNode(
                 density = this,
             )
             translate(left = -inset, top = -inset) {
-                drawOutline(outline = outline, color = color.value, style = Stroke(width = strokeWidth))
+                drawOutline(
+                    outline = outline,
+                    color = color.value,
+                    style = Stroke(width = strokeWidth),
+                )
             }
         }
         drawContent()
