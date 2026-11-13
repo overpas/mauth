@@ -45,6 +45,8 @@ Path: `docs/features/<slug>/business-spec.md`.
 
 ## Plan
 
+No path. The plan stays in the conversation and in the workflow `args` only.
+
 ```markdown
 # <Feature name>: plan
 
