@@ -5,6 +5,8 @@ import by.overpas.mauth.core.arch.mvi.IntentHandler
 import by.overpas.mauth.feature.accounts.AccountsComponent
 import by.overpas.mauth.feature.accounts.DefaultAccountsComponent
 import by.overpas.mauth.feature.accounts.add.AccountAddStore
+import by.overpas.mauth.feature.accounts.add.AccountsAddComponent
+import by.overpas.mauth.feature.accounts.add.DefaultAccountsAddComponent
 import by.overpas.mauth.feature.accounts.add.handlers.OnAddButtonClickHandler
 import by.overpas.mauth.feature.accounts.add.handlers.OnAddMenuDismissHandler
 import by.overpas.mauth.feature.accounts.add.handlers.OnChooseImageClickHandler
@@ -13,6 +15,8 @@ import by.overpas.mauth.feature.accounts.add.handlers.OnImportClickHandler
 import by.overpas.mauth.feature.accounts.add.handlers.OnReadingChangeHandler
 import by.overpas.mauth.feature.accounts.add.handlers.OnScanClickHandler
 import by.overpas.mauth.feature.accounts.image.AccountImageStore
+import by.overpas.mauth.feature.accounts.image.AccountsImageComponent
+import by.overpas.mauth.feature.accounts.image.DefaultAccountsImageComponent
 import by.overpas.mauth.feature.accounts.image.handlers.FindAccountHandler
 import by.overpas.mauth.feature.accounts.image.handlers.OnChooseAnotherClickHandler
 import by.overpas.mauth.feature.accounts.image.handlers.OnImagePickedHandler
@@ -112,6 +116,12 @@ internal interface AccountsBindings {
 
     @Binds
     val DefaultAccountsComponent.Factory.bind: AccountsComponent.Factory
+
+    @Binds
+    val DefaultAccountsAddComponent.Factory.bind: AccountsAddComponent.Factory
+
+    @Binds
+    val DefaultAccountsImageComponent.Factory.bind: AccountsImageComponent.Factory
 
     @Binds
     @IntoMap

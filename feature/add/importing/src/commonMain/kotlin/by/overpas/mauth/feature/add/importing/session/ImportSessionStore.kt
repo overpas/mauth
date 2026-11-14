@@ -9,7 +9,7 @@ import com.arkivanov.mvikotlin.core.store.StoreFactory
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 
-internal object ImportSessionStore {
+object ImportSessionStore {
 
     internal val reducer: State.(Message) -> State = { message ->
         when (message) {
@@ -67,7 +67,7 @@ internal object ImportSessionStore {
         }
     }
 
-    internal sealed interface Intent {
+    sealed interface Intent {
 
         data class OnCodeRead(val text: String) : Intent
 
@@ -133,7 +133,7 @@ internal object ImportSessionStore {
         data object Cleared : Message
     }
 
-    internal sealed interface Label {
+    sealed interface Label {
 
         data object CloseScanner : Label
 
@@ -144,7 +144,7 @@ internal object ImportSessionStore {
         data class Imported(val count: Int) : Label
     }
 
-    internal data class State(
+    data class State(
         val batchId: Int? = null,
         val batchSize: Int = 0,
         val batches: Map<Int, List<GoogleMigrationAccount>> = emptyMap(),

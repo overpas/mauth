@@ -16,7 +16,6 @@ kotlin {
             implementation(libs.androidx.camera.core)
             implementation(libs.androidx.camera.lifecycle)
             implementation(libs.androidx.camera.view)
-            implementation(libs.androidx.lifecycle.runtime.compose)
             implementation(libs.zxing.core)
         }
         commonMain.dependencies {
@@ -25,10 +24,12 @@ kotlin {
             implementation(projects.core.platform)
             implementation(projects.core.strings)
 
+            implementation(libs.androidx.lifecycle.runtime.compose)
             implementation(libs.compose.components.resources)
             implementation(libs.compose.foundation)
             implementation(libs.compose.runtime)
             implementation(libs.compose.ui)
+            implementation(libs.decompose)
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.mvikotlin)
             implementation(libs.mvikotlin.extensions.coroutines)

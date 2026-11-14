@@ -101,8 +101,10 @@ Four parts, in one **unidirectional data flow (UDF)** loop: UI → component →
 - **Component** — the feature's Decompose entry point. It owns the stores, exposes one UI state, and
   takes the UI events. It is the only part with a platform lifecycle. No feature logic here, it
   belongs to Store. A component constructor takes only its `ComponentContext`, store factories,
-  navigators and dispatchers. A collaborator of any other type is feature logic that belongs in the
-  store or in one of its handlers.
+  shared stores, navigators and dispatchers. A collaborator of any other type is feature logic that
+  belongs in the store or in one of its handlers. A root child builder may split a screen into
+  sibling components. Siblings never hold references or callbacks to each other: they communicate
+  only through shared stores.
 - **Store** — one **MVI** unit: `Intent` in, `Message` to a reducer, `State` out, `Label` for
   one-shot effects, `Action` for work the store starts itself. An `IntentHandler` holds the logic of
   one intent, an `ActionHandler` the logic of one action; both are the only place where a store

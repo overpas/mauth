@@ -10,6 +10,7 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
+            implementation(projects.core.camera)
             implementation(projects.core.design)
             implementation(projects.core.uiTest)
             implementation(projects.feature.add.importing)

@@ -8,11 +8,17 @@ import by.overpas.mauth.core.otp.TotpConfig
 import by.overpas.mauth.core.platform.CameraAccessStatus
 import by.overpas.mauth.core.ui.test.ComposeUiTestBase
 import by.overpas.mauth.feature.add.importing.FakeCameraAccess
+import by.overpas.mauth.feature.add.importing.FakeImportAppDependencies
 import by.overpas.mauth.feature.add.importing.FakeImportNavigator
+import by.overpas.mauth.feature.add.importing.FakeImportRootDependencies
 import by.overpas.mauth.feature.add.importing.FakeOtpDb
-import by.overpas.mauth.feature.add.importing.ImportComponent
-import by.overpas.mauth.feature.add.importing.ImportComponentFactory
+import by.overpas.mauth.feature.add.importing.ImportScreenFactory
+import by.overpas.mauth.feature.add.importing.di.ImportGraph
+import com.arkivanov.decompose.DefaultComponentContext
+import com.arkivanov.essenty.lifecycle.Lifecycle
+import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import com.atiurin.ultron.core.compose.runUltronUiTest
+import dev.zacsweers.metro.createGraphFactory
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestCoroutineScheduler
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -33,18 +39,25 @@ class ImportUiTest : ComposeUiTestBase() {
     private val otpDb = FakeOtpDb()
     private val navigator = FakeImportNavigator()
     private val testDispatcher = UnconfinedTestDispatcher(TestCoroutineScheduler())
-    private val componentFactory = ImportComponentFactory(
-        dispatcher = testDispatcher,
-        otpDb = otpDb,
-        navigator = navigator,
+    private val screen = ImportScreenFactory(
+        createGraphFactory<ImportGraph.Factory>()
+            .create(
+                dependencies = FakeImportAppDependencies(
+                    mainDispatcher = testDispatcher,
+                    computationDispatcher = testDispatcher,
+                    otpDb = otpDb,
+                ),
+                rootDependencies = FakeImportRootDependencies(importNavigator = navigator),
+            ),
+    ).create(
+        DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)),
     )
-    private val component: ImportComponent = componentFactory.create()
 
     @Test
     fun pickTitleIsDisplayed() =
         runUltronUiTest {
             with(ImportPage) {
-                setContent(component)
+                setContent(screen)
 
                 assertPickTitleEquals("Import accounts")
             }
@@ -54,7 +67,7 @@ class ImportUiTest : ComposeUiTestBase() {
     fun pickNoteTellsThatNothingIsKept() =
         runUltronUiTest {
             with(ImportPage) {
-                setContent(component)
+                setContent(screen)
 
                 assertPickNoteEquals(
                     "Imports happen on this phone. mAuth reads the codes, and keeps no copy of " +
@@ -67,7 +80,7 @@ class ImportUiTest : ComposeUiTestBase() {
     fun pickOffersTheTwoOtherWays() =
         runUltronUiTest {
             with(ImportPage) {
-                setContent(component)
+                setContent(screen)
 
                 assertPickScanQrButtonTextEquals("Scan QR code")
                 assertPickEnterManuallyButtonTextEquals("Enter manually")
@@ -78,7 +91,7 @@ class ImportUiTest : ComposeUiTestBase() {
     fun closeButtonReportsToTheNavigator() =
         runUltronUiTest {
             with(ImportPage) {
-                setContent(component)
+                setContent(screen)
 
                 clickPickCloseButton()
                 waitUntil { navigator.closedCount == 1 }
@@ -91,7 +104,7 @@ class ImportUiTest : ComposeUiTestBase() {
     fun googleItemOpensTheSteps() =
         runUltronUiTest {
             with(ImportPage) {
-                setContent(component)
+                setContent(screen)
 
                 clickPickGoogleItem()
 
@@ -106,7 +119,7 @@ class ImportUiTest : ComposeUiTestBase() {
     fun stepsOfferToScanTheTransferCodes() =
         runUltronUiTest {
             with(ImportPage) {
-                setContent(component)
+                setContent(screen)
 
                 clickPickGoogleItem()
 
@@ -118,7 +131,7 @@ class ImportUiTest : ComposeUiTestBase() {
     fun backFromTheStepsReturnsToTheChoice() =
         runUltronUiTest {
             with(ImportPage) {
-                setContent(component)
+                setContent(screen)
                 clickPickGoogleItem()
 
                 clickStepsBackButton()
@@ -131,7 +144,7 @@ class ImportUiTest : ComposeUiTestBase() {
     fun scanButtonOpensTheScanner() =
         runUltronUiTest {
             with(ImportPage) {
-                setContent(component)
+                setContent(screen)
                 clickPickGoogleItem()
 
                 clickStepsScanButton()
@@ -144,7 +157,7 @@ class ImportUiTest : ComposeUiTestBase() {
     fun scannerHintIsDisplayed() =
         runUltronUiTest {
             with(ImportPage) {
-                setContent(component)
+                setContent(screen)
                 clickPickGoogleItem()
 
                 clickStepsScanButton()
@@ -159,7 +172,7 @@ class ImportUiTest : ComposeUiTestBase() {
     fun scannerShowsNoProgressBeforeTheFirstCode() =
         runUltronUiTest {
             with(ImportPage) {
-                setContent(component)
+                setContent(screen)
                 clickPickGoogleItem()
 
                 clickStepsScanButton()
@@ -172,12 +185,12 @@ class ImportUiTest : ComposeUiTestBase() {
     fun scannerShowsTheNoticeOfAReadCode() =
         runUltronUiTest {
             with(ImportPage) {
-                setContent(component)
+                setContent(screen)
                 clickPickGoogleItem()
                 clickStepsScanButton()
 
                 assertScannerNoticeEquals("The camera can't start. Close other apps that use it.")
-                component.onCodeRead(firstOfTwoText)
+                screen.scanner.onCodeRead(firstOfTwoText)
 
                 assertScannerNoticeEquals(
                     "Code 1 of 2 read: 2 accounts. Now show the next code in Google Authenticator.",
@@ -189,11 +202,11 @@ class ImportUiTest : ComposeUiTestBase() {
     fun scannerShowsTheProgressAfterTheFirstCode() =
         runUltronUiTest {
             with(ImportPage) {
-                setContent(component)
+                setContent(screen)
                 clickPickGoogleItem()
                 clickStepsScanButton()
 
-                component.onCodeRead(firstOfTwoText)
+                screen.scanner.onCodeRead(firstOfTwoText)
 
                 assertScannerProgressTitleEquals("1 of 2 codes read")
             }
@@ -203,11 +216,11 @@ class ImportUiTest : ComposeUiTestBase() {
     fun scannerShowsTheAccountsFoundSoFar() =
         runUltronUiTest {
             with(ImportPage) {
-                setContent(component)
+                setContent(screen)
                 clickPickGoogleItem()
                 clickStepsScanButton()
 
-                component.onCodeRead(firstOfTwoText)
+                screen.scanner.onCodeRead(firstOfTwoText)
 
                 assertScannerProgressAccountsEquals("2 accounts so far")
             }
@@ -217,12 +230,12 @@ class ImportUiTest : ComposeUiTestBase() {
     fun scannerWarnsAboutOtherText() =
         runUltronUiTest {
             with(ImportPage) {
-                setContent(component)
+                setContent(screen)
                 clickPickGoogleItem()
                 clickStepsScanButton()
 
                 assertScannerNoticeEquals("The camera can't start. Close other apps that use it.")
-                component.onCodeRead("hello")
+                screen.scanner.onCodeRead("hello")
 
                 assertScannerNoticeEquals(
                     "This is not a transfer code. " +
@@ -235,7 +248,7 @@ class ImportUiTest : ComposeUiTestBase() {
     fun closeWithNoCodeReadReturnsToTheSteps() =
         runUltronUiTest {
             with(ImportPage) {
-                setContent(component)
+                setContent(screen)
                 clickPickGoogleItem()
                 clickStepsScanButton()
 
@@ -249,10 +262,10 @@ class ImportUiTest : ComposeUiTestBase() {
     fun closeWithACodeMissingShowsTheSheet() =
         runUltronUiTest {
             with(ImportPage) {
-                setContent(component)
+                setContent(screen)
                 clickPickGoogleItem()
                 clickStepsScanButton()
-                component.onCodeRead(firstOfTwoText)
+                screen.scanner.onCodeRead(firstOfTwoText)
 
                 clickScannerStopButton()
 
@@ -264,10 +277,10 @@ class ImportUiTest : ComposeUiTestBase() {
     fun sheetTellsWhichCodeIsMissing() =
         runUltronUiTest {
             with(ImportPage) {
-                setContent(component)
+                setContent(screen)
                 clickPickGoogleItem()
                 clickStepsScanButton()
-                component.onCodeRead(firstOfTwoText)
+                screen.scanner.onCodeRead(firstOfTwoText)
 
                 clickScannerStopButton()
 
@@ -282,10 +295,10 @@ class ImportUiTest : ComposeUiTestBase() {
     fun sheetOffersThreeWaysOut() =
         runUltronUiTest {
             with(ImportPage) {
-                setContent(component)
+                setContent(screen)
                 clickPickGoogleItem()
                 clickStepsScanButton()
-                component.onCodeRead(firstOfTwoText)
+                screen.scanner.onCodeRead(firstOfTwoText)
 
                 clickScannerStopButton()
 
@@ -299,10 +312,10 @@ class ImportUiTest : ComposeUiTestBase() {
     fun scanTheMissingCodeClosesTheSheet() =
         runUltronUiTest {
             with(ImportPage) {
-                setContent(component)
+                setContent(screen)
                 clickPickGoogleItem()
                 clickStepsScanButton()
-                component.onCodeRead(firstOfTwoText)
+                screen.scanner.onCodeRead(firstOfTwoText)
                 clickScannerStopButton()
 
                 clickMissingScanButton()
@@ -315,10 +328,10 @@ class ImportUiTest : ComposeUiTestBase() {
     fun cancelImportReportsToTheNavigator() =
         runUltronUiTest {
             with(ImportPage) {
-                setContent(component)
+                setContent(screen)
                 clickPickGoogleItem()
                 clickStepsScanButton()
-                component.onCodeRead(firstOfTwoText)
+                screen.scanner.onCodeRead(firstOfTwoText)
                 clickScannerStopButton()
 
                 clickMissingCancelButton()
@@ -332,10 +345,10 @@ class ImportUiTest : ComposeUiTestBase() {
     fun reviewOfTheFoundCodesOpensTheReview() =
         runUltronUiTest {
             with(ImportPage) {
-                setContent(component)
+                setContent(screen)
                 clickPickGoogleItem()
                 clickStepsScanButton()
-                component.onCodeRead(firstOfTwoText)
+                screen.scanner.onCodeRead(firstOfTwoText)
                 clickScannerStopButton()
 
                 clickMissingReviewButton()
@@ -348,11 +361,11 @@ class ImportUiTest : ComposeUiTestBase() {
     fun lastCodeOpensTheReview() =
         runUltronUiTest {
             with(ImportPage) {
-                setContent(component)
+                setContent(screen)
                 clickPickGoogleItem()
                 clickStepsScanButton()
 
-                component.onCodeRead(singleText)
+                screen.scanner.onCodeRead(singleText)
 
                 assertReviewHeadingEquals("4 accounts found in Google Authenticator")
             }
@@ -362,11 +375,11 @@ class ImportUiTest : ComposeUiTestBase() {
     fun reviewShowsHowManyAccountsAreTicked() =
         runUltronUiTest {
             with(ImportPage) {
-                setContent(component)
+                setContent(screen)
                 clickPickGoogleItem()
                 clickStepsScanButton()
 
-                component.onCodeRead(singleText)
+                screen.scanner.onCodeRead(singleText)
 
                 assertReviewTickedLineEquals("3 of 3 new accounts ticked")
             }
@@ -376,11 +389,11 @@ class ImportUiTest : ComposeUiTestBase() {
     fun reviewOffersToUntickAll() =
         runUltronUiTest {
             with(ImportPage) {
-                setContent(component)
+                setContent(screen)
                 clickPickGoogleItem()
                 clickStepsScanButton()
 
-                component.onCodeRead(singleText)
+                screen.scanner.onCodeRead(singleText)
 
                 assertReviewTickAllButtonTextEquals("Untick all")
             }
@@ -390,11 +403,11 @@ class ImportUiTest : ComposeUiTestBase() {
     fun reviewListsTheAccountsThatCannotBeImported() =
         runUltronUiTest {
             with(ImportPage) {
-                setContent(component)
+                setContent(screen)
                 clickPickGoogleItem()
                 clickStepsScanButton()
 
-                component.onCodeRead(singleText)
+                screen.scanner.onCodeRead(singleText)
 
                 assertReviewUnsupportedItemExists(0)
             }
@@ -404,11 +417,11 @@ class ImportUiTest : ComposeUiTestBase() {
     fun importButtonNamesTheTickedAccounts() =
         runUltronUiTest {
             with(ImportPage) {
-                setContent(component)
+                setContent(screen)
                 clickPickGoogleItem()
                 clickStepsScanButton()
 
-                component.onCodeRead(singleText)
+                screen.scanner.onCodeRead(singleText)
 
                 assertReviewImportButtonTextEquals("Import 3 accounts")
             }
@@ -418,10 +431,10 @@ class ImportUiTest : ComposeUiTestBase() {
     fun clickOnARowUnticksIt() =
         runUltronUiTest {
             with(ImportPage) {
-                setContent(component)
+                setContent(screen)
                 clickPickGoogleItem()
                 clickStepsScanButton()
-                component.onCodeRead(singleText)
+                screen.scanner.onCodeRead(singleText)
 
                 clickReviewItem(0)
 
@@ -433,10 +446,10 @@ class ImportUiTest : ComposeUiTestBase() {
     fun importButtonIsDisabledWithoutATick() =
         runUltronUiTest {
             with(ImportPage) {
-                setContent(component)
+                setContent(screen)
                 clickPickGoogleItem()
                 clickStepsScanButton()
-                component.onCodeRead(singleText)
+                screen.scanner.onCodeRead(singleText)
 
                 clickReviewTickAllButton()
 
@@ -448,10 +461,10 @@ class ImportUiTest : ComposeUiTestBase() {
     fun hintAsksForATickWithoutATick() =
         runUltronUiTest {
             with(ImportPage) {
-                setContent(component)
+                setContent(screen)
                 clickPickGoogleItem()
                 clickStepsScanButton()
-                component.onCodeRead(singleText)
+                screen.scanner.onCodeRead(singleText)
 
                 clickReviewTickAllButton()
 
@@ -463,10 +476,10 @@ class ImportUiTest : ComposeUiTestBase() {
     fun importButtonReportsTheCountToTheNavigator() =
         runUltronUiTest {
             with(ImportPage) {
-                setContent(component)
+                setContent(screen)
                 clickPickGoogleItem()
                 clickStepsScanButton()
-                component.onCodeRead(singleText)
+                screen.scanner.onCodeRead(singleText)
 
                 clickReviewImportButton()
                 waitUntil { navigator.importedCounts.isNotEmpty() }
@@ -480,10 +493,10 @@ class ImportUiTest : ComposeUiTestBase() {
         runUltronUiTest {
             otpDb.rejectInserts()
             with(ImportPage) {
-                setContent(component)
+                setContent(screen)
                 clickPickGoogleItem()
                 clickStepsScanButton()
-                component.onCodeRead(singleText)
+                screen.scanner.onCodeRead(singleText)
 
                 clickReviewImportButton()
 
@@ -495,10 +508,10 @@ class ImportUiTest : ComposeUiTestBase() {
     fun backFromTheReviewReturnsToTheSteps() =
         runUltronUiTest {
             with(ImportPage) {
-                setContent(component)
+                setContent(screen)
                 clickPickGoogleItem()
                 clickStepsScanButton()
-                component.onCodeRead(singleText)
+                screen.scanner.onCodeRead(singleText)
 
                 clickReviewBackButton()
 
@@ -510,10 +523,10 @@ class ImportUiTest : ComposeUiTestBase() {
     fun stopAfterReturningFromTheReviewOpensTheReview() =
         runUltronUiTest {
             with(ImportPage) {
-                setContent(component)
+                setContent(screen)
                 clickPickGoogleItem()
                 clickStepsScanButton()
-                component.onCodeRead(singleText)
+                screen.scanner.onCodeRead(singleText)
                 clickReviewBackButton()
                 clickStepsScanButton()
 
@@ -527,7 +540,7 @@ class ImportUiTest : ComposeUiTestBase() {
     fun scanQrButtonReportsToTheNavigator() =
         runUltronUiTest {
             with(ImportPage) {
-                setContent(component)
+                setContent(screen)
 
                 clickPickScanQrButton()
                 waitUntil { navigator.navigatedToScanCount == 1 }
@@ -540,7 +553,7 @@ class ImportUiTest : ComposeUiTestBase() {
     fun enterManuallyButtonReportsToTheNavigator() =
         runUltronUiTest {
             with(ImportPage) {
-                setContent(component)
+                setContent(screen)
 
                 clickPickEnterManuallyButton()
                 waitUntil { navigator.navigatedToAddManuallyCount == 1 }
@@ -552,11 +565,24 @@ class ImportUiTest : ComposeUiTestBase() {
     @Test
     fun scanButtonAsksForCameraAccessFirst() =
         runUltronUiTest {
-            val notAskedComponent = componentFactory.create(
-                FakeCameraAccess(currentStatus = CameraAccessStatus.NotAsked),
+            val notAskedScreen = ImportScreenFactory(
+                createGraphFactory<ImportGraph.Factory>()
+                    .create(
+                        dependencies = FakeImportAppDependencies(
+                            mainDispatcher = testDispatcher,
+                            computationDispatcher = testDispatcher,
+                            otpDb = otpDb,
+                            cameraAccess = FakeCameraAccess(
+                                currentStatus = CameraAccessStatus.NotAsked,
+                            ),
+                        ),
+                        rootDependencies = FakeImportRootDependencies(importNavigator = navigator),
+                    ),
+            ).create(
+                DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)),
             )
             with(ImportPage) {
-                setContent(notAskedComponent)
+                setContent(notAskedScreen)
                 clickPickGoogleItem()
 
                 clickStepsScanButton()
@@ -569,9 +595,22 @@ class ImportUiTest : ComposeUiTestBase() {
     fun useTheCameraMarksTheCameraAsAsked() =
         runUltronUiTest {
             val cameraAccess = FakeCameraAccess(currentStatus = CameraAccessStatus.NotAsked)
-            val notAskedComponent = componentFactory.create(cameraAccess)
+            val notAskedScreen = ImportScreenFactory(
+                createGraphFactory<ImportGraph.Factory>()
+                    .create(
+                        dependencies = FakeImportAppDependencies(
+                            mainDispatcher = testDispatcher,
+                            computationDispatcher = testDispatcher,
+                            otpDb = otpDb,
+                            cameraAccess = cameraAccess,
+                        ),
+                        rootDependencies = FakeImportRootDependencies(importNavigator = navigator),
+                    ),
+            ).create(
+                DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)),
+            )
             with(ImportPage) {
-                setContent(notAskedComponent)
+                setContent(notAskedScreen)
                 clickPickGoogleItem()
                 clickStepsScanButton()
 
@@ -585,11 +624,24 @@ class ImportUiTest : ComposeUiTestBase() {
     @Test
     fun cameraOffSheetOffersManualEntry() =
         runUltronUiTest {
-            val deniedComponent = componentFactory.create(
-                FakeCameraAccess(currentStatus = CameraAccessStatus.Denied),
+            val deniedScreen = ImportScreenFactory(
+                createGraphFactory<ImportGraph.Factory>()
+                    .create(
+                        dependencies = FakeImportAppDependencies(
+                            mainDispatcher = testDispatcher,
+                            computationDispatcher = testDispatcher,
+                            otpDb = otpDb,
+                            cameraAccess = FakeCameraAccess(
+                                currentStatus = CameraAccessStatus.Denied,
+                            ),
+                        ),
+                        rootDependencies = FakeImportRootDependencies(importNavigator = navigator),
+                    ),
+            ).create(
+                DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)),
             )
             with(ImportPage) {
-                setContent(deniedComponent)
+                setContent(deniedScreen)
                 clickPickGoogleItem()
                 clickStepsScanButton()
 
@@ -618,11 +670,11 @@ class ImportUiTest : ComposeUiTestBase() {
                 ),
             )
             with(ImportPage) {
-                setContent(component)
+                setContent(screen)
                 clickPickGoogleItem()
                 clickStepsScanButton()
 
-                component.onCodeRead(singleText)
+                screen.scanner.onCodeRead(singleText)
 
                 assertReviewSkippedItemExists(0)
             }

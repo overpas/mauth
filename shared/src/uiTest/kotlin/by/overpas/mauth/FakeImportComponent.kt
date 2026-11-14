@@ -42,46 +42,6 @@ internal class FakeImportComponent(private val navigator: ImportNavigator) : Imp
     override fun onScanTransferCodesClick() =
         Unit
 
-    override fun onCameraAccessStepDismiss() =
-        Unit
-
-    override fun onUseCameraClick() =
-        Unit
-
-    override fun onCameraAccessResult(isGranted: Boolean) =
-        Unit
-
-    override fun onOpenSettingsClick() =
-        Unit
-
-    override fun onCameraOffManualClick() =
-        Unit
-
-    override fun onCodeRead(text: String) =
-        Unit
-
-    override fun onTorchClick() =
-        Unit
-
-    override fun onTorchAvailabilityChange(isAvailable: Boolean) =
-        Unit
-
-    override fun onCameraError() =
-        Unit
-
-    override fun onStopScanningClick() =
-        Unit
-
-    override fun onScanMissingClick() =
-        Unit
-
-    override fun onReviewFoundClick() =
-        Unit
-
-    override fun onCancelClick() {
-        navigator.close()
-    }
-
     override fun onTickClick(key: Int) =
         Unit
 

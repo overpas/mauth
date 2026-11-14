@@ -7,4 +7,5 @@ data class ImportScannerState(
     val readMarks: List<Boolean> = emptyList(),
     val accountsFound: Int = 0,
     val missingNumbers: List<Int> = emptyList(),
+    val isMissingCodesShown: Boolean = false,
 )

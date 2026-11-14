@@ -1,7 +1,13 @@
 package by.overpas.mauth.feature.accounts.di
 
 import by.overpas.mauth.core.camera.access.CameraAccessBindings
+import by.overpas.mauth.core.camera.access.CameraAccessComponent
+import by.overpas.mauth.core.camera.access.CameraAccessStoreFactory
 import by.overpas.mauth.feature.accounts.AccountsComponent
+import by.overpas.mauth.feature.accounts.add.AccountsAddComponent
+import by.overpas.mauth.feature.accounts.image.AccountImageStoreFactory
+import by.overpas.mauth.feature.accounts.image.AccountsImageComponent
+import by.overpas.mauth.feature.accounts.notification.AccountNotificationStoreFactory
 import dev.zacsweers.metro.DependencyGraph
 import dev.zacsweers.metro.Includes
 
@@ -12,6 +18,18 @@ import dev.zacsweers.metro.Includes
 interface AccountsGraph {
 
     val componentFactory: AccountsComponent.Factory
+
+    val addFactory: AccountsAddComponent.Factory
+
+    val imageFactory: AccountsImageComponent.Factory
+
+    val cameraAccessFactory: CameraAccessComponent.Factory
+
+    val cameraAccessStoreFactory: CameraAccessStoreFactory
+
+    val imageStoreFactory: AccountImageStoreFactory
+
+    val notificationStoreFactory: AccountNotificationStoreFactory
 
     @DependencyGraph.Factory
     fun interface Factory {

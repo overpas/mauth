@@ -3,8 +3,11 @@ package by.overpas.mauth.feature.add.importing.ui.missing
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import by.overpas.mauth.core.design.theme.Dimens
 import by.overpas.mauth.core.design.ui.CodeProgress
 import by.overpas.mauth.core.design.ui.FlatbirdButton
@@ -20,10 +23,33 @@ import by.overpas.mauth.core.strings.import_missing_review_label
 import by.overpas.mauth.core.strings.import_missing_scan_label
 import by.overpas.mauth.core.strings.import_missing_title
 import by.overpas.mauth.core.strings.import_scanner_progress_title
+import by.overpas.mauth.feature.add.importing.ImportScannerComponent
 import by.overpas.mauth.feature.add.importing.ImportScannerState
 import by.overpas.mauth.feature.add.importing.ui.ImportTags
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+
+@Composable
+fun ImportMissingCodesUi(
+    component: ImportScannerComponent,
+    modifier: Modifier = Modifier,
+) {
+    val state by component.state.collectAsStateWithLifecycle()
+    val actions = remember(component) {
+        MissingCodesActions(
+            onScanClick = component::onScanMissingClick,
+            onReviewClick = component::onReviewFoundClick,
+            onCancelClick = component::onCancelClick,
+        )
+    }
+    if (state.isMissingCodesShown) {
+        MissingCodesSheet(
+            scanner = state,
+            actions = actions,
+            modifier = modifier,
+        )
+    }
+}
 
 @Composable
 internal fun MissingCodesSheet(

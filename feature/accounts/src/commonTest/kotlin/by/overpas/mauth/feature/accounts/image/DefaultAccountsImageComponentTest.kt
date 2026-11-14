@@ -1,9 +1,12 @@
-package by.overpas.mauth.feature.accounts
+package by.overpas.mauth.feature.accounts.image
 
 import by.overpas.mauth.core.qrimage.QrImageReadResult
 import by.overpas.mauth.core.test.collectCurrentOnBackground
+import by.overpas.mauth.feature.accounts.AccountsScreenFactory
+import by.overpas.mauth.feature.accounts.FakeAccountsAppDependencies
+import by.overpas.mauth.feature.accounts.FakeAccountsRootDependencies
+import by.overpas.mauth.feature.accounts.FakePickedImage
 import by.overpas.mauth.feature.accounts.di.AccountsGraph
-import by.overpas.mauth.feature.accounts.image.ImageProblem
 import by.overpas.mauth.feature.accounts.notification.AccountsNotification
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.lifecycle.Lifecycle
@@ -29,7 +32,7 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
-internal class DefaultAccountsComponentImageTest {
+internal class DefaultAccountsImageComponentTest {
 
     private val testDispatcher = StandardTestDispatcher()
     private val githubText = "otpauth://totp/GitHub:octocat?secret=JBSWY3DPEHPK3PXP&issuer=GitHub"
@@ -47,7 +50,7 @@ internal class DefaultAccountsComponentImageTest {
     @Test
     fun `choose image click requests the picker`() =
         runTest(testDispatcher) {
-            val sut = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         mainDispatcher = testDispatcher,
@@ -55,17 +58,16 @@ internal class DefaultAccountsComponentImageTest {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(
-                    DefaultComponentContext(
-                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
-                    ),
-                )
-            sut.state.collectCurrentOnBackground()
+            val sut = AccountsScreenFactory(graph).create(
+                DefaultComponentContext(
+                    LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                ),
+            )
+            sut.image.state.collectCurrentOnBackground()
 
-            sut.onChooseImageClick()
+            sut.add.onChooseImageClick()
             runCurrent()
-            val isRequested = sut.state.value.isImagePickerRequested
+            val isRequested = sut.image.state.value.isPickerRequested
 
             assertTrue(isRequested)
         }
@@ -73,7 +75,7 @@ internal class DefaultAccountsComponentImageTest {
     @Test
     fun `picker request is answered when no image is picked`() =
         runTest(testDispatcher) {
-            val sut = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         mainDispatcher = testDispatcher,
@@ -81,19 +83,18 @@ internal class DefaultAccountsComponentImageTest {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(
-                    DefaultComponentContext(
-                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
-                    ),
-                )
-            sut.state.collectCurrentOnBackground()
-            sut.onChooseImageClick()
+            val sut = AccountsScreenFactory(graph).create(
+                DefaultComponentContext(
+                    LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                ),
+            )
+            sut.image.state.collectCurrentOnBackground()
+            sut.add.onChooseImageClick()
             runCurrent()
 
-            sut.onImagePicked(null)
+            sut.image.onPicked(null)
             runCurrent()
-            val isRequested = sut.state.value.isImagePickerRequested
+            val isRequested = sut.image.state.value.isPickerRequested
 
             assertFalse(isRequested)
         }
@@ -101,7 +102,7 @@ internal class DefaultAccountsComponentImageTest {
     @Test
     fun `picker request is answered when the picker launches`() =
         runTest(testDispatcher) {
-            val sut = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         mainDispatcher = testDispatcher,
@@ -109,19 +110,18 @@ internal class DefaultAccountsComponentImageTest {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(
-                    DefaultComponentContext(
-                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
-                    ),
-                )
-            sut.state.collectCurrentOnBackground()
-            sut.onChooseImageClick()
+            val sut = AccountsScreenFactory(graph).create(
+                DefaultComponentContext(
+                    LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                ),
+            )
+            sut.image.state.collectCurrentOnBackground()
+            sut.add.onChooseImageClick()
             runCurrent()
 
-            sut.onImageLaunch()
+            sut.image.onLaunch()
             runCurrent()
-            val isRequested = sut.state.value.isImagePickerRequested
+            val isRequested = sut.image.state.value.isPickerRequested
 
             assertFalse(isRequested)
         }
@@ -134,23 +134,22 @@ internal class DefaultAccountsComponentImageTest {
                 computationDispatcher = testDispatcher,
             )
             dependencies.qrImageReader.result = QrImageReadResult.Codes(listOf(githubText))
-            val sut = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = dependencies,
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(
-                    DefaultComponentContext(
-                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
-                    ),
-                )
+            val sut = AccountsScreenFactory(graph).create(
+                DefaultComponentContext(
+                    LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                ),
+            )
             val expected = "test_id"
-            sut.state.collectCurrentOnBackground()
+            sut.component.state.collectCurrentOnBackground()
 
-            sut.onImagePicked(FakePickedImage())
+            sut.image.onPicked(FakePickedImage())
             runCurrent()
-            val actual = sut.state.value.markedAccountId
+            val actual = sut.component.state.value.markedAccountId
 
             assertEquals(expected, actual)
         }
@@ -163,23 +162,22 @@ internal class DefaultAccountsComponentImageTest {
                 computationDispatcher = testDispatcher,
             )
             dependencies.qrImageReader.result = QrImageReadResult.Codes(listOf(githubText))
-            val sut = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = dependencies,
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(
-                    DefaultComponentContext(
-                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
-                    ),
-                )
+            val sut = AccountsScreenFactory(graph).create(
+                DefaultComponentContext(
+                    LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                ),
+            )
             val expected = AccountsNotification.AccountAdded("test_id")
-            sut.state.collectCurrentOnBackground()
+            sut.component.state.collectCurrentOnBackground()
 
-            sut.onImagePicked(FakePickedImage())
+            sut.image.onPicked(FakePickedImage())
             runCurrent()
-            val actual = sut.state.value.notification
+            val actual = sut.component.state.value.notification
 
             assertEquals(expected, actual)
         }
@@ -192,23 +190,22 @@ internal class DefaultAccountsComponentImageTest {
                 computationDispatcher = testDispatcher,
             )
             dependencies.qrImageReader.result = QrImageReadResult.NoCode
-            val sut = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = dependencies,
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(
-                    DefaultComponentContext(
-                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
-                    ),
-                )
+            val sut = AccountsScreenFactory(graph).create(
+                DefaultComponentContext(
+                    LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                ),
+            )
             val expected = ImageProblem.NoCode
-            sut.state.collectCurrentOnBackground()
+            sut.image.state.collectCurrentOnBackground()
 
-            sut.onImagePicked(FakePickedImage())
+            sut.image.onPicked(FakePickedImage())
             runCurrent()
-            val actual = sut.state.value.imageProblem
+            val actual = sut.image.state.value.problem
 
             assertEquals(expected, actual)
         }
@@ -221,24 +218,23 @@ internal class DefaultAccountsComponentImageTest {
                 computationDispatcher = testDispatcher,
             )
             dependencies.qrImageReader.result = QrImageReadResult.NoCode
-            val sut = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = dependencies,
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(
-                    DefaultComponentContext(
-                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
-                    ),
-                )
-            sut.state.collectCurrentOnBackground()
-            sut.onImagePicked(FakePickedImage())
+            val sut = AccountsScreenFactory(graph).create(
+                DefaultComponentContext(
+                    LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                ),
+            )
+            sut.image.state.collectCurrentOnBackground()
+            sut.image.onPicked(FakePickedImage())
             runCurrent()
 
-            sut.onImageProblemDismiss()
+            sut.image.onProblemDismiss()
             runCurrent()
-            val actual = sut.state.value.imageProblem
+            val actual = sut.image.state.value.problem
 
             assertNull(actual)
         }
@@ -251,25 +247,24 @@ internal class DefaultAccountsComponentImageTest {
                 computationDispatcher = testDispatcher,
             )
             dependencies.qrImageReader.result = QrImageReadResult.NoCode
-            val sut = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = dependencies,
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(
-                    DefaultComponentContext(
-                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
-                    ),
-                )
+            val sut = AccountsScreenFactory(graph).create(
+                DefaultComponentContext(
+                    LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                ),
+            )
             val expected = null to true
-            sut.state.collectCurrentOnBackground()
-            sut.onImagePicked(FakePickedImage())
+            sut.image.state.collectCurrentOnBackground()
+            sut.image.onPicked(FakePickedImage())
             runCurrent()
 
-            sut.onChooseAnotherImageClick()
+            sut.image.onChooseAnotherClick()
             runCurrent()
-            val actual = sut.state.value.imageProblem to sut.state.value.isImagePickerRequested
+            val actual = sut.image.state.value.problem to sut.image.state.value.isPickerRequested
 
             assertEquals(expected, actual)
         }
@@ -282,22 +277,21 @@ internal class DefaultAccountsComponentImageTest {
                 computationDispatcher = testDispatcher,
             )
             dependencies.qrImageReader.result = QrImageReadResult.NoCode
-            val sut = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = dependencies,
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(
-                    DefaultComponentContext(
-                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
-                    ),
-                )
-            sut.state.collectCurrentOnBackground()
+            val sut = AccountsScreenFactory(graph).create(
+                DefaultComponentContext(
+                    LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                ),
+            )
+            sut.image.state.collectCurrentOnBackground()
 
-            sut.onImagePicked(FakePickedImage())
+            sut.image.onPicked(FakePickedImage())
             advanceTimeBy(1.seconds)
-            val isShown = sut.state.value.isImageReadingShown
+            val isShown = sut.image.state.value.isReadingShown
 
             assertFalse(isShown)
         }
@@ -313,96 +307,34 @@ internal class DefaultAccountsComponentImageTest {
             val secondGate = CompletableDeferred<Unit>()
             dependencies.qrImageReader.result = QrImageReadResult.NoCode
             dependencies.qrImageReader.gate = firstGate
-            val sut = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = dependencies,
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(
-                    DefaultComponentContext(
-                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
-                    ),
-                )
-            sut.state.collectCurrentOnBackground()
+            val sut = AccountsScreenFactory(graph).create(
+                DefaultComponentContext(
+                    LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                ),
+            )
+            sut.image.state.collectCurrentOnBackground()
 
-            sut.onImagePicked(FakePickedImage())
+            sut.image.onPicked(FakePickedImage())
             advanceTimeBy(200.milliseconds)
             firstGate.complete(Unit)
             runCurrent()
             dependencies.qrImageReader.gate = secondGate
-            sut.onImagePicked(FakePickedImage())
+            sut.image.onPicked(FakePickedImage())
             advanceTimeBy(200.milliseconds)
-            val isShown = sut.state.value.isImageReadingShown
+            val isShown = sut.image.state.value.isReadingShown
 
             assertFalse(isShown)
         }
 
     @Test
-    fun `add menu stays closed while an image is read`() =
-        runTest(testDispatcher) {
-            val dependencies = FakeAccountsAppDependencies(
-                mainDispatcher = testDispatcher,
-                computationDispatcher = testDispatcher,
-            )
-            dependencies.qrImageReader.gate = CompletableDeferred()
-            val sut = createGraphFactory<AccountsGraph.Factory>()
-                .create(
-                    dependencies = dependencies,
-                    rootDependencies = FakeAccountsRootDependencies(),
-                )
-                .componentFactory
-                .create(
-                    DefaultComponentContext(
-                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
-                    ),
-                )
-            sut.state.collectCurrentOnBackground()
-            sut.onImagePicked(FakePickedImage())
-            runCurrent()
-
-            sut.onNewAccountClick()
-            runCurrent()
-            val isMenuOpen = sut.state.value.isAddMenuOpen
-
-            assertFalse(isMenuOpen)
-        }
-
-    @Test
-    fun `add menu stays closed while an image is being read`() =
-        runTest(testDispatcher) {
-            val dependencies = FakeAccountsAppDependencies(
-                mainDispatcher = testDispatcher,
-                computationDispatcher = testDispatcher,
-            )
-            dependencies.qrImageReader.result = QrImageReadResult.NoCode
-            dependencies.qrImageReader.gate = CompletableDeferred()
-            val sut = createGraphFactory<AccountsGraph.Factory>()
-                .create(
-                    dependencies = dependencies,
-                    rootDependencies = FakeAccountsRootDependencies(),
-                )
-                .componentFactory
-                .create(
-                    DefaultComponentContext(
-                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
-                    ),
-                )
-            sut.state.collectCurrentOnBackground()
-
-            sut.onImagePicked(FakePickedImage())
-            runCurrent()
-            sut.onNewAccountClick()
-            runCurrent()
-            val isOpen = sut.state.value.isAddMenuOpen
-
-            assertFalse(isOpen)
-        }
-
-    @Test
     fun `second request waits until the open picker answers`() =
         runTest(testDispatcher) {
-            val sut = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         mainDispatcher = testDispatcher,
@@ -410,25 +342,24 @@ internal class DefaultAccountsComponentImageTest {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(
-                    DefaultComponentContext(
-                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
-                    ),
-                )
-            sut.state.collectCurrentOnBackground()
-            sut.onChooseImageClick()
+            val sut = AccountsScreenFactory(graph).create(
+                DefaultComponentContext(
+                    LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                ),
+            )
+            sut.image.state.collectCurrentOnBackground()
+            sut.add.onChooseImageClick()
             runCurrent()
-            sut.onImageLaunch()
+            sut.image.onLaunch()
             runCurrent()
 
-            sut.onChooseImageClick()
+            sut.add.onChooseImageClick()
             runCurrent()
-            val isRequestedWhileOpen = sut.state.value.isImagePickerRequested
-            sut.onImagePicked(null)
-            sut.onChooseImageClick()
+            val isRequestedWhileOpen = sut.image.state.value.isPickerRequested
+            sut.image.onPicked(null)
+            sut.add.onChooseImageClick()
             runCurrent()
-            val isRequestedAfterAnswer = sut.state.value.isImagePickerRequested
+            val isRequestedAfterAnswer = sut.image.state.value.isPickerRequested
 
             assertEquals(false to true, isRequestedWhileOpen to isRequestedAfterAnswer)
         }

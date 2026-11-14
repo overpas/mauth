@@ -1,8 +1,12 @@
 package by.overpas.mauth
 
+import by.overpas.mauth.core.camera.access.CameraAccessComponent
 import by.overpas.mauth.di.RootScope
 import by.overpas.mauth.feature.accounts.AccountsComponent
+import by.overpas.mauth.feature.accounts.add.AccountsAddComponent
+import by.overpas.mauth.feature.accounts.image.AccountsImageComponent
 import by.overpas.mauth.feature.add.importing.ImportComponent
+import by.overpas.mauth.feature.add.importing.ImportScannerComponent
 import by.overpas.mauth.feature.add.manual.AddManualComponent
 import by.overpas.mauth.feature.add.scan.ScanComponent
 import com.arkivanov.decompose.ComponentContext
@@ -19,13 +23,22 @@ interface RootComponent {
 
     sealed interface Child {
 
-        class Accounts(val component: AccountsComponent) : Child
+        class Accounts(
+            val component: AccountsComponent,
+            val add: AccountsAddComponent,
+            val image: AccountsImageComponent,
+            val cameraAccess: CameraAccessComponent,
+        ) : Child
 
         class AddManual(val component: AddManualComponent) : Child
 
         class Scan(val component: ScanComponent) : Child
 
-        class Import(val component: ImportComponent) : Child
+        class Import(
+            val component: ImportComponent,
+            val scanner: ImportScannerComponent,
+            val cameraAccess: CameraAccessComponent,
+        ) : Child
     }
 }
 

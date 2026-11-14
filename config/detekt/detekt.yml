@@ -75,6 +75,10 @@ overpas-architecture:
   NonInjectedDependency:
     active: true
     providerAnnotations: ['Provides', 'Binds']
+  WeightedComplexity:
+    active: true
+    testClassLimit: 600
+    testSourcePatterns: ['**/src/*Test/**', '**/src/test/**', '**/ui-test/**', '**/core/test/**']
 
 overpas-compose:
   AnimatedContentTargetIgnored:

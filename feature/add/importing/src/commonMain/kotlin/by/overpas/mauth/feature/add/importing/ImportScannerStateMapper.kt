@@ -12,4 +12,5 @@ internal fun ImportSessionStore.State.toScannerState(): ImportScannerState =
         missingNumbers = (0..<batchSize)
             .filter { index -> index !in batches }
             .map { index -> index + 1 },
+        isMissingCodesShown = isMissingCodesShown,
     )

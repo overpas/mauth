@@ -3,7 +3,9 @@ package by.overpas.mauth.feature.add.importing.di
 import by.overpas.mauth.core.arch.mvi.ActionHandler
 import by.overpas.mauth.core.arch.mvi.IntentHandler
 import by.overpas.mauth.feature.add.importing.DefaultImportComponent
+import by.overpas.mauth.feature.add.importing.DefaultImportScannerComponent
 import by.overpas.mauth.feature.add.importing.ImportComponent
+import by.overpas.mauth.feature.add.importing.ImportScannerComponent
 import by.overpas.mauth.feature.add.importing.session.ImportSessionStore.Action
 import by.overpas.mauth.feature.add.importing.session.ImportSessionStore.Intent
 import by.overpas.mauth.feature.add.importing.session.ImportSessionStore.Label
@@ -36,6 +38,9 @@ internal interface ImportBindings {
 
     @Binds
     val DefaultImportComponent.Factory.bind: ImportComponent.Factory
+
+    @Binds
+    val DefaultImportScannerComponent.Factory.bind: ImportScannerComponent.Factory
 
     @Binds
     @IntoMap

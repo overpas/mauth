@@ -2,7 +2,7 @@ package by.overpas.mauth.feature.accounts.image
 
 import com.arkivanov.mvikotlin.core.store.Store
 
-internal fun interface AccountImageStoreFactory {
+fun interface AccountImageStoreFactory {
 
     fun create(
         autoInit: Boolean,

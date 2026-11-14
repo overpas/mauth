@@ -15,7 +15,11 @@ import androidx.compose.ui.test.performKeyInput
 import by.overpas.mauth.core.design.theme.FlatbirdTheme
 import by.overpas.mauth.core.ui.test.CAMERA_READ_TIMEOUT_MILLIS
 import by.overpas.mauth.core.ui.test.textIsNotEmpty
-import by.overpas.mauth.feature.accounts.AccountsComponent
+import by.overpas.mauth.feature.accounts.ui.add.AccountsAddMenuUi
+import by.overpas.mauth.feature.accounts.ui.add.AccountsEmptyUi
+import by.overpas.mauth.feature.accounts.ui.camera.AccountsCameraAccessUi
+import by.overpas.mauth.feature.accounts.ui.image.AccountsImageStatusUi
+import by.overpas.mauth.feature.accounts.ui.image.AccountsImageUi
 import com.atiurin.ultron.extensions.assertContentDescriptionEquals
 import com.atiurin.ultron.extensions.assertDoesNotExist
 import com.atiurin.ultron.extensions.assertExists
@@ -85,15 +89,35 @@ object AccountsPage {
 
     @OptIn(ExperimentalTestApi::class)
     fun ComposeUiTest.setContent(
-        component: AccountsComponent,
+        screen: AccountsScreen,
         onImagePickerLaunch: () -> Unit = {},
     ) {
         setContent {
             FlatbirdTheme {
                 AccountsUi(
-                    component = component,
+                    component = screen.component,
+                    emptyState = { emptyStateModifier ->
+                        AccountsEmptyUi(component = screen.add, modifier = emptyStateModifier)
+                    },
+                    addMenu = { isVisible, isExtended, addMenuModifier ->
+                        AccountsAddMenuUi(
+                            component = screen.add,
+                            isVisible = isVisible,
+                            isExtended = isExtended,
+                            modifier = addMenuModifier,
+                        )
+                    },
+                    status = { statusModifier ->
+                        AccountsImageStatusUi(component = screen.image, modifier = statusModifier)
+                    },
+                    sheets = {
+                        AccountsImageUi(
+                            component = screen.image,
+                            rememberImagePicker = { onImagePickerLaunch },
+                        )
+                        AccountsCameraAccessUi(component = screen.cameraAccess)
+                    },
                     modifier = Modifier.fillMaxSize(),
-                    rememberImagePicker = { onImagePickerLaunch },
                 )
             }
         }
