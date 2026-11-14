@@ -151,6 +151,9 @@ Feature UI has one or two files in the `ui` package:
   component with feature data (tags, texts, allowed values), and mappings from feature types to
   text.
 
+A composable with many callbacks takes them grouped in a `@Stable` `<Name>Actions` data class,
+which nests one such class per child composable that takes them.
+
 A feature that shows more than one destination (screen, sheet, dialog) puts each further
 destination in its own package `ui/<destination>/`, with one `<Destination>Ui.kt` and an optional
 `<Destination>Components.kt`. `<Feature>Ui.kt` stays in `ui/` as the entry that switches between

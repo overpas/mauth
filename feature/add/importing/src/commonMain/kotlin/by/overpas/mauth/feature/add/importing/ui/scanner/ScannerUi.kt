@@ -17,11 +17,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun ImportScannerContent(
     state: ImportScannerState,
-    onCodeRead: (String) -> Unit,
-    onTorchClick: () -> Unit,
-    onTorchAvailabilityChange: (Boolean) -> Unit,
-    onCameraError: () -> Unit,
-    onCloseClick: () -> Unit,
+    actions: ImportScannerActions,
     modifier: Modifier = Modifier,
 ) {
     FlatbirdTheme(darkTheme = true) {
@@ -31,9 +27,9 @@ internal fun ImportScannerContent(
             feed = {
                 QrCameraPreview(
                     isTorchOn = state.isTorchOn,
-                    onCodeRead = onCodeRead,
-                    onTorchAvailabilityChange = onTorchAvailabilityChange,
-                    onCameraError = onCameraError,
+                    onCodeRead = actions.onCodeRead,
+                    onTorchAvailabilityChange = actions.onTorchAvailabilityChange,
+                    onCameraError = actions.onCameraError,
                     modifier = Modifier.fillMaxSize(),
                 )
             },
@@ -42,8 +38,8 @@ internal fun ImportScannerContent(
                 ScannerTopBar(
                     isTorchAvailable = state.isTorchAvailable,
                     isTorchOn = state.isTorchOn,
-                    onCloseClick = onCloseClick,
-                    onTorchClick = onTorchClick,
+                    onCloseClick = actions.onCloseClick,
+                    onTorchClick = actions.onTorchClick,
                 )
             },
             banner = {
@@ -51,7 +47,7 @@ internal fun ImportScannerContent(
             },
             bottomBar = {
                 if (state.readMarks.any { isRead -> isRead }) {
-                    ScannerProgressPanel(state = state, onStopClick = onCloseClick)
+                    ScannerProgressPanel(state = state, onStopClick = actions.onCloseClick)
                 }
             },
         )

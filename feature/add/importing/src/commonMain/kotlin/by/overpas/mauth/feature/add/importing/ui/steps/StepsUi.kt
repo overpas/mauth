@@ -43,15 +43,14 @@ import by.overpas.mauth.core.design.Res as DesignRes
 
 @Composable
 internal fun ImportStepsContent(
-    onBackClick: () -> Unit,
-    onScanClick: () -> Unit,
+    actions: ImportStepsActions,
     modifier: Modifier = Modifier,
 ) {
     FlatbirdScreen(modifier = modifier) {
         FlatbirdTopBar(
             title = stringResource(Res.string.import_steps_title),
             backDescription = stringResource(Res.string.import_steps_back_description),
-            onBackClick = onBackClick,
+            onBackClick = actions.onBackClick,
             backTag = ImportTags.STEPS_BACK_BUTTON,
         )
         Column(
@@ -95,7 +94,7 @@ internal fun ImportStepsContent(
         BottomActionBar {
             FlatbirdButton(
                 text = stringResource(Res.string.import_steps_scan_label),
-                onClick = onScanClick,
+                onClick = actions.onScanClick,
                 modifier = Modifier.testTag(ImportTags.STEPS_SCAN_BUTTON),
                 icon = DesignRes.drawable.ic_qr_code,
             )

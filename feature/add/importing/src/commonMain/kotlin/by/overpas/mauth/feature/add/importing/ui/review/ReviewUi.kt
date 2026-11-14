@@ -39,17 +39,14 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun ImportReviewContent(
     state: ImportReviewState,
-    onBackClick: () -> Unit,
-    onTickClick: (Int) -> Unit,
-    onTickAllClick: () -> Unit,
-    onImportClick: () -> Unit,
+    actions: ImportReviewActions,
     modifier: Modifier = Modifier,
 ) {
     FlatbirdScreen(modifier = modifier) {
         FlatbirdTopBar(
             title = stringResource(Res.string.import_review_title),
             backDescription = stringResource(Res.string.import_review_back_description),
-            onBackClick = onBackClick,
+            onBackClick = actions.onBackClick,
             backTag = ImportTags.REVIEW_BACK_BUTTON,
         )
         Column(
@@ -62,13 +59,13 @@ internal fun ImportReviewContent(
         ) {
             ReviewHeader(
                 state = state,
-                onTickAllClick = onTickAllClick,
+                onTickAllClick = actions.onTickAllClick,
             )
             ReviewGroup(
                 items = state.items,
                 section = ImportTags.REVIEW_NEW_SECTION,
                 isTickable = true,
-                onItemClick = onTickClick,
+                onItemClick = actions.onTickClick,
             )
             if (state.skipped.isNotEmpty()) {
                 ReviewSection(
@@ -115,7 +112,7 @@ internal fun ImportReviewContent(
                     state.tickedCount,
                     state.tickedCount,
                 ),
-                onClick = onImportClick,
+                onClick = actions.onImportClick,
                 modifier = Modifier.testTag(ImportTags.REVIEW_IMPORT_BUTTON),
                 enabled = state.isImportEnabled,
             )

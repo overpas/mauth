@@ -27,17 +27,14 @@ import by.overpas.mauth.core.design.Res as DesignRes
 
 @Composable
 internal fun ImportPickContent(
-    onCloseClick: () -> Unit,
-    onGoogleClick: () -> Unit,
-    onScanQrClick: () -> Unit,
-    onEnterManuallyClick: () -> Unit,
+    actions: ImportPickActions,
     modifier: Modifier = Modifier,
 ) {
     FlatbirdScreen(modifier = modifier) {
         ImportCloseTopBar(
             title = stringResource(Res.string.import_pick_title),
             closeDescription = stringResource(Res.string.import_pick_close_description),
-            onCloseClick = onCloseClick,
+            onCloseClick = actions.onCloseClick,
             closeTag = ImportTags.PICK_CLOSE_BUTTON,
             titleTag = ImportTags.PICK_TITLE,
         )
@@ -54,10 +51,10 @@ internal fun ImportPickContent(
                 modifier = Modifier.padding(top = Dimens.space2),
                 tone = FlatbirdTone.Secondary,
             )
-            ImportSourceSection(onGoogleClick = onGoogleClick)
+            ImportSourceSection(onGoogleClick = actions.onGoogleClick)
             OtherAppSection(
-                onScanQrClick = onScanQrClick,
-                onEnterManuallyClick = onEnterManuallyClick,
+                onScanQrClick = actions.onScanQrClick,
+                onEnterManuallyClick = actions.onEnterManuallyClick,
             )
             Spacer(modifier = Modifier.weight(1f))
             NoteBox(

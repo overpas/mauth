@@ -3,6 +3,7 @@ package by.overpas.mauth.feature.add.scan.ui
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -21,15 +22,20 @@ fun ScanUi(
     modifier: Modifier = Modifier,
 ) {
     val state by component.state.collectAsStateWithLifecycle()
-    FlatbirdTheme(darkTheme = true) {
-        ScanContent(
-            state = state,
+    val actions = remember(component) {
+        ScanActions(
             onCodeRead = component::onCodeRead,
             onTorchClick = component::onTorchClick,
             onTorchAvailabilityChange = component::onTorchAvailabilityChange,
             onCameraError = component::onCameraError,
             onEnterManuallyClick = component::onEnterManuallyClick,
             onCloseClick = component::onCloseClick,
+        )
+    }
+    FlatbirdTheme(darkTheme = true) {
+        ScanContent(
+            state = state,
+            actions = actions,
             modifier = modifier,
         )
     }
@@ -38,12 +44,7 @@ fun ScanUi(
 @Composable
 private fun ScanContent(
     state: ScanState,
-    onCodeRead: (String) -> Unit,
-    onTorchClick: () -> Unit,
-    onTorchAvailabilityChange: (Boolean) -> Unit,
-    onCameraError: () -> Unit,
-    onEnterManuallyClick: () -> Unit,
-    onCloseClick: () -> Unit,
+    actions: ScanActions,
     modifier: Modifier = Modifier,
 ) {
     ScannerViewfinder(
@@ -52,9 +53,9 @@ private fun ScanContent(
         feed = {
             QrCameraPreview(
                 isTorchOn = state.isTorchOn,
-                onCodeRead = onCodeRead,
-                onTorchAvailabilityChange = onTorchAvailabilityChange,
-                onCameraError = onCameraError,
+                onCodeRead = actions.onCodeRead,
+                onTorchAvailabilityChange = actions.onTorchAvailabilityChange,
+                onCameraError = actions.onCameraError,
                 modifier = Modifier.fillMaxSize(),
             )
         },
@@ -63,15 +64,15 @@ private fun ScanContent(
             ScanTopBar(
                 isTorchAvailable = state.isTorchAvailable,
                 isTorchOn = state.isTorchOn,
-                onCloseClick = onCloseClick,
-                onTorchClick = onTorchClick,
+                onCloseClick = actions.onCloseClick,
+                onTorchClick = actions.onTorchClick,
             )
         },
         banner = {
             state.notice?.let { notice -> ScanNoticeBanner(notice = notice) }
         },
         bottomBar = {
-            ScanBottomBar(onEnterManuallyClick = onEnterManuallyClick)
+            ScanBottomBar(onEnterManuallyClick = actions.onEnterManuallyClick)
         },
     )
 }
