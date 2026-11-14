@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -21,12 +19,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.testTag
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import by.overpas.mauth.core.camera.rememberCameraAccessRequest
 import by.overpas.mauth.core.design.ui.CollapsingTitleScaffold
 import by.overpas.mauth.core.design.ui.FlatbirdScreen
 import by.overpas.mauth.core.design.ui.FloatingActionButtonDefaults
-import by.overpas.mauth.core.qrimage.PickedImage
-import by.overpas.mauth.core.qrimage.rememberQrImagePicker
 import by.overpas.mauth.core.strings.Res
 import by.overpas.mauth.core.strings.accounts_title
 import by.overpas.mauth.feature.accounts.AccountsComponent
@@ -37,35 +32,15 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun AccountsUi(
     component: AccountsComponent,
+    emptyState: @Composable (modifier: Modifier) -> Unit,
+    addMenu: @Composable (isVisible: Boolean, isExtended: Boolean, modifier: Modifier) -> Unit,
+    status: @Composable (modifier: Modifier) -> Unit,
+    sheets: @Composable () -> Unit,
     modifier: Modifier = Modifier,
-    rememberImagePicker: @Composable (
-        onResult: (PickedImage?) -> Unit,
-    ) -> () -> Unit = { onResult ->
-        rememberQrImagePicker(onResult)
-    },
 ) {
     val state by component.state.collectAsStateWithLifecycle()
-    val requestCameraAccess = rememberCameraAccessRequest(
-        onResult = component::onCameraAccessResult,
-    )
-    LaunchedEffect(state.isCameraAccessRequested) {
-        if (state.isCameraAccessRequested) {
-            requestCameraAccess()
-        }
-    }
-    val requestImage = rememberImagePicker(component::onImagePicked)
-    DisposableEffect(component) {
-        onDispose { component.onImagePicked(null) }
-    }
-    LaunchedEffect(state.isImagePickerRequested) {
-        if (state.isImagePickerRequested) {
-            requestImage()
-            component.onImageLaunch()
-        }
-    }
     val actions = remember(component) {
         AccountsActions(
-            onImportClick = component::onImportClick,
             searchActions = AccountsSearchActions(
                 onAccountClick = component::onAccountClick,
                 onAccountLongClick = component::onAccountLongClick,
@@ -76,29 +51,21 @@ fun AccountsUi(
                 onEditClick = component::onEditClick,
                 onRemoveClick = component::onRemoveClick,
             ),
-            addAccountMenuActions = AddAccountMenuActions(
-                onAddClick = component::onNewAccountClick,
-                onDismiss = component::onNewAccountMenuDismiss,
-                onScanClick = component::onScanClick,
-                onEnterManuallyClick = component::onEnterManuallyClick,
-                onImportClick = component::onImportClick,
-                onChooseImageClick = component::onChooseImageClick,
-            ),
             sheetsActions = AccountsSheetsActions(
                 onRemoveConfirm = component::onRemoveConfirm,
-                onChooseAnotherImageClick = component::onChooseAnotherImageClick,
                 onRemoveCancel = component::onRemoveCancel,
-                onImageProblemDismiss = component::onImageProblemDismiss,
-                onCameraAccessStepDismiss = component::onCameraAccessStepDismiss,
-                onUseCameraClick = component::onUseCameraClick,
-                onCameraOffManualClick = component::onCameraOffManualClick,
-                onOpenSettingsClick = component::onOpenSettingsClick,
             ),
         )
     }
     AccountsContent(
         state = state,
         actions = actions,
+        slots = AccountsSlots(
+            emptyState = emptyState,
+            addMenu = addMenu,
+            status = status,
+            sheets = sheets,
+        ),
         modifier = modifier,
     )
 }
@@ -107,6 +74,7 @@ fun AccountsUi(
 private fun AccountsContent(
     state: AccountsState,
     actions: AccountsActions,
+    slots: AccountsSlots,
     modifier: Modifier = Modifier,
 ) {
     val scrollState = rememberScrollState()
@@ -136,11 +104,7 @@ private fun AccountsContent(
                     },
                 ) {
                     if (state.isLoaded && !state.hasAccounts) {
-                        NoAccountsState(
-                            isCameraAvailable = state.isCameraAvailable,
-                            onImportClick = actions.onImportClick,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
+                        slots.emptyState(Modifier.fillMaxWidth())
                     } else if (state.isLoaded) {
                         AccountsSearch(
                             state = state,
@@ -156,24 +120,18 @@ private fun AccountsContent(
                         modifier = Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars),
                     )
                 }
-                AccountsToast(
+                AccountsToasts(
                     notification = state.notification,
-                    isImageReadingShown = state.isImageReadingShown,
+                    status = slots.status,
                     modifier = Modifier.align(Alignment.TopCenter),
                 )
             }
         }
-        AddAccountMenu(
-            isVisible = !state.isSearching,
-            isOpen = state.isAddMenuOpen,
-            isExtended = isExtended,
-            isCameraAvailable = state.isCameraAvailable,
-            actions = actions.addAccountMenuActions,
-            modifier = Modifier.fillMaxSize(),
-        )
+        slots.addMenu(!state.isSearching, isExtended, Modifier.fillMaxSize())
     }
     AccountsSheets(
         state = state,
         actions = actions.sheetsActions,
     )
+    slots.sheets()
 }

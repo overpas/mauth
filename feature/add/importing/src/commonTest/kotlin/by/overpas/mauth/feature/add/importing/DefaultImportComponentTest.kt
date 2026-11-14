@@ -9,6 +9,7 @@ import by.overpas.mauth.core.otp.TotpConfig
 import by.overpas.mauth.core.platform.CameraAccessStatus
 import by.overpas.mauth.core.test.collectCurrentOnBackground
 import by.overpas.mauth.feature.add.importing.di.ImportGraph
+import by.overpas.mauth.feature.add.importing.ui.ImportScreen
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.backhandler.BackDispatcher
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
@@ -66,8 +67,8 @@ class DefaultImportComponentTest {
             rootDependencies = FakeImportRootDependencies(importNavigator = navigator),
         )
 
-    private val sut: ImportComponent by lazy {
-        graph.componentFactory.create(
+    private val sut: ImportScreen by lazy {
+        ImportScreenFactory(graph).create(
             componentContext = DefaultComponentContext(
                 lifecycle = lifecycle,
                 backHandler = backDispatcher,
@@ -90,7 +91,10 @@ class DefaultImportComponentTest {
     fun `import starts at the app choice`() {
         val expected = ImportComponent.Child.Pick
 
-        val actual = sut.stack.value.active.instance
+        val actual = sut.component.stack
+            .value
+            .active
+            .instance
 
         assertEquals(expected, actual)
     }
@@ -100,8 +104,11 @@ class DefaultImportComponentTest {
         runTest(testDispatcher) {
             val expected = ImportComponent.Child.GoogleSteps
 
-            sut.onGoogleClick()
-            val actual = sut.stack.value.active.instance
+            sut.component.onGoogleClick()
+            val actual = sut.component.stack
+                .value
+                .active
+                .instance
 
             assertEquals(expected, actual)
         }
@@ -110,10 +117,13 @@ class DefaultImportComponentTest {
     fun `back from the steps returns to the app choice`() =
         runTest(testDispatcher) {
             val expected = ImportComponent.Child.Pick
-            sut.onGoogleClick()
+            sut.component.onGoogleClick()
 
-            sut.onBackClick()
-            val actual = sut.stack.value.active.instance
+            sut.component.onBackClick()
+            val actual = sut.component.stack
+                .value
+                .active
+                .instance
 
             assertEquals(expected, actual)
         }
@@ -122,10 +132,13 @@ class DefaultImportComponentTest {
     fun `system back from the steps returns to the app choice`() =
         runTest(testDispatcher) {
             val expected = ImportComponent.Child.Pick
-            sut.onGoogleClick()
+            sut.component.onGoogleClick()
 
             backDispatcher.back()
-            val actual = sut.stack.value.active.instance
+            val actual = sut.component.stack
+                .value
+                .active
+                .instance
 
             assertEquals(expected, actual)
         }
@@ -135,7 +148,7 @@ class DefaultImportComponentTest {
         runTest(testDispatcher) {
             val expected = 1
 
-            sut.onCloseClick()
+            sut.component.onCloseClick()
             val actual = navigator.closedCount
 
             assertEquals(expected, actual)
@@ -146,7 +159,7 @@ class DefaultImportComponentTest {
         runTest(testDispatcher) {
             val expected = 1
 
-            sut.onEnterManuallyClick()
+            sut.component.onEnterManuallyClick()
             val actual = navigator.navigatedToAddManuallyCount
 
             assertEquals(expected, actual)
@@ -156,9 +169,9 @@ class DefaultImportComponentTest {
     fun `scan qr code with the access on is reported to the navigator`() =
         runTest(testDispatcher) {
             val expected = 1
-            sut.state.collectCurrentOnBackground()
+            sut.component.state.collectCurrentOnBackground()
 
-            sut.onScanQrClick()
+            sut.component.onScanQrClick()
             advanceUntilIdle()
             val actual = navigator.navigatedToScanCount
 
@@ -169,12 +182,15 @@ class DefaultImportComponentTest {
     fun `scan transfer codes with the access on opens the scanner`() =
         runTest(testDispatcher) {
             val expected = ImportComponent.Child.TransferScanner
-            sut.state.collectCurrentOnBackground()
-            sut.onGoogleClick()
+            sut.component.state.collectCurrentOnBackground()
+            sut.component.onGoogleClick()
 
-            sut.onScanTransferCodesClick()
+            sut.component.onScanTransferCodesClick()
             advanceUntilIdle()
-            val actual = sut.stack.value.active.instance
+            val actual = sut.component.stack
+                .value
+                .active
+                .instance
 
             assertEquals(expected, actual)
         }
@@ -184,12 +200,12 @@ class DefaultImportComponentTest {
         runTest(testDispatcher) {
             val expected = CameraAccessStep.Rationale
             cameraAccess.currentStatus = CameraAccessStatus.NotAsked
-            sut.state.collectCurrentOnBackground()
-            sut.onGoogleClick()
+            sut.cameraAccess.state.collectCurrentOnBackground()
+            sut.component.onGoogleClick()
 
-            sut.onScanTransferCodesClick()
+            sut.component.onScanTransferCodesClick()
             advanceUntilIdle()
-            val actual = sut.state.value.cameraAccessStep
+            val actual = sut.cameraAccess.state.value.step
 
             assertEquals(expected, actual)
         }
@@ -199,12 +215,12 @@ class DefaultImportComponentTest {
         runTest(testDispatcher) {
             val expected = CameraAccessStep.Off
             cameraAccess.currentStatus = CameraAccessStatus.Denied
-            sut.state.collectCurrentOnBackground()
-            sut.onGoogleClick()
+            sut.cameraAccess.state.collectCurrentOnBackground()
+            sut.component.onGoogleClick()
 
-            sut.onScanTransferCodesClick()
+            sut.component.onScanTransferCodesClick()
             advanceUntilIdle()
-            val actual = sut.state.value.cameraAccessStep
+            val actual = sut.cameraAccess.state.value.step
 
             assertEquals(expected, actual)
         }
@@ -214,12 +230,15 @@ class DefaultImportComponentTest {
         runTest(testDispatcher) {
             val expected = ImportComponent.Child.GoogleSteps
             cameraAccess.currentStatus = CameraAccessStatus.Denied
-            sut.state.collectCurrentOnBackground()
-            sut.onGoogleClick()
+            sut.component.state.collectCurrentOnBackground()
+            sut.component.onGoogleClick()
 
-            sut.onScanTransferCodesClick()
+            sut.component.onScanTransferCodesClick()
             advanceUntilIdle()
-            val actual = sut.stack.value.active.instance
+            val actual = sut.component.stack
+                .value
+                .active
+                .instance
 
             assertEquals(expected, actual)
         }
@@ -229,12 +248,12 @@ class DefaultImportComponentTest {
         runTest(testDispatcher) {
             val expected = 1
             cameraAccess.currentStatus = CameraAccessStatus.Denied
-            sut.state.collectCurrentOnBackground()
-            sut.onGoogleClick()
-            sut.onScanTransferCodesClick()
+            sut.component.state.collectCurrentOnBackground()
+            sut.component.onGoogleClick()
+            sut.component.onScanTransferCodesClick()
             advanceUntilIdle()
 
-            sut.onCameraOffManualClick()
+            sut.cameraAccess.onEnterManuallyClick()
             advanceUntilIdle()
             val actual = navigator.navigatedToAddManuallyCount
 
@@ -246,16 +265,19 @@ class DefaultImportComponentTest {
         runTest(testDispatcher) {
             val expected = ImportComponent.Child.TransferScanner
             cameraAccess.currentStatus = CameraAccessStatus.NotAsked
-            sut.state.collectCurrentOnBackground()
-            sut.onGoogleClick()
-            sut.onScanTransferCodesClick()
+            sut.component.state.collectCurrentOnBackground()
+            sut.component.onGoogleClick()
+            sut.component.onScanTransferCodesClick()
             advanceUntilIdle()
-            sut.onUseCameraClick()
+            sut.cameraAccess.onUseCameraClick()
             advanceUntilIdle()
 
-            sut.onCameraAccessResult(isGranted = true)
+            sut.cameraAccess.onResult(isGranted = true)
             advanceUntilIdle()
-            val actual = sut.stack.value.active.instance
+            val actual = sut.component.stack
+                .value
+                .active
+                .instance
 
             assertEquals(expected, actual)
         }
@@ -264,14 +286,14 @@ class DefaultImportComponentTest {
     fun `first code of two shows its notice`() =
         runTest(testDispatcher) {
             val expected = ImportNotice.CodeRead(number = 1, total = 2, accounts = 2)
-            sut.state.collectCurrentOnBackground()
-            sut.onGoogleClick()
-            sut.onScanTransferCodesClick()
+            sut.scanner.state.collectCurrentOnBackground()
+            sut.component.onGoogleClick()
+            sut.component.onScanTransferCodesClick()
             advanceUntilIdle()
 
-            sut.onCodeRead(firstOfTwoText)
+            sut.scanner.onCodeRead(firstOfTwoText)
             advanceUntilIdle()
-            val actual = sut.state.value.scanner.notice
+            val actual = sut.scanner.state.value.notice
 
             assertEquals(expected, actual)
         }
@@ -280,14 +302,14 @@ class DefaultImportComponentTest {
     fun `first code of two marks one of two codes as read`() =
         runTest(testDispatcher) {
             val expected = listOf(true, false)
-            sut.state.collectCurrentOnBackground()
-            sut.onGoogleClick()
-            sut.onScanTransferCodesClick()
+            sut.scanner.state.collectCurrentOnBackground()
+            sut.component.onGoogleClick()
+            sut.component.onScanTransferCodesClick()
             advanceUntilIdle()
 
-            sut.onCodeRead(firstOfTwoText)
+            sut.scanner.onCodeRead(firstOfTwoText)
             advanceUntilIdle()
-            val actual = sut.state.value.scanner.readMarks
+            val actual = sut.scanner.state.value.readMarks
 
             assertEquals(expected, actual)
         }
@@ -296,14 +318,14 @@ class DefaultImportComponentTest {
     fun `first code of two counts its accounts`() =
         runTest(testDispatcher) {
             val expected = 2
-            sut.state.collectCurrentOnBackground()
-            sut.onGoogleClick()
-            sut.onScanTransferCodesClick()
+            sut.scanner.state.collectCurrentOnBackground()
+            sut.component.onGoogleClick()
+            sut.component.onScanTransferCodesClick()
             advanceUntilIdle()
 
-            sut.onCodeRead(firstOfTwoText)
+            sut.scanner.onCodeRead(firstOfTwoText)
             advanceUntilIdle()
-            val actual = sut.state.value.scanner.accountsFound
+            val actual = sut.scanner.state.value.accountsFound
 
             assertEquals(expected, actual)
         }
@@ -312,15 +334,18 @@ class DefaultImportComponentTest {
     fun `last code opens the review`() =
         runTest(testDispatcher) {
             val expected = ImportComponent.Child.Review
-            sut.state.collectCurrentOnBackground()
-            sut.onGoogleClick()
-            sut.onScanTransferCodesClick()
+            sut.component.state.collectCurrentOnBackground()
+            sut.component.onGoogleClick()
+            sut.component.onScanTransferCodesClick()
             advanceUntilIdle()
 
-            sut.onCodeRead(firstOfTwoText)
-            sut.onCodeRead(secondOfTwoText)
+            sut.scanner.onCodeRead(firstOfTwoText)
+            sut.scanner.onCodeRead(secondOfTwoText)
             advanceUntilIdle()
-            val actual = sut.stack.value.active.instance
+            val actual = sut.component.stack
+                .value
+                .active
+                .instance
 
             assertEquals(expected, actual)
         }
@@ -333,15 +358,15 @@ class DefaultImportComponentTest {
                 ImportComponent.Child.GoogleSteps,
                 ImportComponent.Child.Review,
             )
-            sut.state.collectCurrentOnBackground()
-            sut.onGoogleClick()
-            sut.onScanTransferCodesClick()
+            sut.component.state.collectCurrentOnBackground()
+            sut.component.onGoogleClick()
+            sut.component.onScanTransferCodesClick()
             advanceUntilIdle()
 
-            sut.onCodeRead(firstOfTwoText)
-            sut.onCodeRead(secondOfTwoText)
+            sut.scanner.onCodeRead(firstOfTwoText)
+            sut.scanner.onCodeRead(secondOfTwoText)
             advanceUntilIdle()
-            val actual = sut.stack.value
+            val actual = sut.component.stack.value
                 .items
                 .map { child -> child.instance }
 
@@ -352,14 +377,17 @@ class DefaultImportComponentTest {
     fun `export with one code opens the review at once`() =
         runTest(testDispatcher) {
             val expected = ImportComponent.Child.Review
-            sut.state.collectCurrentOnBackground()
-            sut.onGoogleClick()
-            sut.onScanTransferCodesClick()
+            sut.component.state.collectCurrentOnBackground()
+            sut.component.onGoogleClick()
+            sut.component.onScanTransferCodesClick()
             advanceUntilIdle()
 
-            sut.onCodeRead(singleText)
+            sut.scanner.onCodeRead(singleText)
             advanceUntilIdle()
-            val actual = sut.stack.value.active.instance
+            val actual = sut.component.stack
+                .value
+                .active
+                .instance
 
             assertEquals(expected, actual)
         }
@@ -368,14 +396,17 @@ class DefaultImportComponentTest {
     fun `review lists the new accounts ticked`() =
         runTest(testDispatcher) {
             val expected = listOf(true, true, true)
-            sut.state.collectCurrentOnBackground()
-            sut.onGoogleClick()
-            sut.onScanTransferCodesClick()
+            sut.component.state.collectCurrentOnBackground()
+            sut.component.onGoogleClick()
+            sut.component.onScanTransferCodesClick()
             advanceUntilIdle()
 
-            sut.onCodeRead(singleText)
+            sut.scanner.onCodeRead(singleText)
             advanceUntilIdle()
-            val actual = sut.state.value.review.items
+            val actual = sut.component.state
+                .value
+                .review
+                .items
                 .map(ImportReviewItem::isTicked)
 
             assertEquals(expected, actual)
@@ -385,14 +416,17 @@ class DefaultImportComponentTest {
     fun `review keeps accounts that cannot be used apart`() =
         runTest(testDispatcher) {
             val expected = listOf("dave")
-            sut.state.collectCurrentOnBackground()
-            sut.onGoogleClick()
-            sut.onScanTransferCodesClick()
+            sut.component.state.collectCurrentOnBackground()
+            sut.component.onGoogleClick()
+            sut.component.onScanTransferCodesClick()
             advanceUntilIdle()
 
-            sut.onCodeRead(singleText)
+            sut.scanner.onCodeRead(singleText)
             advanceUntilIdle()
-            val actual = sut.state.value.review.unsupported
+            val actual = sut.component.state
+                .value
+                .review
+                .unsupported
                 .map(ImportReviewItem::name)
 
             assertEquals(expected, actual)
@@ -403,14 +437,17 @@ class DefaultImportComponentTest {
         runTest(testDispatcher) {
             otpDb.add(OtpInfo(id = "known", name = "alice", issuer = "Alpha", config = aliceConfig))
             val expected = listOf("alice")
-            sut.state.collectCurrentOnBackground()
-            sut.onGoogleClick()
-            sut.onScanTransferCodesClick()
+            sut.component.state.collectCurrentOnBackground()
+            sut.component.onGoogleClick()
+            sut.component.onScanTransferCodesClick()
             advanceUntilIdle()
 
-            sut.onCodeRead(singleText)
+            sut.scanner.onCodeRead(singleText)
             advanceUntilIdle()
-            val actual = sut.state.value.review.skipped
+            val actual = sut.component.state
+                .value
+                .review
+                .skipped
                 .map(ImportReviewItem::name)
 
             assertEquals(expected, actual)
@@ -424,14 +461,17 @@ class DefaultImportComponentTest {
                 ImportAccountType(kind = OtpType.TOTP, digits = 8, periodSeconds = 30L),
                 ImportAccountType(kind = OtpType.HOTP, digits = 6, periodSeconds = 0L),
             )
-            sut.state.collectCurrentOnBackground()
-            sut.onGoogleClick()
-            sut.onScanTransferCodesClick()
+            sut.component.state.collectCurrentOnBackground()
+            sut.component.onGoogleClick()
+            sut.component.onScanTransferCodesClick()
             advanceUntilIdle()
 
-            sut.onCodeRead(singleText)
+            sut.scanner.onCodeRead(singleText)
             advanceUntilIdle()
-            val actual = sut.state.value.review.items
+            val actual = sut.component.state
+                .value
+                .review
+                .items
                 .map(ImportReviewItem::type)
 
             assertEquals(expected, actual)
@@ -441,14 +481,17 @@ class DefaultImportComponentTest {
     fun `review counts every found account`() =
         runTest(testDispatcher) {
             val expected = 4
-            sut.state.collectCurrentOnBackground()
-            sut.onGoogleClick()
-            sut.onScanTransferCodesClick()
+            sut.component.state.collectCurrentOnBackground()
+            sut.component.onGoogleClick()
+            sut.component.onScanTransferCodesClick()
             advanceUntilIdle()
 
-            sut.onCodeRead(singleText)
+            sut.scanner.onCodeRead(singleText)
             advanceUntilIdle()
-            val actual = sut.state.value.review.foundCount
+            val actual = sut.component.state
+                .value
+                .review
+                .foundCount
 
             assertEquals(expected, actual)
         }
@@ -457,16 +500,19 @@ class DefaultImportComponentTest {
     fun `unticking an account lowers the ticked count`() =
         runTest(testDispatcher) {
             val expected = 2
-            sut.state.collectCurrentOnBackground()
-            sut.onGoogleClick()
-            sut.onScanTransferCodesClick()
+            sut.component.state.collectCurrentOnBackground()
+            sut.component.onGoogleClick()
+            sut.component.onScanTransferCodesClick()
             advanceUntilIdle()
-            sut.onCodeRead(singleText)
+            sut.scanner.onCodeRead(singleText)
             advanceUntilIdle()
 
-            sut.onTickClick(0)
+            sut.component.onTickClick(0)
             advanceUntilIdle()
-            val actual = sut.state.value.review.tickedCount
+            val actual = sut.component.state
+                .value
+                .review
+                .tickedCount
 
             assertEquals(expected, actual)
         }
@@ -474,16 +520,19 @@ class DefaultImportComponentTest {
     @Test
     fun `unticking all accounts disables the import`() =
         runTest(testDispatcher) {
-            sut.state.collectCurrentOnBackground()
-            sut.onGoogleClick()
-            sut.onScanTransferCodesClick()
+            sut.component.state.collectCurrentOnBackground()
+            sut.component.onGoogleClick()
+            sut.component.onScanTransferCodesClick()
             advanceUntilIdle()
-            sut.onCodeRead(singleText)
+            sut.scanner.onCodeRead(singleText)
             advanceUntilIdle()
 
-            sut.onTickAllClick()
+            sut.component.onTickAllClick()
             advanceUntilIdle()
-            val isImportEnabled = sut.state.value.review.isImportEnabled
+            val isImportEnabled = sut.component.state
+                .value
+                .review
+                .isImportEnabled
 
             assertFalse(isImportEnabled)
         }
@@ -492,14 +541,14 @@ class DefaultImportComponentTest {
     fun `import stores the ticked accounts`() =
         runTest(testDispatcher) {
             val expected = listOf("alice", "bob", "carol")
-            sut.state.collectCurrentOnBackground()
-            sut.onGoogleClick()
-            sut.onScanTransferCodesClick()
+            sut.component.state.collectCurrentOnBackground()
+            sut.component.onGoogleClick()
+            sut.component.onScanTransferCodesClick()
             advanceUntilIdle()
-            sut.onCodeRead(singleText)
+            sut.scanner.onCodeRead(singleText)
             advanceUntilIdle()
 
-            sut.onConfirmClick()
+            sut.component.onConfirmClick()
             advanceUntilIdle()
             val actual = otpDb.otpInfos.map(OtpInfo::name)
 
@@ -510,14 +559,14 @@ class DefaultImportComponentTest {
     fun `import reports the count to the navigator`() =
         runTest(testDispatcher) {
             val expected = listOf(3)
-            sut.state.collectCurrentOnBackground()
-            sut.onGoogleClick()
-            sut.onScanTransferCodesClick()
+            sut.component.state.collectCurrentOnBackground()
+            sut.component.onGoogleClick()
+            sut.component.onScanTransferCodesClick()
             advanceUntilIdle()
-            sut.onCodeRead(singleText)
+            sut.scanner.onCodeRead(singleText)
             advanceUntilIdle()
 
-            sut.onConfirmClick()
+            sut.component.onConfirmClick()
             advanceUntilIdle()
             val actual = navigator.importedCounts
 
@@ -529,16 +578,19 @@ class DefaultImportComponentTest {
         runTest(testDispatcher) {
             otpDb.rejectInserts()
             val expected = 3
-            sut.state.collectCurrentOnBackground()
-            sut.onGoogleClick()
-            sut.onScanTransferCodesClick()
+            sut.component.state.collectCurrentOnBackground()
+            sut.component.onGoogleClick()
+            sut.component.onScanTransferCodesClick()
             advanceUntilIdle()
-            sut.onCodeRead(singleText)
+            sut.scanner.onCodeRead(singleText)
             advanceUntilIdle()
 
-            sut.onConfirmClick()
+            sut.component.onConfirmClick()
             advanceUntilIdle()
-            val actual = sut.state.value.review.tickedCount
+            val actual = sut.component.state
+                .value
+                .review
+                .tickedCount
 
             assertEquals(expected, actual)
         }
@@ -547,16 +599,19 @@ class DefaultImportComponentTest {
     fun `failed import shows the failure`() =
         runTest(testDispatcher) {
             otpDb.rejectInserts()
-            sut.state.collectCurrentOnBackground()
-            sut.onGoogleClick()
-            sut.onScanTransferCodesClick()
+            sut.component.state.collectCurrentOnBackground()
+            sut.component.onGoogleClick()
+            sut.component.onScanTransferCodesClick()
             advanceUntilIdle()
-            sut.onCodeRead(singleText)
+            sut.scanner.onCodeRead(singleText)
             advanceUntilIdle()
 
-            sut.onConfirmClick()
+            sut.component.onConfirmClick()
             advanceUntilIdle()
-            val hasFailed = sut.state.value.review.hasFailed
+            val hasFailed = sut.component.state
+                .value
+                .review
+                .hasFailed
 
             assertTrue(hasFailed)
         }
@@ -566,14 +621,14 @@ class DefaultImportComponentTest {
         runTest(testDispatcher) {
             otpDb.rejectInserts()
             val expected = emptyList<OtpInfo>()
-            sut.state.collectCurrentOnBackground()
-            sut.onGoogleClick()
-            sut.onScanTransferCodesClick()
+            sut.component.state.collectCurrentOnBackground()
+            sut.component.onGoogleClick()
+            sut.component.onScanTransferCodesClick()
             advanceUntilIdle()
-            sut.onCodeRead(singleText)
+            sut.scanner.onCodeRead(singleText)
             advanceUntilIdle()
 
-            sut.onConfirmClick()
+            sut.component.onConfirmClick()
             advanceUntilIdle()
             val actual = otpDb.otpInfos
 
@@ -584,15 +639,18 @@ class DefaultImportComponentTest {
     fun `back from the review returns to the steps`() =
         runTest(testDispatcher) {
             val expected = ImportComponent.Child.GoogleSteps
-            sut.state.collectCurrentOnBackground()
-            sut.onGoogleClick()
-            sut.onScanTransferCodesClick()
+            sut.component.state.collectCurrentOnBackground()
+            sut.component.onGoogleClick()
+            sut.component.onScanTransferCodesClick()
             advanceUntilIdle()
-            sut.onCodeRead(singleText)
+            sut.scanner.onCodeRead(singleText)
             advanceUntilIdle()
 
-            sut.onBackClick()
-            val actual = sut.stack.value.active.instance
+            sut.component.onBackClick()
+            val actual = sut.component.stack
+                .value
+                .active
+                .instance
 
             assertEquals(expected, actual)
         }
@@ -601,14 +659,17 @@ class DefaultImportComponentTest {
     fun `stop scanning with no code read returns to the steps`() =
         runTest(testDispatcher) {
             val expected = ImportComponent.Child.GoogleSteps
-            sut.state.collectCurrentOnBackground()
-            sut.onGoogleClick()
-            sut.onScanTransferCodesClick()
+            sut.component.state.collectCurrentOnBackground()
+            sut.component.onGoogleClick()
+            sut.component.onScanTransferCodesClick()
             advanceUntilIdle()
 
-            sut.onStopScanningClick()
+            sut.scanner.onStopScanningClick()
             advanceUntilIdle()
-            val actual = sut.stack.value.active.instance
+            val actual = sut.component.stack
+                .value
+                .active
+                .instance
 
             assertEquals(expected, actual)
         }
@@ -617,14 +678,17 @@ class DefaultImportComponentTest {
     fun `system back in the scanner with no code read returns to the steps`() =
         runTest(testDispatcher) {
             val expected = ImportComponent.Child.GoogleSteps
-            sut.state.collectCurrentOnBackground()
-            sut.onGoogleClick()
-            sut.onScanTransferCodesClick()
+            sut.component.state.collectCurrentOnBackground()
+            sut.component.onGoogleClick()
+            sut.component.onScanTransferCodesClick()
             advanceUntilIdle()
 
             backDispatcher.back()
             advanceUntilIdle()
-            val actual = sut.stack.value.active.instance
+            val actual = sut.component.stack
+                .value
+                .active
+                .instance
 
             assertEquals(expected, actual)
         }
@@ -632,16 +696,16 @@ class DefaultImportComponentTest {
     @Test
     fun `stop scanning with a code missing shows the missing codes`() =
         runTest(testDispatcher) {
-            sut.state.collectCurrentOnBackground()
-            sut.onGoogleClick()
-            sut.onScanTransferCodesClick()
+            sut.scanner.state.collectCurrentOnBackground()
+            sut.component.onGoogleClick()
+            sut.component.onScanTransferCodesClick()
             advanceUntilIdle()
-            sut.onCodeRead(firstOfTwoText)
+            sut.scanner.onCodeRead(firstOfTwoText)
             advanceUntilIdle()
 
-            sut.onStopScanningClick()
+            sut.scanner.onStopScanningClick()
             advanceUntilIdle()
-            val isShown = sut.state.value.isMissingCodesShown
+            val isShown = sut.scanner.state.value.isMissingCodesShown
 
             assertTrue(isShown)
         }
@@ -650,16 +714,16 @@ class DefaultImportComponentTest {
     fun `stop scanning with a code missing lists the missing number`() =
         runTest(testDispatcher) {
             val expected = listOf(2)
-            sut.state.collectCurrentOnBackground()
-            sut.onGoogleClick()
-            sut.onScanTransferCodesClick()
+            sut.scanner.state.collectCurrentOnBackground()
+            sut.component.onGoogleClick()
+            sut.component.onScanTransferCodesClick()
             advanceUntilIdle()
-            sut.onCodeRead(firstOfTwoText)
+            sut.scanner.onCodeRead(firstOfTwoText)
             advanceUntilIdle()
 
-            sut.onStopScanningClick()
+            sut.scanner.onStopScanningClick()
             advanceUntilIdle()
-            val actual = sut.state.value.scanner.missingNumbers
+            val actual = sut.scanner.state.value.missingNumbers
 
             assertEquals(expected, actual)
         }
@@ -668,17 +732,20 @@ class DefaultImportComponentTest {
     fun `scan the missing code hides the missing codes and keeps the scanner`() =
         runTest(testDispatcher) {
             val expected = ImportComponent.Child.TransferScanner
-            sut.state.collectCurrentOnBackground()
-            sut.onGoogleClick()
-            sut.onScanTransferCodesClick()
+            sut.component.state.collectCurrentOnBackground()
+            sut.component.onGoogleClick()
+            sut.component.onScanTransferCodesClick()
             advanceUntilIdle()
-            sut.onCodeRead(firstOfTwoText)
-            sut.onStopScanningClick()
+            sut.scanner.onCodeRead(firstOfTwoText)
+            sut.scanner.onStopScanningClick()
             advanceUntilIdle()
 
-            sut.onScanMissingClick()
+            sut.scanner.onScanMissingClick()
             advanceUntilIdle()
-            val actual = sut.stack.value.active.instance
+            val actual = sut.component.stack
+                .value
+                .active
+                .instance
 
             assertEquals(expected, actual)
         }
@@ -686,17 +753,17 @@ class DefaultImportComponentTest {
     @Test
     fun `scan the missing code hides the missing codes`() =
         runTest(testDispatcher) {
-            sut.state.collectCurrentOnBackground()
-            sut.onGoogleClick()
-            sut.onScanTransferCodesClick()
+            sut.scanner.state.collectCurrentOnBackground()
+            sut.component.onGoogleClick()
+            sut.component.onScanTransferCodesClick()
             advanceUntilIdle()
-            sut.onCodeRead(firstOfTwoText)
-            sut.onStopScanningClick()
+            sut.scanner.onCodeRead(firstOfTwoText)
+            sut.scanner.onStopScanningClick()
             advanceUntilIdle()
 
-            sut.onScanMissingClick()
+            sut.scanner.onScanMissingClick()
             advanceUntilIdle()
-            val isShown = sut.state.value.isMissingCodesShown
+            val isShown = sut.scanner.state.value.isMissingCodesShown
 
             assertFalse(isShown)
         }
@@ -705,17 +772,20 @@ class DefaultImportComponentTest {
     fun `review of the found codes opens the review`() =
         runTest(testDispatcher) {
             val expected = ImportComponent.Child.Review
-            sut.state.collectCurrentOnBackground()
-            sut.onGoogleClick()
-            sut.onScanTransferCodesClick()
+            sut.component.state.collectCurrentOnBackground()
+            sut.component.onGoogleClick()
+            sut.component.onScanTransferCodesClick()
             advanceUntilIdle()
-            sut.onCodeRead(firstOfTwoText)
-            sut.onStopScanningClick()
+            sut.scanner.onCodeRead(firstOfTwoText)
+            sut.scanner.onStopScanningClick()
             advanceUntilIdle()
 
-            sut.onReviewFoundClick()
+            sut.scanner.onReviewFoundClick()
             advanceUntilIdle()
-            val actual = sut.stack.value.active.instance
+            val actual = sut.component.stack
+                .value
+                .active
+                .instance
 
             assertEquals(expected, actual)
         }
@@ -724,15 +794,15 @@ class DefaultImportComponentTest {
     fun `cancel import closes the import`() =
         runTest(testDispatcher) {
             val expected = 1
-            sut.state.collectCurrentOnBackground()
-            sut.onGoogleClick()
-            sut.onScanTransferCodesClick()
+            sut.component.state.collectCurrentOnBackground()
+            sut.component.onGoogleClick()
+            sut.component.onScanTransferCodesClick()
             advanceUntilIdle()
-            sut.onCodeRead(firstOfTwoText)
-            sut.onStopScanningClick()
+            sut.scanner.onCodeRead(firstOfTwoText)
+            sut.scanner.onStopScanningClick()
             advanceUntilIdle()
 
-            sut.onCancelClick()
+            sut.scanner.onCancelClick()
             advanceUntilIdle()
             val actual = navigator.closedCount
 
@@ -743,17 +813,17 @@ class DefaultImportComponentTest {
     fun `cancel import forgets the read codes`() =
         runTest(testDispatcher) {
             val expected = ImportScannerState()
-            sut.state.collectCurrentOnBackground()
-            sut.onGoogleClick()
-            sut.onScanTransferCodesClick()
+            sut.scanner.state.collectCurrentOnBackground()
+            sut.component.onGoogleClick()
+            sut.component.onScanTransferCodesClick()
             advanceUntilIdle()
-            sut.onCodeRead(firstOfTwoText)
-            sut.onStopScanningClick()
+            sut.scanner.onCodeRead(firstOfTwoText)
+            sut.scanner.onStopScanningClick()
             advanceUntilIdle()
 
-            sut.onCancelClick()
+            sut.scanner.onCancelClick()
             advanceUntilIdle()
-            val actual = sut.state.value.scanner
+            val actual = sut.scanner.state.value
 
             assertEquals(expected, actual)
         }
@@ -762,17 +832,17 @@ class DefaultImportComponentTest {
     fun `read codes stay after a return to the steps`() =
         runTest(testDispatcher) {
             val expected = listOf(true, false)
-            sut.state.collectCurrentOnBackground()
-            sut.onGoogleClick()
-            sut.onScanTransferCodesClick()
+            sut.scanner.state.collectCurrentOnBackground()
+            sut.component.onGoogleClick()
+            sut.component.onScanTransferCodesClick()
             advanceUntilIdle()
-            sut.onCodeRead(firstOfTwoText)
+            sut.scanner.onCodeRead(firstOfTwoText)
             advanceUntilIdle()
-            sut.onBackClick()
+            sut.component.onBackClick()
 
-            sut.onScanTransferCodesClick()
+            sut.component.onScanTransferCodesClick()
             advanceUntilIdle()
-            val actual = sut.state.value.scanner.readMarks
+            val actual = sut.scanner.state.value.readMarks
 
             assertEquals(expected, actual)
         }
@@ -781,15 +851,18 @@ class DefaultImportComponentTest {
     fun `scanner closes on resume when the camera access is off`() =
         runTest(testDispatcher) {
             val expected = ImportComponent.Child.GoogleSteps
-            sut.state.collectCurrentOnBackground()
-            sut.onGoogleClick()
-            sut.onScanTransferCodesClick()
+            sut.component.state.collectCurrentOnBackground()
+            sut.component.onGoogleClick()
+            sut.component.onScanTransferCodesClick()
             advanceUntilIdle()
             cameraAccess.currentStatus = CameraAccessStatus.Denied
 
             lifecycle.resume()
             advanceUntilIdle()
-            val actual = sut.stack.value.active.instance
+            val actual = sut.component.stack
+                .value
+                .active
+                .instance
 
             assertEquals(expected, actual)
         }
@@ -798,11 +871,11 @@ class DefaultImportComponentTest {
     fun `camera error shows its notice`() =
         runTest(testDispatcher) {
             val expected = ImportNotice.CameraError
-            sut.state.collectCurrentOnBackground()
+            sut.scanner.state.collectCurrentOnBackground()
 
-            sut.onCameraError()
+            sut.scanner.onCameraError()
             advanceUntilIdle()
-            val actual = sut.state.value.scanner.notice
+            val actual = sut.scanner.state.value.notice
 
             assertEquals(expected, actual)
         }
@@ -811,12 +884,12 @@ class DefaultImportComponentTest {
     fun `torch state follows the clicks when a torch is available`() =
         runTest(testDispatcher) {
             val expected = true to true
-            sut.state.collectCurrentOnBackground()
+            sut.scanner.state.collectCurrentOnBackground()
 
-            sut.onTorchAvailabilityChange(isAvailable = true)
-            sut.onTorchClick()
+            sut.scanner.onTorchAvailabilityChange(isAvailable = true)
+            sut.scanner.onTorchClick()
             advanceUntilIdle()
-            val scanner = sut.state.value.scanner
+            val scanner = sut.scanner.state.value
             val actual = scanner.isTorchAvailable to scanner.isTorchOn
 
             assertEquals(expected, actual)

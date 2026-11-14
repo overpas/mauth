@@ -2,6 +2,8 @@ package by.overpas.mauth.feature.accounts
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import by.overpas.mauth.core.design.theme.FlatbirdTheme
+import by.overpas.mauth.core.design.ui.FlatbirdToast
+import by.overpas.mauth.core.design.ui.FlatbirdToastIcon
 import by.overpas.mauth.core.otp.HashingAlgorithm
 import by.overpas.mauth.core.otp.OtpInfo
 import by.overpas.mauth.core.otp.Secret
@@ -11,7 +13,8 @@ import by.overpas.mauth.core.ui.test.ComposeUiTestBase
 import by.overpas.mauth.feature.accounts.di.AccountsGraph
 import by.overpas.mauth.feature.accounts.notification.AccountsNotification
 import by.overpas.mauth.feature.accounts.ui.AccountsPage
-import by.overpas.mauth.feature.accounts.ui.AccountsToast
+import by.overpas.mauth.feature.accounts.ui.AccountsTags
+import by.overpas.mauth.feature.accounts.ui.AccountsToasts
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.lifecycle.Lifecycle
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
@@ -58,18 +61,17 @@ class AccountsImageUiTest : ComposeUiTestBase() {
     @Test
     fun imageMenuItemIsDisplayedAfterAClickOnTheAddButton() =
         runUltronUiTest {
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         cameraAccess = FakeCameraAccess(isSupported = true),
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 clickAddButton()
 
@@ -80,18 +82,17 @@ class AccountsImageUiTest : ComposeUiTestBase() {
     @Test
     fun menuItemsAreOrderedFromTopToBottomOnPhones() =
         runUltronUiTest {
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         cameraAccess = FakeCameraAccess(isSupported = true),
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 clickAddButton()
                 assertAddMenuImageItemIsDisplayed()
@@ -103,18 +104,17 @@ class AccountsImageUiTest : ComposeUiTestBase() {
     @Test
     fun desktopMenuHasTheManualAndTheImageItems() =
         runUltronUiTest {
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         cameraAccess = FakeCameraAccess(isSupported = false),
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 clickAddButton()
 
@@ -126,18 +126,17 @@ class AccountsImageUiTest : ComposeUiTestBase() {
     @Test
     fun desktopMenuHasNoScanItem() =
         runUltronUiTest {
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         cameraAccess = FakeCameraAccess(isSupported = false),
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 clickAddButton()
                 assertAddMenuImageItemIsDisplayed()
@@ -149,18 +148,17 @@ class AccountsImageUiTest : ComposeUiTestBase() {
     @Test
     fun desktopMenuHasNoImportItem() =
         runUltronUiTest {
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         cameraAccess = FakeCameraAccess(isSupported = false),
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 clickAddButton()
                 assertAddMenuImageItemIsDisplayed()
@@ -174,16 +172,15 @@ class AccountsImageUiTest : ComposeUiTestBase() {
         runUltronUiTest {
             val dependencies = FakeAccountsAppDependencies()
             dependencies.qrImageReader.result = QrImageReadResult.NoCode
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = dependencies,
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
                 clickAddButton()
 
                 clickAddMenuImageItem()
@@ -195,22 +192,21 @@ class AccountsImageUiTest : ComposeUiTestBase() {
     @Test
     fun imageMenuItemClickLaunchesThePickerOnce() =
         runUltronUiTest {
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
             val launches = mutableListOf<Unit>()
 
             with(AccountsPage) {
-                setContent(component, onImagePickerLaunch = { launches.add(Unit) })
+                setContent(screen, onImagePickerLaunch = { launches.add(Unit) })
                 clickAddButton()
 
                 clickAddMenuImageItem()
 
-                waitUntil { launches.size == 1 && !component.state.value.isImagePickerRequested }
+                waitUntil { launches.size == 1 && !screen.image.state.value.isPickerRequested }
             }
         }
 
@@ -220,18 +216,17 @@ class AccountsImageUiTest : ComposeUiTestBase() {
             val dependencies = FakeAccountsAppDependencies()
             dependencies.qrImageReader.result = QrImageReadResult.NoCode
             dependencies.qrImageReader.gate = CompletableDeferred()
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = dependencies,
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
-                component.onImagePicked(FakePickedImage())
+                screen.image.onPicked(FakePickedImage())
 
                 assertImageReadingTextEquals("Reading the image…")
             }
@@ -242,16 +237,15 @@ class AccountsImageUiTest : ComposeUiTestBase() {
         runUltronUiTest {
             val dependencies = FakeAccountsAppDependencies()
             dependencies.qrImageReader.result = QrImageReadResult.NoCode
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = dependencies,
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 assertImageReadingDoesNotExist()
             }
@@ -262,17 +256,16 @@ class AccountsImageUiTest : ComposeUiTestBase() {
         runUltronUiTest {
             val dependencies = FakeAccountsAppDependencies()
             dependencies.qrImageReader.result = QrImageReadResult.NoCode
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = dependencies,
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
-                component.onImagePicked(FakePickedImage())
+                setContent(screen)
+                screen.image.onPicked(FakePickedImage())
 
                 assertImageProblemTitleEquals("No QR code in this image")
             }
@@ -285,17 +278,16 @@ class AccountsImageUiTest : ComposeUiTestBase() {
             dependencies.qrImageReader.result = QrImageReadResult.Codes(
                 listOf("https://example.com"),
             )
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = dependencies,
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
-                component.onImagePicked(FakePickedImage())
+                setContent(screen)
+                screen.image.onPicked(FakePickedImage())
 
                 assertImageProblemTitleEquals("This QR code is not for an account")
             }
@@ -306,17 +298,16 @@ class AccountsImageUiTest : ComposeUiTestBase() {
         runUltronUiTest {
             val dependencies = FakeAccountsAppDependencies()
             dependencies.qrImageReader.result = QrImageReadResult.Unreadable
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = dependencies,
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
-                component.onImagePicked(FakePickedImage())
+                setContent(screen)
+                screen.image.onPicked(FakePickedImage())
 
                 assertImageProblemTitleEquals("mAuth cannot open this file")
             }
@@ -327,17 +318,16 @@ class AccountsImageUiTest : ComposeUiTestBase() {
         runUltronUiTest {
             val dependencies = FakeAccountsAppDependencies()
             dependencies.qrImageReader.result = QrImageReadResult.NoCode
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = dependencies,
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
-                component.onImagePicked(FakePickedImage())
+                setContent(screen)
+                screen.image.onPicked(FakePickedImage())
 
                 assertImageProblemMessageEquals(
                     "mAuth cannot find a QR code in this image. " +
@@ -351,17 +341,16 @@ class AccountsImageUiTest : ComposeUiTestBase() {
         runUltronUiTest {
             val dependencies = FakeAccountsAppDependencies()
             dependencies.qrImageReader.result = QrImageReadResult.NoCode
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = dependencies,
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
-                component.onImagePicked(FakePickedImage())
+                setContent(screen)
+                screen.image.onPicked(FakePickedImage())
 
                 assertImageProblemChooseAnotherButtonTextEquals("Choose another image")
             }
@@ -374,17 +363,16 @@ class AccountsImageUiTest : ComposeUiTestBase() {
                 otpDb = FakeOtpDb(listOf(existingAccount)),
             )
             dependencies.qrImageReader.result = QrImageReadResult.Codes(listOf(githubText))
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = dependencies,
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
-                component.onImagePicked(FakePickedImage())
+                setContent(screen)
+                screen.image.onPicked(FakePickedImage())
 
                 assertImageProblemTitleEquals("GitHub is already in mAuth")
             }
@@ -397,17 +385,16 @@ class AccountsImageUiTest : ComposeUiTestBase() {
                 otpDb = FakeOtpDb(listOf(existingNameOnlyAccount)),
             )
             dependencies.qrImageReader.result = QrImageReadResult.Codes(listOf(nameOnlyText))
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = dependencies,
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
-                component.onImagePicked(FakePickedImage())
+                setContent(screen)
+                screen.image.onPicked(FakePickedImage())
 
                 assertImageProblemTitleEquals("octocat is already in mAuth")
             }
@@ -420,17 +407,16 @@ class AccountsImageUiTest : ComposeUiTestBase() {
                 otpDb = FakeOtpDb(listOf(existingAccount)),
             )
             dependencies.qrImageReader.result = QrImageReadResult.Codes(listOf(githubText))
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = dependencies,
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
-                component.onImagePicked(FakePickedImage())
+                setContent(screen)
+                screen.image.onPicked(FakePickedImage())
 
                 assertImageProblemMessageEquals(
                     "octocat from GitHub is already in your accounts. mAuth did not add it again.",
@@ -445,17 +431,16 @@ class AccountsImageUiTest : ComposeUiTestBase() {
                 otpDb = FakeOtpDb(listOf(existingNameOnlyAccount)),
             )
             dependencies.qrImageReader.result = QrImageReadResult.Codes(listOf(nameOnlyText))
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = dependencies,
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
-                component.onImagePicked(FakePickedImage())
+                setContent(screen)
+                screen.image.onPicked(FakePickedImage())
 
                 assertImageProblemMessageEquals(
                     "octocat is already in your accounts. mAuth did not add it again.",
@@ -470,17 +455,16 @@ class AccountsImageUiTest : ComposeUiTestBase() {
                 otpDb = FakeOtpDb(listOf(existingAccount)),
             )
             dependencies.qrImageReader.result = QrImageReadResult.Codes(listOf(githubText))
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = dependencies,
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
-                component.onImagePicked(FakePickedImage())
+                setContent(screen)
+                screen.image.onPicked(FakePickedImage())
 
                 assertImageProblemCloseButtonTextEquals("Done")
             }
@@ -491,16 +475,15 @@ class AccountsImageUiTest : ComposeUiTestBase() {
         runUltronUiTest {
             val dependencies = FakeAccountsAppDependencies()
             dependencies.qrImageReader.result = QrImageReadResult.NoCode
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = dependencies,
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 assertImageProblemDoesNotExist()
             }
@@ -511,17 +494,16 @@ class AccountsImageUiTest : ComposeUiTestBase() {
         runUltronUiTest {
             val dependencies = FakeAccountsAppDependencies()
             dependencies.qrImageReader.result = QrImageReadResult.NoCode
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = dependencies,
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
-                component.onImagePicked(FakePickedImage())
+                setContent(screen)
+                screen.image.onPicked(FakePickedImage())
                 assertImageProblemTitleEquals("No QR code in this image")
 
                 clickImageProblemCloseButton()
@@ -535,17 +517,16 @@ class AccountsImageUiTest : ComposeUiTestBase() {
         runUltronUiTest {
             val dependencies = FakeAccountsAppDependencies()
             dependencies.qrImageReader.result = QrImageReadResult.NoCode
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = dependencies,
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
-                component.onImagePicked(FakePickedImage())
+                setContent(screen)
+                screen.image.onPicked(FakePickedImage())
                 assertImageProblemTitleEquals("No QR code in this image")
 
                 clickImageProblemChooseAnotherButton()
@@ -559,13 +540,20 @@ class AccountsImageUiTest : ComposeUiTestBase() {
         runUltronUiTest {
             setContent {
                 FlatbirdTheme {
-                    AccountsToast(
+                    AccountsToasts(
                         notification = AccountsNotification.EditComingSoon,
-                        isImageReadingShown = true,
+                        status = { statusModifier ->
+                            FlatbirdToast(
+                                text = "Reading the image",
+                                modifier = statusModifier,
+                                icon = FlatbirdToastIcon.Progress,
+                                testTag = AccountsTags.IMAGE_READING,
+                            )
+                        },
                     )
                 }
             }
 
-            AccountsPage.assertToastTextEquals("Editing accounts is coming soon")
+            AccountsPage.assertImageReadingDoesNotExist()
         }
 }

@@ -29,18 +29,17 @@ class AccountsAddUiTest : ComposeUiTestBase() {
     @Test
     fun menuItemsAreDisplayedAfterAClickOnTheAddButton() =
         runUltronUiTest {
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         cameraAccess = FakeCameraAccess(isSupported = true),
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 clickAddButton()
 
@@ -51,18 +50,17 @@ class AccountsAddUiTest : ComposeUiTestBase() {
     @Test
     fun manualMenuItemIsDisplayedAfterAClickOnTheAddButton() =
         runUltronUiTest {
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         cameraAccess = FakeCameraAccess(isSupported = true),
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 clickAddButton()
 
@@ -73,18 +71,17 @@ class AccountsAddUiTest : ComposeUiTestBase() {
     @Test
     fun addButtonIsNamedAsCloseWhileTheMenuIsOpen() =
         runUltronUiTest {
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         cameraAccess = FakeCameraAccess(isSupported = true),
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 clickAddButton()
 
@@ -95,18 +92,17 @@ class AccountsAddUiTest : ComposeUiTestBase() {
     @Test
     fun menuClosesAfterASecondClickOnTheButton() =
         runUltronUiTest {
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         cameraAccess = FakeCameraAccess(isSupported = true),
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 clickAddButton()
                 clickAddButton()
@@ -118,18 +114,17 @@ class AccountsAddUiTest : ComposeUiTestBase() {
     @Test
     fun menuClosesAfterAClickOutsideIt() =
         runUltronUiTest {
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         cameraAccess = FakeCameraAccess(isSupported = true),
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 clickAddButton()
                 clickAddMenuScrim()
@@ -142,18 +137,17 @@ class AccountsAddUiTest : ComposeUiTestBase() {
     fun manualMenuItemNavigatesToTheAddScreen() =
         runUltronUiTest {
             val navigator = FakeAccountsNavigator()
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         cameraAccess = FakeCameraAccess(isSupported = true),
                     ),
                     rootDependencies = FakeAccountsRootDependencies(navigator = navigator),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 clickAddButton()
                 clickAddMenuManualItem()
@@ -166,18 +160,17 @@ class AccountsAddUiTest : ComposeUiTestBase() {
     @Test
     fun importMenuItemIsDisplayedAfterAClickOnTheAddButton() =
         runUltronUiTest {
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         cameraAccess = FakeCameraAccess(isSupported = true),
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 clickAddButton()
 
@@ -189,18 +182,17 @@ class AccountsAddUiTest : ComposeUiTestBase() {
     fun importMenuItemNavigatesToTheImportScreen() =
         runUltronUiTest {
             val navigator = FakeAccountsNavigator()
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         cameraAccess = FakeCameraAccess(isSupported = true),
                     ),
                     rootDependencies = FakeAccountsRootDependencies(navigator = navigator),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 clickAddButton()
                 clickAddMenuImportItem()
@@ -213,18 +205,17 @@ class AccountsAddUiTest : ComposeUiTestBase() {
     @Test
     fun emptyListOffersTheImportButton() =
         runUltronUiTest {
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         cameraAccess = FakeCameraAccess(isSupported = true),
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 assertEmptyImportButtonTextEquals("Import from another app")
             }
@@ -234,18 +225,17 @@ class AccountsAddUiTest : ComposeUiTestBase() {
     fun emptyListImportButtonNavigatesToTheImportScreen() =
         runUltronUiTest {
             val navigator = FakeAccountsNavigator()
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         cameraAccess = FakeCameraAccess(isSupported = true),
                     ),
                     rootDependencies = FakeAccountsRootDependencies(navigator = navigator),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 clickEmptyImportButton()
                 waitUntil { navigator.isNavigateToImportCalled }
@@ -257,18 +247,17 @@ class AccountsAddUiTest : ComposeUiTestBase() {
     @Test
     fun emptyListHidesTheImportButtonWhereTheCameraIsNotSupported() =
         runUltronUiTest {
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         cameraAccess = FakeCameraAccess(isSupported = false),
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 assertEmptyImportButtonDoesNotExist()
             }
@@ -277,7 +266,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
     @Test
     fun scanMenuItemExplainsTheCameraBeforeTheFirstAsk() =
         runUltronUiTest {
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         cameraAccess = FakeCameraAccess(
@@ -287,11 +276,10 @@ class AccountsAddUiTest : ComposeUiTestBase() {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 clickAddButton()
                 clickAddMenuScanItem()
@@ -303,7 +291,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
     @Test
     fun rationaleExplainsWhyTheCameraIsUsed() =
         runUltronUiTest {
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         cameraAccess = FakeCameraAccess(
@@ -313,11 +301,10 @@ class AccountsAddUiTest : ComposeUiTestBase() {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 clickAddButton()
                 clickAddMenuScanItem()
@@ -332,7 +319,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
     @Test
     fun rationaleTellsAboutThePhonePrompt() =
         runUltronUiTest {
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         cameraAccess = FakeCameraAccess(
@@ -342,11 +329,10 @@ class AccountsAddUiTest : ComposeUiTestBase() {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 clickAddButton()
                 clickAddMenuScanItem()
@@ -358,7 +344,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
     @Test
     fun rationaleOffersNotNow() =
         runUltronUiTest {
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         cameraAccess = FakeCameraAccess(
@@ -368,11 +354,10 @@ class AccountsAddUiTest : ComposeUiTestBase() {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 clickAddButton()
                 clickAddMenuScanItem()
@@ -384,7 +369,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
     @Test
     fun rationaleOffersToUseTheCamera() =
         runUltronUiTest {
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         cameraAccess = FakeCameraAccess(
@@ -394,11 +379,10 @@ class AccountsAddUiTest : ComposeUiTestBase() {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 clickAddButton()
                 clickAddMenuScanItem()
@@ -410,7 +394,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
     @Test
     fun notNowClosesTheRationale() =
         runUltronUiTest {
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         cameraAccess = FakeCameraAccess(
@@ -420,11 +404,10 @@ class AccountsAddUiTest : ComposeUiTestBase() {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 clickAddButton()
                 clickAddMenuScanItem()
@@ -438,16 +421,15 @@ class AccountsAddUiTest : ComposeUiTestBase() {
     fun useTheCameraMarksTheCameraAsAsked() =
         runUltronUiTest {
             val cameraAccess = FakeCameraAccess(CameraAccessStatus.NotAsked, isSupported = true)
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(cameraAccess = cameraAccess),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 clickAddButton()
                 clickAddMenuScanItem()
@@ -461,7 +443,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
     @Test
     fun scanMenuItemTellsThatTheCameraIsOffAfterADenial() =
         runUltronUiTest {
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         cameraAccess = FakeCameraAccess(
@@ -471,11 +453,10 @@ class AccountsAddUiTest : ComposeUiTestBase() {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 clickAddButton()
                 clickAddMenuScanItem()
@@ -487,7 +468,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
     @Test
     fun cameraOffSheetExplainsWhatToDo() =
         runUltronUiTest {
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         cameraAccess = FakeCameraAccess(
@@ -497,11 +478,10 @@ class AccountsAddUiTest : ComposeUiTestBase() {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 clickAddButton()
                 clickAddMenuScanItem()
@@ -516,7 +496,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
     @Test
     fun cameraOffSheetOffersEnterManually() =
         runUltronUiTest {
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         cameraAccess = FakeCameraAccess(
@@ -526,11 +506,10 @@ class AccountsAddUiTest : ComposeUiTestBase() {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 clickAddButton()
                 clickAddMenuScanItem()
@@ -542,7 +521,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
     @Test
     fun cameraOffSheetOffersOpenSettings() =
         runUltronUiTest {
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         cameraAccess = FakeCameraAccess(
@@ -552,11 +531,10 @@ class AccountsAddUiTest : ComposeUiTestBase() {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 clickAddButton()
                 clickAddMenuScanItem()
@@ -569,7 +547,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
     fun cameraOffSheetEnterManuallyNavigatesToTheAddScreen() =
         runUltronUiTest {
             val navigator = FakeAccountsNavigator()
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         cameraAccess = FakeCameraAccess(
@@ -579,11 +557,10 @@ class AccountsAddUiTest : ComposeUiTestBase() {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(navigator = navigator),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 clickAddButton()
                 clickAddMenuScanItem()
@@ -598,16 +575,15 @@ class AccountsAddUiTest : ComposeUiTestBase() {
     fun cameraOffSheetOpenSettingsOpensTheSettings() =
         runUltronUiTest {
             val cameraAccess = FakeCameraAccess(CameraAccessStatus.Denied, isSupported = true)
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(cameraAccess = cameraAccess),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 clickAddButton()
                 clickAddMenuScanItem()
@@ -622,7 +598,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
     fun scanMenuItemNavigatesToTheScannerWhenTheCameraAccessIsOn() =
         runUltronUiTest {
             val navigator = FakeAccountsNavigator()
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         cameraAccess = FakeCameraAccess(
@@ -632,11 +608,10 @@ class AccountsAddUiTest : ComposeUiTestBase() {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(navigator = navigator),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 clickAddButton()
                 clickAddMenuScanItem()
@@ -649,18 +624,17 @@ class AccountsAddUiTest : ComposeUiTestBase() {
     @Test
     fun addedAccountShowsTheMessage() =
         runUltronUiTest {
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
-                component.onAccountAdded("github-id")
+                screen.component.onAccountAdded("github-id")
 
                 assertToastTextEquals("Account added")
             }
@@ -669,7 +643,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
     @Test
     fun addedAccountIsMarkedInTheList() =
         runUltronUiTest {
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         otpDb = FakeOtpDb(
@@ -690,13 +664,12 @@ class AccountsAddUiTest : ComposeUiTestBase() {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
-                component.onAccountAdded("github-id")
+                screen.component.onAccountAdded("github-id")
 
                 assertFirstAccountIsMarked()
             }

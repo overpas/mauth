@@ -8,7 +8,7 @@ import com.arkivanov.mvikotlin.core.store.StoreFactory
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 
-internal object AccountImageStore {
+object AccountImageStore {
 
     internal val reducer: State.(Message) -> State = { message ->
         when (message) {
@@ -39,7 +39,7 @@ internal object AccountImageStore {
         }
     }
 
-    internal sealed interface Intent {
+    sealed interface Intent {
 
         data object OnImageRequest : Intent
 
@@ -82,12 +82,12 @@ internal object AccountImageStore {
         data object ProblemCleared : Message
     }
 
-    internal sealed interface Label {
+    sealed interface Label {
 
         data class AccountAdded(val accountId: String) : Label
     }
 
-    internal data class State(
+    data class State(
         val isPickerRequested: Boolean = false,
         val isPickerOpen: Boolean = false,
         val isReading: Boolean = false,

@@ -1,9 +1,5 @@
 package by.overpas.mauth.feature.accounts
 
-import by.overpas.mauth.core.camera.access.CameraAccessStep
-import by.overpas.mauth.core.camera.access.CameraAccessStore
-import by.overpas.mauth.core.camera.access.CameraAccessStoreFactory
-import by.overpas.mauth.core.platform.CameraAccessStatus
 import by.overpas.mauth.core.test.collectCurrentOnBackground
 import by.overpas.mauth.core.test.collectOnBackground
 import by.overpas.mauth.feature.accounts.add.AccountAddStore
@@ -33,7 +29,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
-import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -42,9 +37,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -81,7 +74,7 @@ internal class DefaultAccountsComponentStateTest {
     @Test
     fun `state contains the items of the store`() =
         runTest(testDispatcher) {
-            val sut = createDynamicGraphFactory<AccountsGraph.Factory>(
+            val graph = createDynamicGraphFactory<AccountsGraph.Factory>(
                 FakeBindings(
                     storeFactory = storeFactory,
                     listState = AccountListStore.State(
@@ -99,15 +92,14 @@ internal class DefaultAccountsComponentStateTest {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val sut = AccountsScreenFactory(graph).create(componentContext)
             val expected = AccountsState(
                 items = listOf(githubItem, vpnItem),
                 isLoaded = true,
                 hasAccounts = true,
             )
 
-            val actual = sut.state.collectCurrentOnBackground().last()
+            val actual = sut.component.state.collectCurrentOnBackground().last()
 
             assertEquals(expected, actual)
         }
@@ -115,7 +107,7 @@ internal class DefaultAccountsComponentStateTest {
     @Test
     fun `state contains the menu account of the store`() =
         runTest(testDispatcher) {
-            val sut = createDynamicGraphFactory<AccountsGraph.Factory>(
+            val graph = createDynamicGraphFactory<AccountsGraph.Factory>(
                 FakeBindings(
                     storeFactory = storeFactory,
                     listState = AccountListStore.State(
@@ -133,15 +125,14 @@ internal class DefaultAccountsComponentStateTest {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val sut = AccountsScreenFactory(graph).create(componentContext)
             val expected = AccountsState(
                 items = listOf(githubItem, vpnItem),
                 hasAccounts = true,
                 menuAccount = vpnItem,
             )
 
-            val actual = sut.state.collectCurrentOnBackground().last()
+            val actual = sut.component.state.collectCurrentOnBackground().last()
 
             assertEquals(expected, actual)
         }
@@ -149,7 +140,7 @@ internal class DefaultAccountsComponentStateTest {
     @Test
     fun `state contains the confirmation account of the store`() =
         runTest(testDispatcher) {
-            val sut = createDynamicGraphFactory<AccountsGraph.Factory>(
+            val graph = createDynamicGraphFactory<AccountsGraph.Factory>(
                 FakeBindings(
                     storeFactory = storeFactory,
                     listState = AccountListStore.State(
@@ -167,15 +158,14 @@ internal class DefaultAccountsComponentStateTest {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val sut = AccountsScreenFactory(graph).create(componentContext)
             val expected = AccountsState(
                 items = listOf(githubItem, vpnItem),
                 hasAccounts = true,
                 confirmationAccount = githubItem,
             )
 
-            val actual = sut.state.collectCurrentOnBackground().last()
+            val actual = sut.component.state.collectCurrentOnBackground().last()
 
             assertEquals(expected, actual)
         }
@@ -183,7 +173,7 @@ internal class DefaultAccountsComponentStateTest {
     @Test
     fun `state contains the notification of the store`() =
         runTest(testDispatcher) {
-            val sut = createDynamicGraphFactory<AccountsGraph.Factory>(
+            val graph = createDynamicGraphFactory<AccountsGraph.Factory>(
                 FakeBindings(
                     storeFactory = storeFactory,
                     listState = AccountListStore.State(
@@ -206,15 +196,14 @@ internal class DefaultAccountsComponentStateTest {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val sut = AccountsScreenFactory(graph).create(componentContext)
             val expected = AccountsState(
                 items = listOf(githubItem),
                 hasAccounts = true,
                 notification = AccountsNotification.EditComingSoon,
             )
 
-            val actual = sut.state.collectCurrentOnBackground().last()
+            val actual = sut.component.state.collectCurrentOnBackground().last()
 
             assertEquals(expected, actual)
         }
@@ -222,7 +211,7 @@ internal class DefaultAccountsComponentStateTest {
     @Test
     fun `state is loaded and empty when the store is loaded without items`() =
         runTest(testDispatcher) {
-            val sut = createDynamicGraphFactory<AccountsGraph.Factory>(
+            val graph = createDynamicGraphFactory<AccountsGraph.Factory>(
                 FakeBindings(
                     storeFactory = storeFactory,
                     listState = AccountListStore.State(isLoaded = true),
@@ -235,11 +224,10 @@ internal class DefaultAccountsComponentStateTest {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val sut = AccountsScreenFactory(graph).create(componentContext)
             val expected = AccountsState(items = emptyList(), isLoaded = true)
 
-            val actual = sut.state.collectCurrentOnBackground().last()
+            val actual = sut.component.state.collectCurrentOnBackground().last()
 
             assertEquals(expected, actual)
         }
@@ -247,7 +235,7 @@ internal class DefaultAccountsComponentStateTest {
     @Test
     fun `state contains the notification published by the list store`() =
         runTest(testDispatcher) {
-            val sut = createDynamicGraphFactory<AccountsGraph.Factory>(
+            val graph = createDynamicGraphFactory<AccountsGraph.Factory>(
                 NotifyingListBindings(
                     storeFactory = storeFactory,
                     notification = AccountsNotification.CodeCopied(title = "GitHub"),
@@ -260,18 +248,17 @@ internal class DefaultAccountsComponentStateTest {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(
-                    DefaultComponentContext(
-                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
-                    ),
-                )
+            val sut = AccountsScreenFactory(graph).create(
+                DefaultComponentContext(
+                    LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                ),
+            )
             val expected = AccountsNotification.CodeCopied(title = "GitHub")
 
-            val actual = sut.state
+            val actual = sut.component.state
                 .collectOnBackground {
                     runCurrent()
-                    sut.onAccountClick(accountId = "github-id")
+                    sut.component.onAccountClick(accountId = "github-id")
                     runCurrent()
                 }
                 .last()
@@ -283,7 +270,7 @@ internal class DefaultAccountsComponentStateTest {
     @Test
     fun `state contains the found items and the search query of the store`() =
         runTest(testDispatcher) {
-            val sut = createDynamicGraphFactory<AccountsGraph.Factory>(
+            val graph = createDynamicGraphFactory<AccountsGraph.Factory>(
                 FakeBindings(
                     storeFactory = storeFactory,
                     listState = AccountListStore.State(
@@ -303,8 +290,7 @@ internal class DefaultAccountsComponentStateTest {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val sut = AccountsScreenFactory(graph).create(componentContext)
             val expected = AccountsState(
                 items = listOf(githubItem),
                 hasAccounts = true,
@@ -313,7 +299,7 @@ internal class DefaultAccountsComponentStateTest {
                 isSearching = true,
             )
 
-            val actual = sut.state.collectCurrentOnBackground().last()
+            val actual = sut.component.state.collectCurrentOnBackground().last()
 
             assertEquals(expected, actual)
         }
@@ -321,7 +307,7 @@ internal class DefaultAccountsComponentStateTest {
     @Test
     fun `state is not searching when the search query is blank`() =
         runTest(testDispatcher) {
-            val sut = createDynamicGraphFactory<AccountsGraph.Factory>(
+            val graph = createDynamicGraphFactory<AccountsGraph.Factory>(
                 FakeBindings(
                     storeFactory = storeFactory,
                     listState = AccountListStore.State(
@@ -339,8 +325,7 @@ internal class DefaultAccountsComponentStateTest {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val sut = AccountsScreenFactory(graph).create(componentContext)
             val expected = AccountsState(
                 items = listOf(githubItem, vpnItem),
                 hasAccounts = true,
@@ -348,7 +333,7 @@ internal class DefaultAccountsComponentStateTest {
                 isSearching = false,
             )
 
-            val actual = sut.state.collectCurrentOnBackground().last()
+            val actual = sut.component.state.collectCurrentOnBackground().last()
 
             assertEquals(expected, actual)
         }
@@ -356,7 +341,7 @@ internal class DefaultAccountsComponentStateTest {
     @Test
     fun `state is not searching when no accounts exist and the search query is set`() =
         runTest(testDispatcher) {
-            val sut = createDynamicGraphFactory<AccountsGraph.Factory>(
+            val graph = createDynamicGraphFactory<AccountsGraph.Factory>(
                 FakeBindings(
                     storeFactory = storeFactory,
                     listState = AccountListStore.State(
@@ -375,8 +360,7 @@ internal class DefaultAccountsComponentStateTest {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val sut = AccountsScreenFactory(graph).create(componentContext)
             val expected = AccountsState(
                 items = emptyList(),
                 isLoaded = true,
@@ -386,7 +370,7 @@ internal class DefaultAccountsComponentStateTest {
                 isSearching = false,
             )
 
-            val actual = sut.state.collectCurrentOnBackground().last()
+            val actual = sut.component.state.collectCurrentOnBackground().last()
 
             assertEquals(expected, actual)
         }
@@ -394,7 +378,7 @@ internal class DefaultAccountsComponentStateTest {
     @Test
     fun `state has accounts but no items when nothing is found`() =
         runTest(testDispatcher) {
-            val sut = createDynamicGraphFactory<AccountsGraph.Factory>(
+            val graph = createDynamicGraphFactory<AccountsGraph.Factory>(
                 FakeBindings(
                     storeFactory = storeFactory,
                     listState = AccountListStore.State(
@@ -415,8 +399,7 @@ internal class DefaultAccountsComponentStateTest {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val sut = AccountsScreenFactory(graph).create(componentContext)
             val expected = AccountsState(
                 items = emptyList(),
                 isLoaded = true,
@@ -426,7 +409,7 @@ internal class DefaultAccountsComponentStateTest {
                 isSearching = true,
             )
 
-            val actual = sut.state.collectCurrentOnBackground().last()
+            val actual = sut.component.state.collectCurrentOnBackground().last()
 
             assertEquals(expected, actual)
         }
@@ -434,7 +417,7 @@ internal class DefaultAccountsComponentStateTest {
     @Test
     fun `state contains the menu account that the search does not find`() =
         runTest(testDispatcher) {
-            val sut = createDynamicGraphFactory<AccountsGraph.Factory>(
+            val graph = createDynamicGraphFactory<AccountsGraph.Factory>(
                 FakeBindings(
                     storeFactory = storeFactory,
                     listState = AccountListStore.State(
@@ -452,11 +435,12 @@ internal class DefaultAccountsComponentStateTest {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val sut = AccountsScreenFactory(graph).create(componentContext)
             val expected = vpnItem
 
-            val actual = sut.state.collectCurrentOnBackground().last().menuAccount
+            val actual = sut.component.state.collectCurrentOnBackground()
+                .last()
+                .menuAccount
 
             assertEquals(expected, actual)
         }
@@ -464,7 +448,7 @@ internal class DefaultAccountsComponentStateTest {
     @Test
     fun `search query of the state changes on onQueryChange`() =
         runTest(testDispatcher) {
-            val sut = createDynamicGraphFactory<AccountsGraph.Factory>(
+            val graph = createDynamicGraphFactory<AccountsGraph.Factory>(
                 SearchingListBindings(storeFactory = storeFactory),
             )
                 .create(
@@ -474,18 +458,17 @@ internal class DefaultAccountsComponentStateTest {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(
-                    DefaultComponentContext(
-                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
-                    ),
-                )
+            val sut = AccountsScreenFactory(graph).create(
+                DefaultComponentContext(
+                    LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                ),
+            )
             val expected = "git"
 
-            val actual = sut.state
+            val actual = sut.component.state
                 .collectOnBackground {
                     runCurrent()
-                    sut.onQueryChange(query = "git")
+                    sut.component.onQueryChange(query = "git")
                     runCurrent()
                 }
                 .last()
@@ -497,7 +480,7 @@ internal class DefaultAccountsComponentStateTest {
     @Test
     fun `search query of the state is empty after onClear`() =
         runTest(testDispatcher) {
-            val sut = createDynamicGraphFactory<AccountsGraph.Factory>(
+            val graph = createDynamicGraphFactory<AccountsGraph.Factory>(
                 SearchingListBindings(storeFactory = storeFactory),
             )
                 .create(
@@ -507,20 +490,19 @@ internal class DefaultAccountsComponentStateTest {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(
-                    DefaultComponentContext(
-                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
-                    ),
-                )
+            val sut = AccountsScreenFactory(graph).create(
+                DefaultComponentContext(
+                    LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                ),
+            )
             val expected = ""
 
-            val actual = sut.state
+            val actual = sut.component.state
                 .collectOnBackground {
                     runCurrent()
-                    sut.onQueryChange(query = "git")
+                    sut.component.onQueryChange(query = "git")
                     runCurrent()
-                    sut.onClear()
+                    sut.component.onClear()
                     runCurrent()
                 }
                 .last()
@@ -532,7 +514,7 @@ internal class DefaultAccountsComponentStateTest {
     @Test
     fun `state contains the trimmed search query of the store`() =
         runTest(testDispatcher) {
-            val sut = createDynamicGraphFactory<AccountsGraph.Factory>(
+            val graph = createDynamicGraphFactory<AccountsGraph.Factory>(
                 FakeBindings(
                     storeFactory = storeFactory,
                     listState = AccountListStore.State(
@@ -552,11 +534,12 @@ internal class DefaultAccountsComponentStateTest {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val sut = AccountsScreenFactory(graph).create(componentContext)
             val expected = "git"
 
-            val actual = sut.state.collectCurrentOnBackground().last().trimmedSearchQuery
+            val actual = sut.component.state.collectCurrentOnBackground()
+                .last()
+                .trimmedSearchQuery
 
             assertEquals(expected, actual)
         }
@@ -564,7 +547,7 @@ internal class DefaultAccountsComponentStateTest {
     @Test
     fun `trimmed search query of the state changes on onQueryChange`() =
         runTest(testDispatcher) {
-            val sut = createDynamicGraphFactory<AccountsGraph.Factory>(
+            val graph = createDynamicGraphFactory<AccountsGraph.Factory>(
                 SearchingListBindings(storeFactory = storeFactory),
             )
                 .create(
@@ -574,18 +557,17 @@ internal class DefaultAccountsComponentStateTest {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(
-                    DefaultComponentContext(
-                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
-                    ),
-                )
+            val sut = AccountsScreenFactory(graph).create(
+                DefaultComponentContext(
+                    LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                ),
+            )
             val expected = "git"
 
-            val actual = sut.state
+            val actual = sut.component.state
                 .collectOnBackground {
                     runCurrent()
-                    sut.onQueryChange(query = " git  ")
+                    sut.component.onQueryChange(query = " git  ")
                     runCurrent()
                 }
                 .last()
@@ -595,71 +577,9 @@ internal class DefaultAccountsComponentStateTest {
         }
 
     @Test
-    fun `state requests the camera access after a click on use the camera`() =
-        runTest(testDispatcher) {
-            val sut = createGraphFactory<AccountsGraph.Factory>()
-                .create(
-                    dependencies = FakeAccountsAppDependencies(
-                        cameraAccess = FakeCameraAccess(
-                            CameraAccessStatus.Granted,
-                            isSupported = true,
-                        ),
-                        mainDispatcher = testDispatcher,
-                        computationDispatcher = testDispatcher,
-                    ),
-                    rootDependencies = FakeAccountsRootDependencies(),
-                )
-                .componentFactory
-                .create(
-                    DefaultComponentContext(
-                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
-                    ),
-                )
-            sut.state.collectCurrentOnBackground()
-
-            sut.onUseCameraClick()
-            advanceUntilIdle()
-            val isCameraAccessRequested = sut.state.value.isCameraAccessRequested
-
-            assertTrue(isCameraAccessRequested)
-        }
-
-    @Test
-    fun `state stops the camera access request after the prompt answers`() =
-        runTest(testDispatcher) {
-            val sut = createGraphFactory<AccountsGraph.Factory>()
-                .create(
-                    dependencies = FakeAccountsAppDependencies(
-                        cameraAccess = FakeCameraAccess(
-                            CameraAccessStatus.Granted,
-                            isSupported = true,
-                        ),
-                        mainDispatcher = testDispatcher,
-                        computationDispatcher = testDispatcher,
-                    ),
-                    rootDependencies = FakeAccountsRootDependencies(),
-                )
-                .componentFactory
-                .create(
-                    DefaultComponentContext(
-                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
-                    ),
-                )
-            sut.state.collectCurrentOnBackground()
-            sut.onUseCameraClick()
-            advanceUntilIdle()
-
-            sut.onCameraAccessResult(isGranted = false)
-            advanceUntilIdle()
-            val isCameraAccessRequested = sut.state.value.isCameraAccessRequested
-
-            assertFalse(isCameraAccessRequested)
-        }
-
-    @Test
     fun `added account is announced`() =
         runTest(testDispatcher) {
-            val sut = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         mainDispatcher = testDispatcher,
@@ -667,18 +587,17 @@ internal class DefaultAccountsComponentStateTest {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(
-                    DefaultComponentContext(
-                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
-                    ),
-                )
+            val sut = AccountsScreenFactory(graph).create(
+                DefaultComponentContext(
+                    LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                ),
+            )
             val expected = AccountsNotification.AccountAdded("github-id")
-            sut.state.collectCurrentOnBackground()
+            sut.component.state.collectCurrentOnBackground()
 
-            sut.onAccountAdded("github-id")
+            sut.component.onAccountAdded("github-id")
             runCurrent()
-            val actual = sut.state.value.notification
+            val actual = sut.component.state.value.notification
 
             assertEquals(expected, actual)
         }
@@ -686,7 +605,7 @@ internal class DefaultAccountsComponentStateTest {
     @Test
     fun `imported accounts are announced`() =
         runTest(testDispatcher) {
-            val sut = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         mainDispatcher = testDispatcher,
@@ -694,18 +613,17 @@ internal class DefaultAccountsComponentStateTest {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(
-                    DefaultComponentContext(
-                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
-                    ),
-                )
+            val sut = AccountsScreenFactory(graph).create(
+                DefaultComponentContext(
+                    LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                ),
+            )
             val expected = AccountsNotification.AccountsImported(count = 22)
-            sut.state.collectCurrentOnBackground()
+            sut.component.state.collectCurrentOnBackground()
 
-            sut.onImported(22)
+            sut.component.onImported(22)
             runCurrent()
-            val actual = sut.state.value.notification
+            val actual = sut.component.state.value.notification
 
             assertEquals(expected, actual)
         }
@@ -713,7 +631,7 @@ internal class DefaultAccountsComponentStateTest {
     @Test
     fun `imported accounts mark no account`() =
         runTest(testDispatcher) {
-            val sut = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         mainDispatcher = testDispatcher,
@@ -721,53 +639,24 @@ internal class DefaultAccountsComponentStateTest {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(
-                    DefaultComponentContext(
-                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
-                    ),
-                )
-            sut.state.collectCurrentOnBackground()
+            val sut = AccountsScreenFactory(graph).create(
+                DefaultComponentContext(
+                    LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                ),
+            )
+            sut.component.state.collectCurrentOnBackground()
 
-            sut.onImported(22)
+            sut.component.onImported(22)
             runCurrent()
-            val actual = sut.state.value.markedAccountId
+            val actual = sut.component.state.value.markedAccountId
 
             assertNull(actual)
         }
 
     @Test
-    fun `import is available where the camera is supported`() =
-        runTest(testDispatcher) {
-            val sut = createGraphFactory<AccountsGraph.Factory>()
-                .create(
-                    dependencies = FakeAccountsAppDependencies(
-                        cameraAccess = FakeCameraAccess(
-                            CameraAccessStatus.Granted,
-                            isSupported = true,
-                        ),
-                        mainDispatcher = testDispatcher,
-                        computationDispatcher = testDispatcher,
-                    ),
-                    rootDependencies = FakeAccountsRootDependencies(),
-                )
-                .componentFactory
-                .create(
-                    DefaultComponentContext(
-                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
-                    ),
-                )
-            sut.state.collectCurrentOnBackground()
-
-            val isCameraAvailable = sut.state.value.isCameraAvailable
-
-            assertTrue(isCameraAvailable)
-        }
-
-    @Test
     fun `added account is marked`() =
         runTest(testDispatcher) {
-            val sut = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         mainDispatcher = testDispatcher,
@@ -775,18 +664,17 @@ internal class DefaultAccountsComponentStateTest {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(
-                    DefaultComponentContext(
-                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
-                    ),
-                )
+            val sut = AccountsScreenFactory(graph).create(
+                DefaultComponentContext(
+                    LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                ),
+            )
             val expected = "github-id"
-            sut.state.collectCurrentOnBackground()
+            sut.component.state.collectCurrentOnBackground()
 
-            sut.onAccountAdded("github-id")
+            sut.component.onAccountAdded("github-id")
             runCurrent()
-            val actual = sut.state.value.markedAccountId
+            val actual = sut.component.state.value.markedAccountId
 
             assertEquals(expected, actual)
         }
@@ -794,7 +682,7 @@ internal class DefaultAccountsComponentStateTest {
     @Test
     fun `mark goes away with the announcement`() =
         runTest(testDispatcher) {
-            val sut = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         mainDispatcher = testDispatcher,
@@ -802,55 +690,20 @@ internal class DefaultAccountsComponentStateTest {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(
-                    DefaultComponentContext(
-                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
-                    ),
-                )
-            sut.state.collectCurrentOnBackground()
+            val sut = AccountsScreenFactory(graph).create(
+                DefaultComponentContext(
+                    LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                ),
+            )
+            sut.component.state.collectCurrentOnBackground()
 
-            sut.onAccountAdded("github-id")
+            sut.component.onAccountAdded("github-id")
             runCurrent()
             advanceTimeBy(3.seconds)
             runCurrent()
-            val actual = sut.state.value.markedAccountId
+            val actual = sut.component.state.value.markedAccountId
 
             assertNull(actual)
-        }
-
-    @Test
-    fun `state contains the add menu and the camera access of the stores`() =
-        runTest(testDispatcher) {
-            val sut = createDynamicGraphFactory<AccountsGraph.Factory>(
-                FakeBindings(
-                    storeFactory = storeFactory,
-                    addState = AccountAddStore.State(isMenuOpen = true),
-                    cameraAccessState = CameraAccessStore.State(
-                        step = CameraAccessStep.Rationale,
-                        isAccessRequested = true,
-                    ),
-                ),
-            )
-                .create(
-                    dependencies = FakeAccountsAppDependencies(
-                        mainDispatcher = testDispatcher,
-                        computationDispatcher = testDispatcher,
-                    ),
-                    rootDependencies = FakeAccountsRootDependencies(),
-                )
-                .componentFactory
-                .create(componentContext)
-            val expected = AccountsState(
-                items = emptyList(),
-                isAddMenuOpen = true,
-                cameraAccessStep = CameraAccessStep.Rationale,
-                isCameraAccessRequested = true,
-            )
-
-            val actual = sut.state.collectCurrentOnBackground().last()
-
-            assertEquals(expected, actual)
         }
 
     @BindingContainer
@@ -860,19 +713,7 @@ internal class DefaultAccountsComponentStateTest {
         private val menuState: AccountMenuStore.State = AccountMenuStore.State(),
         private val notificationState: AccountNotificationStore.State =
             AccountNotificationStore.State(),
-        private val addState: AccountAddStore.State = AccountAddStore.State(),
-        private val cameraAccessState: CameraAccessStore.State = CameraAccessStore.State(),
     ) {
-
-        @Provides
-        fun testCameraAccessStoreFactory(): CameraAccessStoreFactory =
-            CameraAccessStoreFactory {
-                storeFactory.create(
-                    name = "TestCameraAccessStore",
-                    initialState = cameraAccessState,
-                    executorFactory = coroutineExecutorFactory { },
-                )
-            }
 
         @Provides
         fun testAccountImageStoreFactory(): AccountImageStoreFactory =
@@ -889,7 +730,7 @@ internal class DefaultAccountsComponentStateTest {
             AccountAddStoreFactory {
                 storeFactory.create(
                     name = "TestAccountAddStore",
-                    initialState = addState,
+                    initialState = AccountAddStore.State(),
                     executorFactory = coroutineExecutorFactory { },
                 )
             }

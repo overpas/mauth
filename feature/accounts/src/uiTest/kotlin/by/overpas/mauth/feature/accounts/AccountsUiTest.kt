@@ -63,7 +63,7 @@ class AccountsUiTest : ComposeUiTestBase() {
     @Test
     fun accountRowShowsTheIssuer() =
         runUltronUiTest {
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         otpDb = FakeOtpDb(listOf(totpEntry)),
@@ -71,11 +71,10 @@ class AccountsUiTest : ComposeUiTestBase() {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 assertFirstAccountContains("GitHub")
             }
@@ -84,7 +83,7 @@ class AccountsUiTest : ComposeUiTestBase() {
     @Test
     fun accountRowShowsTheGroupedCode() =
         runUltronUiTest {
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         otpDb = FakeOtpDb(listOf(totpEntry)),
@@ -92,11 +91,10 @@ class AccountsUiTest : ComposeUiTestBase() {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 assertFirstAccountContains("482 913")
             }
@@ -105,7 +103,7 @@ class AccountsUiTest : ComposeUiTestBase() {
     @Test
     fun counterBasedRowShowsTheCounter() =
         runUltronUiTest {
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         otpDb = FakeOtpDb(listOf(hotpEntry)),
@@ -113,11 +111,10 @@ class AccountsUiTest : ComposeUiTestBase() {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 assertFirstAccountContains("Counter 12")
             }
@@ -126,16 +123,15 @@ class AccountsUiTest : ComposeUiTestBase() {
     @Test
     fun emptyStateIsDisplayedWithoutAccounts() =
         runUltronUiTest {
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 assertEmptyStateIsDisplayed()
             }
@@ -144,18 +140,17 @@ class AccountsUiTest : ComposeUiTestBase() {
     @Test
     fun emptyStateDoesNotExistBeforeTheFirstLoad() =
         runUltronUiTest {
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         otpDb = FakeOtpDb(isEmitting = false),
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 assertEmptyStateDoesNotExist()
             }
@@ -164,7 +159,7 @@ class AccountsUiTest : ComposeUiTestBase() {
     @Test
     fun counterBasedMenuOffersTheNextCode() =
         runUltronUiTest {
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         otpDb = FakeOtpDb(listOf(hotpEntry)),
@@ -172,11 +167,10 @@ class AccountsUiTest : ComposeUiTestBase() {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 longClickFirstAccount()
 
@@ -187,7 +181,7 @@ class AccountsUiTest : ComposeUiTestBase() {
     @Test
     fun timeBasedMenuHasNoNextCode() =
         runUltronUiTest {
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         otpDb = FakeOtpDb(listOf(totpEntry)),
@@ -195,11 +189,10 @@ class AccountsUiTest : ComposeUiTestBase() {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 longClickFirstAccount()
                 assertEditMenuItemIsDisplayed()
@@ -211,7 +204,7 @@ class AccountsUiTest : ComposeUiTestBase() {
     @Test
     fun removeSheetTitleNamesTheIssuer() =
         runUltronUiTest {
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         otpDb = FakeOtpDb(listOf(totpEntry)),
@@ -219,11 +212,10 @@ class AccountsUiTest : ComposeUiTestBase() {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 longClickFirstAccount()
                 clickRemoveMenuItem()
@@ -235,7 +227,7 @@ class AccountsUiTest : ComposeUiTestBase() {
     @Test
     fun confirmedRemovalShowsTheEmptyState() =
         runUltronUiTest {
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         otpDb = FakeOtpDb(listOf(totpEntry)),
@@ -243,11 +235,10 @@ class AccountsUiTest : ComposeUiTestBase() {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 longClickFirstAccount()
                 clickRemoveMenuItem()
@@ -260,7 +251,7 @@ class AccountsUiTest : ComposeUiTestBase() {
     @Test
     fun copyToastNamesTheIssuer() =
         runUltronUiTest {
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         otpDb = FakeOtpDb(listOf(totpEntry)),
@@ -269,11 +260,10 @@ class AccountsUiTest : ComposeUiTestBase() {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 clickFirstAccount()
 
@@ -285,7 +275,7 @@ class AccountsUiTest : ComposeUiTestBase() {
     fun clickCopiesThePlainCode() =
         runUltronUiTest {
             val clipboard = FakeSecureClipboard(hasSystemConfirmation = true)
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         otpDb = FakeOtpDb(listOf(totpEntry)),
@@ -294,11 +284,10 @@ class AccountsUiTest : ComposeUiTestBase() {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 clickFirstAccount()
                 awaitIdle()
@@ -311,16 +300,15 @@ class AccountsUiTest : ComposeUiTestBase() {
     fun addButtonNavigatesToTheAddScreen() =
         runUltronUiTest {
             val navigator = FakeAccountsNavigator()
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(),
                     rootDependencies = FakeAccountsRootDependencies(navigator = navigator),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 clickAddButton()
                 clickAddMenuManualItem()
@@ -333,7 +321,7 @@ class AccountsUiTest : ComposeUiTestBase() {
     @Test
     fun searchShowsOnlyTheMatchingAccount() =
         runUltronUiTest {
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         otpDb = FakeOtpDb(listOf(totpEntry, hotpEntry)),
@@ -341,11 +329,10 @@ class AccountsUiTest : ComposeUiTestBase() {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 typeSearch("vpn")
 
@@ -356,7 +343,7 @@ class AccountsUiTest : ComposeUiTestBase() {
     @Test
     fun searchCountNamesTheFoundAccounts() =
         runUltronUiTest {
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         otpDb = FakeOtpDb(listOf(totpEntry, hotpEntry)),
@@ -364,11 +351,10 @@ class AccountsUiTest : ComposeUiTestBase() {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 typeSearch("git")
 
@@ -379,7 +365,7 @@ class AccountsUiTest : ComposeUiTestBase() {
     @Test
     fun clearButtonShowsAllAccountsAgain() =
         runUltronUiTest {
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         otpDb = FakeOtpDb(listOf(totpEntry, hotpEntry)),
@@ -387,11 +373,10 @@ class AccountsUiTest : ComposeUiTestBase() {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 typeSearch("vpn")
                 clickSearchClearButton()
@@ -403,7 +388,7 @@ class AccountsUiTest : ComposeUiTestBase() {
     @Test
     fun noMatchStateNamesTheSearchText() =
         runUltronUiTest {
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         otpDb = FakeOtpDb(listOf(totpEntry, hotpEntry)),
@@ -411,11 +396,10 @@ class AccountsUiTest : ComposeUiTestBase() {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 typeSearch("zzz")
 
@@ -426,7 +410,7 @@ class AccountsUiTest : ComposeUiTestBase() {
     @Test
     fun noMatchClearButtonShowsAllAccountsAgain() =
         runUltronUiTest {
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         otpDb = FakeOtpDb(listOf(totpEntry, hotpEntry)),
@@ -434,11 +418,10 @@ class AccountsUiTest : ComposeUiTestBase() {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 typeSearch("zzz")
                 clickNoMatchClearButton()
@@ -450,7 +433,7 @@ class AccountsUiTest : ComposeUiTestBase() {
     @Test
     fun searchFieldIsDisplayedWithAccounts() =
         runUltronUiTest {
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         otpDb = FakeOtpDb(listOf(totpEntry, hotpEntry)),
@@ -458,11 +441,10 @@ class AccountsUiTest : ComposeUiTestBase() {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 assertSearchFieldIsDisplayed()
             }
@@ -471,18 +453,17 @@ class AccountsUiTest : ComposeUiTestBase() {
     @Test
     fun searchFieldDoesNotExistWithoutAccounts() =
         runUltronUiTest {
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         otpGenerator = otpGenerator,
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
                 assertEmptyStateIsDisplayed()
 
                 assertSearchFieldDoesNotExist()
@@ -492,7 +473,7 @@ class AccountsUiTest : ComposeUiTestBase() {
     @Test
     fun addButtonIsDisplayedAfterTheSearchedAccountIsRemoved() =
         runUltronUiTest {
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         otpDb = FakeOtpDb(listOf(totpEntry)),
@@ -500,11 +481,10 @@ class AccountsUiTest : ComposeUiTestBase() {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 typeSearch("git")
                 longClickFirstAccount()
@@ -518,7 +498,7 @@ class AccountsUiTest : ComposeUiTestBase() {
     @Test
     fun addButtonDoesNotExistWhileSearching() =
         runUltronUiTest {
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         otpDb = FakeOtpDb(listOf(totpEntry, hotpEntry)),
@@ -526,11 +506,10 @@ class AccountsUiTest : ComposeUiTestBase() {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 typeSearch("git")
 
@@ -541,18 +520,17 @@ class AccountsUiTest : ComposeUiTestBase() {
     @Test
     fun addButtonLabelIsDisplayedAtTheTop() =
         runUltronUiTest {
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         otpGenerator = otpGenerator,
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 assertAddButtonContains("Add account")
             }
@@ -561,7 +539,7 @@ class AccountsUiTest : ComposeUiTestBase() {
     @Test
     fun addButtonLosesItsLabelAfterAScrollDown() =
         runUltronUiTest {
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         otpDb = FakeOtpDb(manyEntries),
@@ -569,11 +547,10 @@ class AccountsUiTest : ComposeUiTestBase() {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 scrollListToEnd()
 
@@ -584,7 +561,7 @@ class AccountsUiTest : ComposeUiTestBase() {
     @Test
     fun barSearchButtonFocusesTheSearchField() =
         runUltronUiTest {
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         otpDb = FakeOtpDb(manyEntries),
@@ -592,11 +569,10 @@ class AccountsUiTest : ComposeUiTestBase() {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 scrollListToEnd()
                 clickBarSearchButton()
@@ -608,7 +584,7 @@ class AccountsUiTest : ComposeUiTestBase() {
     @Test
     fun lastAccountIsNotCoveredByTheAddButton() =
         runUltronUiTest {
-            val component = createGraphFactory<AccountsGraph.Factory>()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
                         otpDb = FakeOtpDb(manyEntries),
@@ -616,11 +592,10 @@ class AccountsUiTest : ComposeUiTestBase() {
                     ),
                     rootDependencies = FakeAccountsRootDependencies(),
                 )
-                .componentFactory
-                .create(componentContext)
+            val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
-                setContent(component)
+                setContent(screen)
 
                 scrollListToEnd()
 

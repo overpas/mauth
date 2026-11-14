@@ -17,7 +17,7 @@ import com.arkivanov.decompose.value.subscribe
 import com.arkivanov.essenty.backhandler.BackCallback
 import com.arkivanov.essenty.lifecycle.doOnCreate
 import com.arkivanov.essenty.lifecycle.doOnResume
-import com.arkivanov.mvikotlin.core.instancekeeper.getStore
+import com.arkivanov.mvikotlin.core.store.Store
 import com.arkivanov.mvikotlin.extensions.coroutines.labels
 import com.arkivanov.mvikotlin.extensions.coroutines.stateFlow
 import dev.zacsweers.metro.Assisted
@@ -25,9 +25,9 @@ import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 
@@ -38,8 +38,6 @@ private const val SCANNER_BACK_PRIORITY = 1
 interface ImportComponent :
     ImportPickComponent,
     ImportStepsComponent,
-    ImportPermissionComponent,
-    ImportScannerComponent,
     ImportReviewComponent {
 
     val state: StateFlow<ImportState>
@@ -59,14 +57,37 @@ interface ImportComponent :
 
     fun interface Factory {
 
-        fun create(componentContext: ComponentContext): ImportComponent
+        fun create(
+            componentContext: ComponentContext,
+            sessionStore: Store<
+                ImportSessionStore.Intent,
+                ImportSessionStore.State,
+                ImportSessionStore.Label,
+                >,
+            cameraAccessStore: Store<
+                CameraAccessStore.Intent,
+                CameraAccessStore.State,
+                CameraAccessStore.Label,
+                >,
+        ): ImportComponent
     }
 }
 
 @AssistedInject
 internal class DefaultImportComponent(
     @Assisted componentContext: ComponentContext,
-    storeFactories: ImportStoreFactories,
+    @Assisted
+    private val sessionStore: Store<
+        ImportSessionStore.Intent,
+        ImportSessionStore.State,
+        ImportSessionStore.Label,
+        >,
+    @Assisted
+    private val cameraAccessStore: Store<
+        CameraAccessStore.Intent,
+        CameraAccessStore.State,
+        CameraAccessStore.Label,
+        >,
     private val navigator: ImportNavigator,
     @ComputationDispatcher computationDispatcher: CoroutineDispatcher,
 ) : ImportComponent,
@@ -74,19 +95,11 @@ internal class DefaultImportComponent(
 
     private val stackNavigation = StackNavigation<ImportComponent.Child>()
 
-    private val sessionStore = instanceKeeper.getStore {
-        storeFactories.session.create()
-    }
-
-    private val cameraAccessStore = instanceKeeper.getStore {
-        storeFactories.cameraAccess.create(autoInit = true)
-    }
-
     private val scannerBackCallback = BackCallback(
         isEnabled = false,
         priority = SCANNER_BACK_PRIORITY,
     ) {
-        onStopScanningClick()
+        sessionStore.accept(ImportSessionStore.Intent.OnStopScanning)
     }
 
     override val stack: Value<ChildStack<*, ImportComponent.Child>> =
@@ -99,18 +112,10 @@ internal class DefaultImportComponent(
         )
 
     override val state: StateFlow<ImportState> =
-        combine(
-            flow = sessionStore.stateFlow,
-            flow2 = cameraAccessStore.stateFlow,
-        ) { sessionState, cameraAccessState ->
-            ImportState(
-                cameraAccessStep = cameraAccessState.step,
-                isCameraAccessRequested = cameraAccessState.isAccessRequested,
-                scanner = sessionState.toScannerState(),
-                review = sessionState.toReviewState(),
-                isMissingCodesShown = sessionState.isMissingCodesShown,
-            )
-        }
+        sessionStore.stateFlow
+            .map { sessionState ->
+                ImportState(review = sessionState.toReviewState())
+            }
             .flowOn(computationDispatcher)
             .stateIn(
                 scope = instanceScope,
@@ -213,58 +218,6 @@ internal class DefaultImportComponent(
         cameraAccessStore.accept(CameraAccessStore.Intent.OnScanClick(TRANSFER_SCAN_REQUEST_KEY))
     }
 
-    override fun onCameraAccessStepDismiss() {
-        cameraAccessStore.accept(CameraAccessStore.Intent.OnStepDismiss)
-    }
-
-    override fun onUseCameraClick() {
-        cameraAccessStore.accept(CameraAccessStore.Intent.OnUseCameraClick)
-    }
-
-    override fun onCameraAccessResult(isGranted: Boolean) {
-        cameraAccessStore.accept(CameraAccessStore.Intent.OnAccessResult(isGranted))
-    }
-
-    override fun onOpenSettingsClick() {
-        cameraAccessStore.accept(CameraAccessStore.Intent.OnOpenSettingsClick)
-    }
-
-    override fun onCameraOffManualClick() {
-        cameraAccessStore.accept(CameraAccessStore.Intent.OnEnterManuallyClick)
-    }
-
-    override fun onCodeRead(text: String) {
-        sessionStore.accept(ImportSessionStore.Intent.OnCodeRead(text))
-    }
-
-    override fun onTorchClick() {
-        sessionStore.accept(ImportSessionStore.Intent.OnTorchClick)
-    }
-
-    override fun onTorchAvailabilityChange(isAvailable: Boolean) {
-        sessionStore.accept(ImportSessionStore.Intent.OnTorchAvailabilityChange(isAvailable))
-    }
-
-    override fun onCameraError() {
-        sessionStore.accept(ImportSessionStore.Intent.OnCameraError)
-    }
-
-    override fun onStopScanningClick() {
-        sessionStore.accept(ImportSessionStore.Intent.OnStopScanning)
-    }
-
-    override fun onScanMissingClick() {
-        sessionStore.accept(ImportSessionStore.Intent.OnScanMissingClick)
-    }
-
-    override fun onReviewFoundClick() {
-        sessionStore.accept(ImportSessionStore.Intent.OnReviewFoundClick)
-    }
-
-    override fun onCancelClick() {
-        sessionStore.accept(ImportSessionStore.Intent.OnCancelImportClick)
-    }
-
     override fun onTickClick(key: Int) {
         sessionStore.accept(ImportSessionStore.Intent.OnTickClick(key))
     }
@@ -280,6 +233,18 @@ internal class DefaultImportComponent(
     @AssistedFactory
     internal abstract class Factory : ImportComponent.Factory {
 
-        abstract override fun create(componentContext: ComponentContext): DefaultImportComponent
+        abstract override fun create(
+            componentContext: ComponentContext,
+            sessionStore: Store<
+                ImportSessionStore.Intent,
+                ImportSessionStore.State,
+                ImportSessionStore.Label,
+                >,
+            cameraAccessStore: Store<
+                CameraAccessStore.Intent,
+                CameraAccessStore.State,
+                CameraAccessStore.Label,
+                >,
+        ): DefaultImportComponent
     }
 }

@@ -1,21 +1,19 @@
 package by.overpas.mauth.feature.accounts.ui.camera
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import by.overpas.mauth.core.camera.access.CameraAccessComponent
 import by.overpas.mauth.core.camera.access.CameraAccessSheetTags
-import by.overpas.mauth.core.camera.access.CameraAccessSheets
-import by.overpas.mauth.core.camera.access.CameraAccessStep
+import by.overpas.mauth.core.camera.access.CameraAccessUi
 import by.overpas.mauth.feature.accounts.ui.AccountsTags
 
 @Composable
-internal fun CameraUi(
-    step: CameraAccessStep?,
-    onDismiss: () -> Unit,
-    onUseCameraClick: () -> Unit,
-    onEnterManuallyClick: () -> Unit,
-    onOpenSettingsClick: () -> Unit,
+fun AccountsCameraAccessUi(
+    component: CameraAccessComponent,
+    modifier: Modifier = Modifier,
 ) {
-    CameraAccessSheets(
-        step = step,
+    CameraAccessUi(
+        component = component,
         tags = CameraAccessSheetTags(
             rationaleTitle = AccountsTags.CAMERA_RATIONALE_TITLE,
             rationaleMessage = AccountsTags.CAMERA_RATIONALE_MESSAGE,
@@ -27,9 +25,6 @@ internal fun CameraUi(
             offManualButton = AccountsTags.CAMERA_OFF_MANUAL_BUTTON,
             offSettingsButton = AccountsTags.CAMERA_OFF_SETTINGS_BUTTON,
         ),
-        onDismiss = onDismiss,
-        onUseCameraClick = onUseCameraClick,
-        onEnterManuallyClick = onEnterManuallyClick,
-        onOpenSettingsClick = onOpenSettingsClick,
+        modifier = modifier,
     )
 }

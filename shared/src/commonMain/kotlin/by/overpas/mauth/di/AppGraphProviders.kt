@@ -5,9 +5,7 @@ import by.overpas.mauth.DefaultRootComponent
 import by.overpas.mauth.RootChildFactory
 import by.overpas.mauth.RootComponent
 import by.overpas.mauth.feature.accounts.di.AccountsAppDependencies
-import by.overpas.mauth.feature.accounts.di.AccountsGraph
 import by.overpas.mauth.feature.add.importing.di.ImportAppDependencies
-import by.overpas.mauth.feature.add.importing.di.ImportGraph
 import by.overpas.mauth.feature.add.manual.di.AddManualAppDependencies
 import by.overpas.mauth.feature.add.manual.di.AddManualGraph
 import by.overpas.mauth.feature.add.scan.di.ScanAppDependencies
@@ -32,17 +30,7 @@ internal interface AppGraphProviders :
     @ClassKey(DefaultRootComponent.Config.Accounts::class)
     @SingleIn(AppScope::class)
     fun accountsChildBuilder(): RootChildBuilder =
-        RootChildBuilder { componentContext, rootGraphProviders ->
-            RootComponent.Child.Accounts(
-                component = createGraphFactory<AccountsGraph.Factory>()
-                    .create(
-                        dependencies = this,
-                        rootDependencies = rootGraphProviders,
-                    )
-                    .componentFactory
-                    .create(componentContext),
-            )
-        }
+        AccountsChildBuilder(dependencies = this)
 
     @Provides
     @IntoMap
@@ -83,17 +71,7 @@ internal interface AppGraphProviders :
     @ClassKey(DefaultRootComponent.Config.Import::class)
     @SingleIn(AppScope::class)
     fun importChildBuilder(): RootChildBuilder =
-        RootChildBuilder { componentContext, rootGraphProviders ->
-            RootComponent.Child.Import(
-                component = createGraphFactory<ImportGraph.Factory>()
-                    .create(
-                        dependencies = this,
-                        rootDependencies = rootGraphProviders,
-                    )
-                    .componentFactory
-                    .create(componentContext),
-            )
-        }
+        ImportChildBuilder(dependencies = this)
 
     @Provides
     @SingleIn(AppScope::class)

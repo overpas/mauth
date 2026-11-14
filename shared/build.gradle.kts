@@ -34,6 +34,7 @@ kotlin {
         }
         commonMain.dependencies {
             implementation(projects.core.arch)
+            implementation(projects.core.camera)
             implementation(projects.core.db)
             implementation(projects.core.design)
             implementation(projects.core.otp)

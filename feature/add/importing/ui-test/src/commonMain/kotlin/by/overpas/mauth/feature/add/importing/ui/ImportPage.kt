@@ -8,7 +8,9 @@ import androidx.compose.ui.test.hasTestTag
 import by.overpas.mauth.core.design.theme.FlatbirdTheme
 import by.overpas.mauth.core.ui.test.CAMERA_READ_TIMEOUT_MILLIS
 import by.overpas.mauth.core.ui.test.textIsNotEmpty
-import by.overpas.mauth.feature.add.importing.ImportComponent
+import by.overpas.mauth.feature.add.importing.ui.camera.ImportCameraAccessUi
+import by.overpas.mauth.feature.add.importing.ui.missing.ImportMissingCodesUi
+import by.overpas.mauth.feature.add.importing.ui.scanner.ImportScannerUi
 import com.atiurin.ultron.extensions.assertDoesNotExist
 import com.atiurin.ultron.extensions.assertExists
 import com.atiurin.ultron.extensions.assertIsDisplayed
@@ -60,11 +62,18 @@ object ImportPage {
     private val cameraOffManualButton = hasTestTag(ImportTags.CAMERA_OFF_MANUAL_BUTTON)
 
     @OptIn(ExperimentalTestApi::class)
-    fun ComposeUiTest.setContent(component: ImportComponent) {
+    fun ComposeUiTest.setContent(screen: ImportScreen) {
         setContent {
             FlatbirdTheme {
                 ImportUi(
-                    component = component,
+                    component = screen.component,
+                    scanner = { scannerModifier ->
+                        ImportScannerUi(component = screen.scanner, modifier = scannerModifier)
+                    },
+                    sheets = {
+                        ImportCameraAccessUi(component = screen.cameraAccess)
+                        ImportMissingCodesUi(component = screen.scanner)
+                    },
                     modifier = Modifier.fillMaxSize(),
                 )
             }
