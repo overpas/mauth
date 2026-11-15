@@ -9,6 +9,18 @@ import by.overpas.mauth.core.otp.OtpInfo
 import by.overpas.mauth.core.otp.Secret
 import by.overpas.mauth.core.otp.TotpConfig
 import by.overpas.mauth.core.qrimage.QrImageReadResult
+import by.overpas.mauth.core.strings.Res
+import by.overpas.mauth.core.strings.accounts_add_menu_image_label
+import by.overpas.mauth.core.strings.accounts_image_choose_another_label
+import by.overpas.mauth.core.strings.accounts_image_done_label
+import by.overpas.mauth.core.strings.accounts_image_duplicate_message
+import by.overpas.mauth.core.strings.accounts_image_duplicate_name_message
+import by.overpas.mauth.core.strings.accounts_image_duplicate_title
+import by.overpas.mauth.core.strings.accounts_image_no_code_message
+import by.overpas.mauth.core.strings.accounts_image_no_code_title
+import by.overpas.mauth.core.strings.accounts_image_not_account_title
+import by.overpas.mauth.core.strings.accounts_image_reading_label
+import by.overpas.mauth.core.strings.accounts_image_unreadable_title
 import by.overpas.mauth.core.ui.test.ComposeUiTestBase
 import by.overpas.mauth.feature.accounts.di.AccountsGraph
 import by.overpas.mauth.feature.accounts.notification.AccountsNotification
@@ -21,6 +33,7 @@ import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import com.atiurin.ultron.core.compose.runUltronUiTest
 import dev.zacsweers.metro.createGraphFactory
 import kotlinx.coroutines.CompletableDeferred
+import org.jetbrains.compose.resources.getString
 import kotlin.test.Test
 import kotlin.time.Duration.Companion.seconds
 
@@ -75,7 +88,9 @@ class AccountsImageUiTest : ComposeUiTestBase() {
 
                 clickAddButton()
 
-                assertAddMenuImageItemTextEquals("Choose QR image")
+                assertAddMenuImageItemTextEquals(
+                    getString(Res.string.accounts_add_menu_image_label),
+                )
             }
         }
 
@@ -228,7 +243,7 @@ class AccountsImageUiTest : ComposeUiTestBase() {
 
                 screen.image.onPicked(FakePickedImage())
 
-                assertImageReadingTextEquals("Reading the image…")
+                assertImageReadingTextEquals(getString(Res.string.accounts_image_reading_label))
             }
         }
 
@@ -267,7 +282,7 @@ class AccountsImageUiTest : ComposeUiTestBase() {
                 setContent(screen)
                 screen.image.onPicked(FakePickedImage())
 
-                assertImageProblemTitleEquals("No QR code in this image")
+                assertImageProblemTitleEquals(getString(Res.string.accounts_image_no_code_title))
             }
         }
 
@@ -289,7 +304,9 @@ class AccountsImageUiTest : ComposeUiTestBase() {
                 setContent(screen)
                 screen.image.onPicked(FakePickedImage())
 
-                assertImageProblemTitleEquals("This QR code is not for an account")
+                assertImageProblemTitleEquals(
+                    getString(Res.string.accounts_image_not_account_title),
+                )
             }
         }
 
@@ -309,7 +326,7 @@ class AccountsImageUiTest : ComposeUiTestBase() {
                 setContent(screen)
                 screen.image.onPicked(FakePickedImage())
 
-                assertImageProblemTitleEquals("mAuth cannot open this file")
+                assertImageProblemTitleEquals(getString(Res.string.accounts_image_unreadable_title))
             }
         }
 
@@ -330,8 +347,7 @@ class AccountsImageUiTest : ComposeUiTestBase() {
                 screen.image.onPicked(FakePickedImage())
 
                 assertImageProblemMessageEquals(
-                    "mAuth cannot find a QR code in this image. " +
-                        "Choose an image that shows the whole code, sharp and not cut off.",
+                    getString(Res.string.accounts_image_no_code_message),
                 )
             }
         }
@@ -352,7 +368,9 @@ class AccountsImageUiTest : ComposeUiTestBase() {
                 setContent(screen)
                 screen.image.onPicked(FakePickedImage())
 
-                assertImageProblemChooseAnotherButtonTextEquals("Choose another image")
+                assertImageProblemChooseAnotherButtonTextEquals(
+                    getString(Res.string.accounts_image_choose_another_label),
+                )
             }
         }
 
@@ -374,7 +392,9 @@ class AccountsImageUiTest : ComposeUiTestBase() {
                 setContent(screen)
                 screen.image.onPicked(FakePickedImage())
 
-                assertImageProblemTitleEquals("GitHub is already in mAuth")
+                assertImageProblemTitleEquals(
+                    getString(Res.string.accounts_image_duplicate_title, "GitHub"),
+                )
             }
         }
 
@@ -396,7 +416,9 @@ class AccountsImageUiTest : ComposeUiTestBase() {
                 setContent(screen)
                 screen.image.onPicked(FakePickedImage())
 
-                assertImageProblemTitleEquals("octocat is already in mAuth")
+                assertImageProblemTitleEquals(
+                    getString(Res.string.accounts_image_duplicate_title, "octocat"),
+                )
             }
         }
 
@@ -419,7 +441,7 @@ class AccountsImageUiTest : ComposeUiTestBase() {
                 screen.image.onPicked(FakePickedImage())
 
                 assertImageProblemMessageEquals(
-                    "octocat from GitHub is already in your accounts. mAuth did not add it again.",
+                    getString(Res.string.accounts_image_duplicate_message, "octocat", "GitHub"),
                 )
             }
         }
@@ -443,7 +465,7 @@ class AccountsImageUiTest : ComposeUiTestBase() {
                 screen.image.onPicked(FakePickedImage())
 
                 assertImageProblemMessageEquals(
-                    "octocat is already in your accounts. mAuth did not add it again.",
+                    getString(Res.string.accounts_image_duplicate_name_message, "octocat"),
                 )
             }
         }
@@ -466,7 +488,9 @@ class AccountsImageUiTest : ComposeUiTestBase() {
                 setContent(screen)
                 screen.image.onPicked(FakePickedImage())
 
-                assertImageProblemCloseButtonTextEquals("Done")
+                assertImageProblemCloseButtonTextEquals(
+                    getString(Res.string.accounts_image_done_label),
+                )
             }
         }
 
@@ -504,7 +528,7 @@ class AccountsImageUiTest : ComposeUiTestBase() {
             with(AccountsPage) {
                 setContent(screen)
                 screen.image.onPicked(FakePickedImage())
-                assertImageProblemTitleEquals("No QR code in this image")
+                assertImageProblemTitleEquals(getString(Res.string.accounts_image_no_code_title))
 
                 clickImageProblemCloseButton()
 
@@ -527,7 +551,7 @@ class AccountsImageUiTest : ComposeUiTestBase() {
             with(AccountsPage) {
                 setContent(screen)
                 screen.image.onPicked(FakePickedImage())
-                assertImageProblemTitleEquals("No QR code in this image")
+                assertImageProblemTitleEquals(getString(Res.string.accounts_image_no_code_title))
 
                 clickImageProblemChooseAnotherButton()
 
