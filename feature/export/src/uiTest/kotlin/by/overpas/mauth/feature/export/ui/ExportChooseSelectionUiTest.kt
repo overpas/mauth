@@ -6,6 +6,11 @@ import by.overpas.mauth.core.otp.HotpConfig
 import by.overpas.mauth.core.otp.OtpInfo
 import by.overpas.mauth.core.otp.Secret
 import by.overpas.mauth.core.otp.TotpConfig
+import by.overpas.mauth.core.strings.Res
+import by.overpas.mauth.core.strings.export_choose_back_description
+import by.overpas.mauth.core.strings.export_choose_tick_all_label
+import by.overpas.mauth.core.strings.export_choose_ticked_line
+import by.overpas.mauth.core.strings.export_choose_untick_all_label
 import by.overpas.mauth.core.ui.test.ComposeUiTestBase
 import by.overpas.mauth.feature.export.ExportScreenFactory
 import by.overpas.mauth.feature.export.FakeExportAppDependencies
@@ -21,6 +26,7 @@ import dev.zacsweers.metro.createGraphFactory
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestCoroutineScheduler
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import org.jetbrains.compose.resources.getString
 import kotlin.test.Test
 import kotlin.time.Duration.Companion.seconds
 
@@ -87,7 +93,9 @@ class ExportChooseSelectionUiTest : ComposeUiTestBase() {
 
                 clickPickCodesItem()
 
-                assertChooseBackDescriptionEquals("Back")
+                assertChooseBackDescriptionEquals(
+                    getString(Res.string.export_choose_back_description),
+                )
             }
         }
 
@@ -144,7 +152,7 @@ class ExportChooseSelectionUiTest : ComposeUiTestBase() {
 
                 clickPickCodesItem()
 
-                assertChooseTickedLineEquals("2 of 2 accounts ticked")
+                assertChooseTickedLineEquals(getString(Res.string.export_choose_ticked_line, 2, 2))
             }
         }
 
@@ -172,7 +180,9 @@ class ExportChooseSelectionUiTest : ComposeUiTestBase() {
 
                 clickPickCodesItem()
 
-                assertChooseTickAllButtonTextEquals("Untick all")
+                assertChooseTickAllButtonTextEquals(
+                    getString(Res.string.export_choose_untick_all_label),
+                )
             }
         }
 
@@ -314,7 +324,7 @@ class ExportChooseSelectionUiTest : ComposeUiTestBase() {
                 clickPickCodesItem()
                 clickChooseItem(0)
 
-                assertChooseTickedLineEquals("1 of 2 accounts ticked")
+                assertChooseTickedLineEquals(getString(Res.string.export_choose_ticked_line, 1, 2))
             }
         }
 
@@ -343,7 +353,9 @@ class ExportChooseSelectionUiTest : ComposeUiTestBase() {
                 clickPickCodesItem()
                 clickChooseItem(0)
 
-                assertChooseTickAllButtonTextEquals("Tick all")
+                assertChooseTickAllButtonTextEquals(
+                    getString(Res.string.export_choose_tick_all_label),
+                )
             }
         }
 
@@ -373,7 +385,7 @@ class ExportChooseSelectionUiTest : ComposeUiTestBase() {
                 clickChooseItem(0)
                 clickChooseTickAllButton()
 
-                assertChooseTickedLineEquals("2 of 2 accounts ticked")
+                assertChooseTickedLineEquals(getString(Res.string.export_choose_ticked_line, 2, 2))
             }
         }
 
@@ -402,7 +414,7 @@ class ExportChooseSelectionUiTest : ComposeUiTestBase() {
                 clickPickCodesItem()
                 clickChooseTickAllButton()
 
-                assertChooseTickedLineEquals("0 of 2 accounts ticked")
+                assertChooseTickedLineEquals(getString(Res.string.export_choose_ticked_line, 0, 2))
             }
         }
 }

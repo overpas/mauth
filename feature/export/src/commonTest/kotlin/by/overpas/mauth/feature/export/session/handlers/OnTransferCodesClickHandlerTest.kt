@@ -14,7 +14,7 @@ import kotlin.test.assertEquals
 
 class OnTransferCodesClickHandlerTest {
 
-    private val stateFlow = MutableStateFlow(State(accountsPerCode = 10))
+    private val stateFlow = MutableStateFlow(State())
     private val testSafeCoroutineExecutorScope =
         TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
             stateFlow = stateFlow,

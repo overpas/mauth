@@ -4,7 +4,6 @@ import by.overpas.mauth.core.arch.mvi.IntentHandler
 import by.overpas.mauth.core.arch.mvi.SafeCoroutineExecutorScope
 import by.overpas.mauth.core.otp.migration.GoogleMigrationAccount
 import by.overpas.mauth.core.otp.migration.GoogleMigrationEncoder
-import by.overpas.mauth.feature.export.session.ExportAccount
 import by.overpas.mauth.feature.export.session.ExportCode
 import by.overpas.mauth.feature.export.session.ExportSessionStore.Action
 import by.overpas.mauth.feature.export.session.ExportSessionStore.Intent
@@ -22,7 +21,7 @@ internal class OnConfirmWarningClickHandler(private val encoder: GoogleMigration
     ) {
         val accounts = state.accounts.filter { account -> account.id in state.tickedIds }
         if (accounts.isNotEmpty()) {
-            val texts = encoder.encode(
+            val codes = encoder.encode(
                 accounts.map { account ->
                     GoogleMigrationAccount.Supported(
                         name = account.name,
@@ -31,12 +30,11 @@ internal class OnConfirmWarningClickHandler(private val encoder: GoogleMigration
                     )
                 },
             )
-            val counts = accounts.chunked(encoder.accountsPerCode).map(List<ExportAccount>::size)
             dispatch(
                 Message.CodesBuilt(
-                    texts.zip(
-                        counts,
-                    ) { text, count -> ExportCode(text = text, accountCount = count) },
+                    codes.map { code ->
+                        ExportCode(text = code.text, accountCount = code.accountCount)
+                    },
                 ),
             )
         }

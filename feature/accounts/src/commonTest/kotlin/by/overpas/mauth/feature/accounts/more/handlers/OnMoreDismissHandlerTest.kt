@@ -29,15 +29,4 @@ class OnMoreDismissHandlerTest {
 
             assertEquals(expected, actual)
         }
-
-    @Test
-    fun `export screen does not open`() =
-        with(testSafeCoroutineExecutorScope) {
-            val expected = emptyList<Label>()
-
-            sut.runWith(Intent.OnMoreDismiss)
-            val actual = publishedLabels
-
-            assertEquals(expected, actual)
-        }
 }

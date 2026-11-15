@@ -1,6 +1,12 @@
 package by.overpas.mauth.feature.export.ui
 
 import androidx.compose.ui.test.ExperimentalTestApi
+import by.overpas.mauth.core.strings.Res
+import by.overpas.mauth.core.strings.export_choose_title
+import by.overpas.mauth.core.strings.export_pick_close_description
+import by.overpas.mauth.core.strings.export_pick_heading
+import by.overpas.mauth.core.strings.export_pick_intro
+import by.overpas.mauth.core.strings.export_pick_title
 import by.overpas.mauth.core.ui.test.ComposeUiTestBase
 import by.overpas.mauth.feature.export.ExportScreenFactory
 import by.overpas.mauth.feature.export.FakeExportAppDependencies
@@ -16,6 +22,7 @@ import dev.zacsweers.metro.createGraphFactory
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestCoroutineScheduler
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import org.jetbrains.compose.resources.getString
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -47,7 +54,7 @@ class ExportPickUiTest : ComposeUiTestBase() {
             with(ExportPage) {
                 setContent(screen)
 
-                assertPickTitleEquals("Export accounts")
+                assertPickTitleEquals(getString(Res.string.export_pick_title))
             }
         }
 
@@ -73,7 +80,9 @@ class ExportPickUiTest : ComposeUiTestBase() {
             with(ExportPage) {
                 setContent(screen)
 
-                assertPickCloseDescriptionEquals("Close")
+                assertPickCloseDescriptionEquals(
+                    getString(Res.string.export_pick_close_description),
+                )
             }
         }
 
@@ -99,9 +108,7 @@ class ExportPickUiTest : ComposeUiTestBase() {
             with(ExportPage) {
                 setContent(screen)
 
-                assertPickIntroEquals(
-                    "Move your accounts to another authenticator app. The accounts stay in mAuth.",
-                )
+                assertPickIntroEquals(getString(Res.string.export_pick_intro))
             }
         }
 
@@ -127,7 +134,7 @@ class ExportPickUiTest : ComposeUiTestBase() {
             with(ExportPage) {
                 setContent(screen)
 
-                assertPickHeadingEquals("Export as")
+                assertPickHeadingEquals(getString(Res.string.export_pick_heading))
             }
         }
 
@@ -323,7 +330,7 @@ class ExportPickUiTest : ComposeUiTestBase() {
 
                 clickPickCodesItem()
 
-                assertChooseTitleEquals("Choose accounts")
+                assertChooseTitleEquals(getString(Res.string.export_choose_title))
             }
         }
 }

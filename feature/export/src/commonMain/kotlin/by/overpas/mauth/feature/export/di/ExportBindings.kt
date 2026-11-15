@@ -14,6 +14,7 @@ import by.overpas.mauth.feature.export.session.handlers.OnBackClickHandler
 import by.overpas.mauth.feature.export.session.handlers.OnCancelWarningClickHandler
 import by.overpas.mauth.feature.export.session.handlers.OnCloseClickHandler
 import by.overpas.mauth.feature.export.session.handlers.OnConfirmWarningClickHandler
+import by.overpas.mauth.feature.export.session.handlers.OnDoneClickHandler
 import by.overpas.mauth.feature.export.session.handlers.OnNextClickHandler
 import by.overpas.mauth.feature.export.session.handlers.OnPreviousClickHandler
 import by.overpas.mauth.feature.export.session.handlers.OnShowCodesClickHandler
@@ -84,6 +85,11 @@ internal interface ExportBindings {
     @IntoMap
     @ClassKey(Intent.OnCloseClick::class)
     val OnCloseClickHandler.bind: SessionIntentHandler
+
+    @Binds
+    @IntoMap
+    @ClassKey(Intent.OnDoneClick::class)
+    val OnDoneClickHandler.bind: SessionIntentHandler
 
     @Binds
     @IntoMap

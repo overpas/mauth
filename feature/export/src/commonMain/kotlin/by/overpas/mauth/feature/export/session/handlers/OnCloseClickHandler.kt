@@ -16,7 +16,6 @@ internal class OnCloseClickHandler :
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Intent.OnCloseClick,
     ) {
-        dispatch(Message.Cleared)
         publish(Label.Close)
     }
 }

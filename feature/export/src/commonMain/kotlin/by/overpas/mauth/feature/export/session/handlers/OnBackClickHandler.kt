@@ -27,7 +27,6 @@ internal class OnBackClickHandler :
             }
 
             else -> {
-                dispatch(Message.Cleared)
                 publish(Label.Close)
             }
         }

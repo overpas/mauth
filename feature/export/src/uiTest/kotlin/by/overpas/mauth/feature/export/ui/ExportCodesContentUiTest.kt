@@ -6,6 +6,11 @@ import by.overpas.mauth.core.otp.HotpConfig
 import by.overpas.mauth.core.otp.OtpInfo
 import by.overpas.mauth.core.otp.Secret
 import by.overpas.mauth.core.otp.TotpConfig
+import by.overpas.mauth.core.strings.Res
+import by.overpas.mauth.core.strings.export_codes_accounts
+import by.overpas.mauth.core.strings.export_codes_close_description
+import by.overpas.mauth.core.strings.export_codes_help
+import by.overpas.mauth.core.strings.export_codes_position
 import by.overpas.mauth.core.ui.test.ComposeUiTestBase
 import by.overpas.mauth.feature.export.ExportScreenFactory
 import by.overpas.mauth.feature.export.FakeExportAppDependencies
@@ -21,6 +26,8 @@ import dev.zacsweers.metro.createGraphFactory
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestCoroutineScheduler
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import org.jetbrains.compose.resources.getPluralString
+import org.jetbrains.compose.resources.getString
 import kotlin.test.Test
 import kotlin.time.Duration.Companion.seconds
 
@@ -87,7 +94,9 @@ class ExportCodesContentUiTest : ComposeUiTestBase() {
                 clickChooseShowButton()
                 clickWarningConfirmButton()
 
-                assertCodesCloseDescriptionEquals("Close")
+                assertCodesCloseDescriptionEquals(
+                    getString(Res.string.export_codes_close_description),
+                )
             }
         }
 
@@ -117,7 +126,7 @@ class ExportCodesContentUiTest : ComposeUiTestBase() {
                 clickChooseShowButton()
                 clickWarningConfirmButton()
 
-                assertCodesPositionEquals("Code 1 of 3")
+                assertCodesPositionEquals(getString(Res.string.export_codes_position, 1, 3))
             }
         }
 
@@ -177,7 +186,9 @@ class ExportCodesContentUiTest : ComposeUiTestBase() {
                 clickChooseShowButton()
                 clickWarningConfirmButton()
 
-                assertCodesAccountsEquals("10 accounts on this code")
+                assertCodesAccountsEquals(
+                    getPluralString(Res.plurals.export_codes_accounts, 10, 10),
+                )
             }
         }
 
@@ -207,7 +218,7 @@ class ExportCodesContentUiTest : ComposeUiTestBase() {
                 clickChooseShowButton()
                 clickWarningConfirmButton()
 
-                assertCodesAccountsEquals("1 account on this code")
+                assertCodesAccountsEquals(getPluralString(Res.plurals.export_codes_accounts, 1, 1))
             }
         }
 
@@ -237,10 +248,7 @@ class ExportCodesContentUiTest : ComposeUiTestBase() {
                 clickChooseShowButton()
                 clickWarningConfirmButton()
 
-                assertCodesHelpEquals(
-                    "In the other app, choose to import from Google Authenticator, " +
-                        "then scan each code.",
-                )
+                assertCodesHelpEquals(getString(Res.string.export_codes_help))
             }
         }
 }

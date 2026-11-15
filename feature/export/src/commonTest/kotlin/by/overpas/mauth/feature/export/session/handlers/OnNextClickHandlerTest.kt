@@ -16,7 +16,6 @@ class OnNextClickHandlerTest {
 
     private val stateFlow = MutableStateFlow(
         State(
-            accountsPerCode = 10,
             codes = listOf(ExportCode("one", 1), ExportCode("two", 1)),
             codeIndex = 0,
         ),
@@ -43,7 +42,6 @@ class OnNextClickHandlerTest {
     fun `last code stays`() =
         with(testSafeCoroutineExecutorScope) {
             stateFlow.value = State(
-                accountsPerCode = 10,
                 codes = listOf(ExportCode("one", 1), ExportCode("two", 1)),
                 codeIndex = 1,
             )

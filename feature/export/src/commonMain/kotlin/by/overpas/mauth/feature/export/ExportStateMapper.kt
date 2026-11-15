@@ -2,10 +2,11 @@ package by.overpas.mauth.feature.export
 
 import by.overpas.mauth.core.otp.OtpType
 import by.overpas.mauth.core.otp.TotpConfig
+import by.overpas.mauth.core.otp.migration.GoogleMigrationEncoder
 import by.overpas.mauth.feature.export.session.ExportAccount
 import by.overpas.mauth.feature.export.session.ExportSessionStore
 
-internal fun ExportSessionStore.State.toExportState(): ExportState {
+internal fun ExportSessionStore.State.toExportState(encoder: GoogleMigrationEncoder): ExportState {
     val exportable = accounts.filter(ExportAccount::isExportable)
     val code = codes.getOrNull(codeIndex)
     return ExportState(
@@ -26,7 +27,7 @@ internal fun ExportSessionStore.State.toExportState(): ExportState {
                 .map { account -> account.toItem(isTicked = false) },
             tickedCount = tickedIds.size,
             totalCount = exportable.size,
-            codeCount = (tickedIds.size + accountsPerCode - 1) / accountsPerCode,
+            codeCount = encoder.codeCount(tickedIds.size),
             isTickAllAvailable = exportable.isNotEmpty(),
             isTickAllShown = tickedIds.size < exportable.size,
             isShowEnabled = tickedIds.isNotEmpty(),

@@ -14,7 +14,7 @@ import kotlin.test.assertEquals
 
 class OnBackClickHandlerTest {
 
-    private val stateFlow = MutableStateFlow(State(accountsPerCode = 10))
+    private val stateFlow = MutableStateFlow(State())
     private val testSafeCoroutineExecutorScope =
         TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
             stateFlow = stateFlow,
@@ -25,7 +25,7 @@ class OnBackClickHandlerTest {
     @Test
     fun `back with the warning open closes the warning`() =
         with(testSafeCoroutineExecutorScope) {
-            stateFlow.value = State(accountsPerCode = 10, step = Step.Choose, isWarningShown = true)
+            stateFlow.value = State(step = Step.Choose, isWarningShown = true)
             val expected = listOf(Message.WarningClosed)
 
             sut.runWith(Intent.OnBackClick)
@@ -37,7 +37,7 @@ class OnBackClickHandlerTest {
     @Test
     fun `back with the warning open keeps the export open`() =
         with(testSafeCoroutineExecutorScope) {
-            stateFlow.value = State(accountsPerCode = 10, step = Step.Choose, isWarningShown = true)
+            stateFlow.value = State(step = Step.Choose, isWarningShown = true)
             val expected = emptyList<Label>()
 
             sut.runWith(Intent.OnBackClick)
@@ -49,20 +49,8 @@ class OnBackClickHandlerTest {
     @Test
     fun `back from the account choice returns to the choice of the way`() =
         with(testSafeCoroutineExecutorScope) {
-            stateFlow.value = State(accountsPerCode = 10, step = Step.Choose)
+            stateFlow.value = State(step = Step.Choose)
             val expected = listOf(Message.StepChanged(Step.Pick))
-
-            sut.runWith(Intent.OnBackClick)
-            val actual = dispatchedMessages
-
-            assertEquals(expected, actual)
-        }
-
-    @Test
-    fun `back from the codes clears the state`() =
-        with(testSafeCoroutineExecutorScope) {
-            stateFlow.value = State(accountsPerCode = 10, step = Step.Codes)
-            val expected = listOf(Message.Cleared)
 
             sut.runWith(Intent.OnBackClick)
             val actual = dispatchedMessages
@@ -73,7 +61,7 @@ class OnBackClickHandlerTest {
     @Test
     fun `back from the codes closes the export`() =
         with(testSafeCoroutineExecutorScope) {
-            stateFlow.value = State(accountsPerCode = 10, step = Step.Codes)
+            stateFlow.value = State(step = Step.Codes)
             val expected = listOf(Label.Close)
 
             sut.runWith(Intent.OnBackClick)

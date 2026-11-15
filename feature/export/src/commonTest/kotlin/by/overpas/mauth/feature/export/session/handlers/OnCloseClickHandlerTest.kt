@@ -15,21 +15,10 @@ class OnCloseClickHandlerTest {
 
     private val testSafeCoroutineExecutorScope =
         TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
-            stateFlow = MutableStateFlow(State(accountsPerCode = 10, tickedIds = setOf("a"))),
+            stateFlow = MutableStateFlow(State(tickedIds = setOf("a"))),
             context = StandardTestDispatcher(),
         )
     private val sut = OnCloseClickHandler()
-
-    @Test
-    fun `state is cleared`() =
-        with(testSafeCoroutineExecutorScope) {
-            val expected = listOf(Message.Cleared)
-
-            sut.runWith(Intent.OnCloseClick)
-            val actual = dispatchedMessages
-
-            assertEquals(expected, actual)
-        }
 
     @Test
     fun `export closes`() =

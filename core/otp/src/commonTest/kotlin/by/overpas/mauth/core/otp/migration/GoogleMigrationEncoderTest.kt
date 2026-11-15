@@ -28,7 +28,7 @@ class GoogleMigrationEncoderTest {
         )
         val expected = listOf(account)
 
-        val text = sut.encode(listOf(account)).single()
+        val text = sut.encode(listOf(account)).single().text
         val actual = (parser.parse(text) as GoogleMigrationResult.Batch).accounts
 
         assertEquals(expected, actual)
@@ -48,7 +48,7 @@ class GoogleMigrationEncoderTest {
         )
         val expected = listOf(account)
 
-        val text = sut.encode(listOf(account)).single()
+        val text = sut.encode(listOf(account)).single().text
         val actual = (parser.parse(text) as GoogleMigrationResult.Batch).accounts
 
         assertEquals(expected, actual)
@@ -68,7 +68,7 @@ class GoogleMigrationEncoderTest {
         )
         val expected = listOf(account)
 
-        val text = sut.encode(listOf(account)).single()
+        val text = sut.encode(listOf(account)).single().text
         val actual = (parser.parse(text) as GoogleMigrationResult.Batch).accounts
 
         assertEquals(expected, actual)
@@ -88,7 +88,7 @@ class GoogleMigrationEncoderTest {
         )
         val expected = listOf(account)
 
-        val text = sut.encode(listOf(account)).single()
+        val text = sut.encode(listOf(account)).single().text
         val actual = (parser.parse(text) as GoogleMigrationResult.Batch).accounts
 
         assertEquals(expected, actual)
@@ -108,7 +108,7 @@ class GoogleMigrationEncoderTest {
         )
         val expected = listOf(account)
 
-        val text = sut.encode(listOf(account)).single()
+        val text = sut.encode(listOf(account)).single().text
         val actual = (parser.parse(text) as GoogleMigrationResult.Batch).accounts
 
         assertEquals(expected, actual)
@@ -127,7 +127,7 @@ class GoogleMigrationEncoderTest {
             ),
         )
 
-        val text = sut.encode(listOf(account)).single()
+        val text = sut.encode(listOf(account)).single().text
         val hasPrefix = text.startsWith("otpauth-migration://offline?data=")
 
         assertTrue(hasPrefix)
@@ -146,14 +146,14 @@ class GoogleMigrationEncoderTest {
             ),
         )
 
-        val text = sut.encode(listOf(account)).single()
+        val text = sut.encode(listOf(account)).single().text
         val isClean = text.substringAfter("data=").none { char -> char in "+/=" }
 
         assertTrue(isClean)
     }
 
     @Test
-    fun `24 accounts give 3 texts of 10 and 10 and 4 accounts`() {
+    fun `24 accounts give 3 codes of 10 and 10 and 4 accounts`() {
         val accounts = List(24) { index ->
             GoogleMigrationAccount.Supported(
                 name = "user$index",
@@ -168,8 +168,8 @@ class GoogleMigrationEncoderTest {
         }
         val expected = listOf("1 of 3: 10", "2 of 3: 10", "3 of 3: 4")
 
-        val texts = sut.encode(accounts)
-        val batches = texts.map { text -> parser.parse(text) as GoogleMigrationResult.Batch }
+        val codes = sut.encode(accounts)
+        val batches = codes.map { code -> parser.parse(code.text) as GoogleMigrationResult.Batch }
         val actual = batches.map { batch ->
             "${batch.index + 1} of ${batch.size}: ${batch.accounts.size}"
         }
@@ -178,7 +178,7 @@ class GoogleMigrationEncoderTest {
     }
 
     @Test
-    fun `24 accounts give texts with one batch id`() {
+    fun `24 accounts give codes with one batch id`() {
         val accounts = List(24) { index ->
             GoogleMigrationAccount.Supported(
                 name = "user$index",
@@ -193,15 +193,15 @@ class GoogleMigrationEncoderTest {
         }
         val expected = listOf(777)
 
-        val texts = sut.encode(accounts)
-        val batches = texts.map { text -> parser.parse(text) as GoogleMigrationResult.Batch }
+        val codes = sut.encode(accounts)
+        val batches = codes.map { code -> parser.parse(code.text) as GoogleMigrationResult.Batch }
         val actual = batches.map { batch -> batch.id }.distinct()
 
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `24 accounts keep their order across the texts`() {
+    fun `24 accounts keep their order across the codes`() {
         val expected = List(24) { index ->
             GoogleMigrationAccount.Supported(
                 name = "user$index",
@@ -215,18 +215,66 @@ class GoogleMigrationEncoderTest {
             )
         }
 
-        val texts = sut.encode(expected)
-        val batches = texts.map { text -> parser.parse(text) as GoogleMigrationResult.Batch }
+        val codes = sut.encode(expected)
+        val batches = codes.map { code -> parser.parse(code.text) as GoogleMigrationResult.Batch }
         val actual = batches.flatMap { batch -> batch.accounts }
 
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `no accounts give no texts`() {
-        val expected = emptyList<String>()
+    fun `no accounts give no codes`() {
+        val expected = emptyList<GoogleMigrationCode>()
 
         val actual = sut.encode(emptyList())
+
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `24 accounts give codes that count 10 and 10 and 4 accounts`() {
+        val accounts = List(24) { index ->
+            GoogleMigrationAccount.Supported(
+                name = "user$index",
+                issuer = "Example",
+                config = TotpConfig(
+                    hashingAlgorithm = HashingAlgorithm.SHA1,
+                    digits = 6,
+                    secret = Secret("secret$index".encodeToByteArray()),
+                    period = 30.seconds,
+                ),
+            )
+        }
+        val expected = listOf(10, 10, 4)
+
+        val actual = sut.encode(accounts).map(GoogleMigrationCode::accountCount)
+
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `10 accounts need 1 code`() {
+        val expected = 1
+
+        val actual = sut.codeCount(10)
+
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `11 accounts need 2 codes`() {
+        val expected = 2
+
+        val actual = sut.codeCount(11)
+
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `no accounts need no codes`() {
+        val expected = 0
+
+        val actual = sut.codeCount(0)
 
         assertEquals(expected, actual)
     }

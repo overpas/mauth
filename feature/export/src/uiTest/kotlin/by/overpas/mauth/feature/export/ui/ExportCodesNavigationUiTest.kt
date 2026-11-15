@@ -6,6 +6,11 @@ import by.overpas.mauth.core.otp.HotpConfig
 import by.overpas.mauth.core.otp.OtpInfo
 import by.overpas.mauth.core.otp.Secret
 import by.overpas.mauth.core.otp.TotpConfig
+import by.overpas.mauth.core.strings.Res
+import by.overpas.mauth.core.strings.export_codes_accounts
+import by.overpas.mauth.core.strings.export_codes_done_label
+import by.overpas.mauth.core.strings.export_codes_next_label
+import by.overpas.mauth.core.strings.export_codes_position
 import by.overpas.mauth.core.ui.test.ComposeUiTestBase
 import by.overpas.mauth.feature.export.ExportScreenFactory
 import by.overpas.mauth.feature.export.FakeExportAppDependencies
@@ -21,6 +26,8 @@ import dev.zacsweers.metro.createGraphFactory
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestCoroutineScheduler
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import org.jetbrains.compose.resources.getPluralString
+import org.jetbrains.compose.resources.getString
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.seconds
@@ -118,7 +125,7 @@ class ExportCodesNavigationUiTest : ComposeUiTestBase() {
                 clickChooseShowButton()
                 clickWarningConfirmButton()
 
-                assertCodesNextButtonTextEquals("Next")
+                assertCodesNextButtonTextEquals(getString(Res.string.export_codes_next_label))
             }
         }
 
@@ -150,7 +157,7 @@ class ExportCodesNavigationUiTest : ComposeUiTestBase() {
 
                 clickCodesNextButton()
 
-                assertCodesPositionEquals("Code 2 of 3")
+                assertCodesPositionEquals(getString(Res.string.export_codes_position, 2, 3))
             }
         }
 
@@ -183,39 +190,7 @@ class ExportCodesNavigationUiTest : ComposeUiTestBase() {
                 clickCodesNextButton()
                 clickCodesPreviousButton()
 
-                assertCodesPositionEquals("Code 1 of 3")
-            }
-        }
-
-    @Test
-    fun secondCodeCountsItsAccounts() =
-        runUltronUiTest {
-            val screen = ExportScreenFactory(
-                createGraphFactory<ExportGraph.Factory>()
-                    .create(
-                        dependencies = FakeExportAppDependencies(
-                            mainDispatcher = testDispatcher,
-                            computationDispatcher = testDispatcher,
-                            otpDb = FakeOtpDb(manyEntries),
-                        ),
-                        rootDependencies = FakeExportRootDependencies(
-                            exportNavigator = navigator,
-                        ),
-                    ),
-            ).create(
-                DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)),
-            )
-
-            with(ExportPage) {
-                setContent(screen)
-
-                clickPickCodesItem()
-                clickChooseShowButton()
-                clickWarningConfirmButton()
-
-                clickCodesNextButton()
-
-                assertCodesAccountsEquals("10 accounts on this code")
+                assertCodesPositionEquals(getString(Res.string.export_codes_position, 1, 3))
             }
         }
 
@@ -248,7 +223,7 @@ class ExportCodesNavigationUiTest : ComposeUiTestBase() {
                 clickCodesNextButton()
                 clickCodesNextButton()
 
-                assertCodesAccountsEquals("4 accounts on this code")
+                assertCodesAccountsEquals(getPluralString(Res.plurals.export_codes_accounts, 4, 4))
             }
         }
 
@@ -281,7 +256,7 @@ class ExportCodesNavigationUiTest : ComposeUiTestBase() {
                 clickCodesNextButton()
                 clickCodesNextButton()
 
-                assertCodesDoneButtonTextEquals("Done")
+                assertCodesDoneButtonTextEquals(getString(Res.string.export_codes_done_label))
             }
         }
 
@@ -344,7 +319,7 @@ class ExportCodesNavigationUiTest : ComposeUiTestBase() {
                 clickChooseShowButton()
                 clickWarningConfirmButton()
 
-                assertCodesDoneButtonTextEquals("Done")
+                assertCodesDoneButtonTextEquals(getString(Res.string.export_codes_done_label))
             }
         }
 

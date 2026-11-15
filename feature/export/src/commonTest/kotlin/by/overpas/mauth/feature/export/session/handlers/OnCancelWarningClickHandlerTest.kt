@@ -13,7 +13,7 @@ import kotlin.test.assertEquals
 
 class OnCancelWarningClickHandlerTest {
 
-    private val stateFlow = MutableStateFlow(State(accountsPerCode = 10, isWarningShown = true))
+    private val stateFlow = MutableStateFlow(State(isWarningShown = true))
     private val testSafeCoroutineExecutorScope =
         TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
             stateFlow = stateFlow,

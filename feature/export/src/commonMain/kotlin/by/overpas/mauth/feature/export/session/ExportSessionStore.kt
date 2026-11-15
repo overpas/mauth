@@ -1,7 +1,6 @@
 package by.overpas.mauth.feature.export.session
 
 import by.overpas.mauth.core.arch.di.MainDispatcher
-import by.overpas.mauth.core.otp.migration.GoogleMigrationEncoder
 import by.overpas.mauth.feature.export.di.ExportScope
 import com.arkivanov.mvikotlin.core.store.Store
 import com.arkivanov.mvikotlin.core.store.StoreFactory
@@ -52,8 +51,6 @@ object ExportSessionStore {
             Message.WarningOpened -> copy(isWarningShown = true)
 
             Message.WarningClosed -> copy(isWarningShown = false)
-
-            Message.Cleared -> State(accountsPerCode = accountsPerCode)
         }
     }
 
@@ -78,6 +75,8 @@ object ExportSessionStore {
         data object OnNextClick : Intent
 
         data object OnCloseClick : Intent
+
+        data object OnDoneClick : Intent
     }
 
     internal sealed interface Action {
@@ -102,8 +101,6 @@ object ExportSessionStore {
         data object WarningOpened : Message
 
         data object WarningClosed : Message
-
-        data object Cleared : Message
     }
 
     sealed interface Label {
@@ -112,7 +109,6 @@ object ExportSessionStore {
     }
 
     data class State(
-        val accountsPerCode: Int,
         val accounts: List<ExportAccount> = emptyList(),
         val tickedIds: Set<String> = emptySet(),
         val codes: List<ExportCode> = emptyList(),
@@ -134,13 +130,12 @@ object ExportSessionStore {
         @MainDispatcher
         private val mainDispatcher: CoroutineDispatcher,
         private val executorFactory: ExportSessionExecutorFactory,
-        private val encoder: GoogleMigrationEncoder,
     ) : ExportSessionStoreFactory {
 
         override fun create(): Store<Intent, State, Label> =
             storeFactory.create(
                 name = ExportSessionStore::class.qualifiedName,
-                initialState = State(accountsPerCode = encoder.accountsPerCode),
+                initialState = State(),
                 bootstrapper = coroutineBootstrapper(mainDispatcher) {
                     dispatch(Action.Load)
                 },

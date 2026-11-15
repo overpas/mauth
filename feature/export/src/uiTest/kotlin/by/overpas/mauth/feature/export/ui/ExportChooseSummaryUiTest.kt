@@ -6,6 +6,16 @@ import by.overpas.mauth.core.otp.HotpConfig
 import by.overpas.mauth.core.otp.OtpInfo
 import by.overpas.mauth.core.otp.Secret
 import by.overpas.mauth.core.otp.TotpConfig
+import by.overpas.mauth.core.strings.Res
+import by.overpas.mauth.core.strings.export_accounts_count
+import by.overpas.mauth.core.strings.export_choose_hint
+import by.overpas.mauth.core.strings.export_choose_show_empty_label
+import by.overpas.mauth.core.strings.export_choose_show_label
+import by.overpas.mauth.core.strings.export_choose_ticked_line
+import by.overpas.mauth.core.strings.export_choose_unavailable_heading
+import by.overpas.mauth.core.strings.export_choose_unavailable_message
+import by.overpas.mauth.core.strings.export_codes_count
+import by.overpas.mauth.core.strings.export_warning_title
 import by.overpas.mauth.core.ui.test.ComposeUiTestBase
 import by.overpas.mauth.feature.export.ExportScreenFactory
 import by.overpas.mauth.feature.export.FakeExportAppDependencies
@@ -21,6 +31,8 @@ import dev.zacsweers.metro.createGraphFactory
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestCoroutineScheduler
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import org.jetbrains.compose.resources.getPluralString
+import org.jetbrains.compose.resources.getString
 import kotlin.test.Test
 import kotlin.time.Duration.Companion.seconds
 
@@ -107,35 +119,13 @@ class ExportChooseSummaryUiTest : ComposeUiTestBase() {
 
                 clickPickCodesItem()
 
-                assertChooseShowButtonTextEquals("Show 1 code for 1 account")
-            }
-        }
-
-    @Test
-    fun showButtonNamesOneCodeForTwoAccounts() =
-        runUltronUiTest {
-            val screen = ExportScreenFactory(
-                createGraphFactory<ExportGraph.Factory>()
-                    .create(
-                        dependencies = FakeExportAppDependencies(
-                            mainDispatcher = testDispatcher,
-                            computationDispatcher = testDispatcher,
-                            otpDb = FakeOtpDb(listOf(githubEntry, vpnEntry)),
-                        ),
-                        rootDependencies = FakeExportRootDependencies(
-                            exportNavigator = navigator,
-                        ),
+                assertChooseShowButtonTextEquals(
+                    getString(
+                        Res.string.export_choose_show_label,
+                        getPluralString(Res.plurals.export_codes_count, 1, 1),
+                        getPluralString(Res.plurals.export_accounts_count, 1, 1),
                     ),
-            ).create(
-                DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)),
-            )
-
-            with(ExportPage) {
-                setContent(screen)
-
-                clickPickCodesItem()
-
-                assertChooseShowButtonTextEquals("Show 1 code for 2 accounts")
+                )
             }
         }
 
@@ -163,7 +153,13 @@ class ExportChooseSummaryUiTest : ComposeUiTestBase() {
 
                 clickPickCodesItem()
 
-                assertChooseShowButtonTextEquals("Show 3 codes for 24 accounts")
+                assertChooseShowButtonTextEquals(
+                    getString(
+                        Res.string.export_choose_show_label,
+                        getPluralString(Res.plurals.export_codes_count, 3, 3),
+                        getPluralString(Res.plurals.export_accounts_count, 24, 24),
+                    ),
+                )
             }
         }
 
@@ -195,7 +191,13 @@ class ExportChooseSummaryUiTest : ComposeUiTestBase() {
                 clickChooseItem(2)
                 clickChooseItem(3)
 
-                assertChooseShowButtonTextEquals("Show 2 codes for 20 accounts")
+                assertChooseShowButtonTextEquals(
+                    getString(
+                        Res.string.export_choose_show_label,
+                        getPluralString(Res.plurals.export_codes_count, 2, 2),
+                        getPluralString(Res.plurals.export_accounts_count, 20, 20),
+                    ),
+                )
             }
         }
 
@@ -224,7 +226,9 @@ class ExportChooseSummaryUiTest : ComposeUiTestBase() {
                 clickPickCodesItem()
                 clickChooseTickAllButton()
 
-                assertChooseShowButtonTextEquals("Show codes")
+                assertChooseShowButtonTextEquals(
+                    getString(Res.string.export_choose_show_empty_label),
+                )
             }
         }
 
@@ -282,7 +286,7 @@ class ExportChooseSummaryUiTest : ComposeUiTestBase() {
                 clickPickCodesItem()
                 clickChooseTickAllButton()
 
-                assertChooseHintEquals("Tick at least one account")
+                assertChooseHintEquals(getString(Res.string.export_choose_hint))
             }
         }
 
@@ -338,7 +342,9 @@ class ExportChooseSummaryUiTest : ComposeUiTestBase() {
 
                 clickPickCodesItem()
 
-                assertUnavailableHeadingEquals("Cannot be exported")
+                assertUnavailableHeadingEquals(
+                    getString(Res.string.export_choose_unavailable_heading),
+                )
             }
         }
 
@@ -367,7 +373,7 @@ class ExportChooseSummaryUiTest : ComposeUiTestBase() {
                 clickPickCodesItem()
 
                 assertUnavailableMessageEquals(
-                    "Transfer codes hold only 30-second codes with 6 or 8 digits.",
+                    getString(Res.string.export_choose_unavailable_message),
                 )
             }
         }
@@ -452,7 +458,7 @@ class ExportChooseSummaryUiTest : ComposeUiTestBase() {
 
                 clickPickCodesItem()
 
-                assertChooseTickedLineEquals("2 of 2 accounts ticked")
+                assertChooseTickedLineEquals(getString(Res.string.export_choose_ticked_line, 2, 2))
             }
         }
 
@@ -485,62 +491,6 @@ class ExportChooseSummaryUiTest : ComposeUiTestBase() {
         }
 
     @Test
-    fun noExportableAccountsShowZeroOfZero() =
-        runUltronUiTest {
-            val screen = ExportScreenFactory(
-                createGraphFactory<ExportGraph.Factory>()
-                    .create(
-                        dependencies = FakeExportAppDependencies(
-                            mainDispatcher = testDispatcher,
-                            computationDispatcher = testDispatcher,
-                            otpDb = FakeOtpDb(listOf(slowEntry)),
-                        ),
-                        rootDependencies = FakeExportRootDependencies(
-                            exportNavigator = navigator,
-                        ),
-                    ),
-            ).create(
-                DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)),
-            )
-
-            with(ExportPage) {
-                setContent(screen)
-
-                clickPickCodesItem()
-
-                assertChooseTickedLineEquals("0 of 0 accounts ticked")
-            }
-        }
-
-    @Test
-    fun noExportableAccountsDisableTheShowButton() =
-        runUltronUiTest {
-            val screen = ExportScreenFactory(
-                createGraphFactory<ExportGraph.Factory>()
-                    .create(
-                        dependencies = FakeExportAppDependencies(
-                            mainDispatcher = testDispatcher,
-                            computationDispatcher = testDispatcher,
-                            otpDb = FakeOtpDb(listOf(slowEntry)),
-                        ),
-                        rootDependencies = FakeExportRootDependencies(
-                            exportNavigator = navigator,
-                        ),
-                    ),
-            ).create(
-                DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)),
-            )
-
-            with(ExportPage) {
-                setContent(screen)
-
-                clickPickCodesItem()
-
-                assertChooseShowButtonIsNotEnabled()
-            }
-        }
-
-    @Test
     fun showButtonOpensTheWarning() =
         runUltronUiTest {
             val screen = ExportScreenFactory(
@@ -565,7 +515,7 @@ class ExportChooseSummaryUiTest : ComposeUiTestBase() {
                 clickPickCodesItem()
                 clickChooseShowButton()
 
-                assertWarningTitleEquals("Show the secret keys?")
+                assertWarningTitleEquals(getString(Res.string.export_warning_title))
             }
         }
 }

@@ -33,7 +33,7 @@ class ExportSessionStoreTest {
 
     @Test
     fun `loaded accounts are kept`() {
-        val state = State(accountsPerCode = 10)
+        val state = State()
         val expected = listOf(alice)
 
         val actual = sut(state, Message.AccountsLoaded(listOf(alice))).accounts
@@ -43,7 +43,7 @@ class ExportSessionStoreTest {
 
     @Test
     fun `loaded exportable accounts are ticked`() {
-        val state = State(accountsPerCode = 10)
+        val state = State()
         val expected = setOf("a", "b")
 
         val actual = sut(state, Message.AccountsLoaded(listOf(alice, slow, bob))).tickedIds
@@ -54,7 +54,6 @@ class ExportSessionStoreTest {
     @Test
     fun `ticked account is unticked`() {
         val state = State(
-            accountsPerCode = 10,
             accounts = listOf(alice, bob),
             tickedIds = setOf("a", "b"),
         )
@@ -68,7 +67,6 @@ class ExportSessionStoreTest {
     @Test
     fun `unticked account is ticked`() {
         val state = State(
-            accountsPerCode = 10,
             accounts = listOf(alice, bob),
             tickedIds = setOf("b"),
         )
@@ -82,7 +80,6 @@ class ExportSessionStoreTest {
     @Test
     fun `all accounts are unticked when all are ticked`() {
         val state = State(
-            accountsPerCode = 10,
             accounts = listOf(alice, bob, slow),
             tickedIds = setOf("a", "b"),
         )
@@ -96,7 +93,6 @@ class ExportSessionStoreTest {
     @Test
     fun `all exportable accounts are ticked when some are unticked`() {
         val state = State(
-            accountsPerCode = 10,
             accounts = listOf(alice, bob, slow),
             tickedIds = setOf("a"),
         )
@@ -110,7 +106,7 @@ class ExportSessionStoreTest {
     @Test
     fun `built codes start at the first code`() {
         val codes = listOf(ExportCode("one", 1), ExportCode("two", 1))
-        val state = State(accountsPerCode = 10, codeIndex = 1)
+        val state = State(codeIndex = 1)
         val expected = 0
 
         val actual = sut(state, Message.CodesBuilt(codes)).codeIndex
@@ -120,7 +116,7 @@ class ExportSessionStoreTest {
 
     @Test
     fun `built codes open the codes`() {
-        val state = State(accountsPerCode = 10, step = Step.Choose)
+        val state = State(step = Step.Choose)
         val expected = Step.Codes
 
         val actual = sut(state, Message.CodesBuilt(listOf(ExportCode("one", 1)))).step
@@ -130,7 +126,7 @@ class ExportSessionStoreTest {
 
     @Test
     fun `built codes close the warning`() {
-        val state = State(accountsPerCode = 10, isWarningShown = true)
+        val state = State(isWarningShown = true)
         val isWarningShown = sut(
             state,
             Message.CodesBuilt(listOf(ExportCode("one", 1))),
@@ -141,7 +137,7 @@ class ExportSessionStoreTest {
 
     @Test
     fun `step changes`() {
-        val state = State(accountsPerCode = 10)
+        val state = State()
         val expected = Step.Choose
 
         val actual = sut(state, Message.StepChanged(Step.Choose)).step
@@ -151,7 +147,7 @@ class ExportSessionStoreTest {
 
     @Test
     fun `warning opens`() {
-        val state = State(accountsPerCode = 10)
+        val state = State()
         val isWarningShown = sut(state, Message.WarningOpened).isWarningShown
 
         assertTrue(isWarningShown)
@@ -159,7 +155,7 @@ class ExportSessionStoreTest {
 
     @Test
     fun `warning closes`() {
-        val state = State(accountsPerCode = 10, isWarningShown = true)
+        val state = State(isWarningShown = true)
         val isWarningShown = sut(state, Message.WarningClosed).isWarningShown
 
         assertFalse(isWarningShown)
@@ -168,28 +164,11 @@ class ExportSessionStoreTest {
     @Test
     fun `code index moves`() {
         val state = State(
-            accountsPerCode = 10,
             codes = listOf(ExportCode("one", 1), ExportCode("two", 1)),
         )
         val expected = 1
 
         val actual = sut(state, Message.CodeMoved(1)).codeIndex
-
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `clearing forgets the accounts and codes`() {
-        val state = State(
-            accountsPerCode = 10,
-            accounts = listOf(alice),
-            tickedIds = setOf("a"),
-            codes = listOf(ExportCode("one", 1)),
-            codeIndex = 0,
-        )
-        val expected = State(accountsPerCode = 10)
-
-        val actual = sut(state, Message.Cleared)
 
         assertEquals(expected, actual)
     }

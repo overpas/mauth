@@ -3,6 +3,7 @@ package by.overpas.mauth.feature.export
 import by.overpas.mauth.core.arch.componentSharing
 import by.overpas.mauth.core.arch.di.ComputationDispatcher
 import by.overpas.mauth.core.arch.instanceScope
+import by.overpas.mauth.core.otp.migration.GoogleMigrationEncoder
 import by.overpas.mauth.feature.export.session.ExportSessionStore
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.essenty.backhandler.BackCallback
@@ -52,17 +53,18 @@ internal class DefaultExportComponent(
         ExportSessionStore.Label,
         >,
     private val navigator: ExportNavigator,
+    private val encoder: GoogleMigrationEncoder,
     @ComputationDispatcher computationDispatcher: CoroutineDispatcher,
 ) : ExportComponent,
     ComponentContext by componentContext {
 
-    private val backCallback = BackCallback {
+    private val backCallback = BackCallback(isEnabled = false) {
         sessionStore.accept(ExportSessionStore.Intent.OnBackClick)
     }
 
     override val state: StateFlow<ExportState> =
         sessionStore.stateFlow
-            .map(ExportSessionStore.State::toExportState)
+            .map { sessionState -> sessionState.toExportState(encoder) }
             .flowOn(computationDispatcher)
             .stateIn(
                 scope = instanceScope,
@@ -75,6 +77,13 @@ internal class DefaultExportComponent(
         lifecycle.doOnCreate {
             sessionStore.labels
                 .onEach(::handleSessionLabel)
+                .launchIn(instanceScope)
+            sessionStore.stateFlow
+                .onEach { sessionState ->
+                    backCallback.isEnabled =
+                        sessionState.isWarningShown ||
+                        sessionState.step != ExportSessionStore.Step.Pick
+                }
                 .launchIn(instanceScope)
         }
     }
@@ -126,7 +135,7 @@ internal class DefaultExportComponent(
     }
 
     override fun onDoneClick() {
-        sessionStore.accept(ExportSessionStore.Intent.OnCloseClick)
+        sessionStore.accept(ExportSessionStore.Intent.OnDoneClick)
     }
 
     @AssistedFactory

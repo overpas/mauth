@@ -13,7 +13,7 @@ import kotlin.test.assertEquals
 
 class OnShowCodesClickHandlerTest {
 
-    private val stateFlow = MutableStateFlow(State(accountsPerCode = 10, tickedIds = setOf("a")))
+    private val stateFlow = MutableStateFlow(State(tickedIds = setOf("a")))
     private val testSafeCoroutineExecutorScope =
         TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
             stateFlow = stateFlow,
@@ -35,7 +35,7 @@ class OnShowCodesClickHandlerTest {
     @Test
     fun `warning stays closed when no account is ticked`() =
         with(testSafeCoroutineExecutorScope) {
-            stateFlow.value = State(accountsPerCode = 10, tickedIds = emptySet())
+            stateFlow.value = State(tickedIds = emptySet())
             val expected = emptyList<Message>()
 
             sut.runWith(Intent.OnShowCodesClick)

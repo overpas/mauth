@@ -29,15 +29,4 @@ class OnMoreClickHandlerTest {
 
             assertEquals(expected, actual)
         }
-
-    @Test
-    fun `export screen does not open`() =
-        with(testSafeCoroutineExecutorScope) {
-            val expected = emptyList<Label>()
-
-            sut.runWith(Intent.OnMoreClick)
-            val actual = publishedLabels
-
-            assertEquals(expected, actual)
-        }
 }

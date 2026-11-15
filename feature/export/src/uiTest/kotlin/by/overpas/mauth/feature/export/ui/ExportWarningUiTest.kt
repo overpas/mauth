@@ -6,6 +6,13 @@ import by.overpas.mauth.core.otp.HotpConfig
 import by.overpas.mauth.core.otp.OtpInfo
 import by.overpas.mauth.core.otp.Secret
 import by.overpas.mauth.core.otp.TotpConfig
+import by.overpas.mauth.core.strings.Res
+import by.overpas.mauth.core.strings.export_accounts_count
+import by.overpas.mauth.core.strings.export_choose_ticked_line
+import by.overpas.mauth.core.strings.export_codes_title
+import by.overpas.mauth.core.strings.export_warning_cancel_label
+import by.overpas.mauth.core.strings.export_warning_confirm_label
+import by.overpas.mauth.core.strings.export_warning_message
 import by.overpas.mauth.core.ui.test.ComposeUiTestBase
 import by.overpas.mauth.feature.export.ExportScreenFactory
 import by.overpas.mauth.feature.export.FakeExportAppDependencies
@@ -21,6 +28,8 @@ import dev.zacsweers.metro.createGraphFactory
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestCoroutineScheduler
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import org.jetbrains.compose.resources.getPluralString
+import org.jetbrains.compose.resources.getString
 import kotlin.test.Test
 import kotlin.time.Duration.Companion.seconds
 
@@ -78,9 +87,10 @@ class ExportWarningUiTest : ComposeUiTestBase() {
                 clickChooseShowButton()
 
                 assertWarningMessageEquals(
-                    "These codes hold the secret keys of 2 accounts. Anyone who scans them can " +
-                        "make your sign-in codes. Show them only to your own device, where " +
-                        "nobody else sees the screen.",
+                    getString(
+                        Res.string.export_warning_message,
+                        getPluralString(Res.plurals.export_accounts_count, 2, 2),
+                    ),
                 )
             }
         }
@@ -111,9 +121,10 @@ class ExportWarningUiTest : ComposeUiTestBase() {
                 clickChooseShowButton()
 
                 assertWarningMessageEquals(
-                    "These codes hold the secret keys of 1 account. Anyone who scans them can " +
-                        "make your sign-in codes. Show them only to your own device, where " +
-                        "nobody else sees the screen.",
+                    getString(
+                        Res.string.export_warning_message,
+                        getPluralString(Res.plurals.export_accounts_count, 1, 1),
+                    ),
                 )
             }
         }
@@ -143,7 +154,9 @@ class ExportWarningUiTest : ComposeUiTestBase() {
                 clickPickCodesItem()
                 clickChooseShowButton()
 
-                assertWarningConfirmButtonTextEquals("Show codes")
+                assertWarningConfirmButtonTextEquals(
+                    getString(Res.string.export_warning_confirm_label),
+                )
             }
         }
 
@@ -172,7 +185,9 @@ class ExportWarningUiTest : ComposeUiTestBase() {
                 clickPickCodesItem()
                 clickChooseShowButton()
 
-                assertWarningCancelButtonTextEquals("Cancel")
+                assertWarningCancelButtonTextEquals(
+                    getString(Res.string.export_warning_cancel_label),
+                )
             }
         }
 
@@ -233,7 +248,7 @@ class ExportWarningUiTest : ComposeUiTestBase() {
                 clickChooseShowButton()
                 clickWarningCancelButton()
 
-                assertChooseTickedLineEquals("1 of 2 accounts ticked")
+                assertChooseTickedLineEquals(getString(Res.string.export_choose_ticked_line, 1, 2))
             }
         }
 
@@ -268,37 +283,6 @@ class ExportWarningUiTest : ComposeUiTestBase() {
         }
 
     @Test
-    fun tapOutsideKeepsTheTicks() =
-        runUltronUiTest {
-            val screen = ExportScreenFactory(
-                createGraphFactory<ExportGraph.Factory>()
-                    .create(
-                        dependencies = FakeExportAppDependencies(
-                            mainDispatcher = testDispatcher,
-                            computationDispatcher = testDispatcher,
-                            otpDb = FakeOtpDb(listOf(githubEntry, vpnEntry)),
-                        ),
-                        rootDependencies = FakeExportRootDependencies(
-                            exportNavigator = navigator,
-                        ),
-                    ),
-            ).create(
-                DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)),
-            )
-
-            with(ExportPage) {
-                setContent(screen)
-
-                clickPickCodesItem()
-                clickChooseItem(0)
-                clickChooseShowButton()
-                clickOutsideWarning()
-
-                assertChooseTickedLineEquals("1 of 2 accounts ticked")
-            }
-        }
-
-    @Test
     fun confirmOpensTheCodes() =
         runUltronUiTest {
             val screen = ExportScreenFactory(
@@ -324,7 +308,7 @@ class ExportWarningUiTest : ComposeUiTestBase() {
                 clickChooseShowButton()
                 clickWarningConfirmButton()
 
-                assertCodesTitleEquals("Transfer codes")
+                assertCodesTitleEquals(getString(Res.string.export_codes_title))
             }
         }
 

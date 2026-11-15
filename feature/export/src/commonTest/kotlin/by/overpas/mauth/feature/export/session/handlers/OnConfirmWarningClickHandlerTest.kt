@@ -38,7 +38,6 @@ class OnConfirmWarningClickHandlerTest {
     }
     private val stateFlow = MutableStateFlow(
         State(
-            accountsPerCode = 10,
             accounts = accounts,
             tickedIds = accounts.map(ExportAccount::id).toSet(),
         ),
@@ -50,18 +49,6 @@ class OnConfirmWarningClickHandlerTest {
         )
     private val parser = GoogleMigrationParser()
     private val sut = OnConfirmWarningClickHandler(GoogleMigrationEncoder(batchIdSource = { 9 }))
-
-    @Test
-    fun `codes hold at most ten accounts`() =
-        with(testSafeCoroutineExecutorScope) {
-            val expected = listOf(10, 2)
-
-            sut.runWith(Intent.OnConfirmWarningClick)
-            val built = dispatchedMessages.filterIsInstance<Message.CodesBuilt>().single()
-            val actual = built.codes.map { code -> code.accountCount }
-
-            assertEquals(expected, actual)
-        }
 
     @Test
     fun `codes carry the ticked accounts`() =
@@ -87,7 +74,6 @@ class OnConfirmWarningClickHandlerTest {
     fun `unticked accounts stay out of the codes`() =
         with(testSafeCoroutineExecutorScope) {
             stateFlow.value = State(
-                accountsPerCode = 10,
                 accounts = accounts,
                 tickedIds = setOf("id-3"),
             )
@@ -104,7 +90,6 @@ class OnConfirmWarningClickHandlerTest {
     fun `nothing is built without a tick`() =
         with(testSafeCoroutineExecutorScope) {
             stateFlow.value = State(
-                accountsPerCode = 10,
                 accounts = accounts,
                 tickedIds = emptySet(),
             )
