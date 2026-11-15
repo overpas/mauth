@@ -29,6 +29,7 @@ object Dimens {
     val iconStandalone: Dp = 24.dp
     val iconLarge: Dp = 32.dp
     val scannerWindow: Dp = 248.dp
+    val qrCode: Dp = 240.dp
     val scannerCornerMark: Dp = 32.dp
     val tickBox: Dp = 24.dp
     val codeMark: Dp = 4.dp
