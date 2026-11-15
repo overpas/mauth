@@ -153,7 +153,7 @@ class GoogleMigrationEncoderTest {
     }
 
     @Test
-    fun `24 accounts give 3 texts of 10, 10 and 4 accounts`() {
+    fun `24 accounts give 3 texts of 10 and 10 and 4 accounts`() {
         val accounts = List(24) { index ->
             GoogleMigrationAccount.Supported(
                 name = "user$index",
