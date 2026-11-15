@@ -62,14 +62,12 @@ internal fun ExportWaysSection(
                     icon = DesignRes.drawable.ic_qr_code,
                     title = stringResource(Res.string.export_pick_single_title),
                     rowTag = ExportTags.PICK_SINGLE_ITEM,
-                    laterTag = ExportTags.PICK_SINGLE_LATER,
                 )
 
                 ExportWay.File -> LaterRow(
                     icon = DesignRes.drawable.ic_folder,
                     title = stringResource(Res.string.export_pick_file_title),
                     rowTag = ExportTags.PICK_FILE_ITEM,
-                    laterTag = ExportTags.PICK_FILE_LATER,
                 )
             }
         }
@@ -81,7 +79,6 @@ private fun LaterRow(
     icon: DrawableResource,
     title: String,
     rowTag: String,
-    laterTag: String,
 ) {
     ChoiceRow(
         icon = icon,
@@ -91,7 +88,6 @@ private fun LaterRow(
     ) {
         FlatbirdText(
             text = stringResource(Res.string.export_pick_later_label),
-            modifier = Modifier.testTag(laterTag),
             style = FlatbirdTheme.typography.caption,
             tone = FlatbirdTone.Muted,
         )

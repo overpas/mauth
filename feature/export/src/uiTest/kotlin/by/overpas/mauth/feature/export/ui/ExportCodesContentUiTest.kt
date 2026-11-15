@@ -1,0 +1,246 @@
+package by.overpas.mauth.feature.export.ui
+
+import androidx.compose.ui.test.ExperimentalTestApi
+import by.overpas.mauth.core.otp.HashingAlgorithm
+import by.overpas.mauth.core.otp.HotpConfig
+import by.overpas.mauth.core.otp.OtpInfo
+import by.overpas.mauth.core.otp.Secret
+import by.overpas.mauth.core.otp.TotpConfig
+import by.overpas.mauth.core.ui.test.ComposeUiTestBase
+import by.overpas.mauth.feature.export.ExportScreenFactory
+import by.overpas.mauth.feature.export.FakeExportAppDependencies
+import by.overpas.mauth.feature.export.FakeExportNavigator
+import by.overpas.mauth.feature.export.FakeExportRootDependencies
+import by.overpas.mauth.feature.export.FakeOtpDb
+import by.overpas.mauth.feature.export.di.ExportGraph
+import com.arkivanov.decompose.DefaultComponentContext
+import com.arkivanov.essenty.lifecycle.Lifecycle
+import com.arkivanov.essenty.lifecycle.LifecycleRegistry
+import com.atiurin.ultron.core.compose.runUltronUiTest
+import dev.zacsweers.metro.createGraphFactory
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.TestCoroutineScheduler
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlin.test.Test
+import kotlin.time.Duration.Companion.seconds
+
+@OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
+class ExportCodesContentUiTest : ComposeUiTestBase() {
+
+    private val githubEntry = OtpInfo(
+        id = "github",
+        name = "octocat@example.com",
+        issuer = "GitHub",
+        config = TotpConfig(
+            hashingAlgorithm = HashingAlgorithm.SHA1,
+            digits = 6,
+            secret = Secret("AAAAAAAAAA".encodeToByteArray()),
+            period = 30.seconds,
+        ),
+    )
+    private val vpnEntry = OtpInfo(
+        id = "vpn",
+        name = "ana",
+        issuer = "Office VPN",
+        config = HotpConfig(
+            hashingAlgorithm = HashingAlgorithm.SHA1,
+            digits = 6,
+            secret = Secret("CCCCCCCCCC".encodeToByteArray()),
+            counter = 12L,
+        ),
+    )
+    private val manyEntries = List(24) { index ->
+        githubEntry.copy(
+            id = "id-$index",
+            name = "user$index",
+            config = (githubEntry.config as TotpConfig).copy(
+                secret = Secret("secret-$index".encodeToByteArray()),
+            ),
+        )
+    }
+    private val navigator = FakeExportNavigator()
+    private val testDispatcher = UnconfinedTestDispatcher(TestCoroutineScheduler())
+
+    @Test
+    fun codesCloseButtonIsNamedClose() =
+        runUltronUiTest {
+            val screen = ExportScreenFactory(
+                createGraphFactory<ExportGraph.Factory>()
+                    .create(
+                        dependencies = FakeExportAppDependencies(
+                            mainDispatcher = testDispatcher,
+                            computationDispatcher = testDispatcher,
+                            otpDb = FakeOtpDb(listOf(githubEntry, vpnEntry)),
+                        ),
+                        rootDependencies = FakeExportRootDependencies(
+                            exportNavigator = navigator,
+                        ),
+                    ),
+            ).create(
+                DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)),
+            )
+
+            with(ExportPage) {
+                setContent(screen)
+
+                clickPickCodesItem()
+                clickChooseShowButton()
+                clickWarningConfirmButton()
+
+                assertCodesCloseDescriptionEquals("Close")
+            }
+        }
+
+    @Test
+    fun codesShowTheFirstPosition() =
+        runUltronUiTest {
+            val screen = ExportScreenFactory(
+                createGraphFactory<ExportGraph.Factory>()
+                    .create(
+                        dependencies = FakeExportAppDependencies(
+                            mainDispatcher = testDispatcher,
+                            computationDispatcher = testDispatcher,
+                            otpDb = FakeOtpDb(manyEntries),
+                        ),
+                        rootDependencies = FakeExportRootDependencies(
+                            exportNavigator = navigator,
+                        ),
+                    ),
+            ).create(
+                DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)),
+            )
+
+            with(ExportPage) {
+                setContent(screen)
+
+                clickPickCodesItem()
+                clickChooseShowButton()
+                clickWarningConfirmButton()
+
+                assertCodesPositionEquals("Code 1 of 3")
+            }
+        }
+
+    @Test
+    fun codesShowTheQrCode() =
+        runUltronUiTest {
+            val screen = ExportScreenFactory(
+                createGraphFactory<ExportGraph.Factory>()
+                    .create(
+                        dependencies = FakeExportAppDependencies(
+                            mainDispatcher = testDispatcher,
+                            computationDispatcher = testDispatcher,
+                            otpDb = FakeOtpDb(listOf(githubEntry, vpnEntry)),
+                        ),
+                        rootDependencies = FakeExportRootDependencies(
+                            exportNavigator = navigator,
+                        ),
+                    ),
+            ).create(
+                DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)),
+            )
+
+            with(ExportPage) {
+                setContent(screen)
+
+                clickPickCodesItem()
+                clickChooseShowButton()
+                clickWarningConfirmButton()
+
+                assertCodesQrIsDisplayed()
+            }
+        }
+
+    @Test
+    fun codesCountTheAccountsOnTheFirstCode() =
+        runUltronUiTest {
+            val screen = ExportScreenFactory(
+                createGraphFactory<ExportGraph.Factory>()
+                    .create(
+                        dependencies = FakeExportAppDependencies(
+                            mainDispatcher = testDispatcher,
+                            computationDispatcher = testDispatcher,
+                            otpDb = FakeOtpDb(manyEntries),
+                        ),
+                        rootDependencies = FakeExportRootDependencies(
+                            exportNavigator = navigator,
+                        ),
+                    ),
+            ).create(
+                DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)),
+            )
+
+            with(ExportPage) {
+                setContent(screen)
+
+                clickPickCodesItem()
+                clickChooseShowButton()
+                clickWarningConfirmButton()
+
+                assertCodesAccountsEquals("10 accounts on this code")
+            }
+        }
+
+    @Test
+    fun codesCountOneAccountInTheSingular() =
+        runUltronUiTest {
+            val screen = ExportScreenFactory(
+                createGraphFactory<ExportGraph.Factory>()
+                    .create(
+                        dependencies = FakeExportAppDependencies(
+                            mainDispatcher = testDispatcher,
+                            computationDispatcher = testDispatcher,
+                            otpDb = FakeOtpDb(listOf(githubEntry)),
+                        ),
+                        rootDependencies = FakeExportRootDependencies(
+                            exportNavigator = navigator,
+                        ),
+                    ),
+            ).create(
+                DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)),
+            )
+
+            with(ExportPage) {
+                setContent(screen)
+
+                clickPickCodesItem()
+                clickChooseShowButton()
+                clickWarningConfirmButton()
+
+                assertCodesAccountsEquals("1 account on this code")
+            }
+        }
+
+    @Test
+    fun codesExplainHowToScan() =
+        runUltronUiTest {
+            val screen = ExportScreenFactory(
+                createGraphFactory<ExportGraph.Factory>()
+                    .create(
+                        dependencies = FakeExportAppDependencies(
+                            mainDispatcher = testDispatcher,
+                            computationDispatcher = testDispatcher,
+                            otpDb = FakeOtpDb(listOf(githubEntry, vpnEntry)),
+                        ),
+                        rootDependencies = FakeExportRootDependencies(
+                            exportNavigator = navigator,
+                        ),
+                    ),
+            ).create(
+                DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)),
+            )
+
+            with(ExportPage) {
+                setContent(screen)
+
+                clickPickCodesItem()
+                clickChooseShowButton()
+                clickWarningConfirmButton()
+
+                assertCodesHelpEquals(
+                    "In the other app, choose to import from Google Authenticator, " +
+                        "then scan each code.",
+                )
+            }
+        }
+}

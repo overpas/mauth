@@ -4,7 +4,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import by.overpas.mauth.core.design.theme.FlatbirdTheme
 import com.atiurin.ultron.extensions.assertContentDescriptionEquals
 import com.atiurin.ultron.extensions.assertDoesNotExist
@@ -25,9 +27,7 @@ object ExportPage {
     private val pickHeading = hasTestTag(ExportTags.PICK_HEADING)
     private val pickCodesItem = hasTestTag(ExportTags.PICK_CODES_ITEM)
     private val pickSingleItem = hasTestTag(ExportTags.PICK_SINGLE_ITEM)
-    private val pickSingleLater = hasTestTag(ExportTags.PICK_SINGLE_LATER)
     private val pickFileItem = hasTestTag(ExportTags.PICK_FILE_ITEM)
-    private val pickFileLater = hasTestTag(ExportTags.PICK_FILE_LATER)
     private val chooseRootContainer = hasTestTag(ExportTags.CHOOSE_ROOT_CONTAINER)
     private val chooseBackButton = hasTestTag(ExportTags.CHOOSE_BACK_BUTTON)
     private val chooseTitle = hasTestTag(ExportTags.CHOOSE_TITLE)
@@ -105,20 +105,12 @@ object ExportPage {
         pickSingleItem.assertTextContains(text)
     }
 
-    fun assertPickSingleLaterEquals(text: String) {
-        pickSingleLater.assertTextEquals(text)
-    }
-
     fun clickPickFileItem() {
         pickFileItem.click()
     }
 
     fun assertPickFileItemContains(text: String) {
         pickFileItem.assertTextContains(text)
-    }
-
-    fun assertPickFileLaterEquals(text: String) {
-        pickFileLater.assertTextEquals(text)
     }
 
     fun assertChooseIsDisplayed() {
@@ -174,9 +166,9 @@ object ExportPage {
         index: Int,
         text: String,
     ) {
-        hasTestTag(
-            ExportTags.indexed(ExportTags.CHOOSE_UNAVAILABLE_PREFIX, index),
-        ).assertTextContains(text)
+        val row = hasTestTag(ExportTags.indexed(ExportTags.CHOOSE_UNAVAILABLE_PREFIX, index))
+
+        (row and hasAnyDescendant(hasText(text))).assertExists()
     }
 
     fun assertUnavailableHeadingEquals(text: String) {
