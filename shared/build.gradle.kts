@@ -16,6 +16,7 @@ kotlin {
             export(projects.feature.add.importing.tags)
             export(projects.feature.add.manual.tags)
             export(projects.feature.add.scan.tags)
+            export(projects.feature.export.tags)
             export(libs.decompose)
             export(libs.essenty.lifecycle)
             export(libs.essenty.state.keeper)
@@ -45,6 +46,7 @@ kotlin {
             implementation(projects.feature.add.importing)
             implementation(projects.feature.add.manual)
             implementation(projects.feature.add.scan)
+            implementation(projects.feature.export)
 
             implementation(libs.androidx.lifecycle.runtime.compose)
             implementation(libs.androidx.lifecycle.viewmodel.compose)
@@ -63,6 +65,7 @@ kotlin {
             api(projects.feature.add.importing.tags)
             api(projects.feature.add.manual.tags)
             api(projects.feature.add.scan.tags)
+            api(projects.feature.export.tags)
 
             api(libs.decompose)
         }
