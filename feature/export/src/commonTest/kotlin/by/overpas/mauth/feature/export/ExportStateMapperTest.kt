@@ -55,7 +55,11 @@ class ExportStateMapperTest {
 
     @Test
     fun `exportable accounts become ticked items`() {
-        val sut = State(accounts = listOf(totp, hotp, slow), tickedIds = setOf("a"))
+        val sut = State(
+            accountsPerCode = 10,
+            accounts = listOf(totp, hotp, slow),
+            tickedIds = setOf("a"),
+        )
         val expected = listOf(
             ExportAccountItem(
                 id = "a",
@@ -88,7 +92,7 @@ class ExportStateMapperTest {
 
     @Test
     fun `other accounts become unavailable items`() {
-        val sut = State(accounts = listOf(totp, slow), tickedIds = setOf("a"))
+        val sut = State(accountsPerCode = 10, accounts = listOf(totp, slow), tickedIds = setOf("a"))
         val expected = listOf(
             ExportAccountItem(
                 id = "s",
@@ -110,7 +114,11 @@ class ExportStateMapperTest {
 
     @Test
     fun `ticked count and total count follow the exportable accounts`() {
-        val sut = State(accounts = listOf(totp, hotp, slow), tickedIds = setOf("a"))
+        val sut = State(
+            accountsPerCode = 10,
+            accounts = listOf(totp, hotp, slow),
+            tickedIds = setOf("a"),
+        )
         val expected = "1 of 2"
 
         val choose = sut.toExportState().choose
@@ -165,8 +173,24 @@ class ExportStateMapperTest {
     }
 
     @Test
+    fun `tick all is unavailable without exportable accounts`() {
+        val sut = State(accountsPerCode = 10, accounts = listOf(slow))
+        val isTickAllAvailable = sut.toExportState().choose.isTickAllAvailable
+
+        assertFalse(isTickAllAvailable)
+    }
+
+    @Test
+    fun `tick all is available with exportable accounts`() {
+        val sut = State(accountsPerCode = 10, accounts = listOf(totp, slow))
+        val isTickAllAvailable = sut.toExportState().choose.isTickAllAvailable
+
+        assertTrue(isTickAllAvailable)
+    }
+
+    @Test
     fun `tick all is offered when not all accounts are ticked`() {
-        val sut = State(accounts = listOf(totp, hotp), tickedIds = setOf("a"))
+        val sut = State(accountsPerCode = 10, accounts = listOf(totp, hotp), tickedIds = setOf("a"))
         val isTickAllShown = sut.toExportState().choose.isTickAllShown
 
         assertTrue(isTickAllShown)
@@ -174,7 +198,11 @@ class ExportStateMapperTest {
 
     @Test
     fun `untick all is offered when all accounts are ticked`() {
-        val sut = State(accounts = listOf(totp, hotp, slow), tickedIds = setOf("a", "h"))
+        val sut = State(
+            accountsPerCode = 10,
+            accounts = listOf(totp, hotp, slow),
+            tickedIds = setOf("a", "h"),
+        )
         val isTickAllShown = sut.toExportState().choose.isTickAllShown
 
         assertFalse(isTickAllShown)
@@ -182,7 +210,7 @@ class ExportStateMapperTest {
 
     @Test
     fun `show is disabled without a tick`() {
-        val sut = State(accounts = listOf(totp, hotp), tickedIds = emptySet())
+        val sut = State(accountsPerCode = 10, accounts = listOf(totp, hotp), tickedIds = emptySet())
         val isShowEnabled = sut.toExportState().choose.isShowEnabled
 
         assertFalse(isShowEnabled)
@@ -190,7 +218,7 @@ class ExportStateMapperTest {
 
     @Test
     fun `show is enabled with a tick`() {
-        val sut = State(accounts = listOf(totp, hotp), tickedIds = setOf("h"))
+        val sut = State(accountsPerCode = 10, accounts = listOf(totp, hotp), tickedIds = setOf("h"))
         val isShowEnabled = sut.toExportState().choose.isShowEnabled
 
         assertTrue(isShowEnabled)
@@ -199,6 +227,7 @@ class ExportStateMapperTest {
     @Test
     fun `current code becomes the codes state`() {
         val sut = State(
+            accountsPerCode = 10,
             codes = listOf(ExportCode("one", 10), ExportCode("two", 4)),
             codeIndex = 1,
         )
@@ -211,7 +240,7 @@ class ExportStateMapperTest {
 
     @Test
     fun `no codes give an empty codes state`() {
-        val sut = State()
+        val sut = State(accountsPerCode = 10)
         val expected = ExportCodesState()
 
         val actual = sut.toExportState().codes

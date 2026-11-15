@@ -15,7 +15,11 @@ import kotlin.test.assertEquals
 class OnPreviousClickHandlerTest {
 
     private val stateFlow = MutableStateFlow(
-        State(codes = listOf(ExportCode("one", 1), ExportCode("two", 1)), codeIndex = 1),
+        State(
+            accountsPerCode = 10,
+            codes = listOf(ExportCode("one", 1), ExportCode("two", 1)),
+            codeIndex = 1,
+        ),
     )
     private val testSafeCoroutineExecutorScope =
         TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
@@ -38,7 +42,11 @@ class OnPreviousClickHandlerTest {
     @Test
     fun `first code stays`() =
         with(testSafeCoroutineExecutorScope) {
-            stateFlow.value = State(codes = listOf(ExportCode("one", 1)), codeIndex = 0)
+            stateFlow.value = State(
+                accountsPerCode = 10,
+                codes = listOf(ExportCode("one", 1)),
+                codeIndex = 0,
+            )
             val expected = emptyList<Message>()
 
             sut.runWith(Intent.OnPreviousClick)

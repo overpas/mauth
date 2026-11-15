@@ -37,7 +37,11 @@ class OnConfirmWarningClickHandlerTest {
         )
     }
     private val stateFlow = MutableStateFlow(
-        State(accounts = accounts, tickedIds = accounts.map(ExportAccount::id).toSet()),
+        State(
+            accountsPerCode = 10,
+            accounts = accounts,
+            tickedIds = accounts.map(ExportAccount::id).toSet(),
+        ),
     )
     private val testSafeCoroutineExecutorScope =
         TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
@@ -82,7 +86,11 @@ class OnConfirmWarningClickHandlerTest {
     @Test
     fun `unticked accounts stay out of the codes`() =
         with(testSafeCoroutineExecutorScope) {
-            stateFlow.value = State(accounts = accounts, tickedIds = setOf("id-3"))
+            stateFlow.value = State(
+                accountsPerCode = 10,
+                accounts = accounts,
+                tickedIds = setOf("id-3"),
+            )
             val expected = listOf(1)
 
             sut.runWith(Intent.OnConfirmWarningClick)
@@ -106,7 +114,11 @@ class OnConfirmWarningClickHandlerTest {
     @Test
     fun `nothing is built without a tick`() =
         with(testSafeCoroutineExecutorScope) {
-            stateFlow.value = State(accounts = accounts, tickedIds = emptySet())
+            stateFlow.value = State(
+                accountsPerCode = 10,
+                accounts = accounts,
+                tickedIds = emptySet(),
+            )
             val expected = emptyList<Message>()
 
             sut.runWith(Intent.OnConfirmWarningClick)

@@ -29,7 +29,7 @@ interface AccountsComponent :
     AccountsListComponent,
     AccountsSearchComponent,
     AccountsMenuComponent,
-    AccountsOptionsComponent {
+    AccountsMoreComponent {
 
     val state: StateFlow<AccountsState>
 
@@ -178,11 +178,11 @@ internal class DefaultAccountsComponent(
         menuStore.accept(AccountMenuStore.Intent.OnRemoveCancel)
     }
 
-    override fun onMoreClick() {
+    override fun onMenuClick() {
         moreStore.accept(MoreMenuStore.Intent.OnMoreClick)
     }
 
-    override fun onMoreDismiss() {
+    override fun onMenuDismiss() {
         moreStore.accept(MoreMenuStore.Intent.OnMoreDismiss)
     }
 

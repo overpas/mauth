@@ -10,7 +10,6 @@ object ExportTags {
     const val PICK_INTRO = "$TAG_PREFIX-pick-intro"
     const val PICK_HEADING = "$TAG_PREFIX-pick-heading"
     const val PICK_CODES_ITEM = "$TAG_PREFIX-pick-codes-item"
-    const val PICK_CODES_DESCRIPTION = "$TAG_PREFIX-pick-codes-description"
     const val PICK_SINGLE_ITEM = "$TAG_PREFIX-pick-single-item"
     const val PICK_FILE_ITEM = "$TAG_PREFIX-pick-file-item"
 

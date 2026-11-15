@@ -33,7 +33,7 @@ class LoadAccountsHandlerTest {
     private val testDispatcher = StandardTestDispatcher()
     private val testSafeCoroutineExecutorScope =
         TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
-            stateFlow = MutableStateFlow(State()),
+            stateFlow = MutableStateFlow(State(accountsPerCode = 10)),
             context = testDispatcher,
         )
     private val otpDb = FakeOtpDb(

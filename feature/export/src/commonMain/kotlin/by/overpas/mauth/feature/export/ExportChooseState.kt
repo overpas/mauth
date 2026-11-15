@@ -6,6 +6,7 @@ data class ExportChooseState(
     val tickedCount: Int = 0,
     val totalCount: Int = 0,
     val codeCount: Int = 0,
+    val isTickAllAvailable: Boolean = false,
     val isTickAllShown: Boolean = true,
     val isShowEnabled: Boolean = false,
 )

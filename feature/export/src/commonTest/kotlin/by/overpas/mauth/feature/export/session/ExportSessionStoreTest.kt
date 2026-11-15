@@ -7,7 +7,6 @@ import by.overpas.mauth.feature.export.session.ExportSessionStore.Message
 import by.overpas.mauth.feature.export.session.ExportSessionStore.State
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
 class ExportSessionStoreTest {
@@ -30,17 +29,18 @@ class ExportSessionStoreTest {
     private val sut = ExportSessionStore.reducer
 
     @Test
-    fun `loaded accounts mark the state loaded`() {
-        val state = State(isLoaded = false)
+    fun `loaded accounts are kept`() {
+        val state = State(accountsPerCode = 10)
+        val expected = listOf(alice)
 
-        val isLoaded = sut(state, Message.AccountsLoaded(listOf(alice))).isLoaded
+        val actual = sut(state, Message.AccountsLoaded(listOf(alice))).accounts
 
-        assertTrue(isLoaded)
+        assertEquals(expected, actual)
     }
 
     @Test
     fun `loaded exportable accounts are ticked`() {
-        val state = State()
+        val state = State(accountsPerCode = 10)
         val expected = setOf("a", "b")
 
         val actual = sut(state, Message.AccountsLoaded(listOf(alice, slow, bob))).tickedIds
@@ -50,7 +50,11 @@ class ExportSessionStoreTest {
 
     @Test
     fun `ticked account is unticked`() {
-        val state = State(accounts = listOf(alice, bob), tickedIds = setOf("a", "b"))
+        val state = State(
+            accountsPerCode = 10,
+            accounts = listOf(alice, bob),
+            tickedIds = setOf("a", "b"),
+        )
         val expected = setOf("b")
 
         val actual = sut(state, Message.TickToggled("a")).tickedIds
@@ -60,7 +64,11 @@ class ExportSessionStoreTest {
 
     @Test
     fun `unticked account is ticked`() {
-        val state = State(accounts = listOf(alice, bob), tickedIds = setOf("b"))
+        val state = State(
+            accountsPerCode = 10,
+            accounts = listOf(alice, bob),
+            tickedIds = setOf("b"),
+        )
         val expected = setOf("a", "b")
 
         val actual = sut(state, Message.TickToggled("a")).tickedIds
@@ -70,7 +78,11 @@ class ExportSessionStoreTest {
 
     @Test
     fun `all accounts are unticked when all are ticked`() {
-        val state = State(accounts = listOf(alice, bob, slow), tickedIds = setOf("a", "b"))
+        val state = State(
+            accountsPerCode = 10,
+            accounts = listOf(alice, bob, slow),
+            tickedIds = setOf("a", "b"),
+        )
         val expected = emptySet<String>()
 
         val actual = sut(state, Message.AllTickToggled).tickedIds
@@ -80,7 +92,11 @@ class ExportSessionStoreTest {
 
     @Test
     fun `all exportable accounts are ticked when some are unticked`() {
-        val state = State(accounts = listOf(alice, bob, slow), tickedIds = setOf("a"))
+        val state = State(
+            accountsPerCode = 10,
+            accounts = listOf(alice, bob, slow),
+            tickedIds = setOf("a"),
+        )
         val expected = setOf("a", "b")
 
         val actual = sut(state, Message.AllTickToggled).tickedIds
@@ -91,8 +107,8 @@ class ExportSessionStoreTest {
     @Test
     fun `built codes start at the first code`() {
         val codes = listOf(ExportCode("one", 1), ExportCode("two", 1))
-        val state = State(codeIndex = 1)
-        val expected = State(codes = codes, codeIndex = 0)
+        val state = State(accountsPerCode = 10, codeIndex = 1)
+        val expected = State(accountsPerCode = 10, codes = codes, codeIndex = 0)
 
         val actual = sut(state, Message.CodesBuilt(codes))
 
@@ -101,7 +117,10 @@ class ExportSessionStoreTest {
 
     @Test
     fun `code index moves`() {
-        val state = State(codes = listOf(ExportCode("one", 1), ExportCode("two", 1)))
+        val state = State(
+            accountsPerCode = 10,
+            codes = listOf(ExportCode("one", 1), ExportCode("two", 1)),
+        )
         val expected = 1
 
         val actual = sut(state, Message.CodeMoved(1)).codeIndex
@@ -113,7 +132,6 @@ class ExportSessionStoreTest {
     fun `clearing forgets the accounts and codes`() {
         val state = State(
             accountsPerCode = 10,
-            isLoaded = true,
             accounts = listOf(alice),
             tickedIds = setOf("a"),
             codes = listOf(ExportCode("one", 1)),

@@ -20,7 +20,6 @@ object ExportSessionStore {
                     .filter(ExportAccount::isExportable)
                     .map(ExportAccount::id)
                     .toSet(),
-                isLoaded = true,
             )
 
             is Message.TickToggled -> copy(
@@ -94,8 +93,7 @@ object ExportSessionStore {
     }
 
     data class State(
-        val accountsPerCode: Int = 1,
-        val isLoaded: Boolean = false,
+        val accountsPerCode: Int,
         val accounts: List<ExportAccount> = emptyList(),
         val tickedIds: Set<String> = emptySet(),
         val codes: List<ExportCode> = emptyList(),

@@ -56,15 +56,17 @@ internal fun ChooseHeader(
             modifier = Modifier.testTag(ExportTags.CHOOSE_TICKED_LINE),
             style = FlatbirdTheme.typography.label,
         )
-        TextAction(
-            text = if (state.isTickAllShown) {
-                stringResource(Res.string.export_choose_tick_all_label)
-            } else {
-                stringResource(Res.string.export_choose_untick_all_label)
-            },
-            onClick = onTickAllClick,
-            modifier = Modifier.testTag(ExportTags.CHOOSE_TICK_ALL_BUTTON),
-        )
+        if (state.isTickAllAvailable) {
+            TextAction(
+                text = if (state.isTickAllShown) {
+                    stringResource(Res.string.export_choose_tick_all_label)
+                } else {
+                    stringResource(Res.string.export_choose_untick_all_label)
+                },
+                onClick = onTickAllClick,
+                modifier = Modifier.testTag(ExportTags.CHOOSE_TICK_ALL_BUTTON),
+            )
+        }
     }
 }
 

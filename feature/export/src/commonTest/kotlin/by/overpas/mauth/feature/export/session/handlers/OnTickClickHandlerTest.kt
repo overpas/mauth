@@ -15,7 +15,7 @@ class OnTickClickHandlerTest {
 
     private val testSafeCoroutineExecutorScope =
         TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
-            stateFlow = MutableStateFlow(State()),
+            stateFlow = MutableStateFlow(State(accountsPerCode = 10)),
             context = StandardTestDispatcher(),
         )
     private val sut = OnTickClickHandler()

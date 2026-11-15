@@ -246,6 +246,26 @@ class DefaultExportComponentTest {
         }
 
     @Test
+    fun `system back from the codes closes the export`() =
+        runTest(testDispatcher) {
+            val expected = 1
+            sut.component.onTransferCodesClick()
+            advanceUntilIdle()
+            sut.component.onShowCodesClick()
+            advanceUntilIdle()
+            sut.component.onConfirmClick()
+            advanceUntilIdle()
+
+            val actual = sut.component.run {
+                backDispatcher.back()
+                advanceUntilIdle()
+                navigator.closedCount
+            }
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
     fun `done closes the export`() =
         runTest(testDispatcher) {
             val expected = 1

@@ -31,7 +31,7 @@ fun ChoiceRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .defaultMinSize(minHeight = Dimens.space20 - Dimens.space2)
+            .defaultMinSize(minHeight = Dimens.choiceRow)
             .alpha(if (onClick == null) DIMMED_ALPHA else 1f)
             .then(
                 if (onClick == null) {

@@ -56,8 +56,8 @@ fun AccountsUi(
                 onRemoveCancel = component::onRemoveCancel,
             ),
             moreActions = AccountsMoreActions(
-                onMoreClick = component::onMoreClick,
-                onDismiss = component::onMoreDismiss,
+                onMoreClick = component::onMenuClick,
+                onDismiss = component::onMenuDismiss,
                 onExportClick = component::onExportClick,
             ),
         )

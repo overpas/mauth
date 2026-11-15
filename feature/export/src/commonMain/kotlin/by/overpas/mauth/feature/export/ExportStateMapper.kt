@@ -21,6 +21,7 @@ internal fun ExportSessionStore.State.toExportState(): ExportState {
             tickedCount = tickedIds.size,
             totalCount = exportable.size,
             codeCount = (tickedIds.size + accountsPerCode - 1) / accountsPerCode,
+            isTickAllAvailable = exportable.isNotEmpty(),
             isTickAllShown = tickedIds.size < exportable.size,
             isShowEnabled = tickedIds.isNotEmpty(),
         ),

@@ -15,7 +15,7 @@ class OnCloseClickHandlerTest {
 
     private val testSafeCoroutineExecutorScope =
         TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
-            stateFlow = MutableStateFlow(State(tickedIds = setOf("a"))),
+            stateFlow = MutableStateFlow(State(accountsPerCode = 10, tickedIds = setOf("a"))),
             context = StandardTestDispatcher(),
         )
     private val sut = OnCloseClickHandler()
