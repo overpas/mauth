@@ -17,5 +17,18 @@
       "Bash(ffmpeg *)",
       "Workflow(feature-build)"
     ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/guidelines-guard.py\""
+          }
+        ]
+      }
+    ]
   }
 }

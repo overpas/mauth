@@ -88,11 +88,12 @@ The e2e scripts share one device lock across all worktrees, so a second run wait
 one ends. Close the emulator/simulator before running the other platform e2e tests because of RAM
 constraints.
 
-## Self-editing
+## Guideline files
 
-When working with AGENTS.md, .md files in .claude directory, or any files related to agentic setup:
-
-- Only modify if the user explicitly requested it or agreed to your proposition to update them.
-- Use 1-3 sentences per entry: the rule, plus a short reason when the reason is not obvious. When a
-  change sets a convention, propose the edit unprompted, in the same turn.
-- Never write in the first person. Use "the user", "the workspace" or the imperative.
+- AGENTS.md, CLAUDE.md, `.claude/agents/`, `.claude/skills/`, `.claude/hooks/`,
+  `.claude/workflows/`, `.claude/settings*.json`, `.agents/`, `.skills/` and `.codex/` are
+  read-only for agents. A PreToolUse hook denies writes to them.
+- Do not change a guideline to fit the task. When the code breaks a guideline, fix the code or ask
+  the user.
+- When a change sets a convention, propose the text in chat. The user runs `/edit-guidelines` to
+  allow the edit for one turn.
