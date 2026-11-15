@@ -21,9 +21,9 @@ capture. The accounts screen has a title bar with a search action only.
 - State: the export component owns a session store kept in the `InstanceKeeper` (accounts with their
   secrets, exportable and not, ticks, the built codes, the current code index, the warning flag). It
   is never in the `StateKeeper`.
-- Navigation: root `Config.Export`; inside, a child stack (Pick, Choose, Codes) with no serializer
-  and a child slot for the warning sheet. `ExportNavigator.close()` is implemented by
-  `RootExportNavigator`. The accounts feature gets a `more` store and
+- Navigation: root `Config.Export`; inside, the session store holds the step (Pick, Choose, Codes)
+  and the warning flag, and the UI shows them from the component state. `ExportNavigator.close()`
+  is implemented by `RootExportNavigator`. The accounts feature gets a `more` store and
   `AccountsNavigator.navigateToExport()`, implemented in `RootAccountsNavigator`.
 - DI: `ExportGraph` with `ExportAppDependencies` (store factory, dispatchers, `OtpDb`, encoder) and
   `ExportRootDependencies` (navigator), provided by `AppGraphProviders` and `RootGraphProviders`, and
@@ -33,7 +33,7 @@ capture. The accounts screen has a title bar with a search action only.
   `:core:strings`.
 - Tests: encoder round trip with `GoogleMigrationParser`, exportability, batching and handler tests
   in `commonTest`; UI tests of each screen and of `SecureContent`'s cover; E2E on desktop, Android and
-  iOS from the "More" menu to the first code, with the account seeded by a non-UI fixture.
+  iOS from the "More" menu to the first code, with the account added through "Enter manually".
 - Security: the secrets and the code texts stay in memory in the session store; nothing goes to logs,
   notifications or the state keeper. `Secret` prints redacted.
 

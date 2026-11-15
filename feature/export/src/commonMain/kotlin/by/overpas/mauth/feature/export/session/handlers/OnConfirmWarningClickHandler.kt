@@ -39,7 +39,6 @@ internal class OnConfirmWarningClickHandler(private val encoder: GoogleMigration
                     ) { text, count -> ExportCode(text = text, accountCount = count) },
                 ),
             )
-            publish(Label.OpenCodes)
         }
     }
 }

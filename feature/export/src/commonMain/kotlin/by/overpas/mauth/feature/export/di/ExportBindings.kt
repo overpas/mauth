@@ -10,6 +10,8 @@ import by.overpas.mauth.feature.export.session.ExportSessionStore.Label
 import by.overpas.mauth.feature.export.session.ExportSessionStore.Message
 import by.overpas.mauth.feature.export.session.ExportSessionStore.State
 import by.overpas.mauth.feature.export.session.handlers.LoadAccountsHandler
+import by.overpas.mauth.feature.export.session.handlers.OnBackClickHandler
+import by.overpas.mauth.feature.export.session.handlers.OnCancelWarningClickHandler
 import by.overpas.mauth.feature.export.session.handlers.OnCloseClickHandler
 import by.overpas.mauth.feature.export.session.handlers.OnConfirmWarningClickHandler
 import by.overpas.mauth.feature.export.session.handlers.OnNextClickHandler
@@ -17,6 +19,7 @@ import by.overpas.mauth.feature.export.session.handlers.OnPreviousClickHandler
 import by.overpas.mauth.feature.export.session.handlers.OnShowCodesClickHandler
 import by.overpas.mauth.feature.export.session.handlers.OnTickAllClickHandler
 import by.overpas.mauth.feature.export.session.handlers.OnTickClickHandler
+import by.overpas.mauth.feature.export.session.handlers.OnTransferCodesClickHandler
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Binds
 import dev.zacsweers.metro.ClassKey
@@ -31,6 +34,16 @@ internal interface ExportBindings {
 
     @Binds
     val DefaultExportComponent.Factory.bind: ExportComponent.Factory
+
+    @Binds
+    @IntoMap
+    @ClassKey(Intent.OnTransferCodesClick::class)
+    val OnTransferCodesClickHandler.bind: SessionIntentHandler
+
+    @Binds
+    @IntoMap
+    @ClassKey(Intent.OnBackClick::class)
+    val OnBackClickHandler.bind: SessionIntentHandler
 
     @Binds
     @IntoMap
@@ -51,6 +64,11 @@ internal interface ExportBindings {
     @IntoMap
     @ClassKey(Intent.OnConfirmWarningClick::class)
     val OnConfirmWarningClickHandler.bind: SessionIntentHandler
+
+    @Binds
+    @IntoMap
+    @ClassKey(Intent.OnCancelWarningClick::class)
+    val OnCancelWarningClickHandler.bind: SessionIntentHandler
 
     @Binds
     @IntoMap

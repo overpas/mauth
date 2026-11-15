@@ -17,7 +17,7 @@ internal class OnShowCodesClickHandler :
         event: Intent.OnShowCodesClick,
     ) {
         if (state.tickedIds.isNotEmpty()) {
-            publish(Label.OpenWarning)
+            dispatch(Message.WarningOpened)
         }
     }
 }

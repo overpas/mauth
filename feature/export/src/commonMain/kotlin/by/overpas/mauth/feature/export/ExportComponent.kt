@@ -5,18 +5,6 @@ import by.overpas.mauth.core.arch.di.ComputationDispatcher
 import by.overpas.mauth.core.arch.instanceScope
 import by.overpas.mauth.feature.export.session.ExportSessionStore
 import com.arkivanov.decompose.ComponentContext
-import com.arkivanov.decompose.router.slot.ChildSlot
-import com.arkivanov.decompose.router.slot.SlotNavigation
-import com.arkivanov.decompose.router.slot.activate
-import com.arkivanov.decompose.router.slot.childSlot
-import com.arkivanov.decompose.router.slot.dismiss
-import com.arkivanov.decompose.router.stack.ChildStack
-import com.arkivanov.decompose.router.stack.StackNavigation
-import com.arkivanov.decompose.router.stack.bringToFront
-import com.arkivanov.decompose.router.stack.childStack
-import com.arkivanov.decompose.router.stack.pop
-import com.arkivanov.decompose.value.Value
-import com.arkivanov.decompose.value.subscribe
 import com.arkivanov.essenty.backhandler.BackCallback
 import com.arkivanov.essenty.lifecycle.doOnCreate
 import com.arkivanov.mvikotlin.core.store.Store
@@ -33,8 +21,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 
-private const val CODES_BACK_PRIORITY = 1
-
 interface ExportComponent :
     ExportPickComponent,
     ExportChooseComponent,
@@ -42,19 +28,6 @@ interface ExportComponent :
     ExportCodesComponent {
 
     val state: StateFlow<ExportState>
-
-    val stack: Value<ChildStack<*, Child>>
-
-    val warning: Value<ChildSlot<*, Warning>>
-
-    sealed interface Child {
-
-        data object Pick : Child
-
-        data object Choose : Child
-
-        data object Codes : Child
-    }
 
     fun interface Factory {
 
@@ -67,8 +40,6 @@ interface ExportComponent :
                 >,
         ): ExportComponent
     }
-
-    data object Warning
 }
 
 @AssistedInject
@@ -85,33 +56,9 @@ internal class DefaultExportComponent(
 ) : ExportComponent,
     ComponentContext by componentContext {
 
-    private val stackNavigation = StackNavigation<ExportComponent.Child>()
-
-    private val warningNavigation = SlotNavigation<Unit>()
-
-    private val codesBackCallback = BackCallback(
-        isEnabled = false,
-        priority = CODES_BACK_PRIORITY,
-    ) {
-        sessionStore.accept(ExportSessionStore.Intent.OnCloseClick)
+    private val backCallback = BackCallback {
+        sessionStore.accept(ExportSessionStore.Intent.OnBackClick)
     }
-
-    override val stack: Value<ChildStack<*, ExportComponent.Child>> =
-        childStack(
-            source = stackNavigation,
-            serializer = null,
-            initialConfiguration = ExportComponent.Child.Pick,
-            handleBackButton = true,
-            childFactory = { child, _ -> child },
-        )
-
-    override val warning: Value<ChildSlot<*, ExportComponent.Warning>> =
-        childSlot(
-            source = warningNavigation,
-            serializer = null,
-            handleBackButton = true,
-            childFactory = { _, _ -> ExportComponent.Warning },
-        )
 
     override val state: StateFlow<ExportState> =
         sessionStore.stateFlow
@@ -124,10 +71,7 @@ internal class DefaultExportComponent(
             )
 
     init {
-        backHandler.register(codesBackCallback)
-        stack.subscribe(lifecycle) { childStack ->
-            codesBackCallback.isEnabled = childStack.active.instance == ExportComponent.Child.Codes
-        }
+        backHandler.register(backCallback)
         lifecycle.doOnCreate {
             sessionStore.labels
                 .onEach(::handleSessionLabel)
@@ -137,18 +81,7 @@ internal class DefaultExportComponent(
 
     private fun handleSessionLabel(label: ExportSessionStore.Label) {
         when (label) {
-            ExportSessionStore.Label.OpenWarning -> {
-                warningNavigation.activate(Unit)
-            }
-
-            ExportSessionStore.Label.OpenCodes -> {
-                warningNavigation.dismiss()
-                stackNavigation.bringToFront(ExportComponent.Child.Codes)
-            }
-
-            ExportSessionStore.Label.Close -> {
-                navigator.close()
-            }
+            ExportSessionStore.Label.Close -> navigator.close()
         }
     }
 
@@ -157,11 +90,11 @@ internal class DefaultExportComponent(
     }
 
     override fun onTransferCodesClick() {
-        stackNavigation.bringToFront(ExportComponent.Child.Choose)
+        sessionStore.accept(ExportSessionStore.Intent.OnTransferCodesClick)
     }
 
     override fun onBackClick() {
-        stackNavigation.pop()
+        sessionStore.accept(ExportSessionStore.Intent.OnBackClick)
     }
 
     override fun onTickClick(id: String) {
@@ -181,7 +114,7 @@ internal class DefaultExportComponent(
     }
 
     override fun onCancelClick() {
-        warningNavigation.dismiss()
+        sessionStore.accept(ExportSessionStore.Intent.OnCancelWarningClick)
     }
 
     override fun onPreviousClick() {

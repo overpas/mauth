@@ -38,15 +38,30 @@ object ExportSessionStore {
                     .let { allIds -> if (tickedIds == allIds) emptySet() else allIds },
             )
 
-            is Message.CodesBuilt -> copy(codes = message.codes, codeIndex = 0)
+            is Message.CodesBuilt -> copy(
+                codes = message.codes,
+                codeIndex = 0,
+                step = Step.Codes,
+                isWarningShown = false,
+            )
 
             is Message.CodeMoved -> copy(codeIndex = message.index)
+
+            is Message.StepChanged -> copy(step = message.step)
+
+            Message.WarningOpened -> copy(isWarningShown = true)
+
+            Message.WarningClosed -> copy(isWarningShown = false)
 
             Message.Cleared -> State(accountsPerCode = accountsPerCode)
         }
     }
 
     sealed interface Intent {
+
+        data object OnTransferCodesClick : Intent
+
+        data object OnBackClick : Intent
 
         data class OnTickClick(val id: String) : Intent
 
@@ -55,6 +70,8 @@ object ExportSessionStore {
         data object OnShowCodesClick : Intent
 
         data object OnConfirmWarningClick : Intent
+
+        data object OnCancelWarningClick : Intent
 
         data object OnPreviousClick : Intent
 
@@ -80,14 +97,16 @@ object ExportSessionStore {
 
         data class CodeMoved(val index: Int) : Message
 
+        data class StepChanged(val step: Step) : Message
+
+        data object WarningOpened : Message
+
+        data object WarningClosed : Message
+
         data object Cleared : Message
     }
 
     sealed interface Label {
-
-        data object OpenWarning : Label
-
-        data object OpenCodes : Label
 
         data object Close : Label
     }
@@ -98,7 +117,15 @@ object ExportSessionStore {
         val tickedIds: Set<String> = emptySet(),
         val codes: List<ExportCode> = emptyList(),
         val codeIndex: Int = 0,
+        val step: Step = Step.Pick,
+        val isWarningShown: Boolean = false,
     )
+
+    enum class Step {
+        Pick,
+        Choose,
+        Codes,
+    }
 
     @Inject
     @ContributesBinding(ExportScope::class)

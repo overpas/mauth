@@ -117,8 +117,8 @@ A component is not tied to one store. It owns as many stores as it has independe
 and the UI state it exposes is its own type — a view of one, several or no store states. Never
 expose a store state to the UI.
 
-A component has at most 3 public properties: 1 observable state, 1 observable events (one-off)
-property and 1 navigation stack.
+A component has at most 1 observable state property and at most 1 observable events (one-off)
+property. No other public properties exist in a component.
 
 Organize a feature into packages by meaning. Each store has its own package with its handlers and
 the types that belong to it; the feature package keeps only the component, its UI state and its

@@ -24,6 +24,8 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -76,27 +78,28 @@ class DefaultExportComponentTest {
     }
 
     @Test
-    fun `export starts at the choice of the way`() {
-        val expected = ExportComponent.Child.Pick
+    fun `export starts at the choice of the way`() =
+        runTest(testDispatcher) {
+            val expected = ExportStep.Pick
+            advanceUntilIdle()
+            val actual = sut.component.state
+                .collectCurrentOnBackground()
+                .last()
+                .step
 
-        val actual = sut.component.stack
-            .value
-            .active
-            .instance
-
-        assertEquals(expected, actual)
-    }
+            assertEquals(expected, actual)
+        }
 
     @Test
     fun `transfer codes item opens the account choice`() =
         runTest(testDispatcher) {
-            val expected = ExportComponent.Child.Choose
-
+            val expected = ExportStep.Choose
             sut.component.onTransferCodesClick()
-            val actual = sut.component.stack
-                .value
-                .active
-                .instance
+            advanceUntilIdle()
+            val actual = sut.component.state
+                .collectCurrentOnBackground()
+                .last()
+                .step
 
             assertEquals(expected, actual)
         }
@@ -104,14 +107,15 @@ class DefaultExportComponentTest {
     @Test
     fun `back button of the account choice returns to the choice of the way`() =
         runTest(testDispatcher) {
-            val expected = ExportComponent.Child.Pick
+            val expected = ExportStep.Pick
             sut.component.onTransferCodesClick()
-
+            advanceUntilIdle()
             sut.component.onBackClick()
-            val actual = sut.component.stack
-                .value
-                .active
-                .instance
+            advanceUntilIdle()
+            val actual = sut.component.state
+                .collectCurrentOnBackground()
+                .last()
+                .step
 
             assertEquals(expected, actual)
         }
@@ -119,14 +123,15 @@ class DefaultExportComponentTest {
     @Test
     fun `system back from the account choice returns to the choice of the way`() =
         runTest(testDispatcher) {
-            val expected = ExportComponent.Child.Pick
+            val expected = ExportStep.Pick
             sut.component.onTransferCodesClick()
-
+            advanceUntilIdle()
             backDispatcher.back()
-            val actual = sut.component.stack
-                .value
-                .active
-                .instance
+            advanceUntilIdle()
+            val actual = sut.component.state
+                .collectCurrentOnBackground()
+                .last()
+                .step
 
             assertEquals(expected, actual)
         }
@@ -136,12 +141,14 @@ class DefaultExportComponentTest {
         runTest(testDispatcher) {
             sut.component.onTransferCodesClick()
             advanceUntilIdle()
-
             sut.component.onShowCodesClick()
             advanceUntilIdle()
-            val actual = sut.component.warning.value.child
+            val isWarningShown = sut.component.state
+                .collectCurrentOnBackground()
+                .last()
+                .isWarningShown
 
-            assertEquals(ExportComponent.Warning, actual?.instance)
+            assertTrue(isWarningShown)
         }
 
     @Test
@@ -151,11 +158,14 @@ class DefaultExportComponentTest {
             advanceUntilIdle()
             sut.component.onShowCodesClick()
             advanceUntilIdle()
-
             sut.component.onCancelClick()
-            val actual = sut.component.warning.value.child
+            advanceUntilIdle()
+            val isWarningShown = sut.component.state
+                .collectCurrentOnBackground()
+                .last()
+                .isWarningShown
 
-            assertEquals(null, actual)
+            assertFalse(isWarningShown)
         }
 
     @Test
@@ -165,27 +175,30 @@ class DefaultExportComponentTest {
             advanceUntilIdle()
             sut.component.onShowCodesClick()
             advanceUntilIdle()
-
             backDispatcher.back()
-            val actual = sut.component.warning.value.child
+            advanceUntilIdle()
+            val isWarningShown = sut.component.state
+                .collectCurrentOnBackground()
+                .last()
+                .isWarningShown
 
-            assertEquals(null, actual)
+            assertFalse(isWarningShown)
         }
 
     @Test
     fun `system back with the warning open keeps the account choice`() =
         runTest(testDispatcher) {
-            val expected = ExportComponent.Child.Choose
+            val expected = ExportStep.Choose
             sut.component.onTransferCodesClick()
             advanceUntilIdle()
             sut.component.onShowCodesClick()
             advanceUntilIdle()
-
             backDispatcher.back()
-            val actual = sut.component.stack
-                .value
-                .active
-                .instance
+            advanceUntilIdle()
+            val actual = sut.component.state
+                .collectCurrentOnBackground()
+                .last()
+                .step
 
             assertEquals(expected, actual)
         }
@@ -193,18 +206,17 @@ class DefaultExportComponentTest {
     @Test
     fun `confirm opens the codes`() =
         runTest(testDispatcher) {
-            val expected = ExportComponent.Child.Codes
+            val expected = ExportStep.Codes
             sut.component.onTransferCodesClick()
             advanceUntilIdle()
             sut.component.onShowCodesClick()
             advanceUntilIdle()
-
             sut.component.onConfirmClick()
             advanceUntilIdle()
-            val actual = sut.component.stack
-                .value
-                .active
-                .instance
+            val actual = sut.component.state
+                .collectCurrentOnBackground()
+                .last()
+                .step
 
             assertEquals(expected, actual)
         }
@@ -216,12 +228,14 @@ class DefaultExportComponentTest {
             advanceUntilIdle()
             sut.component.onShowCodesClick()
             advanceUntilIdle()
-
             sut.component.onConfirmClick()
             advanceUntilIdle()
-            val actual = sut.component.warning.value.child
+            val isWarningShown = sut.component.state
+                .collectCurrentOnBackground()
+                .last()
+                .isWarningShown
 
-            assertEquals(null, actual)
+            assertFalse(isWarningShown)
         }
 
     @Test
@@ -234,13 +248,27 @@ class DefaultExportComponentTest {
             advanceUntilIdle()
             sut.component.onConfirmClick()
             advanceUntilIdle()
-
             backDispatcher.back()
             advanceUntilIdle()
             val actual = sut.component.state
                 .collectCurrentOnBackground()
                 .last()
                 .codes
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `system back from the choice of the way closes the export`() =
+        runTest(testDispatcher) {
+            val expected = 1
+
+            val actual = sut.component.run {
+                advanceUntilIdle()
+                backDispatcher.back()
+                advanceUntilIdle()
+                navigator.closedCount
+            }
 
             assertEquals(expected, actual)
         }

@@ -8,6 +8,7 @@ import by.overpas.mauth.core.otp.TotpConfig
 import by.overpas.mauth.feature.export.session.ExportAccount
 import by.overpas.mauth.feature.export.session.ExportCode
 import by.overpas.mauth.feature.export.session.ExportSessionStore.State
+import by.overpas.mauth.feature.export.session.ExportSessionStore.Step
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -246,5 +247,23 @@ class ExportStateMapperTest {
         val actual = sut.toExportState().codes
 
         assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `step becomes the export step`() {
+        val sut = State(accountsPerCode = 10, step = Step.Codes)
+        val expected = ExportStep.Codes
+
+        val actual = sut.toExportState().step
+
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `warning flag is kept`() {
+        val sut = State(accountsPerCode = 10, isWarningShown = true)
+        val isWarningShown = sut.toExportState().isWarningShown
+
+        assertTrue(isWarningShown)
     }
 }

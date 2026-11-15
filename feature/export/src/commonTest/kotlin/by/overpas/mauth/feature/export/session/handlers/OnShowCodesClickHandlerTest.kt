@@ -24,10 +24,10 @@ class OnShowCodesClickHandlerTest {
     @Test
     fun `warning opens when an account is ticked`() =
         with(testSafeCoroutineExecutorScope) {
-            val expected = listOf(Label.OpenWarning)
+            val expected = listOf(Message.WarningOpened)
 
             sut.runWith(Intent.OnShowCodesClick)
-            val actual = publishedLabels
+            val actual = dispatchedMessages
 
             assertEquals(expected, actual)
         }
@@ -36,10 +36,10 @@ class OnShowCodesClickHandlerTest {
     fun `warning stays closed when no account is ticked`() =
         with(testSafeCoroutineExecutorScope) {
             stateFlow.value = State(accountsPerCode = 10, tickedIds = emptySet())
-            val expected = emptyList<Label>()
+            val expected = emptyList<Message>()
 
             sut.runWith(Intent.OnShowCodesClick)
-            val actual = publishedLabels
+            val actual = dispatchedMessages
 
             assertEquals(expected, actual)
         }

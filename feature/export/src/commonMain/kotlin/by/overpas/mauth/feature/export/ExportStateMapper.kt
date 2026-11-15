@@ -9,6 +9,12 @@ internal fun ExportSessionStore.State.toExportState(): ExportState {
     val exportable = accounts.filter(ExportAccount::isExportable)
     val code = codes.getOrNull(codeIndex)
     return ExportState(
+        step = when (step) {
+            ExportSessionStore.Step.Pick -> ExportStep.Pick
+            ExportSessionStore.Step.Choose -> ExportStep.Choose
+            ExportSessionStore.Step.Codes -> ExportStep.Codes
+        },
+        isWarningShown = isWarningShown,
         choose = ExportChooseState(
             items = exportable.map { account ->
                 account.toItem(

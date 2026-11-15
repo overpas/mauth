@@ -5,8 +5,11 @@ import by.overpas.mauth.core.otp.Secret
 import by.overpas.mauth.core.otp.TotpConfig
 import by.overpas.mauth.feature.export.session.ExportSessionStore.Message
 import by.overpas.mauth.feature.export.session.ExportSessionStore.State
+import by.overpas.mauth.feature.export.session.ExportSessionStore.Step
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
 class ExportSessionStoreTest {
@@ -108,11 +111,58 @@ class ExportSessionStoreTest {
     fun `built codes start at the first code`() {
         val codes = listOf(ExportCode("one", 1), ExportCode("two", 1))
         val state = State(accountsPerCode = 10, codeIndex = 1)
-        val expected = State(accountsPerCode = 10, codes = codes, codeIndex = 0)
+        val expected = 0
 
-        val actual = sut(state, Message.CodesBuilt(codes))
+        val actual = sut(state, Message.CodesBuilt(codes)).codeIndex
 
         assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `built codes open the codes`() {
+        val state = State(accountsPerCode = 10, step = Step.Choose)
+        val expected = Step.Codes
+
+        val actual = sut(state, Message.CodesBuilt(listOf(ExportCode("one", 1)))).step
+
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `built codes close the warning`() {
+        val state = State(accountsPerCode = 10, isWarningShown = true)
+        val isWarningShown = sut(
+            state,
+            Message.CodesBuilt(listOf(ExportCode("one", 1))),
+        ).isWarningShown
+
+        assertFalse(isWarningShown)
+    }
+
+    @Test
+    fun `step changes`() {
+        val state = State(accountsPerCode = 10)
+        val expected = Step.Choose
+
+        val actual = sut(state, Message.StepChanged(Step.Choose)).step
+
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `warning opens`() {
+        val state = State(accountsPerCode = 10)
+        val isWarningShown = sut(state, Message.WarningOpened).isWarningShown
+
+        assertTrue(isWarningShown)
+    }
+
+    @Test
+    fun `warning closes`() {
+        val state = State(accountsPerCode = 10, isWarningShown = true)
+        val isWarningShown = sut(state, Message.WarningClosed).isWarningShown
+
+        assertFalse(isWarningShown)
     }
 
     @Test

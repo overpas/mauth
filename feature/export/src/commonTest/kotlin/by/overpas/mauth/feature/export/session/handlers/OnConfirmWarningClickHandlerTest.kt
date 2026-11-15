@@ -101,17 +101,6 @@ class OnConfirmWarningClickHandlerTest {
         }
 
     @Test
-    fun `codes open`() =
-        with(testSafeCoroutineExecutorScope) {
-            val expected = listOf(Label.OpenCodes)
-
-            sut.runWith(Intent.OnConfirmWarningClick)
-            val actual = publishedLabels
-
-            assertEquals(expected, actual)
-        }
-
-    @Test
     fun `nothing is built without a tick`() =
         with(testSafeCoroutineExecutorScope) {
             stateFlow.value = State(
