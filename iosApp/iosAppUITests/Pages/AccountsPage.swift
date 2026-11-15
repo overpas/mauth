@@ -10,6 +10,8 @@ enum AccountsPage {
     private static let searchClearButton = Node(AccountsTags.shared.SEARCH_CLEAR_BUTTON)
     private static let firstAccount = Node(AccountsTags.shared.account(index: 0))
     private static let hotpAccount = Node(identifierPrefix: AccountsTags.shared.ACCOUNT_PREFIX, labelContaining: "Counter")
+    private static let moreButton = Node(AccountsTags.shared.MORE_BUTTON)
+    private static let moreMenuExportItem = Node(AccountsTags.shared.MORE_MENU_EXPORT_ITEM)
     private static let toast = Node(AccountsTags.shared.TOAST)
     private static let nextCodeMenuItem = Node(AccountsTags.shared.MENU_NEXT_CODE_ITEM)
     private static let editMenuItem = Node(AccountsTags.shared.MENU_EDIT_ITEM)
@@ -162,6 +164,18 @@ enum AccountsPage {
 
     static func assertCameraOffIsDisplayed() {
         cameraOffTitle.assertIsDisplayed()
+    }
+
+    static func clickMoreButton() {
+        moreButton.click()
+    }
+
+    static func assertMoreMenuExportItemIsDisplayed() {
+        moreMenuExportItem.assertIsDisplayed()
+    }
+
+    static func clickMoreMenuExportItem() {
+        moreMenuExportItem.click()
     }
 
     static func assertToastIsNotEmpty() {

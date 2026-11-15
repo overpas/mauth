@@ -36,6 +36,7 @@ testing {
                 implementation(projects.core.uiTest)
                 implementation(projects.feature.accounts.uiTest)
                 implementation(projects.feature.add.manual.uiTest)
+                implementation(projects.feature.export.uiTest)
                 implementation(projects.shared)
 
                 implementation(libs.allure.junit5)

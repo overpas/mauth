@@ -42,6 +42,8 @@ dependencies {
     androidTestImplementation(projects.feature.add.manual.uiTest)
     androidTestImplementation(projects.feature.add.scan)
     androidTestImplementation(projects.feature.add.scan.uiTest)
+    androidTestImplementation(projects.feature.export)
+    androidTestImplementation(projects.feature.export.uiTest)
 
     androidTestImplementation(libs.androidx.compose.ui.test.junit)
     androidTestImplementation(libs.androidx.espresso.core)
