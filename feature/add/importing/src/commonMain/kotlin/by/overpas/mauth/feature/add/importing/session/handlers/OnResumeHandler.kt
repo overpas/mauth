@@ -9,6 +9,7 @@ import by.overpas.mauth.feature.add.importing.session.ImportSessionStore.Intent
 import by.overpas.mauth.feature.add.importing.session.ImportSessionStore.Label
 import by.overpas.mauth.feature.add.importing.session.ImportSessionStore.Message
 import by.overpas.mauth.feature.add.importing.session.ImportSessionStore.State
+import by.overpas.mauth.feature.add.importing.session.ImportSessionStore.Step
 import dev.zacsweers.metro.Inject
 
 @Inject
@@ -18,8 +19,10 @@ internal class OnResumeHandler(private val cameraAccess: CameraAccess) :
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Intent.OnResume,
     ) {
-        if (event.isScannerOpen && cameraAccess.status() != CameraAccessStatus.Granted) {
-            publish(Label.CloseScanner)
+        if (state.step == Step.TransferScanner &&
+            cameraAccess.status() != CameraAccessStatus.Granted
+        ) {
+            dispatch(Message.StepChanged(Step.GoogleSteps))
         }
     }
 }

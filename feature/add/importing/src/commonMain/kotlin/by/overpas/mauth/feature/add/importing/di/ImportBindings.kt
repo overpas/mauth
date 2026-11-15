@@ -11,9 +11,12 @@ import by.overpas.mauth.feature.add.importing.session.ImportSessionStore.Intent
 import by.overpas.mauth.feature.add.importing.session.ImportSessionStore.Label
 import by.overpas.mauth.feature.add.importing.session.ImportSessionStore.Message
 import by.overpas.mauth.feature.add.importing.session.ImportSessionStore.State
+import by.overpas.mauth.feature.add.importing.session.handlers.OnBackClickHandler
+import by.overpas.mauth.feature.add.importing.session.handlers.OnCameraAccessGrantedHandler
 import by.overpas.mauth.feature.add.importing.session.handlers.OnCameraErrorHandler
 import by.overpas.mauth.feature.add.importing.session.handlers.OnCancelImportClickHandler
 import by.overpas.mauth.feature.add.importing.session.handlers.OnCodeReadHandler
+import by.overpas.mauth.feature.add.importing.session.handlers.OnGoogleClickHandler
 import by.overpas.mauth.feature.add.importing.session.handlers.OnImportClickHandler
 import by.overpas.mauth.feature.add.importing.session.handlers.OnResumeHandler
 import by.overpas.mauth.feature.add.importing.session.handlers.OnReviewFoundClickHandler
@@ -24,6 +27,7 @@ import by.overpas.mauth.feature.add.importing.session.handlers.OnTickClickHandle
 import by.overpas.mauth.feature.add.importing.session.handlers.OnTorchAvailabilityChangeHandler
 import by.overpas.mauth.feature.add.importing.session.handlers.OnTorchClickHandler
 import by.overpas.mauth.feature.add.importing.session.handlers.PrepareReviewHandler
+import by.overpas.mauth.feature.add.importing.session.handlers.StopScanningHandler
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Binds
 import dev.zacsweers.metro.ClassKey
@@ -41,6 +45,21 @@ internal interface ImportBindings {
 
     @Binds
     val DefaultImportScannerComponent.Factory.bind: ImportScannerComponent.Factory
+
+    @Binds
+    @IntoMap
+    @ClassKey(Intent.OnGoogleClick::class)
+    val OnGoogleClickHandler.bind: SessionIntentHandler
+
+    @Binds
+    @IntoMap
+    @ClassKey(Intent.OnCameraAccessGranted::class)
+    val OnCameraAccessGrantedHandler.bind: SessionIntentHandler
+
+    @Binds
+    @IntoMap
+    @ClassKey(Intent.OnBackClick::class)
+    val OnBackClickHandler.bind: SessionIntentHandler
 
     @Binds
     @IntoMap
@@ -106,4 +125,9 @@ internal interface ImportBindings {
     @IntoMap
     @ClassKey(Action.PrepareReview::class)
     val PrepareReviewHandler.bind: SessionActionHandler
+
+    @Binds
+    @IntoMap
+    @ClassKey(Action.StopScanning::class)
+    val StopScanningHandler.bind: SessionActionHandler
 }
