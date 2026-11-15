@@ -238,6 +238,67 @@ class ExportWarningUiTest : ComposeUiTestBase() {
         }
 
     @Test
+    fun tapOutsideClosesTheWarning() =
+        runUltronUiTest {
+            val screen = ExportScreenFactory(
+                createGraphFactory<ExportGraph.Factory>()
+                    .create(
+                        dependencies = FakeExportAppDependencies(
+                            mainDispatcher = testDispatcher,
+                            computationDispatcher = testDispatcher,
+                            otpDb = FakeOtpDb(listOf(githubEntry, vpnEntry)),
+                        ),
+                        rootDependencies = FakeExportRootDependencies(
+                            exportNavigator = navigator,
+                        ),
+                    ),
+            ).create(
+                DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)),
+            )
+
+            with(ExportPage) {
+                setContent(screen)
+
+                clickPickCodesItem()
+                clickChooseShowButton()
+                clickOutsideWarning()
+
+                assertWarningDoesNotExist()
+            }
+        }
+
+    @Test
+    fun tapOutsideKeepsTheTicks() =
+        runUltronUiTest {
+            val screen = ExportScreenFactory(
+                createGraphFactory<ExportGraph.Factory>()
+                    .create(
+                        dependencies = FakeExportAppDependencies(
+                            mainDispatcher = testDispatcher,
+                            computationDispatcher = testDispatcher,
+                            otpDb = FakeOtpDb(listOf(githubEntry, vpnEntry)),
+                        ),
+                        rootDependencies = FakeExportRootDependencies(
+                            exportNavigator = navigator,
+                        ),
+                    ),
+            ).create(
+                DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)),
+            )
+
+            with(ExportPage) {
+                setContent(screen)
+
+                clickPickCodesItem()
+                clickChooseItem(0)
+                clickChooseShowButton()
+                clickOutsideWarning()
+
+                assertChooseTickedLineEquals("1 of 2 accounts ticked")
+            }
+        }
+
+    @Test
     fun confirmOpensTheCodes() =
         runUltronUiTest {
             val screen = ExportScreenFactory(

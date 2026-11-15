@@ -5,6 +5,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import by.overpas.mauth.core.design.theme.FlatbirdTheme
@@ -17,6 +18,7 @@ import com.atiurin.ultron.extensions.assertIsNotEnabled
 import com.atiurin.ultron.extensions.assertTextContains
 import com.atiurin.ultron.extensions.assertTextEquals
 import com.atiurin.ultron.extensions.click
+import com.atiurin.ultron.extensions.clickTopCenter
 
 object ExportPage {
 
@@ -41,6 +43,7 @@ object ExportPage {
     private val warningMessage = hasTestTag(ExportTags.WARNING_MESSAGE)
     private val warningConfirmButton = hasTestTag(ExportTags.WARNING_CONFIRM_BUTTON)
     private val warningCancelButton = hasTestTag(ExportTags.WARNING_CANCEL_BUTTON)
+    private val warningScrim = hasContentDescription("Close sheet")
     private val codesRootContainer = hasTestTag(ExportTags.CODES_ROOT_CONTAINER)
     private val codesCloseButton = hasTestTag(ExportTags.CODES_CLOSE_BUTTON)
     private val codesTitle = hasTestTag(ExportTags.CODES_TITLE)
@@ -237,6 +240,10 @@ object ExportPage {
 
     fun clickWarningCancelButton() {
         warningCancelButton.click()
+    }
+
+    fun clickOutsideWarning() {
+        warningScrim.clickTopCenter()
     }
 
     fun assertCodesIsDisplayed() {
