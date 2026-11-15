@@ -39,6 +39,10 @@ import by.overpas.mauth.feature.accounts.menu.handlers.OnNextCodeClickHandler
 import by.overpas.mauth.feature.accounts.menu.handlers.OnRemoveCancelHandler
 import by.overpas.mauth.feature.accounts.menu.handlers.OnRemoveClickHandler
 import by.overpas.mauth.feature.accounts.menu.handlers.OnRemoveConfirmHandler
+import by.overpas.mauth.feature.accounts.more.MoreMenuStore
+import by.overpas.mauth.feature.accounts.more.handlers.OnExportClickHandler
+import by.overpas.mauth.feature.accounts.more.handlers.OnMoreClickHandler
+import by.overpas.mauth.feature.accounts.more.handlers.OnMoreDismissHandler
 import by.overpas.mauth.feature.accounts.notification.AccountNotificationStore
 import by.overpas.mauth.feature.accounts.notification.handlers.ExpireNotificationHandler
 import by.overpas.mauth.feature.accounts.notification.handlers.PostNotificationHandler
@@ -111,6 +115,14 @@ private typealias AddIntentHandler = IntentHandler<
     AccountAddStore.Intent,
     >
 
+private typealias MoreIntentHandler = IntentHandler<
+    MoreMenuStore.State,
+    MoreMenuStore.Message,
+    Nothing,
+    MoreMenuStore.Label,
+    MoreMenuStore.Intent,
+    >
+
 @BindingContainer
 internal interface AccountsBindings {
 
@@ -177,6 +189,21 @@ internal interface AccountsBindings {
     @IntoMap
     @ClassKey(AccountMenuStore.Intent.OnRemoveCancel::class)
     val OnRemoveCancelHandler.bind: MenuIntentHandler
+
+    @Binds
+    @IntoMap
+    @ClassKey(MoreMenuStore.Intent.OnMoreClick::class)
+    val OnMoreClickHandler.bind: MoreIntentHandler
+
+    @Binds
+    @IntoMap
+    @ClassKey(MoreMenuStore.Intent.OnMoreDismiss::class)
+    val OnMoreDismissHandler.bind: MoreIntentHandler
+
+    @Binds
+    @IntoMap
+    @ClassKey(MoreMenuStore.Intent.OnExportClick::class)
+    val OnExportClickHandler.bind: MoreIntentHandler
 
     @Binds
     @IntoMap

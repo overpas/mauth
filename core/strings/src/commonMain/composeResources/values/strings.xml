@@ -53,6 +53,8 @@
     <string name="accounts_image_cancel_label">Cancel</string>
     <string name="accounts_image_done_label">Done</string>
     <string name="accounts_image_choose_another_label">Choose another image</string>
+    <string name="accounts_more_button_description">More</string>
+    <string name="accounts_more_export_label">Export accounts</string>
 
     <!--  Camera access  -->
     <string name="camera_access_rationale_title">Let mAuth use the camera?</string>
@@ -212,4 +214,52 @@
     <string name="import_review_hint">Tick at least one account</string>
     <string name="import_review_error_title">Couldn't import the accounts.</string>
     <string name="import_review_error_message">Try again.</string>
+
+    <!--  Export  -->
+    <string name="export_pick_title">Export accounts</string>
+    <string name="export_pick_close_description">Close</string>
+    <string name="export_pick_intro">Move your accounts to another authenticator app. The accounts stay in mAuth.</string>
+    <string name="export_pick_heading">Export as</string>
+    <string name="export_pick_codes_title">Transfer codes</string>
+    <string name="export_pick_codes_description">QR codes that Google Authenticator and many other apps scan. Many accounts move at once.</string>
+    <string name="export_pick_single_title">One QR code per account</string>
+    <string name="export_pick_file_title">A file of accounts</string>
+    <string name="export_pick_later_label">Coming later</string>
+    <string name="export_choose_title">Choose accounts</string>
+    <string name="export_choose_back_description">Back</string>
+    <string name="export_choose_ticked_line">%1$d of %2$d accounts ticked</string>
+    <string name="export_choose_tick_all_label">Tick all</string>
+    <string name="export_choose_untick_all_label">Untick all</string>
+    <string name="export_choose_unavailable_heading">Cannot be exported</string>
+    <string name="export_choose_unavailable_message">Transfer codes hold only 30-second codes with 6 or 8 digits.</string>
+    <string name="export_choose_type_totp_period">TOTP · %1$d s</string>
+    <string name="export_choose_type_totp_digits">TOTP · %1$d digits</string>
+    <string name="export_choose_type_hotp">HOTP</string>
+    <string name="export_choose_show_label">Show %1$s for %2$s</string>
+    <string name="export_choose_show_empty_label">Show codes</string>
+    <string name="export_choose_hint">Tick at least one account</string>
+    <plurals name="export_codes_count">
+        <item quantity="one">%1$d code</item>
+        <item quantity="other">%1$d codes</item>
+    </plurals>
+    <plurals name="export_accounts_count">
+        <item quantity="one">%1$d account</item>
+        <item quantity="other">%1$d accounts</item>
+    </plurals>
+    <string name="export_warning_title">Show the secret keys?</string>
+    <string name="export_warning_message">These codes hold the secret keys of %1$s. Anyone who scans them can make your sign-in codes. Show them only to your own device, where nobody else sees the screen.</string>
+    <string name="export_warning_confirm_label">Show codes</string>
+    <string name="export_warning_cancel_label">Cancel</string>
+    <string name="export_codes_title">Transfer codes</string>
+    <string name="export_codes_close_description">Close</string>
+    <string name="export_codes_position">Code %1$d of %2$d</string>
+    <string name="export_codes_qr_description">Transfer code %1$d of %2$d</string>
+    <plurals name="export_codes_accounts">
+        <item quantity="one">%1$d account on this code</item>
+        <item quantity="other">%1$d accounts on this code</item>
+    </plurals>
+    <string name="export_codes_help">In the other app, choose to import from Google Authenticator, then scan each code.</string>
+    <string name="export_codes_previous_label">Previous</string>
+    <string name="export_codes_next_label">Next</string>
+    <string name="export_codes_done_label">Done</string>
 </resources>

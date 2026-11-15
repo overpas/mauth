@@ -602,4 +602,156 @@ class AccountsUiTest : ComposeUiTestBase() {
                 assertAccountIsAboveAddButton(11)
             }
         }
+
+    @Test
+    fun moreButtonIsDisplayedWithAccounts() =
+        runUltronUiTest {
+            val graph = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        otpDb = FakeOtpDb(listOf(totpEntry)),
+                        otpGenerator = otpGenerator,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+            val screen = AccountsScreenFactory(graph).create(componentContext)
+
+            with(AccountsPage) {
+                setContent(screen)
+
+                assertMoreButtonIsDisplayed()
+            }
+        }
+
+    @Test
+    fun moreButtonIsNamedMore() =
+        runUltronUiTest {
+            val graph = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        otpDb = FakeOtpDb(listOf(totpEntry)),
+                        otpGenerator = otpGenerator,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+            val screen = AccountsScreenFactory(graph).create(componentContext)
+
+            with(AccountsPage) {
+                setContent(screen)
+
+                assertMoreButtonDescriptionEquals("More")
+            }
+        }
+
+    @Test
+    fun moreButtonDoesNotExistWithoutAccounts() =
+        runUltronUiTest {
+            val graph = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        otpGenerator = otpGenerator,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+            val screen = AccountsScreenFactory(graph).create(componentContext)
+
+            with(AccountsPage) {
+                setContent(screen)
+                assertEmptyStateIsDisplayed()
+
+                assertMoreButtonDoesNotExist()
+            }
+        }
+
+    @Test
+    fun barMoreButtonIsDisplayedAfterAScroll() =
+        runUltronUiTest {
+            val graph = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        otpDb = FakeOtpDb(manyEntries),
+                        otpGenerator = otpGenerator,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+            val screen = AccountsScreenFactory(graph).create(componentContext)
+
+            with(AccountsPage) {
+                setContent(screen)
+
+                scrollListToEnd()
+
+                assertBarMoreButtonIsDisplayed()
+            }
+        }
+
+    @Test
+    fun moreMenuOffersTheExportItem() =
+        runUltronUiTest {
+            val graph = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        otpDb = FakeOtpDb(listOf(totpEntry)),
+                        otpGenerator = otpGenerator,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+            val screen = AccountsScreenFactory(graph).create(componentContext)
+
+            with(AccountsPage) {
+                setContent(screen)
+
+                clickMoreButton()
+
+                assertMoreMenuExportItemTextEquals("Export accounts")
+            }
+        }
+
+    @Test
+    fun exportItemNavigatesToTheExportScreen() =
+        runUltronUiTest {
+            val navigator = FakeAccountsNavigator()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        otpDb = FakeOtpDb(listOf(totpEntry)),
+                        otpGenerator = otpGenerator,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(navigator = navigator),
+                )
+            val screen = AccountsScreenFactory(graph).create(componentContext)
+
+            with(AccountsPage) {
+                setContent(screen)
+
+                clickMoreButton()
+                clickMoreMenuExportItem()
+                waitUntil { navigator.isNavigateToExportCalled }
+
+                assertTrue(navigator.isNavigateToExportCalled)
+            }
+        }
+
+    @Test
+    fun exportItemClosesTheMenu() =
+        runUltronUiTest {
+            val graph = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        otpDb = FakeOtpDb(listOf(totpEntry)),
+                        otpGenerator = otpGenerator,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+            val screen = AccountsScreenFactory(graph).create(componentContext)
+
+            with(AccountsPage) {
+                setContent(screen)
+
+                clickMoreButton()
+                clickMoreMenuExportItem()
+
+                assertMoreMenuExportItemDoesNotExist()
+            }
+        }
 }

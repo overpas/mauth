@@ -55,6 +55,9 @@ object AccountsPage {
         node.config.getOrNull(SemanticsProperties.TestTag)
             ?.startsWith(AccountsTags.ACCOUNT_PREFIX) == true
     } and hasText("Counter", substring = true)
+    private val moreButton = hasTestTag(AccountsTags.MORE_BUTTON)
+    private val barMoreButton = hasTestTag(AccountsTags.BAR_MORE_BUTTON)
+    private val moreMenuExportItem = hasTestTag(AccountsTags.MORE_MENU_EXPORT_ITEM)
     private val toast = hasTestTag(AccountsTags.TOAST)
     private val nextCodeMenuItem = hasTestTag(AccountsTags.MENU_NEXT_CODE_ITEM)
     private val editMenuItem = hasTestTag(AccountsTags.MENU_EDIT_ITEM)
@@ -129,6 +132,46 @@ object AccountsPage {
 
     fun clickAddButton() {
         addButton.click()
+    }
+
+    fun clickMoreButton() {
+        moreButton.click()
+    }
+
+    fun clickBarMoreButton() {
+        barMoreButton.click()
+    }
+
+    fun assertMoreButtonIsDisplayed() {
+        moreButton.assertIsDisplayed()
+    }
+
+    fun assertMoreButtonDoesNotExist() {
+        moreButton.assertDoesNotExist()
+    }
+
+    fun assertMoreButtonDescriptionEquals(text: String) {
+        moreButton.assertContentDescriptionEquals(text)
+    }
+
+    fun assertBarMoreButtonIsDisplayed() {
+        barMoreButton.assertIsDisplayed()
+    }
+
+    fun assertMoreMenuExportItemTextEquals(text: String) {
+        moreMenuExportItem.assertTextEquals(text)
+    }
+
+    fun assertMoreMenuExportItemIsDisplayed() {
+        moreMenuExportItem.assertIsDisplayed()
+    }
+
+    fun assertMoreMenuExportItemDoesNotExist() {
+        moreMenuExportItem.assertDoesNotExist()
+    }
+
+    fun clickMoreMenuExportItem() {
+        moreMenuExportItem.click()
     }
 
     fun assertAddButtonIsDisplayed() {

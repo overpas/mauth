@@ -12,6 +12,8 @@ import by.overpas.mauth.feature.accounts.list.AccountListStore
 import by.overpas.mauth.feature.accounts.list.AccountListStoreFactory
 import by.overpas.mauth.feature.accounts.menu.AccountMenuStore
 import by.overpas.mauth.feature.accounts.menu.AccountMenuStoreFactory
+import by.overpas.mauth.feature.accounts.more.MoreMenuStore
+import by.overpas.mauth.feature.accounts.more.MoreMenuStoreFactory
 import by.overpas.mauth.feature.accounts.notification.AccountNotificationStore
 import by.overpas.mauth.feature.accounts.notification.AccountNotificationStoreFactory
 import by.overpas.mauth.feature.accounts.notification.AccountsNotification
@@ -446,6 +448,39 @@ internal class DefaultAccountsComponentStateTest {
         }
 
     @Test
+    fun `state contains the open more menu of the store`() =
+        runTest(testDispatcher) {
+            val graph = createDynamicGraphFactory<AccountsGraph.Factory>(
+                FakeBindings(
+                    storeFactory = storeFactory,
+                    listState = AccountListStore.State(
+                        items = listOf(githubItem),
+                        foundItems = listOf(githubItem),
+                        hasAccounts = true,
+                    ),
+                    moreState = MoreMenuStore.State(isMenuOpen = true),
+                ),
+            )
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        mainDispatcher = testDispatcher,
+                        computationDispatcher = testDispatcher,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+            val sut = AccountsScreenFactory(graph).create(componentContext)
+            val expected = AccountsState(
+                items = listOf(githubItem),
+                hasAccounts = true,
+                isMoreMenuOpen = true,
+            )
+
+            val actual = sut.component.state.collectCurrentOnBackground().last()
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
     fun `search query of the state changes on onQueryChange`() =
         runTest(testDispatcher) {
             val graph = createDynamicGraphFactory<AccountsGraph.Factory>(
@@ -711,6 +746,7 @@ internal class DefaultAccountsComponentStateTest {
         private val storeFactory: StoreFactory,
         private val listState: AccountListStore.State = AccountListStore.State(),
         private val menuState: AccountMenuStore.State = AccountMenuStore.State(),
+        private val moreState: MoreMenuStore.State = MoreMenuStore.State(),
         private val notificationState: AccountNotificationStore.State =
             AccountNotificationStore.State(),
     ) {
@@ -741,6 +777,16 @@ internal class DefaultAccountsComponentStateTest {
                 storeFactory.create(
                     name = "TestAccountListStore",
                     initialState = listState,
+                    executorFactory = coroutineExecutorFactory { },
+                )
+            }
+
+        @Provides
+        fun testMoreMenuStoreFactory(): MoreMenuStoreFactory =
+            MoreMenuStoreFactory {
+                storeFactory.create(
+                    name = "TestMoreMenuStore",
+                    initialState = moreState,
                     executorFactory = coroutineExecutorFactory { },
                 )
             }
@@ -803,6 +849,16 @@ internal class DefaultAccountsComponentStateTest {
                             publish(AccountListStore.Label.Notify(notification))
                         }
                     },
+                )
+            }
+
+        @Provides
+        fun testMoreMenuStoreFactory(): MoreMenuStoreFactory =
+            MoreMenuStoreFactory {
+                storeFactory.create(
+                    name = "TestMoreMenuStore",
+                    initialState = MoreMenuStore.State(),
+                    executorFactory = coroutineExecutorFactory { },
                 )
             }
 
@@ -877,6 +933,16 @@ internal class DefaultAccountsComponentStateTest {
                         }
                     },
                     reducer = AccountListStore.reducer,
+                )
+            }
+
+        @Provides
+        fun testMoreMenuStoreFactory(): MoreMenuStoreFactory =
+            MoreMenuStoreFactory {
+                storeFactory.create(
+                    name = "TestMoreMenuStore",
+                    initialState = MoreMenuStore.State(),
+                    executorFactory = coroutineExecutorFactory { },
                 )
             }
 

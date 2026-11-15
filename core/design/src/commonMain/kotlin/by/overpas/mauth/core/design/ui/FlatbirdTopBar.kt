@@ -28,6 +28,7 @@ fun FlatbirdTopBar(
     onBackClick: () -> Unit,
     backTag: String,
     modifier: Modifier = Modifier,
+    titleTag: String? = null,
 ) {
     Row(
         modifier = modifier
@@ -54,7 +55,9 @@ fun FlatbirdTopBar(
         }
         FlatbirdText(
             text = title,
-            modifier = Modifier.semantics { heading() },
+            modifier = Modifier
+                .semantics { heading() }
+                .then(if (titleTag != null) Modifier.testTag(titleTag) else Modifier),
             style = FlatbirdTheme.typography.title2,
         )
     }

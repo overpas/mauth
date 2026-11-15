@@ -1,0 +1,57 @@
+package by.overpas.mauth.feature.accounts.more
+
+import by.overpas.mauth.feature.accounts.di.AccountsScope
+import com.arkivanov.mvikotlin.core.store.Store
+import com.arkivanov.mvikotlin.core.store.StoreFactory
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+
+internal object MoreMenuStore {
+
+    internal val reducer: State.(Message) -> State = { message ->
+        when (message) {
+            Message.MenuOpened -> copy(isMenuOpen = true)
+            Message.MenuClosed -> copy(isMenuOpen = false)
+        }
+    }
+
+    internal sealed interface Intent {
+
+        data object OnMoreClick : Intent
+
+        data object OnMoreDismiss : Intent
+
+        data object OnExportClick : Intent
+    }
+
+    internal sealed interface Message {
+
+        data object MenuOpened : Message
+
+        data object MenuClosed : Message
+    }
+
+    internal sealed interface Label {
+
+        data object NavigateToExport : Label
+    }
+
+    internal data class State(val isMenuOpen: Boolean = false)
+
+    @Inject
+    @ContributesBinding(AccountsScope::class)
+    internal class Factory(
+        private val storeFactory: StoreFactory,
+        private val executorFactory: MoreMenuExecutorFactory,
+    ) : MoreMenuStoreFactory {
+
+        override fun create(autoInit: Boolean): Store<Intent, State, Label> =
+            storeFactory.create(
+                name = MoreMenuStore::class.qualifiedName,
+                autoInit = autoInit,
+                initialState = State(),
+                executorFactory = executorFactory,
+                reducer = reducer,
+            )
+    }
+}

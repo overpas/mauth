@@ -10,6 +10,8 @@ class FakeAccountsNavigator : AccountsNavigator {
 
     private val navigatedToImport = MutableStateFlow(false)
 
+    private val navigatedToExport = MutableStateFlow(false)
+
     val isNavigateToAddManuallyCalled: Boolean
         get() = navigatedToAddManually.value
 
@@ -18,6 +20,9 @@ class FakeAccountsNavigator : AccountsNavigator {
 
     val isNavigateToImportCalled: Boolean
         get() = navigatedToImport.value
+
+    val isNavigateToExportCalled: Boolean
+        get() = navigatedToExport.value
 
     override fun navigateToAddManually() {
         navigatedToAddManually.value = true
@@ -29,5 +34,9 @@ class FakeAccountsNavigator : AccountsNavigator {
 
     override fun navigateToImport() {
         navigatedToImport.value = true
+    }
+
+    override fun navigateToExport() {
+        navigatedToExport.value = true
     }
 }

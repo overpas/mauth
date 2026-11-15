@@ -7,4 +7,6 @@ interface AccountsNavigator {
     fun navigateToScan()
 
     fun navigateToImport()
+
+    fun navigateToExport()
 }

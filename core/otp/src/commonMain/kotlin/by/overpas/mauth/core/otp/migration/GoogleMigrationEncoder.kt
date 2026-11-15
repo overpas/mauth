@@ -19,6 +19,8 @@ class GoogleMigrationEncoder(private val batchIdSource: () -> Int) {
     private val base64 = Base64.Default
     private val mapper = MigrationParametersMapper()
 
+    val accountsPerCode: Int = ACCOUNTS_PER_CODE
+
     fun isExportable(config: OtpConfig): Boolean =
         config.digits in SUPPORTED_DIGITS &&
             (config !is TotpConfig || config.period == SUPPORTED_PERIOD)
