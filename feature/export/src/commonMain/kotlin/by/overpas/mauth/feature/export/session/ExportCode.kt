@@ -1,10 +1,8 @@
 package by.overpas.mauth.feature.export.session
 
-data class ExportCode(
-    val text: String,
-    val accountCount: Int,
-) {
+import by.overpas.mauth.core.otp.migration.TransferCodeText
 
-    override fun toString(): String =
-        "ExportCode(accountCount=$accountCount, text=redacted)"
-}
+data class ExportCode(
+    val text: TransferCodeText,
+    val accountCount: Int,
+)

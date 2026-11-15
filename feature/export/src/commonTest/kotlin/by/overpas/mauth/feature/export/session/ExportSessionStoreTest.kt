@@ -3,6 +3,7 @@ package by.overpas.mauth.feature.export.session
 import by.overpas.mauth.core.otp.HashingAlgorithm
 import by.overpas.mauth.core.otp.Secret
 import by.overpas.mauth.core.otp.TotpConfig
+import by.overpas.mauth.core.otp.migration.TransferCodeText
 import by.overpas.mauth.feature.export.session.ExportSessionStore.Message
 import by.overpas.mauth.feature.export.session.ExportSessionStore.State
 import by.overpas.mauth.feature.export.session.ExportSessionStore.Step
@@ -105,7 +106,10 @@ class ExportSessionStoreTest {
 
     @Test
     fun `built codes start at the first code`() {
-        val codes = listOf(ExportCode("one", 1), ExportCode("two", 1))
+        val codes = listOf(
+            ExportCode(TransferCodeText("one"), 1),
+            ExportCode(TransferCodeText("two"), 1),
+        )
         val state = State(codeIndex = 1)
         val expected = 0
 
@@ -117,9 +121,10 @@ class ExportSessionStoreTest {
     @Test
     fun `built codes open the codes`() {
         val state = State(step = Step.Choose)
+        val message = Message.CodesBuilt(listOf(ExportCode(TransferCodeText("one"), 1)))
         val expected = Step.Codes
 
-        val actual = sut(state, Message.CodesBuilt(listOf(ExportCode("one", 1)))).step
+        val actual = sut(state, message).step
 
         assertEquals(expected, actual)
     }
@@ -129,7 +134,7 @@ class ExportSessionStoreTest {
         val state = State(isWarningShown = true)
         val isWarningShown = sut(
             state,
-            Message.CodesBuilt(listOf(ExportCode("one", 1))),
+            Message.CodesBuilt(listOf(ExportCode(TransferCodeText("one"), 1))),
         ).isWarningShown
 
         assertFalse(isWarningShown)
@@ -164,7 +169,10 @@ class ExportSessionStoreTest {
     @Test
     fun `code index moves`() {
         val state = State(
-            codes = listOf(ExportCode("one", 1), ExportCode("two", 1)),
+            codes = listOf(
+                ExportCode(TransferCodeText("one"), 1),
+                ExportCode(TransferCodeText("two"), 1),
+            ),
         )
         val expected = 1
 

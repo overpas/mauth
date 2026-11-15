@@ -61,9 +61,9 @@ internal fun CodeImage(
     modifier: Modifier = Modifier,
 ) {
     SecureContent(modifier = modifier.size(Dimens.qrCode)) {
-        if (state.text.isNotEmpty()) {
+        state.text?.let { text ->
             FlatbirdQrCode(
-                text = state.text,
+                text = text.value,
                 contentDescription = stringResource(
                     Res.string.export_codes_qr_description,
                     state.number,

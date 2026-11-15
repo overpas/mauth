@@ -64,7 +64,7 @@ class OnConfirmWarningClickHandlerTest {
             sut.runWith(Intent.OnConfirmWarningClick)
             val built = dispatchedMessages.filterIsInstance<Message.CodesBuilt>().single()
             val actual = built.codes.flatMap { code ->
-                (parser.parse(code.text) as GoogleMigrationResult.Batch).accounts
+                (parser.parse(code.text.value) as GoogleMigrationResult.Batch).accounts
             }
 
             assertEquals(expected, actual)

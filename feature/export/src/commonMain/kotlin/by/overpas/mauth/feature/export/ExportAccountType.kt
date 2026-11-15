@@ -1,9 +1,10 @@
 package by.overpas.mauth.feature.export
 
-import by.overpas.mauth.core.otp.OtpType
+sealed interface ExportAccountType {
 
-data class ExportAccountType(
-    val kind: OtpType,
-    val digits: Int,
-    val periodSeconds: Long,
-)
+    data class TotpPeriod(val seconds: Long) : ExportAccountType
+
+    data class TotpDigits(val digits: Int) : ExportAccountType
+
+    data object Hotp : ExportAccountType
+}

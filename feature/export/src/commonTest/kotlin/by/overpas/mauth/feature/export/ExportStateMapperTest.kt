@@ -2,10 +2,10 @@ package by.overpas.mauth.feature.export
 
 import by.overpas.mauth.core.otp.HashingAlgorithm
 import by.overpas.mauth.core.otp.HotpConfig
-import by.overpas.mauth.core.otp.OtpType
 import by.overpas.mauth.core.otp.Secret
 import by.overpas.mauth.core.otp.TotpConfig
 import by.overpas.mauth.core.otp.migration.GoogleMigrationEncoder
+import by.overpas.mauth.core.otp.migration.TransferCodeText
 import by.overpas.mauth.feature.export.session.ExportAccount
 import by.overpas.mauth.feature.export.session.ExportCode
 import by.overpas.mauth.feature.export.session.ExportSessionStore.State
@@ -68,22 +68,14 @@ class ExportStateMapperTest {
                 id = "a",
                 issuer = "Alpha",
                 name = "alice",
-                type = ExportAccountType(
-                    kind = OtpType.TOTP,
-                    digits = 6,
-                    periodSeconds = 30L,
-                ),
+                type = ExportAccountType.TotpPeriod(seconds = 30L),
                 isTicked = true,
             ),
             ExportAccountItem(
                 id = "h",
                 issuer = "Hotel",
                 name = "hank",
-                type = ExportAccountType(
-                    kind = OtpType.HOTP,
-                    digits = 8,
-                    periodSeconds = 0L,
-                ),
+                type = ExportAccountType.Hotp,
                 isTicked = false,
             ),
         )
@@ -101,11 +93,7 @@ class ExportStateMapperTest {
                 id = "s",
                 issuer = "Slow",
                 name = "sam",
-                type = ExportAccountType(
-                    kind = OtpType.TOTP,
-                    digits = 6,
-                    periodSeconds = 60L,
-                ),
+                type = ExportAccountType.TotpPeriod(seconds = 60L),
                 isTicked = false,
             ),
         )
@@ -197,10 +185,18 @@ class ExportStateMapperTest {
     @Test
     fun `current code becomes the codes state`() {
         val sut = State(
-            codes = listOf(ExportCode("one", 10), ExportCode("two", 4)),
+            codes = listOf(
+                ExportCode(TransferCodeText("one"), 10),
+                ExportCode(TransferCodeText("two"), 4),
+            ),
             codeIndex = 1,
         )
-        val expected = ExportCodesState(text = "two", number = 2, total = 2, accountCount = 4)
+        val expected = ExportCodesState(
+            text = TransferCodeText("two"),
+            number = 2,
+            total = 2,
+            accountCount = 4,
+        )
 
         val actual = sut.toExportState(encoder).codes
 
@@ -233,5 +229,27 @@ class ExportStateMapperTest {
         val isWarningShown = sut.toExportState(encoder).isWarningShown
 
         assertTrue(isWarningShown)
+    }
+
+    @Test
+    fun `totp account with other digits shows its digits`() {
+        val eightDigits = totp.copy(
+            config = TotpConfig(
+                hashingAlgorithm = HashingAlgorithm.SHA1,
+                digits = 8,
+                secret = Secret("EEEEEEEEEE".encodeToByteArray()),
+                period = 30.seconds,
+            ),
+        )
+        val sut = State(accounts = listOf(eightDigits))
+        val expected = ExportAccountType.TotpDigits(digits = 8)
+
+        val actual = sut.toExportState(encoder)
+            .choose
+            .items
+            .single()
+            .type
+
+        assertEquals(expected, actual)
     }
 }

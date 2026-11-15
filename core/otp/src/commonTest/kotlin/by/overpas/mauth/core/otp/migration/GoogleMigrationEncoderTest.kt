@@ -28,7 +28,7 @@ class GoogleMigrationEncoderTest {
         )
         val expected = listOf(account)
 
-        val text = sut.encode(listOf(account)).single().text
+        val text = sut.encode(listOf(account)).single().text.value
         val actual = (parser.parse(text) as GoogleMigrationResult.Batch).accounts
 
         assertEquals(expected, actual)
@@ -48,7 +48,7 @@ class GoogleMigrationEncoderTest {
         )
         val expected = listOf(account)
 
-        val text = sut.encode(listOf(account)).single().text
+        val text = sut.encode(listOf(account)).single().text.value
         val actual = (parser.parse(text) as GoogleMigrationResult.Batch).accounts
 
         assertEquals(expected, actual)
@@ -68,7 +68,7 @@ class GoogleMigrationEncoderTest {
         )
         val expected = listOf(account)
 
-        val text = sut.encode(listOf(account)).single().text
+        val text = sut.encode(listOf(account)).single().text.value
         val actual = (parser.parse(text) as GoogleMigrationResult.Batch).accounts
 
         assertEquals(expected, actual)
@@ -88,7 +88,7 @@ class GoogleMigrationEncoderTest {
         )
         val expected = listOf(account)
 
-        val text = sut.encode(listOf(account)).single().text
+        val text = sut.encode(listOf(account)).single().text.value
         val actual = (parser.parse(text) as GoogleMigrationResult.Batch).accounts
 
         assertEquals(expected, actual)
@@ -108,7 +108,7 @@ class GoogleMigrationEncoderTest {
         )
         val expected = listOf(account)
 
-        val text = sut.encode(listOf(account)).single().text
+        val text = sut.encode(listOf(account)).single().text.value
         val actual = (parser.parse(text) as GoogleMigrationResult.Batch).accounts
 
         assertEquals(expected, actual)
@@ -127,7 +127,7 @@ class GoogleMigrationEncoderTest {
             ),
         )
 
-        val text = sut.encode(listOf(account)).single().text
+        val text = sut.encode(listOf(account)).single().text.value
         val hasPrefix = text.startsWith("otpauth-migration://offline?data=")
 
         assertTrue(hasPrefix)
@@ -146,7 +146,7 @@ class GoogleMigrationEncoderTest {
             ),
         )
 
-        val text = sut.encode(listOf(account)).single().text
+        val text = sut.encode(listOf(account)).single().text.value
         val isClean = text.substringAfter("data=").none { char -> char in "+/=" }
 
         assertTrue(isClean)
@@ -169,7 +169,9 @@ class GoogleMigrationEncoderTest {
         val expected = listOf("1 of 3: 10", "2 of 3: 10", "3 of 3: 4")
 
         val codes = sut.encode(accounts)
-        val batches = codes.map { code -> parser.parse(code.text) as GoogleMigrationResult.Batch }
+        val batches = codes.map { code ->
+            parser.parse(code.text.value) as GoogleMigrationResult.Batch
+        }
         val actual = batches.map { batch ->
             "${batch.index + 1} of ${batch.size}: ${batch.accounts.size}"
         }
@@ -194,7 +196,9 @@ class GoogleMigrationEncoderTest {
         val expected = listOf(777)
 
         val codes = sut.encode(accounts)
-        val batches = codes.map { code -> parser.parse(code.text) as GoogleMigrationResult.Batch }
+        val batches = codes.map { code ->
+            parser.parse(code.text.value) as GoogleMigrationResult.Batch
+        }
         val actual = batches.map { batch -> batch.id }.distinct()
 
         assertEquals(expected, actual)
@@ -216,7 +220,9 @@ class GoogleMigrationEncoderTest {
         }
 
         val codes = sut.encode(expected)
-        val batches = codes.map { code -> parser.parse(code.text) as GoogleMigrationResult.Batch }
+        val batches = codes.map { code ->
+            parser.parse(code.text.value) as GoogleMigrationResult.Batch
+        }
         val actual = batches.flatMap { batch -> batch.accounts }
 
         assertEquals(expected, actual)

@@ -39,7 +39,9 @@ class GoogleMigrationEncoder(private val batchIdSource: () -> Int) {
                 batchId = batchId,
             )
             GoogleMigrationCode(
-                text = PREFIX + base64.encode(ProtoBuf.encodeToByteArray(payload)).percentEncoded(),
+                text = TransferCodeText(
+                    PREFIX + base64.encode(ProtoBuf.encodeToByteArray(payload)).percentEncoded(),
+                ),
                 accountCount = chunk.size,
             )
         }

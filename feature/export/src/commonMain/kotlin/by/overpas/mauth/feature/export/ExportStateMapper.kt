@@ -1,10 +1,12 @@
 package by.overpas.mauth.feature.export
 
-import by.overpas.mauth.core.otp.OtpType
+import by.overpas.mauth.core.otp.HotpConfig
 import by.overpas.mauth.core.otp.TotpConfig
 import by.overpas.mauth.core.otp.migration.GoogleMigrationEncoder
 import by.overpas.mauth.feature.export.session.ExportAccount
 import by.overpas.mauth.feature.export.session.ExportSessionStore
+
+private const val DEFAULT_DIGITS = 6
 
 internal fun ExportSessionStore.State.toExportState(encoder: GoogleMigrationEncoder): ExportState {
     val exportable = accounts.filter(ExportAccount::isExportable)
@@ -50,10 +52,14 @@ private fun ExportAccount.toItem(isTicked: Boolean): ExportAccountItem =
         id = id,
         issuer = issuer,
         name = name,
-        type = ExportAccountType(
-            kind = if (config is TotpConfig) OtpType.TOTP else OtpType.HOTP,
-            digits = config.digits,
-            periodSeconds = if (config is TotpConfig) config.period.inWholeSeconds else 0L,
-        ),
+        type = when (config) {
+            is HotpConfig -> ExportAccountType.Hotp
+
+            is TotpConfig -> if (config.digits == DEFAULT_DIGITS) {
+                ExportAccountType.TotpPeriod(seconds = config.period.inWholeSeconds)
+            } else {
+                ExportAccountType.TotpDigits(digits = config.digits)
+            }
+        },
         isTicked = isTicked,
     )
