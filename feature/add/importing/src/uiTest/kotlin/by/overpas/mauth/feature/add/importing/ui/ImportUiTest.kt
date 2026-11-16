@@ -6,6 +6,36 @@ import by.overpas.mauth.core.otp.OtpInfo
 import by.overpas.mauth.core.otp.Secret
 import by.overpas.mauth.core.otp.TotpConfig
 import by.overpas.mauth.core.platform.CameraAccessStatus
+import by.overpas.mauth.core.strings.Res
+import by.overpas.mauth.core.strings.import_missing_cancel_label
+import by.overpas.mauth.core.strings.import_missing_message
+import by.overpas.mauth.core.strings.import_missing_review_label
+import by.overpas.mauth.core.strings.import_missing_scan_label
+import by.overpas.mauth.core.strings.import_missing_title
+import by.overpas.mauth.core.strings.import_pick_manual_label
+import by.overpas.mauth.core.strings.import_pick_note
+import by.overpas.mauth.core.strings.import_pick_scan_label
+import by.overpas.mauth.core.strings.import_pick_title
+import by.overpas.mauth.core.strings.import_review_error_message
+import by.overpas.mauth.core.strings.import_review_error_title
+import by.overpas.mauth.core.strings.import_review_heading
+import by.overpas.mauth.core.strings.import_review_hint
+import by.overpas.mauth.core.strings.import_review_import_label
+import by.overpas.mauth.core.strings.import_review_ticked_line
+import by.overpas.mauth.core.strings.import_review_untick_all_label
+import by.overpas.mauth.core.strings.import_scanner_hint
+import by.overpas.mauth.core.strings.import_scanner_notice_camera_error_message
+import by.overpas.mauth.core.strings.import_scanner_notice_camera_error_title
+import by.overpas.mauth.core.strings.import_scanner_notice_code_read_message
+import by.overpas.mauth.core.strings.import_scanner_notice_code_read_title
+import by.overpas.mauth.core.strings.import_scanner_notice_not_transfer_message
+import by.overpas.mauth.core.strings.import_scanner_notice_not_transfer_title
+import by.overpas.mauth.core.strings.import_scanner_progress_accounts
+import by.overpas.mauth.core.strings.import_scanner_progress_title
+import by.overpas.mauth.core.strings.import_scanner_title
+import by.overpas.mauth.core.strings.import_steps_note_message
+import by.overpas.mauth.core.strings.import_steps_note_title
+import by.overpas.mauth.core.strings.import_steps_scan_label
 import by.overpas.mauth.core.ui.test.ComposeUiTestBase
 import by.overpas.mauth.feature.add.importing.FakeCameraAccess
 import by.overpas.mauth.feature.add.importing.FakeImportAppDependencies
@@ -22,6 +52,8 @@ import dev.zacsweers.metro.createGraphFactory
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestCoroutineScheduler
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import org.jetbrains.compose.resources.getPluralString
+import org.jetbrains.compose.resources.getString
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.seconds
@@ -59,7 +91,7 @@ class ImportUiTest : ComposeUiTestBase() {
             with(ImportPage) {
                 setContent(screen)
 
-                assertPickTitleEquals("Import accounts")
+                assertPickTitleEquals(getString(Res.string.import_pick_title))
             }
         }
 
@@ -69,10 +101,7 @@ class ImportUiTest : ComposeUiTestBase() {
             with(ImportPage) {
                 setContent(screen)
 
-                assertPickNoteEquals(
-                    "Imports happen on this phone. mAuth reads the codes, and keeps no copy of " +
-                        "them.",
-                )
+                assertPickNoteEquals(getString(Res.string.import_pick_note))
             }
         }
 
@@ -82,8 +111,10 @@ class ImportUiTest : ComposeUiTestBase() {
             with(ImportPage) {
                 setContent(screen)
 
-                assertPickScanQrButtonTextEquals("Scan QR code")
-                assertPickEnterManuallyButtonTextEquals("Enter manually")
+                assertPickScanQrButtonTextEquals(getString(Res.string.import_pick_scan_label))
+                assertPickEnterManuallyButtonTextEquals(
+                    getString(Res.string.import_pick_manual_label),
+                )
             }
         }
 
@@ -109,8 +140,8 @@ class ImportUiTest : ComposeUiTestBase() {
                 clickPickGoogleItem()
 
                 assertStepsNoteEquals(
-                    "Only one phone? The camera cannot see its own screen. " +
-                        "Open Google Authenticator on one device and mAuth on another.",
+                    getString(Res.string.import_steps_note_title) + " " +
+                        getString(Res.string.import_steps_note_message),
                 )
             }
         }
@@ -123,7 +154,7 @@ class ImportUiTest : ComposeUiTestBase() {
 
                 clickPickGoogleItem()
 
-                assertStepsScanButtonTextEquals("Scan transfer codes")
+                assertStepsScanButtonTextEquals(getString(Res.string.import_steps_scan_label))
             }
         }
 
@@ -149,7 +180,7 @@ class ImportUiTest : ComposeUiTestBase() {
 
                 clickStepsScanButton()
 
-                assertScannerTitleEquals("Scan transfer codes")
+                assertScannerTitleEquals(getString(Res.string.import_scanner_title))
             }
         }
 
@@ -162,9 +193,7 @@ class ImportUiTest : ComposeUiTestBase() {
 
                 clickStepsScanButton()
 
-                assertScannerHintEquals(
-                    "Point the camera at the transfer code in Google Authenticator.",
-                )
+                assertScannerHintEquals(getString(Res.string.import_scanner_hint))
             }
         }
 
@@ -189,11 +218,21 @@ class ImportUiTest : ComposeUiTestBase() {
                 clickPickGoogleItem()
                 clickStepsScanButton()
 
-                assertScannerNoticeEquals("The camera can't start. Close other apps that use it.")
+                assertScannerNoticeEquals(
+                    getString(Res.string.import_scanner_notice_camera_error_title) + " " +
+                        getString(Res.string.import_scanner_notice_camera_error_message),
+                )
                 screen.scanner.onCodeRead(firstOfTwoText)
 
                 assertScannerNoticeEquals(
-                    "Code 1 of 2 read: 2 accounts. Now show the next code in Google Authenticator.",
+                    getPluralString(
+                        Res.plurals.import_scanner_notice_code_read_title,
+                        2,
+                        1,
+                        2,
+                        2,
+                    ) + " " +
+                        getString(Res.string.import_scanner_notice_code_read_message),
                 )
             }
         }
@@ -208,7 +247,9 @@ class ImportUiTest : ComposeUiTestBase() {
 
                 screen.scanner.onCodeRead(firstOfTwoText)
 
-                assertScannerProgressTitleEquals("1 of 2 codes read")
+                assertScannerProgressTitleEquals(
+                    getString(Res.string.import_scanner_progress_title, 1, 2),
+                )
             }
         }
 
@@ -222,7 +263,9 @@ class ImportUiTest : ComposeUiTestBase() {
 
                 screen.scanner.onCodeRead(firstOfTwoText)
 
-                assertScannerProgressAccountsEquals("2 accounts so far")
+                assertScannerProgressAccountsEquals(
+                    getPluralString(Res.plurals.import_scanner_progress_accounts, 2, 2),
+                )
             }
         }
 
@@ -234,12 +277,15 @@ class ImportUiTest : ComposeUiTestBase() {
                 clickPickGoogleItem()
                 clickStepsScanButton()
 
-                assertScannerNoticeEquals("The camera can't start. Close other apps that use it.")
+                assertScannerNoticeEquals(
+                    getString(Res.string.import_scanner_notice_camera_error_title) + " " +
+                        getString(Res.string.import_scanner_notice_camera_error_message),
+                )
                 screen.scanner.onCodeRead("hello")
 
                 assertScannerNoticeEquals(
-                    "This is not a transfer code. " +
-                        "Scan the code that Google Authenticator shows after Export accounts.",
+                    getString(Res.string.import_scanner_notice_not_transfer_title) + " " +
+                        getString(Res.string.import_scanner_notice_not_transfer_message),
                 )
             }
         }
@@ -269,7 +315,7 @@ class ImportUiTest : ComposeUiTestBase() {
 
                 clickScannerStopButton()
 
-                assertMissingTitleEquals("A transfer code is not scanned")
+                assertMissingTitleEquals(getPluralString(Res.plurals.import_missing_title, 1, 1))
             }
         }
 
@@ -285,8 +331,7 @@ class ImportUiTest : ComposeUiTestBase() {
                 clickScannerStopButton()
 
                 assertMissingMessageEquals(
-                    "Google Authenticator made 2 codes. You scanned 1 of them, with 2 accounts. " +
-                        "The accounts on code 2 will not be imported.",
+                    getPluralString(Res.plurals.import_missing_message, 1, 2, 1, 2, "2"),
                 )
             }
         }
@@ -302,9 +347,15 @@ class ImportUiTest : ComposeUiTestBase() {
 
                 clickScannerStopButton()
 
-                assertMissingScanButtonTextEquals("Scan code 2")
-                assertMissingReviewButtonTextEquals("Review the 2 found")
-                assertMissingCancelButtonTextEquals("Cancel import")
+                assertMissingScanButtonTextEquals(
+                    getString(Res.string.import_missing_scan_label, 2),
+                )
+                assertMissingReviewButtonTextEquals(
+                    getString(Res.string.import_missing_review_label, 2),
+                )
+                assertMissingCancelButtonTextEquals(
+                    getString(Res.string.import_missing_cancel_label),
+                )
             }
         }
 
@@ -353,7 +404,7 @@ class ImportUiTest : ComposeUiTestBase() {
 
                 clickMissingReviewButton()
 
-                assertReviewHeadingEquals("2 accounts found in Google Authenticator")
+                assertReviewHeadingEquals(getPluralString(Res.plurals.import_review_heading, 2, 2))
             }
         }
 
@@ -367,7 +418,7 @@ class ImportUiTest : ComposeUiTestBase() {
 
                 screen.scanner.onCodeRead(singleText)
 
-                assertReviewHeadingEquals("4 accounts found in Google Authenticator")
+                assertReviewHeadingEquals(getPluralString(Res.plurals.import_review_heading, 4, 4))
             }
         }
 
@@ -381,7 +432,7 @@ class ImportUiTest : ComposeUiTestBase() {
 
                 screen.scanner.onCodeRead(singleText)
 
-                assertReviewTickedLineEquals("3 of 3 new accounts ticked")
+                assertReviewTickedLineEquals(getString(Res.string.import_review_ticked_line, 3, 3))
             }
         }
 
@@ -395,7 +446,9 @@ class ImportUiTest : ComposeUiTestBase() {
 
                 screen.scanner.onCodeRead(singleText)
 
-                assertReviewTickAllButtonTextEquals("Untick all")
+                assertReviewTickAllButtonTextEquals(
+                    getString(Res.string.import_review_untick_all_label),
+                )
             }
         }
 
@@ -423,7 +476,9 @@ class ImportUiTest : ComposeUiTestBase() {
 
                 screen.scanner.onCodeRead(singleText)
 
-                assertReviewImportButtonTextEquals("Import 3 accounts")
+                assertReviewImportButtonTextEquals(
+                    getPluralString(Res.plurals.import_review_import_label, 3, 3),
+                )
             }
         }
 
@@ -438,7 +493,7 @@ class ImportUiTest : ComposeUiTestBase() {
 
                 clickReviewItem(0)
 
-                assertReviewTickedLineEquals("2 of 3 new accounts ticked")
+                assertReviewTickedLineEquals(getString(Res.string.import_review_ticked_line, 2, 3))
             }
         }
 
@@ -468,7 +523,7 @@ class ImportUiTest : ComposeUiTestBase() {
 
                 clickReviewTickAllButton()
 
-                assertReviewHintEquals("Tick at least one account")
+                assertReviewHintEquals(getString(Res.string.import_review_hint))
             }
         }
 
@@ -500,7 +555,10 @@ class ImportUiTest : ComposeUiTestBase() {
 
                 clickReviewImportButton()
 
-                assertReviewErrorEquals("Couldn't import the accounts. Try again.")
+                assertReviewErrorEquals(
+                    getString(Res.string.import_review_error_title) + " " +
+                        getString(Res.string.import_review_error_message),
+                )
             }
         }
 
@@ -532,7 +590,7 @@ class ImportUiTest : ComposeUiTestBase() {
 
                 clickScannerStopButton()
 
-                assertReviewHeadingEquals("4 accounts found in Google Authenticator")
+                assertReviewHeadingEquals(getPluralString(Res.plurals.import_review_heading, 4, 4))
             }
         }
 

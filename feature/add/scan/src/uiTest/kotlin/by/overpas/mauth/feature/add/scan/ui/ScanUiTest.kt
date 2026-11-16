@@ -6,6 +6,18 @@ import by.overpas.mauth.core.otp.OtpInfo
 import by.overpas.mauth.core.otp.Secret
 import by.overpas.mauth.core.otp.TotpConfig
 import by.overpas.mauth.core.otp.base32DecodeNoPadding
+import by.overpas.mauth.core.strings.Res
+import by.overpas.mauth.core.strings.scan_hint
+import by.overpas.mauth.core.strings.scan_notice_camera_error_message
+import by.overpas.mauth.core.strings.scan_notice_camera_error_title
+import by.overpas.mauth.core.strings.scan_notice_duplicate_account_label
+import by.overpas.mauth.core.strings.scan_notice_duplicate_message
+import by.overpas.mauth.core.strings.scan_notice_duplicate_title
+import by.overpas.mauth.core.strings.scan_notice_not_account_message
+import by.overpas.mauth.core.strings.scan_notice_not_account_title
+import by.overpas.mauth.core.strings.scan_notice_save_error_message
+import by.overpas.mauth.core.strings.scan_notice_save_error_title
+import by.overpas.mauth.core.strings.scan_title
 import by.overpas.mauth.core.ui.test.ComposeUiTestBase
 import by.overpas.mauth.feature.add.scan.FakeCameraAccess
 import by.overpas.mauth.feature.add.scan.FakeOtpDb
@@ -22,6 +34,7 @@ import dev.zacsweers.metro.createGraphFactory
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestCoroutineScheduler
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import org.jetbrains.compose.resources.getString
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.seconds
@@ -76,7 +89,7 @@ class ScanUiTest : ComposeUiTestBase() {
             with(ScanPage) {
                 setContent(component)
 
-                assertTitleEquals("Scan QR code")
+                assertTitleEquals(getString(Res.string.scan_title))
             }
         }
 
@@ -86,10 +99,7 @@ class ScanUiTest : ComposeUiTestBase() {
             with(ScanPage) {
                 setContent(component)
 
-                assertHintEquals(
-                    "Point the camera at the QR code the site shows when you turn on two-factor " +
-                        "sign-in.",
-                )
+                assertHintEquals(getString(Res.string.scan_hint))
             }
         }
 
@@ -168,8 +178,8 @@ class ScanUiTest : ComposeUiTestBase() {
                 component.onCodeRead("https://example.com")
 
                 assertNoticeEquals(
-                    "This QR code is not for an account. Scan the code on the two-factor page of " +
-                        "the site.",
+                    getString(Res.string.scan_notice_not_account_title) + " " +
+                        getString(Res.string.scan_notice_not_account_message),
                 )
             }
         }
@@ -186,8 +196,15 @@ class ScanUiTest : ComposeUiTestBase() {
                 )
 
                 assertNoticeEquals(
-                    "GitHub (octocat@example.com) is already in mAuth. Scan another code, or " +
-                        "close the scanner.",
+                    getString(
+                        Res.string.scan_notice_duplicate_title,
+                        getString(
+                            Res.string.scan_notice_duplicate_account_label,
+                            "GitHub",
+                            "octocat@example.com",
+                        ),
+                    ) + " " +
+                        getString(Res.string.scan_notice_duplicate_message),
                 )
             }
         }
@@ -202,7 +219,8 @@ class ScanUiTest : ComposeUiTestBase() {
                 component.onCodeRead("otpauth://totp/octocat?secret=JBSWY3DPEHPK3PXP")
 
                 assertNoticeEquals(
-                    "octocat is already in mAuth. Scan another code, or close the scanner.",
+                    getString(Res.string.scan_notice_duplicate_title, "octocat") + " " +
+                        getString(Res.string.scan_notice_duplicate_message),
                 )
             }
         }
@@ -216,8 +234,8 @@ class ScanUiTest : ComposeUiTestBase() {
                 component.onCameraError()
 
                 assertNoticeEquals(
-                    "The camera can't start. Close other apps that use it, or enter the account " +
-                        "manually.",
+                    getString(Res.string.scan_notice_camera_error_title) + " " +
+                        getString(Res.string.scan_notice_camera_error_message),
                 )
             }
         }
@@ -231,7 +249,10 @@ class ScanUiTest : ComposeUiTestBase() {
 
                 component.onCodeRead("otpauth://totp/GitHub:octocat?secret=JBSWY3DPEHPK3PXP")
 
-                assertNoticeEquals("Couldn't save this account. Scan the code again.")
+                assertNoticeEquals(
+                    getString(Res.string.scan_notice_save_error_title) + " " +
+                        getString(Res.string.scan_notice_save_error_message),
+                )
             }
         }
 

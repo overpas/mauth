@@ -6,6 +6,22 @@ import by.overpas.mauth.core.otp.OtpInfo
 import by.overpas.mauth.core.otp.Secret
 import by.overpas.mauth.core.otp.TotpConfig
 import by.overpas.mauth.core.platform.CameraAccessStatus
+import by.overpas.mauth.core.strings.Res
+import by.overpas.mauth.core.strings.accounts_add_menu_close_label
+import by.overpas.mauth.core.strings.accounts_add_menu_import_label
+import by.overpas.mauth.core.strings.accounts_add_menu_manual_label
+import by.overpas.mauth.core.strings.accounts_add_menu_scan_label
+import by.overpas.mauth.core.strings.accounts_empty_import_label
+import by.overpas.mauth.core.strings.accounts_toast_account_added
+import by.overpas.mauth.core.strings.camera_access_off_manual_label
+import by.overpas.mauth.core.strings.camera_access_off_message
+import by.overpas.mauth.core.strings.camera_access_off_settings_label
+import by.overpas.mauth.core.strings.camera_access_off_title
+import by.overpas.mauth.core.strings.camera_access_rationale_confirm_label
+import by.overpas.mauth.core.strings.camera_access_rationale_dismiss_label
+import by.overpas.mauth.core.strings.camera_access_rationale_message
+import by.overpas.mauth.core.strings.camera_access_rationale_note
+import by.overpas.mauth.core.strings.camera_access_rationale_title
 import by.overpas.mauth.core.ui.test.ComposeUiTestBase
 import by.overpas.mauth.feature.accounts.di.AccountsGraph
 import by.overpas.mauth.feature.accounts.ui.AccountsPage
@@ -14,6 +30,7 @@ import com.arkivanov.essenty.lifecycle.Lifecycle
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import com.atiurin.ultron.core.compose.runUltronUiTest
 import dev.zacsweers.metro.createGraphFactory
+import org.jetbrains.compose.resources.getString
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -43,7 +60,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
 
                 clickAddButton()
 
-                assertAddMenuScanItemTextEquals("Scan QR code")
+                assertAddMenuScanItemTextEquals(getString(Res.string.accounts_add_menu_scan_label))
             }
         }
 
@@ -64,7 +81,9 @@ class AccountsAddUiTest : ComposeUiTestBase() {
 
                 clickAddButton()
 
-                assertAddMenuManualItemTextEquals("Enter manually")
+                assertAddMenuManualItemTextEquals(
+                    getString(Res.string.accounts_add_menu_manual_label),
+                )
             }
         }
 
@@ -85,7 +104,9 @@ class AccountsAddUiTest : ComposeUiTestBase() {
 
                 clickAddButton()
 
-                assertAddButtonDescriptionEquals("Close menu")
+                assertAddButtonDescriptionEquals(
+                    getString(Res.string.accounts_add_menu_close_label),
+                )
             }
         }
 
@@ -174,7 +195,9 @@ class AccountsAddUiTest : ComposeUiTestBase() {
 
                 clickAddButton()
 
-                assertAddMenuImportItemTextEquals("Import from another app")
+                assertAddMenuImportItemTextEquals(
+                    getString(Res.string.accounts_add_menu_import_label),
+                )
             }
         }
 
@@ -217,7 +240,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
             with(AccountsPage) {
                 setContent(screen)
 
-                assertEmptyImportButtonTextEquals("Import from another app")
+                assertEmptyImportButtonTextEquals(getString(Res.string.accounts_empty_import_label))
             }
         }
 
@@ -284,7 +307,9 @@ class AccountsAddUiTest : ComposeUiTestBase() {
                 clickAddButton()
                 clickAddMenuScanItem()
 
-                assertCameraRationaleTitleEquals("Let mAuth use the camera?")
+                assertCameraRationaleTitleEquals(
+                    getString(Res.string.camera_access_rationale_title),
+                )
             }
         }
 
@@ -310,8 +335,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
                 clickAddMenuScanItem()
 
                 assertCameraRationaleMessageEquals(
-                    "mAuth uses the camera only to read the QR code that a site shows when you " +
-                        "turn on two-factor sign-in. It records nothing and sends nothing.",
+                    getString(Res.string.camera_access_rationale_message),
                 )
             }
         }
@@ -337,7 +361,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
                 clickAddButton()
                 clickAddMenuScanItem()
 
-                assertCameraRationaleNoteEquals("Next, your phone asks you to allow camera access.")
+                assertCameraRationaleNoteEquals(getString(Res.string.camera_access_rationale_note))
             }
         }
 
@@ -362,7 +386,9 @@ class AccountsAddUiTest : ComposeUiTestBase() {
                 clickAddButton()
                 clickAddMenuScanItem()
 
-                assertCameraRationaleDismissButtonTextEquals("Not now")
+                assertCameraRationaleDismissButtonTextEquals(
+                    getString(Res.string.camera_access_rationale_dismiss_label),
+                )
             }
         }
 
@@ -387,7 +413,9 @@ class AccountsAddUiTest : ComposeUiTestBase() {
                 clickAddButton()
                 clickAddMenuScanItem()
 
-                assertCameraRationaleConfirmButtonTextEquals("Use the camera")
+                assertCameraRationaleConfirmButtonTextEquals(
+                    getString(Res.string.camera_access_rationale_confirm_label),
+                )
             }
         }
 
@@ -461,7 +489,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
                 clickAddButton()
                 clickAddMenuScanItem()
 
-                assertCameraOffTitleEquals("Camera access is off")
+                assertCameraOffTitleEquals(getString(Res.string.camera_access_off_title))
             }
         }
 
@@ -486,10 +514,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
                 clickAddButton()
                 clickAddMenuScanItem()
 
-                assertCameraOffMessageEquals(
-                    "mAuth needs the camera to read QR codes. Turn on camera access for mAuth " +
-                        "in Settings, or type in the account details.",
-                )
+                assertCameraOffMessageEquals(getString(Res.string.camera_access_off_message))
             }
         }
 
@@ -514,7 +539,9 @@ class AccountsAddUiTest : ComposeUiTestBase() {
                 clickAddButton()
                 clickAddMenuScanItem()
 
-                assertCameraOffManualButtonTextEquals("Enter manually")
+                assertCameraOffManualButtonTextEquals(
+                    getString(Res.string.camera_access_off_manual_label),
+                )
             }
         }
 
@@ -539,7 +566,9 @@ class AccountsAddUiTest : ComposeUiTestBase() {
                 clickAddButton()
                 clickAddMenuScanItem()
 
-                assertCameraOffSettingsButtonTextEquals("Open settings")
+                assertCameraOffSettingsButtonTextEquals(
+                    getString(Res.string.camera_access_off_settings_label),
+                )
             }
         }
 
@@ -636,7 +665,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
 
                 screen.component.onAccountAdded("github-id")
 
-                assertToastTextEquals("Account added")
+                assertToastTextEquals(getString(Res.string.accounts_toast_account_added))
             }
         }
 
