@@ -31,6 +31,11 @@
   "worktree": {
     "baseRef": "head"
   },
+  "enabledPlugins": {
+    "chrisbanes-skills@mauth": true,
+    "testing-on-the-toilet@mauth": true,
+    "ponytail@ponytail": true
+  },
   "extraKnownMarketplaces": {
     "mauth": {
       "source": {
@@ -38,9 +43,5 @@
         "path": "."
       }
     }
-  },
-  "enabledPlugins": {
-    "chrisbanes-skills@mauth": true,
-    "testing-on-the-toilet@mauth": true
   }
 }
