@@ -17,6 +17,8 @@ internal class OnCameraAccessGrantedHandler :
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Intent.OnCameraAccessGranted,
     ) {
-        dispatch(Message.StepChanged(Step.TransferScanner))
+        if (state.step == Step.GoogleSteps) {
+            dispatch(Message.StepChanged(Step.TransferScanner))
+        }
     }
 }
