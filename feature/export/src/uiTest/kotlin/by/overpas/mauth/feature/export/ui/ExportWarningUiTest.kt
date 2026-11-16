@@ -83,10 +83,10 @@ class ExportWarningUiTest : ComposeUiTestBase() {
             with(ExportPage) {
                 setContent(screen)
 
-                clickPickCodesItem()
-                clickChooseShowButton()
+                ExportPickPage.clickCodesItem()
+                ExportChoosePage.clickShowButton()
 
-                assertWarningMessageEquals(
+                ExportWarningPage.assertMessageEquals(
                     getString(
                         Res.string.export_warning_message,
                         getPluralString(Res.plurals.export_accounts_count, 2, 2),
@@ -117,10 +117,10 @@ class ExportWarningUiTest : ComposeUiTestBase() {
             with(ExportPage) {
                 setContent(screen)
 
-                clickPickCodesItem()
-                clickChooseShowButton()
+                ExportPickPage.clickCodesItem()
+                ExportChoosePage.clickShowButton()
 
-                assertWarningMessageEquals(
+                ExportWarningPage.assertMessageEquals(
                     getString(
                         Res.string.export_warning_message,
                         getPluralString(Res.plurals.export_accounts_count, 1, 1),
@@ -151,10 +151,10 @@ class ExportWarningUiTest : ComposeUiTestBase() {
             with(ExportPage) {
                 setContent(screen)
 
-                clickPickCodesItem()
-                clickChooseShowButton()
+                ExportPickPage.clickCodesItem()
+                ExportChoosePage.clickShowButton()
 
-                assertWarningConfirmButtonTextEquals(
+                ExportWarningPage.assertConfirmButtonTextEquals(
                     getString(Res.string.export_warning_confirm_label),
                 )
             }
@@ -182,10 +182,10 @@ class ExportWarningUiTest : ComposeUiTestBase() {
             with(ExportPage) {
                 setContent(screen)
 
-                clickPickCodesItem()
-                clickChooseShowButton()
+                ExportPickPage.clickCodesItem()
+                ExportChoosePage.clickShowButton()
 
-                assertWarningCancelButtonTextEquals(
+                ExportWarningPage.assertCancelButtonTextEquals(
                     getString(Res.string.export_warning_cancel_label),
                 )
             }
@@ -213,11 +213,11 @@ class ExportWarningUiTest : ComposeUiTestBase() {
             with(ExportPage) {
                 setContent(screen)
 
-                clickPickCodesItem()
-                clickChooseShowButton()
-                clickWarningCancelButton()
+                ExportPickPage.clickCodesItem()
+                ExportChoosePage.clickShowButton()
+                ExportWarningPage.clickCancelButton()
 
-                assertWarningDoesNotExist()
+                ExportWarningPage.assertDoesNotExist()
             }
         }
 
@@ -243,12 +243,14 @@ class ExportWarningUiTest : ComposeUiTestBase() {
             with(ExportPage) {
                 setContent(screen)
 
-                clickPickCodesItem()
-                clickChooseItem(0)
-                clickChooseShowButton()
-                clickWarningCancelButton()
+                ExportPickPage.clickCodesItem()
+                ExportChoosePage.clickItem(0)
+                ExportChoosePage.clickShowButton()
+                ExportWarningPage.clickCancelButton()
 
-                assertChooseTickedLineEquals(getString(Res.string.export_choose_ticked_line, 1, 2))
+                ExportChoosePage.assertTickedLineEquals(
+                    getString(Res.string.export_choose_ticked_line, 1, 2),
+                )
             }
         }
 
@@ -274,11 +276,11 @@ class ExportWarningUiTest : ComposeUiTestBase() {
             with(ExportPage) {
                 setContent(screen)
 
-                clickPickCodesItem()
-                clickChooseShowButton()
-                clickOutsideWarning()
+                ExportPickPage.clickCodesItem()
+                ExportChoosePage.clickShowButton()
+                ExportWarningPage.clickOutside()
 
-                assertWarningDoesNotExist()
+                ExportWarningPage.assertDoesNotExist()
             }
         }
 
@@ -304,11 +306,11 @@ class ExportWarningUiTest : ComposeUiTestBase() {
             with(ExportPage) {
                 setContent(screen)
 
-                clickPickCodesItem()
-                clickChooseShowButton()
-                clickWarningConfirmButton()
+                ExportPickPage.clickCodesItem()
+                ExportChoosePage.clickShowButton()
+                ExportWarningPage.clickConfirmButton()
 
-                assertCodesTitleEquals(getString(Res.string.export_codes_title))
+                ExportCodesPage.assertTitleEquals(getString(Res.string.export_codes_title))
             }
         }
 
@@ -334,11 +336,11 @@ class ExportWarningUiTest : ComposeUiTestBase() {
             with(ExportPage) {
                 setContent(screen)
 
-                clickPickCodesItem()
-                clickChooseShowButton()
-                clickWarningConfirmButton()
+                ExportPickPage.clickCodesItem()
+                ExportChoosePage.clickShowButton()
+                ExportWarningPage.clickConfirmButton()
 
-                assertWarningDoesNotExist()
+                ExportWarningPage.assertDoesNotExist()
             }
         }
 }

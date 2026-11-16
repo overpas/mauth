@@ -42,16 +42,22 @@ internal fun ExportSessionStore.State.toExportState(encoder: GoogleMigrationEnco
                 number = codeIndex + 1,
                 total = codes.size,
                 accountCount = code.accountCount,
+                marks = codes.indices.map { index -> index == codeIndex },
+                isPreviousShown = codes.size > 1,
+                isPreviousEnabled = codeIndex > 0,
+                isLastCode = codeIndex == codes.lastIndex,
             )
         },
     )
 }
 
-private fun ExportAccount.toItem(isTicked: Boolean): ExportAccountItem =
-    ExportAccountItem(
+private fun ExportAccount.toItem(isTicked: Boolean): ExportAccountItem {
+    val title = (issuer ?: name).orEmpty()
+    return ExportAccountItem(
         id = id,
-        issuer = issuer,
-        name = name,
+        title = title,
+        subtitle = name.takeIf { issuer != null },
+        initial = title.take(1).uppercase(),
         type = when (config) {
             is HotpConfig -> ExportAccountType.Hotp
 
@@ -63,3 +69,4 @@ private fun ExportAccount.toItem(isTicked: Boolean): ExportAccountItem =
         },
         isTicked = isTicked,
     )
+}

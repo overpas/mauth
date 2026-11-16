@@ -91,11 +91,11 @@ class ExportCodesNavigationUiTest : ComposeUiTestBase() {
             with(ExportPage) {
                 setContent(screen)
 
-                clickPickCodesItem()
-                clickChooseShowButton()
-                clickWarningConfirmButton()
+                ExportPickPage.clickCodesItem()
+                ExportChoosePage.clickShowButton()
+                ExportWarningPage.clickConfirmButton()
 
-                assertCodesPreviousButtonIsNotEnabled()
+                ExportCodesPage.assertPreviousButtonIsNotEnabled()
             }
         }
 
@@ -121,11 +121,13 @@ class ExportCodesNavigationUiTest : ComposeUiTestBase() {
             with(ExportPage) {
                 setContent(screen)
 
-                clickPickCodesItem()
-                clickChooseShowButton()
-                clickWarningConfirmButton()
+                ExportPickPage.clickCodesItem()
+                ExportChoosePage.clickShowButton()
+                ExportWarningPage.clickConfirmButton()
 
-                assertCodesNextButtonTextEquals(getString(Res.string.export_codes_next_label))
+                ExportCodesPage.assertNextButtonTextEquals(
+                    getString(Res.string.export_codes_next_label),
+                )
             }
         }
 
@@ -151,13 +153,15 @@ class ExportCodesNavigationUiTest : ComposeUiTestBase() {
             with(ExportPage) {
                 setContent(screen)
 
-                clickPickCodesItem()
-                clickChooseShowButton()
-                clickWarningConfirmButton()
+                ExportPickPage.clickCodesItem()
+                ExportChoosePage.clickShowButton()
+                ExportWarningPage.clickConfirmButton()
 
-                clickCodesNextButton()
+                ExportCodesPage.clickNextButton()
 
-                assertCodesPositionEquals(getString(Res.string.export_codes_position, 2, 3))
+                ExportCodesPage.assertPositionEquals(
+                    getString(Res.string.export_codes_position, 2, 3),
+                )
             }
         }
 
@@ -183,14 +187,16 @@ class ExportCodesNavigationUiTest : ComposeUiTestBase() {
             with(ExportPage) {
                 setContent(screen)
 
-                clickPickCodesItem()
-                clickChooseShowButton()
-                clickWarningConfirmButton()
+                ExportPickPage.clickCodesItem()
+                ExportChoosePage.clickShowButton()
+                ExportWarningPage.clickConfirmButton()
 
-                clickCodesNextButton()
-                clickCodesPreviousButton()
+                ExportCodesPage.clickNextButton()
+                ExportCodesPage.clickPreviousButton()
 
-                assertCodesPositionEquals(getString(Res.string.export_codes_position, 1, 3))
+                ExportCodesPage.assertPositionEquals(
+                    getString(Res.string.export_codes_position, 1, 3),
+                )
             }
         }
 
@@ -216,14 +222,16 @@ class ExportCodesNavigationUiTest : ComposeUiTestBase() {
             with(ExportPage) {
                 setContent(screen)
 
-                clickPickCodesItem()
-                clickChooseShowButton()
-                clickWarningConfirmButton()
+                ExportPickPage.clickCodesItem()
+                ExportChoosePage.clickShowButton()
+                ExportWarningPage.clickConfirmButton()
 
-                clickCodesNextButton()
-                clickCodesNextButton()
+                ExportCodesPage.clickNextButton()
+                ExportCodesPage.clickNextButton()
 
-                assertCodesAccountsEquals(getPluralString(Res.plurals.export_codes_accounts, 4, 4))
+                ExportCodesPage.assertAccountsEquals(
+                    getPluralString(Res.plurals.export_codes_accounts, 4, 4),
+                )
             }
         }
 
@@ -249,14 +257,16 @@ class ExportCodesNavigationUiTest : ComposeUiTestBase() {
             with(ExportPage) {
                 setContent(screen)
 
-                clickPickCodesItem()
-                clickChooseShowButton()
-                clickWarningConfirmButton()
+                ExportPickPage.clickCodesItem()
+                ExportChoosePage.clickShowButton()
+                ExportWarningPage.clickConfirmButton()
 
-                clickCodesNextButton()
-                clickCodesNextButton()
+                ExportCodesPage.clickNextButton()
+                ExportCodesPage.clickNextButton()
 
-                assertCodesDoneButtonTextEquals(getString(Res.string.export_codes_done_label))
+                ExportCodesPage.assertDoneButtonTextEquals(
+                    getString(Res.string.export_codes_done_label),
+                )
             }
         }
 
@@ -282,14 +292,14 @@ class ExportCodesNavigationUiTest : ComposeUiTestBase() {
             with(ExportPage) {
                 setContent(screen)
 
-                clickPickCodesItem()
-                clickChooseShowButton()
-                clickWarningConfirmButton()
+                ExportPickPage.clickCodesItem()
+                ExportChoosePage.clickShowButton()
+                ExportWarningPage.clickConfirmButton()
 
-                clickCodesNextButton()
-                clickCodesNextButton()
+                ExportCodesPage.clickNextButton()
+                ExportCodesPage.clickNextButton()
 
-                assertCodesNextButtonDoesNotExist()
+                ExportCodesPage.assertNextButtonDoesNotExist()
             }
         }
 
@@ -315,11 +325,13 @@ class ExportCodesNavigationUiTest : ComposeUiTestBase() {
             with(ExportPage) {
                 setContent(screen)
 
-                clickPickCodesItem()
-                clickChooseShowButton()
-                clickWarningConfirmButton()
+                ExportPickPage.clickCodesItem()
+                ExportChoosePage.clickShowButton()
+                ExportWarningPage.clickConfirmButton()
 
-                assertCodesDoneButtonTextEquals(getString(Res.string.export_codes_done_label))
+                ExportCodesPage.assertDoneButtonTextEquals(
+                    getString(Res.string.export_codes_done_label),
+                )
             }
         }
 
@@ -345,11 +357,11 @@ class ExportCodesNavigationUiTest : ComposeUiTestBase() {
             with(ExportPage) {
                 setContent(screen)
 
-                clickPickCodesItem()
-                clickChooseShowButton()
-                clickWarningConfirmButton()
+                ExportPickPage.clickCodesItem()
+                ExportChoosePage.clickShowButton()
+                ExportWarningPage.clickConfirmButton()
 
-                assertCodesPreviousButtonDoesNotExist()
+                ExportCodesPage.assertPreviousButtonDoesNotExist()
             }
         }
 
@@ -375,11 +387,11 @@ class ExportCodesNavigationUiTest : ComposeUiTestBase() {
             with(ExportPage) {
                 setContent(screen)
 
-                clickPickCodesItem()
-                clickChooseShowButton()
-                clickWarningConfirmButton()
+                ExportPickPage.clickCodesItem()
+                ExportChoosePage.clickShowButton()
+                ExportWarningPage.clickConfirmButton()
 
-                clickCodesDoneButton()
+                ExportCodesPage.clickDoneButton()
 
                 waitUntil { navigator.closedCount == 1 }
 
@@ -409,11 +421,11 @@ class ExportCodesNavigationUiTest : ComposeUiTestBase() {
             with(ExportPage) {
                 setContent(screen)
 
-                clickPickCodesItem()
-                clickChooseShowButton()
-                clickWarningConfirmButton()
+                ExportPickPage.clickCodesItem()
+                ExportChoosePage.clickShowButton()
+                ExportWarningPage.clickConfirmButton()
 
-                clickCodesCloseButton()
+                ExportCodesPage.clickCloseButton()
 
                 waitUntil { navigator.closedCount == 1 }
 

@@ -48,7 +48,7 @@ internal fun CodesPosition(
             tone = FlatbirdTone.Secondary,
         )
         CodeProgress(
-            marks = List(state.total) { index -> index == state.number - 1 },
+            marks = state.marks,
             description = position,
             markTag = { index -> ExportTags.indexed(ExportTags.CODES_PROGRESS_MARK, index) },
         )
@@ -111,7 +111,7 @@ internal fun CodesNavigation(
     modifier: Modifier = Modifier,
 ) {
     Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(Dimens.space3)) {
-        if (state.total > 1) {
+        if (state.isPreviousShown) {
             FlatbirdButton(
                 text = stringResource(Res.string.export_codes_previous_label),
                 onClick = actions.onPreviousClick,
@@ -119,10 +119,10 @@ internal fun CodesNavigation(
                     .weight(1f)
                     .testTag(ExportTags.CODES_PREVIOUS_BUTTON),
                 variant = FlatbirdButtonVariant.Secondary,
-                enabled = state.number > 1,
+                enabled = state.isPreviousEnabled,
             )
         }
-        if (state.number < state.total) {
+        if (!state.isLastCode) {
             FlatbirdButton(
                 text = stringResource(Res.string.export_codes_next_label),
                 onClick = actions.onNextClick,

@@ -6,7 +6,10 @@ import by.overpas.mauth.core.ui.test.runE2eTest
 import by.overpas.mauth.core.ui.test.step
 import by.overpas.mauth.feature.accounts.ui.AccountsPage
 import by.overpas.mauth.feature.add.manual.ui.AddManualPage
-import by.overpas.mauth.feature.export.ui.ExportPage
+import by.overpas.mauth.feature.export.ui.ExportChoosePage
+import by.overpas.mauth.feature.export.ui.ExportCodesPage
+import by.overpas.mauth.feature.export.ui.ExportPickPage
+import by.overpas.mauth.feature.export.ui.ExportWarningPage
 import org.junit.Test
 
 @OptIn(ExperimentalTestApi::class)
@@ -45,22 +48,22 @@ class ExportAccountsE2eTest {
 
             step("Click Export accounts") {
                 AccountsPage.clickMoreMenuExportItem()
-                ExportPage.assertPickIsDisplayed()
+                ExportPickPage.assertIsDisplayed()
             }
 
             step("Click Transfer codes") {
-                ExportPage.clickPickCodesItem()
-                ExportPage.assertChooseIsDisplayed()
+                ExportPickPage.clickCodesItem()
+                ExportChoosePage.assertIsDisplayed()
             }
 
             step("Click the show codes button") {
-                ExportPage.clickChooseShowButton()
-                ExportPage.assertWarningIsDisplayed()
+                ExportChoosePage.clickShowButton()
+                ExportWarningPage.assertIsDisplayed()
             }
 
             step("Click Show codes") {
-                ExportPage.clickWarningConfirmButton()
-                ExportPage.assertCodesQrIsDisplayed()
+                ExportWarningPage.clickConfirmButton()
+                ExportCodesPage.assertQrIsDisplayed()
             }
         }
 }

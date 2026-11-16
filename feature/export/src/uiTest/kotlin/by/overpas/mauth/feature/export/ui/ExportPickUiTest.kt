@@ -54,7 +54,7 @@ class ExportPickUiTest : ComposeUiTestBase() {
             with(ExportPage) {
                 setContent(screen)
 
-                assertPickTitleEquals(getString(Res.string.export_pick_title))
+                ExportPickPage.assertTitleEquals(getString(Res.string.export_pick_title))
             }
         }
 
@@ -80,7 +80,7 @@ class ExportPickUiTest : ComposeUiTestBase() {
             with(ExportPage) {
                 setContent(screen)
 
-                assertPickCloseDescriptionEquals(
+                ExportPickPage.assertCloseDescriptionEquals(
                     getString(Res.string.export_pick_close_description),
                 )
             }
@@ -108,7 +108,7 @@ class ExportPickUiTest : ComposeUiTestBase() {
             with(ExportPage) {
                 setContent(screen)
 
-                assertPickIntroEquals(getString(Res.string.export_pick_intro))
+                ExportPickPage.assertIntroEquals(getString(Res.string.export_pick_intro))
             }
         }
 
@@ -134,7 +134,7 @@ class ExportPickUiTest : ComposeUiTestBase() {
             with(ExportPage) {
                 setContent(screen)
 
-                assertPickHeadingEquals(getString(Res.string.export_pick_heading))
+                ExportPickPage.assertHeadingEquals(getString(Res.string.export_pick_heading))
             }
         }
 
@@ -160,7 +160,7 @@ class ExportPickUiTest : ComposeUiTestBase() {
             with(ExportPage) {
                 setContent(screen)
 
-                assertPickCodesItemContains("Transfer codes")
+                ExportPickPage.assertCodesItemContains("Transfer codes")
             }
         }
 
@@ -186,7 +186,7 @@ class ExportPickUiTest : ComposeUiTestBase() {
             with(ExportPage) {
                 setContent(screen)
 
-                assertPickCodesItemContains(
+                ExportPickPage.assertCodesItemContains(
                     "QR codes that Google Authenticator and many other apps scan. " +
                         "Many accounts move at once.",
                 )
@@ -215,8 +215,8 @@ class ExportPickUiTest : ComposeUiTestBase() {
             with(ExportPage) {
                 setContent(screen)
 
-                assertPickSingleItemContains("One QR code per account")
-                assertPickSingleItemContains("Coming later")
+                ExportPickPage.assertSingleItemContains("One QR code per account")
+                ExportPickPage.assertSingleItemContains("Coming later")
             }
         }
 
@@ -242,8 +242,8 @@ class ExportPickUiTest : ComposeUiTestBase() {
             with(ExportPage) {
                 setContent(screen)
 
-                assertPickFileItemContains("A file of accounts")
-                assertPickFileItemContains("Coming later")
+                ExportPickPage.assertFileItemContains("A file of accounts")
+                ExportPickPage.assertFileItemContains("Coming later")
             }
         }
 
@@ -269,10 +269,10 @@ class ExportPickUiTest : ComposeUiTestBase() {
             with(ExportPage) {
                 setContent(screen)
 
-                clickPickSingleItem()
-                clickPickFileItem()
+                ExportPickPage.clickSingleItem()
+                ExportPickPage.clickFileItem()
 
-                assertPickIsDisplayed()
+                ExportPickPage.assertIsDisplayed()
             }
         }
 
@@ -298,7 +298,7 @@ class ExportPickUiTest : ComposeUiTestBase() {
             with(ExportPage) {
                 setContent(screen)
 
-                clickPickCloseButton()
+                ExportPickPage.clickCloseButton()
 
                 waitUntil { navigator.closedCount == 1 }
 
@@ -328,9 +328,9 @@ class ExportPickUiTest : ComposeUiTestBase() {
             with(ExportPage) {
                 setContent(screen)
 
-                clickPickCodesItem()
+                ExportPickPage.clickCodesItem()
 
-                assertChooseTitleEquals(getString(Res.string.export_choose_title))
+                ExportChoosePage.assertTitleEquals(getString(Res.string.export_choose_title))
             }
         }
 }

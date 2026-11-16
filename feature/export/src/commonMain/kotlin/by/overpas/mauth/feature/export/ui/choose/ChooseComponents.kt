@@ -91,7 +91,7 @@ internal fun ChooseGroup(
                 ),
             ) {
                 Avatar(
-                    initial = (item.issuer ?: item.name).orEmpty().take(1).uppercase(),
+                    initial = item.initial,
                     size = Dimens.controlMedium,
                 )
                 ChooseItemTexts(item = item)
@@ -130,9 +130,7 @@ internal fun UnavailableSection(
                 ),
             ) {
                 Avatar(
-                    initial = (indexed.value.issuer ?: indexed.value.name).orEmpty()
-                        .take(1)
-                        .uppercase(),
+                    initial = indexed.value.initial,
                     size = Dimens.controlMedium,
                 )
                 ChooseItemTexts(item = indexed.value)
@@ -148,12 +146,12 @@ private fun ChooseItemTexts(
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Dimens.spaceHalf)) {
         FlatbirdText(
-            text = (item.issuer ?: item.name).orEmpty(),
+            text = item.title,
             style = FlatbirdTheme.typography.bodyStrong,
         )
-        if (item.issuer != null && item.name != null) {
+        item.subtitle?.let { subtitle ->
             FlatbirdText(
-                text = item.name,
+                text = subtitle,
                 style = FlatbirdTheme.typography.bodySmall,
                 tone = FlatbirdTone.Secondary,
             )

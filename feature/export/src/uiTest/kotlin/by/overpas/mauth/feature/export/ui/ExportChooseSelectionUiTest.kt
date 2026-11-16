@@ -91,9 +91,9 @@ class ExportChooseSelectionUiTest : ComposeUiTestBase() {
             with(ExportPage) {
                 setContent(screen)
 
-                clickPickCodesItem()
+                ExportPickPage.clickCodesItem()
 
-                assertChooseBackDescriptionEquals(
+                ExportChoosePage.assertBackDescriptionEquals(
                     getString(Res.string.export_choose_back_description),
                 )
             }
@@ -121,10 +121,10 @@ class ExportChooseSelectionUiTest : ComposeUiTestBase() {
             with(ExportPage) {
                 setContent(screen)
 
-                clickPickCodesItem()
-                clickChooseBackButton()
+                ExportPickPage.clickCodesItem()
+                ExportChoosePage.clickBackButton()
 
-                assertPickIsDisplayed()
+                ExportPickPage.assertIsDisplayed()
             }
         }
 
@@ -150,9 +150,11 @@ class ExportChooseSelectionUiTest : ComposeUiTestBase() {
             with(ExportPage) {
                 setContent(screen)
 
-                clickPickCodesItem()
+                ExportPickPage.clickCodesItem()
 
-                assertChooseTickedLineEquals(getString(Res.string.export_choose_ticked_line, 2, 2))
+                ExportChoosePage.assertTickedLineEquals(
+                    getString(Res.string.export_choose_ticked_line, 2, 2),
+                )
             }
         }
 
@@ -178,9 +180,9 @@ class ExportChooseSelectionUiTest : ComposeUiTestBase() {
             with(ExportPage) {
                 setContent(screen)
 
-                clickPickCodesItem()
+                ExportPickPage.clickCodesItem()
 
-                assertChooseTickAllButtonTextEquals(
+                ExportChoosePage.assertTickAllButtonTextEquals(
                     getString(Res.string.export_choose_untick_all_label),
                 )
             }
@@ -208,10 +210,10 @@ class ExportChooseSelectionUiTest : ComposeUiTestBase() {
             with(ExportPage) {
                 setContent(screen)
 
-                clickPickCodesItem()
+                ExportPickPage.clickCodesItem()
 
-                assertChooseItemContains(0, "GitHub")
-                assertChooseItemContains(0, "octocat@example.com")
+                ExportChoosePage.assertItemContains(0, "GitHub")
+                ExportChoosePage.assertItemContains(0, "octocat@example.com")
             }
         }
 
@@ -237,9 +239,9 @@ class ExportChooseSelectionUiTest : ComposeUiTestBase() {
             with(ExportPage) {
                 setContent(screen)
 
-                clickPickCodesItem()
+                ExportPickPage.clickCodesItem()
 
-                assertChooseItemContains(0, "TOTP · 30 s")
+                ExportChoosePage.assertItemContains(0, "TOTP · 30 s")
             }
         }
 
@@ -265,9 +267,9 @@ class ExportChooseSelectionUiTest : ComposeUiTestBase() {
             with(ExportPage) {
                 setContent(screen)
 
-                clickPickCodesItem()
+                ExportPickPage.clickCodesItem()
 
-                assertChooseItemContains(1, "TOTP · 8 digits")
+                ExportChoosePage.assertItemContains(1, "TOTP · 8 digits")
             }
         }
 
@@ -293,9 +295,9 @@ class ExportChooseSelectionUiTest : ComposeUiTestBase() {
             with(ExportPage) {
                 setContent(screen)
 
-                clickPickCodesItem()
+                ExportPickPage.clickCodesItem()
 
-                assertChooseItemContains(1, "HOTP")
+                ExportChoosePage.assertItemContains(1, "HOTP")
             }
         }
 
@@ -321,10 +323,12 @@ class ExportChooseSelectionUiTest : ComposeUiTestBase() {
             with(ExportPage) {
                 setContent(screen)
 
-                clickPickCodesItem()
-                clickChooseItem(0)
+                ExportPickPage.clickCodesItem()
+                ExportChoosePage.clickItem(0)
 
-                assertChooseTickedLineEquals(getString(Res.string.export_choose_ticked_line, 1, 2))
+                ExportChoosePage.assertTickedLineEquals(
+                    getString(Res.string.export_choose_ticked_line, 1, 2),
+                )
             }
         }
 
@@ -350,10 +354,10 @@ class ExportChooseSelectionUiTest : ComposeUiTestBase() {
             with(ExportPage) {
                 setContent(screen)
 
-                clickPickCodesItem()
-                clickChooseItem(0)
+                ExportPickPage.clickCodesItem()
+                ExportChoosePage.clickItem(0)
 
-                assertChooseTickAllButtonTextEquals(
+                ExportChoosePage.assertTickAllButtonTextEquals(
                     getString(Res.string.export_choose_tick_all_label),
                 )
             }
@@ -381,11 +385,13 @@ class ExportChooseSelectionUiTest : ComposeUiTestBase() {
             with(ExportPage) {
                 setContent(screen)
 
-                clickPickCodesItem()
-                clickChooseItem(0)
-                clickChooseTickAllButton()
+                ExportPickPage.clickCodesItem()
+                ExportChoosePage.clickItem(0)
+                ExportChoosePage.clickTickAllButton()
 
-                assertChooseTickedLineEquals(getString(Res.string.export_choose_ticked_line, 2, 2))
+                ExportChoosePage.assertTickedLineEquals(
+                    getString(Res.string.export_choose_ticked_line, 2, 2),
+                )
             }
         }
 
@@ -411,10 +417,12 @@ class ExportChooseSelectionUiTest : ComposeUiTestBase() {
             with(ExportPage) {
                 setContent(screen)
 
-                clickPickCodesItem()
-                clickChooseTickAllButton()
+                ExportPickPage.clickCodesItem()
+                ExportChoosePage.clickTickAllButton()
 
-                assertChooseTickedLineEquals(getString(Res.string.export_choose_ticked_line, 0, 2))
+                ExportChoosePage.assertTickedLineEquals(
+                    getString(Res.string.export_choose_ticked_line, 0, 2),
+                )
             }
         }
 }

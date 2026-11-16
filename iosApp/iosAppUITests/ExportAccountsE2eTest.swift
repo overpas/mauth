@@ -35,22 +35,22 @@ final class ExportAccountsE2eTest: XCTestCase {
 
         step("Click Export accounts") {
             AccountsPage.clickMoreMenuExportItem()
-            ExportPage.assertPickIsDisplayed()
+            ExportPickPage.assertIsDisplayed()
         }
 
         step("Click Transfer codes") {
-            ExportPage.clickPickCodesItem()
-            ExportPage.assertChooseIsDisplayed()
+            ExportPickPage.clickCodesItem()
+            ExportChoosePage.assertIsDisplayed()
         }
 
         step("Click the show codes button") {
-            ExportPage.clickChooseShowButton()
-            ExportPage.assertWarningIsDisplayed()
+            ExportChoosePage.clickShowButton()
+            ExportWarningPage.assertIsDisplayed()
         }
 
         step("Click Show codes") {
-            ExportPage.clickWarningConfirmButton()
-            ExportPage.assertCodesQrIsDisplayed()
+            ExportWarningPage.clickConfirmButton()
+            ExportCodesPage.assertQrIsDisplayed()
         }
     }
 }
