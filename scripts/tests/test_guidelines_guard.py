@@ -80,6 +80,7 @@ class EditToolTests(unittest.TestCase):
                 ".agents/skills/x/SKILL.md",
                 ".skills/x/SKILL.md",
                 ".codex/agents/coder.toml",
+                ".claude-plugin/marketplace.json",
             ]
 
             results = [_guard(_write(root / target, root)) for target in targets]
