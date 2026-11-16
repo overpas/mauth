@@ -42,7 +42,10 @@ object ImportSessionStore {
                 tickedKeys = message.review.fresh.map(ReviewAccount::key).toSet(),
                 isMissingCodesShown = false,
                 hasImportFailed = false,
+                step = Step.Review,
             )
+
+            is Message.StepChanged -> copy(step = message.step)
 
             is Message.TickToggled -> copy(
                 tickedKeys = if (message.key in tickedKeys) {
@@ -69,6 +72,12 @@ object ImportSessionStore {
 
     sealed interface Intent {
 
+        data object OnGoogleClick : Intent
+
+        data object OnCameraAccessGranted : Intent
+
+        data object OnBackClick : Intent
+
         data class OnCodeRead(val text: String) : Intent
 
         data object OnTorchClick : Intent
@@ -77,7 +86,7 @@ object ImportSessionStore {
 
         data object OnCameraError : Intent
 
-        data class OnResume(val isScannerOpen: Boolean) : Intent
+        data object OnResume : Intent
 
         data object OnStopScanning : Intent
 
@@ -97,6 +106,8 @@ object ImportSessionStore {
     internal sealed interface Action {
 
         data object PrepareReview : Action
+
+        data object StopScanning : Action
     }
 
     internal sealed interface Message {
@@ -130,14 +141,12 @@ object ImportSessionStore {
 
         data object ImportFailed : Message
 
+        data class StepChanged(val step: Step) : Message
+
         data object Cleared : Message
     }
 
     sealed interface Label {
-
-        data object CloseScanner : Label
-
-        data object OpenReview : Label
 
         data object Close : Label
 
@@ -157,7 +166,15 @@ object ImportSessionStore {
         val tickedKeys: Set<Int> = emptySet(),
         val isImporting: Boolean = false,
         val hasImportFailed: Boolean = false,
+        val step: Step = Step.Pick,
     )
+
+    enum class Step {
+        Pick,
+        GoogleSteps,
+        TransferScanner,
+        Review,
+    }
 
     @Inject
     @ContributesBinding(ImportScope::class)

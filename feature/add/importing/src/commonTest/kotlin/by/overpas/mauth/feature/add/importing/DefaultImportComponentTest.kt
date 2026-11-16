@@ -88,27 +88,30 @@ class DefaultImportComponentTest {
     }
 
     @Test
-    fun `import starts at the app choice`() {
-        val expected = ImportComponent.Child.Pick
+    fun `import starts at the app choice`() =
+        runTest(testDispatcher) {
+            val expected = ImportStep.Pick
+            advanceUntilIdle()
 
-        val actual = sut.component.stack
-            .value
-            .active
-            .instance
+            val actual = sut.component.state
+                .collectCurrentOnBackground()
+                .last()
+                .step
 
-        assertEquals(expected, actual)
-    }
+            assertEquals(expected, actual)
+        }
 
     @Test
     fun `google item opens the steps`() =
         runTest(testDispatcher) {
-            val expected = ImportComponent.Child.GoogleSteps
+            val expected = ImportStep.GoogleSteps
+            sut.component.state.collectCurrentOnBackground()
 
             sut.component.onGoogleClick()
-            val actual = sut.component.stack
+            advanceUntilIdle()
+            val actual = sut.component.state
                 .value
-                .active
-                .instance
+                .step
 
             assertEquals(expected, actual)
         }
@@ -116,14 +119,16 @@ class DefaultImportComponentTest {
     @Test
     fun `back from the steps returns to the app choice`() =
         runTest(testDispatcher) {
-            val expected = ImportComponent.Child.Pick
+            val expected = ImportStep.Pick
+            sut.component.state.collectCurrentOnBackground()
             sut.component.onGoogleClick()
+            advanceUntilIdle()
 
             sut.component.onBackClick()
-            val actual = sut.component.stack
+            advanceUntilIdle()
+            val actual = sut.component.state
                 .value
-                .active
-                .instance
+                .step
 
             assertEquals(expected, actual)
         }
@@ -131,14 +136,31 @@ class DefaultImportComponentTest {
     @Test
     fun `system back from the steps returns to the app choice`() =
         runTest(testDispatcher) {
-            val expected = ImportComponent.Child.Pick
+            val expected = ImportStep.Pick
+            sut.component.state.collectCurrentOnBackground()
             sut.component.onGoogleClick()
+            advanceUntilIdle()
 
             backDispatcher.back()
-            val actual = sut.component.stack
+            advanceUntilIdle()
+            val actual = sut.component.state
                 .value
-                .active
-                .instance
+                .step
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `system back from the app choice closes the import`() =
+        runTest(testDispatcher) {
+            val expected = 1
+
+            val actual = sut.component.run {
+                advanceUntilIdle()
+                backDispatcher.back()
+                advanceUntilIdle()
+                navigator.closedCount
+            }
 
             assertEquals(expected, actual)
         }
@@ -181,16 +203,15 @@ class DefaultImportComponentTest {
     @Test
     fun `scan transfer codes with the access on opens the scanner`() =
         runTest(testDispatcher) {
-            val expected = ImportComponent.Child.TransferScanner
+            val expected = ImportStep.TransferScanner
             sut.component.state.collectCurrentOnBackground()
             sut.component.onGoogleClick()
 
             sut.component.onScanTransferCodesClick()
             advanceUntilIdle()
-            val actual = sut.component.stack
+            val actual = sut.component.state
                 .value
-                .active
-                .instance
+                .step
 
             assertEquals(expected, actual)
         }
@@ -228,17 +249,16 @@ class DefaultImportComponentTest {
     @Test
     fun `scanner does not open after a denial`() =
         runTest(testDispatcher) {
-            val expected = ImportComponent.Child.GoogleSteps
+            val expected = ImportStep.GoogleSteps
             cameraAccess.currentStatus = CameraAccessStatus.Denied
             sut.component.state.collectCurrentOnBackground()
             sut.component.onGoogleClick()
 
             sut.component.onScanTransferCodesClick()
             advanceUntilIdle()
-            val actual = sut.component.stack
+            val actual = sut.component.state
                 .value
-                .active
-                .instance
+                .step
 
             assertEquals(expected, actual)
         }
@@ -263,7 +283,7 @@ class DefaultImportComponentTest {
     @Test
     fun `scanner opens after the access is granted in the prompt`() =
         runTest(testDispatcher) {
-            val expected = ImportComponent.Child.TransferScanner
+            val expected = ImportStep.TransferScanner
             cameraAccess.currentStatus = CameraAccessStatus.NotAsked
             sut.component.state.collectCurrentOnBackground()
             sut.component.onGoogleClick()
@@ -274,10 +294,9 @@ class DefaultImportComponentTest {
 
             sut.cameraAccess.onResult(isGranted = true)
             advanceUntilIdle()
-            val actual = sut.component.stack
+            val actual = sut.component.state
                 .value
-                .active
-                .instance
+                .step
 
             assertEquals(expected, actual)
         }
@@ -333,7 +352,7 @@ class DefaultImportComponentTest {
     @Test
     fun `last code opens the review`() =
         runTest(testDispatcher) {
-            val expected = ImportComponent.Child.Review
+            val expected = ImportStep.Review
             sut.component.state.collectCurrentOnBackground()
             sut.component.onGoogleClick()
             sut.component.onScanTransferCodesClick()
@@ -342,33 +361,9 @@ class DefaultImportComponentTest {
             sut.scanner.onCodeRead(firstOfTwoText)
             sut.scanner.onCodeRead(secondOfTwoText)
             advanceUntilIdle()
-            val actual = sut.component.stack
+            val actual = sut.component.state
                 .value
-                .active
-                .instance
-
-            assertEquals(expected, actual)
-        }
-
-    @Test
-    fun `review replaces the scanner on the stack`() =
-        runTest(testDispatcher) {
-            val expected = listOf(
-                ImportComponent.Child.Pick,
-                ImportComponent.Child.GoogleSteps,
-                ImportComponent.Child.Review,
-            )
-            sut.component.state.collectCurrentOnBackground()
-            sut.component.onGoogleClick()
-            sut.component.onScanTransferCodesClick()
-            advanceUntilIdle()
-
-            sut.scanner.onCodeRead(firstOfTwoText)
-            sut.scanner.onCodeRead(secondOfTwoText)
-            advanceUntilIdle()
-            val actual = sut.component.stack.value
-                .items
-                .map { child -> child.instance }
+                .step
 
             assertEquals(expected, actual)
         }
@@ -376,7 +371,7 @@ class DefaultImportComponentTest {
     @Test
     fun `export with one code opens the review at once`() =
         runTest(testDispatcher) {
-            val expected = ImportComponent.Child.Review
+            val expected = ImportStep.Review
             sut.component.state.collectCurrentOnBackground()
             sut.component.onGoogleClick()
             sut.component.onScanTransferCodesClick()
@@ -384,10 +379,9 @@ class DefaultImportComponentTest {
 
             sut.scanner.onCodeRead(singleText)
             advanceUntilIdle()
-            val actual = sut.component.stack
+            val actual = sut.component.state
                 .value
-                .active
-                .instance
+                .step
 
             assertEquals(expected, actual)
         }
@@ -638,7 +632,7 @@ class DefaultImportComponentTest {
     @Test
     fun `back from the review returns to the steps`() =
         runTest(testDispatcher) {
-            val expected = ImportComponent.Child.GoogleSteps
+            val expected = ImportStep.GoogleSteps
             sut.component.state.collectCurrentOnBackground()
             sut.component.onGoogleClick()
             sut.component.onScanTransferCodesClick()
@@ -647,10 +641,10 @@ class DefaultImportComponentTest {
             advanceUntilIdle()
 
             sut.component.onBackClick()
-            val actual = sut.component.stack
+            advanceUntilIdle()
+            val actual = sut.component.state
                 .value
-                .active
-                .instance
+                .step
 
             assertEquals(expected, actual)
         }
@@ -658,7 +652,7 @@ class DefaultImportComponentTest {
     @Test
     fun `stop scanning with no code read returns to the steps`() =
         runTest(testDispatcher) {
-            val expected = ImportComponent.Child.GoogleSteps
+            val expected = ImportStep.GoogleSteps
             sut.component.state.collectCurrentOnBackground()
             sut.component.onGoogleClick()
             sut.component.onScanTransferCodesClick()
@@ -666,10 +660,9 @@ class DefaultImportComponentTest {
 
             sut.scanner.onStopScanningClick()
             advanceUntilIdle()
-            val actual = sut.component.stack
+            val actual = sut.component.state
                 .value
-                .active
-                .instance
+                .step
 
             assertEquals(expected, actual)
         }
@@ -677,7 +670,7 @@ class DefaultImportComponentTest {
     @Test
     fun `system back in the scanner with no code read returns to the steps`() =
         runTest(testDispatcher) {
-            val expected = ImportComponent.Child.GoogleSteps
+            val expected = ImportStep.GoogleSteps
             sut.component.state.collectCurrentOnBackground()
             sut.component.onGoogleClick()
             sut.component.onScanTransferCodesClick()
@@ -685,10 +678,9 @@ class DefaultImportComponentTest {
 
             backDispatcher.back()
             advanceUntilIdle()
-            val actual = sut.component.stack
+            val actual = sut.component.state
                 .value
-                .active
-                .instance
+                .step
 
             assertEquals(expected, actual)
         }
@@ -731,7 +723,7 @@ class DefaultImportComponentTest {
     @Test
     fun `scan the missing code hides the missing codes and keeps the scanner`() =
         runTest(testDispatcher) {
-            val expected = ImportComponent.Child.TransferScanner
+            val expected = ImportStep.TransferScanner
             sut.component.state.collectCurrentOnBackground()
             sut.component.onGoogleClick()
             sut.component.onScanTransferCodesClick()
@@ -742,10 +734,9 @@ class DefaultImportComponentTest {
 
             sut.scanner.onScanMissingClick()
             advanceUntilIdle()
-            val actual = sut.component.stack
+            val actual = sut.component.state
                 .value
-                .active
-                .instance
+                .step
 
             assertEquals(expected, actual)
         }
@@ -771,7 +762,7 @@ class DefaultImportComponentTest {
     @Test
     fun `review of the found codes opens the review`() =
         runTest(testDispatcher) {
-            val expected = ImportComponent.Child.Review
+            val expected = ImportStep.Review
             sut.component.state.collectCurrentOnBackground()
             sut.component.onGoogleClick()
             sut.component.onScanTransferCodesClick()
@@ -782,10 +773,9 @@ class DefaultImportComponentTest {
 
             sut.scanner.onReviewFoundClick()
             advanceUntilIdle()
-            val actual = sut.component.stack
+            val actual = sut.component.state
                 .value
-                .active
-                .instance
+                .step
 
             assertEquals(expected, actual)
         }
@@ -838,7 +828,10 @@ class DefaultImportComponentTest {
             advanceUntilIdle()
             sut.scanner.onCodeRead(firstOfTwoText)
             advanceUntilIdle()
-            sut.component.onBackClick()
+            cameraAccess.currentStatus = CameraAccessStatus.Denied
+            lifecycle.resume()
+            advanceUntilIdle()
+            cameraAccess.currentStatus = CameraAccessStatus.Granted
 
             sut.component.onScanTransferCodesClick()
             advanceUntilIdle()
@@ -850,7 +843,7 @@ class DefaultImportComponentTest {
     @Test
     fun `scanner closes on resume when the camera access is off`() =
         runTest(testDispatcher) {
-            val expected = ImportComponent.Child.GoogleSteps
+            val expected = ImportStep.GoogleSteps
             sut.component.state.collectCurrentOnBackground()
             sut.component.onGoogleClick()
             sut.component.onScanTransferCodesClick()
@@ -859,10 +852,9 @@ class DefaultImportComponentTest {
 
             lifecycle.resume()
             advanceUntilIdle()
-            val actual = sut.component.stack
+            val actual = sut.component.state
                 .value
-                .active
-                .instance
+                .step
 
             assertEquals(expected, actual)
         }

@@ -6,14 +6,6 @@ import by.overpas.mauth.core.arch.instanceScope
 import by.overpas.mauth.core.camera.access.CameraAccessStore
 import by.overpas.mauth.feature.add.importing.session.ImportSessionStore
 import com.arkivanov.decompose.ComponentContext
-import com.arkivanov.decompose.router.stack.ChildStack
-import com.arkivanov.decompose.router.stack.StackNavigation
-import com.arkivanov.decompose.router.stack.bringToFront
-import com.arkivanov.decompose.router.stack.childStack
-import com.arkivanov.decompose.router.stack.navigate
-import com.arkivanov.decompose.router.stack.pop
-import com.arkivanov.decompose.value.Value
-import com.arkivanov.decompose.value.subscribe
 import com.arkivanov.essenty.backhandler.BackCallback
 import com.arkivanov.essenty.lifecycle.doOnCreate
 import com.arkivanov.essenty.lifecycle.doOnResume
@@ -33,7 +25,6 @@ import kotlinx.coroutines.flow.stateIn
 
 private const val QR_SCAN_REQUEST_KEY = "qr-scan"
 private const val TRANSFER_SCAN_REQUEST_KEY = "transfer-scan"
-private const val SCANNER_BACK_PRIORITY = 1
 
 interface ImportComponent :
     ImportPickComponent,
@@ -41,19 +32,6 @@ interface ImportComponent :
     ImportReviewComponent {
 
     val state: StateFlow<ImportState>
-
-    val stack: Value<ChildStack<*, Child>>
-
-    sealed interface Child {
-
-        data object Pick : Child
-
-        data object GoogleSteps : Child
-
-        data object TransferScanner : Child
-
-        data object Review : Child
-    }
 
     fun interface Factory {
 
@@ -93,29 +71,13 @@ internal class DefaultImportComponent(
 ) : ImportComponent,
     ComponentContext by componentContext {
 
-    private val stackNavigation = StackNavigation<ImportComponent.Child>()
-
-    private val scannerBackCallback = BackCallback(
-        isEnabled = false,
-        priority = SCANNER_BACK_PRIORITY,
-    ) {
-        sessionStore.accept(ImportSessionStore.Intent.OnStopScanning)
+    private val backCallback = BackCallback {
+        sessionStore.accept(ImportSessionStore.Intent.OnBackClick)
     }
-
-    override val stack: Value<ChildStack<*, ImportComponent.Child>> =
-        childStack(
-            source = stackNavigation,
-            serializer = null,
-            initialConfiguration = ImportComponent.Child.Pick,
-            handleBackButton = true,
-            childFactory = { child, _ -> child },
-        )
 
     override val state: StateFlow<ImportState> =
         sessionStore.stateFlow
-            .map { sessionState ->
-                ImportState(review = sessionState.toReviewState())
-            }
+            .map(ImportSessionStore.State::toImportState)
             .flowOn(computationDispatcher)
             .stateIn(
                 scope = instanceScope,
@@ -124,18 +86,9 @@ internal class DefaultImportComponent(
             )
 
     init {
-        backHandler.register(scannerBackCallback)
-        stack.subscribe(lifecycle) { childStack ->
-            scannerBackCallback.isEnabled =
-                childStack.active.instance == ImportComponent.Child.TransferScanner
-        }
+        backHandler.register(backCallback)
         lifecycle.doOnResume {
-            sessionStore.accept(
-                ImportSessionStore.Intent.OnResume(
-                    isScannerOpen = stack.value.active.instance ==
-                        ImportComponent.Child.TransferScanner,
-                ),
-            )
+            sessionStore.accept(ImportSessionStore.Intent.OnResume)
         }
         lifecycle.doOnCreate {
             sessionStore.labels
@@ -149,23 +102,6 @@ internal class DefaultImportComponent(
 
     private fun handleSessionLabel(label: ImportSessionStore.Label) {
         when (label) {
-            ImportSessionStore.Label.CloseScanner -> {
-                stackNavigation.navigate { stack ->
-                    if (stack.lastOrNull() == ImportComponent.Child.TransferScanner) {
-                        stack.dropLast(1)
-                    } else {
-                        stack
-                    }
-                }
-            }
-
-            ImportSessionStore.Label.OpenReview -> {
-                stackNavigation.navigate { stack ->
-                    stack.filterNot { child -> child == ImportComponent.Child.TransferScanner } +
-                        ImportComponent.Child.Review
-                }
-            }
-
             ImportSessionStore.Label.Close -> {
                 navigator.close()
             }
@@ -182,8 +118,8 @@ internal class DefaultImportComponent(
                 when (label.requestKey) {
                     QR_SCAN_REQUEST_KEY -> navigator.navigateToScan()
 
-                    TRANSFER_SCAN_REQUEST_KEY -> stackNavigation.bringToFront(
-                        ImportComponent.Child.TransferScanner,
+                    TRANSFER_SCAN_REQUEST_KEY -> sessionStore.accept(
+                        ImportSessionStore.Intent.OnCameraAccessGranted,
                     )
                 }
             }
@@ -199,11 +135,11 @@ internal class DefaultImportComponent(
     }
 
     override fun onBackClick() {
-        stackNavigation.pop()
+        sessionStore.accept(ImportSessionStore.Intent.OnBackClick)
     }
 
     override fun onGoogleClick() {
-        stackNavigation.bringToFront(ImportComponent.Child.GoogleSteps)
+        sessionStore.accept(ImportSessionStore.Intent.OnGoogleClick)
     }
 
     override fun onScanQrClick() {

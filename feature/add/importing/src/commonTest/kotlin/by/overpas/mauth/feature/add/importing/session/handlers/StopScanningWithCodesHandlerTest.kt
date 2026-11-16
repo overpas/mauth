@@ -3,7 +3,6 @@ package by.overpas.mauth.feature.add.importing.session.handlers
 import by.overpas.mauth.core.arch.mvi.TestSafeCoroutineExecutorScope
 import by.overpas.mauth.core.otp.migration.GoogleMigrationAccount
 import by.overpas.mauth.feature.add.importing.session.ImportSessionStore.Action
-import by.overpas.mauth.feature.add.importing.session.ImportSessionStore.Intent
 import by.overpas.mauth.feature.add.importing.session.ImportSessionStore.Label
 import by.overpas.mauth.feature.add.importing.session.ImportSessionStore.Message
 import by.overpas.mauth.feature.add.importing.session.ImportSessionStore.State
@@ -12,7 +11,7 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-class OnStopScanningWithCodesHandlerTest {
+class StopScanningWithCodesHandlerTest {
 
     private val account = GoogleMigrationAccount.Unsupported(name = "alice", issuer = "Alpha")
     private val readState = State(batchId = 1, batchSize = 3, batches = mapOf(0 to listOf(account)))
@@ -32,26 +31,15 @@ class OnStopScanningWithCodesHandlerTest {
             stateFlow = MutableStateFlow(readState.copy(batchSize = 1)),
             context = StandardTestDispatcher(),
         )
-    private val sut = OnStopScanningHandler()
+    private val sut = StopScanningHandler()
 
     @Test
     fun `missing codes show when codes are missing`() =
         with(readScope) {
             val expected = listOf(Message.MissingCodesShown)
 
-            sut.runWith(Intent.OnStopScanning)
+            sut.runWith(Action.StopScanning)
             val actual = dispatchedMessages
-
-            assertEquals(expected, actual)
-        }
-
-    @Test
-    fun `scanner stays open when codes are missing`() =
-        with(readScope) {
-            val expected = emptyList<Label>()
-
-            sut.runWith(Intent.OnStopScanning)
-            val actual = publishedLabels
 
             assertEquals(expected, actual)
         }
@@ -61,7 +49,7 @@ class OnStopScanningWithCodesHandlerTest {
         with(shownScope) {
             val expected = listOf(Message.MissingCodesHidden)
 
-            sut.runWith(Intent.OnStopScanning)
+            sut.runWith(Action.StopScanning)
             val actual = dispatchedMessages
 
             assertEquals(expected, actual)
@@ -72,7 +60,7 @@ class OnStopScanningWithCodesHandlerTest {
         with(completeScope) {
             val expected = listOf(Action.PrepareReview)
 
-            sut.runWith(Intent.OnStopScanning)
+            sut.runWith(Action.StopScanning)
             val actual = forwardedActions
 
             assertEquals(expected, actual)
@@ -83,7 +71,7 @@ class OnStopScanningWithCodesHandlerTest {
         with(completeScope) {
             val expected = emptyList<Message>()
 
-            sut.runWith(Intent.OnStopScanning)
+            sut.runWith(Action.StopScanning)
             val actual = dispatchedMessages
 
             assertEquals(expected, actual)

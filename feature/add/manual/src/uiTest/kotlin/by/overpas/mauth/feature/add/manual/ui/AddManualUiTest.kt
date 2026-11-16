@@ -1,6 +1,19 @@
 package by.overpas.mauth.feature.add.manual.ui
 
 import androidx.compose.ui.test.ExperimentalTestApi
+import by.overpas.mauth.core.strings.Res
+import by.overpas.mauth.core.strings.add_manual_additional_properties_summary_hotp
+import by.overpas.mauth.core.strings.add_manual_additional_properties_summary_totp
+import by.overpas.mauth.core.strings.add_manual_hashing_algorithm_sha1_label
+import by.overpas.mauth.core.strings.add_manual_hashing_algorithm_sha256_label
+import by.overpas.mauth.core.strings.add_manual_notice_store_error
+import by.overpas.mauth.core.strings.add_manual_notice_title
+import by.overpas.mauth.core.strings.add_manual_period_option_label
+import by.overpas.mauth.core.strings.add_manual_secret_error_empty_message
+import by.overpas.mauth.core.strings.add_manual_secret_error_incomplete_message
+import by.overpas.mauth.core.strings.add_manual_secret_error_invalid_message
+import by.overpas.mauth.core.strings.add_manual_type_hotp_label
+import by.overpas.mauth.core.strings.add_manual_type_totp_label
 import by.overpas.mauth.core.ui.test.ComposeUiTestBase
 import by.overpas.mauth.feature.add.manual.FakeAddManualAppDependencies
 import by.overpas.mauth.feature.add.manual.FakeAddManualNavigator
@@ -15,6 +28,7 @@ import dev.zacsweers.metro.createGraphFactory
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestCoroutineScheduler
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import org.jetbrains.compose.resources.getString
 import kotlin.test.Test
 
 @OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
@@ -118,7 +132,7 @@ class AddManualUiTest : ComposeUiTestBase() {
 
                 typeEmptySecret()
 
-                assertSecretErrorEquals("Enter the secret key the site shows.")
+                assertSecretErrorEquals(getString(Res.string.add_manual_secret_error_empty_message))
             }
         }
 
@@ -131,8 +145,7 @@ class AddManualUiTest : ComposeUiTestBase() {
                 typeSecret("Hello, World!")
 
                 assertSecretErrorEquals(
-                    "This isn't a valid Base32 key. Base32 uses only the letters A to Z and the " +
-                        "digits 2 to 7.",
+                    getString(Res.string.add_manual_secret_error_invalid_message),
                 )
             }
         }
@@ -301,7 +314,7 @@ class AddManualUiTest : ComposeUiTestBase() {
                 clickPeriod()
                 clickSixtySecondsPeriod()
 
-                assertPeriodEquals("60")
+                assertPeriodEquals(getString(Res.string.add_manual_period_option_label, 60))
             }
         }
 
@@ -655,7 +668,15 @@ class AddManualUiTest : ComposeUiTestBase() {
             with(AddManualPage) {
                 setContent(component)
 
-                assertSummaryContains("TOTP · SHA-1 · 6 digits · 30 s")
+                assertSummaryContains(
+                    getString(
+                        Res.string.add_manual_additional_properties_summary_totp,
+                        getString(Res.string.add_manual_type_totp_label),
+                        getString(Res.string.add_manual_hashing_algorithm_sha1_label),
+                        6,
+                        30,
+                    ),
+                )
             }
         }
 
@@ -671,7 +692,14 @@ class AddManualUiTest : ComposeUiTestBase() {
                 clickDigits()
                 clickEightDigits()
 
-                assertSummaryContains("HOTP · SHA-256 · 8 digits")
+                assertSummaryContains(
+                    getString(
+                        Res.string.add_manual_additional_properties_summary_hotp,
+                        getString(Res.string.add_manual_type_hotp_label),
+                        getString(Res.string.add_manual_hashing_algorithm_sha256_label),
+                        8,
+                    ),
+                )
             }
         }
 
@@ -740,8 +768,8 @@ class AddManualUiTest : ComposeUiTestBase() {
                 clickSave()
 
                 assertBannerIsDisplayed()
-                assertBannerTitleEquals("Couldn't save this account")
-                assertBannerBodyContains("Something went wrong.")
+                assertBannerTitleEquals(getString(Res.string.add_manual_notice_title))
+                assertBannerBodyContains(getString(Res.string.add_manual_notice_store_error))
             }
         }
 
@@ -755,7 +783,7 @@ class AddManualUiTest : ComposeUiTestBase() {
                 scheduler.advanceTimeBy(1_001L)
 
                 assertSecretErrorEquals(
-                    "This key looks incomplete. Check that you typed all of it.",
+                    getString(Res.string.add_manual_secret_error_incomplete_message),
                 )
             }
         }

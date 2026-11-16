@@ -8,6 +8,7 @@ import by.overpas.mauth.feature.add.importing.session.ImportSessionStore.Intent
 import by.overpas.mauth.feature.add.importing.session.ImportSessionStore.Label
 import by.overpas.mauth.feature.add.importing.session.ImportSessionStore.Message
 import by.overpas.mauth.feature.add.importing.session.ImportSessionStore.State
+import by.overpas.mauth.feature.add.importing.session.ImportSessionStore.Step
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlin.test.Test
@@ -16,45 +17,50 @@ import kotlin.test.assertEquals
 class OnResumeHandlerTest {
 
     private val cameraAccess = FakeCameraAccess()
-    private val testSafeCoroutineExecutorScope =
+    private val scannerScope =
         TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
-            stateFlow = MutableStateFlow(State()),
+            stateFlow = MutableStateFlow(State(step = Step.TransferScanner)),
+            context = StandardTestDispatcher(),
+        )
+    private val stepsScope =
+        TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
+            stateFlow = MutableStateFlow(State(step = Step.GoogleSteps)),
             context = StandardTestDispatcher(),
         )
     private val sut = OnResumeHandler(cameraAccess)
 
     @Test
     fun `scanner closes when the camera access is off`() =
-        with(testSafeCoroutineExecutorScope) {
+        with(scannerScope) {
             cameraAccess.currentStatus = CameraAccessStatus.Denied
-            val expected = listOf(Label.CloseScanner)
+            val expected = listOf(Message.StepChanged(Step.GoogleSteps))
 
-            sut.runWith(Intent.OnResume(isScannerOpen = true))
-            val actual = publishedLabels
+            sut.runWith(Intent.OnResume)
+            val actual = dispatchedMessages
 
             assertEquals(expected, actual)
         }
 
     @Test
     fun `scanner stays open when the camera access is on`() =
-        with(testSafeCoroutineExecutorScope) {
+        with(scannerScope) {
             cameraAccess.currentStatus = CameraAccessStatus.Granted
-            val expected = emptyList<Label>()
+            val expected = emptyList<Message>()
 
-            sut.runWith(Intent.OnResume(isScannerOpen = true))
-            val actual = publishedLabels
+            sut.runWith(Intent.OnResume)
+            val actual = dispatchedMessages
 
             assertEquals(expected, actual)
         }
 
     @Test
     fun `other screens stay open when the camera access is off`() =
-        with(testSafeCoroutineExecutorScope) {
+        with(stepsScope) {
             cameraAccess.currentStatus = CameraAccessStatus.NotAsked
-            val expected = emptyList<Label>()
+            val expected = emptyList<Message>()
 
-            sut.runWith(Intent.OnResume(isScannerOpen = false))
-            val actual = publishedLabels
+            sut.runWith(Intent.OnResume)
+            val actual = dispatchedMessages
 
             assertEquals(expected, actual)
         }
