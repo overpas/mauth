@@ -23,10 +23,7 @@ internal class PrepareReviewHandler(private val reviewBuilder: ReviewBuilder) :
         launch {
             flow { emit(reviewBuilder.build(batches)) }
                 .catch { safeDispatch(Message.ReviewFailed) }
-                .collect { review ->
-                    safeDispatch(Message.ReviewPrepared(review))
-                    safePublish(Label.OpenReview)
-                }
+                .collect { review -> safeDispatch(Message.ReviewPrepared(review)) }
         }
     }
 }

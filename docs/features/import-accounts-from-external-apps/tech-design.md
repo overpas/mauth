@@ -25,8 +25,9 @@ exists. Desktop is excluded at run time through `CameraAccess.isSupported`.
 - State: the import component owns the camera-access store and a session store (read batches by
   index, batch id and size, the scanner notice, the last read text, ticks, saving flag, review
   error). The session store is kept in the `InstanceKeeper` and never in the `StateKeeper`.
-- Navigation: root `Config.Import`; inside, a child stack (Pick, GoogleSteps, TransferScanner,
-  Review) with no serializer, and a child slot for the missing-code sheet. `ImportNavigator`:
+- Navigation: root `Config.Import`; inside, the session store holds the step (Pick, GoogleSteps,
+  TransferScanner, Review) and the missing-code flag, and the UI shows them from the import and
+  scanner component states. System back goes to the session store as an intent. `ImportNavigator`:
   `close`, `navigateToScan`, `navigateToAddManually`, `onImported(count)`, implemented by
   `RootImportNavigator` like `RootScanNavigator`.
 - DI: `ImportGraph` with `ImportAppDependencies` (store factory, dispatchers, `OtpDb`,

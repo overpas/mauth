@@ -58,18 +58,6 @@ class PrepareReviewHandlerTest {
         }
 
     @Test
-    fun `review opens`() =
-        with(testSafeCoroutineExecutorScope) {
-            val expected = listOf(Label.OpenReview)
-
-            sut.runWith(Action.PrepareReview)
-            testDispatcher.scheduler.advanceUntilIdle()
-            val actual = publishedLabels
-
-            assertEquals(expected, actual)
-        }
-
-    @Test
     fun `notice is shown when the review cannot be built`() =
         with(testSafeCoroutineExecutorScope) {
             otpDb.rejectLookups()
@@ -78,19 +66,6 @@ class PrepareReviewHandlerTest {
             sut.runWith(Action.PrepareReview)
             testDispatcher.scheduler.advanceUntilIdle()
             val actual = dispatchedMessages
-
-            assertEquals(expected, actual)
-        }
-
-    @Test
-    fun `review does not open when it cannot be built`() =
-        with(testSafeCoroutineExecutorScope) {
-            otpDb.rejectLookups()
-            val expected = emptyList<Label>()
-
-            sut.runWith(Action.PrepareReview)
-            testDispatcher.scheduler.advanceUntilIdle()
-            val actual = publishedLabels
 
             assertEquals(expected, actual)
         }

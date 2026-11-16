@@ -21,12 +21,12 @@ class OnStopScanningHandlerTest {
     private val sut = OnStopScanningHandler()
 
     @Test
-    fun `scanner closes when no code is read`() =
+    fun `scanning stops`() =
         with(testSafeCoroutineExecutorScope) {
-            val expected = listOf(Label.CloseScanner)
+            val expected = listOf(Action.StopScanning)
 
             sut.runWith(Intent.OnStopScanning)
-            val actual = publishedLabels
+            val actual = forwardedActions
 
             assertEquals(expected, actual)
         }

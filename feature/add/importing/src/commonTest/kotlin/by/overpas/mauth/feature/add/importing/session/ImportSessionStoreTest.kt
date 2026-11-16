@@ -8,6 +8,7 @@ import by.overpas.mauth.core.otp.migration.GoogleMigrationResult
 import by.overpas.mauth.feature.add.importing.ImportNotice
 import by.overpas.mauth.feature.add.importing.session.ImportSessionStore.Message
 import by.overpas.mauth.feature.add.importing.session.ImportSessionStore.State
+import by.overpas.mauth.feature.add.importing.session.ImportSessionStore.Step
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.seconds
@@ -130,9 +131,29 @@ class ImportSessionStoreTest {
     @Test
     fun `prepared review has every new account ticked`() {
         val state = State(isMissingCodesShown = true, hasImportFailed = true)
-        val expected = State(review = review, tickedKeys = setOf(0, 1))
+        val expected = State(review = review, tickedKeys = setOf(0, 1), step = Step.Review)
 
         val actual = sut(state, Message.ReviewPrepared(review))
+
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `prepared review opens the review`() {
+        val state = State(step = Step.TransferScanner)
+        val expected = Step.Review
+
+        val actual = sut(state, Message.ReviewPrepared(review)).step
+
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `step changes`() {
+        val state = State(step = Step.GoogleSteps)
+        val expected = State(step = Step.TransferScanner)
+
+        val actual = sut(state, Message.StepChanged(Step.TransferScanner))
 
         assertEquals(expected, actual)
     }
@@ -210,6 +231,7 @@ class ImportSessionStoreTest {
             lastReadText = "text",
             review = review,
             tickedKeys = setOf(0),
+            step = Step.Review,
         )
         val expected = State()
 

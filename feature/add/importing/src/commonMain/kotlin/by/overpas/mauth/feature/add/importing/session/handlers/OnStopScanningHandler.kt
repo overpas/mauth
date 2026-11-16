@@ -16,11 +16,6 @@ internal class OnStopScanningHandler :
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Intent.OnStopScanning,
     ) {
-        when {
-            state.isMissingCodesShown -> dispatch(Message.MissingCodesHidden)
-            state.batches.isEmpty() -> publish(Label.CloseScanner)
-            state.batches.size >= state.batchSize -> forward(Action.PrepareReview)
-            else -> dispatch(Message.MissingCodesShown)
-        }
+        forward(Action.StopScanning)
     }
 }
