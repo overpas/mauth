@@ -11,23 +11,23 @@
 
 When writing kotlin code use skills:
 
-- /kotlin-control-flow
-- /kotlin-api-design
+- /chrisbanes-skills:kotlin-control-flow
+- /chrisbanes-skills:kotlin-api-design
 
 When using kotlin concurrency features, coroutines, suspend functions, Flow, use
-/kotlin-concurrency-and-flow skill.
+/chrisbanes-skills:kotlin-concurrency-and-flow skill.
 
 ## Compose
 
 When writing compose code always use skills:
 
-- /compose-component-design
-- /compose-state-and-effects
+- /chrisbanes-skills:compose-component-design
+- /chrisbanes-skills:compose-state-and-effects
 
-When working on animations in compose use /compose-animations skill.
+When working on animations in compose use /chrisbanes-skills:compose-animations skill.
 
-When working on compose UI performance use /compose-performance skill.
+When working on compose UI performance use /chrisbanes-skills:compose-performance skill.
 
 When writing or reviewing Jetpack Compose UI for TV, keyboard, desktop, accessibility focus, D-pad
 navigation, FocusRequester, focusProperties, key events, or initial focus behavior, use
-/compose-focus-navigation skill.
+/chrisbanes-skills:compose-focus-navigation skill.

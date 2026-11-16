@@ -20,6 +20,7 @@ PROTECTED_DIRS = (
     ".agents",
     ".skills",
     ".codex",
+    ".claude-plugin",
 )
 PROTECTED_ANCESTORS = (".claude",)
 MARKERS = PROTECTED_NAMES + PROTECTED_FILES + PROTECTED_DIRS

@@ -1,6 +1,6 @@
 ---
 name: edit-guidelines
-description: Allow edits to the protected guideline files (AGENTS.md, CLAUDE.md, .claude/agents/, .claude/skills/, .claude/hooks/, .claude/workflows/, .claude/settings*.json, .agents/, .skills/, .codex/) for the rest of this turn. Only the user can run it.
+description: Allow edits to the protected guideline files (AGENTS.md, CLAUDE.md, .claude/agents/, .claude/skills/, .claude/hooks/, .claude/workflows/, .claude/settings*.json, .agents/, .skills/, .codex/, .claude-plugin/) for the rest of this turn. Only the user can run it.
 argument-hint: "<the guideline change that the user wants>"
 disable-model-invocation: true
 ---
