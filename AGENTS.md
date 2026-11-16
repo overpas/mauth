@@ -25,6 +25,13 @@
 - Describe or reference the concrete modules, files, classes, functions currently present in this
   project in docs. Refer to them as generic abstractions.
 
+## Setup
+
+- The external skills are plugins from `.claude-plugin/marketplace.json`, pinned to commits. On a
+  new machine trust the folder, then run
+  `claude plugin install chrisbanes-skills@mauth --scope project` and
+  `claude plugin install testing-on-the-toilet@mauth --scope project` once.
+
 ## Git
 
 - Work only in a linked worktree under `.claude/worktrees/`, never in the main checkout. Parallel
@@ -91,8 +98,8 @@ constraints.
 ## Guideline files
 
 - AGENTS.md, CLAUDE.md, `.claude/agents/`, `.claude/skills/`, `.claude/hooks/`,
-  `.claude/workflows/`, `.claude/settings*.json`, `.agents/`, `.skills/` and `.codex/` are
-  read-only for agents. A PreToolUse hook denies writes to them.
+  `.claude/workflows/`, `.claude/settings*.json`, `.agents/`, `.skills/`, `.codex/` and
+  `.claude-plugin/` are read-only for agents. A PreToolUse hook denies writes to them.
 - Do not change a guideline to fit the task. When the code breaks a guideline, fix the code or ask
   the user.
 - When a change sets a convention, propose the text in chat. The user runs `/edit-guidelines` to

@@ -21,3 +21,9 @@ The rules any work on this project must abide by.
 | Add or change behavior: a user action, UI state, navigation, a data source or storage, DI wiring, or where new code goes | `references/architecture.md`   |
 | Edit a gradle config file                                                                                                | `references/gradle-configs.md` |
 | Add a string, a test tag, or an icon glyph, or other type of resources                                                   | `references/resources.md`      |
+
+## Required plugin skills
+
+- The references name skills as `/<plugin>:<skill>`. They come from the plugins in
+  `.claude-plugin/marketplace.json`. When one does not load, stop the work and tell the user to run
+  `claude plugin install <plugin>@mauth --scope project` and start a new session.

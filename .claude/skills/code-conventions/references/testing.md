@@ -1,7 +1,7 @@
 # Testing
 
-Arrange-Act-Assert pattern. newlines between the blocks in unit tests Use /testing-on-the-toilet
-skill. When testing compose code also use /compose-ui-testing-patterns skill.
+Arrange-Act-Assert pattern. newlines between the blocks in unit tests Use /testing-on-the-toilet:testing-on-the-toilet
+skill. When testing compose code also use /chrisbanes-skills:compose-ui-testing-patterns skill.
 
 ## Running tests
 
