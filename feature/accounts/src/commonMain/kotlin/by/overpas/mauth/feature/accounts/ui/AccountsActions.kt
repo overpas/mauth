@@ -6,4 +6,5 @@ import androidx.compose.runtime.Stable
 internal data class AccountsActions(
     val searchActions: AccountsSearchActions,
     val sheetsActions: AccountsSheetsActions,
+    val moreActions: AccountsMoreActions,
 )

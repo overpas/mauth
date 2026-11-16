@@ -11,6 +11,7 @@ import by.overpas.mauth.core.otp.RefreshingOtpGenerator
 import by.overpas.mauth.core.otp.TotpConfig
 import by.overpas.mauth.core.otp.TotpGenerator
 import by.overpas.mauth.core.otp.asCommon
+import by.overpas.mauth.core.otp.migration.GoogleMigrationEncoder
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ClassKey
@@ -18,6 +19,7 @@ import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.IntoMap
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
+import kotlin.random.Random
 import kotlin.reflect.KClass
 import kotlin.time.Instant
 
@@ -80,4 +82,8 @@ object OtpBindingContainer {
             otpGenerator = otpGenerator,
             currentTimeProvider = currentTimeProvider,
         )
+
+    @Provides
+    fun googleMigrationEncoder(): GoogleMigrationEncoder =
+        GoogleMigrationEncoder(batchIdSource = { Random.nextInt(1, Int.MAX_VALUE) })
 }

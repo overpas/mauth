@@ -35,6 +35,10 @@ internal class FakeDefaultRootChildFactory(
                 scanner = FakeImportScannerComponent(),
                 cameraAccess = FakeCameraAccessComponent(),
             )
+
+            is Config.Export -> RootComponent.Child.Export(
+                component = FakeExportComponent(navigator = rootGraphProviders.exportNavigator),
+            )
         }
 
     companion object {

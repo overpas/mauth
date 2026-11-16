@@ -41,6 +41,15 @@ internal class FakeAccountsComponent : AccountsComponent {
     override fun onRemoveCancel() =
         Unit
 
+    override fun onMenuClick() =
+        Unit
+
+    override fun onMenuDismiss() =
+        Unit
+
+    override fun onExportClick() =
+        Unit
+
     override fun onQueryChange(query: String) =
         Unit
 

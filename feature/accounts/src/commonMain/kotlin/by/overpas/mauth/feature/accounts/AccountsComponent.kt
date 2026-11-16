@@ -5,6 +5,7 @@ import by.overpas.mauth.core.arch.di.ComputationDispatcher
 import by.overpas.mauth.core.arch.instanceScope
 import by.overpas.mauth.feature.accounts.list.AccountListStore
 import by.overpas.mauth.feature.accounts.menu.AccountMenuStore
+import by.overpas.mauth.feature.accounts.more.MoreMenuStore
 import by.overpas.mauth.feature.accounts.notification.AccountNotificationStore
 import by.overpas.mauth.feature.accounts.notification.AccountsNotification
 import com.arkivanov.decompose.ComponentContext
@@ -27,7 +28,8 @@ import kotlinx.coroutines.flow.stateIn
 interface AccountsComponent :
     AccountsListComponent,
     AccountsSearchComponent,
-    AccountsMenuComponent {
+    AccountsMenuComponent,
+    AccountsMoreComponent {
 
     val state: StateFlow<AccountsState>
 
@@ -58,6 +60,7 @@ internal class DefaultAccountsComponent(
         Nothing,
         >,
     storeFactories: AccountsStoreFactories,
+    private val navigator: AccountsNavigator,
     @ComputationDispatcher computationDispatcher: CoroutineDispatcher,
 ) : AccountsComponent,
     ComponentContext by componentContext {
@@ -70,12 +73,17 @@ internal class DefaultAccountsComponent(
         storeFactories.menu.create(autoInit = true)
     }
 
+    private val moreStore = instanceKeeper.getStore {
+        storeFactories.more.create(autoInit = true)
+    }
+
     override val state: StateFlow<AccountsState> =
         combine(
             flow = listStore.stateFlow,
             flow2 = menuStore.stateFlow,
             flow3 = notificationStore.stateFlow,
-        ) { listState, menuState, notificationState ->
+            flow4 = moreStore.stateFlow,
+        ) { listState, menuState, notificationState, moreState ->
             val notification = notificationState.notification?.content
             AccountsState(
                 items = listState.foundItems,
@@ -90,6 +98,7 @@ internal class DefaultAccountsComponent(
                 },
                 notification = notification,
                 markedAccountId = (notification as? AccountsNotification.AccountAdded)?.accountId,
+                isMoreMenuOpen = moreState.isMenuOpen,
             )
         }
             .flowOn(computationDispatcher)
@@ -107,6 +116,9 @@ internal class DefaultAccountsComponent(
             menuStore.labels
                 .onEach(::handleMenuLabel)
                 .launchIn(instanceScope)
+            moreStore.labels
+                .onEach(::handleMoreLabel)
+                .launchIn(instanceScope)
         }
     }
 
@@ -122,6 +134,14 @@ internal class DefaultAccountsComponent(
         when (label) {
             is AccountMenuStore.Label.Notify -> {
                 notificationStore.accept(AccountNotificationStore.Intent.Post(label.notification))
+            }
+        }
+    }
+
+    private fun handleMoreLabel(label: MoreMenuStore.Label) {
+        when (label) {
+            MoreMenuStore.Label.NavigateToExport -> {
+                navigator.navigateToExport()
             }
         }
     }
@@ -156,6 +176,18 @@ internal class DefaultAccountsComponent(
 
     override fun onRemoveCancel() {
         menuStore.accept(AccountMenuStore.Intent.OnRemoveCancel)
+    }
+
+    override fun onMenuClick() {
+        moreStore.accept(MoreMenuStore.Intent.OnMoreClick)
+    }
+
+    override fun onMenuDismiss() {
+        moreStore.accept(MoreMenuStore.Intent.OnMoreDismiss)
+    }
+
+    override fun onExportClick() {
+        moreStore.accept(MoreMenuStore.Intent.OnExportClick)
     }
 
     override fun onQueryChange(query: String) {

@@ -12,6 +12,7 @@ fun ConfirmationSheet(
     onDismissRequest: () -> Unit,
     actions: @Composable ColumnScope.() -> Unit,
     modifier: Modifier = Modifier,
+    titleTag: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     FlatbirdSheet(
@@ -19,6 +20,7 @@ fun ConfirmationSheet(
         onDismissRequest = onDismissRequest,
         actions = actions,
         modifier = modifier,
+        titleTag = titleTag,
         content = content,
     )
 }

@@ -9,6 +9,7 @@ import by.overpas.mauth.feature.add.importing.ImportComponent
 import by.overpas.mauth.feature.add.importing.ImportScannerComponent
 import by.overpas.mauth.feature.add.manual.AddManualComponent
 import by.overpas.mauth.feature.add.scan.ScanComponent
+import by.overpas.mauth.feature.export.ExportComponent
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.router.stack.ChildStack
 import com.arkivanov.decompose.value.Value
@@ -39,6 +40,8 @@ interface RootComponent {
             val scanner: ImportScannerComponent,
             val cameraAccess: CameraAccessComponent,
         ) : Child
+
+        class Export(val component: ExportComponent) : Child
     }
 }
 
@@ -67,5 +70,8 @@ internal class DefaultRootComponent(
 
         @Serializable
         data object Import : Config
+
+        @Serializable
+        data object Export : Config
     }
 }

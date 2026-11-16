@@ -11,6 +11,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -38,6 +39,7 @@ fun CollapsingTitleScaffold(
     barTag: String,
     modifier: Modifier = Modifier,
     action: (@Composable () -> Unit)? = null,
+    titleAction: (@Composable (isCollapsed: Boolean) -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = FlatbirdTheme.colors
@@ -51,13 +53,20 @@ fun CollapsingTitleScaffold(
                 .verticalScroll(scrollState)
                 .padding(horizontal = Dimens.space4),
         ) {
-            FlatbirdText(
-                text = title,
+            Row(
                 modifier = Modifier
+                    .fillMaxWidth()
                     .onSizeChanged { size -> titleHeight = size.height }
                     .padding(top = Dimens.space6, bottom = Dimens.space3),
-                style = FlatbirdTheme.typography.title1,
-            )
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                FlatbirdText(
+                    text = title,
+                    modifier = Modifier.weight(1f),
+                    style = FlatbirdTheme.typography.title1,
+                )
+                titleAction?.invoke(isCollapsed)
+            }
             content()
         }
         AnimatedVisibility(

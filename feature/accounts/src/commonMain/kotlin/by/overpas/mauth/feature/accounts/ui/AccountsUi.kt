@@ -55,6 +55,11 @@ fun AccountsUi(
                 onRemoveConfirm = component::onRemoveConfirm,
                 onRemoveCancel = component::onRemoveCancel,
             ),
+            moreActions = AccountsMoreActions(
+                onMoreClick = component::onMenuClick,
+                onDismiss = component::onMenuDismiss,
+                onExportClick = component::onExportClick,
+            ),
         )
     }
     AccountsContent(
@@ -88,19 +93,26 @@ private fun AccountsContent(
                     title = stringResource(Res.string.accounts_title),
                     scrollState = scrollState,
                     barTag = AccountsTags.BAR,
-                    action = if (state.hasAccounts) {
-                        {
-                            SearchBarAction(
-                                onClick = {
-                                    coroutineScope.launch {
-                                        scrollState.animateScrollTo(0)
-                                        focusRequester.requestFocus()
-                                    }
-                                },
-                            )
-                        }
-                    } else {
-                        null
+                    action = {
+                        AccountsBarActions(
+                            isVisible = state.hasAccounts,
+                            isMoreMenuOpen = state.isMoreMenuOpen,
+                            moreActions = actions.moreActions,
+                            onSearchClick = {
+                                coroutineScope.launch {
+                                    scrollState.animateScrollTo(0)
+                                    focusRequester.requestFocus()
+                                }
+                            },
+                        )
+                    },
+                    titleAction = { isCollapsed ->
+                        AccountsTitleAction(
+                            isVisible = state.hasAccounts,
+                            isMoreMenuOpen = state.isMoreMenuOpen,
+                            isCollapsed = isCollapsed,
+                            moreActions = actions.moreActions,
+                        )
                     },
                 ) {
                     if (state.isLoaded && !state.hasAccounts) {

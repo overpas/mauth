@@ -10,6 +10,7 @@ import by.overpas.mauth.feature.add.manual.di.AddManualAppDependencies
 import by.overpas.mauth.feature.add.manual.di.AddManualGraph
 import by.overpas.mauth.feature.add.scan.di.ScanAppDependencies
 import by.overpas.mauth.feature.add.scan.di.ScanGraph
+import by.overpas.mauth.feature.export.di.ExportAppDependencies
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ClassKey
 import dev.zacsweers.metro.IntoMap
@@ -23,7 +24,8 @@ internal interface AppGraphProviders :
     AccountsAppDependencies,
     AddManualAppDependencies,
     ScanAppDependencies,
-    ImportAppDependencies {
+    ImportAppDependencies,
+    ExportAppDependencies {
 
     @Provides
     @IntoMap
@@ -72,6 +74,13 @@ internal interface AppGraphProviders :
     @SingleIn(AppScope::class)
     fun importChildBuilder(): RootChildBuilder =
         ImportChildBuilder(dependencies = this)
+
+    @Provides
+    @IntoMap
+    @ClassKey(DefaultRootComponent.Config.Export::class)
+    @SingleIn(AppScope::class)
+    fun exportChildBuilder(): RootChildBuilder =
+        ExportChildBuilder(dependencies = this)
 
     @Provides
     @SingleIn(AppScope::class)

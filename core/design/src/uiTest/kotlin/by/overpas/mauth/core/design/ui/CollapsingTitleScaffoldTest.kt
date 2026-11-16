@@ -88,4 +88,33 @@ class CollapsingTitleScaffoldTest : ComposeUiTestBase() {
 
             assertEquals(listOf("search"), clicks)
         }
+
+    @Test
+    fun titleActionClickIsReported() =
+        runUltronUiTest {
+            val clicks = mutableListOf<String>()
+            val scrollState = ScrollState(initial = 0)
+            setContent {
+                FlatbirdTheme {
+                    CollapsingTitleScaffold(
+                        title = "Accounts",
+                        scrollState = scrollState,
+                        barTag = "bar",
+                        titleAction = {
+                            FlatbirdIconButton(
+                                icon = Res.drawable.ic_search,
+                                contentDescription = "More",
+                                onClick = { clicks += "more" },
+                                modifier = Modifier.testTag("title-action"),
+                            )
+                        },
+                    ) {
+                        Spacer(modifier = Modifier.height(3000.dp))
+                    }
+                }
+            }
+            hasTestTag("title-action").click()
+
+            assertEquals(listOf("more"), clicks)
+        }
 }
