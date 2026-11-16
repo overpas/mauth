@@ -7,6 +7,12 @@ import by.overpas.mauth.core.otp.HotpConfig
 import by.overpas.mauth.core.otp.OtpInfo
 import by.overpas.mauth.core.otp.Secret
 import by.overpas.mauth.core.otp.TotpConfig
+import by.overpas.mauth.core.strings.Res
+import by.overpas.mauth.core.strings.accounts_add_button_label
+import by.overpas.mauth.core.strings.accounts_counter_meta
+import by.overpas.mauth.core.strings.accounts_no_match_title
+import by.overpas.mauth.core.strings.accounts_search_count
+import by.overpas.mauth.core.strings.accounts_toast_code_copied
 import by.overpas.mauth.core.ui.test.ComposeUiTestBase
 import by.overpas.mauth.feature.accounts.di.AccountsGraph
 import by.overpas.mauth.feature.accounts.ui.AccountsPage
@@ -15,6 +21,8 @@ import com.arkivanov.essenty.lifecycle.Lifecycle
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import com.atiurin.ultron.core.compose.runUltronUiTest
 import dev.zacsweers.metro.createGraphFactory
+import org.jetbrains.compose.resources.getPluralString
+import org.jetbrains.compose.resources.getString
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -116,7 +124,7 @@ class AccountsUiTest : ComposeUiTestBase() {
             with(AccountsPage) {
                 setContent(screen)
 
-                assertFirstAccountContains("Counter 12")
+                assertFirstAccountContains(getString(Res.string.accounts_counter_meta, 12))
             }
         }
 
@@ -267,7 +275,7 @@ class AccountsUiTest : ComposeUiTestBase() {
 
                 clickFirstAccount()
 
-                assertToastTextEquals("GitHub code copied")
+                assertToastTextEquals(getString(Res.string.accounts_toast_code_copied, "GitHub"))
             }
         }
 
@@ -358,7 +366,7 @@ class AccountsUiTest : ComposeUiTestBase() {
 
                 typeSearch("git")
 
-                assertSearchCountEquals("1 account")
+                assertSearchCountEquals(getPluralString(Res.plurals.accounts_search_count, 1, 1))
             }
         }
 
@@ -403,7 +411,7 @@ class AccountsUiTest : ComposeUiTestBase() {
 
                 typeSearch("zzz")
 
-                assertNoMatchStateContains("No accounts match “zzz”")
+                assertNoMatchStateContains(getString(Res.string.accounts_no_match_title, "zzz"))
             }
         }
 
@@ -491,7 +499,7 @@ class AccountsUiTest : ComposeUiTestBase() {
                 clickRemoveMenuItem()
                 clickRemoveConfirmButton()
 
-                assertAddButtonContains("Add account")
+                assertAddButtonContains(getString(Res.string.accounts_add_button_label))
             }
         }
 
@@ -532,7 +540,7 @@ class AccountsUiTest : ComposeUiTestBase() {
             with(AccountsPage) {
                 setContent(screen)
 
-                assertAddButtonContains("Add account")
+                assertAddButtonContains(getString(Res.string.accounts_add_button_label))
             }
         }
 
