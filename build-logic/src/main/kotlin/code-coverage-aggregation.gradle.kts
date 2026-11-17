@@ -5,7 +5,7 @@ plugins {
 }
 
 val noTestCoverageModules = setOf("tags", "ui-test")
-val noTestCoveragePaths = setOf(":core:ui-test:camera", ":eval:runner")
+val noTestCoveragePaths = setOf(":core:ui-test:camera")
 
 dependencies {
     subprojects
