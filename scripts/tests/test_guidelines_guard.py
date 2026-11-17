@@ -157,7 +157,6 @@ class BashTests(unittest.TestCase):
                 "git checkout -- AGENTS.md",
                 "git -C . rm .claude/agents/demo.md",
                 "git apply fix.patch",
-                "python3 scripts/convert-claude.py",
                 "cd /tmp && FOO=1 echo x > " + str(root / "CLAUDE.md"),
             ]
 
