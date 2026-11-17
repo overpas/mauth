@@ -78,16 +78,4 @@ for each of them in the config.
 
 ## IntelliJ inspection rules
 
-The `intellij-*` rule sets come from the GitHub releases of
-`overpas/intellij-inspections-detekt-rules`: the bundle jars for kotlin, jvm and android, plus the
-single jars for gradle-best-practices and compose-multiplatform-preview, which have no bundle.
-Update them with the steps above, with the commit message
-`Update the IntelliJ inspection detekt rules to <target>`.
-
-Most of these rules implement `RequiresAnalysisApi`, and `detekt-type-resolution.yml` does not build
-upon the default config, so these rules are off unless the file lists them. Diff the
-`config/config.yml` of the old and new jars, and copy the default blocks of the new or changed rules
-that need type resolution into that file.
-
-Keep the project overrides of the jar defaults. When a default changes, compare it with the overrides
-before you apply it.
+The `intellij-*` rule sets come from Maven. Just update the version.
