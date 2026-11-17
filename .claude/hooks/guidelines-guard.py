@@ -35,7 +35,6 @@ INTERPRETERS = {"python", "python3", "node", "ruby", "perl", "bash", "sh", "zsh"
 GIT_WRITERS = {"mv", "rm", "restore", "checkout"}
 PATCHERS = {"apply", "am"}
 HEREDOC = re.compile(r"<<-?\s*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\1")
-GENERATORS = ("convert-claude.py",)
 
 
 def deny(reason):
@@ -199,8 +198,6 @@ def segment_target(segment, resolver):
     if redirected:
         return redirected
     name, arguments = program(segment)
-    if any(argument.endswith(GENERATORS) for argument in [name, *arguments]):
-        return "the output of a guideline generator"
     if name in COPIERS:
         destinations = [argument.split("=", 1)[1] for argument in arguments if argument.startswith("--target-directory=")]
         destinations += [arguments[index + 1] for index, argument in enumerate(arguments[:-1]) if argument == "-t"]
