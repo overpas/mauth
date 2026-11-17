@@ -17,6 +17,8 @@ finding sends the feature back to the coder.
 ## Method
 
 - Read the whole diff and enough of the surrounding code to judge it.
+- Run the `ponytail:ponytail-review` skill on the same change. Judge each of its findings by the
+  standpoints below and return it in the structured result.
 - Find the evidence yourself. A statement in the plan, a commit message or a test name is not
   evidence.
 - First check each earlier blocking finding in the prompt. A finding that is still there is blocking
