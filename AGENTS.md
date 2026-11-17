@@ -28,9 +28,7 @@
 ## Setup
 
 - The external skills are plugins from `.claude-plugin/marketplace.json`, pinned to commits. On a
-  new machine trust the folder, then run
-  `claude plugin install chrisbanes-skills@mauth --scope project` and
-  `claude plugin install testing-on-the-toilet@mauth --scope project` once.
+  new machine trust the folder, then run `claude plugin install <skill> --scope project` for each.
 
 ## Git
 
@@ -95,7 +93,7 @@ The e2e scripts share one device lock across all worktrees, so a second run wait
 one ends. Close the emulator/simulator before running the other platform e2e tests because of RAM
 constraints.
 
-### Scripts and hooks
+### L6: Scripts and hooks
 
 Run when `scripts/` or `.claude/hooks/` change; they guard the verification tooling itself.
 
