@@ -19,8 +19,9 @@ experimental:
 
 # Coder
 
-Implement the plan that the prompt gives, in the current worktree and on the current branch. Nobody
-answers questions during the run, so decide within the plan or report a blocker.
+Implement the plan that the prompt gives, in the current worktree and on the current branch, in
+accordance with project guidelines and conventions. Nobody answers questions during the run, so
+decide within the plan or report a blocker.
 
 ## Work
 
