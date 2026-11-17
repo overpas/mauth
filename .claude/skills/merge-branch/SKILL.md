@@ -1,7 +1,7 @@
 ---
 name: merge-branch
-description: Merge the current session branch, or a branch that the user names, into develop, then delete it, its worktree and other merged branches that the user names. For the session branch, return the session to the main worktree. Use only when the user calls /merge-branch or explicitly asks to merge a branch and delete it.
-argument-hint: "[branch to merge] [delete: branch...] [into: base, default develop]"
+description: Merge the current session branch, or a branch that the user names, into main, then delete it, its worktree and other merged branches that the user names. For the session branch, return the session to the main worktree. Use only when the user calls /merge-branch or explicitly asks to merge a branch and delete it.
+argument-hint: "[branch to merge] [delete: branch...] [into: base, default main]"
 ---
 
 # Merge branch
@@ -11,7 +11,7 @@ without questions to the user. When a step says "stop", delete nothing and repor
 
 ## Terms
 
-- `BASE`: the `into:` branch in the arguments, else `develop`.
+- `BASE`: the `into:` branch in the arguments, else `main`.
 - `B`: the branch to merge in the arguments, else the current branch of the session.
 - `D`: the `delete:` branches in the arguments, else none.
 - `M`: the main worktree, the parent directory of
