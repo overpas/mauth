@@ -1,0 +1,306 @@
+package by.overpas.mauth.core.google
+
+import by.overpas.mauth.core.network.NetworkException
+import by.overpas.mauth.core.network.NetworkMethod
+import by.overpas.mauth.core.network.NetworkRequest
+import by.overpas.mauth.core.network.NetworkResponse
+import by.overpas.mauth.core.serialization.JsonCodec
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+
+internal class NetworkDriveClientTest {
+
+    private val signIn = FakeGoogleSignIn(Result.success("token"))
+    private val codec: JsonCodec = TestJsonCodec()
+    private val authorization = mapOf("Authorization" to "Bearer token")
+    private val unauthorized = NetworkException.Http(status = 401, body = "")
+    private val quotaExceeded = NetworkException.Http(
+        status = 403,
+        body = QUOTA_BODY,
+    )
+    private val forbidden = NetworkException.Http(status = 403, body = "insufficient")
+    private val missing = NetworkException.Http(status = 404, body = "")
+    private val unavailable = NetworkException.Http(status = 503, body = "")
+    private val lost = NetworkException.NoConnection(null)
+    private val timedOut = NetworkException.Timeout(null)
+    private val noAccess = GoogleException.NoAccess()
+
+    @Test
+    fun `find lists the app data folder by name`() =
+        runTest {
+            val network = FakeNetworkClient(
+                listOf(
+                    Result.success(
+                        NetworkResponse(200, """{"files":[{"id":"f1","version":"7"}]}"""),
+                    ),
+                ),
+            )
+            val sut = NetworkDriveClient(network = network, codec = codec, signIn = signIn)
+            val expected = listOf(
+                NetworkRequest(
+                    method = NetworkMethod.GET,
+                    url = "https://www.googleapis.com/drive/v3/files?spaces=appDataFolder" +
+                        "&q=name%20%3D%20%27mauth-sync.json%27&fields=files(id,version)",
+                    headers = authorization,
+                ),
+            ) to DriveFile(id = "f1", version = "7")
+
+            val file = sut.find("mauth-sync.json").getOrNull()
+            val actual = network.requests.toList() to file
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `find gives nothing when the folder has no such file`() =
+        runTest {
+            val network = FakeNetworkClient(
+                listOf(Result.success(NetworkResponse(200, """{"files":[]}"""))),
+            )
+            val sut = NetworkDriveClient(network = network, codec = codec, signIn = signIn)
+            val expected = Result.success<DriveFile?>(null)
+
+            val actual = sut.find("mauth-sync.json")
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `download reads the media of the file`() =
+        runTest {
+            val network = FakeNetworkClient(
+                listOf(Result.success(NetworkResponse(200, "content"))),
+            )
+            val sut = NetworkDriveClient(network = network, codec = codec, signIn = signIn)
+            val expected = listOf(
+                NetworkRequest(
+                    method = NetworkMethod.GET,
+                    url = "https://www.googleapis.com/drive/v3/files/f1?alt=media",
+                    headers = authorization,
+                ),
+            ) to "content"
+
+            val content = sut.download("f1").getOrNull()
+            val actual = network.requests.toList() to content
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `create uploads a multipart file into the app data folder`() =
+        runTest {
+            val network = FakeNetworkClient(
+                listOf(
+                    Result.success(NetworkResponse(200, """{"id":"f2","version":"1"}""")),
+                ),
+            )
+            val sut = NetworkDriveClient(network = network, codec = codec, signIn = signIn)
+            val expected = listOf(
+                NetworkMethod.POST,
+                "$UPLOAD_URL?uploadType=multipart&fields=id,version",
+                "multipart/related; boundary=mauth-sync-boundary",
+                true,
+                true,
+            ) to DriveFile(id = "f2", version = "1")
+
+            val file = sut.create("mauth-sync.json", """{"formatVersion":1}""").getOrNull()
+            val request = network.requests.single()
+            val actual = listOf(
+                request.method,
+                request.url,
+                request.headers["Content-Type"],
+                request.body?.contains(""""name":"mauth-sync.json","parents":["appDataFolder"]"""),
+                request.body?.contains("""{"formatVersion":1}"""),
+            ) to file
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `update replaces the media of the file`() =
+        runTest {
+            val network = FakeNetworkClient(
+                listOf(
+                    Result.success(NetworkResponse(200, """{"id":"f1","version":"8"}""")),
+                ),
+            )
+            val sut = NetworkDriveClient(network = network, codec = codec, signIn = signIn)
+            val expected = listOf(
+                NetworkRequest(
+                    method = NetworkMethod.PATCH,
+                    url = "https://www.googleapis.com/upload/drive/v3/files/f1" +
+                        "?uploadType=media&fields=id,version",
+                    headers = authorization + ("Content-Type" to "application/json; charset=UTF-8"),
+                    body = "new",
+                ),
+            ) to DriveFile(id = "f1", version = "8")
+
+            val file = sut.update("f1", "new").getOrNull()
+            val actual = network.requests.toList() to file
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `delete removes the file`() =
+        runTest {
+            val network = FakeNetworkClient(
+                listOf(Result.success(NetworkResponse(204, ""))),
+            )
+            val sut = NetworkDriveClient(network = network, codec = codec, signIn = signIn)
+            val expected = listOf(
+                NetworkRequest(
+                    method = NetworkMethod.DELETE,
+                    url = "https://www.googleapis.com/drive/v3/files/f1",
+                    headers = authorization,
+                ),
+            )
+
+            sut.delete("f1")
+            val actual = network.requests.toList()
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `version reads the version field`() =
+        runTest {
+            val network = FakeNetworkClient(
+                listOf(
+                    Result.success(NetworkResponse(200, """{"id":"f1","version":"9"}""")),
+                ),
+            )
+            val sut = NetworkDriveClient(network = network, codec = codec, signIn = signIn)
+            val expected = listOf(
+                NetworkRequest(
+                    method = NetworkMethod.GET,
+                    url = "https://www.googleapis.com/drive/v3/files/f1?fields=id,version",
+                    headers = authorization,
+                ),
+            ) to DriveFile(id = "f1", version = "9")
+
+            val file = sut.version("f1").getOrNull()
+            val actual = network.requests.toList() to file
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `a rejected token is an access failure without a request`() =
+        runTest {
+            val network = FakeNetworkClient()
+            val sut = NetworkDriveClient(
+                network = network,
+                codec = codec,
+                signIn = FakeGoogleSignIn(Result.failure(noAccess)),
+            )
+
+            val actual = sut.download("f1").exceptionOrNull()
+
+            assertIs<GoogleException.NoAccess>(actual)
+        }
+
+    @Test
+    fun `unauthorized is no access`() =
+        runTest {
+            val network = FakeNetworkClient(
+                listOf(Result.failure(unauthorized)),
+            )
+            val sut = NetworkDriveClient(network = network, codec = codec, signIn = signIn)
+
+            val actual = sut.download("f1").exceptionOrNull()
+
+            assertIs<GoogleException.NoAccess>(actual)
+        }
+
+    @Test
+    fun `exceeded quota is storage full`() =
+        runTest {
+            val network = FakeNetworkClient(
+                listOf(
+                    Result.failure(
+                        quotaExceeded,
+                    ),
+                ),
+            )
+            val sut = NetworkDriveClient(network = network, codec = codec, signIn = signIn)
+
+            val actual = sut.update("f1", "x").exceptionOrNull()
+
+            assertIs<GoogleException.StorageFull>(actual)
+        }
+
+    @Test
+    fun `forbidden for another reason is no access`() =
+        runTest {
+            val network = FakeNetworkClient(
+                listOf(Result.failure(forbidden)),
+            )
+            val sut = NetworkDriveClient(network = network, codec = codec, signIn = signIn)
+
+            val actual = sut.update("f1", "x").exceptionOrNull()
+
+            assertIs<GoogleException.NoAccess>(actual)
+        }
+
+    @Test
+    fun `missing file is not found`() =
+        runTest {
+            val network = FakeNetworkClient(
+                listOf(Result.failure(missing)),
+            )
+            val sut = NetworkDriveClient(network = network, codec = codec, signIn = signIn)
+
+            val actual = sut.download("f1").exceptionOrNull()
+
+            assertIs<GoogleException.NotFound>(actual)
+        }
+
+    @Test
+    fun `server error is no connection`() =
+        runTest {
+            val network = FakeNetworkClient(
+                listOf(Result.failure(unavailable)),
+            )
+            val sut = NetworkDriveClient(network = network, codec = codec, signIn = signIn)
+
+            val actual = sut.download("f1").exceptionOrNull()
+
+            assertIs<GoogleException.NoConnection>(actual)
+        }
+
+    @Test
+    fun `a lost connection is no connection`() =
+        runTest {
+            val network = FakeNetworkClient(
+                listOf(Result.failure(lost)),
+            )
+            val sut = NetworkDriveClient(network = network, codec = codec, signIn = signIn)
+
+            val actual = sut.download("f1").exceptionOrNull()
+
+            assertIs<GoogleException.NoConnection>(actual)
+        }
+
+    @Test
+    fun `a timeout is no connection`() =
+        runTest {
+            val network = FakeNetworkClient(
+                listOf(Result.failure(timedOut)),
+            )
+            val sut = NetworkDriveClient(network = network, codec = codec, signIn = signIn)
+
+            val actual = sut.download("f1").exceptionOrNull()
+
+            assertIs<GoogleException.NoConnection>(actual)
+        }
+
+    private companion object {
+
+        const val UPLOAD_URL = "https://www.googleapis.com/upload/drive/v3/files"
+
+        const val QUOTA_BODY = """{"error":{"errors":[{"reason":"storageQuotaExceeded"}]}}"""
+    }
+}

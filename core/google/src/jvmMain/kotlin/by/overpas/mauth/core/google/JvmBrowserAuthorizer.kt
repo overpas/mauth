@@ -1,0 +1,20 @@
+package by.overpas.mauth.core.google
+
+import by.overpas.mauth.core.arch.di.IoDispatcher
+import by.overpas.mauth.core.google.oauth.BrowserAuthorizer
+import by.overpas.mauth.core.google.oauth.BrowserResponse
+import dev.zacsweers.metro.Inject
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.withContext
+
+@Inject
+internal class JvmBrowserAuthorizer(
+    @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
+    private val server: LoopbackServer,
+) : BrowserAuthorizer {
+
+    override suspend fun authorize(
+        urlFor: (redirectUri: String) -> String,
+    ): Result<BrowserResponse> =
+        withContext(ioDispatcher) { server.awaitCallback(urlFor) }
+}

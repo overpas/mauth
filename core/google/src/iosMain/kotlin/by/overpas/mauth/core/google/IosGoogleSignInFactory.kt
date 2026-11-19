@@ -1,0 +1,30 @@
+package by.overpas.mauth.core.google
+
+import by.overpas.mauth.core.google.oauth.GoogleOAuthSignIn
+import by.overpas.mauth.core.google.oauth.GoogleTokenEndpoint
+import by.overpas.mauth.core.google.oauth.OAuthClient
+import by.overpas.mauth.core.network.NetworkClient
+import by.overpas.mauth.core.serialization.JsonCodec
+import dev.zacsweers.metro.Inject
+import kotlin.time.Instant
+
+@Inject
+internal class IosGoogleSignInFactory(
+    private val network: NetworkClient,
+    private val codec: JsonCodec,
+    private val browser: IosBrowserAuthorizer,
+    private val tokens: IosRefreshTokenStore,
+    private val currentTime: () -> Instant,
+) {
+
+    fun create(): GoogleSignIn {
+        val client = OAuthClient(id = GoogleClientConfig.IOS_CLIENT_ID, secret = null)
+        return GoogleOAuthSignIn(
+            endpoint = GoogleTokenEndpoint(network = network, codec = codec, client = client),
+            browser = browser,
+            tokens = tokens,
+            clientId = client.id,
+            currentTime = currentTime,
+        )
+    }
+}

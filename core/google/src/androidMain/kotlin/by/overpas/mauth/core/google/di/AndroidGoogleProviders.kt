@@ -1,0 +1,19 @@
+package by.overpas.mauth.core.google.di
+
+import by.overpas.mauth.core.google.AndroidGoogleSignInFactory
+import by.overpas.mauth.core.google.GoogleSignIn
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.BindingContainer
+import dev.zacsweers.metro.ContributesTo
+import dev.zacsweers.metro.Provides
+import dev.zacsweers.metro.SingleIn
+
+@BindingContainer
+@ContributesTo(AppScope::class)
+object AndroidGoogleProviders {
+
+    @Provides
+    @SingleIn(AppScope::class)
+    internal fun signIn(factory: AndroidGoogleSignInFactory): GoogleSignIn =
+        factory.create()
+}
