@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import itertools
 import json
 import re
 import shutil
@@ -24,6 +25,14 @@ XCRESULT_SUFFIX = re.compile(r"(?:_\d+_[0-9A-Fa-f-]{36})?\.(?:png|jpe?g)$", re.I
 IMAGE_TYPES = {"image/png", "image/jpeg"}
 IMAGE_SUFFIXES = {".png", ".jpeg", ".jpg"}
 TAIL_SECONDS = 0.8
+APP_SIMILARITY = 0.6
+START_SIMILARITY = 0.9
+SIMILARITY_FPS = 10
+MIN_ENTROPY = 0.1
+APP_RUN = 3
+SSIM_SCORE = re.compile(r"All:([0-9.]+)")
+ENTROPY = re.compile(r"normalized_entropy\.normal\.Y=([0-9.]+)")
+ENCODE = ["-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "28", "-pix_fmt", "yuv420p", "-movflags", "+faststart"]
 ANDROID_STEP_SCREENSHOTS = "-Pandroid.testInstrumentationRunnerArguments.stepScreenshots=true"
 IOS_STEP_SCREENSHOTS = {"TEST_RUNNER_STEP_SCREENSHOTS": "1"}
 EMULATOR_SCRIPT = Path(__file__).resolve().parents[1] / "android-emulator.sh"
@@ -45,7 +54,7 @@ class Recording:
 
     def end(self):
         with self.lock:
-            if self.process is not None:
+            if self.process is not None and self.finished is None:
                 self.finished = time.monotonic()
 
     def duration(self):
@@ -61,11 +70,57 @@ def ffmpeg(*arguments):
 def finish_media(raw, out, label, duration):
     video = out / f"{label}.mp4"
     trim = ["-t", f"{duration:.2f}"] if duration else []
-    ffmpeg("-i", str(raw), *trim, "-an", "-vf", "scale='min(720,iw)':-2", "-c:v", "libx264", "-preset", "veryfast", "-crf", "28", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(video))
+    ffmpeg("-i", str(raw), *trim, "-vf", "scale='min(720,iw)':-2", *ENCODE, str(video))
     ffmpeg("-i", str(video), "-vf", "select='eq(n,0)+gt(scene,0.25)'", "-fps_mode", "vfr", "-frames:v", str(STILLS), str(out / f"{label}-%02d.png"))
     ffmpeg("-sseof", "-0.3", "-i", str(video), "-frames:v", "1", "-update", "1", str(out / f"{label}-last.png"))
     raw.unlink()
     return video, sorted(out.glob(f"{label}-*.png"))
+
+
+def similarity(video, still):
+    graph = (
+        f"[0]fps={SIMILARITY_FPS},scale=160:288,format=gray,setsar=1[video];"
+        "[1]scale=160:288,format=gray,setsar=1[still];"
+        "[video][still]ssim=stats_file=-"
+    )
+    result = subprocess.run(
+        ["ffmpeg", "-loglevel", "error", "-i", str(video), "-i", str(still), "-lavfi", graph, "-f", "null", "-"],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    return [float(score) for score in SSIM_SCORE.findall(result.stdout)] if result.returncode == 0 else []
+
+
+def entropy(video):
+    result = subprocess.run(
+        ["ffmpeg", "-loglevel", "error", "-i", str(video), "-vf", f"fps={SIMILARITY_FPS},scale=160:288,format=gray,entropy,metadata=print:file=-", "-f", "null", "-"],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    return [float(value) for value in ENTROPY.findall(result.stdout)]
+
+
+def app_span(video, stills):
+    best = []
+    for still in stills:
+        scores = similarity(video, still)
+        best = [max(pair) for pair in itertools.zip_longest(best, scores, fillvalue=0.0)]
+    shown = [score >= APP_SIMILARITY and detail >= MIN_ENTROPY for score, detail in zip(best, entropy(video))]
+    runs = [index for index in range(len(shown) - APP_RUN + 1) if all(shown[index:index + APP_RUN])]
+    starts = [index for index in runs if best[index] >= START_SIMILARITY]
+    return (starts[0] / SIMILARITY_FPS, (runs[-1] + APP_RUN - 1) / SIMILARITY_FPS) if starts else None
+
+
+def trim_to_app(video, stills):
+    span = app_span(video, stills)
+    if span is None:
+        return
+    start, end = span
+    trimmed = video.with_name(f"{video.stem}-trimmed.mp4")
+    ffmpeg("-ss", f"{start:.2f}", "-i", str(video), "-t", f"{end - start:.2f}", *ENCODE, str(trimmed))
+    trimmed.replace(video)
 
 
 def allure_step_shots(results, out, label):
@@ -178,6 +233,8 @@ def capture_android(root, test, out, label, env):
         subprocess.run([*adb, "shell", "rm", "-f", remote], env=env, check=False)
         video, stills = finish_media(raw, out, label, recording.duration())
         stills, captions = use_step_shots(stills, allure_step_shots(root / ".allure/android/results", out, label))
+        if captions:
+            trim_to_app(video, stills)
         return code, video, stills, captions
     finally:
         gates.android_down(EMULATOR_SCRIPT, env)
@@ -223,6 +280,8 @@ def capture_ios(root, test, out, label, env):
         exported = export_xcresult(root / ".allure/ios/results/e2e.xcresult", env)
         try:
             stills, captions = use_step_shots(stills, xcresult_step_shots(exported, out, label))
+            if captions:
+                trim_to_app(video, stills)
         finally:
             shutil.rmtree(exported, ignore_errors=True)
         return code, video, stills, captions
