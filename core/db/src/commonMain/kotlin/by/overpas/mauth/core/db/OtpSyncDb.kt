@@ -35,6 +35,7 @@ internal class SqliteOtpSyncDb(
         withContext(ioDispatcher) {
             val queries = otpEntriesQueries()
             queries.transaction {
+                changes.renames.forEach { (oldId, newId) -> queries.renameOtpEntry(newId, oldId) }
                 changes.deleteIds.forEach { id -> queries.deleteOtpEntryById(id) }
                 changes.upsert.forEach { synced ->
                     with(mapper.map(synced.info)) {

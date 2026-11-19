@@ -83,11 +83,11 @@ internal class SyncMergeTest {
         val remote = SyncSnapshot(listOf(duplicate), emptyList())
         val expected = listOf(
             listOf(first.copy(info = first.info.copy(id = "copy-id"))),
-            listOf("first"),
+            mapOf("first" to "copy-id"),
         )
 
         val result = sut.merge(local = local, remote = remote, adoptsIds = true)
-        val actual = listOf(result.merged.entries, result.changes.deleteIds)
+        val actual = listOf(result.merged.entries, result.changes.renames)
 
         assertEquals(expected, actual)
     }

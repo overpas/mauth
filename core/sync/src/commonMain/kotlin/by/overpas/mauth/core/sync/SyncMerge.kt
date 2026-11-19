@@ -17,7 +17,7 @@ internal class SyncMerge {
             IdAdoption(
                 entries = local.entries,
                 adoptedIds = emptySet(),
-                replacedIds = emptyList(),
+                renames = emptyMap(),
             )
         }
         val localById = adoption.entries.associateBy { it.info.id }

@@ -103,6 +103,11 @@ INSERT OR IGNORE INTO OtpEntry(
 )
 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?);
 
+renameOtpEntry:
+UPDATE OtpEntry
+SET id = ?
+WHERE id = ?;
+
 getAllRemovedOtpEntries:
 SELECT *
 FROM RemovedOtpEntry;

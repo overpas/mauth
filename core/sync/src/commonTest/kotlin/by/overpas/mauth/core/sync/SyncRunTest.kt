@@ -1,5 +1,6 @@
 package by.overpas.mauth.core.sync
 
+import by.overpas.mauth.core.db.OtpSyncDb
 import by.overpas.mauth.core.db.SyncChanges
 import by.overpas.mauth.core.db.SyncEntry
 import by.overpas.mauth.core.db.SyncSnapshot
@@ -10,6 +11,10 @@ import by.overpas.mauth.core.otp.OtpInfo
 import by.overpas.mauth.core.otp.Secret
 import by.overpas.mauth.core.otp.TotpConfig
 import com.russhwolf.settings.MapSettings
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -82,6 +87,51 @@ internal class SyncRunTest {
                 """"id":"local"""" in drive.created.single(),
                 status.status.value.lastSync,
             )
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `two runs at the same time create one copy`() =
+        runTest {
+            val gate = CompletableDeferred<Unit>()
+            val drive = FakeDriveClient(
+                finds = listOf(Result.success(null), Result.success(null)),
+                saves = listOf(Result.success(file), Result.success(file)),
+                versions = listOf(Result.success(file), Result.success(file)),
+            )
+            val status = SettingsSyncStatusStore(MapSettings())
+            val syncSwitch = FakeSyncSwitch(isOn = true)
+            val sut = SyncRun(
+                attempt = SyncAttempt(
+                    otpSync = object : OtpSyncDb {
+                        override suspend fun snapshot(): SyncSnapshot {
+                            gate.await()
+                            return snapshot
+                        }
+
+                        override suspend fun apply(changes: SyncChanges) =
+                            Unit
+                    },
+                    copies = CopyRepository(
+                        drive = drive,
+                        codec = TestJsonCodec(),
+                        mapper = CopyMapper(),
+                    ),
+                    merge = SyncMerge(),
+                    statusStore = status,
+                ),
+                failures = SyncFailureHandler(statusStore = status, syncSwitch = syncSwitch),
+                statusStore = status,
+                syncSwitch = syncSwitch,
+                currentTime = { now },
+            )
+            val expected = 1
+
+            val runs = List(2) { launch(start = CoroutineStart.UNDISPATCHED) { sut.run() } }
+            gate.complete(Unit)
+            runs.joinAll()
+            val actual = drive.created.size
 
             assertEquals(expected, actual)
         }

@@ -16,7 +16,9 @@ internal fun diffChanges(
             entry.info.id in adoption.adoptedIds ||
                 localById[entry.info.id]?.withoutUsage() != entry.withoutUsage()
         },
-        deleteIds = adoption.replacedIds + localById.keys.filter { it !in keptIds },
+        deleteIds = adoption.renames.filterValues { it !in keptIds }.keys.toList() +
+            localById.keys.filter { it !in keptIds },
+        renames = adoption.renames.filterValues { it in keptIds },
         removals = merged.removals.filter { it !in knownRemovals },
     )
 }

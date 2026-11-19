@@ -141,6 +141,37 @@ class SqliteOtpSyncDbTest {
         }
 
     @Test
+    fun `apply of a rename keeps the usage count`() =
+        runTest(testDispatcher) {
+            val local = OtpInfo(
+                id = "old",
+                config = TotpConfig(
+                    hashingAlgorithm = HashingAlgorithm.SHA1,
+                    digits = 6,
+                    secret = Secret(byteArrayOf(1)),
+                    period = 30.seconds,
+                ),
+                name = "local",
+                issuer = "issuer",
+                usageCount = 15L,
+            )
+            val expected = listOf("new" to 15L)
+            otpDb.insert(local)
+
+            sut.apply(
+                SyncChanges(
+                    upsert = listOf(SyncEntry(local.copy(id = "new"), 7L)),
+                    deleteIds = emptyList(),
+                    removals = emptyList(),
+                    renames = mapOf("old" to "new"),
+                ),
+            )
+            val actual = otpDb.getAll().map { it.id to it.usageCount }
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
     fun `apply deletes entries and stores removals with the given timestamps`() =
         runTest(testDispatcher) {
             val entry = OtpInfo(

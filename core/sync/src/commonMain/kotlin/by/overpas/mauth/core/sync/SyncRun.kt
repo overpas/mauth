@@ -1,11 +1,16 @@
 package by.overpas.mauth.core.sync
 
+import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlin.time.Instant
 
 private const val MAX_ATTEMPTS = 3
 
 @Inject
+@SingleIn(AppScope::class)
 internal class SyncRun(
     private val attempt: SyncAttempt,
     private val failures: SyncFailureHandler,
@@ -14,17 +19,21 @@ internal class SyncRun(
     private val currentTime: () -> Instant,
 ) {
 
-    suspend fun run(): Result<Unit> {
-        if (!syncSwitch.isOn) {
-            return Result.success(Unit)
+    private val mutex = Mutex()
+
+    suspend fun run(): Result<Unit> =
+        mutex.withLock {
+            if (syncSwitch.isOn) {
+                attempts(MAX_ATTEMPTS).also { result ->
+                    result.fold(
+                        onSuccess = { statusStore.recordSuccess(currentTime()) },
+                        onFailure = { failure -> failures.handle(failure) },
+                    )
+                }
+            } else {
+                Result.success(Unit)
+            }
         }
-        val result = attempts(MAX_ATTEMPTS)
-        result.fold(
-            onSuccess = { statusStore.recordSuccess(currentTime()) },
-            onFailure = { failure -> failures.handle(failure) },
-        )
-        return result
-    }
 
     private suspend fun attempts(attemptsLeft: Int): Result<Unit> =
         attempt.perform(isFinal = attemptsLeft <= 1).flatMap { outcome ->
