@@ -15,5 +15,7 @@ fun PlatformApi.createRootComponent(
         stateKeeper = stateSaver,
         backHandler = backHandler,
     )
-    return createAppEntryPoint().rootEntryPointFactory.create(componentContext).rootComponent
+    val appEntryPoint = createAppEntryPoint()
+    appEntryPoint.workScheduler.start()
+    return appEntryPoint.rootEntryPointFactory.create(componentContext).rootComponent
 }

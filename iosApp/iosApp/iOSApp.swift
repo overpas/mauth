@@ -22,7 +22,9 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 
     let backDispatcher: BackDispatcher = BackDispatcherKt.BackDispatcher()
 
-    lazy var rootComponent: RootComponent = IosAppEntryPointKt.createIosAppEntryPoint()
+    lazy var appEntryPoint: AppEntryPoint = IosAppEntryPointKt.createIosAppEntryPoint()
+
+    lazy var rootComponent: RootComponent = appEntryPoint
         .rootEntryPointFactory
         .create(
             componentContext: DefaultComponentContext(
@@ -33,6 +35,14 @@ class AppDelegate: NSObject, UIApplicationDelegate {
             )
         )
         .rootComponent
+
+    func application(
+        _ application: UIApplication,
+        didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
+    ) -> Bool {
+        appEntryPoint.workScheduler.start()
+        return true
+    }
 
     func application(_ application: UIApplication, shouldSaveSecureApplicationState coder: NSCoder) -> Bool {
         stateKeeper.save().saveTo(coder: coder)

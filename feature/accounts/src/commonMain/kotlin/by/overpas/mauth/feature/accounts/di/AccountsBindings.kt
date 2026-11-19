@@ -43,6 +43,7 @@ import by.overpas.mauth.feature.accounts.more.MoreMenuStore
 import by.overpas.mauth.feature.accounts.more.handlers.OnExportClickHandler
 import by.overpas.mauth.feature.accounts.more.handlers.OnMoreClickHandler
 import by.overpas.mauth.feature.accounts.more.handlers.OnMoreDismissHandler
+import by.overpas.mauth.feature.accounts.more.handlers.OnSyncClickHandler
 import by.overpas.mauth.feature.accounts.notification.AccountNotificationStore
 import by.overpas.mauth.feature.accounts.notification.handlers.ExpireNotificationHandler
 import by.overpas.mauth.feature.accounts.notification.handlers.PostNotificationHandler
@@ -204,6 +205,11 @@ internal interface AccountsBindings {
     @IntoMap
     @ClassKey(MoreMenuStore.Intent.OnExportClick::class)
     val OnExportClickHandler.bind: MoreIntentHandler
+
+    @Binds
+    @IntoMap
+    @ClassKey(MoreMenuStore.Intent.OnSyncClick::class)
+    val OnSyncClickHandler.bind: MoreIntentHandler
 
     @Binds
     @IntoMap

@@ -28,4 +28,8 @@ internal class RootAccountsNavigator(private val stackNavigation: StackNavigatio
     override fun navigateToExport() {
         stackNavigation.bringToFront(Config.Export)
     }
+
+    override fun navigateToGoogleDriveSync() {
+        stackNavigation.bringToFront(Config.GoogleDriveSync)
+    }
 }

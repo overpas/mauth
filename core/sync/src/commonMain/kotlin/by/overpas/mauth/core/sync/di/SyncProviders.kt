@@ -1,0 +1,54 @@
+package by.overpas.mauth.core.sync.di
+
+import by.overpas.mauth.core.google.GoogleAccountStore
+import by.overpas.mauth.core.google.GoogleSignIn
+import by.overpas.mauth.core.sync.CopyRepository
+import by.overpas.mauth.core.sync.DefaultSyncCopyDeleter
+import by.overpas.mauth.core.sync.DefaultSyncSwitch
+import by.overpas.mauth.core.sync.SettingsSyncStatusStore
+import by.overpas.mauth.core.sync.SyncCopyDeleter
+import by.overpas.mauth.core.sync.SyncRun
+import by.overpas.mauth.core.sync.SyncStatusStore
+import by.overpas.mauth.core.sync.SyncSwitch
+import by.overpas.mauth.core.sync.SyncWork
+import by.overpas.mauth.core.work.BackgroundWork
+import com.russhwolf.settings.Settings
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.BindingContainer
+import dev.zacsweers.metro.ContributesTo
+import dev.zacsweers.metro.IntoSet
+import dev.zacsweers.metro.Provides
+import dev.zacsweers.metro.SingleIn
+
+@BindingContainer
+@ContributesTo(AppScope::class)
+object SyncProviders {
+
+    @Provides
+    @SingleIn(AppScope::class)
+    internal fun statusStore(settings: Settings): SyncStatusStore =
+        SettingsSyncStatusStore(settings)
+
+    @Provides
+    @SingleIn(AppScope::class)
+    internal fun switch(
+        accountStore: GoogleAccountStore,
+        signIn: GoogleSignIn,
+        statusStore: SyncStatusStore,
+    ): SyncSwitch =
+        DefaultSyncSwitch(accountStore = accountStore, signIn = signIn, statusStore = statusStore)
+
+    @Provides
+    @SingleIn(AppScope::class)
+    internal fun copyDeleter(copies: CopyRepository): SyncCopyDeleter =
+        DefaultSyncCopyDeleter(copies)
+
+    @Provides
+    @IntoSet
+    @SingleIn(AppScope::class)
+    internal fun work(
+        accountStore: GoogleAccountStore,
+        syncRun: SyncRun,
+    ): BackgroundWork =
+        SyncWork(accountStore = accountStore, syncRun = syncRun)
+}

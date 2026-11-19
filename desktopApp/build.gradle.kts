@@ -13,6 +13,7 @@ plugins {
 dependencies {
     implementation(projects.core.platform)
     implementation(projects.core.strings)
+    implementation(projects.core.work)
     implementation(projects.shared)
 
     implementation(compose.desktop.currentOs)
@@ -37,6 +38,7 @@ testing {
                 implementation(projects.feature.accounts.uiTest)
                 implementation(projects.feature.add.manual.uiTest)
                 implementation(projects.feature.export.uiTest)
+                implementation(projects.feature.sync.uiTest)
                 implementation(projects.shared)
 
                 implementation(libs.allure.junit5)

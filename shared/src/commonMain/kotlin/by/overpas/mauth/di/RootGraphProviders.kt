@@ -9,6 +9,7 @@ import by.overpas.mauth.feature.add.importing.di.ImportRootDependencies
 import by.overpas.mauth.feature.add.manual.di.AddManualRootDependencies
 import by.overpas.mauth.feature.add.scan.di.ScanRootDependencies
 import by.overpas.mauth.feature.export.di.ExportRootDependencies
+import by.overpas.mauth.feature.sync.di.GoogleDriveSyncRootDependencies
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.router.stack.StackNavigation
 import dev.zacsweers.metro.Provides
@@ -19,7 +20,8 @@ internal interface RootGraphProviders :
     AddManualRootDependencies,
     ScanRootDependencies,
     ImportRootDependencies,
-    ExportRootDependencies {
+    ExportRootDependencies,
+    GoogleDriveSyncRootDependencies {
 
     @Provides
     @SingleIn(RootScope::class)

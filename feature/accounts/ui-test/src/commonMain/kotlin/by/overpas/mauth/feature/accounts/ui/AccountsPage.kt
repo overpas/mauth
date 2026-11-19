@@ -58,6 +58,7 @@ object AccountsPage {
     private val moreButton = hasTestTag(AccountsTags.MORE_BUTTON)
     private val barMoreButton = hasTestTag(AccountsTags.BAR_MORE_BUTTON)
     private val moreMenuExportItem = hasTestTag(AccountsTags.MORE_MENU_EXPORT_ITEM)
+    private val moreMenuSyncItem = hasTestTag(AccountsTags.MORE_MENU_SYNC_ITEM)
     private val toast = hasTestTag(AccountsTags.TOAST)
     private val nextCodeMenuItem = hasTestTag(AccountsTags.MENU_NEXT_CODE_ITEM)
     private val editMenuItem = hasTestTag(AccountsTags.MENU_EDIT_ITEM)
@@ -172,6 +173,22 @@ object AccountsPage {
 
     fun clickMoreMenuExportItem() {
         moreMenuExportItem.click()
+    }
+
+    fun assertMoreMenuSyncItemIsDisplayed() {
+        moreMenuSyncItem.assertIsDisplayed()
+    }
+
+    fun assertMoreMenuSyncItemTextEquals(text: String) {
+        moreMenuSyncItem.assertTextEquals(text)
+    }
+
+    fun assertMoreMenuSyncItemDoesNotExist() {
+        moreMenuSyncItem.assertDoesNotExist()
+    }
+
+    fun clickMoreMenuSyncItem() {
+        moreMenuSyncItem.click()
     }
 
     fun assertAddButtonIsDisplayed() {

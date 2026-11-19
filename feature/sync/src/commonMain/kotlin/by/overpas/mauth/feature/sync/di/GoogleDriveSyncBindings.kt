@@ -1,0 +1,80 @@
+package by.overpas.mauth.feature.sync.di
+
+import by.overpas.mauth.core.arch.mvi.ActionHandler
+import by.overpas.mauth.core.arch.mvi.IntentHandler
+import by.overpas.mauth.feature.sync.DefaultGoogleDriveSyncComponent
+import by.overpas.mauth.feature.sync.GoogleDriveSyncComponent
+import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Action
+import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Intent
+import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Label
+import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Message
+import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.State
+import by.overpas.mauth.feature.sync.toggle.handlers.ObserveHandler
+import by.overpas.mauth.feature.sync.toggle.handlers.OnBackClickHandler
+import by.overpas.mauth.feature.sync.toggle.handlers.OnDeleteConfirmClickHandler
+import by.overpas.mauth.feature.sync.toggle.handlers.OnDeleteCopyClickHandler
+import by.overpas.mauth.feature.sync.toggle.handlers.OnDismissHandler
+import by.overpas.mauth.feature.sync.toggle.handlers.OnKeepCopyClickHandler
+import by.overpas.mauth.feature.sync.toggle.handlers.OnSignInAgainClickHandler
+import by.overpas.mauth.feature.sync.toggle.handlers.OnSignInResultHandler
+import by.overpas.mauth.feature.sync.toggle.handlers.OnSwitchClickHandler
+import dev.zacsweers.metro.BindingContainer
+import dev.zacsweers.metro.Binds
+import dev.zacsweers.metro.ClassKey
+import dev.zacsweers.metro.IntoMap
+
+private typealias ToggleIntentHandler = IntentHandler<State, Message, Action, Label, Intent>
+
+private typealias ToggleActionHandler = ActionHandler<State, Message, Action, Label, Action>
+
+@BindingContainer
+internal interface GoogleDriveSyncBindings {
+
+    @Binds
+    val DefaultGoogleDriveSyncComponent.Factory.bind: GoogleDriveSyncComponent.Factory
+
+    @Binds
+    @IntoMap
+    @ClassKey(Intent.OnBackClick::class)
+    val OnBackClickHandler.bind: ToggleIntentHandler
+
+    @Binds
+    @IntoMap
+    @ClassKey(Intent.OnSwitchClick::class)
+    val OnSwitchClickHandler.bind: ToggleIntentHandler
+
+    @Binds
+    @IntoMap
+    @ClassKey(Intent.OnSignInAgainClick::class)
+    val OnSignInAgainClickHandler.bind: ToggleIntentHandler
+
+    @Binds
+    @IntoMap
+    @ClassKey(Intent.OnSignInResult::class)
+    val OnSignInResultHandler.bind: ToggleIntentHandler
+
+    @Binds
+    @IntoMap
+    @ClassKey(Intent.OnKeepCopyClick::class)
+    val OnKeepCopyClickHandler.bind: ToggleIntentHandler
+
+    @Binds
+    @IntoMap
+    @ClassKey(Intent.OnDeleteCopyClick::class)
+    val OnDeleteCopyClickHandler.bind: ToggleIntentHandler
+
+    @Binds
+    @IntoMap
+    @ClassKey(Intent.OnDeleteConfirmClick::class)
+    val OnDeleteConfirmClickHandler.bind: ToggleIntentHandler
+
+    @Binds
+    @IntoMap
+    @ClassKey(Intent.OnDismiss::class)
+    val OnDismissHandler.bind: ToggleIntentHandler
+
+    @Binds
+    @IntoMap
+    @ClassKey(Action.Observe::class)
+    val ObserveHandler.bind: ToggleActionHandler
+}

@@ -50,6 +50,9 @@ internal class FakeAccountsComponent : AccountsComponent {
     override fun onExportClick() =
         Unit
 
+    override fun onSyncClick() =
+        Unit
+
     override fun onQueryChange(query: String) =
         Unit
 

@@ -1,0 +1,22 @@
+package by.overpas.mauth.feature.sync.toggle.handlers
+
+import by.overpas.mauth.core.arch.mvi.IntentHandler
+import by.overpas.mauth.core.arch.mvi.SafeCoroutineExecutorScope
+import by.overpas.mauth.feature.sync.SyncSheet
+import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Action
+import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Intent
+import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Label
+import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Message
+import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.State
+import dev.zacsweers.metro.Inject
+
+@Inject
+internal class OnDeleteCopyClickHandler :
+    IntentHandler<State, Message, Action, Label, Intent.OnDeleteCopyClick> {
+
+    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
+        event: Intent.OnDeleteCopyClick,
+    ) {
+        dispatch(Message.SheetChanged(SyncSheet.Delete))
+    }
+}

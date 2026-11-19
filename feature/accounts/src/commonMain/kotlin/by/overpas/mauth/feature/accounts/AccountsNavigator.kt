@@ -9,4 +9,6 @@ interface AccountsNavigator {
     fun navigateToImport()
 
     fun navigateToExport()
+
+    fun navigateToGoogleDriveSync()
 }

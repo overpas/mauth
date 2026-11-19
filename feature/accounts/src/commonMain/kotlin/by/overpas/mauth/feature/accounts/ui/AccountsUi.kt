@@ -59,6 +59,7 @@ fun AccountsUi(
                 onMoreClick = component::onMenuClick,
                 onDismiss = component::onMenuDismiss,
                 onExportClick = component::onExportClick,
+                onSyncClick = component::onSyncClick,
             ),
         )
     }
@@ -108,7 +109,7 @@ private fun AccountsContent(
                     },
                     titleAction = { isCollapsed ->
                         AccountsTitleAction(
-                            isVisible = state.hasAccounts,
+                            hasAccounts = state.hasAccounts,
                             isMoreMenuOpen = state.isMoreMenuOpen,
                             isCollapsed = isCollapsed,
                             moreActions = actions.moreActions,

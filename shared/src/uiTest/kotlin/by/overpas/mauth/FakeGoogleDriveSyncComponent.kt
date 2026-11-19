@@ -1,0 +1,38 @@
+package by.overpas.mauth
+
+import by.overpas.mauth.feature.sync.GoogleDriveSyncComponent
+import by.overpas.mauth.feature.sync.GoogleDriveSyncNavigator
+import by.overpas.mauth.feature.sync.GoogleDriveSyncState
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+
+internal class FakeGoogleDriveSyncComponent(private val navigator: GoogleDriveSyncNavigator) :
+    GoogleDriveSyncComponent {
+
+    override val state: StateFlow<GoogleDriveSyncState> = MutableStateFlow(GoogleDriveSyncState())
+
+    override fun onBackClick() {
+        navigator.close()
+    }
+
+    override fun onSwitchClick() =
+        Unit
+
+    override fun onSignInAgainClick() =
+        Unit
+
+    override fun onSignInResult(result: Result<String>) =
+        Unit
+
+    override fun onKeepCopyClick() =
+        Unit
+
+    override fun onDeleteCopyClick() =
+        Unit
+
+    override fun onDeleteConfirmClick() =
+        Unit
+
+    override fun onDismiss() =
+        Unit
+}

@@ -55,6 +55,7 @@
     <string name="accounts_image_choose_another_label">Choose another image</string>
     <string name="accounts_more_button_description">More</string>
     <string name="accounts_more_export_label">Export accounts</string>
+    <string name="accounts_more_sync_label">Google Drive sync</string>
 
     <!--  Camera access  -->
     <string name="camera_access_rationale_title">Let mAuth use the camera?</string>
@@ -262,4 +263,35 @@
     <string name="export_codes_previous_label">Previous</string>
     <string name="export_codes_next_label">Next</string>
     <string name="export_codes_done_label">Done</string>
+
+    <!--  Google Drive sync  -->
+    <string name="sync_title">Google Drive sync</string>
+    <string name="sync_back_description">Back</string>
+    <string name="sync_intro">Keep a copy of your accounts in your Google Drive and get them on all your devices that turn this on.</string>
+    <string name="sync_switch_label">Google Drive sync</string>
+    <string name="sync_notice_access_not_given">Access to Google Drive was not given.</string>
+    <string name="sync_notice_copy_deleted">The copy in Google Drive was deleted. Google Drive sync is off on this device.</string>
+    <string name="sync_status_not_synced">Not synced yet</string>
+    <string name="sync_status_last_sync">Last sync: %1$s</string>
+    <string name="sync_status_last_good_sync">Last good sync: %1$s</string>
+    <string name="sync_time_just_now">just now</string>
+    <plurals name="sync_time_minutes_ago">
+        <item quantity="one">%1$d minute ago</item>
+        <item quantity="other">%1$d minutes ago</item>
+    </plurals>
+    <string name="sync_time_today_at">today at %1$s</string>
+    <string name="sync_time_date_at">%1$s at %2$s</string>
+    <string name="sync_error_no_connection">Last sync failed: no connection.</string>
+    <string name="sync_error_no_access">mAuth can't reach your Google Drive. Sign in again.</string>
+    <string name="sync_error_storage_full">Your Google Drive is full. Free some space to keep syncing.</string>
+    <string name="sync_error_newer_version">The copy in Google Drive is from a newer mAuth. Update mAuth to sync.</string>
+    <string name="sync_sign_in_again_button">Sign in again</string>
+    <string name="sync_turn_off_title">Turn off Google Drive sync?</string>
+    <string name="sync_turn_off_message">This device stops syncing. Its accounts stay on it.</string>
+    <string name="sync_turn_off_keep_button">Keep the copy in Drive</string>
+    <string name="sync_turn_off_delete_button">Delete the copy from Drive</string>
+    <string name="sync_cancel_button">Cancel</string>
+    <string name="sync_delete_title">Delete the copy from Drive?</string>
+    <string name="sync_delete_message">Your other devices stop syncing. Accounts stay on all devices. You can't undo this.</string>
+    <string name="sync_delete_confirm_button">Delete</string>
 </resources>

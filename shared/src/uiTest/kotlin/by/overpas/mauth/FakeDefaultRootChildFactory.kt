@@ -39,6 +39,12 @@ internal class FakeDefaultRootChildFactory(
             is Config.Export -> RootComponent.Child.Export(
                 component = FakeExportComponent(navigator = rootGraphProviders.exportNavigator),
             )
+
+            is Config.GoogleDriveSync -> RootComponent.Child.GoogleDriveSync(
+                component = FakeGoogleDriveSyncComponent(
+                    navigator = rootGraphProviders.googleDriveSyncNavigator,
+                ),
+            )
         }
 
     companion object {

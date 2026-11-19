@@ -19,6 +19,7 @@ kotlin {
 
 dependencies {
     implementation(projects.core.platform)
+    implementation(projects.core.work)
     implementation(projects.shared)
 
     implementation(libs.androidx.activity.compose)
@@ -44,6 +45,8 @@ dependencies {
     androidTestImplementation(projects.feature.add.scan.uiTest)
     androidTestImplementation(projects.feature.export)
     androidTestImplementation(projects.feature.export.uiTest)
+    androidTestImplementation(projects.feature.sync)
+    androidTestImplementation(projects.feature.sync.uiTest)
 
     androidTestImplementation(libs.androidx.compose.ui.test.junit)
     androidTestImplementation(libs.androidx.espresso.core)

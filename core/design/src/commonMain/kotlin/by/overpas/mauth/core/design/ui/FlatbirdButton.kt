@@ -36,16 +36,19 @@ fun FlatbirdButton(
     val shape = FlatbirdTheme.shapes.medium
     val fill = when (variant) {
         FlatbirdButtonVariant.Primary -> colors.ink
-        FlatbirdButtonVariant.Secondary -> colors.surface
+        FlatbirdButtonVariant.Secondary, FlatbirdButtonVariant.DangerOutline -> colors.surface
         FlatbirdButtonVariant.Danger -> colors.error
     }
     val tone = when (variant) {
         FlatbirdButtonVariant.Primary -> FlatbirdTone.Inverse
         FlatbirdButtonVariant.Secondary -> FlatbirdTone.Default
+        FlatbirdButtonVariant.DangerOutline -> FlatbirdTone.Error
         FlatbirdButtonVariant.Danger -> FlatbirdTone.OnError
     }
     val border = when (variant) {
         FlatbirdButtonVariant.Secondary -> BorderStroke(Dimens.hairline, colors.lineStrong)
+
+        FlatbirdButtonVariant.DangerOutline -> BorderStroke(Dimens.hairline, colors.error)
 
         FlatbirdButtonVariant.Primary, FlatbirdButtonVariant.Danger -> BorderStroke(
             Dimens.hairline,

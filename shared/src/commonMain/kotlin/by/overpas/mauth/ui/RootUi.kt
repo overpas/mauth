@@ -20,6 +20,7 @@ import by.overpas.mauth.feature.add.importing.ui.scanner.ImportScannerUi
 import by.overpas.mauth.feature.add.manual.ui.AddManualUi
 import by.overpas.mauth.feature.add.scan.ui.ScanUi
 import by.overpas.mauth.feature.export.ui.ExportUi
+import by.overpas.mauth.feature.sync.ui.GoogleDriveSyncUi
 import com.arkivanov.decompose.extensions.compose.stack.Children
 
 @Composable
@@ -104,6 +105,13 @@ fun RootUi(
 
             is RootComponent.Child.Export -> {
                 ExportUi(
+                    component = child.component,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+
+            is RootComponent.Child.GoogleDriveSync -> {
+                GoogleDriveSyncUi(
                     component = child.component,
                     modifier = Modifier.fillMaxSize(),
                 )

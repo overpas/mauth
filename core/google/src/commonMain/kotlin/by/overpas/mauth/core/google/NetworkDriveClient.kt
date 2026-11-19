@@ -8,9 +8,6 @@ import by.overpas.mauth.core.network.NetworkResponse
 import by.overpas.mauth.core.serialization.JsonCodec
 import by.overpas.mauth.core.serialization.decode
 import by.overpas.mauth.core.serialization.encode
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.ContributesBinding
-import dev.zacsweers.metro.Inject
 
 private const val FILES_URL = "https://www.googleapis.com/drive/v3/files"
 private const val UPLOAD_URL = "https://www.googleapis.com/upload/drive/v3/files"
@@ -19,8 +16,6 @@ private const val BOUNDARY = "mauth-sync-boundary"
 private const val JSON_TYPE = "application/json; charset=UTF-8"
 private const val CRLF = "\r\n"
 
-@Inject
-@ContributesBinding(AppScope::class)
 internal class NetworkDriveClient(
     private val network: NetworkClient,
     private val codec: JsonCodec,

@@ -68,4 +68,14 @@ internal class RootAccountsNavigatorTest {
 
         assertIs<RootComponent.Child.Export>(actual)
     }
+
+    @Test
+    fun `navigateToGoogleDriveSync brings GoogleDriveSync to front in RootNavigator`() {
+        sut.navigateToGoogleDriveSync()
+        val actual = rootNavigator.stack.value
+            .active
+            .instance
+
+        assertIs<RootComponent.Child.GoogleDriveSync>(actual)
+    }
 }

@@ -13,6 +13,7 @@ class App : Application() {
         appEntryPoint = createGraphFactory<AndroidPlatformGraph.Factory>()
             .create(applicationContext)
             .createAppEntryPoint()
+        appEntryPoint.workScheduler.start()
     }
 
     companion object {
