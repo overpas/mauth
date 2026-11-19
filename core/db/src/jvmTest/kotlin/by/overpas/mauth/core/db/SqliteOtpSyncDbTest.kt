@@ -1,0 +1,214 @@
+package by.overpas.mauth.core.db
+
+import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
+import by.overpas.mauth.core.otp.HashingAlgorithm
+import by.overpas.mauth.core.otp.HotpConfig
+import by.overpas.mauth.core.otp.OtpInfo
+import by.overpas.mauth.core.otp.Secret
+import by.overpas.mauth.core.otp.TotpConfig
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
+import org.junit.Test
+import java.io.File
+import java.util.Properties
+import kotlin.test.AfterTest
+import kotlin.test.assertEquals
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
+
+class SqliteOtpSyncDbTest {
+
+    private val testDbFileName = "sync-test.db"
+    private val sqlDriver = JdbcSqliteDriver(
+        url = "jdbc:sqlite:$testDbFileName",
+        properties = Properties(),
+        schema = OtpEntriesDatabase.Schema,
+    )
+    private val queries = OtpEntriesQueries(sqlDriver)
+    private val testDispatcher = UnconfinedTestDispatcher()
+    private val otpDb = SqliteOtpDb(
+        otpEntriesQueries = { queries },
+        mapper = OtpEntryMapper(),
+        ioDispatcher = testDispatcher,
+        computationDispatcher = testDispatcher,
+        currentTime = { Instant.fromEpochMilliseconds(1_000L) },
+    )
+
+    private val sut = SqliteOtpSyncDb(
+        otpEntriesQueries = { queries },
+        mapper = OtpEntryMapper(),
+        ioDispatcher = testDispatcher,
+    )
+
+    @Test
+    fun `snapshot holds entries with updated at and removals`() =
+        runTest(testDispatcher) {
+            val kept = OtpInfo(
+                id = "kept",
+                config = TotpConfig(
+                    hashingAlgorithm = HashingAlgorithm.SHA1,
+                    digits = 6,
+                    secret = Secret(byteArrayOf(1)),
+                    period = 30.seconds,
+                ),
+                name = "kept",
+                issuer = "issuer",
+            )
+            val removed = kept.copy(id = "removed", config = kept.config)
+            val expected = SyncSnapshot(
+                entries = listOf(SyncEntry(kept, 1_000L)),
+                removals = listOf(SyncRemoval("removed", 1_000L)),
+            )
+            otpDb.insert(kept)
+            otpDb.insert(removed)
+            otpDb.delete("removed")
+
+            val actual = sut.snapshot()
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `apply inserts and updates entries with the given timestamps`() =
+        runTest(testDispatcher) {
+            val local = OtpInfo(
+                id = "local",
+                config = TotpConfig(
+                    hashingAlgorithm = HashingAlgorithm.SHA1,
+                    digits = 6,
+                    secret = Secret(byteArrayOf(1)),
+                    period = 30.seconds,
+                ),
+                name = "local",
+                issuer = "issuer",
+            )
+            val changed = local.copy(name = "changed")
+            val added = OtpInfo(
+                id = "added",
+                config = HotpConfig(
+                    hashingAlgorithm = HashingAlgorithm.SHA256,
+                    digits = 8,
+                    secret = Secret(byteArrayOf(2)),
+                    counter = 5L,
+                ),
+                name = "added",
+                issuer = "issuer",
+                note = "note",
+            )
+            val expected = listOf(SyncEntry(changed, 7L), SyncEntry(added, 9L))
+            otpDb.insert(local)
+
+            sut.apply(
+                SyncChanges(
+                    upsert = listOf(SyncEntry(changed, 7L), SyncEntry(added, 9L)),
+                    deleteIds = emptyList(),
+                    removals = emptyList(),
+                ),
+            )
+            val actual = sut.snapshot().entries.sortedBy { it.updatedAt }
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `apply keeps the usage count of an updated entry`() =
+        runTest(testDispatcher) {
+            val local = OtpInfo(
+                id = "local",
+                config = TotpConfig(
+                    hashingAlgorithm = HashingAlgorithm.SHA1,
+                    digits = 6,
+                    secret = Secret(byteArrayOf(1)),
+                    period = 30.seconds,
+                ),
+                name = "local",
+                issuer = "issuer",
+                usageCount = 4L,
+            )
+            val expected = 4L
+            otpDb.insert(local)
+
+            sut.apply(
+                SyncChanges(
+                    upsert = listOf(SyncEntry(local.copy(name = "changed", usageCount = 0L), 7L)),
+                    deleteIds = emptyList(),
+                    removals = emptyList(),
+                ),
+            )
+            val actual = otpDb.getAll().single().usageCount
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `apply deletes entries and stores removals with the given timestamps`() =
+        runTest(testDispatcher) {
+            val entry = OtpInfo(
+                id = "gone",
+                config = TotpConfig(
+                    hashingAlgorithm = HashingAlgorithm.SHA1,
+                    digits = 6,
+                    secret = Secret(byteArrayOf(1)),
+                    period = 30.seconds,
+                ),
+                name = "name",
+                issuer = "issuer",
+            )
+            val expected = SyncSnapshot(
+                entries = emptyList(),
+                removals = listOf(SyncRemoval("gone", 11L)),
+            )
+            otpDb.insert(entry)
+
+            sut.apply(
+                SyncChanges(
+                    upsert = emptyList(),
+                    deleteIds = listOf("gone"),
+                    removals = listOf(SyncRemoval("gone", 11L)),
+                ),
+            )
+            val actual = sut.snapshot()
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `apply of an entry forgets its removal`() =
+        runTest(testDispatcher) {
+            val entry = OtpInfo(
+                id = "back",
+                config = TotpConfig(
+                    hashingAlgorithm = HashingAlgorithm.SHA1,
+                    digits = 6,
+                    secret = Secret(byteArrayOf(1)),
+                    period = 30.seconds,
+                ),
+                name = "name",
+                issuer = "issuer",
+            )
+            val expected = SyncSnapshot(
+                entries = listOf(SyncEntry(entry, 20L)),
+                removals = emptyList(),
+            )
+            otpDb.insert(entry)
+            otpDb.delete("back")
+
+            sut.apply(
+                SyncChanges(
+                    upsert = listOf(SyncEntry(entry, 20L)),
+                    deleteIds = emptyList(),
+                    removals = emptyList(),
+                ),
+            )
+            val actual = sut.snapshot()
+
+            assertEquals(expected, actual)
+        }
+
+    @AfterTest
+    fun tearDown() {
+        File(testDbFileName)
+            .takeIf(File::exists)
+            ?.delete()
+    }
+}

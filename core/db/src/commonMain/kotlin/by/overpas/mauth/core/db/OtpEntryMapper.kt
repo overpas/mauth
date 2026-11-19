@@ -56,6 +56,7 @@ class OtpEntryMapper {
                 issuer = issuer,
                 note = note,
                 usageCount = usageCount,
+                updatedAt = 0L,
                 otpType = when (config) {
                     is HotpConfig -> OtpType.HOTP.name
                     is TotpConfig -> OtpType.TOTP.name

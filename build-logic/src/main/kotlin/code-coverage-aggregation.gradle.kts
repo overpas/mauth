@@ -27,6 +27,8 @@ kover {
                     "by.overpas.mauth.core.db.OtpEntriesQueries",
                     "by.overpas.mauth.core.db.OtpEntry",
                     "by.overpas.mauth.core.db.OtpEntry\$*",
+                    "by.overpas.mauth.core.db.RemovedOtpEntry",
+                    "by.overpas.mauth.core.db.RemovedOtpEntry\$*",
                     "by.overpas.mauth.core.db.db.*",
                     "by.overpas.mauth.core.strings.Res",
                     "by.overpas.mauth.core.strings.Res\$*",

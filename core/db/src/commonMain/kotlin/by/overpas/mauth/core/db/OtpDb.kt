@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import kotlin.time.Instant
 
 interface OtpDb {
 
@@ -36,6 +37,7 @@ internal class SqliteOtpDb(
     private val mapper: OtpEntryMapper,
     private val ioDispatcher: CoroutineDispatcher,
     private val computationDispatcher: CoroutineDispatcher,
+    private val currentTime: () -> Instant,
 ) : OtpDb {
 
     override fun all(): Flow<List<OtpInfo>> =
@@ -58,40 +60,52 @@ internal class SqliteOtpDb(
 
     override suspend fun insert(otpInfo: OtpInfo): Long =
         withContext(ioDispatcher) {
+            val queries = otpEntriesQueries()
             with(mapper.map(otpInfo)) {
-                otpEntriesQueries().insertOtpEntry(
-                    id = id,
-                    otpType = otpType,
-                    name = name,
-                    issuer = issuer,
-                    note = note,
-                    secret = secret,
-                    digits = digits,
-                    hashingAlgorithm = hashingAlgorithm,
-                    counter = counter,
-                    period = period,
-                    usageCount = usageCount,
-                ).await()
+                queries.transactionWithResult {
+                    val inserted = queries.insertOtpEntry(
+                        id = id,
+                        otpType = otpType,
+                        name = name,
+                        issuer = issuer,
+                        note = note,
+                        secret = secret,
+                        digits = digits,
+                        hashingAlgorithm = hashingAlgorithm,
+                        counter = counter,
+                        period = period,
+                        usageCount = usageCount,
+                    ).value
+                    queries.touch(id)
+                    inserted
+                }
             }
         }
 
     override suspend fun insertIfNewSecret(info: OtpInfo): Boolean =
         withContext(ioDispatcher) {
+            val queries = otpEntriesQueries()
             with(mapper.map(info)) {
-                otpEntriesQueries().insertOtpEntryIfNewSecret(
-                    id = id,
-                    otpType = otpType,
-                    name = name,
-                    issuer = issuer,
-                    note = note,
-                    secret = secret,
-                    digits = digits,
-                    hashingAlgorithm = hashingAlgorithm,
-                    counter = counter,
-                    period = period,
-                    usageCount = usageCount,
-                    secret_ = secret,
-                ).await() > 0L
+                queries.transactionWithResult {
+                    val isInserted = queries.insertOtpEntryIfNewSecret(
+                        id = id,
+                        otpType = otpType,
+                        name = name,
+                        issuer = issuer,
+                        note = note,
+                        secret = secret,
+                        digits = digits,
+                        hashingAlgorithm = hashingAlgorithm,
+                        counter = counter,
+                        period = period,
+                        usageCount = usageCount,
+                        secret_ = secret,
+                    ).value > 0L
+                    if (isInserted) {
+                        queries.touch(id)
+                    }
+                    isInserted
+                }
             }
         }
 
@@ -113,6 +127,7 @@ internal class SqliteOtpDb(
                         period = entry.period,
                         usageCount = entry.usageCount,
                     )
+                    queries.touch(entry.id)
                 }
             }
         }
@@ -120,26 +135,38 @@ internal class SqliteOtpDb(
 
     override suspend fun update(otpInfo: OtpInfo) {
         withContext(ioDispatcher) {
+            val queries = otpEntriesQueries()
             with(mapper.map(otpInfo)) {
-                otpEntriesQueries().updateOtpEntry(
-                    otpType = otpType,
-                    name = name,
-                    issuer = issuer,
-                    note = note,
-                    secret = secret,
-                    digits = digits,
-                    hashingAlgorithm = hashingAlgorithm,
-                    counter = counter,
-                    period = period,
-                    id = id,
-                ).await()
+                queries.transaction {
+                    queries.updateOtpEntry(
+                        otpType = otpType,
+                        name = name,
+                        issuer = issuer,
+                        note = note,
+                        secret = secret,
+                        digits = digits,
+                        hashingAlgorithm = hashingAlgorithm,
+                        counter = counter,
+                        period = period,
+                        id = id,
+                    )
+                    queries.touch(id)
+                }
             }
         }
     }
 
     override suspend fun delete(id: String) {
         withContext(ioDispatcher) {
-            otpEntriesQueries().deleteOtpEntryById(id).await()
+            val queries = otpEntriesQueries()
+            queries.transaction {
+                queries.deleteOtpEntryById(id)
+                queries.recordRemovedOtpEntry(id, currentTime().toEpochMilliseconds())
+            }
         }
+    }
+
+    private fun OtpEntriesQueries.touch(id: String) {
+        setOtpEntryUpdatedAt(currentTime().toEpochMilliseconds(), id)
     }
 }

@@ -22,6 +22,7 @@ kotlin {
             implementation(projects.core.arch)
             implementation(projects.core.otp)
             implementation(projects.core.platform)
+            implementation(projects.core.system)
 
             implementation(libs.cryptography.core)
             implementation(libs.kotlinx.coroutines.core)

@@ -4,34 +4,49 @@ import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.db.SqlSchema
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
-import by.overpas.mauth.core.arch.di.IoDispatcher
 import dev.zacsweers.metro.Inject
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.File.separator
+import java.util.Properties
+
+private const val FIRST_SCHEMA_VERSION = 1L
 
 @Inject
 internal actual class DriverFactory(
     private val appDataPathProvider: AppDataPathProvider,
     private val schema: SqlSchema<QueryResult.Value<Unit>>,
     private val dbFileName: String,
-    @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) {
 
     actual suspend fun create(): SqlDriver {
         val appDataPath = appDataPathProvider()
         File(appDataPath).mkdirs()
         val dbPath = "$appDataPath${separator}$dbFileName"
-        val dbFile = File(dbPath)
         Class.forName("org.sqlite.JDBC")
-        val driver = JdbcSqliteDriver("jdbc:sqlite:$dbPath")
-        if (!dbFile.exists()) {
-            withContext(ioDispatcher) {
-                dbFile.createNewFile()
-            }
-            schema.create(driver)
+        val url = "jdbc:sqlite:$dbPath"
+        if (File(dbPath).length() > 0L) {
+            adoptUnversionedFile(url)
         }
-        return driver
+        return JdbcSqliteDriver(url = url, properties = Properties(), schema = schema)
+    }
+
+    private fun adoptUnversionedFile(url: String) {
+        JdbcSqliteDriver(url).use { plain ->
+            val version = plain.executeQuery(
+                identifier = null,
+                sql = "PRAGMA user_version",
+                mapper = { cursor ->
+                    QueryResult.Value(if (cursor.next().value) cursor.getLong(0) else null)
+                },
+                parameters = 0,
+            ).value
+            if (version == 0L) {
+                plain.execute(
+                    identifier = null,
+                    sql = "PRAGMA user_version = $FIRST_SCHEMA_VERSION",
+                    parameters = 0,
+                )
+            }
+        }
     }
 }
