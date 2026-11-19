@@ -18,6 +18,24 @@ def _git(root, *arguments):
     subprocess.run(["git", "-C", str(root), *arguments], check=True, capture_output=True)
 
 
+def _video(path, *sources):
+    inputs = [argument for source in sources for argument in ("-f", "lavfi", "-i", source if "rate=" in source else f"{source}:rate=10")]
+    labels = "".join(f"[{index}]" for index in range(len(sources)))
+    subprocess.run(
+        ["ffmpeg", "-y", "-loglevel", "error", *inputs, "-filter_complex", f"{labels}concat=n={len(sources)}:v=1", "-pix_fmt", "yuv420p", str(path)],
+        check=True,
+    )
+
+
+def _duration(path):
+    return float(subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout)
+
+
 def _executable(path, content):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(content, encoding="utf-8")
@@ -167,8 +185,47 @@ class AndroidCaptureTests(unittest.TestCase):
             self.assertEqual(["start", "e2e serial=emulator-5584 lock=1", "stop"], order.read_text(encoding="utf-8").splitlines())
 
 
+class RecordingTests(unittest.TestCase):
+
+    def test_video_ends_at_the_first_finished_test(self):
+        recording = capture.Recording()
+        with mock.patch.object(capture.subprocess, "Popen"), mock.patch.object(capture.time, "monotonic", side_effect=[10.0, 14.0, 40.0]):
+            recording.begin(["record"], {})
+            recording.end()
+            recording.end()
+
+        self.assertAlmostEqual(4.0 + capture.TAIL_SECONDS, recording.duration())
+
+
 @unittest.skipUnless(shutil.which("ffmpeg"), "ffmpeg is missing")
 class MediaTests(unittest.TestCase):
+
+    def test_video_starts_at_a_close_step_screenshot_match_and_ends_after_the_last_frame_that_is_not_blank(self):
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory)
+            video = out / "after.mp4"
+            bars = out / "after-step-01.png"
+            blank = out / "after-step-02.png"
+            size = "size=360x640"
+            _video(video, f"color=white:duration=1:{size}", f"smptebars=duration=1:{size}:rate=10,eq=contrast=0.4", f"smptebars=duration=2:{size}", f"color=white:duration=1:{size}", f"color=black:duration=1:{size}")
+            for still, source in ((bars, f"smptebars={size}"), (blank, f"color=white:{size}")):
+                subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", source, "-frames:v", "1", str(still)], check=True)
+
+            capture.trim_to_app(video, [bars, blank])
+
+            self.assertAlmostEqual(1.9, _duration(video), delta=0.15)
+
+    def test_video_stays_whole_when_no_step_screenshot_can_be_read(self):
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory)
+            video = out / "after.mp4"
+            unreadable = out / "after-step-01.png"
+            unreadable.write_text("not an image", encoding="utf-8")
+            _video(video, "smptebars=duration=1:size=360x640", "color=white:duration=1:size=360x640")
+
+            capture.trim_to_app(video, [unreadable])
+
+            self.assertAlmostEqual(2.0, _duration(video), delta=0.15)
 
     def test_video_is_trimmed_and_stills_are_extracted(self):
         with tempfile.TemporaryDirectory() as directory:
