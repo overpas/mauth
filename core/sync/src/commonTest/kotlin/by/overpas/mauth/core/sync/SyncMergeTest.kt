@@ -66,7 +66,12 @@ internal class SyncMergeTest {
         val remote = SyncSnapshot(listOf(second), emptyList())
         val expected = listOf(
             setOf(first, second),
-            SyncChanges(upsert = listOf(second), deleteIds = emptyList(), removals = emptyList()),
+            SyncChanges(
+                upsert = listOf(second),
+                deleteIds = emptyList(),
+                removals = emptyList(),
+                renames = emptyMap(),
+            ),
             true,
         )
 
@@ -128,6 +133,7 @@ internal class SyncMergeTest {
                 upsert = emptyList(),
                 deleteIds = listOf("first"),
                 removals = listOf(SyncRemoval("first", 8L)),
+                renames = emptyMap(),
             ),
             false,
         )

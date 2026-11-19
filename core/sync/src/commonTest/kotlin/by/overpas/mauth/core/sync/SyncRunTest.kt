@@ -96,9 +96,9 @@ internal class SyncRunTest {
         runTest {
             val gate = CompletableDeferred<Unit>()
             val drive = FakeDriveClient(
-                finds = listOf(Result.success(null), Result.success(null)),
-                saves = listOf(Result.success(file), Result.success(file)),
-                versions = listOf(Result.success(file), Result.success(file)),
+                finds = listOf(Result.success(null)),
+                saves = listOf(Result.success(file)),
+                versions = listOf(Result.success(file)),
             )
             val status = SettingsSyncStatusStore(MapSettings())
             val syncSwitch = FakeSyncSwitch(isOn = true)
@@ -126,12 +126,12 @@ internal class SyncRunTest {
                 syncSwitch = syncSwitch,
                 currentTime = { now },
             )
-            val expected = 1
+            val expected = listOf(1, 0, null)
 
             val runs = List(2) { launch(start = CoroutineStart.UNDISPATCHED) { sut.run() } }
             gate.complete(Unit)
             runs.joinAll()
-            val actual = drive.created.size
+            val actual = listOf(drive.created.size, drive.updated.size, status.status.value.error)
 
             assertEquals(expected, actual)
         }

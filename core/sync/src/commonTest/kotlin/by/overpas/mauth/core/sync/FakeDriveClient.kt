@@ -14,6 +14,7 @@ internal class FakeDriveClient(
     private val downloadQueue = ArrayDeque(downloads)
     private val saveQueue = ArrayDeque(saves)
     private val versionQueue = ArrayDeque(versions)
+    private var stored: Pair<DriveFile, String>? = null
 
     val created = mutableListOf<String>()
     val updated = mutableListOf<String>()
@@ -22,11 +23,11 @@ internal class FakeDriveClient(
         private set
 
     override suspend fun find(name: String): Result<DriveFile?> =
-        findQueue.removeFirst()
+        findQueue.removeFirstOrNull() ?: Result.success(stored?.first)
 
     override suspend fun download(id: String): Result<String> {
         downloadCount++
-        return downloadQueue.removeFirst()
+        return downloadQueue.removeFirstOrNull() ?: Result.success(checkNotNull(stored).second)
     }
 
     override suspend fun create(
@@ -34,7 +35,7 @@ internal class FakeDriveClient(
         content: String,
     ): Result<DriveFile> {
         created.add(content)
-        return saveQueue.removeFirst()
+        return saveQueue.removeFirst().onSuccess { file -> stored = file to content }
     }
 
     override suspend fun update(

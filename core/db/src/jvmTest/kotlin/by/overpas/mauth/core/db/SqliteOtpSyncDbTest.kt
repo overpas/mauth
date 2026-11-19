@@ -103,6 +103,7 @@ class SqliteOtpSyncDbTest {
                     upsert = listOf(SyncEntry(changed, 7L), SyncEntry(added, 9L)),
                     deleteIds = emptyList(),
                     removals = emptyList(),
+                    renames = emptyMap(),
                 ),
             )
             val actual = sut.snapshot().entries.sortedBy { it.updatedAt }
@@ -133,6 +134,7 @@ class SqliteOtpSyncDbTest {
                     upsert = listOf(SyncEntry(local.copy(name = "changed", usageCount = 0L), 7L)),
                     deleteIds = emptyList(),
                     removals = emptyList(),
+                    renames = emptyMap(),
                 ),
             )
             val actual = otpDb.getAll().single().usageCount
@@ -196,6 +198,7 @@ class SqliteOtpSyncDbTest {
                     upsert = emptyList(),
                     deleteIds = listOf("gone"),
                     removals = listOf(SyncRemoval("gone", 11L)),
+                    renames = emptyMap(),
                 ),
             )
             val actual = sut.snapshot()
@@ -229,6 +232,7 @@ class SqliteOtpSyncDbTest {
                     upsert = listOf(SyncEntry(entry, 20L)),
                     deleteIds = emptyList(),
                     removals = emptyList(),
+                    renames = emptyMap(),
                 ),
             )
             val actual = sut.snapshot()
