@@ -7,7 +7,6 @@ import by.overpas.mauth.core.sync.SyncStatusStore
 import by.overpas.mauth.feature.sync.di.GoogleDriveSyncAppDependencies
 import com.arkivanov.mvikotlin.core.store.StoreFactory
 import com.arkivanov.mvikotlin.main.store.DefaultStoreFactory
-import dev.zacsweers.metro.Provider
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -27,7 +26,8 @@ class FakeGoogleDriveSyncAppDependencies(
 
     override val syncSwitch: FakeSyncSwitch = FakeSyncSwitch(googleAccountStore, syncStatusStore)
 
-    override val currentTime: () -> Instant = Provider { Instant.fromEpochSeconds(NOW_SECONDS) }
+    override val currentInstant: Instant
+        get() = Instant.fromEpochSeconds(NOW_SECONDS)
 
     companion object {
 

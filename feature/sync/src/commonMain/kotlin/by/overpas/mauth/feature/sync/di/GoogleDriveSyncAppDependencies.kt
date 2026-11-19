@@ -31,5 +31,5 @@ interface GoogleDriveSyncAppDependencies {
 
     val syncCopyDeleter: SyncCopyDeleter
 
-    val currentTime: () -> Instant
+    val currentInstant: Instant
 }
