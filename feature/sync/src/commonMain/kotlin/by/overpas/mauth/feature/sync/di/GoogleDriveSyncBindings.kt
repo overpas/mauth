@@ -15,6 +15,7 @@ import by.overpas.mauth.feature.sync.toggle.handlers.OnDeleteConfirmClickHandler
 import by.overpas.mauth.feature.sync.toggle.handlers.OnDeleteCopyClickHandler
 import by.overpas.mauth.feature.sync.toggle.handlers.OnDismissHandler
 import by.overpas.mauth.feature.sync.toggle.handlers.OnKeepCopyClickHandler
+import by.overpas.mauth.feature.sync.toggle.handlers.OnResumeHandler
 import by.overpas.mauth.feature.sync.toggle.handlers.OnSignInAgainClickHandler
 import by.overpas.mauth.feature.sync.toggle.handlers.OnSignInResultHandler
 import by.overpas.mauth.feature.sync.toggle.handlers.OnSwitchClickHandler
@@ -72,6 +73,11 @@ internal interface GoogleDriveSyncBindings {
     @IntoMap
     @ClassKey(Intent.OnDismiss::class)
     val OnDismissHandler.bind: ToggleIntentHandler
+
+    @Binds
+    @IntoMap
+    @ClassKey(Intent.OnResume::class)
+    val OnResumeHandler.bind: ToggleIntentHandler
 
     @Binds
     @IntoMap

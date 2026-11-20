@@ -35,12 +35,15 @@ import by.overpas.mauth.feature.sync.FakeGoogleDriveSyncNavigator
 import by.overpas.mauth.feature.sync.FakeGoogleDriveSyncRootDependencies
 import by.overpas.mauth.feature.sync.FakeGoogleSignIn
 import by.overpas.mauth.feature.sync.FakeSyncCopyDeleter
+import by.overpas.mauth.feature.sync.FakeSyncRunner
 import by.overpas.mauth.feature.sync.FakeSyncStatusStore
 import by.overpas.mauth.feature.sync.GoogleDriveSyncScreenFactory
 import by.overpas.mauth.feature.sync.di.GoogleDriveSyncGraph
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.lifecycle.Lifecycle
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
+import com.arkivanov.essenty.lifecycle.pause
+import com.arkivanov.essenty.lifecycle.resume
 import com.atiurin.ultron.core.compose.runUltronUiTest
 import dev.zacsweers.metro.createGraphFactory
 import org.jetbrains.compose.resources.getPluralString
@@ -57,7 +60,7 @@ class GoogleDriveSyncUiTest : ComposeUiTestBase() {
     private val now = Instant.fromEpochSeconds(FakeGoogleDriveSyncAppDependencies.NOW_SECONDS)
     private val email = "me@example.com"
     private val componentContext = DefaultComponentContext(
-        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+        LifecycleRegistry(initialState = Lifecycle.State.RESUMED),
     )
 
     @Test
@@ -189,6 +192,66 @@ class GoogleDriveSyncUiTest : ComposeUiTestBase() {
 
             with(GoogleDriveSyncPage) {
                 setContent(screen)
+
+                assertStatusEquals(
+                    getString(
+                        Res.string.sync_status_last_sync,
+                        getString(Res.string.sync_time_just_now),
+                    ),
+                )
+            }
+        }
+
+    @Test
+    fun theFirstSyncAfterTurningOnShowsLastSyncJustNow() =
+        runUltronUiTest {
+            val statusStore = FakeSyncStatusStore()
+            val graph = createGraphFactory<GoogleDriveSyncGraph.Factory>()
+                .create(
+                    dependencies = FakeGoogleDriveSyncAppDependencies(
+                        syncStatusStore = statusStore,
+                        syncRunner = FakeSyncRunner(sync = { statusStore.recordSuccess(now) }),
+                    ),
+                    rootDependencies = FakeGoogleDriveSyncRootDependencies(),
+                )
+            val screen = GoogleDriveSyncScreenFactory(graph).create(componentContext)
+
+            with(GoogleDriveSyncPage) {
+                setContent(screen)
+
+                clickSwitch()
+
+                assertStatusEquals(
+                    getString(
+                        Res.string.sync_status_last_sync,
+                        getString(Res.string.sync_time_just_now),
+                    ),
+                )
+            }
+        }
+
+    @Test
+    fun aSyncThatEndsWhileTheScreenIsHiddenShowsWhenTheScreenReturns() =
+        runUltronUiTest {
+            val lifecycle = LifecycleRegistry(initialState = Lifecycle.State.RESUMED)
+            val statusStore = FakeSyncStatusStore()
+            val graph = createGraphFactory<GoogleDriveSyncGraph.Factory>()
+                .create(
+                    dependencies = FakeGoogleDriveSyncAppDependencies(
+                        googleAccountStore = FakeGoogleAccountStore(email),
+                        syncStatusStore = statusStore,
+                    ),
+                    rootDependencies = FakeGoogleDriveSyncRootDependencies(),
+                )
+            val screen = GoogleDriveSyncScreenFactory(graph)
+                .create(DefaultComponentContext(lifecycle))
+
+            with(GoogleDriveSyncPage) {
+                setContent(screen)
+
+                lifecycle.pause()
+                statusStore.current = SyncStatus(lastSync = now, error = null)
+                lifecycle.resume()
 
                 assertStatusEquals(
                     getString(

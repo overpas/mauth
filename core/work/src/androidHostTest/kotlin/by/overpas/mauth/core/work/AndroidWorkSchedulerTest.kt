@@ -8,7 +8,6 @@ import androidx.work.NetworkType
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.testing.WorkManagerTestInitHelper
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -32,10 +31,10 @@ class AndroidWorkSchedulerTest {
     }
 
     @Test
-    fun aWorkThatTurnsOnIsEnqueuedAsUniquePeriodicWorkWithANetworkConstraint() {
+    fun aWorkThatIsOnAtStartIsEnqueuedAsUniquePeriodicWorkWithANetworkConstraint() {
         val sut = AndroidWorkScheduler(
             workManager = workManager,
-            works = setOf(FakeBackgroundWork("work", flowOf(false, true))),
+            works = setOf(FakeBackgroundWork("work", isTurnedOn = true)),
             processLifecycle = owner.lifecycle,
             dispatcher = dispatcher,
         )
@@ -49,33 +48,17 @@ class AndroidWorkSchedulerTest {
     }
 
     @Test
-    fun aWorkThatTurnsOnIsEnqueuedToRunOnceAtOnce() {
+    fun aWorkThatIsOffAtStartIsNotEnqueued() {
         val sut = AndroidWorkScheduler(
             workManager = workManager,
-            works = setOf(FakeBackgroundWork("work", flowOf(false, true))),
-            processLifecycle = owner.lifecycle,
-            dispatcher = dispatcher,
-        )
-        val expected = 1
-
-        sut.start()
-        val actual = workManager.getWorkInfosForUniqueWork("work.now").get().size
-
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun aWorkThatIsOnAtStartIsNotRunAtOnce() {
-        val sut = AndroidWorkScheduler(
-            workManager = workManager,
-            works = setOf(FakeBackgroundWork("work", flowOf(true))),
+            works = setOf(FakeBackgroundWork("work", isTurnedOn = false)),
             processLifecycle = owner.lifecycle,
             dispatcher = dispatcher,
         )
         val expected = 0
 
         sut.start()
-        val actual = workManager.getWorkInfosForUniqueWork("work.now").get().size
+        val actual = workManager.getWorkInfosForUniqueWork("work").get().size
 
         assertEquals(expected, actual)
     }
@@ -84,7 +67,7 @@ class AndroidWorkSchedulerTest {
     fun goingToTheBackgroundEnqueuesUniqueOneTimeWork() {
         val sut = AndroidWorkScheduler(
             workManager = workManager,
-            works = setOf(FakeBackgroundWork("work", flowOf(true))),
+            works = setOf(FakeBackgroundWork("work", isTurnedOn = true)),
             processLifecycle = owner.lifecycle,
             dispatcher = dispatcher,
         )
@@ -104,7 +87,7 @@ class AndroidWorkSchedulerTest {
     fun goingToTheBackgroundDoesNotEnqueueAWorkThatIsOff() {
         val sut = AndroidWorkScheduler(
             workManager = workManager,
-            works = setOf(FakeBackgroundWork("work", flowOf(false))),
+            works = setOf(FakeBackgroundWork("work", isTurnedOn = false)),
             processLifecycle = owner.lifecycle,
             dispatcher = dispatcher,
         )
@@ -119,16 +102,20 @@ class AndroidWorkSchedulerTest {
     }
 
     @Test
-    fun aWorkThatTurnsOffIsCancelled() {
+    fun aWorkThatIsOffWhenTheAppGoesToTheBackgroundIsCancelled() {
+        val work = FakeBackgroundWork("work", isTurnedOn = true)
         val sut = AndroidWorkScheduler(
             workManager = workManager,
-            works = setOf(FakeBackgroundWork("work", flowOf(true, false))),
+            works = setOf(work),
             processLifecycle = owner.lifecycle,
             dispatcher = dispatcher,
         )
         val expected = WorkInfo.State.CANCELLED
 
         sut.start()
+        work.isTurnedOn = false
+        owner.handle(Lifecycle.Event.ON_START)
+        owner.handle(Lifecycle.Event.ON_STOP)
         val actual = workManager.getWorkInfosForUniqueWork("work").get().single().state
 
         assertEquals(expected, actual)

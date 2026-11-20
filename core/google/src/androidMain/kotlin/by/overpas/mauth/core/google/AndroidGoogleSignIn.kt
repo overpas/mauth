@@ -4,7 +4,6 @@ import android.content.Context
 import by.overpas.mauth.core.google.oauth.GoogleTokenApi
 import by.overpas.mauth.core.google.oauth.TokenResponse
 import com.google.android.gms.auth.api.identity.Identity
-import kotlinx.coroutines.flow.first
 
 internal class AndroidGoogleSignIn(
     private val context: Context,
@@ -22,7 +21,7 @@ internal class AndroidGoogleSignIn(
 
     override suspend fun accessToken(): Result<String> =
         Identity.getAuthorizationClient(context)
-            .authorize(authorizationRequest(accountStore.email.first()))
+            .authorize(authorizationRequest(accountStore.email()))
             .await()
             .toAccessToken()
 

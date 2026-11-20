@@ -3,7 +3,6 @@ package by.overpas.mauth.core.work
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import platform.Foundation.NSNotificationCenter
 import platform.Foundation.NSOperationQueue
@@ -21,8 +20,8 @@ internal class IosWorkScheduler(
         val scope = CoroutineScope(SupervisorJob() + dispatcher)
         works.forEach { work ->
             tasks.register(work.id) { task ->
-                tasks.submit(work.id)
                 val job = scope.launch {
+                    schedule(work)
                     task.setTaskCompletedWithSuccess(work.run().isSuccess)
                 }
                 task.expirationHandler = {
@@ -30,20 +29,7 @@ internal class IosWorkScheduler(
                     task.setTaskCompletedWithSuccess(false)
                 }
             }
-            scope.launch {
-                work.enabled
-                    .toWorkStates(runsAtStart = false)
-                    .collect { state ->
-                        if (state.isOn) {
-                            tasks.submit(work.id)
-                        } else {
-                            tasks.cancel(work.id)
-                        }
-                        if (state.isDue) {
-                            work.run()
-                        }
-                    }
-            }
+            scope.launch { schedule(work) }
         }
         NSNotificationCenter.defaultCenter.addObserverForName(
             name = UIApplicationDidEnterBackgroundNotification,
@@ -52,10 +38,19 @@ internal class IosWorkScheduler(
         ) {
             val application = UIApplication.sharedApplication
             val job = scope.launch {
-                works.filter { work -> work.enabled.first() }.forEach { work -> work.run() }
+                works.filter { work -> schedule(work) }.forEach { work -> work.run() }
             }
             val identifier = application.beginBackgroundTaskWithExpirationHandler { job.cancel() }
             job.invokeOnCompletion { application.endBackgroundTask(identifier) }
         }
     }
+
+    private suspend fun schedule(work: BackgroundWork): Boolean =
+        work.isOn().also { isOn ->
+            if (isOn) {
+                tasks.submit(work.id)
+            } else {
+                tasks.cancel(work.id)
+            }
+        }
 }

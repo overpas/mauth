@@ -3,7 +3,6 @@ package by.overpas.mauth.core.work
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 
 internal class JvmWorkScheduler(
@@ -15,10 +14,9 @@ internal class JvmWorkScheduler(
         val scope = CoroutineScope(SupervisorJob() + dispatcher)
         works.forEach { work ->
             scope.launch {
-                work.enabled
-                    .toWorkStates(runsAtStart = true)
-                    .filter { it.isDue }
-                    .collect { work.run() }
+                if (work.isOn()) {
+                    work.run()
+                }
             }
         }
     }

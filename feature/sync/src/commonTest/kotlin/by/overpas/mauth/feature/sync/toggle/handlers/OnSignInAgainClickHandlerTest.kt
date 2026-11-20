@@ -6,13 +6,13 @@ import by.overpas.mauth.feature.sync.FakeGoogleSignIn
 import by.overpas.mauth.feature.sync.FakeSyncStatusStore
 import by.overpas.mauth.feature.sync.FakeSyncSwitch
 import by.overpas.mauth.feature.sync.SignInRequest
-import by.overpas.mauth.feature.sync.toggle.SignInCompletion
 import by.overpas.mauth.feature.sync.toggle.SignInStarter
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Action
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Intent
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Label
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Message
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.State
+import by.overpas.mauth.feature.sync.toggle.signInCompletion
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -32,7 +32,7 @@ class OnSignInAgainClickHandlerTest {
         runTest(testDispatcher) {
             val signIn = FakeGoogleSignIn()
             val syncSwitch = FakeSyncSwitch(FakeGoogleAccountStore(), FakeSyncStatusStore())
-            val sut = OnSignInAgainClickHandler(SignInStarter(signIn, SignInCompletion(syncSwitch)))
+            val sut = OnSignInAgainClickHandler(SignInStarter(signIn, signInCompletion(syncSwitch)))
             val expected = listOf<String?>("me@example.com")
 
             with(scope) { sut.runWith(Intent.OnSignInAgainClick) }
@@ -47,7 +47,7 @@ class OnSignInAgainClickHandlerTest {
         runTest(testDispatcher) {
             val signIn = FakeGoogleSignIn(isLauncherRequired = true)
             val syncSwitch = FakeSyncSwitch(FakeGoogleAccountStore(), FakeSyncStatusStore())
-            val sut = OnSignInAgainClickHandler(SignInStarter(signIn, SignInCompletion(syncSwitch)))
+            val sut = OnSignInAgainClickHandler(SignInStarter(signIn, signInCompletion(syncSwitch)))
             val expected = Message.SignInRequested(SignInRequest(loginHint = "me@example.com"))
 
             with(scope) { sut.runWith(Intent.OnSignInAgainClick) }

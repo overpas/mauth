@@ -18,11 +18,11 @@ internal class SyncRun(
     private val statusStore: SyncStatusStore,
     private val syncSwitch: SyncSwitch,
     private val currentTime: () -> Instant,
-) {
+) : SyncRunner {
 
     private val mutex = Mutex()
 
-    suspend fun run(): Result<Unit> =
+    override suspend fun run(): Result<Unit> =
         mutex.withLock {
             if (syncSwitch.isOn()) {
                 attempts(MAX_ATTEMPTS).also { result ->

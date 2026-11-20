@@ -15,7 +15,7 @@ configs with a child builder in the app shell.
   Darwin, Java engines). Failures: `NetworkException.NoConnection`, `Timeout`, `Http(status, body)`.
 - `:core:serialization`: `JsonCodec` with `encode`/`decode` and `inline reified` extensions, bound
   over one `Json { ignoreUnknownKeys = true }`.
-- `:core:work`: `BackgroundWork` (`id`, `isOn: Flow<Boolean>`, `run(): Result<Unit>`),
+- `:core:work`: `BackgroundWork` (`id`, `isOn(): Boolean`, `run(): Result<Unit>`),
   `WorkScheduler.start()`, and one scheduler per platform. No project dependencies.
 - `:core:google`: sign-in per platform (ADR 0028), the account store (e-mail), token storage, and a
   Drive API for the app data folder: find, download, upload (create or update), delete, and read
@@ -55,7 +55,7 @@ configs with a child builder in the app shell.
   through a `WorkerFactory`; `ProcessLifecycleOwner` for the background run; network constraint.
 - iOS: `BGTaskScheduler` registration and an `Info.plist` identifier; `beginBackgroundTask` for the
   background run. The app delegate starts the scheduler at launch.
-- Desktop: `main` starts the scheduler; the first `on` runs the work.
+- Desktop: `main` starts the scheduler; a work that is on at start runs once.
 
 ### UI and navigation
 
@@ -63,9 +63,10 @@ configs with a child builder in the app shell.
   `openGoogleDriveSync()`.
 - Root: config `GoogleDriveSync` with a child builder; back pops.
 - `:feature:sync` store: intents for the switch, the two sheets, "Sign in again" and back; state
-  from the account store and the sync status store. Turning on only signs in and stores the account;
-  the scheduler then runs the work. Turning off clears the account and, for "Delete", deletes the
-  copy first.
+  read from the account store and the sync status store when the screen resumes and after each
+  action. Turning on signs in, stores the account, shows the switch on, then runs the first sync
+  and reads the state again. Turning off clears the account and, for "Delete", deletes the copy
+  first.
 
 ### Libraries
 
@@ -79,7 +80,7 @@ Ktor client (core, OkHttp, Darwin, Java), `androidx.work:work-runtime`,
 - [0027. Ktor network client with kotlin.Result](../../decisions/0027-ktor-network-client.md)
 - [0028. Google sign-in per platform](../../decisions/0028-google-sign-in-per-platform.md)
 - [0029. Desktop keeps the Google token in the OS keychain](../../decisions/0029-desktop-token-in-os-keychain.md)
-- [0030. Background work reacts to the state of the work](../../decisions/0030-reactive-background-work.md)
+- [0030. Background work reads its state at the scheduler events](../../decisions/0030-background-work-reads-its-state.md)
 - [0031. JSON copy format and a serialization module](../../decisions/0031-json-codec-module.md)
 - [0032. Google client ids from local.properties](../../decisions/0032-google-client-ids-from-local-properties.md)
 - [0033. Change timestamps and removal records for sync](../../decisions/0033-account-change-timestamps.md)

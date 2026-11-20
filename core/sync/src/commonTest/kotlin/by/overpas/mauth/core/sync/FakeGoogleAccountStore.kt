@@ -1,19 +1,17 @@
 package by.overpas.mauth.core.sync
 
 import by.overpas.mauth.core.google.GoogleAccountStore
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 
-internal class FakeGoogleAccountStore(initial: String? = null) : GoogleAccountStore {
+internal class FakeGoogleAccountStore(private var saved: String? = null) : GoogleAccountStore {
 
-    override val email: Flow<String?>
-        field = MutableStateFlow(initial)
+    override suspend fun email(): String? =
+        saved
 
     override suspend fun save(email: String) {
-        this.email.value = email
+        saved = email
     }
 
     override suspend fun clear() {
-        email.value = null
+        saved = null
     }
 }

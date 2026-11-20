@@ -1,7 +1,6 @@
 package by.overpas.mauth.core.sync
 
 import com.russhwolf.settings.MapSettings
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -18,7 +17,7 @@ internal class SettingsSyncStatusStoreTest {
             val sut = settingsSyncStatusStore(settings)
             val expected = SyncStatus(lastSync = null, error = null)
 
-            val actual = sut.status.first()
+            val actual = sut.read()
 
             assertEquals(expected, actual)
         }
@@ -30,7 +29,7 @@ internal class SettingsSyncStatusStoreTest {
             val expected = SyncStatus(lastSync = time, error = null)
 
             sut.recordSuccess(time)
-            val actual = settingsSyncStatusStore(settings).status.first()
+            val actual = settingsSyncStatusStore(settings).read()
 
             assertEquals(expected, actual)
         }
@@ -43,7 +42,7 @@ internal class SettingsSyncStatusStoreTest {
             val expected = SyncStatus(lastSync = time, error = SyncError.StorageFull)
 
             sut.recordError(SyncError.StorageFull)
-            val actual = sut.status.first() to settingsSyncStatusStore(settings).status.first()
+            val actual = sut.read() to settingsSyncStatusStore(settings).read()
 
             assertEquals(expected to expected, actual)
         }
@@ -56,7 +55,7 @@ internal class SettingsSyncStatusStoreTest {
             val expected = SyncStatus(lastSync = time, error = null)
 
             sut.recordSuccess(time)
-            val actual = sut.status.first()
+            val actual = sut.read()
 
             assertEquals(expected, actual)
         }
@@ -70,7 +69,7 @@ internal class SettingsSyncStatusStoreTest {
             val expected = SyncStatus(lastSync = null, error = null)
 
             sut.clear()
-            val actual = settingsSyncStatusStore(settings).status.first()
+            val actual = settingsSyncStatusStore(settings).read()
 
             assertEquals(expected, actual)
         }

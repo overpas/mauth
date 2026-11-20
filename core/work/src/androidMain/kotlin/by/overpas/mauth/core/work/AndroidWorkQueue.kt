@@ -18,9 +18,9 @@ internal class AndroidWorkQueue(private val workManager: WorkManager) {
 
     fun apply(
         id: String,
-        state: WorkState,
+        isOn: Boolean,
     ) {
-        if (state.isOn) {
+        if (isOn) {
             workManager.enqueueUniquePeriodicWork(
                 uniqueWorkName = id,
                 existingPeriodicWorkPolicy = ExistingPeriodicWorkPolicy.KEEP,
@@ -29,26 +29,15 @@ internal class AndroidWorkQueue(private val workManager: WorkManager) {
                     .setInputData(workDataOf(WORK_ID_KEY to id))
                     .build(),
             )
-            if (state.isDue) {
-                enqueueOnce(name = "$id$NOW_SUFFIX", id = id)
-            }
         } else {
             workManager.cancelUniqueWork(id)
-            workManager.cancelUniqueWork("$id$NOW_SUFFIX")
             workManager.cancelUniqueWork("$id$BACKGROUND_SUFFIX")
         }
     }
 
     fun runInBackground(id: String) {
-        enqueueOnce(name = "$id$BACKGROUND_SUFFIX", id = id)
-    }
-
-    private fun enqueueOnce(
-        name: String,
-        id: String,
-    ) {
         workManager.enqueueUniqueWork(
-            uniqueWorkName = name,
+            uniqueWorkName = "$id$BACKGROUND_SUFFIX",
             existingWorkPolicy = ExistingWorkPolicy.KEEP,
             request = OneTimeWorkRequestBuilder<WorkRunner>()
                 .setConstraints(constraints)
@@ -59,7 +48,6 @@ internal class AndroidWorkQueue(private val workManager: WorkManager) {
 
     private companion object {
 
-        const val NOW_SUFFIX = ".now"
         const val BACKGROUND_SUFFIX = ".background"
     }
 }

@@ -27,7 +27,7 @@ internal class OnSignInResultHandler(
                 onSuccess = { token -> signIn.finish(token) },
                 onFailure = { failure -> Result.failure(failure) },
             )
-            safeDispatch(completion.complete(email))
+            completion.complete(email) { message -> safeDispatch(message) }
         }
     }
 }

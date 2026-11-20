@@ -1,14 +1,15 @@
 package by.overpas.mauth.core.work
 
-import kotlinx.coroutines.flow.Flow
-
 internal class FakeBackgroundWork(
     override val id: String,
-    override val enabled: Flow<Boolean>,
+    var isTurnedOn: Boolean,
 ) : BackgroundWork {
 
     var runCount = 0
         private set
+
+    override suspend fun isOn(): Boolean =
+        isTurnedOn
 
     override suspend fun run(): Result<Unit> {
         runCount++

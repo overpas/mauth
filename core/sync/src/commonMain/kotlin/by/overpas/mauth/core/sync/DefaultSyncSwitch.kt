@@ -2,7 +2,6 @@ package by.overpas.mauth.core.sync
 
 import by.overpas.mauth.core.google.GoogleAccountStore
 import by.overpas.mauth.core.google.GoogleSignIn
-import kotlinx.coroutines.flow.first
 
 internal class DefaultSyncSwitch(
     private val accountStore: GoogleAccountStore,
@@ -11,7 +10,7 @@ internal class DefaultSyncSwitch(
 ) : SyncSwitch {
 
     override suspend fun isOn(): Boolean =
-        accountStore.email.first() != null
+        accountStore.email() != null
 
     override suspend fun turnOn(email: String) {
         statusStore.clear()

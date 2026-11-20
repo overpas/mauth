@@ -3,6 +3,7 @@ package by.overpas.mauth.feature.sync
 import by.overpas.mauth.core.google.GoogleAccountStore
 import by.overpas.mauth.core.google.GoogleSignIn
 import by.overpas.mauth.core.sync.SyncCopyDeleter
+import by.overpas.mauth.core.sync.SyncRunner
 import by.overpas.mauth.core.sync.SyncStatusStore
 import by.overpas.mauth.feature.sync.di.GoogleDriveSyncAppDependencies
 import com.arkivanov.mvikotlin.core.store.StoreFactory
@@ -18,9 +19,12 @@ class FakeGoogleDriveSyncAppDependencies(
     override val googleAccountStore: GoogleAccountStore = FakeGoogleAccountStore(),
     override val syncStatusStore: SyncStatusStore = FakeSyncStatusStore(),
     override val syncCopyDeleter: SyncCopyDeleter = FakeSyncCopyDeleter(),
-    override val mainDispatcher: CoroutineDispatcher = UnconfinedTestDispatcher(),
-    override val computationDispatcher: CoroutineDispatcher = UnconfinedTestDispatcher(),
+    override val syncRunner: SyncRunner = FakeSyncRunner(),
 ) : GoogleDriveSyncAppDependencies {
+
+    override val mainDispatcher: CoroutineDispatcher = UnconfinedTestDispatcher()
+
+    override val computationDispatcher: CoroutineDispatcher = UnconfinedTestDispatcher()
 
     override val storeFactory: StoreFactory = DefaultStoreFactory()
 

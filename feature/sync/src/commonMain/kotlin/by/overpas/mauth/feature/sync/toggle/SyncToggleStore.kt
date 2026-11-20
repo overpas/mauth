@@ -43,6 +43,8 @@ internal object SyncToggleStore {
         data object OnDeleteConfirmClick : Intent
 
         data object OnDismiss : Intent
+
+        data object OnResume : Intent
     }
 
     internal sealed interface Action {

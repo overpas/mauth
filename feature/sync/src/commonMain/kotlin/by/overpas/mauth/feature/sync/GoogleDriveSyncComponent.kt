@@ -8,6 +8,7 @@ import by.overpas.mauth.feature.sync.toggle.SyncToggleStoreFactory
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.essenty.backhandler.BackCallback
 import com.arkivanov.essenty.lifecycle.doOnCreate
+import com.arkivanov.essenty.lifecycle.doOnResume
 import com.arkivanov.mvikotlin.core.instancekeeper.getStore
 import com.arkivanov.mvikotlin.extensions.coroutines.labels
 import com.arkivanov.mvikotlin.extensions.coroutines.stateFlow
@@ -75,6 +76,9 @@ internal class DefaultGoogleDriveSyncComponent(
 
     init {
         backHandler.register(backCallback)
+        lifecycle.doOnResume {
+            store.accept(SyncToggleStore.Intent.OnResume)
+        }
         lifecycle.doOnCreate {
             store.labels
                 .onEach(::handleLabel)

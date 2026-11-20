@@ -12,7 +12,6 @@ import by.overpas.mauth.core.otp.Secret
 import by.overpas.mauth.core.otp.TotpConfig
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
@@ -85,7 +84,7 @@ internal class SyncRunTest {
             val actual = listOf(
                 drive.created.size,
                 """"id":"local"""" in drive.created.single(),
-                status.status.first().lastSync,
+                status.read().lastSync,
             )
 
             assertEquals(expected, actual)
@@ -131,7 +130,7 @@ internal class SyncRunTest {
             val runs = List(2) { launch(start = CoroutineStart.UNDISPATCHED) { sut.run() } }
             gate.complete(Unit)
             runs.joinAll()
-            val actual = listOf(drive.created.size, drive.updated.size, status.status.first().error)
+            val actual = listOf(drive.created.size, drive.updated.size, status.read().error)
 
             assertEquals(expected, actual)
         }
@@ -200,7 +199,7 @@ internal class SyncRunTest {
             sut.run()
             val actual = listOf(
                 syncSwitch.turnOffCount,
-                status.status.first().error,
+                status.read().error,
                 otpSync.applied,
             )
 
@@ -239,8 +238,8 @@ internal class SyncRunTest {
 
             sut.run()
             val actual = listOf(
-                status.status.first().error,
-                status.status.first().lastSync,
+                status.read().error,
+                status.read().lastSync,
                 otpSync.applied.size + drive.updated.size,
             )
 
@@ -274,7 +273,7 @@ internal class SyncRunTest {
             val expected = SyncStatus(lastSync = before, error = SyncError.NoConnection)
 
             sut.run()
-            val actual = status.status.first()
+            val actual = status.read()
 
             assertEquals(expected, actual)
         }
@@ -305,7 +304,7 @@ internal class SyncRunTest {
             val expected = SyncError.NoAccess
 
             sut.run()
-            val actual = status.status.first().error
+            val actual = status.read().error
 
             assertEquals(expected, actual)
         }
@@ -341,7 +340,7 @@ internal class SyncRunTest {
             val expected = SyncError.StorageFull
 
             sut.run()
-            val actual = status.status.first().error
+            val actual = status.read().error
 
             assertEquals(expected, actual)
         }
@@ -455,7 +454,7 @@ internal class SyncRunTest {
             val expected = listOf(0, now)
 
             sut.run()
-            val actual = listOf(drive.updated.size, status.status.first().lastSync)
+            val actual = listOf(drive.updated.size, status.read().lastSync)
 
             assertEquals(expected, actual)
         }
@@ -493,7 +492,7 @@ internal class SyncRunTest {
             val expected = listOf(2, now)
 
             sut.run()
-            val actual = listOf(drive.downloadCount, status.status.first().lastSync)
+            val actual = listOf(drive.downloadCount, status.read().lastSync)
 
             assertEquals(expected, actual)
         }
@@ -531,7 +530,7 @@ internal class SyncRunTest {
             val expected = listOf(3, now)
 
             sut.run()
-            val actual = listOf(drive.downloadCount, status.status.first().lastSync)
+            val actual = listOf(drive.downloadCount, status.read().lastSync)
 
             assertEquals(expected, actual)
         }
@@ -563,7 +562,7 @@ internal class SyncRunTest {
             val expected = SyncStatus(lastSync = null, error = null)
 
             sut.run()
-            val actual = status.status.first()
+            val actual = status.read()
 
             assertEquals(expected, actual)
         }

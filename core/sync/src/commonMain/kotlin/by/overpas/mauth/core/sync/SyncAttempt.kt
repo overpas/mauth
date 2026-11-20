@@ -5,7 +5,6 @@ import by.overpas.mauth.core.db.SyncSnapshot
 import by.overpas.mauth.core.google.DriveFile
 import by.overpas.mauth.core.kotlinx.result.flatMap
 import dev.zacsweers.metro.Inject
-import kotlinx.coroutines.flow.first
 
 private val EMPTY_SNAPSHOT = SyncSnapshot(entries = emptyList(), removals = emptyList())
 
@@ -19,7 +18,7 @@ internal class SyncAttempt(
 
     suspend fun perform(isFinal: Boolean): Result<AttemptOutcome> =
         copies.find().flatMap { remote ->
-            val hasSynced = statusStore.status.first().lastSync != null
+            val hasSynced = statusStore.read().lastSync != null
             if (remote == null && hasSynced) {
                 Result.failure(SyncFailure(SyncError.CopyDeleted))
             } else {

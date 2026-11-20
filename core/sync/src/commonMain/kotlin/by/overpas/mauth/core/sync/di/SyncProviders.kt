@@ -9,6 +9,7 @@ import by.overpas.mauth.core.sync.DefaultSyncSwitch
 import by.overpas.mauth.core.sync.SettingsSyncStatusStore
 import by.overpas.mauth.core.sync.SyncCopyDeleter
 import by.overpas.mauth.core.sync.SyncRun
+import by.overpas.mauth.core.sync.SyncRunner
 import by.overpas.mauth.core.sync.SyncStatusStore
 import by.overpas.mauth.core.sync.SyncSwitch
 import by.overpas.mauth.core.sync.SyncWork
@@ -42,6 +43,10 @@ object SyncProviders {
         statusStore: SyncStatusStore,
     ): SyncSwitch =
         DefaultSyncSwitch(accountStore = accountStore, signIn = signIn, statusStore = statusStore)
+
+    @Provides
+    internal fun runner(syncRun: SyncRun): SyncRunner =
+        syncRun
 
     @Provides
     @SingleIn(AppScope::class)

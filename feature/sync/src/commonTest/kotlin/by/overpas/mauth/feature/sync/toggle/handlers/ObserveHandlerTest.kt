@@ -1,69 +1,57 @@
 package by.overpas.mauth.feature.sync.toggle.handlers
 
 import by.overpas.mauth.core.arch.mvi.TestSafeCoroutineExecutorScope
-import by.overpas.mauth.core.sync.SyncError
 import by.overpas.mauth.core.sync.SyncStatus
-import by.overpas.mauth.feature.sync.FakeGoogleAccountStore
-import by.overpas.mauth.feature.sync.FakeSyncStatusStore
 import by.overpas.mauth.feature.sync.LastSync
-import by.overpas.mauth.feature.sync.toggle.LastSyncMapper
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Action
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Label
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Message
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.State
+import by.overpas.mauth.feature.sync.toggle.syncStateLoader
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
-import kotlin.test.assertContains
+import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 class ObserveHandlerTest {
 
     private val now = Instant.fromEpochSeconds(1_800_000_000L)
+    private val status = SyncStatus(lastSync = now - 5.minutes, error = null)
 
     @Test
-    fun `the account is observed`() =
+    fun `the time of the last sync is shown again each minute`() =
         runTest {
             val scope = TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
-                stateFlow = MutableStateFlow(State()),
+                stateFlow = MutableStateFlow(State(status = status)),
                 context = backgroundScope.coroutineContext,
             )
-            val sut = ObserveHandler(
-                accountStore = FakeGoogleAccountStore("me@example.com"),
-                statusStore = FakeSyncStatusStore(),
-                lastSyncMapper = LastSyncMapper(),
-                currentTime = { now },
-            )
-            val expected = Message.AccountChanged("me@example.com")
+            val sut = ObserveHandler(syncStateLoader(now = now))
+            val expected = listOf(Message.StatusChanged(status, LastSync.MinutesAgo(5)))
 
             with(scope) { sut.runWith(Action.Observe) }
-            testScheduler.runCurrent()
+            testScheduler.advanceTimeBy(1.minutes + 1.seconds)
             val actual = scope.dispatchedMessages
 
-            assertContains(actual, expected)
+            assertEquals(expected, actual)
         }
 
     @Test
-    fun `the status is observed with the time of the last sync`() =
+    fun `nothing is shown again before a minute passes`() =
         runTest {
             val scope = TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
-                stateFlow = MutableStateFlow(State()),
+                stateFlow = MutableStateFlow(State(status = status)),
                 context = backgroundScope.coroutineContext,
             )
-            val status = SyncStatus(lastSync = now - 5.minutes, error = SyncError.NoConnection)
-            val sut = ObserveHandler(
-                accountStore = FakeGoogleAccountStore(),
-                statusStore = FakeSyncStatusStore(status),
-                lastSyncMapper = LastSyncMapper(),
-                currentTime = { now },
-            )
-            val expected = Message.StatusChanged(status, LastSync.MinutesAgo(5))
+            val sut = ObserveHandler(syncStateLoader(now = now))
+            val expected = emptyList<Message>()
 
             with(scope) { sut.runWith(Action.Observe) }
-            testScheduler.runCurrent()
+            testScheduler.advanceTimeBy(59.seconds)
             val actual = scope.dispatchedMessages
 
-            assertContains(actual, expected)
+            assertEquals(expected, actual)
         }
 }

@@ -6,7 +6,6 @@ import androidx.work.WorkManager
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 internal class AndroidWorkScheduler(
@@ -20,19 +19,20 @@ internal class AndroidWorkScheduler(
 
     override fun start() {
         val scope = CoroutineScope(SupervisorJob() + dispatcher)
-        works.forEach { work ->
-            scope.launch {
-                work.enabled
-                    .toWorkStates(runsAtStart = false)
-                    .collect { state -> queue.apply(work.id, state) }
-            }
+        scope.launch {
+            works.forEach { work -> queue.apply(work.id, work.isOn()) }
         }
         processLifecycle.addObserver(
             LifecycleEventObserver { _, event ->
                 if (event == Lifecycle.Event.ON_STOP) {
                     scope.launch {
-                        works.filter { work -> work.enabled.first() }
-                            .forEach { work -> queue.runInBackground(work.id) }
+                        works.forEach { work ->
+                            val isOn = work.isOn()
+                            queue.apply(work.id, isOn)
+                            if (isOn) {
+                                queue.runInBackground(work.id)
+                            }
+                        }
                     }
                 }
             },

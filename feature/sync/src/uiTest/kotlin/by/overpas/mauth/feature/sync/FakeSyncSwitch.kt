@@ -3,7 +3,6 @@ package by.overpas.mauth.feature.sync
 import by.overpas.mauth.core.google.GoogleAccountStore
 import by.overpas.mauth.core.sync.SyncStatusStore
 import by.overpas.mauth.core.sync.SyncSwitch
-import kotlinx.coroutines.flow.first
 
 class FakeSyncSwitch(
     private val accountStore: GoogleAccountStore,
@@ -14,7 +13,7 @@ class FakeSyncSwitch(
         private set
 
     override suspend fun isOn(): Boolean =
-        accountStore.email.first() != null
+        accountStore.email() != null
 
     override suspend fun turnOn(email: String) {
         statusStore.clear()

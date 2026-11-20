@@ -1,6 +1,5 @@
 package by.overpas.mauth.core.sync
 
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -22,7 +21,7 @@ internal class DefaultSyncSwitchTest {
             val expected = listOf("user@example.com", SyncStatus(null, null), true)
 
             sut.turnOn("user@example.com")
-            val actual = listOf(accountStore.email.first(), statusStore.status.first(), sut.isOn())
+            val actual = listOf(accountStore.email(), statusStore.read(), sut.isOn())
 
             assertEquals(expected, actual)
         }
@@ -43,9 +42,9 @@ internal class DefaultSyncSwitchTest {
 
             sut.turnOff()
             val actual = listOf(
-                accountStore.email.first(),
+                accountStore.email(),
                 signIn.clearCount,
-                statusStore.status.first(),
+                statusStore.read(),
                 sut.isOn(),
             )
 

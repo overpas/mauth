@@ -9,24 +9,28 @@ import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Intent
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Label
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Message
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.State
+import by.overpas.mauth.feature.sync.toggle.syncStateLoader
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
+import kotlin.test.assertContains
 import kotlin.test.assertEquals
 
 class OnKeepCopyClickHandlerTest {
 
     private val testDispatcher = StandardTestDispatcher()
-    private val syncSwitch = FakeSyncSwitch(
-        FakeGoogleAccountStore("me@example.com"),
-        FakeSyncStatusStore(),
-    )
+    private val accountStore = FakeGoogleAccountStore("me@example.com")
+    private val statusStore = FakeSyncStatusStore()
+    private val syncSwitch = FakeSyncSwitch(accountStore, statusStore)
     private val scope = TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
         stateFlow = MutableStateFlow(State(email = "me@example.com")),
         context = testDispatcher,
     )
-    private val sut = OnKeepCopyClickHandler(syncSwitch)
+    private val sut = OnKeepCopyClickHandler(
+        syncSwitch = syncSwitch,
+        loader = syncStateLoader(accountStore, statusStore),
+    )
 
     @Test
     fun `sync turns off`() =
@@ -43,12 +47,24 @@ class OnKeepCopyClickHandlerTest {
     @Test
     fun `the sheet closes`() =
         runTest(testDispatcher) {
-            val expected = listOf(Message.SheetChanged(null))
+            val expected = Message.SheetChanged(null)
 
             with(scope) { sut.runWith(Intent.OnKeepCopyClick) }
             testScheduler.advanceUntilIdle()
             val actual = scope.dispatchedMessages
 
-            assertEquals(expected, actual)
+            assertContains(actual, expected)
+        }
+
+    @Test
+    fun `the switch shows off`() =
+        runTest(testDispatcher) {
+            val expected = Message.AccountChanged(null)
+
+            with(scope) { sut.runWith(Intent.OnKeepCopyClick) }
+            testScheduler.advanceUntilIdle()
+            val actual = scope.dispatchedMessages
+
+            assertContains(actual, expected)
         }
 }

@@ -1,7 +1,6 @@
 package by.overpas.mauth.core.sync
 
 import by.overpas.mauth.core.db.SyncSnapshot
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertFalse
@@ -37,9 +36,9 @@ internal class SyncWorkTest {
                     currentTime = { Instant.fromEpochSeconds(1L) },
                 ),
             )
-            val isEnabled = sut.enabled.first()
+            val isOn = sut.isOn()
 
-            assertTrue(isEnabled)
+            assertTrue(isOn)
         }
 
     @Test
@@ -68,8 +67,8 @@ internal class SyncWorkTest {
                     currentTime = { Instant.fromEpochSeconds(1L) },
                 ),
             )
-            val isEnabled = sut.enabled.first()
+            val isOn = sut.isOn()
 
-            assertFalse(isEnabled)
+            assertFalse(isOn)
         }
 }

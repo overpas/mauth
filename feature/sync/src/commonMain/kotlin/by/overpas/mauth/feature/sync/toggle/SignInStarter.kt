@@ -22,7 +22,7 @@ internal class SignInStarter(
             dispatch(Message.SignInRequested(SignInRequest(loginHint)))
         } else {
             launch {
-                safeDispatch(completion.complete(signIn.begin(loginHint)))
+                completion.complete(signIn.begin(loginHint)) { message -> safeDispatch(message) }
             }
         }
     }

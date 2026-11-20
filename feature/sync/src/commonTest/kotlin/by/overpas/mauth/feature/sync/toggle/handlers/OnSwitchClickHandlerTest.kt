@@ -8,15 +8,14 @@ import by.overpas.mauth.feature.sync.FakeSyncStatusStore
 import by.overpas.mauth.feature.sync.FakeSyncSwitch
 import by.overpas.mauth.feature.sync.SignInRequest
 import by.overpas.mauth.feature.sync.SyncSheet
-import by.overpas.mauth.feature.sync.toggle.SignInCompletion
 import by.overpas.mauth.feature.sync.toggle.SignInStarter
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Action
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Intent
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Label
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Message
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.State
+import by.overpas.mauth.feature.sync.toggle.signInCompletion
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -36,7 +35,7 @@ class OnSwitchClickHandlerTest {
             )
             val syncSwitch = FakeSyncSwitch(accountStore, FakeSyncStatusStore())
             val sut = OnSwitchClickHandler(
-                SignInStarter(FakeGoogleSignIn(), SignInCompletion(syncSwitch)),
+                SignInStarter(FakeGoogleSignIn(), signInCompletion(syncSwitch)),
             )
             val expected = listOf(Message.SheetChanged(SyncSheet.TurnOff))
 
@@ -55,13 +54,13 @@ class OnSwitchClickHandlerTest {
             )
             val syncSwitch = FakeSyncSwitch(accountStore, FakeSyncStatusStore())
             val sut = OnSwitchClickHandler(
-                SignInStarter(FakeGoogleSignIn(), SignInCompletion(syncSwitch)),
+                SignInStarter(FakeGoogleSignIn(), signInCompletion(syncSwitch)),
             )
             val expected = "me@example.com"
 
             with(scope) { sut.runWith(Intent.OnSwitchClick) }
             testScheduler.advanceUntilIdle()
-            val actual = accountStore.email.first()
+            val actual = accountStore.email()
 
             assertEquals(expected, actual)
         }
@@ -78,7 +77,7 @@ class OnSwitchClickHandlerTest {
             val sut = OnSwitchClickHandler(
                 SignInStarter(
                     FakeGoogleSignIn(Result.failure(refusal)),
-                    SignInCompletion(syncSwitch),
+                    signInCompletion(syncSwitch),
                 ),
             )
             val expected = listOf(
@@ -102,7 +101,7 @@ class OnSwitchClickHandlerTest {
             )
             val signIn = FakeGoogleSignIn(isLauncherRequired = true)
             val syncSwitch = FakeSyncSwitch(accountStore, FakeSyncStatusStore())
-            val sut = OnSwitchClickHandler(SignInStarter(signIn, SignInCompletion(syncSwitch)))
+            val sut = OnSwitchClickHandler(SignInStarter(signIn, signInCompletion(syncSwitch)))
             val expected = listOf(
                 Message.AccessRefusedChanged(isRefused = false),
                 Message.SignInRequested(SignInRequest(loginHint = null)),
