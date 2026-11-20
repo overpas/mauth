@@ -1,5 +1,6 @@
 package by.overpas.mauth.core.google.di
 
+import by.overpas.mauth.core.arch.di.IoDispatcher
 import by.overpas.mauth.core.google.DriveApi
 import by.overpas.mauth.core.google.DriveUrls
 import by.overpas.mauth.core.google.GoogleAccountStore
@@ -15,6 +16,7 @@ import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
+import kotlinx.coroutines.CoroutineDispatcher
 
 @BindingContainer
 @ContributesTo(AppScope::class)
@@ -22,8 +24,11 @@ object GoogleProviders {
 
     @Provides
     @SingleIn(AppScope::class)
-    internal fun accountStore(settings: Settings): GoogleAccountStore =
-        SettingsGoogleAccountStore(settings)
+    internal fun accountStore(
+        settings: Lazy<Settings>,
+        @IoDispatcher ioDispatcher: CoroutineDispatcher,
+    ): GoogleAccountStore =
+        SettingsGoogleAccountStore(settings = settings, ioDispatcher = ioDispatcher)
 
     @Provides
     internal fun driveUrls(): DriveUrls =

@@ -7,7 +7,7 @@ import dev.zacsweers.metro.Inject
 @Inject
 internal class SignInCompletion(private val syncSwitch: SyncSwitch) {
 
-    fun complete(result: Result<String>): Message.AccessRefusedChanged {
+    suspend fun complete(result: Result<String>): Message.AccessRefusedChanged {
         result.onSuccess { email -> syncSwitch.turnOn(email) }
         return Message.AccessRefusedChanged(isRefused = result.isFailure)
     }

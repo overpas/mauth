@@ -1,5 +1,6 @@
 package by.overpas.mauth.core.sync.di
 
+import by.overpas.mauth.core.arch.di.IoDispatcher
 import by.overpas.mauth.core.google.GoogleAccountStore
 import by.overpas.mauth.core.google.GoogleSignIn
 import by.overpas.mauth.core.sync.CopyRepository
@@ -19,6 +20,7 @@ import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.IntoSet
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
+import kotlinx.coroutines.CoroutineDispatcher
 
 @BindingContainer
 @ContributesTo(AppScope::class)
@@ -26,8 +28,11 @@ object SyncProviders {
 
     @Provides
     @SingleIn(AppScope::class)
-    internal fun statusStore(settings: Settings): SyncStatusStore =
-        SettingsSyncStatusStore(settings)
+    internal fun statusStore(
+        settings: Lazy<Settings>,
+        @IoDispatcher ioDispatcher: CoroutineDispatcher,
+    ): SyncStatusStore =
+        SettingsSyncStatusStore(settings = settings, ioDispatcher = ioDispatcher)
 
     @Provides
     @SingleIn(AppScope::class)

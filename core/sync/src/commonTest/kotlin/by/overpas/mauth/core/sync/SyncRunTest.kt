@@ -10,9 +10,9 @@ import by.overpas.mauth.core.otp.HashingAlgorithm
 import by.overpas.mauth.core.otp.OtpInfo
 import by.overpas.mauth.core.otp.Secret
 import by.overpas.mauth.core.otp.TotpConfig
-import com.russhwolf.settings.MapSettings
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
@@ -59,7 +59,7 @@ internal class SyncRunTest {
                 saves = listOf(Result.success(file)),
                 versions = listOf(Result.success(file)),
             )
-            val status = SettingsSyncStatusStore(MapSettings())
+            val status = settingsSyncStatusStore()
             val sut = SyncRun(
                 attempt = SyncAttempt(
                     otpSync = FakeOtpSyncDb(snapshot),
@@ -73,10 +73,10 @@ internal class SyncRunTest {
                 ),
                 failures = SyncFailureHandler(
                     statusStore = status,
-                    syncSwitch = FakeSyncSwitch(isOn = true),
+                    syncSwitch = FakeSyncSwitch(isTurnedOn = true),
                 ),
                 statusStore = status,
-                syncSwitch = FakeSyncSwitch(isOn = true),
+                syncSwitch = FakeSyncSwitch(isTurnedOn = true),
                 currentTime = { now },
             )
             val expected = listOf(1, true, now)
@@ -85,7 +85,7 @@ internal class SyncRunTest {
             val actual = listOf(
                 drive.created.size,
                 """"id":"local"""" in drive.created.single(),
-                status.status.value.lastSync,
+                status.status.first().lastSync,
             )
 
             assertEquals(expected, actual)
@@ -100,8 +100,8 @@ internal class SyncRunTest {
                 saves = listOf(Result.success(file)),
                 versions = listOf(Result.success(file)),
             )
-            val status = SettingsSyncStatusStore(MapSettings())
-            val syncSwitch = FakeSyncSwitch(isOn = true)
+            val status = settingsSyncStatusStore()
+            val syncSwitch = FakeSyncSwitch(isTurnedOn = true)
             val sut = SyncRun(
                 attempt = SyncAttempt(
                     otpSync = object : OtpSyncDb {
@@ -131,7 +131,7 @@ internal class SyncRunTest {
             val runs = List(2) { launch(start = CoroutineStart.UNDISPATCHED) { sut.run() } }
             gate.complete(Unit)
             runs.joinAll()
-            val actual = listOf(drive.created.size, drive.updated.size, status.status.value.error)
+            val actual = listOf(drive.created.size, drive.updated.size, status.status.first().error)
 
             assertEquals(expected, actual)
         }
@@ -144,7 +144,7 @@ internal class SyncRunTest {
                 saves = listOf(Result.success(file)),
                 versions = listOf(Result.success(file)),
             )
-            val status = SettingsSyncStatusStore(MapSettings())
+            val status = settingsSyncStatusStore()
             val sut = SyncRun(
                 attempt = SyncAttempt(
                     otpSync = FakeOtpSyncDb(SyncSnapshot(emptyList(), emptyList())),
@@ -158,10 +158,10 @@ internal class SyncRunTest {
                 ),
                 failures = SyncFailureHandler(
                     statusStore = status,
-                    syncSwitch = FakeSyncSwitch(isOn = true),
+                    syncSwitch = FakeSyncSwitch(isTurnedOn = true),
                 ),
                 statusStore = status,
-                syncSwitch = FakeSyncSwitch(isOn = true),
+                syncSwitch = FakeSyncSwitch(isTurnedOn = true),
                 currentTime = { now },
             )
             val expected = listOf(emptyCopy)
@@ -175,9 +175,9 @@ internal class SyncRunTest {
     @Test
     fun `a copy that is gone after a sync turns sync off`() =
         runTest {
-            val status = SettingsSyncStatusStore(MapSettings())
+            val status = settingsSyncStatusStore()
             status.recordSuccess(before)
-            val syncSwitch = FakeSyncSwitch(isOn = true)
+            val syncSwitch = FakeSyncSwitch(isTurnedOn = true)
             val otpSync = FakeOtpSyncDb(snapshot)
             val sut = SyncRun(
                 attempt = SyncAttempt(
@@ -198,7 +198,11 @@ internal class SyncRunTest {
             val expected = listOf(1, SyncError.CopyDeleted, emptyList<SyncChanges>())
 
             sut.run()
-            val actual = listOf(syncSwitch.turnOffCount, status.status.value.error, otpSync.applied)
+            val actual = listOf(
+                syncSwitch.turnOffCount,
+                status.status.first().error,
+                otpSync.applied,
+            )
 
             assertEquals(expected, actual)
         }
@@ -206,7 +210,7 @@ internal class SyncRunTest {
     @Test
     fun `a copy of a newer version stops the sync`() =
         runTest {
-            val status = SettingsSyncStatusStore(MapSettings())
+            val status = settingsSyncStatusStore()
             val otpSync = FakeOtpSyncDb(snapshot)
             val drive = FakeDriveApi(
                 finds = listOf(Result.success(file)),
@@ -225,18 +229,18 @@ internal class SyncRunTest {
                 ),
                 failures = SyncFailureHandler(
                     statusStore = status,
-                    syncSwitch = FakeSyncSwitch(isOn = true),
+                    syncSwitch = FakeSyncSwitch(isTurnedOn = true),
                 ),
                 statusStore = status,
-                syncSwitch = FakeSyncSwitch(isOn = true),
+                syncSwitch = FakeSyncSwitch(isTurnedOn = true),
                 currentTime = { now },
             )
             val expected = listOf<Any?>(SyncError.NewerVersion, null, 0)
 
             sut.run()
             val actual = listOf(
-                status.status.value.error,
-                status.status.value.lastSync,
+                status.status.first().error,
+                status.status.first().lastSync,
                 otpSync.applied.size + drive.updated.size,
             )
 
@@ -246,7 +250,7 @@ internal class SyncRunTest {
     @Test
     fun `no connection keeps the last good sync time`() =
         runTest {
-            val status = SettingsSyncStatusStore(MapSettings())
+            val status = settingsSyncStatusStore()
             status.recordSuccess(before)
             val sut = SyncRun(
                 attempt = SyncAttempt(
@@ -261,16 +265,16 @@ internal class SyncRunTest {
                 ),
                 failures = SyncFailureHandler(
                     statusStore = status,
-                    syncSwitch = FakeSyncSwitch(isOn = true),
+                    syncSwitch = FakeSyncSwitch(isTurnedOn = true),
                 ),
                 statusStore = status,
-                syncSwitch = FakeSyncSwitch(isOn = true),
+                syncSwitch = FakeSyncSwitch(isTurnedOn = true),
                 currentTime = { now },
             )
             val expected = SyncStatus(lastSync = before, error = SyncError.NoConnection)
 
             sut.run()
-            val actual = status.status.value
+            val actual = status.status.first()
 
             assertEquals(expected, actual)
         }
@@ -278,7 +282,7 @@ internal class SyncRunTest {
     @Test
     fun `no access stores the access error`() =
         runTest {
-            val status = SettingsSyncStatusStore(MapSettings())
+            val status = settingsSyncStatusStore()
             val sut = SyncRun(
                 attempt = SyncAttempt(
                     otpSync = FakeOtpSyncDb(snapshot),
@@ -292,16 +296,16 @@ internal class SyncRunTest {
                 ),
                 failures = SyncFailureHandler(
                     statusStore = status,
-                    syncSwitch = FakeSyncSwitch(isOn = true),
+                    syncSwitch = FakeSyncSwitch(isTurnedOn = true),
                 ),
                 statusStore = status,
-                syncSwitch = FakeSyncSwitch(isOn = true),
+                syncSwitch = FakeSyncSwitch(isTurnedOn = true),
                 currentTime = { now },
             )
             val expected = SyncError.NoAccess
 
             sut.run()
-            val actual = status.status.value.error
+            val actual = status.status.first().error
 
             assertEquals(expected, actual)
         }
@@ -309,7 +313,7 @@ internal class SyncRunTest {
     @Test
     fun `a full storage stores the storage error`() =
         runTest {
-            val status = SettingsSyncStatusStore(MapSettings())
+            val status = settingsSyncStatusStore()
             val drive = FakeDriveApi(
                 finds = listOf(Result.success(file)),
                 downloads = listOf(Result.success(emptyCopy)),
@@ -328,16 +332,16 @@ internal class SyncRunTest {
                 ),
                 failures = SyncFailureHandler(
                     statusStore = status,
-                    syncSwitch = FakeSyncSwitch(isOn = true),
+                    syncSwitch = FakeSyncSwitch(isTurnedOn = true),
                 ),
                 statusStore = status,
-                syncSwitch = FakeSyncSwitch(isOn = true),
+                syncSwitch = FakeSyncSwitch(isTurnedOn = true),
                 currentTime = { now },
             )
             val expected = SyncError.StorageFull
 
             sut.run()
-            val actual = status.status.value.error
+            val actual = status.status.first().error
 
             assertEquals(expected, actual)
         }
@@ -346,7 +350,7 @@ internal class SyncRunTest {
     fun `a failed upload leaves the accounts of the device unchanged`() =
         runTest {
             val otpSync = FakeOtpSyncDb(snapshot)
-            val status = SettingsSyncStatusStore(MapSettings())
+            val status = settingsSyncStatusStore()
             val drive = FakeDriveApi(
                 finds = listOf(Result.success(file)),
                 downloads = listOf(Result.success(remoteCopy)),
@@ -365,10 +369,10 @@ internal class SyncRunTest {
                 ),
                 failures = SyncFailureHandler(
                     statusStore = status,
-                    syncSwitch = FakeSyncSwitch(isOn = true),
+                    syncSwitch = FakeSyncSwitch(isTurnedOn = true),
                 ),
                 statusStore = status,
-                syncSwitch = FakeSyncSwitch(isOn = true),
+                syncSwitch = FakeSyncSwitch(isTurnedOn = true),
                 currentTime = { now },
             )
             val expected = emptyList<SyncChanges>()
@@ -383,7 +387,7 @@ internal class SyncRunTest {
     fun `accounts of the copy are applied to the device after the upload`() =
         runTest {
             val otpSync = FakeOtpSyncDb(snapshot)
-            val status = SettingsSyncStatusStore(MapSettings())
+            val status = settingsSyncStatusStore()
             val drive = FakeDriveApi(
                 finds = listOf(Result.success(file)),
                 downloads = listOf(Result.success(remoteCopy)),
@@ -403,10 +407,10 @@ internal class SyncRunTest {
                 ),
                 failures = SyncFailureHandler(
                     statusStore = status,
-                    syncSwitch = FakeSyncSwitch(isOn = true),
+                    syncSwitch = FakeSyncSwitch(isTurnedOn = true),
                 ),
                 statusStore = status,
-                syncSwitch = FakeSyncSwitch(isOn = true),
+                syncSwitch = FakeSyncSwitch(isTurnedOn = true),
                 currentTime = { now },
             )
             val expected = listOf(listOf("remote"), 1)
@@ -424,7 +428,7 @@ internal class SyncRunTest {
     fun `a copy with nothing new is not uploaded`() =
         runTest {
             val otpSync = FakeOtpSyncDb(SyncSnapshot(emptyList(), emptyList()))
-            val status = SettingsSyncStatusStore(MapSettings())
+            val status = settingsSyncStatusStore()
             val drive = FakeDriveApi(
                 finds = listOf(Result.success(file)),
                 downloads = listOf(Result.success(emptyCopy)),
@@ -442,16 +446,16 @@ internal class SyncRunTest {
                 ),
                 failures = SyncFailureHandler(
                     statusStore = status,
-                    syncSwitch = FakeSyncSwitch(isOn = true),
+                    syncSwitch = FakeSyncSwitch(isTurnedOn = true),
                 ),
                 statusStore = status,
-                syncSwitch = FakeSyncSwitch(isOn = true),
+                syncSwitch = FakeSyncSwitch(isTurnedOn = true),
                 currentTime = { now },
             )
             val expected = listOf(0, now)
 
             sut.run()
-            val actual = listOf(drive.updated.size, status.status.value.lastSync)
+            val actual = listOf(drive.updated.size, status.status.first().lastSync)
 
             assertEquals(expected, actual)
         }
@@ -459,7 +463,7 @@ internal class SyncRunTest {
     @Test
     fun `another writer after the upload makes the run merge again`() =
         runTest {
-            val status = SettingsSyncStatusStore(MapSettings())
+            val status = settingsSyncStatusStore()
             val newer = DriveFile(id = "file", version = "3")
             val drive = FakeDriveApi(
                 finds = listOf(Result.success(file), Result.success(newer)),
@@ -480,16 +484,16 @@ internal class SyncRunTest {
                 ),
                 failures = SyncFailureHandler(
                     statusStore = status,
-                    syncSwitch = FakeSyncSwitch(isOn = true),
+                    syncSwitch = FakeSyncSwitch(isTurnedOn = true),
                 ),
                 statusStore = status,
-                syncSwitch = FakeSyncSwitch(isOn = true),
+                syncSwitch = FakeSyncSwitch(isTurnedOn = true),
                 currentTime = { now },
             )
             val expected = listOf(2, now)
 
             sut.run()
-            val actual = listOf(drive.downloadCount, status.status.value.lastSync)
+            val actual = listOf(drive.downloadCount, status.status.first().lastSync)
 
             assertEquals(expected, actual)
         }
@@ -497,7 +501,7 @@ internal class SyncRunTest {
     @Test
     fun `the run merges at most three times`() =
         runTest {
-            val status = SettingsSyncStatusStore(MapSettings())
+            val status = settingsSyncStatusStore()
             val newer = DriveFile(id = "file", version = "9")
             val drive = FakeDriveApi(
                 finds = List(3) { Result.success(file) },
@@ -518,16 +522,16 @@ internal class SyncRunTest {
                 ),
                 failures = SyncFailureHandler(
                     statusStore = status,
-                    syncSwitch = FakeSyncSwitch(isOn = true),
+                    syncSwitch = FakeSyncSwitch(isTurnedOn = true),
                 ),
                 statusStore = status,
-                syncSwitch = FakeSyncSwitch(isOn = true),
+                syncSwitch = FakeSyncSwitch(isTurnedOn = true),
                 currentTime = { now },
             )
             val expected = listOf(3, now)
 
             sut.run()
-            val actual = listOf(drive.downloadCount, status.status.value.lastSync)
+            val actual = listOf(drive.downloadCount, status.status.first().lastSync)
 
             assertEquals(expected, actual)
         }
@@ -535,7 +539,7 @@ internal class SyncRunTest {
     @Test
     fun `a run with no signed in account does nothing`() =
         runTest {
-            val status = SettingsSyncStatusStore(MapSettings())
+            val status = settingsSyncStatusStore()
             val drive = FakeDriveApi()
             val sut = SyncRun(
                 attempt = SyncAttempt(
@@ -550,16 +554,16 @@ internal class SyncRunTest {
                 ),
                 failures = SyncFailureHandler(
                     statusStore = status,
-                    syncSwitch = FakeSyncSwitch(isOn = false),
+                    syncSwitch = FakeSyncSwitch(isTurnedOn = false),
                 ),
                 statusStore = status,
-                syncSwitch = FakeSyncSwitch(isOn = false),
+                syncSwitch = FakeSyncSwitch(isTurnedOn = false),
                 currentTime = { now },
             )
             val expected = SyncStatus(lastSync = null, error = null)
 
             sut.run()
-            val actual = status.status.value
+            val actual = status.status.first()
 
             assertEquals(expected, actual)
         }

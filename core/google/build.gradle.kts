@@ -75,6 +75,7 @@ kotlin {
             kotlin.srcDir(generateGoogleClientConfig.flatMap { it.outputDirectory })
 
             dependencies {
+                implementation(projects.core.arch)
                 implementation(projects.core.kotlinx)
                 implementation(projects.core.network)
                 implementation(projects.core.serialization)
@@ -94,8 +95,6 @@ kotlin {
             implementation(libs.kotlinx.coroutines.test)
         }
         jvmMain.dependencies {
-            implementation(projects.core.arch)
-
             implementation(libs.java.keyring)
         }
         jvmTest.dependencies {

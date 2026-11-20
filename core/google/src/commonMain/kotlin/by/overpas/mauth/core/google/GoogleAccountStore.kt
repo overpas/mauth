@@ -1,12 +1,12 @@
 package by.overpas.mauth.core.google
 
-import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.Flow
 
 interface GoogleAccountStore {
 
-    val email: StateFlow<String?>
+    val email: Flow<String?>
 
-    fun save(email: String)
+    suspend fun save(email: String)
 
-    fun clear()
+    suspend fun clear()
 }

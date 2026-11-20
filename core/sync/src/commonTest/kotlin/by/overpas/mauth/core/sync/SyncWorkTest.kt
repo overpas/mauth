@@ -1,7 +1,6 @@
 package by.overpas.mauth.core.sync
 
 import by.overpas.mauth.core.db.SyncSnapshot
-import com.russhwolf.settings.MapSettings
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -15,7 +14,7 @@ internal class SyncWorkTest {
     fun `the work is on while an account is signed in`() =
         runTest {
             val accountStore = FakeGoogleAccountStore("user@example.com")
-            val status = SettingsSyncStatusStore(MapSettings())
+            val status = settingsSyncStatusStore()
             val sut = SyncWork(
                 accountStore = accountStore,
                 syncRun = SyncRun(
@@ -31,10 +30,10 @@ internal class SyncWorkTest {
                     ),
                     failures = SyncFailureHandler(
                         statusStore = status,
-                        syncSwitch = FakeSyncSwitch(isOn = false),
+                        syncSwitch = FakeSyncSwitch(isTurnedOn = false),
                     ),
                     statusStore = status,
-                    syncSwitch = FakeSyncSwitch(isOn = false),
+                    syncSwitch = FakeSyncSwitch(isTurnedOn = false),
                     currentTime = { Instant.fromEpochSeconds(1L) },
                 ),
             )
@@ -46,7 +45,7 @@ internal class SyncWorkTest {
     @Test
     fun `the work is off with no account`() =
         runTest {
-            val status = SettingsSyncStatusStore(MapSettings())
+            val status = settingsSyncStatusStore()
             val sut = SyncWork(
                 accountStore = FakeGoogleAccountStore(),
                 syncRun = SyncRun(
@@ -62,10 +61,10 @@ internal class SyncWorkTest {
                     ),
                     failures = SyncFailureHandler(
                         statusStore = status,
-                        syncSwitch = FakeSyncSwitch(isOn = false),
+                        syncSwitch = FakeSyncSwitch(isTurnedOn = false),
                     ),
                     statusStore = status,
-                    syncSwitch = FakeSyncSwitch(isOn = false),
+                    syncSwitch = FakeSyncSwitch(isTurnedOn = false),
                     currentTime = { Instant.fromEpochSeconds(1L) },
                 ),
             )

@@ -1,6 +1,6 @@
 package by.overpas.mauth.core.sync
 
-import com.russhwolf.settings.MapSettings
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -9,29 +9,30 @@ import kotlin.time.Instant
 internal class DefaultSyncSwitchTest {
 
     @Test
-    fun `turn on saves the account and clears an old status`() {
-        val accountStore = FakeGoogleAccountStore()
-        val statusStore = SettingsSyncStatusStore(MapSettings())
-        statusStore.recordError(SyncError.CopyDeleted)
-        val sut = DefaultSyncSwitch(
-            accountStore = accountStore,
-            signIn = FakeGoogleSignIn(),
-            statusStore = statusStore,
-        )
-        val expected = listOf("user@example.com", SyncStatus(null, null), true)
+    fun `turn on saves the account and clears an old status`() =
+        runTest {
+            val accountStore = FakeGoogleAccountStore()
+            val statusStore = settingsSyncStatusStore()
+            statusStore.recordError(SyncError.CopyDeleted)
+            val sut = DefaultSyncSwitch(
+                accountStore = accountStore,
+                signIn = FakeGoogleSignIn(),
+                statusStore = statusStore,
+            )
+            val expected = listOf("user@example.com", SyncStatus(null, null), true)
 
-        sut.turnOn("user@example.com")
-        val actual = listOf(accountStore.email.value, statusStore.status.value, sut.isOn)
+            sut.turnOn("user@example.com")
+            val actual = listOf(accountStore.email.first(), statusStore.status.first(), sut.isOn())
 
-        assertEquals(expected, actual)
-    }
+            assertEquals(expected, actual)
+        }
 
     @Test
     fun `turn off forgets the token the account and the status`() =
         runTest {
             val accountStore = FakeGoogleAccountStore("user@example.com")
             val signIn = FakeGoogleSignIn()
-            val statusStore = SettingsSyncStatusStore(MapSettings())
+            val statusStore = settingsSyncStatusStore()
             statusStore.recordSuccess(Instant.fromEpochSeconds(1L))
             val sut = DefaultSyncSwitch(
                 accountStore = accountStore,
@@ -42,10 +43,10 @@ internal class DefaultSyncSwitchTest {
 
             sut.turnOff()
             val actual = listOf(
-                accountStore.email.value,
+                accountStore.email.first(),
                 signIn.clearCount,
-                statusStore.status.value,
-                sut.isOn,
+                statusStore.status.first(),
+                sut.isOn(),
             )
 
             assertEquals(expected, actual)

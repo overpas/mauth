@@ -13,6 +13,7 @@ import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Label
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Message
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.State
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -50,7 +51,7 @@ class OnSignInResultHandlerTest {
 
             with(scope) { sut.runWith(Intent.OnSignInResult(Result.success("token"))) }
             testScheduler.advanceUntilIdle()
-            val actual = signIn.finishedTokens.toList() to accountStore.email.value
+            val actual = signIn.finishedTokens.toList() to accountStore.email.first()
 
             assertEquals(expected, actual)
         }

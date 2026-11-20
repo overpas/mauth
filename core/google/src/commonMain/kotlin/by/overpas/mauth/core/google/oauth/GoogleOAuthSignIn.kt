@@ -61,11 +61,7 @@ internal class GoogleOAuthSignIn(
                     } ?: noAccess()
                 }
                 .flatMap { token ->
-                    tokenApi.emailOf(token).map { email ->
-                        token.refreshToken?.let(tokens::write)
-                        mutex.withLock { remember(token) }
-                        email
-                    }
+                    tokenApi.emailOf(token).onSuccess { mutex.withLock { remember(token) } }
                 }
         }
 
@@ -99,7 +95,8 @@ internal class GoogleOAuthSignIn(
             .map { token -> remember(token) }
     }
 
-    private fun remember(token: TokenResponse): String {
+    private suspend fun remember(token: TokenResponse): String {
+        token.refreshToken?.let { refreshToken -> tokens.write(refreshToken) }
         cached = CachedToken(
             value = token.accessToken,
             expiresAt = currentTime() + token.expiresIn.seconds - EXPIRY_MARGIN,

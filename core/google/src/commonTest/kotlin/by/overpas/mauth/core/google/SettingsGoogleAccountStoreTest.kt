@@ -1,42 +1,58 @@
 package by.overpas.mauth.core.google
 
 import com.russhwolf.settings.MapSettings
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 internal class SettingsGoogleAccountStoreTest {
 
-    @Test
-    fun `a saved email is kept and read again`() {
-        val settings = MapSettings()
-        val sut = SettingsGoogleAccountStore(settings)
-        val expected = "user@example.com" to "user@example.com"
-
-        sut.save("user@example.com")
-        val actual = sut.email.value to SettingsGoogleAccountStore(settings).email.value
-
-        assertEquals(expected, actual)
-    }
+    private val settings = MapSettings()
 
     @Test
-    fun `a cleared email is gone`() {
-        val settings = MapSettings()
-        val sut = SettingsGoogleAccountStore(settings)
-        sut.save("user@example.com")
-        val expected = null to null
+    fun `a saved email is kept and read again`() =
+        runTest {
+            val sut = settingsGoogleAccountStore(settings)
+            val expected = "user@example.com" to "user@example.com"
 
-        sut.clear()
-        val actual = sut.email.value to SettingsGoogleAccountStore(settings).email.value
+            sut.save("user@example.com")
+            val actual = sut.email.first() to settingsGoogleAccountStore(settings).email.first()
 
-        assertEquals(expected, actual)
-    }
+            assertEquals(expected, actual)
+        }
 
     @Test
-    fun `a new store has no email`() {
-        val sut = SettingsGoogleAccountStore(MapSettings())
+    fun `a cleared email is gone`() =
+        runTest {
+            val sut = settingsGoogleAccountStore(settings)
+            sut.save("user@example.com")
+            val expected = null to null
 
-        val actual = sut.email.value
+            sut.clear()
+            val actual = sut.email.first() to settingsGoogleAccountStore(settings).email.first()
 
-        assertEquals(null, actual)
-    }
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `a new store has no email`() =
+        runTest {
+            val sut = settingsGoogleAccountStore(settings)
+
+            val actual = sut.email.first()
+
+            assertEquals(null, actual)
+        }
+
+    @Test
+    fun `a new store reads nothing until the email is collected`() =
+        runTest {
+            val sut = settingsGoogleAccountStore(settings)
+            settings.putString("google_account_email", "user@example.com")
+
+            val actual = sut.email.first()
+
+            assertEquals("user@example.com", actual)
+        }
 }

@@ -1,11 +1,14 @@
 package by.overpas.mauth.core.sync
 
-internal class FakeSyncSwitch(override val isOn: Boolean) : SyncSwitch {
+internal class FakeSyncSwitch(private val isTurnedOn: Boolean) : SyncSwitch {
 
     var turnOffCount = 0
         private set
 
-    override fun turnOn(email: String) =
+    override suspend fun isOn(): Boolean =
+        isTurnedOn
+
+    override suspend fun turnOn(email: String) =
         Unit
 
     override suspend fun turnOff() {

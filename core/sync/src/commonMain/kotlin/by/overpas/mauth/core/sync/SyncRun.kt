@@ -24,7 +24,7 @@ internal class SyncRun(
 
     suspend fun run(): Result<Unit> =
         mutex.withLock {
-            if (syncSwitch.isOn) {
+            if (syncSwitch.isOn()) {
                 attempts(MAX_ATTEMPTS).also { result ->
                     result.fold(
                         onSuccess = { statusStore.recordSuccess(currentTime()) },

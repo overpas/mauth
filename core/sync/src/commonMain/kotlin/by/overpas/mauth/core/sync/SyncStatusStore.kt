@@ -1,15 +1,15 @@
 package by.overpas.mauth.core.sync
 
-import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.Flow
 import kotlin.time.Instant
 
 interface SyncStatusStore {
 
-    val status: StateFlow<SyncStatus>
+    val status: Flow<SyncStatus>
 
-    fun recordSuccess(time: Instant)
+    suspend fun recordSuccess(time: Instant)
 
-    fun recordError(error: SyncError)
+    suspend fun recordError(error: SyncError)
 
-    fun clear()
+    suspend fun clear()
 }

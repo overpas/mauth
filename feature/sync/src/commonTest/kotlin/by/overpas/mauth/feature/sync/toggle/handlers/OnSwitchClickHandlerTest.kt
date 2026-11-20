@@ -16,6 +16,7 @@ import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Label
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Message
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.State
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -60,7 +61,7 @@ class OnSwitchClickHandlerTest {
 
             with(scope) { sut.runWith(Intent.OnSwitchClick) }
             testScheduler.advanceUntilIdle()
-            val actual = accountStore.email.value
+            val actual = accountStore.email.first()
 
             assertEquals(expected, actual)
         }
