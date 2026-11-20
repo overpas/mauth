@@ -1,4 +1,4 @@
-package by.overpas.mauth.core.system.time
+package by.overpas.mauth.core.kotlinx.time
 
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.DependencyGraph

@@ -2,8 +2,9 @@ package by.overpas.mauth.core.sync
 
 import by.overpas.mauth.core.db.SyncRemoval
 import by.overpas.mauth.core.db.SyncSnapshot
-import by.overpas.mauth.core.google.DriveClient
+import by.overpas.mauth.core.google.DriveApi
 import by.overpas.mauth.core.google.DriveFile
+import by.overpas.mauth.core.kotlinx.result.flatMap
 import by.overpas.mauth.core.serialization.JsonCodec
 import by.overpas.mauth.core.serialization.decode
 import by.overpas.mauth.core.serialization.encode
@@ -14,7 +15,7 @@ private const val FORMAT_VERSION = 1
 
 @Inject
 internal class CopyRepository(
-    private val drive: DriveClient,
+    private val drive: DriveApi,
     private val codec: JsonCodec,
     private val mapper: CopyMapper,
 ) {

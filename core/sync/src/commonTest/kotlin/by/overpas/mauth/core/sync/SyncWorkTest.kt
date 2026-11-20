@@ -22,7 +22,7 @@ internal class SyncWorkTest {
                     attempt = SyncAttempt(
                         otpSync = FakeOtpSyncDb(SyncSnapshot(emptyList(), emptyList())),
                         copies = CopyRepository(
-                            drive = FakeDriveClient(),
+                            drive = FakeDriveApi(),
                             codec = TestJsonCodec(),
                             mapper = CopyMapper(),
                         ),
@@ -53,7 +53,7 @@ internal class SyncWorkTest {
                     attempt = SyncAttempt(
                         otpSync = FakeOtpSyncDb(SyncSnapshot(emptyList(), emptyList())),
                         copies = CopyRepository(
-                            drive = FakeDriveClient(),
+                            drive = FakeDriveApi(),
                             codec = TestJsonCodec(),
                             mapper = CopyMapper(),
                         ),

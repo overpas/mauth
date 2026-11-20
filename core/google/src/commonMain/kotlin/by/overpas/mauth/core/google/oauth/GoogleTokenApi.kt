@@ -1,8 +1,8 @@
 package by.overpas.mauth.core.google.oauth
 
 import by.overpas.mauth.core.google.GoogleException
-import by.overpas.mauth.core.google.flatMap
 import by.overpas.mauth.core.google.toGoogleException
+import by.overpas.mauth.core.kotlinx.result.flatMap
 import by.overpas.mauth.core.network.NetworkClient
 import by.overpas.mauth.core.network.NetworkException
 import by.overpas.mauth.core.network.NetworkMethod
@@ -10,17 +10,16 @@ import by.overpas.mauth.core.network.NetworkRequest
 import by.overpas.mauth.core.serialization.JsonCodec
 import by.overpas.mauth.core.serialization.decode
 
-private const val TOKEN_URL = "https://oauth2.googleapis.com/token"
-private const val USER_INFO_URL = "https://openidconnect.googleapis.com/v1/userinfo"
 private const val FORM_TYPE = "application/x-www-form-urlencoded"
 private const val BAD_REQUEST = 400
 private const val UNAUTHORIZED = 401
 private const val ID_TOKEN_PARTS = 3
 
-internal class GoogleTokenEndpoint(
+internal class GoogleTokenApi(
     private val network: NetworkClient,
     private val codec: JsonCodec,
     private val client: OAuthClient,
+    private val urls: GoogleOAuthUrls,
 ) {
 
     suspend fun exchange(
@@ -50,7 +49,7 @@ internal class GoogleTokenEndpoint(
                 .send(
                     NetworkRequest(
                         method = NetworkMethod.GET,
-                        url = USER_INFO_URL,
+                        url = urls.userInfo,
                         headers = mapOf("Authorization" to "Bearer ${token.accessToken}"),
                     ),
                 )
@@ -76,7 +75,7 @@ internal class GoogleTokenEndpoint(
             .send(
                 NetworkRequest(
                     method = NetworkMethod.POST,
-                    url = TOKEN_URL,
+                    url = urls.token,
                     headers = mapOf("Content-Type" to FORM_TYPE),
                     body = form.toFormBody(),
                 ),

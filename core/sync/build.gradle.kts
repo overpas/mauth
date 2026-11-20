@@ -14,9 +14,9 @@ kotlin {
         commonMain.dependencies {
             implementation(projects.core.db)
             implementation(projects.core.google)
+            implementation(projects.core.kotlinx)
             implementation(projects.core.otp)
             implementation(projects.core.serialization)
-            implementation(projects.core.system)
             implementation(projects.core.work)
 
             implementation(libs.kotlinx.coroutines.core)

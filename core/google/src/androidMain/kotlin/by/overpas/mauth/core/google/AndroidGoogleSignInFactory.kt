@@ -1,7 +1,8 @@
 package by.overpas.mauth.core.google
 
 import android.content.Context
-import by.overpas.mauth.core.google.oauth.GoogleTokenEndpoint
+import by.overpas.mauth.core.google.oauth.GoogleOAuthUrls
+import by.overpas.mauth.core.google.oauth.GoogleTokenApi
 import by.overpas.mauth.core.google.oauth.OAuthClient
 import by.overpas.mauth.core.network.NetworkClient
 import by.overpas.mauth.core.serialization.JsonCodec
@@ -13,16 +14,18 @@ internal class AndroidGoogleSignInFactory(
     private val accountStore: GoogleAccountStore,
     private val network: NetworkClient,
     private val codec: JsonCodec,
+    private val urls: GoogleOAuthUrls,
 ) {
 
     fun create(): GoogleSignIn =
         AndroidGoogleSignIn(
             context = context,
             accountStore = accountStore,
-            endpoint = GoogleTokenEndpoint(
+            tokenApi = GoogleTokenApi(
                 network = network,
                 codec = codec,
                 client = OAuthClient(id = "", secret = null),
+                urls = urls,
             ),
         )
 }

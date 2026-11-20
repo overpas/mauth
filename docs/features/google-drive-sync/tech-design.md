@@ -18,7 +18,7 @@ configs with a child builder in the app shell.
 - `:core:work`: `BackgroundWork` (`id`, `isOn: Flow<Boolean>`, `run(): Result<Unit>`),
   `WorkScheduler.start()`, and one scheduler per platform. No project dependencies.
 - `:core:google`: sign-in per platform (ADR 0028), the account store (e-mail), token storage, and a
-  Drive client for the app data folder: find, download, upload (create or update), delete, and read
+  Drive API for the app data folder: find, download, upload (create or update), delete, and read
   the file version. Errors map to: no connection, no access (401, `invalid_grant`), storage full
   (403 `storageQuotaExceeded`), not found (404 or no file).
 - `:core:sync`: the copy model, the merge, the sync run, the sync status store (last sync time, last

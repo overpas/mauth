@@ -6,7 +6,7 @@ plugins {
 kotlin {
 
     android {
-        namespace = "by.overpas.mauth.core.system"
+        namespace = "by.overpas.mauth.core.kotlinx"
     }
 
     sourceSets {

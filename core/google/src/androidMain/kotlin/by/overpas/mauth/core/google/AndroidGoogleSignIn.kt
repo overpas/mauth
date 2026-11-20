@@ -1,14 +1,14 @@
 package by.overpas.mauth.core.google
 
 import android.content.Context
-import by.overpas.mauth.core.google.oauth.GoogleTokenEndpoint
+import by.overpas.mauth.core.google.oauth.GoogleTokenApi
 import by.overpas.mauth.core.google.oauth.TokenResponse
 import com.google.android.gms.auth.api.identity.Identity
 
 internal class AndroidGoogleSignIn(
     private val context: Context,
     private val accountStore: GoogleAccountStore,
-    private val endpoint: GoogleTokenEndpoint,
+    private val tokenApi: GoogleTokenApi,
 ) : GoogleSignIn {
 
     override val isLauncherRequired: Boolean = true
@@ -17,7 +17,7 @@ internal class AndroidGoogleSignIn(
         Result.failure(GoogleException.NoAccess())
 
     override suspend fun finish(accessToken: String): Result<String> =
-        endpoint.emailOf(TokenResponse(accessToken = accessToken))
+        tokenApi.emailOf(TokenResponse(accessToken = accessToken))
 
     override suspend fun accessToken(): Result<String> =
         Identity.getAuthorizationClient(context)

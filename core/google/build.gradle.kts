@@ -75,9 +75,9 @@ kotlin {
             kotlin.srcDir(generateGoogleClientConfig.flatMap { it.outputDirectory })
 
             dependencies {
+                implementation(projects.core.kotlinx)
                 implementation(projects.core.network)
                 implementation(projects.core.serialization)
-                implementation(projects.core.system)
 
                 implementation(libs.compose.runtime)
                 implementation(libs.cryptography.core)

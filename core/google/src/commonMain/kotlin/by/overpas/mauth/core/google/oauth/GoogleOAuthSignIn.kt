@@ -2,7 +2,7 @@ package by.overpas.mauth.core.google.oauth
 
 import by.overpas.mauth.core.google.GoogleException
 import by.overpas.mauth.core.google.GoogleSignIn
-import by.overpas.mauth.core.google.flatMap
+import by.overpas.mauth.core.kotlinx.result.flatMap
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlin.time.Duration.Companion.seconds
@@ -11,10 +11,11 @@ import kotlin.time.Instant
 private val EXPIRY_MARGIN = 60.seconds
 
 internal class GoogleOAuthSignIn(
-    private val endpoint: GoogleTokenEndpoint,
+    private val tokenApi: GoogleTokenApi,
     private val browser: BrowserAuthorizer,
     private val tokens: RefreshTokenStore,
     private val clientId: String,
+    private val authorizeUrl: String,
     private val currentTime: () -> Instant,
 ) : GoogleSignIn {
 
@@ -29,7 +30,13 @@ internal class GoogleOAuthSignIn(
         } else {
             val session = AuthorizationSession.start(loginHint)
             browser
-                .authorize { redirectUri -> session.url(clientId, redirectUri) }
+                .authorize { redirectUri ->
+                    session.url(
+                        authorizeUrl = authorizeUrl,
+                        clientId = clientId,
+                        redirectUri = redirectUri,
+                    )
+                }
                 .fold(
                     onSuccess = { response ->
                         codeOf(
@@ -40,7 +47,7 @@ internal class GoogleOAuthSignIn(
                     onFailure = { Result.failure(GoogleException.NoAccess()) },
                 )
                 .flatMap { (code, response) ->
-                    endpoint.exchange(
+                    tokenApi.exchange(
                         code = code,
                         verifier = session.verifier,
                         redirectUri = response.redirectUri,
@@ -54,7 +61,7 @@ internal class GoogleOAuthSignIn(
                     } ?: noAccess()
                 }
                 .flatMap { token ->
-                    endpoint.emailOf(token).map { email ->
+                    tokenApi.emailOf(token).map { email ->
                         token.refreshToken?.let(tokens::write)
                         mutex.withLock { remember(token) }
                         email
@@ -82,7 +89,7 @@ internal class GoogleOAuthSignIn(
 
     private suspend fun refresh(): Result<String> {
         val refreshToken = tokens.read().getOrNull()
-        val result = if (refreshToken == null) noAccess() else endpoint.refresh(refreshToken)
+        val result = if (refreshToken == null) noAccess() else tokenApi.refresh(refreshToken)
         return result
             .onFailure { failure ->
                 if (failure is GoogleException.NoAccess) {

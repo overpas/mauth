@@ -1,5 +1,6 @@
 package by.overpas.mauth.core.sync
 
+import by.overpas.mauth.core.kotlinx.result.flatMap
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn

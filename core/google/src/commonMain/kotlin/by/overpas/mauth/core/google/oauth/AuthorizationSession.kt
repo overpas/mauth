@@ -1,6 +1,5 @@
 package by.overpas.mauth.core.google.oauth
 
-private const val AUTHORIZE_URL = "https://accounts.google.com/o/oauth2/v2/auth"
 private const val SCOPES = "https://www.googleapis.com/auth/drive.appdata openid email"
 
 internal class AuthorizationSession(
@@ -11,6 +10,7 @@ internal class AuthorizationSession(
 ) {
 
     fun url(
+        authorizeUrl: String,
         clientId: String,
         redirectUri: String,
     ): String {
@@ -26,7 +26,7 @@ internal class AuthorizationSession(
             put("prompt", "consent")
             loginHint?.let { put("login_hint", it) }
         }
-        return "$AUTHORIZE_URL?${parameters.toFormBody()}"
+        return "$authorizeUrl?${parameters.toFormBody()}"
     }
 
     companion object {

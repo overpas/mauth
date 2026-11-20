@@ -54,7 +54,7 @@ internal class SyncRunTest {
     @Test
     fun `no copy and never synced creates the copy with the accounts of the device`() =
         runTest {
-            val drive = FakeDriveClient(
+            val drive = FakeDriveApi(
                 finds = listOf(Result.success(null)),
                 saves = listOf(Result.success(file)),
                 versions = listOf(Result.success(file)),
@@ -95,7 +95,7 @@ internal class SyncRunTest {
     fun `two runs at the same time create one copy`() =
         runTest {
             val gate = CompletableDeferred<Unit>()
-            val drive = FakeDriveClient(
+            val drive = FakeDriveApi(
                 finds = listOf(Result.success(null)),
                 saves = listOf(Result.success(file)),
                 versions = listOf(Result.success(file)),
@@ -139,7 +139,7 @@ internal class SyncRunTest {
     @Test
     fun `an empty device makes an empty copy`() =
         runTest {
-            val drive = FakeDriveClient(
+            val drive = FakeDriveApi(
                 finds = listOf(Result.success(null)),
                 saves = listOf(Result.success(file)),
                 versions = listOf(Result.success(file)),
@@ -183,7 +183,7 @@ internal class SyncRunTest {
                 attempt = SyncAttempt(
                     otpSync = otpSync,
                     copies = CopyRepository(
-                        drive = FakeDriveClient(finds = listOf(Result.success(null))),
+                        drive = FakeDriveApi(finds = listOf(Result.success(null))),
                         codec = TestJsonCodec(),
                         mapper = CopyMapper(),
                     ),
@@ -208,7 +208,7 @@ internal class SyncRunTest {
         runTest {
             val status = SettingsSyncStatusStore(MapSettings())
             val otpSync = FakeOtpSyncDb(snapshot)
-            val drive = FakeDriveClient(
+            val drive = FakeDriveApi(
                 finds = listOf(Result.success(file)),
                 downloads = listOf(Result.success("""{"formatVersion":2,"accounts":[]}""")),
             )
@@ -252,7 +252,7 @@ internal class SyncRunTest {
                 attempt = SyncAttempt(
                     otpSync = FakeOtpSyncDb(snapshot),
                     copies = CopyRepository(
-                        drive = FakeDriveClient(finds = listOf(Result.failure(noConnection))),
+                        drive = FakeDriveApi(finds = listOf(Result.failure(noConnection))),
                         codec = TestJsonCodec(),
                         mapper = CopyMapper(),
                     ),
@@ -283,7 +283,7 @@ internal class SyncRunTest {
                 attempt = SyncAttempt(
                     otpSync = FakeOtpSyncDb(snapshot),
                     copies = CopyRepository(
-                        drive = FakeDriveClient(finds = listOf(Result.failure(noAccess))),
+                        drive = FakeDriveApi(finds = listOf(Result.failure(noAccess))),
                         codec = TestJsonCodec(),
                         mapper = CopyMapper(),
                     ),
@@ -310,7 +310,7 @@ internal class SyncRunTest {
     fun `a full storage stores the storage error`() =
         runTest {
             val status = SettingsSyncStatusStore(MapSettings())
-            val drive = FakeDriveClient(
+            val drive = FakeDriveApi(
                 finds = listOf(Result.success(file)),
                 downloads = listOf(Result.success(emptyCopy)),
                 saves = listOf(Result.failure(storageFull)),
@@ -347,7 +347,7 @@ internal class SyncRunTest {
         runTest {
             val otpSync = FakeOtpSyncDb(snapshot)
             val status = SettingsSyncStatusStore(MapSettings())
-            val drive = FakeDriveClient(
+            val drive = FakeDriveApi(
                 finds = listOf(Result.success(file)),
                 downloads = listOf(Result.success(remoteCopy)),
                 saves = listOf(Result.failure(noConnection)),
@@ -384,7 +384,7 @@ internal class SyncRunTest {
         runTest {
             val otpSync = FakeOtpSyncDb(snapshot)
             val status = SettingsSyncStatusStore(MapSettings())
-            val drive = FakeDriveClient(
+            val drive = FakeDriveApi(
                 finds = listOf(Result.success(file)),
                 downloads = listOf(Result.success(remoteCopy)),
                 saves = listOf(Result.success(saved)),
@@ -425,7 +425,7 @@ internal class SyncRunTest {
         runTest {
             val otpSync = FakeOtpSyncDb(SyncSnapshot(emptyList(), emptyList()))
             val status = SettingsSyncStatusStore(MapSettings())
-            val drive = FakeDriveClient(
+            val drive = FakeDriveApi(
                 finds = listOf(Result.success(file)),
                 downloads = listOf(Result.success(emptyCopy)),
             )
@@ -461,7 +461,7 @@ internal class SyncRunTest {
         runTest {
             val status = SettingsSyncStatusStore(MapSettings())
             val newer = DriveFile(id = "file", version = "3")
-            val drive = FakeDriveClient(
+            val drive = FakeDriveApi(
                 finds = listOf(Result.success(file), Result.success(newer)),
                 downloads = listOf(Result.success(emptyCopy), Result.success(emptyCopy)),
                 saves = listOf(Result.success(saved), Result.success(saved)),
@@ -499,7 +499,7 @@ internal class SyncRunTest {
         runTest {
             val status = SettingsSyncStatusStore(MapSettings())
             val newer = DriveFile(id = "file", version = "9")
-            val drive = FakeDriveClient(
+            val drive = FakeDriveApi(
                 finds = List(3) { Result.success(file) },
                 downloads = List(3) { Result.success(emptyCopy) },
                 saves = List(3) { Result.success(saved) },
@@ -536,7 +536,7 @@ internal class SyncRunTest {
     fun `a run with no signed in account does nothing`() =
         runTest {
             val status = SettingsSyncStatusStore(MapSettings())
-            val drive = FakeDriveClient()
+            val drive = FakeDriveApi()
             val sut = SyncRun(
                 attempt = SyncAttempt(
                     otpSync = FakeOtpSyncDb(snapshot),

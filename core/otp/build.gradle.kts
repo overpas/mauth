@@ -12,7 +12,7 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(projects.core.system)
+            implementation(projects.core.kotlinx)
 
             implementation(libs.cryptography.core)
             implementation(libs.cryptography.provider.optimal)

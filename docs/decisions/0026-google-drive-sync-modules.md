@@ -19,7 +19,7 @@ and the app shell must not know about the sync run.
 - `:core:work`: the background work interface and one scheduler per platform, with no project
   dependencies (ADR 0030).
 - `:core:sync`: the copy format, the merge and the sync run. It depends on `:core:google` and calls
-  its Drive client directly, and on `:core:db` and `:core:work`.
+  its Drive API directly, and on `:core:db` and `:core:work`.
 - `:feature:sync` with `tags` and `ui-test`: the "Google Drive sync" screen and its sheets.
 - `:feature:accounts` gets one navigator method for the menu item; `:shared` adds one root
   destination and starts the scheduler. Neither knows about the sync run.

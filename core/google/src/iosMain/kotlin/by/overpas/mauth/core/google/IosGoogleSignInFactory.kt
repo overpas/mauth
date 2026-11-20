@@ -1,7 +1,8 @@
 package by.overpas.mauth.core.google
 
 import by.overpas.mauth.core.google.oauth.GoogleOAuthSignIn
-import by.overpas.mauth.core.google.oauth.GoogleTokenEndpoint
+import by.overpas.mauth.core.google.oauth.GoogleOAuthUrls
+import by.overpas.mauth.core.google.oauth.GoogleTokenApi
 import by.overpas.mauth.core.google.oauth.OAuthClient
 import by.overpas.mauth.core.network.NetworkClient
 import by.overpas.mauth.core.serialization.JsonCodec
@@ -15,15 +16,22 @@ internal class IosGoogleSignInFactory(
     private val browser: IosBrowserAuthorizer,
     private val tokens: IosRefreshTokenStore,
     private val currentTime: () -> Instant,
+    private val urls: GoogleOAuthUrls,
 ) {
 
     fun create(): GoogleSignIn {
         val client = OAuthClient(id = GoogleClientConfig.IOS_CLIENT_ID, secret = null)
         return GoogleOAuthSignIn(
-            endpoint = GoogleTokenEndpoint(network = network, codec = codec, client = client),
+            tokenApi = GoogleTokenApi(
+                network = network,
+                codec = codec,
+                client = client,
+                urls = urls,
+            ),
             browser = browser,
             tokens = tokens,
             clientId = client.id,
+            authorizeUrl = urls.authorize,
             currentTime = currentTime,
         )
     }

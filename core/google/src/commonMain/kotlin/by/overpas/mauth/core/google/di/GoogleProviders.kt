@@ -1,10 +1,12 @@
 package by.overpas.mauth.core.google.di
 
-import by.overpas.mauth.core.google.DriveClient
+import by.overpas.mauth.core.google.DriveApi
+import by.overpas.mauth.core.google.DriveUrls
 import by.overpas.mauth.core.google.GoogleAccountStore
 import by.overpas.mauth.core.google.GoogleSignIn
-import by.overpas.mauth.core.google.NetworkDriveClient
+import by.overpas.mauth.core.google.NetworkDriveApi
 import by.overpas.mauth.core.google.SettingsGoogleAccountStore
+import by.overpas.mauth.core.google.oauth.GoogleOAuthUrls
 import by.overpas.mauth.core.network.NetworkClient
 import by.overpas.mauth.core.serialization.JsonCodec
 import com.russhwolf.settings.Settings
@@ -24,11 +26,27 @@ object GoogleProviders {
         SettingsGoogleAccountStore(settings)
 
     @Provides
+    internal fun driveUrls(): DriveUrls =
+        DriveUrls(
+            files = "https://www.googleapis.com/drive/v3/files",
+            upload = "https://www.googleapis.com/upload/drive/v3/files",
+        )
+
+    @Provides
+    internal fun oAuthUrls(): GoogleOAuthUrls =
+        GoogleOAuthUrls(
+            authorize = "https://accounts.google.com/o/oauth2/v2/auth",
+            token = "https://oauth2.googleapis.com/token",
+            userInfo = "https://openidconnect.googleapis.com/v1/userinfo",
+        )
+
+    @Provides
     @SingleIn(AppScope::class)
-    internal fun driveClient(
+    internal fun driveApi(
         network: NetworkClient,
         codec: JsonCodec,
         signIn: GoogleSignIn,
-    ): DriveClient =
-        NetworkDriveClient(network = network, codec = codec, signIn = signIn)
+        urls: DriveUrls,
+    ): DriveApi =
+        NetworkDriveApi(network = network, codec = codec, signIn = signIn, urls = urls)
 }

@@ -10,10 +10,14 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 
-internal class NetworkDriveClientTest {
+internal class NetworkDriveApiTest {
 
     private val signIn = FakeGoogleSignIn(Result.success("token"))
     private val codec: JsonCodec = TestJsonCodec()
+    private val urls = DriveUrls(
+        files = "https://www.googleapis.com/drive/v3/files",
+        upload = UPLOAD_URL,
+    )
     private val authorization = mapOf("Authorization" to "Bearer token")
     private val unauthorized = NetworkException.Http(status = 401, body = "")
     private val quotaExceeded = NetworkException.Http(
@@ -37,7 +41,12 @@ internal class NetworkDriveClientTest {
                     ),
                 ),
             )
-            val sut = NetworkDriveClient(network = network, codec = codec, signIn = signIn)
+            val sut = NetworkDriveApi(
+                network = network,
+                codec = codec,
+                signIn = signIn,
+                urls = urls,
+            )
             val expected = listOf(
                 NetworkRequest(
                     method = NetworkMethod.GET,
@@ -59,7 +68,12 @@ internal class NetworkDriveClientTest {
             val network = FakeNetworkClient(
                 listOf(Result.success(NetworkResponse(200, """{"files":[]}"""))),
             )
-            val sut = NetworkDriveClient(network = network, codec = codec, signIn = signIn)
+            val sut = NetworkDriveApi(
+                network = network,
+                codec = codec,
+                signIn = signIn,
+                urls = urls,
+            )
             val expected = Result.success<DriveFile?>(null)
 
             val actual = sut.find("mauth-sync.json")
@@ -73,7 +87,12 @@ internal class NetworkDriveClientTest {
             val network = FakeNetworkClient(
                 listOf(Result.success(NetworkResponse(200, "content"))),
             )
-            val sut = NetworkDriveClient(network = network, codec = codec, signIn = signIn)
+            val sut = NetworkDriveApi(
+                network = network,
+                codec = codec,
+                signIn = signIn,
+                urls = urls,
+            )
             val expected = listOf(
                 NetworkRequest(
                     method = NetworkMethod.GET,
@@ -96,7 +115,12 @@ internal class NetworkDriveClientTest {
                     Result.success(NetworkResponse(200, """{"id":"f2","version":"1"}""")),
                 ),
             )
-            val sut = NetworkDriveClient(network = network, codec = codec, signIn = signIn)
+            val sut = NetworkDriveApi(
+                network = network,
+                codec = codec,
+                signIn = signIn,
+                urls = urls,
+            )
             val expected = listOf(
                 NetworkMethod.POST,
                 "$UPLOAD_URL?uploadType=multipart&fields=id,version",
@@ -126,7 +150,12 @@ internal class NetworkDriveClientTest {
                     Result.success(NetworkResponse(200, """{"id":"f1","version":"8"}""")),
                 ),
             )
-            val sut = NetworkDriveClient(network = network, codec = codec, signIn = signIn)
+            val sut = NetworkDriveApi(
+                network = network,
+                codec = codec,
+                signIn = signIn,
+                urls = urls,
+            )
             val expected = listOf(
                 NetworkRequest(
                     method = NetworkMethod.PATCH,
@@ -149,7 +178,12 @@ internal class NetworkDriveClientTest {
             val network = FakeNetworkClient(
                 listOf(Result.success(NetworkResponse(204, ""))),
             )
-            val sut = NetworkDriveClient(network = network, codec = codec, signIn = signIn)
+            val sut = NetworkDriveApi(
+                network = network,
+                codec = codec,
+                signIn = signIn,
+                urls = urls,
+            )
             val expected = listOf(
                 NetworkRequest(
                     method = NetworkMethod.DELETE,
@@ -172,7 +206,12 @@ internal class NetworkDriveClientTest {
                     Result.success(NetworkResponse(200, """{"id":"f1","version":"9"}""")),
                 ),
             )
-            val sut = NetworkDriveClient(network = network, codec = codec, signIn = signIn)
+            val sut = NetworkDriveApi(
+                network = network,
+                codec = codec,
+                signIn = signIn,
+                urls = urls,
+            )
             val expected = listOf(
                 NetworkRequest(
                     method = NetworkMethod.GET,
@@ -191,10 +230,11 @@ internal class NetworkDriveClientTest {
     fun `a rejected token is an access failure without a request`() =
         runTest {
             val network = FakeNetworkClient()
-            val sut = NetworkDriveClient(
+            val sut = NetworkDriveApi(
                 network = network,
                 codec = codec,
                 signIn = FakeGoogleSignIn(Result.failure(noAccess)),
+                urls = urls,
             )
 
             val actual = sut.download("f1").exceptionOrNull()
@@ -208,7 +248,12 @@ internal class NetworkDriveClientTest {
             val network = FakeNetworkClient(
                 listOf(Result.failure(unauthorized)),
             )
-            val sut = NetworkDriveClient(network = network, codec = codec, signIn = signIn)
+            val sut = NetworkDriveApi(
+                network = network,
+                codec = codec,
+                signIn = signIn,
+                urls = urls,
+            )
 
             val actual = sut.download("f1").exceptionOrNull()
 
@@ -225,7 +270,12 @@ internal class NetworkDriveClientTest {
                     ),
                 ),
             )
-            val sut = NetworkDriveClient(network = network, codec = codec, signIn = signIn)
+            val sut = NetworkDriveApi(
+                network = network,
+                codec = codec,
+                signIn = signIn,
+                urls = urls,
+            )
 
             val actual = sut.update("f1", "x").exceptionOrNull()
 
@@ -238,7 +288,12 @@ internal class NetworkDriveClientTest {
             val network = FakeNetworkClient(
                 listOf(Result.failure(forbidden)),
             )
-            val sut = NetworkDriveClient(network = network, codec = codec, signIn = signIn)
+            val sut = NetworkDriveApi(
+                network = network,
+                codec = codec,
+                signIn = signIn,
+                urls = urls,
+            )
 
             val actual = sut.update("f1", "x").exceptionOrNull()
 
@@ -251,7 +306,12 @@ internal class NetworkDriveClientTest {
             val network = FakeNetworkClient(
                 listOf(Result.failure(missing)),
             )
-            val sut = NetworkDriveClient(network = network, codec = codec, signIn = signIn)
+            val sut = NetworkDriveApi(
+                network = network,
+                codec = codec,
+                signIn = signIn,
+                urls = urls,
+            )
 
             val actual = sut.download("f1").exceptionOrNull()
 
@@ -264,7 +324,12 @@ internal class NetworkDriveClientTest {
             val network = FakeNetworkClient(
                 listOf(Result.failure(unavailable)),
             )
-            val sut = NetworkDriveClient(network = network, codec = codec, signIn = signIn)
+            val sut = NetworkDriveApi(
+                network = network,
+                codec = codec,
+                signIn = signIn,
+                urls = urls,
+            )
 
             val actual = sut.download("f1").exceptionOrNull()
 
@@ -277,7 +342,12 @@ internal class NetworkDriveClientTest {
             val network = FakeNetworkClient(
                 listOf(Result.failure(lost)),
             )
-            val sut = NetworkDriveClient(network = network, codec = codec, signIn = signIn)
+            val sut = NetworkDriveApi(
+                network = network,
+                codec = codec,
+                signIn = signIn,
+                urls = urls,
+            )
 
             val actual = sut.download("f1").exceptionOrNull()
 
@@ -290,7 +360,12 @@ internal class NetworkDriveClientTest {
             val network = FakeNetworkClient(
                 listOf(Result.failure(timedOut)),
             )
-            val sut = NetworkDriveClient(network = network, codec = codec, signIn = signIn)
+            val sut = NetworkDriveApi(
+                network = network,
+                codec = codec,
+                signIn = signIn,
+                urls = urls,
+            )
 
             val actual = sut.download("f1").exceptionOrNull()
 

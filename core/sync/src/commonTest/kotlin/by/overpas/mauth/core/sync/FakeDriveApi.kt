@@ -1,14 +1,14 @@
 package by.overpas.mauth.core.sync
 
-import by.overpas.mauth.core.google.DriveClient
+import by.overpas.mauth.core.google.DriveApi
 import by.overpas.mauth.core.google.DriveFile
 
-internal class FakeDriveClient(
+internal class FakeDriveApi(
     finds: List<Result<DriveFile?>> = emptyList(),
     downloads: List<Result<String>> = emptyList(),
     saves: List<Result<DriveFile>> = emptyList(),
     versions: List<Result<DriveFile>> = emptyList(),
-) : DriveClient {
+) : DriveApi {
 
     private val findQueue = ArrayDeque(finds)
     private val downloadQueue = ArrayDeque(downloads)
