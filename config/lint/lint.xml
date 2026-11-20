@@ -4,6 +4,7 @@
     <issue id="GradleDependency" severity="informational" />
     <issue id="InvalidPackage">
         <ignore path="**/allure-kotlin-commons-*.jar" />
+        <ignore path="**/ktor-utils-jvm-*.jar" />
     </issue>
     <issue id="NewerVersionAvailable" severity="informational" />
     <issue id="WrongThreadInterprocedural" severity="warning" />

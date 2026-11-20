@@ -46,8 +46,8 @@ fun ImportUi(
     ImportContent(
         state = state,
         actions = actions,
-        scanner = scanner,
         modifier = modifier,
+        scanner = scanner,
     )
     sheets()
 }
@@ -56,8 +56,8 @@ fun ImportUi(
 private fun ImportContent(
     state: ImportState,
     actions: ImportActions,
-    scanner: @Composable (modifier: Modifier) -> Unit,
     modifier: Modifier = Modifier,
+    scanner: @Composable (modifier: Modifier) -> Unit,
 ) {
     when (state.step) {
         ImportStep.Pick -> ImportPickContent(

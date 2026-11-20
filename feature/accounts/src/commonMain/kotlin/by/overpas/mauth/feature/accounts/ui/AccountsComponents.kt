@@ -80,8 +80,8 @@ internal fun SearchBarAction(
 @Composable
 internal fun AccountsToasts(
     notification: AccountsNotification?,
-    status: @Composable (modifier: Modifier) -> Unit,
     modifier: Modifier = Modifier,
+    status: @Composable (modifier: Modifier) -> Unit,
 ) {
     FlatbirdToast(
         text = notification?.text(),

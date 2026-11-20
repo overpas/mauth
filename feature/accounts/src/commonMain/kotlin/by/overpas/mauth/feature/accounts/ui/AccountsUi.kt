@@ -135,8 +135,8 @@ private fun AccountsContent(
                 }
                 AccountsToasts(
                     notification = state.notification,
-                    status = slots.status,
                     modifier = Modifier.align(Alignment.TopCenter),
+                    status = slots.status,
                 )
             }
         }
