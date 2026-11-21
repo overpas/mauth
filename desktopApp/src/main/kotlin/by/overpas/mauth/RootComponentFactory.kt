@@ -11,7 +11,6 @@ import kotlinx.coroutines.launch
 fun PlatformApi.createRootComponent(
     lifecycle: Lifecycle,
     backHandler: BackHandler,
-    workScope: CoroutineScope,
 ): RootComponent {
     val componentContext = DefaultComponentContext(
         lifecycle = lifecycle,
@@ -19,6 +18,7 @@ fun PlatformApi.createRootComponent(
         backHandler = backHandler,
     )
     val appEntryPoint = createAppEntryPoint()
+    val workScope = CoroutineScope(appEntryPoint.computationDispatcher)
     workScope.launch { appEntryPoint.workScheduler.start(lifecycle) }
     return appEntryPoint.rootEntryPointFactory.create(componentContext).rootComponent
 }

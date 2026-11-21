@@ -42,7 +42,11 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
-        IosAppEntryPointKt.startWork(appEntryPoint, lifecycle: lifecycle)
+        WorkSchedulerStartKt.startWorkScheduler(
+            scheduler: appEntryPoint.workScheduler,
+            dispatcher: appEntryPoint.computationDispatcher,
+            lifecycle: lifecycle
+        )
         return true
     }
 

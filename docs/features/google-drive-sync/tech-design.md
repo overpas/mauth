@@ -16,8 +16,8 @@ configs with a child builder in the app shell.
 - `:core:serialization`: `JsonCodec` with `encode`/`decode` and `inline reified` extensions, bound
   over one `Json { ignoreUnknownKeys = true }`.
 - `:core:work`: the background work (id, enabled check, run), a scheduler that starts with the
-  Essenty `Lifecycle` and submits or cancels a work by id, and one scheduler per platform. No
-  project dependencies.
+  Essenty `Lifecycle` and submits or cancels a work by id, and one scheduler per platform. Depends
+  only on `:core:arch`, for the dispatcher qualifiers.
 - `:core:google`: sign-in per platform (ADR 0028), the account store (e-mail), token storage, and a
   Drive API for the app data folder: find, download, upload (create or update), delete, and read
   the file version. Errors map to: no connection, no access (401, `invalid_grant`), storage full
@@ -53,7 +53,8 @@ configs with a child builder in the app shell.
 
 ### Scheduling (ADR 0030)
 
-- Each platform entry point owns the coroutine scope that starts the scheduler.
+- Each platform entry point owns the coroutine scope that starts the scheduler, on the computation
+  dispatcher; only the lifecycle observer runs on the main dispatcher.
 - Android: WorkManager (`androidx.work`), a `CoroutineWorker` that gets the works from the app graph
   through a `WorkerFactory`; the application starts the scheduler with the `ProcessLifecycleOwner`
   lifecycle; network constraint; the daily run first runs one day after submit.

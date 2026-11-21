@@ -16,8 +16,8 @@ and the app shell must not know about the sync run.
   Google.
 - `:core:google`: the Google sign-in per platform and the Drive REST calls, on `:core:network`.
 - `:core:serialization`: the JSON codec of the app (ADR 0031).
-- `:core:work`: the background work interface and one scheduler per platform, with no project
-  dependencies (ADR 0030).
+- `:core:work`: the background work interface and one scheduler per platform. It depends only on
+  `:core:arch`, for the dispatcher qualifiers (ADR 0030).
 - `:core:sync`: the copy format, the merge and the sync run. It depends on `:core:google` and calls
   its Drive API directly, and on `:core:db` and `:core:work`.
 - `:feature:sync` with `tags` and `ui-test`: the "Google Drive sync" screen and its sheets.

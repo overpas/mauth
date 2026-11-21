@@ -23,15 +23,17 @@ a work id. Modules contribute works to the app graph as a set.
   switch, so switch, scheduler and works make a cycle.
 - Each platform entry point creates and owns one coroutine scope and launches the start in it once
   at launch: the process lifecycle on Android, the application lifecycle on iOS and the window
-  lifecycle on desktop. The schedulers create no scope.
+  lifecycle on desktop. The schedulers create no scope. The scope uses the computation dispatcher
+  of the app graph. A scheduler goes to the main dispatcher only to observe the lifecycle, because
+  the app lifecycles accept observers only on the main thread.
 - Start reads whether each work is enabled, submits or cancels it, and then at each stop of the
   lifecycle runs the enabled works once in the background:
   - Android: WorkManager keeps a daily run with a network constraint that first runs one day after
     submit; the background run is one-time work. Cancel cancels both.
   - iOS: start registers the refresh task handlers before its first suspension, and the entry point
-    launches it undispatched, so the handlers are registered before launch ends. Submit requests a
-    refresh task one day later; each refresh task submits the next one. The background run uses a
-    background task.
+    launches it undispatched from the launch callback, so the handlers are registered on the main
+    thread before launch ends. Submit requests a refresh task one day later; each refresh task
+    submits the next one. The background run uses a background task.
   - Desktop: start runs the enabled works once; submit and cancel do nothing.
 
 The sync work is enabled while a Google account is saved. The sync screen runs the first sync after

@@ -18,6 +18,8 @@ kotlin {
             implementation(libs.androidx.work.runtime)
         }
         commonMain.dependencies {
+            implementation(projects.core.arch)
+
             implementation(libs.essenty.lifecycle)
             implementation(libs.kotlinx.coroutines.core)
         }

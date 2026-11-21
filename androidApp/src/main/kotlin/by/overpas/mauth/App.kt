@@ -7,7 +7,7 @@ import by.overpas.mauth.di.AppEntryPoint
 import by.overpas.mauth.di.createAppEntryPoint
 import com.arkivanov.essenty.lifecycle.asEssentyLifecycle
 import dev.zacsweers.metro.createGraphFactory
-import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 class App : Application() {
@@ -18,7 +18,7 @@ class App : Application() {
             .create(applicationContext)
             .createAppEntryPoint()
         val lifecycle = ProcessLifecycleOwner.get().lifecycle.asEssentyLifecycle()
-        val workScope = MainScope()
+        val workScope = CoroutineScope(appEntryPoint.computationDispatcher)
         workScope.launch { appEntryPoint.workScheduler.start(lifecycle) }
     }
 

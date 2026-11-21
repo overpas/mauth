@@ -6,5 +6,5 @@ becomes enabled and cancels it when it stops being enabled. The app shell starts
 the app lifecycle, in a coroutine scope that each platform entry point owns. At start the scheduler
 submits or cancels each work from whether it is enabled; at each stop of that lifecycle it runs the
 enabled works once where the platform has background events. The scheduler does not run a work
-when it is submitted. Modules contribute their works to the graph as a set. The module has no
-project dependencies.
+when it is submitted. Modules contribute their works to the graph as a set. The module depends
+only on the architecture module, for the dispatcher qualifiers.

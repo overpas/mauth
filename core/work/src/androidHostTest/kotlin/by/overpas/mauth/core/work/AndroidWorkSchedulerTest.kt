@@ -9,6 +9,7 @@ import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import com.arkivanov.essenty.lifecycle.resume
 import com.arkivanov.essenty.lifecycle.stop
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.runner.RunWith
@@ -35,6 +36,7 @@ class AndroidWorkSchedulerTest {
     fun aWorkThatIsOnAtStartIsEnqueuedAsUniquePeriodicWorkWithANetworkConstraint() =
         runTest {
             val sut = AndroidWorkScheduler(
+                mainDispatcher = StandardTestDispatcher(testScheduler),
                 queue = AndroidWorkQueue(workManager),
                 works = setOf(FakeBackgroundWork("work", isTurnedOn = true)),
             )
@@ -52,6 +54,7 @@ class AndroidWorkSchedulerTest {
     fun aWorkThatIsOffAtStartIsNotEnqueued() =
         runTest {
             val sut = AndroidWorkScheduler(
+                mainDispatcher = StandardTestDispatcher(testScheduler),
                 queue = AndroidWorkQueue(workManager),
                 works = setOf(FakeBackgroundWork("work", isTurnedOn = false)),
             )
@@ -68,6 +71,7 @@ class AndroidWorkSchedulerTest {
     fun goingToTheBackgroundEnqueuesUniqueOneTimeWork() =
         runTest {
             val sut = AndroidWorkScheduler(
+                mainDispatcher = StandardTestDispatcher(testScheduler),
                 queue = AndroidWorkQueue(workManager),
                 works = setOf(FakeBackgroundWork("work", isTurnedOn = true)),
             )
@@ -90,6 +94,7 @@ class AndroidWorkSchedulerTest {
     fun goingToTheBackgroundDoesNotEnqueueAWorkThatIsOff() =
         runTest {
             val sut = AndroidWorkScheduler(
+                mainDispatcher = StandardTestDispatcher(testScheduler),
                 queue = AndroidWorkQueue(workManager),
                 works = setOf(FakeBackgroundWork("work", isTurnedOn = false)),
             )
@@ -109,6 +114,7 @@ class AndroidWorkSchedulerTest {
     fun submitEnqueuesUniquePeriodicWork() =
         runTest {
             val sut = AndroidWorkScheduler(
+                mainDispatcher = StandardTestDispatcher(testScheduler),
                 queue = AndroidWorkQueue(workManager),
                 works = emptySet(),
             )
@@ -124,6 +130,7 @@ class AndroidWorkSchedulerTest {
     fun cancelCancelsThePeriodicWork() =
         runTest {
             val sut = AndroidWorkScheduler(
+                mainDispatcher = StandardTestDispatcher(testScheduler),
                 queue = AndroidWorkQueue(workManager),
                 works = emptySet(),
             )

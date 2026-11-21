@@ -8,8 +8,10 @@ internal class DefaultSyncSwitch(
     private val accountStore: GoogleAccountStore,
     private val signIn: GoogleSignIn,
     private val statusStore: SyncStatusStore,
-    private val scheduler: Lazy<WorkScheduler>,
+    scheduler: Lazy<WorkScheduler>,
 ) : SyncSwitch {
+
+    private val workScheduler: WorkScheduler by scheduler
 
     override suspend fun isOn(): Boolean =
         accountStore.email() != null
@@ -17,13 +19,13 @@ internal class DefaultSyncSwitch(
     override suspend fun turnOn(email: String) {
         statusStore.clear()
         accountStore.save(email)
-        scheduler.value.submit(SYNC_WORK_ID)
+        workScheduler.submit(SYNC_WORK_ID)
     }
 
     override suspend fun turnOff() {
         signIn.clear()
         accountStore.clear()
         statusStore.clear()
-        scheduler.value.cancel(SYNC_WORK_ID)
+        workScheduler.cancel(SYNC_WORK_ID)
     }
 }
