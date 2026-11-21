@@ -28,6 +28,7 @@ dependencies {
     implementation(libs.compose.runtime)
     implementation(libs.compose.ui.tooling.preview)
     implementation(libs.decompose)
+    implementation(libs.kotlinx.coroutines.core)
 
     debugImplementation(libs.compose.ui.tooling)
 

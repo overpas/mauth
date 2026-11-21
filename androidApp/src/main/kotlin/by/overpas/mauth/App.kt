@@ -5,9 +5,10 @@ import androidx.lifecycle.ProcessLifecycleOwner
 import by.overpas.mauth.core.platform.di.AndroidPlatformGraph
 import by.overpas.mauth.di.AppEntryPoint
 import by.overpas.mauth.di.createAppEntryPoint
-import by.overpas.mauth.di.startWork
 import com.arkivanov.essenty.lifecycle.asEssentyLifecycle
 import dev.zacsweers.metro.createGraphFactory
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.launch
 
 class App : Application() {
 
@@ -16,7 +17,9 @@ class App : Application() {
         appEntryPoint = createGraphFactory<AndroidPlatformGraph.Factory>()
             .create(applicationContext)
             .createAppEntryPoint()
-        appEntryPoint.startWork(ProcessLifecycleOwner.get().lifecycle.asEssentyLifecycle())
+        val lifecycle = ProcessLifecycleOwner.get().lifecycle.asEssentyLifecycle()
+        val workScope = MainScope()
+        workScope.launch { appEntryPoint.workScheduler.start(lifecycle) }
     }
 
     companion object {

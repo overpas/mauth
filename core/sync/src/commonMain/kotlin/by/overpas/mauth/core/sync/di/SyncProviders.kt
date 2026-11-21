@@ -14,6 +14,7 @@ import by.overpas.mauth.core.sync.SyncStatusStore
 import by.overpas.mauth.core.sync.SyncSwitch
 import by.overpas.mauth.core.sync.SyncWork
 import by.overpas.mauth.core.work.BackgroundWork
+import by.overpas.mauth.core.work.WorkScheduler
 import com.russhwolf.settings.Settings
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
@@ -41,8 +42,14 @@ object SyncProviders {
         accountStore: GoogleAccountStore,
         signIn: GoogleSignIn,
         statusStore: SyncStatusStore,
+        scheduler: Lazy<WorkScheduler>,
     ): SyncSwitch =
-        DefaultSyncSwitch(accountStore = accountStore, signIn = signIn, statusStore = statusStore)
+        DefaultSyncSwitch(
+            accountStore = accountStore,
+            signIn = signIn,
+            statusStore = statusStore,
+            scheduler = scheduler,
+        )
 
     @Provides
     internal fun runner(syncRun: SyncRun): SyncRunner =

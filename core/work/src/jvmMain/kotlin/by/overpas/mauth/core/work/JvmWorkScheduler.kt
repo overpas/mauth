@@ -1,10 +1,21 @@
 package by.overpas.mauth.core.work
 
 import com.arkivanov.essenty.lifecycle.Lifecycle
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 
+@Inject
+@SingleIn(AppScope::class)
 internal class JvmWorkScheduler(private val works: Set<BackgroundWork>) : WorkScheduler {
 
     override suspend fun start(lifecycle: Lifecycle) {
-        works.filter { work -> work.isOn() }.forEach { work -> work.run() }
+        works.filter { work -> work.isEnabled() }.forEach { work -> work.run() }
     }
+
+    override fun submit(id: String) =
+        Unit
+
+    override fun cancel(id: String) =
+        Unit
 }

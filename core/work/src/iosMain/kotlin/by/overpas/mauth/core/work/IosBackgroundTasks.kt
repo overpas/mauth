@@ -1,5 +1,6 @@
 package by.overpas.mauth.core.work
 
+import dev.zacsweers.metro.Inject
 import kotlinx.cinterop.ExperimentalForeignApi
 import platform.BackgroundTasks.BGAppRefreshTask
 import platform.BackgroundTasks.BGAppRefreshTaskRequest
@@ -9,6 +10,7 @@ import platform.Foundation.dateWithTimeIntervalSinceNow
 
 private const val REFRESH_INTERVAL_SECONDS = 24.0 * 60.0 * 60.0
 
+@Inject
 internal class IosBackgroundTasks {
 
     fun register(

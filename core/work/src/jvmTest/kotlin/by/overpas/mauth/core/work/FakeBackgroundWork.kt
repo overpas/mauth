@@ -8,7 +8,7 @@ internal class FakeBackgroundWork(
     var runCount = 0
         private set
 
-    override suspend fun isOn(): Boolean =
+    override suspend fun isEnabled(): Boolean =
         isTurnedOn
 
     override suspend fun run(): Result<Unit> {

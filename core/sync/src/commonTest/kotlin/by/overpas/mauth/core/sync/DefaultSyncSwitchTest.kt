@@ -17,6 +17,7 @@ internal class DefaultSyncSwitchTest {
                 accountStore = accountStore,
                 signIn = FakeGoogleSignIn(),
                 statusStore = statusStore,
+                scheduler = lazyOf(FakeWorkScheduler()),
             )
             val expected = listOf("user@example.com", SyncStatus(null, null), true)
 
@@ -37,6 +38,7 @@ internal class DefaultSyncSwitchTest {
                 accountStore = accountStore,
                 signIn = signIn,
                 statusStore = statusStore,
+                scheduler = lazyOf(FakeWorkScheduler()),
             )
             val expected = listOf(null, 1, SyncStatus(null, null), false)
 
@@ -47,6 +49,42 @@ internal class DefaultSyncSwitchTest {
                 statusStore.read(),
                 sut.isOn(),
             )
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `turn on submits the sync work`() =
+        runTest {
+            val scheduler = FakeWorkScheduler()
+            val sut = DefaultSyncSwitch(
+                accountStore = FakeGoogleAccountStore(),
+                signIn = FakeGoogleSignIn(),
+                statusStore = settingsSyncStatusStore(),
+                scheduler = lazyOf(scheduler),
+            )
+            val expected = listOf("by.overpas.mauth.sync")
+
+            sut.turnOn("user@example.com")
+            val actual = scheduler.submitted
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `turn off cancels the sync work`() =
+        runTest {
+            val scheduler = FakeWorkScheduler()
+            val sut = DefaultSyncSwitch(
+                accountStore = FakeGoogleAccountStore("user@example.com"),
+                signIn = FakeGoogleSignIn(),
+                statusStore = settingsSyncStatusStore(),
+                scheduler = lazyOf(scheduler),
+            )
+            val expected = listOf("by.overpas.mauth.sync")
+
+            sut.turnOff()
+            val actual = scheduler.cancelled
 
             assertEquals(expected, actual)
         }

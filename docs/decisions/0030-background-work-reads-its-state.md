@@ -1,4 +1,4 @@
-# 0030. Background work reads its state at the scheduler events
+# 0030. The switch schedules background work and the app lifecycle runs it
 
 - Status: accepted
 - Date: 2026-11-21
@@ -14,35 +14,43 @@ main thread.
 
 ## Decision
 
-`:core:work` defines `BackgroundWork` (`id`, `suspend fun isOn(): Boolean`, `suspend fun run():
-Result<Unit>`) and `WorkScheduler` with `suspend fun start(lifecycle: Lifecycle)` over the Essenty
-`Lifecycle`. Modules contribute works to the app graph as a set. The app shell launches `start` once
-at launch in a scope bound to the app lifecycle: the process lifecycle on Android, the application
-lifecycle on iOS and the window lifecycle on desktop. The schedulers create no scope; each reads
-`isOn()` only at start and at each stop of that lifecycle:
+The work module defines a background work (an id, a check whether it is enabled and a run) and a
+work scheduler with three calls: start with the Essenty app `Lifecycle`, submit a work id and cancel
+a work id. Modules contribute works to the app graph as a set.
 
-- Android: at start and at each stop. On: WorkManager keeps a daily run
-  with a network constraint, and the background event also runs it once. Off: both are cancelled.
-- iOS: at start, at each stop and in each `BGAppRefreshTask`. On: a refresh task is
-  submitted, and the background event also runs it. Off: the task request is cancelled.
-- Desktop: at start; on runs it once.
+- The switch submits the sync work when it turns on and cancels it when it turns off. A run that
+  turns sync off goes through the switch too. The switch gets the scheduler lazily: a run uses the
+  switch, so switch, scheduler and works make a cycle.
+- Each platform entry point creates and owns one coroutine scope and launches the start in it once
+  at launch: the process lifecycle on Android, the application lifecycle on iOS and the window
+  lifecycle on desktop. The schedulers create no scope.
+- Start reads whether each work is enabled, submits or cancels it, and then at each stop of the
+  lifecycle runs the enabled works once in the background:
+  - Android: WorkManager keeps a daily run with a network constraint that first runs one day after
+    submit; the background run is one-time work. Cancel cancels both.
+  - iOS: start registers the refresh task handlers before its first suspension, and the entry point
+    launches it undispatched, so the handlers are registered before launch ends. Submit requests a
+    refresh task one day later; each refresh task submits the next one. The background run uses a
+    background task.
+  - Desktop: start runs the enabled works once; submit and cancel do nothing.
 
-The sync work is on while a Google account is signed in. The sync screen runs the first sync after
-turn-on itself through `SyncRunner` and then reads the account and the status again. The screen
-reads them when it resumes and after each of its own actions. No store exposes a flow.
+The sync work is enabled while a Google account is saved. The sync screen runs the first sync after
+turn-on itself and then reads the account and the status again. The screen reads them when it
+resumes and after each of its own actions. No store exposes a flow.
 
 ## Alternatives
 
-- The scheduler collects a `Flow<Boolean>` of each work: every store keeps an in-memory not-loaded
-  state to stay off the main thread, only to tell two known readers about changes of one writer.
-- The switch tells the scheduler at each change: a cycle between the switch and the sync run.
+- The scheduler collects a flow of the enabled state of each work: every store keeps an in-memory
+  not-loaded state to stay off the main thread, only to tell two known readers about changes of one
+  writer.
+- The scheduler reads the enabled state only at start and at each stop: the daily run then waits
+  for the next background event after a turn-on or a turn-off.
 - The scheduler runs the first sync: the screen must observe the status to show its result.
 - A platform observer per scheduler (process lifecycle, notification center): each scheduler then
   owns a scope, and the three schedulers share no code for the background event.
 
 ## Consequences
 
-- No persisted schedule: the stored account is the truth after a restart.
-- After turn-off, a daily run that starts before the next background event does nothing.
+- No persisted schedule of its own: start submits or cancels each work again from the stored state.
 - A run that ends while the screen is open, other than the first one, shows when the screen
   resumes or opens again.

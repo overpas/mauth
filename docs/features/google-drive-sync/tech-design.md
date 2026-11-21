@@ -15,15 +15,16 @@ configs with a child builder in the app shell.
   Darwin, Java engines). Failures: `NetworkException.NoConnection`, `Timeout`, `Http(status, body)`.
 - `:core:serialization`: `JsonCodec` with `encode`/`decode` and `inline reified` extensions, bound
   over one `Json { ignoreUnknownKeys = true }`.
-- `:core:work`: `BackgroundWork` (`id`, `isOn(): Boolean`, `run(): Result<Unit>`),
-  `WorkScheduler.start(lifecycle)` over the Essenty `Lifecycle`, and one scheduler per platform.
-  No project dependencies.
+- `:core:work`: the background work (id, enabled check, run), a scheduler that starts with the
+  Essenty `Lifecycle` and submits or cancels a work by id, and one scheduler per platform. No
+  project dependencies.
 - `:core:google`: sign-in per platform (ADR 0028), the account store (e-mail), token storage, and a
   Drive API for the app data folder: find, download, upload (create or update), delete, and read
   the file version. Errors map to: no connection, no access (401, `invalid_grant`), storage full
   (403 `storageQuotaExceeded`), not found (404 or no file).
 - `:core:sync`: the copy model, the merge, the sync run, the sync status store (last sync time, last
-  error, "synced before"), and the `BackgroundWork` of sync, on while an account is signed in.
+  error, "synced before"), and the background work of sync, enabled while an account is saved. The
+  switch submits the work when it turns on and cancels it when it turns off.
 - `:feature:sync` (+ `tags`, `ui-test`): the screen, its store and the two sheets.
 
 ### Data
@@ -52,13 +53,15 @@ configs with a child builder in the app shell.
 
 ### Scheduling (ADR 0030)
 
+- Each platform entry point owns the coroutine scope that starts the scheduler.
 - Android: WorkManager (`androidx.work`), a `CoroutineWorker` that gets the works from the app graph
-  through a `WorkerFactory`; the shell passes the `ProcessLifecycleOwner` lifecycle; network
-  constraint.
+  through a `WorkerFactory`; the application starts the scheduler with the `ProcessLifecycleOwner`
+  lifecycle; network constraint; the daily run first runs one day after submit.
 - iOS: `BGTaskScheduler` registration and an `Info.plist` identifier; `beginBackgroundTask` for the
-  background run. The app delegate starts the scheduler at launch with `ApplicationLifecycle`.
-- Desktop: `main` starts the scheduler with the window lifecycle; a work that is on at start runs
-  once.
+  background run. The app delegate starts the scheduler undispatched at launch with
+  `ApplicationLifecycle`, so the handlers are registered before launch ends.
+- Desktop: `main` starts the scheduler with the window lifecycle; a work that is enabled at start
+  runs once.
 
 ### UI and navigation
 
@@ -83,7 +86,7 @@ Ktor client (core, OkHttp, Darwin, Java), `androidx.work:work-runtime`,
 - [0027. Ktor network client with kotlin.Result](../../decisions/0027-ktor-network-client.md)
 - [0028. Google sign-in per platform](../../decisions/0028-google-sign-in-per-platform.md)
 - [0029. Desktop keeps the Google token in the OS keychain](../../decisions/0029-desktop-token-in-os-keychain.md)
-- [0030. Background work reads its state at the scheduler events](../../decisions/0030-background-work-reads-its-state.md)
+- [0030. The switch schedules background work and the app lifecycle runs it](../../decisions/0030-background-work-reads-its-state.md)
 - [0031. JSON copy format and a serialization module](../../decisions/0031-json-codec-module.md)
 - [0032. Google client ids from local.properties](../../decisions/0032-google-client-ids-from-local-properties.md)
 - [0033. Change timestamps and removal records for sync](../../decisions/0033-account-change-timestamps.md)

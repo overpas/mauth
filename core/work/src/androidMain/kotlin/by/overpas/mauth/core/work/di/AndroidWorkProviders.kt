@@ -3,7 +3,6 @@ package by.overpas.mauth.core.work.di
 import android.content.Context
 import androidx.work.WorkManager
 import by.overpas.mauth.core.work.AndroidWorkScheduler
-import by.overpas.mauth.core.work.BackgroundWork
 import by.overpas.mauth.core.work.WorkConfigurationFactory
 import by.overpas.mauth.core.work.WorkScheduler
 import dev.zacsweers.metro.AppScope
@@ -29,13 +28,6 @@ object AndroidWorkProviders {
     }
 
     @Provides
-    @SingleIn(AppScope::class)
-    internal fun scheduler(
-        workManager: WorkManager,
-        works: Set<BackgroundWork>,
-    ): WorkScheduler =
-        AndroidWorkScheduler(
-            workManager = workManager,
-            works = works,
-        )
+    internal fun scheduler(scheduler: AndroidWorkScheduler): WorkScheduler =
+        scheduler
 }

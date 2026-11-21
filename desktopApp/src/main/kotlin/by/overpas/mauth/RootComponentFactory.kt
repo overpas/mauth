@@ -2,14 +2,16 @@ package by.overpas.mauth
 
 import by.overpas.mauth.core.platform.PlatformApi
 import by.overpas.mauth.di.createAppEntryPoint
-import by.overpas.mauth.di.startWork
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.backhandler.BackHandler
 import com.arkivanov.essenty.lifecycle.Lifecycle
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 
 fun PlatformApi.createRootComponent(
     lifecycle: Lifecycle,
     backHandler: BackHandler,
+    workScope: CoroutineScope,
 ): RootComponent {
     val componentContext = DefaultComponentContext(
         lifecycle = lifecycle,
@@ -17,6 +19,6 @@ fun PlatformApi.createRootComponent(
         backHandler = backHandler,
     )
     val appEntryPoint = createAppEntryPoint()
-    appEntryPoint.startWork(lifecycle)
+    workScope.launch { appEntryPoint.workScheduler.start(lifecycle) }
     return appEntryPoint.rootEntryPointFactory.create(componentContext).rootComponent
 }

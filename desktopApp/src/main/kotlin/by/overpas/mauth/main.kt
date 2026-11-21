@@ -11,6 +11,7 @@ import com.arkivanov.decompose.extensions.compose.lifecycle.LifecycleController
 import com.arkivanov.essenty.backhandler.BackDispatcher
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import dev.zacsweers.metro.createGraphFactory
+import kotlinx.coroutines.MainScope
 import org.jetbrains.compose.resources.stringResource
 import java.io.File
 import java.util.concurrent.ExecutionException
@@ -20,13 +21,18 @@ import javax.swing.SwingUtilities
 fun main() {
     val lifecycle = LifecycleRegistry()
     val backDispatcher = BackDispatcher()
+    val workScope = MainScope()
     val platformApi = createGraphFactory<JvmPlatformGraph.Factory>()
         .create(
             properties = System.getProperties(),
             savedStateFile = File("saved_state.dat"),
         )
     val rootComponent = runOnUiThread {
-        platformApi.createRootComponent(lifecycle, backDispatcher)
+        platformApi.createRootComponent(
+            lifecycle = lifecycle,
+            backHandler = backDispatcher,
+            workScope = workScope,
+        )
     }.getOrThrow()
     application {
         val windowState = rememberWindowState()

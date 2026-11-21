@@ -10,7 +10,7 @@ import kotlin.time.Instant
 internal class SyncWorkTest {
 
     @Test
-    fun `the work is on while an account is signed in`() =
+    fun `the work is enabled while an account is signed in`() =
         runTest {
             val accountStore = FakeGoogleAccountStore("user@example.com")
             val status = settingsSyncStatusStore()
@@ -36,13 +36,13 @@ internal class SyncWorkTest {
                     currentTime = { Instant.fromEpochSeconds(1L) },
                 ),
             )
-            val isOn = sut.isOn()
+            val isEnabled = sut.isEnabled()
 
-            assertTrue(isOn)
+            assertTrue(isEnabled)
         }
 
     @Test
-    fun `the work is off with no account`() =
+    fun `the work is not enabled with no account`() =
         runTest {
             val status = settingsSyncStatusStore()
             val sut = SyncWork(
@@ -67,8 +67,8 @@ internal class SyncWorkTest {
                     currentTime = { Instant.fromEpochSeconds(1L) },
                 ),
             )
-            val isOn = sut.isOn()
+            val isEnabled = sut.isEnabled()
 
-            assertFalse(isOn)
+            assertFalse(isEnabled)
         }
 }

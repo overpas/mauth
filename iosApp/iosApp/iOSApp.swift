@@ -42,7 +42,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
-        AppEntryPointKt.startWork(appEntryPoint, lifecycle: lifecycle)
+        IosAppEntryPointKt.startWork(appEntryPoint, lifecycle: lifecycle)
         return true
     }
 

@@ -4,7 +4,7 @@ interface BackgroundWork {
 
     val id: String
 
-    suspend fun isOn(): Boolean
+    suspend fun isEnabled(): Boolean
 
     suspend fun run(): Result<Unit>
 }

@@ -25,6 +25,8 @@ kotlin {
             implementation(libs.multiplatform.settings)
         }
         commonTest.dependencies {
+            implementation(libs.essenty.lifecycle)
+
             implementation(libs.multiplatform.settings.test)
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)

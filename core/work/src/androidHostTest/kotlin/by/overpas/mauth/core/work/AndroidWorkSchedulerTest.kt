@@ -35,7 +35,7 @@ class AndroidWorkSchedulerTest {
     fun aWorkThatIsOnAtStartIsEnqueuedAsUniquePeriodicWorkWithANetworkConstraint() =
         runTest {
             val sut = AndroidWorkScheduler(
-                workManager = workManager,
+                queue = AndroidWorkQueue(workManager),
                 works = setOf(FakeBackgroundWork("work", isTurnedOn = true)),
             )
             val expected = true to NetworkType.CONNECTED
@@ -52,7 +52,7 @@ class AndroidWorkSchedulerTest {
     fun aWorkThatIsOffAtStartIsNotEnqueued() =
         runTest {
             val sut = AndroidWorkScheduler(
-                workManager = workManager,
+                queue = AndroidWorkQueue(workManager),
                 works = setOf(FakeBackgroundWork("work", isTurnedOn = false)),
             )
             val expected = 0
@@ -68,7 +68,7 @@ class AndroidWorkSchedulerTest {
     fun goingToTheBackgroundEnqueuesUniqueOneTimeWork() =
         runTest {
             val sut = AndroidWorkScheduler(
-                workManager = workManager,
+                queue = AndroidWorkQueue(workManager),
                 works = setOf(FakeBackgroundWork("work", isTurnedOn = true)),
             )
             val expected = 1
@@ -90,7 +90,7 @@ class AndroidWorkSchedulerTest {
     fun goingToTheBackgroundDoesNotEnqueueAWorkThatIsOff() =
         runTest {
             val sut = AndroidWorkScheduler(
-                workManager = workManager,
+                queue = AndroidWorkQueue(workManager),
                 works = setOf(FakeBackgroundWork("work", isTurnedOn = false)),
             )
             val expected = 0
@@ -106,21 +106,31 @@ class AndroidWorkSchedulerTest {
         }
 
     @Test
-    fun aWorkThatIsOffWhenTheAppGoesToTheBackgroundIsCancelled() =
+    fun submitEnqueuesUniquePeriodicWork() =
         runTest {
-            val work = FakeBackgroundWork("work", isTurnedOn = true)
             val sut = AndroidWorkScheduler(
-                workManager = workManager,
-                works = setOf(work),
+                queue = AndroidWorkQueue(workManager),
+                works = emptySet(),
             )
+            val expected = WorkInfo.State.ENQUEUED
+
+            sut.submit("work")
+            val actual = workManager.getWorkInfosForUniqueWork("work").get().single().state
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun cancelCancelsThePeriodicWork() =
+        runTest {
+            val sut = AndroidWorkScheduler(
+                queue = AndroidWorkQueue(workManager),
+                works = emptySet(),
+            )
+            sut.submit("work")
             val expected = WorkInfo.State.CANCELLED
 
-            backgroundScope.launch { sut.start(lifecycle) }
-            runCurrent()
-            work.isTurnedOn = false
-            lifecycle.resume()
-            lifecycle.stop()
-            runCurrent()
+            sut.cancel("work")
             val actual = workManager.getWorkInfosForUniqueWork("work").get().single().state
 
             assertEquals(expected, actual)
