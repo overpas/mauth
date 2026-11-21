@@ -18,7 +18,7 @@ internal class AndroidWorkQueue(private val workManager: WorkManager) {
         .setRequiredNetworkType(NetworkType.CONNECTED)
         .build()
 
-    fun submit(id: String) {
+    fun schedulePeriodic(id: String) {
         workManager.enqueueUniquePeriodicWork(
             uniqueWorkName = id,
             existingPeriodicWorkPolicy = ExistingPeriodicWorkPolicy.KEEP,

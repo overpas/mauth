@@ -5,15 +5,15 @@ import com.arkivanov.essenty.lifecycle.Lifecycle
 
 internal class FakeWorkScheduler : WorkScheduler {
 
-    val submitted = mutableListOf<String>()
+    val scheduled = mutableListOf<String>()
 
     val cancelled = mutableListOf<String>()
 
     override suspend fun start(lifecycle: Lifecycle) =
         Unit
 
-    override fun submit(id: String) {
-        submitted += id
+    override fun schedulePeriodic(id: String) {
+        scheduled += id
     }
 
     override fun cancel(id: String) {

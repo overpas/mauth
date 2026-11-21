@@ -47,8 +47,8 @@ internal class IosWorkScheduler(
         }
     }
 
-    override fun submit(id: String) {
-        tasks.submit(id)
+    override fun schedulePeriodic(id: String) {
+        tasks.schedulePeriodic(id)
     }
 
     override fun cancel(id: String) {
@@ -58,7 +58,7 @@ internal class IosWorkScheduler(
     private suspend fun schedule(work: BackgroundWork): Boolean =
         work.isEnabled().also { isEnabled ->
             if (isEnabled) {
-                tasks.submit(work.id)
+                tasks.schedulePeriodic(work.id)
             } else {
                 tasks.cancel(work.id)
             }

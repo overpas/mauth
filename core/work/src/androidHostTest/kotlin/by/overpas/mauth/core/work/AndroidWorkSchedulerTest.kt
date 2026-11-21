@@ -111,7 +111,7 @@ class AndroidWorkSchedulerTest {
         }
 
     @Test
-    fun submitEnqueuesUniquePeriodicWork() =
+    fun schedulePeriodicEnqueuesUniquePeriodicWork() =
         runTest {
             val sut = AndroidWorkScheduler(
                 mainDispatcher = StandardTestDispatcher(testScheduler),
@@ -120,7 +120,7 @@ class AndroidWorkSchedulerTest {
             )
             val expected = WorkInfo.State.ENQUEUED
 
-            sut.submit("work")
+            sut.schedulePeriodic("work")
             val actual = workManager.getWorkInfosForUniqueWork("work").get().single().state
 
             assertEquals(expected, actual)
@@ -134,7 +134,7 @@ class AndroidWorkSchedulerTest {
                 queue = AndroidWorkQueue(workManager),
                 works = emptySet(),
             )
-            sut.submit("work")
+            sut.schedulePeriodic("work")
             val expected = WorkInfo.State.CANCELLED
 
             sut.cancel("work")

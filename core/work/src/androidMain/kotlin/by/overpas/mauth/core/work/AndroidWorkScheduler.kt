@@ -19,7 +19,7 @@ internal class AndroidWorkScheduler(
     override suspend fun start(lifecycle: Lifecycle) {
         works.forEach { work ->
             if (work.isEnabled()) {
-                queue.submit(work.id)
+                queue.schedulePeriodic(work.id)
             } else {
                 queue.cancel(work.id)
             }
@@ -33,8 +33,8 @@ internal class AndroidWorkScheduler(
         }
     }
 
-    override fun submit(id: String) {
-        queue.submit(id)
+    override fun schedulePeriodic(id: String) {
+        queue.schedulePeriodic(id)
     }
 
     override fun cancel(id: String) {

@@ -16,15 +16,15 @@ configs with a child builder in the app shell.
 - `:core:serialization`: `JsonCodec` with `encode`/`decode` and `inline reified` extensions, bound
   over one `Json { ignoreUnknownKeys = true }`.
 - `:core:work`: the background work (id, enabled check, run), a scheduler that starts with the
-  Essenty `Lifecycle` and submits or cancels a work by id, and one scheduler per platform. Depends
-  only on `:core:arch`, for the dispatcher qualifiers.
+  Essenty `Lifecycle` and schedules or cancels a periodic work by id, and one scheduler per
+  platform. Depends only on `:core:arch`, for the dispatcher qualifiers.
 - `:core:google`: sign-in per platform (ADR 0028), the account store (e-mail), token storage, and a
   Drive API for the app data folder: find, download, upload (create or update), delete, and read
   the file version. Errors map to: no connection, no access (401, `invalid_grant`), storage full
   (403 `storageQuotaExceeded`), not found (404 or no file).
 - `:core:sync`: the copy model, the merge, the sync run, the sync status store (last sync time, last
   error, "synced before"), and the background work of sync, enabled while an account is saved. The
-  switch submits the work when it turns on and cancels it when it turns off.
+  switch schedules the work periodically when it turns on and cancels it when it turns off.
 - `:feature:sync` (+ `tags`, `ui-test`): the screen, its store and the two sheets.
 
 ### Data
@@ -57,7 +57,7 @@ configs with a child builder in the app shell.
   dispatcher; only the lifecycle observer runs on the main dispatcher.
 - Android: WorkManager (`androidx.work`), a `CoroutineWorker` that gets the works from the app graph
   through a `WorkerFactory`; the application starts the scheduler with the `ProcessLifecycleOwner`
-  lifecycle; network constraint; the daily run first runs one day after submit.
+  lifecycle; network constraint; the daily run first runs one day after it is scheduled.
 - iOS: `BGTaskScheduler` registration and an `Info.plist` identifier; `beginBackgroundTask` for the
   background run. The app delegate starts the scheduler undispatched at launch with
   `ApplicationLifecycle`, so the handlers are registered before launch ends.

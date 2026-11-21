@@ -24,7 +24,7 @@ internal class IosBackgroundTasks {
     }
 
     @OptIn(ExperimentalForeignApi::class)
-    fun submit(identifier: String) {
+    fun schedulePeriodic(identifier: String) {
         val request = BGAppRefreshTaskRequest(identifier = identifier)
         request.earliestBeginDate = NSDate.dateWithTimeIntervalSinceNow(REFRESH_INTERVAL_SECONDS)
         BGTaskScheduler.sharedScheduler.submitTaskRequest(request, error = null)

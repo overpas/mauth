@@ -54,7 +54,7 @@ internal class DefaultSyncSwitchTest {
         }
 
     @Test
-    fun `turn on submits the sync work`() =
+    fun `turn on schedules the sync work periodically`() =
         runTest {
             val scheduler = FakeWorkScheduler()
             val sut = DefaultSyncSwitch(
@@ -66,7 +66,7 @@ internal class DefaultSyncSwitchTest {
             val expected = listOf("by.overpas.mauth.sync")
 
             sut.turnOn("user@example.com")
-            val actual = scheduler.submitted
+            val actual = scheduler.scheduled
 
             assertEquals(expected, actual)
         }

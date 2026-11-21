@@ -6,7 +6,7 @@ interface WorkScheduler {
 
     suspend fun start(lifecycle: Lifecycle)
 
-    fun submit(id: String)
+    fun schedulePeriodic(id: String)
 
     fun cancel(id: String)
 }

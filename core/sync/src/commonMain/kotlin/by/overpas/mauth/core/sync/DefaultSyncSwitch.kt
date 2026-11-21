@@ -19,7 +19,7 @@ internal class DefaultSyncSwitch(
     override suspend fun turnOn(email: String) {
         statusStore.clear()
         accountStore.save(email)
-        workScheduler.submit(SYNC_WORK_ID)
+        workScheduler.schedulePeriodic(SYNC_WORK_ID)
     }
 
     override suspend fun turnOff() {

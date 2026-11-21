@@ -13,7 +13,7 @@ internal class JvmWorkScheduler(private val works: Set<BackgroundWork>) : WorkSc
         works.filter { work -> work.isEnabled() }.forEach { work -> work.run() }
     }
 
-    override fun submit(id: String) =
+    override fun schedulePeriodic(id: String) =
         Unit
 
     override fun cancel(id: String) =
