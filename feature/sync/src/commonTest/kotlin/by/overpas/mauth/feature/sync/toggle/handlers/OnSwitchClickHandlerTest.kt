@@ -99,7 +99,7 @@ class OnSwitchClickHandlerTest {
                 stateFlow = MutableStateFlow(State()),
                 context = testDispatcher,
             )
-            val signIn = FakeGoogleSignIn(isLauncherRequired = true)
+            val signIn = FakeGoogleSignIn(isUiRequired = true)
             val syncSwitch = FakeSyncSwitch(accountStore, FakeSyncStatusStore())
             val sut = OnSwitchClickHandler(SignInStarter(signIn, signInCompletion(syncSwitch)))
             val expected = listOf(

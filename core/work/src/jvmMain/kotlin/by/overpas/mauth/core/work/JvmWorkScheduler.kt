@@ -1,23 +1,10 @@
 package by.overpas.mauth.core.work
 
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
+import com.arkivanov.essenty.lifecycle.Lifecycle
 
-internal class JvmWorkScheduler(
-    private val works: Set<BackgroundWork>,
-    private val dispatcher: CoroutineDispatcher,
-) : WorkScheduler {
+internal class JvmWorkScheduler(private val works: Set<BackgroundWork>) : WorkScheduler {
 
-    override fun start() {
-        val scope = CoroutineScope(SupervisorJob() + dispatcher)
-        works.forEach { work ->
-            scope.launch {
-                if (work.isOn()) {
-                    work.run()
-                }
-            }
-        }
+    override suspend fun start(lifecycle: Lifecycle) {
+        works.filter { work -> work.isOn() }.forEach { work -> work.run() }
     }
 }

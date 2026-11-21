@@ -1,22 +1,22 @@
 package by.overpas.mauth.core.work
 
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 internal class JvmWorkSchedulerTest {
 
-    private val dispatcher = UnconfinedTestDispatcher()
+    private val lifecycle = LifecycleRegistry()
 
     @Test
     fun `start with a work on runs it once`() =
-        runTest(dispatcher) {
+        runTest {
             val work = FakeBackgroundWork("work", isTurnedOn = true)
-            val sut = JvmWorkScheduler(setOf(work), dispatcher)
+            val sut = JvmWorkScheduler(setOf(work))
             val expected = 1
 
-            sut.start()
+            sut.start(lifecycle)
             val actual = work.runCount
 
             assertEquals(expected, actual)
@@ -24,12 +24,12 @@ internal class JvmWorkSchedulerTest {
 
     @Test
     fun `start with a work off does not run it`() =
-        runTest(dispatcher) {
+        runTest {
             val work = FakeBackgroundWork("work", isTurnedOn = false)
-            val sut = JvmWorkScheduler(setOf(work), dispatcher)
+            val sut = JvmWorkScheduler(setOf(work))
             val expected = 0
 
-            sut.start()
+            sut.start(lifecycle)
             val actual = work.runCount
 
             assertEquals(expected, actual)

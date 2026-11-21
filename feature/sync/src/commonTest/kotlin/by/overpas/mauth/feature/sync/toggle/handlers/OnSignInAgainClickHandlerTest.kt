@@ -45,7 +45,7 @@ class OnSignInAgainClickHandlerTest {
     @Test
     fun `a platform with a launcher requests the sign in with the account`() =
         runTest(testDispatcher) {
-            val signIn = FakeGoogleSignIn(isLauncherRequired = true)
+            val signIn = FakeGoogleSignIn(isUiRequired = true)
             val syncSwitch = FakeSyncSwitch(FakeGoogleAccountStore(), FakeSyncStatusStore())
             val sut = OnSignInAgainClickHandler(SignInStarter(signIn, signInCompletion(syncSwitch)))
             val expected = Message.SignInRequested(SignInRequest(loginHint = "me@example.com"))

@@ -24,11 +24,13 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 
     lazy var appEntryPoint: AppEntryPoint = IosAppEntryPointKt.createIosAppEntryPoint()
 
+    let lifecycle = ApplicationLifecycle()
+
     lazy var rootComponent: RootComponent = appEntryPoint
         .rootEntryPointFactory
         .create(
             componentContext: DefaultComponentContext(
-                lifecycle: ApplicationLifecycle(),
+                lifecycle: lifecycle,
                 stateKeeper: stateKeeper,
                 instanceKeeper: nil,
                 backHandler: backDispatcher
@@ -40,7 +42,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
-        appEntryPoint.workScheduler.start()
+        AppEntryPointKt.startWork(appEntryPoint, lifecycle: lifecycle)
         return true
     }
 

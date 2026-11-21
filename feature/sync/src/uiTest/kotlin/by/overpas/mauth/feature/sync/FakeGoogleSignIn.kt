@@ -4,7 +4,7 @@ import by.overpas.mauth.core.google.GoogleSignIn
 
 class FakeGoogleSignIn(
     private val outcome: Result<String> = Result.success("me@example.com"),
-    override val isLauncherRequired: Boolean = false,
+    override val isUiRequired: Boolean = false,
 ) : GoogleSignIn {
 
     val hints = mutableListOf<String?>()

@@ -1,6 +1,9 @@
 package by.overpas.mauth.core.google
 
 import by.overpas.mauth.core.google.oauth.percentEncode
+import by.overpas.mauth.core.google.request.DriveFileMetadata
+import by.overpas.mauth.core.google.response.DriveFileInfo
+import by.overpas.mauth.core.google.response.DriveFileList
 import by.overpas.mauth.core.kotlinx.result.flatMap
 import by.overpas.mauth.core.network.NetworkClient
 import by.overpas.mauth.core.network.NetworkMethod

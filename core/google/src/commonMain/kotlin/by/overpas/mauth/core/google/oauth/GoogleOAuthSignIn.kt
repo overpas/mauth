@@ -2,6 +2,8 @@ package by.overpas.mauth.core.google.oauth
 
 import by.overpas.mauth.core.google.GoogleException
 import by.overpas.mauth.core.google.GoogleSignIn
+import by.overpas.mauth.core.google.oauth.response.BrowserResponse
+import by.overpas.mauth.core.google.oauth.response.TokenResponse
 import by.overpas.mauth.core.kotlinx.result.flatMap
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -22,7 +24,7 @@ internal class GoogleOAuthSignIn(
     private val mutex = Mutex()
     private var cached: CachedToken? = null
 
-    override val isLauncherRequired: Boolean = false
+    override val isUiRequired: Boolean = false
 
     override suspend fun begin(loginHint: String?): Result<String> =
         if (clientId.isEmpty()) {
@@ -61,7 +63,9 @@ internal class GoogleOAuthSignIn(
                     } ?: noAccess()
                 }
                 .flatMap { token ->
-                    tokenApi.emailOf(token).onSuccess { mutex.withLock { remember(token) } }
+                    tokenApi
+                        .emailOf(accessToken = token.accessToken, idToken = token.idToken)
+                        .onSuccess { mutex.withLock { remember(token) } }
                 }
         }
 

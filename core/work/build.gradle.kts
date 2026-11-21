@@ -15,10 +15,10 @@ kotlin {
             implementation(libs.robolectric)
         }
         androidMain.dependencies {
-            implementation(libs.androidx.lifecycle.process)
             implementation(libs.androidx.work.runtime)
         }
         commonMain.dependencies {
+            implementation(libs.essenty.lifecycle)
             implementation(libs.kotlinx.coroutines.core)
         }
         commonTest.dependencies {

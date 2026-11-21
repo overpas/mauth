@@ -1,7 +1,6 @@
 package by.overpas.mauth.core.work.di
 
 import android.content.Context
-import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.work.WorkManager
 import by.overpas.mauth.core.work.AndroidWorkScheduler
 import by.overpas.mauth.core.work.BackgroundWork
@@ -13,7 +12,6 @@ import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.GraphPrivate
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
-import kotlinx.coroutines.Dispatchers
 
 @BindingContainer
 @ContributesTo(AppScope::class)
@@ -39,7 +37,5 @@ object AndroidWorkProviders {
         AndroidWorkScheduler(
             workManager = workManager,
             works = works,
-            processLifecycle = ProcessLifecycleOwner.get().lifecycle,
-            dispatcher = Dispatchers.Default,
         )
 }

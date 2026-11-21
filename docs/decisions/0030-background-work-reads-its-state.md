@@ -15,13 +15,15 @@ main thread.
 ## Decision
 
 `:core:work` defines `BackgroundWork` (`id`, `suspend fun isOn(): Boolean`, `suspend fun run():
-Result<Unit>`) and `WorkScheduler.start()`. Modules contribute works to the app graph as a set. The
-app shell calls `start()` once at launch. Each platform scheduler reads `isOn()` only at its own
-events:
+Result<Unit>`) and `WorkScheduler` with `suspend fun start(lifecycle: Lifecycle)` over the Essenty
+`Lifecycle`. Modules contribute works to the app graph as a set. The app shell launches `start` once
+at launch in a scope bound to the app lifecycle: the process lifecycle on Android, the application
+lifecycle on iOS and the window lifecycle on desktop. The schedulers create no scope; each reads
+`isOn()` only at start and at each stop of that lifecycle:
 
-- Android: at start and each time the app goes to the background. On: WorkManager keeps a daily run
+- Android: at start and at each stop. On: WorkManager keeps a daily run
   with a network constraint, and the background event also runs it once. Off: both are cancelled.
-- iOS: at start, at the background event and in each `BGAppRefreshTask`. On: a refresh task is
+- iOS: at start, at each stop and in each `BGAppRefreshTask`. On: a refresh task is
   submitted, and the background event also runs it. Off: the task request is cancelled.
 - Desktop: at start; on runs it once.
 
@@ -35,6 +37,8 @@ reads them when it resumes and after each of its own actions. No store exposes a
   state to stay off the main thread, only to tell two known readers about changes of one writer.
 - The switch tells the scheduler at each change: a cycle between the switch and the sync run.
 - The scheduler runs the first sync: the screen must observe the status to show its result.
+- A platform observer per scheduler (process lifecycle, notification center): each scheduler then
+  owns a scope, and the three schedulers share no code for the background event.
 
 ## Consequences
 

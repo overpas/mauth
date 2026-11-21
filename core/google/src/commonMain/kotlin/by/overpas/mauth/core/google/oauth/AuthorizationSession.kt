@@ -1,5 +1,7 @@
 package by.overpas.mauth.core.google.oauth
 
+import by.overpas.mauth.core.google.oauth.request.toFormBody
+
 private const val SCOPES = "https://www.googleapis.com/auth/drive.appdata openid email"
 
 internal class AuthorizationSession(

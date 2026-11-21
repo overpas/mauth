@@ -1,6 +1,6 @@
 package by.overpas.mauth.core.google
 
-import by.overpas.mauth.core.google.oauth.BrowserResponse
+import by.overpas.mauth.core.google.oauth.response.BrowserResponse
 import dev.zacsweers.metro.Inject
 import java.awt.Desktop
 import java.io.IOException

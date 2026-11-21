@@ -18,7 +18,7 @@ internal class SignInStarter(
 
     fun SafeCoroutineExecutorScope<State, Message, Action, Label>.start(loginHint: String?) {
         dispatch(Message.AccessRefusedChanged(isRefused = false))
-        if (signIn.isLauncherRequired) {
+        if (signIn.isUiRequired) {
             dispatch(Message.SignInRequested(SignInRequest(loginHint)))
         } else {
             launch {

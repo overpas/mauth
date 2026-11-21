@@ -2,7 +2,7 @@ package by.overpas.mauth.core.google
 
 import by.overpas.mauth.core.arch.di.IoDispatcher
 import by.overpas.mauth.core.google.oauth.BrowserAuthorizer
-import by.overpas.mauth.core.google.oauth.BrowserResponse
+import by.overpas.mauth.core.google.oauth.response.BrowserResponse
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext

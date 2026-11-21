@@ -16,7 +16,8 @@ configs with a child builder in the app shell.
 - `:core:serialization`: `JsonCodec` with `encode`/`decode` and `inline reified` extensions, bound
   over one `Json { ignoreUnknownKeys = true }`.
 - `:core:work`: `BackgroundWork` (`id`, `isOn(): Boolean`, `run(): Result<Unit>`),
-  `WorkScheduler.start()`, and one scheduler per platform. No project dependencies.
+  `WorkScheduler.start(lifecycle)` over the Essenty `Lifecycle`, and one scheduler per platform.
+  No project dependencies.
 - `:core:google`: sign-in per platform (ADR 0028), the account store (e-mail), token storage, and a
   Drive API for the app data folder: find, download, upload (create or update), delete, and read
   the file version. Errors map to: no connection, no access (401, `invalid_grant`), storage full
@@ -52,10 +53,12 @@ configs with a child builder in the app shell.
 ### Scheduling (ADR 0030)
 
 - Android: WorkManager (`androidx.work`), a `CoroutineWorker` that gets the works from the app graph
-  through a `WorkerFactory`; `ProcessLifecycleOwner` for the background run; network constraint.
+  through a `WorkerFactory`; the shell passes the `ProcessLifecycleOwner` lifecycle; network
+  constraint.
 - iOS: `BGTaskScheduler` registration and an `Info.plist` identifier; `beginBackgroundTask` for the
-  background run. The app delegate starts the scheduler at launch.
-- Desktop: `main` starts the scheduler; a work that is on at start runs once.
+  background run. The app delegate starts the scheduler at launch with `ApplicationLifecycle`.
+- Desktop: `main` starts the scheduler with the window lifecycle; a work that is on at start runs
+  once.
 
 ### UI and navigation
 

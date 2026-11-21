@@ -9,35 +9,37 @@ private const val LAST_SYNC_KEY = "sync_last_sync_millis"
 private const val ERROR_KEY = "sync_error"
 
 internal class SettingsSyncStatusStore(
-    private val settings: Lazy<Settings>,
+    settings: Lazy<Settings>,
     private val ioDispatcher: CoroutineDispatcher,
 ) : SyncStatusStore {
+
+    private val settings: Settings by settings
 
     override suspend fun read(): SyncStatus =
         withContext(ioDispatcher) {
             SyncStatus(
-                lastSync = settings.value.getLongOrNull(LAST_SYNC_KEY)
+                lastSync = settings.getLongOrNull(LAST_SYNC_KEY)
                     ?.let(Instant::fromEpochMilliseconds),
-                error = settings.value.getStringOrNull(ERROR_KEY)
+                error = settings.getStringOrNull(ERROR_KEY)
                     ?.let { name -> SyncError.entries.firstOrNull { it.name == name } },
             )
         }
 
     override suspend fun recordSuccess(time: Instant) {
         withContext(ioDispatcher) {
-            settings.value.putLong(LAST_SYNC_KEY, time.toEpochMilliseconds())
-            settings.value.remove(ERROR_KEY)
+            settings.putLong(LAST_SYNC_KEY, time.toEpochMilliseconds())
+            settings.remove(ERROR_KEY)
         }
     }
 
     override suspend fun recordError(error: SyncError) {
-        withContext(ioDispatcher) { settings.value.putString(ERROR_KEY, error.name) }
+        withContext(ioDispatcher) { settings.putString(ERROR_KEY, error.name) }
     }
 
     override suspend fun clear() {
         withContext(ioDispatcher) {
-            settings.value.remove(LAST_SYNC_KEY)
-            settings.value.remove(ERROR_KEY)
+            settings.remove(LAST_SYNC_KEY)
+            settings.remove(ERROR_KEY)
         }
     }
 }

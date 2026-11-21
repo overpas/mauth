@@ -8,7 +8,7 @@ internal class FakeGoogleSignIn : GoogleSignIn {
     var clearCount = 0
         private set
 
-    override val isLauncherRequired: Boolean = false
+    override val isUiRequired: Boolean = false
 
     override suspend fun begin(loginHint: String?): Result<String> =
         Result.failure(GoogleException.NoAccess())

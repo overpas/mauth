@@ -1,6 +1,9 @@
 package by.overpas.mauth.core.google.oauth
 
 import by.overpas.mauth.core.google.GoogleException
+import by.overpas.mauth.core.google.oauth.request.toFormBody
+import by.overpas.mauth.core.google.oauth.response.EmailClaim
+import by.overpas.mauth.core.google.oauth.response.TokenResponse
 import by.overpas.mauth.core.google.toGoogleException
 import by.overpas.mauth.core.kotlinx.result.flatMap
 import by.overpas.mauth.core.network.NetworkClient
@@ -40,8 +43,11 @@ internal class GoogleTokenApi(
             "refresh_token" to refreshToken,
         )
 
-    suspend fun emailOf(token: TokenResponse): Result<String> {
-        val fromIdToken = token.idToken?.let(::emailFromIdToken)
+    suspend fun emailOf(
+        accessToken: String,
+        idToken: String?,
+    ): Result<String> {
+        val fromIdToken = idToken?.let(::emailFromIdToken)
         return if (fromIdToken != null) {
             Result.success(fromIdToken)
         } else {
@@ -50,7 +56,7 @@ internal class GoogleTokenApi(
                     NetworkRequest(
                         method = NetworkMethod.GET,
                         url = urls.userInfo,
-                        headers = mapOf("Authorization" to "Bearer ${token.accessToken}"),
+                        headers = mapOf("Authorization" to "Bearer $accessToken"),
                     ),
                 )
                 .fold(

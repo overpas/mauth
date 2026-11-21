@@ -8,7 +8,6 @@ import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
-import kotlinx.coroutines.Dispatchers
 
 @BindingContainer
 @ContributesTo(AppScope::class)
@@ -17,8 +16,5 @@ object JvmWorkProviders {
     @Provides
     @SingleIn(AppScope::class)
     internal fun scheduler(works: Set<BackgroundWork>): WorkScheduler =
-        JvmWorkScheduler(
-            works = works,
-            dispatcher = Dispatchers.Default,
-        )
+        JvmWorkScheduler(works)
 }
