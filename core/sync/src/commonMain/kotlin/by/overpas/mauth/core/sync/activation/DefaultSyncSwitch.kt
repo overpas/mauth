@@ -7,27 +7,27 @@ import by.overpas.mauth.core.sync.status.SyncStatusStore
 import by.overpas.mauth.core.work.WorkScheduler
 
 internal class DefaultSyncSwitch(
-    private val accountStore: GoogleAccountStore,
+    private val googleAccountStore: GoogleAccountStore,
     private val signIn: GoogleSignIn,
-    private val statusStore: SyncStatusStore,
+    private val syncStatusStore: SyncStatusStore,
     scheduler: Lazy<WorkScheduler>,
 ) : SyncSwitch {
 
     private val workScheduler: WorkScheduler by scheduler
 
     override suspend fun isOn(): Boolean =
-        accountStore.email() != null
+        googleAccountStore.email() != null
 
     override suspend fun turnOn(email: String) {
-        statusStore.clear()
-        accountStore.save(email)
+        syncStatusStore.clear()
+        googleAccountStore.save(email)
         workScheduler.schedulePeriodic(SYNC_WORK_ID)
     }
 
     override suspend fun turnOff() {
         signIn.clear()
-        accountStore.clear()
-        statusStore.clear()
+        googleAccountStore.clear()
+        syncStatusStore.clear()
         workScheduler.cancel(SYNC_WORK_ID)
     }
 }

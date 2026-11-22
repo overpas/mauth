@@ -7,13 +7,13 @@ import by.overpas.mauth.feature.sync.FakeSyncStatusStore
 import kotlin.time.Instant
 
 internal fun syncOverviewLoader(
-    accountStore: GoogleAccountStore = FakeGoogleAccountStore(),
-    statusStore: SyncStatusStore = FakeSyncStatusStore(),
+    googleAccountStore: GoogleAccountStore = FakeGoogleAccountStore(),
+    syncStatusStore: SyncStatusStore = FakeSyncStatusStore(),
     now: Instant = Instant.fromEpochSeconds(1_800_000_000L),
 ): SyncOverviewLoader =
     SyncOverviewLoader(
-        accountStore = accountStore,
-        statusStore = statusStore,
+        googleAccountStore = googleAccountStore,
+        syncStatusStore = syncStatusStore,
         lastSyncMapper = LastSyncMapper(),
         currentTime = { now },
     )

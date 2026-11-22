@@ -5,24 +5,24 @@ import by.overpas.mauth.core.sync.activation.SyncSwitch
 import by.overpas.mauth.core.sync.status.SyncStatusStore
 
 class FakeSyncSwitch(
-    private val accountStore: GoogleAccountStore,
-    private val statusStore: SyncStatusStore,
+    private val googleAccountStore: GoogleAccountStore,
+    private val syncStatusStore: SyncStatusStore,
 ) : SyncSwitch {
 
     var turnOffCount = 0
         private set
 
     override suspend fun isOn(): Boolean =
-        accountStore.email() != null
+        googleAccountStore.email() != null
 
     override suspend fun turnOn(email: String) {
-        statusStore.clear()
-        accountStore.save(email)
+        syncStatusStore.clear()
+        googleAccountStore.save(email)
     }
 
     override suspend fun turnOff() {
         turnOffCount++
-        accountStore.clear()
-        statusStore.clear()
+        googleAccountStore.clear()
+        syncStatusStore.clear()
     }
 }

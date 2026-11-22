@@ -6,15 +6,15 @@ import by.overpas.mauth.core.work.BackgroundWork
 internal const val SYNC_WORK_ID = "by.overpas.mauth.sync"
 
 internal class SyncWork(
-    private val accountStore: GoogleAccountStore,
-    private val syncRun: SyncRun,
+    private val googleAccountStore: GoogleAccountStore,
+    private val syncRunner: SyncRunner,
 ) : BackgroundWork {
 
     override val id: String = SYNC_WORK_ID
 
     override suspend fun isEnabled(): Boolean =
-        accountStore.email() != null
+        googleAccountStore.email() != null
 
     override suspend fun run(): Result<Unit> =
-        syncRun.run()
+        syncRunner.run()
 }

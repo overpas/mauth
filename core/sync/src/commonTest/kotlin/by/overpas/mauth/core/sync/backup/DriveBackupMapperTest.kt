@@ -13,7 +13,7 @@ import kotlin.time.Duration.Companion.seconds
 
 internal class DriveBackupMapperTest {
 
-    private val sut = DriveBackupMapper()
+    private val sut = DriveBackupMapper(TestJsonCodec())
 
     @Test
     fun `a time based account is copied with its base32 secret`() {

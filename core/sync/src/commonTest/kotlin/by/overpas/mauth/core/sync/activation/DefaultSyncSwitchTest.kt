@@ -13,19 +13,19 @@ internal class DefaultSyncSwitchTest {
     @Test
     fun `turn on saves the account and clears an old status`() =
         runTest {
-            val accountStore = FakeGoogleAccountStore()
-            val statusStore = settingsSyncStatusStore()
-            statusStore.recordError(SyncError.BackupDeleted)
+            val googleAccountStore = FakeGoogleAccountStore()
+            val syncStatusStore = settingsSyncStatusStore()
+            syncStatusStore.recordError(SyncError.BackupDeleted)
             val sut = DefaultSyncSwitch(
-                accountStore = accountStore,
+                googleAccountStore = googleAccountStore,
                 signIn = FakeGoogleSignIn(),
-                statusStore = statusStore,
+                syncStatusStore = syncStatusStore,
                 scheduler = lazyOf(FakeWorkScheduler()),
             )
             val expected = listOf("user@example.com", SyncStatus(null, null), true)
 
             sut.turnOn("user@example.com")
-            val actual = listOf(accountStore.email(), statusStore.read(), sut.isOn())
+            val actual = listOf(googleAccountStore.email(), syncStatusStore.read(), sut.isOn())
 
             assertEquals(expected, actual)
         }
@@ -33,23 +33,23 @@ internal class DefaultSyncSwitchTest {
     @Test
     fun `turn off forgets the token the account and the status`() =
         runTest {
-            val accountStore = FakeGoogleAccountStore("user@example.com")
+            val googleAccountStore = FakeGoogleAccountStore("user@example.com")
             val signIn = FakeGoogleSignIn()
-            val statusStore = settingsSyncStatusStore()
-            statusStore.recordSuccess(Instant.fromEpochSeconds(1L))
+            val syncStatusStore = settingsSyncStatusStore()
+            syncStatusStore.recordSuccess(Instant.fromEpochSeconds(1L))
             val sut = DefaultSyncSwitch(
-                accountStore = accountStore,
+                googleAccountStore = googleAccountStore,
                 signIn = signIn,
-                statusStore = statusStore,
+                syncStatusStore = syncStatusStore,
                 scheduler = lazyOf(FakeWorkScheduler()),
             )
             val expected = listOf(null, 1, SyncStatus(null, null), false)
 
             sut.turnOff()
             val actual = listOf(
-                accountStore.email(),
+                googleAccountStore.email(),
                 signIn.clearCount,
-                statusStore.read(),
+                syncStatusStore.read(),
                 sut.isOn(),
             )
 
@@ -61,9 +61,9 @@ internal class DefaultSyncSwitchTest {
         runTest {
             val scheduler = FakeWorkScheduler()
             val sut = DefaultSyncSwitch(
-                accountStore = FakeGoogleAccountStore(),
+                googleAccountStore = FakeGoogleAccountStore(),
                 signIn = FakeGoogleSignIn(),
-                statusStore = settingsSyncStatusStore(),
+                syncStatusStore = settingsSyncStatusStore(),
                 scheduler = lazyOf(scheduler),
             )
             val expected = listOf("by.overpas.mauth.sync")
@@ -79,9 +79,9 @@ internal class DefaultSyncSwitchTest {
         runTest {
             val scheduler = FakeWorkScheduler()
             val sut = DefaultSyncSwitch(
-                accountStore = FakeGoogleAccountStore("user@example.com"),
+                googleAccountStore = FakeGoogleAccountStore("user@example.com"),
                 signIn = FakeGoogleSignIn(),
-                statusStore = settingsSyncStatusStore(),
+                syncStatusStore = settingsSyncStatusStore(),
                 scheduler = lazyOf(scheduler),
             )
             val expected = listOf("by.overpas.mauth.sync")

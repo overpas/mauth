@@ -1,6 +1,10 @@
 package by.overpas.mauth.core.sync.backup
 
 import by.overpas.mauth.core.db.SyncEntry
+import by.overpas.mauth.core.db.SyncRemoval
+import by.overpas.mauth.core.db.SyncSnapshot
+import by.overpas.mauth.core.google.DriveFile
+import by.overpas.mauth.core.kotlinx.result.flatMap
 import by.overpas.mauth.core.otp.HashingAlgorithm
 import by.overpas.mauth.core.otp.HotpConfig
 import by.overpas.mauth.core.otp.OtpConfig
@@ -10,11 +14,47 @@ import by.overpas.mauth.core.otp.Secret
 import by.overpas.mauth.core.otp.TotpConfig
 import by.overpas.mauth.core.otp.base32DecodeNoPadding
 import by.overpas.mauth.core.otp.base32EncodeNoPadding
+import by.overpas.mauth.core.serialization.JsonCodec
+import by.overpas.mauth.core.serialization.decode
+import by.overpas.mauth.core.serialization.encode
+import by.overpas.mauth.core.sync.error.SyncError
+import by.overpas.mauth.core.sync.error.SyncFailure
 import dev.zacsweers.metro.Inject
 import kotlin.time.Duration.Companion.seconds
 
+private const val FORMAT_VERSION = 1
+
 @Inject
-internal class DriveBackupMapper {
+internal class DriveBackupMapper(private val jsonCodec: JsonCodec) {
+
+    fun encode(snapshot: SyncSnapshot): String =
+        jsonCodec.encode(
+            DriveBackupContent(
+                formatVersion = FORMAT_VERSION,
+                accounts = snapshot.entries.map(::map),
+                removed = snapshot.removals.map { DriveBackupRemoval(it.id, it.removedAt) },
+            ),
+        )
+
+    fun decode(
+        file: DriveFile,
+        text: String,
+    ): Result<DriveBackup> =
+        jsonCodec.decode<DriveBackupHeader>(text).flatMap { header ->
+            if (header.formatVersion > FORMAT_VERSION) {
+                Result.failure(SyncFailure(SyncError.NewerVersion))
+            } else {
+                jsonCodec.decode<DriveBackupContent>(text).map { content ->
+                    DriveBackup(
+                        file = file,
+                        snapshot = SyncSnapshot(
+                            entries = content.accounts.mapNotNull(::map),
+                            removals = content.removed.map { SyncRemoval(it.id, it.removedAt) },
+                        ),
+                    )
+                }
+            }
+        }
 
     fun map(entry: SyncEntry): DriveBackupAccount {
         val info = entry.info

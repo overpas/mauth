@@ -7,6 +7,7 @@ import by.overpas.mauth.core.sync.activation.DefaultSyncSwitch
 import by.overpas.mauth.core.sync.activation.SyncSwitch
 import by.overpas.mauth.core.sync.backup.DefaultDriveBackupRepository
 import by.overpas.mauth.core.sync.backup.DriveBackupRepository
+import by.overpas.mauth.core.sync.backup.SyncDriveBackupRepository
 import by.overpas.mauth.core.sync.run.SyncRun
 import by.overpas.mauth.core.sync.run.SyncRunner
 import by.overpas.mauth.core.sync.run.SyncWork
@@ -38,15 +39,15 @@ object SyncProviders {
     @Provides
     @SingleIn(AppScope::class)
     internal fun switch(
-        accountStore: GoogleAccountStore,
+        googleAccountStore: GoogleAccountStore,
         signIn: GoogleSignIn,
-        statusStore: SyncStatusStore,
+        syncStatusStore: SyncStatusStore,
         scheduler: Lazy<WorkScheduler>,
     ): SyncSwitch =
         DefaultSyncSwitch(
-            accountStore = accountStore,
+            googleAccountStore = googleAccountStore,
             signIn = signIn,
-            statusStore = statusStore,
+            syncStatusStore = syncStatusStore,
             scheduler = scheduler,
         )
 
@@ -55,15 +56,23 @@ object SyncProviders {
         syncRun
 
     @Provides
-    internal fun backupRepository(repository: DefaultDriveBackupRepository): DriveBackupRepository =
-        repository
+    internal fun internalDriveBackupRepository(
+        driveBackupRepository: DefaultDriveBackupRepository,
+    ): SyncDriveBackupRepository =
+        driveBackupRepository
+
+    @Provides
+    internal fun driveBackupRepository(
+        driveBackupRepository: SyncDriveBackupRepository,
+    ): DriveBackupRepository =
+        driveBackupRepository
 
     @Provides
     @IntoSet
     @SingleIn(AppScope::class)
     internal fun work(
-        accountStore: GoogleAccountStore,
-        syncRun: SyncRun,
+        googleAccountStore: GoogleAccountStore,
+        syncRunner: SyncRunner,
     ): BackgroundWork =
-        SyncWork(accountStore = accountStore, syncRun = syncRun)
+        SyncWork(googleAccountStore = googleAccountStore, syncRunner = syncRunner)
 }

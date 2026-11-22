@@ -22,16 +22,16 @@ import kotlin.test.assertEquals
 class OnKeepCopyClickHandlerTest {
 
     private val testDispatcher = StandardTestDispatcher()
-    private val accountStore = FakeGoogleAccountStore("me@example.com")
-    private val statusStore = FakeSyncStatusStore()
-    private val syncSwitch = FakeSyncSwitch(accountStore, statusStore)
+    private val googleAccountStore = FakeGoogleAccountStore("me@example.com")
+    private val syncStatusStore = FakeSyncStatusStore()
+    private val syncSwitch = FakeSyncSwitch(googleAccountStore, syncStatusStore)
     private val scope = TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
         stateFlow = MutableStateFlow(State(email = "me@example.com")),
         context = testDispatcher,
     )
     private val sut = OnKeepCopyClickHandler(
         syncSwitch = syncSwitch,
-        loader = syncOverviewLoader(accountStore, statusStore),
+        loader = syncOverviewLoader(googleAccountStore, syncStatusStore),
     )
 
     @Test

@@ -8,7 +8,7 @@ import dev.zacsweers.metro.Inject
 
 @Inject
 internal class SyncFailureHandler(
-    private val statusStore: SyncStatusStore,
+    private val syncStatusStore: SyncStatusStore,
     private val syncSwitch: SyncSwitch,
 ) {
 
@@ -17,6 +17,6 @@ internal class SyncFailureHandler(
         if (error == SyncError.BackupDeleted) {
             syncSwitch.turnOff()
         }
-        statusStore.recordError(error)
+        syncStatusStore.recordError(error)
     }
 }

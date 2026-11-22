@@ -36,8 +36,8 @@ class OnResumeHandlerTest {
             val status = SyncStatus(lastSync = now - 5.minutes, error = SyncError.NoConnection)
             val sut = OnResumeHandler(
                 syncOverviewLoader(
-                    accountStore = FakeGoogleAccountStore("me@example.com"),
-                    statusStore = FakeSyncStatusStore(status),
+                    googleAccountStore = FakeGoogleAccountStore("me@example.com"),
+                    syncStatusStore = FakeSyncStatusStore(status),
                     now = now,
                 ),
             )

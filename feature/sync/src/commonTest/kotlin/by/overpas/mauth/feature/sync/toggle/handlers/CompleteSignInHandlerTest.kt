@@ -24,9 +24,9 @@ import kotlin.time.Instant
 class CompleteSignInHandlerTest {
 
     private val testDispatcher = StandardTestDispatcher()
-    private val accountStore = FakeGoogleAccountStore()
-    private val statusStore = FakeSyncStatusStore()
-    private val syncSwitch = FakeSyncSwitch(accountStore, statusStore)
+    private val googleAccountStore = FakeGoogleAccountStore()
+    private val syncStatusStore = FakeSyncStatusStore()
+    private val syncSwitch = FakeSyncSwitch(googleAccountStore, syncStatusStore)
     private val scope = TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
         stateFlow = MutableStateFlow(State()),
         context = testDispatcher,
@@ -39,13 +39,13 @@ class CompleteSignInHandlerTest {
             val sut = CompleteSignInHandler(
                 syncSwitch = syncSwitch,
                 syncRunner = FakeSyncRunner(),
-                loader = syncOverviewLoader(accountStore, statusStore),
+                loader = syncOverviewLoader(googleAccountStore, syncStatusStore),
             )
             val expected = listOf(Message.AccessRefusedChanged(isRefused = true)) to null
 
             with(scope) { sut.runWith(Action.CompleteSignIn(Result.failure(refusal))) }
             testScheduler.advanceUntilIdle()
-            val actual = scope.dispatchedMessages to accountStore.email()
+            val actual = scope.dispatchedMessages to googleAccountStore.email()
 
             assertEquals(expected, actual)
         }
@@ -56,8 +56,8 @@ class CompleteSignInHandlerTest {
             val emailsAtSync = mutableListOf<String?>()
             val sut = CompleteSignInHandler(
                 syncSwitch = syncSwitch,
-                syncRunner = FakeSyncRunner(sync = { emailsAtSync += accountStore.email() }),
-                loader = syncOverviewLoader(accountStore, statusStore),
+                syncRunner = FakeSyncRunner(sync = { emailsAtSync += googleAccountStore.email() }),
+                loader = syncOverviewLoader(googleAccountStore, syncStatusStore),
             )
             val expected = listOf<String?>("me@example.com")
 
@@ -74,10 +74,10 @@ class CompleteSignInHandlerTest {
             val now = Instant.fromEpochSeconds(1_800_000_000L)
             val sut = CompleteSignInHandler(
                 syncSwitch = syncSwitch,
-                syncRunner = FakeSyncRunner(sync = { statusStore.recordSuccess(now) }),
+                syncRunner = FakeSyncRunner(sync = { syncStatusStore.recordSuccess(now) }),
                 loader = syncOverviewLoader(
-                    accountStore = accountStore,
-                    statusStore = statusStore,
+                    googleAccountStore = googleAccountStore,
+                    syncStatusStore = syncStatusStore,
                     now = now,
                 ),
             )

@@ -19,26 +19,25 @@ internal class SyncWorkTest {
     @Test
     fun `the work is enabled while an account is signed in`() =
         runTest {
-            val accountStore = FakeGoogleAccountStore("user@example.com")
+            val googleAccountStore = FakeGoogleAccountStore("user@example.com")
             val status = settingsSyncStatusStore()
             val sut = SyncWork(
-                accountStore = accountStore,
-                syncRun = SyncRun(
+                googleAccountStore = googleAccountStore,
+                syncRunner = SyncRun(
                     attempt = SyncAttempt(
-                        otpSync = FakeOtpSyncDb(SyncSnapshot(emptyList(), emptyList())),
-                        backups = DefaultDriveBackupRepository(
-                            drive = FakeDriveApi(),
-                            codec = TestJsonCodec(),
-                            mapper = DriveBackupMapper(),
+                        otpSyncDb = FakeOtpSyncDb(SyncSnapshot(emptyList(), emptyList())),
+                        driveBackupRepository = DefaultDriveBackupRepository(
+                            driveApi = FakeDriveApi(),
+                            driveBackupMapper = DriveBackupMapper(TestJsonCodec()),
                         ),
-                        planner = SyncScenarioPlanner(SyncMerge()),
-                        statusStore = status,
+                        syncScenarioPlanner = SyncScenarioPlanner(SyncMerge()),
+                        syncStatusStore = status,
                     ),
-                    failures = SyncFailureHandler(
-                        statusStore = status,
+                    syncFailureHandler = SyncFailureHandler(
+                        syncStatusStore = status,
                         syncSwitch = FakeSyncSwitch(isTurnedOn = false),
                     ),
-                    statusStore = status,
+                    syncStatusStore = status,
                     syncSwitch = FakeSyncSwitch(isTurnedOn = false),
                     currentTime = { Instant.fromEpochSeconds(1L) },
                 ),
@@ -53,23 +52,22 @@ internal class SyncWorkTest {
         runTest {
             val status = settingsSyncStatusStore()
             val sut = SyncWork(
-                accountStore = FakeGoogleAccountStore(),
-                syncRun = SyncRun(
+                googleAccountStore = FakeGoogleAccountStore(),
+                syncRunner = SyncRun(
                     attempt = SyncAttempt(
-                        otpSync = FakeOtpSyncDb(SyncSnapshot(emptyList(), emptyList())),
-                        backups = DefaultDriveBackupRepository(
-                            drive = FakeDriveApi(),
-                            codec = TestJsonCodec(),
-                            mapper = DriveBackupMapper(),
+                        otpSyncDb = FakeOtpSyncDb(SyncSnapshot(emptyList(), emptyList())),
+                        driveBackupRepository = DefaultDriveBackupRepository(
+                            driveApi = FakeDriveApi(),
+                            driveBackupMapper = DriveBackupMapper(TestJsonCodec()),
                         ),
-                        planner = SyncScenarioPlanner(SyncMerge()),
-                        statusStore = status,
+                        syncScenarioPlanner = SyncScenarioPlanner(SyncMerge()),
+                        syncStatusStore = status,
                     ),
-                    failures = SyncFailureHandler(
-                        statusStore = status,
+                    syncFailureHandler = SyncFailureHandler(
+                        syncStatusStore = status,
                         syncSwitch = FakeSyncSwitch(isTurnedOn = false),
                     ),
-                    statusStore = status,
+                    syncStatusStore = status,
                     syncSwitch = FakeSyncSwitch(isTurnedOn = false),
                     currentTime = { Instant.fromEpochSeconds(1L) },
                 ),

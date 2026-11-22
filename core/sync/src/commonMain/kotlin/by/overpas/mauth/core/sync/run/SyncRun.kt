@@ -16,8 +16,8 @@ private const val MAX_ATTEMPTS = 3
 @SingleIn(AppScope::class)
 internal class SyncRun(
     private val attempt: SyncAttempt,
-    private val failures: SyncFailureHandler,
-    private val statusStore: SyncStatusStore,
+    private val syncFailureHandler: SyncFailureHandler,
+    private val syncStatusStore: SyncStatusStore,
     private val syncSwitch: SyncSwitch,
     private val currentTime: () -> Instant,
 ) : SyncRunner {
@@ -29,8 +29,8 @@ internal class SyncRun(
             if (syncSwitch.isOn()) {
                 attempts(MAX_ATTEMPTS).also { result ->
                     result.fold(
-                        onSuccess = { statusStore.recordSuccess(currentTime()) },
-                        onFailure = { failure -> failures.handle(failure) },
+                        onSuccess = { syncStatusStore.recordSuccess(currentTime()) },
+                        onFailure = { failure -> syncFailureHandler.handle(failure) },
                     )
                 }
             } else {

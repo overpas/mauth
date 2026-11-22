@@ -24,10 +24,10 @@ import kotlin.test.assertEquals
 class OnDeleteConfirmClickHandlerTest {
 
     private val testDispatcher = StandardTestDispatcher()
-    private val accountStore = FakeGoogleAccountStore("me@example.com")
-    private val statusStore = FakeSyncStatusStore()
-    private val syncSwitch = FakeSyncSwitch(accountStore, statusStore)
-    private val loader = syncOverviewLoader(accountStore, statusStore)
+    private val googleAccountStore = FakeGoogleAccountStore("me@example.com")
+    private val syncStatusStore = FakeSyncStatusStore()
+    private val syncSwitch = FakeSyncSwitch(googleAccountStore, syncStatusStore)
+    private val loader = syncOverviewLoader(googleAccountStore, syncStatusStore)
     private val scope = TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
         stateFlow = MutableStateFlow(State(email = "me@example.com", sheet = SyncSheet.Delete)),
         context = testDispatcher,
@@ -36,9 +36,9 @@ class OnDeleteConfirmClickHandlerTest {
     @Test
     fun `the backup is deleted and sync turns off`() =
         runTest(testDispatcher) {
-            val backupRepository = FakeDriveBackupRepository()
+            val driveBackupRepository = FakeDriveBackupRepository()
             val sut = OnDeleteConfirmClickHandler(
-                backupRepository = backupRepository,
+                driveBackupRepository = driveBackupRepository,
                 syncSwitch = syncSwitch,
                 loader = loader,
             )
@@ -46,7 +46,7 @@ class OnDeleteConfirmClickHandlerTest {
 
             with(scope) { sut.runWith(Intent.OnDeleteConfirmClick) }
             testScheduler.advanceUntilIdle()
-            val actual = backupRepository.deleteCount to syncSwitch.turnOffCount
+            val actual = driveBackupRepository.deleteCount to syncSwitch.turnOffCount
 
             assertEquals(expected, actual)
         }
@@ -55,7 +55,7 @@ class OnDeleteConfirmClickHandlerTest {
     fun `the sheet closes after the backup is deleted`() =
         runTest(testDispatcher) {
             val sut = OnDeleteConfirmClickHandler(
-                backupRepository = FakeDriveBackupRepository(),
+                driveBackupRepository = FakeDriveBackupRepository(),
                 syncSwitch = syncSwitch,
                 loader = loader,
             )
@@ -84,7 +84,7 @@ class OnDeleteConfirmClickHandlerTest {
         runTest(testDispatcher) {
             val failure = GoogleException.NoConnection()
             val sut = OnDeleteConfirmClickHandler(
-                backupRepository = FakeDriveBackupRepository(Result.failure(failure)),
+                driveBackupRepository = FakeDriveBackupRepository(Result.failure(failure)),
                 syncSwitch = syncSwitch,
                 loader = loader,
             )
