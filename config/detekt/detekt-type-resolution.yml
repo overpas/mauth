@@ -48,10 +48,11 @@ coroutines:
     active: true
   InjectDispatcher:
     active: true
-    excludes: ['**/di/**']
+    excludes: ['**/di/**', '**/core/arch/**/InstanceScope.kt']
     dispatcherNames:
       - 'IO'
       - 'Default'
+      - 'Main'
       - 'Unconfined'
   RedundantSuspendModifier:
     active: true

@@ -38,6 +38,10 @@ mauth/
 Cross-feature dependencies must be avoided. Shared logic or infrastructure between features belongs
 to core modules.
 
+## Packages
+
+In a module, group files into packages by common meaning.
+
 ## Navigation
 
 Navigation is the process of modifying the currently displayed destinations. Destination is any
@@ -123,6 +127,9 @@ property. No other public properties exist in a component.
 Organize a feature into packages by meaning. Each store has its own package with its handlers and
 the types that belong to it; the feature package keeps only the component, its UI state and its
 navigator. A flat package of several stores hides which file belongs to which responsibility.
+
+Intent, Action and Message stay in the store package and its handlers. State and Label can also go
+to the component and the UI.
 
 Name the types of stores, components and UI states by meaning, not by the widget that shows them:
 a notification, not a toast or a snackbar. Only the UI layer names the widget.
