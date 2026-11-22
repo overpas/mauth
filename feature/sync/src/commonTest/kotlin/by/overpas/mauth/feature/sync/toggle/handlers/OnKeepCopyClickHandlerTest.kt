@@ -1,15 +1,17 @@
 package by.overpas.mauth.feature.sync.toggle.handlers
 
 import by.overpas.mauth.core.arch.mvi.TestSafeCoroutineExecutorScope
+import by.overpas.mauth.core.sync.status.SyncStatus
 import by.overpas.mauth.feature.sync.FakeGoogleAccountStore
 import by.overpas.mauth.feature.sync.FakeSyncStatusStore
 import by.overpas.mauth.feature.sync.FakeSyncSwitch
+import by.overpas.mauth.feature.sync.toggle.SyncOverview
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Action
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Intent
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Label
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Message
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.State
-import by.overpas.mauth.feature.sync.toggle.syncStateLoader
+import by.overpas.mauth.feature.sync.toggle.syncOverviewLoader
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -29,7 +31,7 @@ class OnKeepCopyClickHandlerTest {
     )
     private val sut = OnKeepCopyClickHandler(
         syncSwitch = syncSwitch,
-        loader = syncStateLoader(accountStore, statusStore),
+        loader = syncOverviewLoader(accountStore, statusStore),
     )
 
     @Test
@@ -59,7 +61,13 @@ class OnKeepCopyClickHandlerTest {
     @Test
     fun `the switch shows off`() =
         runTest(testDispatcher) {
-            val expected = Message.AccountChanged(null)
+            val expected = Message.OverviewLoaded(
+                SyncOverview(
+                    email = null,
+                    status = SyncStatus(lastSync = null, error = null),
+                    lastSync = null,
+                ),
+            )
 
             with(scope) { sut.runWith(Intent.OnKeepCopyClick) }
             testScheduler.advanceUntilIdle()

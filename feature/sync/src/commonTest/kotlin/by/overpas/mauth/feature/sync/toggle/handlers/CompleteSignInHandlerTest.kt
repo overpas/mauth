@@ -1,0 +1,108 @@
+package by.overpas.mauth.feature.sync.toggle.handlers
+
+import by.overpas.mauth.core.arch.mvi.TestSafeCoroutineExecutorScope
+import by.overpas.mauth.core.google.GoogleException
+import by.overpas.mauth.core.sync.status.SyncStatus
+import by.overpas.mauth.feature.sync.FakeGoogleAccountStore
+import by.overpas.mauth.feature.sync.FakeSyncRunner
+import by.overpas.mauth.feature.sync.FakeSyncStatusStore
+import by.overpas.mauth.feature.sync.FakeSyncSwitch
+import by.overpas.mauth.feature.sync.LastSync
+import by.overpas.mauth.feature.sync.toggle.SyncOverview
+import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Action
+import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Label
+import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Message
+import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.State
+import by.overpas.mauth.feature.sync.toggle.syncOverviewLoader
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.time.Instant
+
+class CompleteSignInHandlerTest {
+
+    private val testDispatcher = StandardTestDispatcher()
+    private val accountStore = FakeGoogleAccountStore()
+    private val statusStore = FakeSyncStatusStore()
+    private val syncSwitch = FakeSyncSwitch(accountStore, statusStore)
+    private val scope = TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
+        stateFlow = MutableStateFlow(State()),
+        context = testDispatcher,
+    )
+
+    @Test
+    fun `a refused sign in shows that access was not given`() =
+        runTest(testDispatcher) {
+            val refusal = GoogleException.NoAccess()
+            val sut = CompleteSignInHandler(
+                syncSwitch = syncSwitch,
+                syncRunner = FakeSyncRunner(),
+                loader = syncOverviewLoader(accountStore, statusStore),
+            )
+            val expected = listOf(Message.AccessRefusedChanged(isRefused = true)) to null
+
+            with(scope) { sut.runWith(Action.CompleteSignIn(Result.failure(refusal))) }
+            testScheduler.advanceUntilIdle()
+            val actual = scope.dispatchedMessages to accountStore.email()
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `the first sync runs after the account is saved`() =
+        runTest(testDispatcher) {
+            val emailsAtSync = mutableListOf<String?>()
+            val sut = CompleteSignInHandler(
+                syncSwitch = syncSwitch,
+                syncRunner = FakeSyncRunner(sync = { emailsAtSync += accountStore.email() }),
+                loader = syncOverviewLoader(accountStore, statusStore),
+            )
+            val expected = listOf<String?>("me@example.com")
+
+            with(scope) { sut.runWith(Action.CompleteSignIn(Result.success("me@example.com"))) }
+            testScheduler.advanceUntilIdle()
+            val actual = emailsAtSync.toList()
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `the switch is on before the first sync and its result is shown after it`() =
+        runTest(testDispatcher) {
+            val now = Instant.fromEpochSeconds(1_800_000_000L)
+            val sut = CompleteSignInHandler(
+                syncSwitch = syncSwitch,
+                syncRunner = FakeSyncRunner(sync = { statusStore.recordSuccess(now) }),
+                loader = syncOverviewLoader(
+                    accountStore = accountStore,
+                    statusStore = statusStore,
+                    now = now,
+                ),
+            )
+            val expected = listOf(
+                Message.AccessRefusedChanged(isRefused = false),
+                Message.OverviewLoaded(
+                    SyncOverview(
+                        email = "me@example.com",
+                        status = SyncStatus(lastSync = null, error = null),
+                        lastSync = null,
+                    ),
+                ),
+                Message.OverviewLoaded(
+                    SyncOverview(
+                        email = "me@example.com",
+                        status = SyncStatus(lastSync = now, error = null),
+                        lastSync = LastSync.JustNow,
+                    ),
+                ),
+            )
+
+            with(scope) { sut.runWith(Action.CompleteSignIn(Result.success("me@example.com"))) }
+            testScheduler.advanceUntilIdle()
+            val actual = scope.dispatchedMessages
+
+            assertEquals(expected, actual)
+        }
+}

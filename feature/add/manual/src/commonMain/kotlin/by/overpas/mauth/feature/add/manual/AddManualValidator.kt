@@ -8,6 +8,9 @@ internal class AddManualValidator(
     private val secretValidator: SecretValidator,
 ) {
 
-    fun isValid(state: AddManualStore.State): Boolean =
-        nameValidator.validate(state.name) == null && secretValidator.validate(state.secret) == null
+    fun isValid(
+        name: String,
+        secret: String,
+    ): Boolean =
+        nameValidator.validate(name) == null && secretValidator.validate(secret) == null
 }

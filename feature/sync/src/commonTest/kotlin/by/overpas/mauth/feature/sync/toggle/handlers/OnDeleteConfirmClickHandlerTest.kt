@@ -2,18 +2,19 @@ package by.overpas.mauth.feature.sync.toggle.handlers
 
 import by.overpas.mauth.core.arch.mvi.TestSafeCoroutineExecutorScope
 import by.overpas.mauth.core.google.GoogleException
-import by.overpas.mauth.core.sync.SyncStatus
+import by.overpas.mauth.core.sync.status.SyncStatus
+import by.overpas.mauth.feature.sync.FakeDriveBackupRepository
 import by.overpas.mauth.feature.sync.FakeGoogleAccountStore
-import by.overpas.mauth.feature.sync.FakeSyncCopyDeleter
 import by.overpas.mauth.feature.sync.FakeSyncStatusStore
 import by.overpas.mauth.feature.sync.FakeSyncSwitch
 import by.overpas.mauth.feature.sync.SyncSheet
+import by.overpas.mauth.feature.sync.toggle.SyncOverview
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Action
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Intent
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Label
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Message
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.State
-import by.overpas.mauth.feature.sync.toggle.syncStateLoader
+import by.overpas.mauth.feature.sync.toggle.syncOverviewLoader
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -26,18 +27,18 @@ class OnDeleteConfirmClickHandlerTest {
     private val accountStore = FakeGoogleAccountStore("me@example.com")
     private val statusStore = FakeSyncStatusStore()
     private val syncSwitch = FakeSyncSwitch(accountStore, statusStore)
-    private val loader = syncStateLoader(accountStore, statusStore)
+    private val loader = syncOverviewLoader(accountStore, statusStore)
     private val scope = TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
         stateFlow = MutableStateFlow(State(email = "me@example.com", sheet = SyncSheet.Delete)),
         context = testDispatcher,
     )
 
     @Test
-    fun `the copy is deleted and sync turns off`() =
+    fun `the backup is deleted and sync turns off`() =
         runTest(testDispatcher) {
-            val copyDeleter = FakeSyncCopyDeleter()
+            val backupRepository = FakeDriveBackupRepository()
             val sut = OnDeleteConfirmClickHandler(
-                copyDeleter = copyDeleter,
+                backupRepository = backupRepository,
                 syncSwitch = syncSwitch,
                 loader = loader,
             )
@@ -45,23 +46,28 @@ class OnDeleteConfirmClickHandlerTest {
 
             with(scope) { sut.runWith(Intent.OnDeleteConfirmClick) }
             testScheduler.advanceUntilIdle()
-            val actual = copyDeleter.deleteCount to syncSwitch.turnOffCount
+            val actual = backupRepository.deleteCount to syncSwitch.turnOffCount
 
             assertEquals(expected, actual)
         }
 
     @Test
-    fun `the sheet closes after the copy is deleted`() =
+    fun `the sheet closes after the backup is deleted`() =
         runTest(testDispatcher) {
             val sut = OnDeleteConfirmClickHandler(
-                copyDeleter = FakeSyncCopyDeleter(),
+                backupRepository = FakeDriveBackupRepository(),
                 syncSwitch = syncSwitch,
                 loader = loader,
             )
             val expected = listOf(
                 Message.DeletingChanged(isDeleting = true),
-                Message.AccountChanged(null),
-                Message.StatusChanged(SyncStatus(lastSync = null, error = null), lastSync = null),
+                Message.OverviewLoaded(
+                    SyncOverview(
+                        email = null,
+                        status = SyncStatus(lastSync = null, error = null),
+                        lastSync = null,
+                    ),
+                ),
                 Message.SheetChanged(null),
                 Message.DeletingChanged(isDeleting = false),
             )
@@ -78,7 +84,7 @@ class OnDeleteConfirmClickHandlerTest {
         runTest(testDispatcher) {
             val failure = GoogleException.NoConnection()
             val sut = OnDeleteConfirmClickHandler(
-                copyDeleter = FakeSyncCopyDeleter(Result.failure(failure)),
+                backupRepository = FakeDriveBackupRepository(Result.failure(failure)),
                 syncSwitch = syncSwitch,
                 loader = loader,
             )

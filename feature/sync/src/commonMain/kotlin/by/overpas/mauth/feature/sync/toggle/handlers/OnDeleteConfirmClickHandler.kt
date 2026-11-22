@@ -2,9 +2,9 @@ package by.overpas.mauth.feature.sync.toggle.handlers
 
 import by.overpas.mauth.core.arch.mvi.IntentHandler
 import by.overpas.mauth.core.arch.mvi.SafeCoroutineExecutorScope
-import by.overpas.mauth.core.sync.SyncCopyDeleter
-import by.overpas.mauth.core.sync.SyncSwitch
-import by.overpas.mauth.feature.sync.toggle.SyncStateLoader
+import by.overpas.mauth.core.sync.activation.SyncSwitch
+import by.overpas.mauth.core.sync.backup.DriveBackupRepository
+import by.overpas.mauth.feature.sync.toggle.SyncOverviewLoader
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Action
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Intent
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Label
@@ -15,9 +15,9 @@ import kotlinx.coroutines.launch
 
 @Inject
 internal class OnDeleteConfirmClickHandler(
-    private val copyDeleter: SyncCopyDeleter,
+    private val backupRepository: DriveBackupRepository,
     private val syncSwitch: SyncSwitch,
-    private val loader: SyncStateLoader,
+    private val loader: SyncOverviewLoader,
 ) : IntentHandler<State, Message, Action, Label, Intent.OnDeleteConfirmClick> {
 
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
@@ -25,9 +25,9 @@ internal class OnDeleteConfirmClickHandler(
     ) {
         launch {
             safeDispatch(Message.DeletingChanged(isDeleting = true))
-            copyDeleter.delete().onSuccess {
+            backupRepository.delete().onSuccess {
                 syncSwitch.turnOff()
-                loader.load().forEach { message -> safeDispatch(message) }
+                safeDispatch(Message.OverviewLoaded(loader.load()))
                 safeDispatch(Message.SheetChanged(null))
             }
             safeDispatch(Message.DeletingChanged(isDeleting = false))

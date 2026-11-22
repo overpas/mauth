@@ -9,7 +9,7 @@ import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Intent
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Label
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Message
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.State
-import by.overpas.mauth.feature.sync.toggle.handlers.ObserveHandler
+import by.overpas.mauth.feature.sync.toggle.handlers.CompleteSignInHandler
 import by.overpas.mauth.feature.sync.toggle.handlers.OnBackClickHandler
 import by.overpas.mauth.feature.sync.toggle.handlers.OnDeleteConfirmClickHandler
 import by.overpas.mauth.feature.sync.toggle.handlers.OnDeleteCopyClickHandler
@@ -19,6 +19,7 @@ import by.overpas.mauth.feature.sync.toggle.handlers.OnResumeHandler
 import by.overpas.mauth.feature.sync.toggle.handlers.OnSignInAgainClickHandler
 import by.overpas.mauth.feature.sync.toggle.handlers.OnSignInResultHandler
 import by.overpas.mauth.feature.sync.toggle.handlers.OnSwitchClickHandler
+import by.overpas.mauth.feature.sync.toggle.handlers.StartSignInHandler
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Binds
 import dev.zacsweers.metro.ClassKey
@@ -81,6 +82,11 @@ internal interface GoogleDriveSyncBindings {
 
     @Binds
     @IntoMap
-    @ClassKey(Action.Observe::class)
-    val ObserveHandler.bind: ToggleActionHandler
+    @ClassKey(Action.StartSignIn::class)
+    val StartSignInHandler.bind: ToggleActionHandler
+
+    @Binds
+    @IntoMap
+    @ClassKey(Action.CompleteSignIn::class)
+    val CompleteSignInHandler.bind: ToggleActionHandler
 }

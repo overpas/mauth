@@ -1,6 +1,6 @@
 package by.overpas.mauth.feature.sync
 
-import by.overpas.mauth.core.sync.SyncError
+import by.overpas.mauth.core.sync.error.SyncError
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore
 
 internal fun SyncToggleStore.State.toGoogleDriveSyncState(): GoogleDriveSyncState {
@@ -13,7 +13,7 @@ internal fun SyncToggleStore.State.toGoogleDriveSyncState(): GoogleDriveSyncStat
         alert = when {
             isOn -> error?.toMessage()
             isAccessRefused -> SyncAlert.AccessNotGiven
-            error == SyncError.CopyDeleted -> SyncAlert.CopyDeleted
+            error == SyncError.BackupDeleted -> SyncAlert.BackupDeleted
             else -> null
         },
         sheet = sheet,
@@ -28,5 +28,5 @@ private fun SyncError.toMessage(): SyncAlert? =
         SyncError.NoAccess -> SyncAlert.NoAccess
         SyncError.StorageFull -> SyncAlert.StorageFull
         SyncError.NewerVersion -> SyncAlert.NewerVersion
-        SyncError.CopyDeleted -> null
+        SyncError.BackupDeleted -> null
     }

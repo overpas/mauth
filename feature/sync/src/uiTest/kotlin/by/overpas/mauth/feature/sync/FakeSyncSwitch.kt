@@ -1,8 +1,8 @@
 package by.overpas.mauth.feature.sync
 
 import by.overpas.mauth.core.google.GoogleAccountStore
-import by.overpas.mauth.core.sync.SyncStatusStore
-import by.overpas.mauth.core.sync.SyncSwitch
+import by.overpas.mauth.core.sync.activation.SyncSwitch
+import by.overpas.mauth.core.sync.status.SyncStatusStore
 
 class FakeSyncSwitch(
     private val accountStore: GoogleAccountStore,

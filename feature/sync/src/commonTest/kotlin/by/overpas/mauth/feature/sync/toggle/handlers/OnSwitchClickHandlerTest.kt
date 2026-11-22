@@ -1,20 +1,12 @@
 package by.overpas.mauth.feature.sync.toggle.handlers
 
 import by.overpas.mauth.core.arch.mvi.TestSafeCoroutineExecutorScope
-import by.overpas.mauth.core.google.GoogleException
-import by.overpas.mauth.feature.sync.FakeGoogleAccountStore
-import by.overpas.mauth.feature.sync.FakeGoogleSignIn
-import by.overpas.mauth.feature.sync.FakeSyncStatusStore
-import by.overpas.mauth.feature.sync.FakeSyncSwitch
-import by.overpas.mauth.feature.sync.SignInRequest
 import by.overpas.mauth.feature.sync.SyncSheet
-import by.overpas.mauth.feature.sync.toggle.SignInStarter
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Action
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Intent
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Label
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Message
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.State
-import by.overpas.mauth.feature.sync.toggle.signInCompletion
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -24,7 +16,7 @@ import kotlin.test.assertEquals
 class OnSwitchClickHandlerTest {
 
     private val testDispatcher = StandardTestDispatcher()
-    private val accountStore = FakeGoogleAccountStore()
+    private val sut = OnSwitchClickHandler()
 
     @Test
     fun `an account on opens the turn off sheet`() =
@@ -32,10 +24,6 @@ class OnSwitchClickHandlerTest {
             val scope = TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
                 stateFlow = MutableStateFlow(State(email = "me@example.com")),
                 context = testDispatcher,
-            )
-            val syncSwitch = FakeSyncSwitch(accountStore, FakeSyncStatusStore())
-            val sut = OnSwitchClickHandler(
-                SignInStarter(FakeGoogleSignIn(), signInCompletion(syncSwitch)),
             )
             val expected = listOf(Message.SheetChanged(SyncSheet.TurnOff))
 
@@ -46,70 +34,16 @@ class OnSwitchClickHandlerTest {
         }
 
     @Test
-    fun `no account signs in and keeps the account`() =
+    fun `no account starts the sign in with no account hint`() =
         runTest(testDispatcher) {
             val scope = TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
                 stateFlow = MutableStateFlow(State()),
                 context = testDispatcher,
             )
-            val syncSwitch = FakeSyncSwitch(accountStore, FakeSyncStatusStore())
-            val sut = OnSwitchClickHandler(
-                SignInStarter(FakeGoogleSignIn(), signInCompletion(syncSwitch)),
-            )
-            val expected = "me@example.com"
+            val expected = listOf(Action.StartSignIn(loginHint = null))
 
             with(scope) { sut.runWith(Intent.OnSwitchClick) }
-            testScheduler.advanceUntilIdle()
-            val actual = accountStore.email()
-
-            assertEquals(expected, actual)
-        }
-
-    @Test
-    fun `a refused sign in shows that access was not given`() =
-        runTest(testDispatcher) {
-            val scope = TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
-                stateFlow = MutableStateFlow(State()),
-                context = testDispatcher,
-            )
-            val refusal = GoogleException.NoAccess()
-            val syncSwitch = FakeSyncSwitch(accountStore, FakeSyncStatusStore())
-            val sut = OnSwitchClickHandler(
-                SignInStarter(
-                    FakeGoogleSignIn(Result.failure(refusal)),
-                    signInCompletion(syncSwitch),
-                ),
-            )
-            val expected = listOf(
-                Message.AccessRefusedChanged(isRefused = false),
-                Message.AccessRefusedChanged(isRefused = true),
-            )
-
-            with(scope) { sut.runWith(Intent.OnSwitchClick) }
-            testScheduler.advanceUntilIdle()
-            val actual = scope.dispatchedMessages
-
-            assertEquals(expected, actual)
-        }
-
-    @Test
-    fun `a platform with a launcher requests the sign in`() =
-        runTest(testDispatcher) {
-            val scope = TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
-                stateFlow = MutableStateFlow(State()),
-                context = testDispatcher,
-            )
-            val signIn = FakeGoogleSignIn(isUiRequired = true)
-            val syncSwitch = FakeSyncSwitch(accountStore, FakeSyncStatusStore())
-            val sut = OnSwitchClickHandler(SignInStarter(signIn, signInCompletion(syncSwitch)))
-            val expected = listOf(
-                Message.AccessRefusedChanged(isRefused = false),
-                Message.SignInRequested(SignInRequest(loginHint = null)),
-            ) to emptyList<String?>()
-
-            with(scope) { sut.runWith(Intent.OnSwitchClick) }
-            testScheduler.advanceUntilIdle()
-            val actual = scope.dispatchedMessages to signIn.hints
+            val actual = scope.forwardedActions
 
             assertEquals(expected, actual)
         }

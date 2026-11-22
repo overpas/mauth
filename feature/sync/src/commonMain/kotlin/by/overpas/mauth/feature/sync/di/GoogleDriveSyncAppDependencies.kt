@@ -4,10 +4,10 @@ import by.overpas.mauth.core.arch.di.ComputationDispatcher
 import by.overpas.mauth.core.arch.di.MainDispatcher
 import by.overpas.mauth.core.google.GoogleAccountStore
 import by.overpas.mauth.core.google.GoogleSignIn
-import by.overpas.mauth.core.sync.SyncCopyDeleter
-import by.overpas.mauth.core.sync.SyncRunner
-import by.overpas.mauth.core.sync.SyncStatusStore
-import by.overpas.mauth.core.sync.SyncSwitch
+import by.overpas.mauth.core.sync.activation.SyncSwitch
+import by.overpas.mauth.core.sync.backup.DriveBackupRepository
+import by.overpas.mauth.core.sync.run.SyncRunner
+import by.overpas.mauth.core.sync.status.SyncStatusStore
 import com.arkivanov.mvikotlin.core.store.StoreFactory
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlin.time.Instant
@@ -32,7 +32,7 @@ interface GoogleDriveSyncAppDependencies {
 
     val syncRunner: SyncRunner
 
-    val syncCopyDeleter: SyncCopyDeleter
+    val driveBackupRepository: DriveBackupRepository
 
     val currentInstant: Instant
 }

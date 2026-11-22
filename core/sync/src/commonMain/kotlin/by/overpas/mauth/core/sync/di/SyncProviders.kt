@@ -3,16 +3,15 @@ package by.overpas.mauth.core.sync.di
 import by.overpas.mauth.core.arch.di.IoDispatcher
 import by.overpas.mauth.core.google.GoogleAccountStore
 import by.overpas.mauth.core.google.GoogleSignIn
-import by.overpas.mauth.core.sync.CopyRepository
-import by.overpas.mauth.core.sync.DefaultSyncCopyDeleter
-import by.overpas.mauth.core.sync.DefaultSyncSwitch
-import by.overpas.mauth.core.sync.SettingsSyncStatusStore
-import by.overpas.mauth.core.sync.SyncCopyDeleter
-import by.overpas.mauth.core.sync.SyncRun
-import by.overpas.mauth.core.sync.SyncRunner
-import by.overpas.mauth.core.sync.SyncStatusStore
-import by.overpas.mauth.core.sync.SyncSwitch
-import by.overpas.mauth.core.sync.SyncWork
+import by.overpas.mauth.core.sync.activation.DefaultSyncSwitch
+import by.overpas.mauth.core.sync.activation.SyncSwitch
+import by.overpas.mauth.core.sync.backup.DefaultDriveBackupRepository
+import by.overpas.mauth.core.sync.backup.DriveBackupRepository
+import by.overpas.mauth.core.sync.run.SyncRun
+import by.overpas.mauth.core.sync.run.SyncRunner
+import by.overpas.mauth.core.sync.run.SyncWork
+import by.overpas.mauth.core.sync.status.SettingsSyncStatusStore
+import by.overpas.mauth.core.sync.status.SyncStatusStore
 import by.overpas.mauth.core.work.BackgroundWork
 import by.overpas.mauth.core.work.WorkScheduler
 import com.russhwolf.settings.Settings
@@ -56,9 +55,8 @@ object SyncProviders {
         syncRun
 
     @Provides
-    @SingleIn(AppScope::class)
-    internal fun copyDeleter(copies: CopyRepository): SyncCopyDeleter =
-        DefaultSyncCopyDeleter(copies)
+    internal fun backupRepository(repository: DefaultDriveBackupRepository): DriveBackupRepository =
+        repository
 
     @Provides
     @IntoSet

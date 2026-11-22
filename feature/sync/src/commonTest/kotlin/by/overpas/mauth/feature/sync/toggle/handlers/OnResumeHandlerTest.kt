@@ -1,17 +1,18 @@
 package by.overpas.mauth.feature.sync.toggle.handlers
 
 import by.overpas.mauth.core.arch.mvi.TestSafeCoroutineExecutorScope
-import by.overpas.mauth.core.sync.SyncError
-import by.overpas.mauth.core.sync.SyncStatus
+import by.overpas.mauth.core.sync.error.SyncError
+import by.overpas.mauth.core.sync.status.SyncStatus
 import by.overpas.mauth.feature.sync.FakeGoogleAccountStore
 import by.overpas.mauth.feature.sync.FakeSyncStatusStore
 import by.overpas.mauth.feature.sync.LastSync
+import by.overpas.mauth.feature.sync.toggle.SyncOverview
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Action
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Intent
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Label
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Message
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.State
-import by.overpas.mauth.feature.sync.toggle.syncStateLoader
+import by.overpas.mauth.feature.sync.toggle.syncOverviewLoader
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -34,15 +35,20 @@ class OnResumeHandlerTest {
         runTest(testDispatcher) {
             val status = SyncStatus(lastSync = now - 5.minutes, error = SyncError.NoConnection)
             val sut = OnResumeHandler(
-                syncStateLoader(
+                syncOverviewLoader(
                     accountStore = FakeGoogleAccountStore("me@example.com"),
                     statusStore = FakeSyncStatusStore(status),
                     now = now,
                 ),
             )
             val expected = listOf(
-                Message.AccountChanged("me@example.com"),
-                Message.StatusChanged(status, LastSync.MinutesAgo(5)),
+                Message.OverviewLoaded(
+                    SyncOverview(
+                        email = "me@example.com",
+                        status = status,
+                        lastSync = LastSync.MinutesAgo(5),
+                    ),
+                ),
             )
 
             with(scope) { sut.runWith(Intent.OnResume) }

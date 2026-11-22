@@ -2,9 +2,9 @@ package by.overpas.mauth.feature.sync
 
 import by.overpas.mauth.core.google.GoogleAccountStore
 import by.overpas.mauth.core.google.GoogleSignIn
-import by.overpas.mauth.core.sync.SyncCopyDeleter
-import by.overpas.mauth.core.sync.SyncRunner
-import by.overpas.mauth.core.sync.SyncStatusStore
+import by.overpas.mauth.core.sync.backup.DriveBackupRepository
+import by.overpas.mauth.core.sync.run.SyncRunner
+import by.overpas.mauth.core.sync.status.SyncStatusStore
 import by.overpas.mauth.feature.sync.di.GoogleDriveSyncAppDependencies
 import com.arkivanov.mvikotlin.core.store.StoreFactory
 import com.arkivanov.mvikotlin.main.store.DefaultStoreFactory
@@ -18,7 +18,7 @@ class FakeGoogleDriveSyncAppDependencies(
     override val googleSignIn: GoogleSignIn = FakeGoogleSignIn(),
     override val googleAccountStore: GoogleAccountStore = FakeGoogleAccountStore(),
     override val syncStatusStore: SyncStatusStore = FakeSyncStatusStore(),
-    override val syncCopyDeleter: SyncCopyDeleter = FakeSyncCopyDeleter(),
+    override val driveBackupRepository: DriveBackupRepository = FakeDriveBackupRepository(),
     override val syncRunner: SyncRunner = FakeSyncRunner(),
 ) : GoogleDriveSyncAppDependencies {
 

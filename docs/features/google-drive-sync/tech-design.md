@@ -22,9 +22,11 @@ configs with a child builder in the app shell.
   Drive API for the app data folder: find, download, upload (create or update), delete, and read
   the file version. Errors map to: no connection, no access (401, `invalid_grant`), storage full
   (403 `storageQuotaExceeded`), not found (404 or no file).
-- `:core:sync`: the copy model, the merge, the sync run, the sync status store (last sync time, last
+- `:core:sync`: the Drive backup (the `mauth-sync.json` file and a public repository that the
+  feature uses to delete it), the merge, the sync run, the sync status store (last sync time, last
   error, "synced before"), and the background work of sync, enabled while an account is saved. The
-  switch schedules the work periodically when it turns on and cancels it when it turns off.
+  switch schedules the work periodically when it turns on and cancels it when it turns off. Each of
+  these parts has its own package.
 - `:feature:sync` (+ `tags`, `ui-test`): the screen, its store and the two sheets.
 
 ### Data
@@ -38,18 +40,21 @@ configs with a child builder in the app shell.
 - Desktop opens the database with the schema-aware `JdbcSqliteDriver`, so it migrates by
   `user_version`.
 
-### Copy and merge
+### Drive backup and merge
 
 - `mauth-sync.json`: `formatVersion`, `accounts` (id, issuer, name, Base32 secret, type, algorithm,
   digits, period, counter, note, `updatedAt`), `removed` (id, `removedAt`). No usage counts.
-- A copy with a higher `formatVersion` stops the sync with "newer mAuth".
+- A backup with a higher `formatVersion` stops the sync with "newer mAuth".
 - Merge per id: the later of `updatedAt` and `removedAt` wins; for an id on both sides the counter
-  is the maximum. On the first sync of a device, a local account with the same secret as a copy
-  account takes the copy id.
-- Run: download (or none), merge, apply locally, upload, then read the version again; if another
-  device wrote in between, run the merge again, at most three times. A failure changes nothing on
-  the device.
-- A device that synced before and finds no copy turns sync off and stores the "copy deleted" error.
+  is the maximum. On the first sync of a device, a local account with the same secret as a backup
+  account takes the backup id.
+- Run: download the backup, then take one of four paths. No backup after an earlier sync: the
+  backup was deleted. No backup and no earlier sync: the first upload. A backup and nothing to
+  upload: apply the merge on the device only. A backup and changes to upload: upload, then read the
+  version again; if another device wrote in between, run the merge again, at most three times. A
+  failure changes nothing on the device.
+- A device that synced before and finds no backup turns sync off and stores the "backup deleted"
+  error.
 
 ### Scheduling (ADR 0030)
 
@@ -71,9 +76,11 @@ configs with a child builder in the app shell.
 - Root: config `GoogleDriveSync` with a child builder; back pops.
 - `:feature:sync` store: intents for the switch, the two sheets, "Sign in again" and back; state
   read from the account store and the sync status store when the screen resumes and after each
-  action. Turning on signs in, stores the account, shows the switch on, then runs the first sync
-  and reads the state again. Turning off clears the account and, for "Delete", deletes the copy
-  first.
+  action, with no polling: the relative time of the last sync is made at that read. Turning on
+  signs in, stores the account, shows the switch on, then runs the first sync and reads the state
+  again. Turning off clears the account and, for "Delete", deletes the backup first through the
+  repository of the Drive backup. Only the store and its handlers use the store types; other
+  classes of the feature give domain values.
 
 ### Libraries
 

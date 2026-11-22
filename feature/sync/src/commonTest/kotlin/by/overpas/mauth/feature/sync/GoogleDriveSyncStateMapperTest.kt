@@ -1,7 +1,7 @@
 package by.overpas.mauth.feature.sync
 
-import by.overpas.mauth.core.sync.SyncError
-import by.overpas.mauth.core.sync.SyncStatus
+import by.overpas.mauth.core.sync.error.SyncError
+import by.overpas.mauth.core.sync.status.SyncStatus
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -29,11 +29,11 @@ class GoogleDriveSyncStateMapperTest {
     }
 
     @Test
-    fun `a deleted copy is off with the notice`() {
+    fun `a deleted backup is off with the notice`() {
         val sut = SyncToggleStore.State(
-            status = SyncStatus(lastSync = null, error = SyncError.CopyDeleted),
+            status = SyncStatus(lastSync = null, error = SyncError.BackupDeleted),
         )
-        val expected = GoogleDriveSyncState(alert = SyncAlert.CopyDeleted)
+        val expected = GoogleDriveSyncState(alert = SyncAlert.BackupDeleted)
 
         val actual = sut.toGoogleDriveSyncState()
 

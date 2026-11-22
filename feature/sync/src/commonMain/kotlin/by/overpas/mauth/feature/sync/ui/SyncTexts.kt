@@ -21,7 +21,7 @@ import org.jetbrains.compose.resources.stringResource
 internal fun SyncAlert.text(): String =
     when (this) {
         SyncAlert.AccessNotGiven -> stringResource(Res.string.sync_notice_access_not_given)
-        SyncAlert.CopyDeleted -> stringResource(Res.string.sync_notice_copy_deleted)
+        SyncAlert.BackupDeleted -> stringResource(Res.string.sync_notice_copy_deleted)
         SyncAlert.NoConnection -> stringResource(Res.string.sync_error_no_connection)
         SyncAlert.NoAccess -> stringResource(Res.string.sync_error_no_access)
         SyncAlert.StorageFull -> stringResource(Res.string.sync_error_storage_full)

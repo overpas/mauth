@@ -1,0 +1,35 @@
+package by.overpas.mauth.feature.sync.toggle.handlers
+
+import by.overpas.mauth.core.arch.mvi.ActionHandler
+import by.overpas.mauth.core.arch.mvi.SafeCoroutineExecutorScope
+import by.overpas.mauth.core.sync.activation.SyncSwitch
+import by.overpas.mauth.core.sync.run.SyncRunner
+import by.overpas.mauth.feature.sync.toggle.SyncOverviewLoader
+import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Action
+import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Label
+import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Message
+import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.State
+import dev.zacsweers.metro.Inject
+import kotlinx.coroutines.launch
+
+@Inject
+internal class CompleteSignInHandler(
+    private val syncSwitch: SyncSwitch,
+    private val syncRunner: SyncRunner,
+    private val loader: SyncOverviewLoader,
+) : ActionHandler<State, Message, Action, Label, Action.CompleteSignIn> {
+
+    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
+        event: Action.CompleteSignIn,
+    ) {
+        dispatch(Message.AccessRefusedChanged(isRefused = event.result.isFailure))
+        event.result.onSuccess { email ->
+            launch {
+                syncSwitch.turnOn(email)
+                safeDispatch(Message.OverviewLoaded(loader.load()))
+                syncRunner.run()
+                safeDispatch(Message.OverviewLoaded(loader.load()))
+            }
+        }
+    }
+}

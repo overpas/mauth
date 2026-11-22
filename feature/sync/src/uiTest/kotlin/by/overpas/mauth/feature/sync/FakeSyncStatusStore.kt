@@ -1,8 +1,8 @@
 package by.overpas.mauth.feature.sync
 
-import by.overpas.mauth.core.sync.SyncError
-import by.overpas.mauth.core.sync.SyncStatus
-import by.overpas.mauth.core.sync.SyncStatusStore
+import by.overpas.mauth.core.sync.error.SyncError
+import by.overpas.mauth.core.sync.status.SyncStatus
+import by.overpas.mauth.core.sync.status.SyncStatusStore
 import kotlin.time.Instant
 
 class FakeSyncStatusStore(var current: SyncStatus = SyncStatus(lastSync = null, error = null)) :

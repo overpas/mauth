@@ -22,7 +22,7 @@ internal class CheckInputHandler(private val validator: AddManualValidator) :
             val current = state
             safeDispatch(
                 Message.InputChecked(
-                    isSaveEnabled = validator.isValid(current),
+                    isSaveEnabled = validator.isValid(name = current.name, secret = current.secret),
                     isRequiredInputMissing = current.name.isBlank() ||
                         current.secret.normalizeSecret().isEmpty(),
                 ),
