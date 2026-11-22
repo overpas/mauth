@@ -17,6 +17,29 @@ When writing kotlin code use skills:
 When using kotlin concurrency features, coroutines, suspend functions, Flow, use
 /chrisbanes-skills:kotlin-concurrency-and-flow skill.
 
+### Naming
+
+- Do not give domain types generic, ambiguous short names: `DriveBackup`, not `Copy`.
+- Business code uses no platform terms, such as a launcher or an activity.
+- A class or interface name has an optional prefix part and a main part. Each part can have more
+  than one word. The main part tells what the type is. The prefix tells its kind or
+  characteristic. In `MainDispatcher`, `Dispatcher` is the main part and `Main` is the prefix.
+
+### Concurrency
+
+- Expose a `Flow` only when the business spec needs live updates. Otherwise read on demand.
+- Reads and writes of persistent storage run on the IO dispatcher, never on Main. Use Main only for
+  UI and for Decompose methods that must run on the main thread.
+- Try not to create a `CoroutineScope`. Move scope creation to the most upstream level you can.
+
+### Placement
+
+- Before you add an extension for the standard library or coroutines, look for it in the shared
+  Kotlin extensions core module.
+- Add an extension only to a receiver that the function is about. `Logger.uploadReport()` is
+  wrong, because uploading a report is not the work of a logger. Put the function on the report
+  uploader, or call the uploader directly.
+
 ## Compose
 
 When writing compose code always use skills:
