@@ -3,6 +3,7 @@ package by.overpas.mauth.core.sync.run
 import by.overpas.mauth.core.db.SyncSnapshot
 import by.overpas.mauth.core.sync.activation.FakeGoogleAccountStore
 import by.overpas.mauth.core.sync.backup.DefaultDriveBackupRepository
+import by.overpas.mauth.core.sync.backup.DriveBackupCodec
 import by.overpas.mauth.core.sync.backup.DriveBackupMapper
 import by.overpas.mauth.core.sync.backup.FakeDriveApi
 import by.overpas.mauth.core.sync.backup.TestJsonCodec
@@ -28,7 +29,10 @@ internal class SyncWorkTest {
                         otpSyncDb = FakeOtpSyncDb(SyncSnapshot(emptyList(), emptyList())),
                         driveBackupRepository = DefaultDriveBackupRepository(
                             driveApi = FakeDriveApi(),
-                            driveBackupMapper = DriveBackupMapper(TestJsonCodec()),
+                            driveBackupCodec = DriveBackupCodec(
+                                jsonCodec = TestJsonCodec(),
+                                driveBackupMapper = DriveBackupMapper(),
+                            ),
                         ),
                         syncScenarioPlanner = SyncScenarioPlanner(SyncMerge()),
                         syncStatusStore = status,
@@ -58,7 +62,10 @@ internal class SyncWorkTest {
                         otpSyncDb = FakeOtpSyncDb(SyncSnapshot(emptyList(), emptyList())),
                         driveBackupRepository = DefaultDriveBackupRepository(
                             driveApi = FakeDriveApi(),
-                            driveBackupMapper = DriveBackupMapper(TestJsonCodec()),
+                            driveBackupCodec = DriveBackupCodec(
+                                jsonCodec = TestJsonCodec(),
+                                driveBackupMapper = DriveBackupMapper(),
+                            ),
                         ),
                         syncScenarioPlanner = SyncScenarioPlanner(SyncMerge()),
                         syncStatusStore = status,

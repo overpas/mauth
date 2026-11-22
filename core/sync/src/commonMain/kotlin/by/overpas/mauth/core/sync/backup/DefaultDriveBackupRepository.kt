@@ -11,7 +11,7 @@ private const val FILE_NAME = "mauth-sync.json"
 @Inject
 internal class DefaultDriveBackupRepository(
     private val driveApi: DriveApi,
-    private val driveBackupMapper: DriveBackupMapper,
+    private val driveBackupCodec: DriveBackupCodec,
 ) : SyncDriveBackupRepository {
 
     override suspend fun find(): Result<DriveBackup?> =
@@ -19,7 +19,7 @@ internal class DefaultDriveBackupRepository(
             if (file == null) {
                 Result.success(null)
             } else {
-                driveApi.download(file.id).flatMap { text -> driveBackupMapper.decode(file, text) }
+                driveApi.download(file.id).flatMap { text -> driveBackupCodec.decode(file, text) }
             }
         }
 
@@ -27,7 +27,7 @@ internal class DefaultDriveBackupRepository(
         file: DriveFile?,
         snapshot: SyncSnapshot,
     ): Result<DriveFile> {
-        val text = driveBackupMapper.encode(snapshot)
+        val text = driveBackupCodec.encode(snapshot)
         return if (file == null) {
             driveApi.create(
                 FILE_NAME,

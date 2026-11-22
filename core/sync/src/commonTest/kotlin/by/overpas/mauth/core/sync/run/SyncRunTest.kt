@@ -11,6 +11,7 @@ import by.overpas.mauth.core.otp.OtpInfo
 import by.overpas.mauth.core.otp.Secret
 import by.overpas.mauth.core.otp.TotpConfig
 import by.overpas.mauth.core.sync.backup.DefaultDriveBackupRepository
+import by.overpas.mauth.core.sync.backup.DriveBackupCodec
 import by.overpas.mauth.core.sync.backup.DriveBackupMapper
 import by.overpas.mauth.core.sync.backup.FakeDriveApi
 import by.overpas.mauth.core.sync.backup.TestJsonCodec
@@ -72,7 +73,10 @@ internal class SyncRunTest {
                     otpSyncDb = FakeOtpSyncDb(snapshot),
                     driveBackupRepository = DefaultDriveBackupRepository(
                         driveApi = drive,
-                        driveBackupMapper = DriveBackupMapper(TestJsonCodec()),
+                        driveBackupCodec = DriveBackupCodec(
+                            jsonCodec = TestJsonCodec(),
+                            driveBackupMapper = DriveBackupMapper(),
+                        ),
                     ),
                     syncScenarioPlanner = SyncScenarioPlanner(SyncMerge()),
                     syncStatusStore = status,
@@ -121,7 +125,10 @@ internal class SyncRunTest {
                     },
                     driveBackupRepository = DefaultDriveBackupRepository(
                         driveApi = drive,
-                        driveBackupMapper = DriveBackupMapper(TestJsonCodec()),
+                        driveBackupCodec = DriveBackupCodec(
+                            jsonCodec = TestJsonCodec(),
+                            driveBackupMapper = DriveBackupMapper(),
+                        ),
                     ),
                     syncScenarioPlanner = SyncScenarioPlanner(SyncMerge()),
                     syncStatusStore = status,
@@ -158,7 +165,10 @@ internal class SyncRunTest {
                     otpSyncDb = FakeOtpSyncDb(SyncSnapshot(emptyList(), emptyList())),
                     driveBackupRepository = DefaultDriveBackupRepository(
                         driveApi = drive,
-                        driveBackupMapper = DriveBackupMapper(TestJsonCodec()),
+                        driveBackupCodec = DriveBackupCodec(
+                            jsonCodec = TestJsonCodec(),
+                            driveBackupMapper = DriveBackupMapper(),
+                        ),
                     ),
                     syncScenarioPlanner = SyncScenarioPlanner(SyncMerge()),
                     syncStatusStore = status,
@@ -191,7 +201,10 @@ internal class SyncRunTest {
                     otpSyncDb = otpSyncDb,
                     driveBackupRepository = DefaultDriveBackupRepository(
                         driveApi = FakeDriveApi(finds = listOf(Result.success(null))),
-                        driveBackupMapper = DriveBackupMapper(TestJsonCodec()),
+                        driveBackupCodec = DriveBackupCodec(
+                            jsonCodec = TestJsonCodec(),
+                            driveBackupMapper = DriveBackupMapper(),
+                        ),
                     ),
                     syncScenarioPlanner = SyncScenarioPlanner(SyncMerge()),
                     syncStatusStore = status,
@@ -230,7 +243,10 @@ internal class SyncRunTest {
                     otpSyncDb = otpSyncDb,
                     driveBackupRepository = DefaultDriveBackupRepository(
                         driveApi = drive,
-                        driveBackupMapper = DriveBackupMapper(TestJsonCodec()),
+                        driveBackupCodec = DriveBackupCodec(
+                            jsonCodec = TestJsonCodec(),
+                            driveBackupMapper = DriveBackupMapper(),
+                        ),
                     ),
                     syncScenarioPlanner = SyncScenarioPlanner(SyncMerge()),
                     syncStatusStore = status,
@@ -265,7 +281,10 @@ internal class SyncRunTest {
                     otpSyncDb = FakeOtpSyncDb(snapshot),
                     driveBackupRepository = DefaultDriveBackupRepository(
                         driveApi = FakeDriveApi(finds = listOf(Result.failure(noConnection))),
-                        driveBackupMapper = DriveBackupMapper(TestJsonCodec()),
+                        driveBackupCodec = DriveBackupCodec(
+                            jsonCodec = TestJsonCodec(),
+                            driveBackupMapper = DriveBackupMapper(),
+                        ),
                     ),
                     syncScenarioPlanner = SyncScenarioPlanner(SyncMerge()),
                     syncStatusStore = status,
@@ -295,7 +314,10 @@ internal class SyncRunTest {
                     otpSyncDb = FakeOtpSyncDb(snapshot),
                     driveBackupRepository = DefaultDriveBackupRepository(
                         driveApi = FakeDriveApi(finds = listOf(Result.failure(noAccess))),
-                        driveBackupMapper = DriveBackupMapper(TestJsonCodec()),
+                        driveBackupCodec = DriveBackupCodec(
+                            jsonCodec = TestJsonCodec(),
+                            driveBackupMapper = DriveBackupMapper(),
+                        ),
                     ),
                     syncScenarioPlanner = SyncScenarioPlanner(SyncMerge()),
                     syncStatusStore = status,
@@ -330,7 +352,10 @@ internal class SyncRunTest {
                     otpSyncDb = FakeOtpSyncDb(snapshot),
                     driveBackupRepository = DefaultDriveBackupRepository(
                         driveApi = drive,
-                        driveBackupMapper = DriveBackupMapper(TestJsonCodec()),
+                        driveBackupCodec = DriveBackupCodec(
+                            jsonCodec = TestJsonCodec(),
+                            driveBackupMapper = DriveBackupMapper(),
+                        ),
                     ),
                     syncScenarioPlanner = SyncScenarioPlanner(SyncMerge()),
                     syncStatusStore = status,
@@ -366,7 +391,10 @@ internal class SyncRunTest {
                     otpSyncDb = otpSyncDb,
                     driveBackupRepository = DefaultDriveBackupRepository(
                         driveApi = drive,
-                        driveBackupMapper = DriveBackupMapper(TestJsonCodec()),
+                        driveBackupCodec = DriveBackupCodec(
+                            jsonCodec = TestJsonCodec(),
+                            driveBackupMapper = DriveBackupMapper(),
+                        ),
                     ),
                     syncScenarioPlanner = SyncScenarioPlanner(SyncMerge()),
                     syncStatusStore = status,
@@ -403,7 +431,10 @@ internal class SyncRunTest {
                     otpSyncDb = otpSyncDb,
                     driveBackupRepository = DefaultDriveBackupRepository(
                         driveApi = drive,
-                        driveBackupMapper = DriveBackupMapper(TestJsonCodec()),
+                        driveBackupCodec = DriveBackupCodec(
+                            jsonCodec = TestJsonCodec(),
+                            driveBackupMapper = DriveBackupMapper(),
+                        ),
                     ),
                     syncScenarioPlanner = SyncScenarioPlanner(SyncMerge()),
                     syncStatusStore = status,
@@ -441,7 +472,10 @@ internal class SyncRunTest {
                     otpSyncDb = otpSyncDb,
                     driveBackupRepository = DefaultDriveBackupRepository(
                         driveApi = drive,
-                        driveBackupMapper = DriveBackupMapper(TestJsonCodec()),
+                        driveBackupCodec = DriveBackupCodec(
+                            jsonCodec = TestJsonCodec(),
+                            driveBackupMapper = DriveBackupMapper(),
+                        ),
                     ),
                     syncScenarioPlanner = SyncScenarioPlanner(SyncMerge()),
                     syncStatusStore = status,
@@ -478,7 +512,10 @@ internal class SyncRunTest {
                     otpSyncDb = FakeOtpSyncDb(snapshot),
                     driveBackupRepository = DefaultDriveBackupRepository(
                         driveApi = drive,
-                        driveBackupMapper = DriveBackupMapper(TestJsonCodec()),
+                        driveBackupCodec = DriveBackupCodec(
+                            jsonCodec = TestJsonCodec(),
+                            driveBackupMapper = DriveBackupMapper(),
+                        ),
                     ),
                     syncScenarioPlanner = SyncScenarioPlanner(SyncMerge()),
                     syncStatusStore = status,
@@ -515,7 +552,10 @@ internal class SyncRunTest {
                     otpSyncDb = FakeOtpSyncDb(snapshot),
                     driveBackupRepository = DefaultDriveBackupRepository(
                         driveApi = drive,
-                        driveBackupMapper = DriveBackupMapper(TestJsonCodec()),
+                        driveBackupCodec = DriveBackupCodec(
+                            jsonCodec = TestJsonCodec(),
+                            driveBackupMapper = DriveBackupMapper(),
+                        ),
                     ),
                     syncScenarioPlanner = SyncScenarioPlanner(SyncMerge()),
                     syncStatusStore = status,
@@ -546,7 +586,10 @@ internal class SyncRunTest {
                     otpSyncDb = FakeOtpSyncDb(snapshot),
                     driveBackupRepository = DefaultDriveBackupRepository(
                         driveApi = drive,
-                        driveBackupMapper = DriveBackupMapper(TestJsonCodec()),
+                        driveBackupCodec = DriveBackupCodec(
+                            jsonCodec = TestJsonCodec(),
+                            driveBackupMapper = DriveBackupMapper(),
+                        ),
                     ),
                     syncScenarioPlanner = SyncScenarioPlanner(SyncMerge()),
                     syncStatusStore = status,
