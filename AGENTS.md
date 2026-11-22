@@ -101,6 +101,14 @@ Run when `scripts/` or `.claude/hooks/` change; they guard the verification tool
 python3 -m unittest discover -s scripts/tests
 ```
 
+### L7: Run configurations
+
+Run when `.run/` or a run script changes. Boots its own emulator and a simulator.
+
+```shell
+./scripts/run-configs-smoke.sh
+```
+
 ## Guideline files
 
 - AGENTS.md, CLAUDE.md, `.claude/agents/`, `.claude/skills/`, `.claude/hooks/`,
