@@ -15,7 +15,7 @@ private const val MAX_ATTEMPTS = 3
 @Inject
 @SingleIn(AppScope::class)
 internal class SyncRun(
-    private val attempt: SyncAttempt,
+    private val syncAttempt: SyncAttempt,
     private val syncFailureHandler: SyncFailureHandler,
     private val syncStatusStore: SyncStatusStore,
     private val syncSwitch: SyncSwitch,
@@ -39,7 +39,7 @@ internal class SyncRun(
         }
 
     private suspend fun attempts(attemptsLeft: Int): Result<Unit> =
-        attempt.perform(isFinal = attemptsLeft <= 1).flatMap { outcome ->
+        syncAttempt.perform(isFinal = attemptsLeft <= 1).flatMap { outcome ->
             if (outcome == AttemptOutcome.Conflict) {
                 attempts(attemptsLeft - 1)
             } else {

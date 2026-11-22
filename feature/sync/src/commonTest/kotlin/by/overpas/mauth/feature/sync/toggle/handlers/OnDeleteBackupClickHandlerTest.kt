@@ -12,7 +12,7 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-class OnDeleteCopyClickHandlerTest {
+class OnDeleteBackupClickHandlerTest {
 
     private val testDispatcher = StandardTestDispatcher()
     private val testSafeCoroutineExecutorScope =
@@ -20,14 +20,14 @@ class OnDeleteCopyClickHandlerTest {
             stateFlow = MutableStateFlow(State()),
             context = testDispatcher,
         )
-    private val sut = OnDeleteCopyClickHandler()
+    private val sut = OnDeleteBackupClickHandler()
 
     @Test
     fun `the delete sheet opens`() =
         with(testSafeCoroutineExecutorScope) {
             val expected = listOf(Message.SheetChanged(SyncSheet.Delete))
 
-            sut.runWith(Intent.OnDeleteCopyClick)
+            sut.runWith(Intent.OnDeleteBackupClick)
             val actual = dispatchedMessages
 
             assertEquals(expected, actual)

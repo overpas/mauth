@@ -16,7 +16,7 @@ import kotlinx.coroutines.launch
 internal class CompleteSignInHandler(
     private val syncSwitch: SyncSwitch,
     private val syncRunner: SyncRunner,
-    private val loader: SyncOverviewLoader,
+    private val syncOverviewLoader: SyncOverviewLoader,
 ) : ActionHandler<State, Message, Action, Label, Action.CompleteSignIn> {
 
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
@@ -26,9 +26,9 @@ internal class CompleteSignInHandler(
         event.result.onSuccess { email ->
             launch {
                 syncSwitch.turnOn(email)
-                safeDispatch(Message.OverviewLoaded(loader.load()))
+                safeDispatch(Message.OverviewLoaded(syncOverviewLoader.load()))
                 syncRunner.run()
-                safeDispatch(Message.OverviewLoaded(loader.load()))
+                safeDispatch(Message.OverviewLoaded(syncOverviewLoader.load()))
             }
         }
     }

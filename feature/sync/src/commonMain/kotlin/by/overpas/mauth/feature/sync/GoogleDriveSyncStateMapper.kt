@@ -11,7 +11,7 @@ internal fun SyncToggleStore.State.toGoogleDriveSyncState(): GoogleDriveSyncStat
         email = email,
         lastSync = lastSync,
         alert = when {
-            isOn -> error?.toMessage()
+            isOn -> error?.toAlert()
             isAccessRefused -> SyncAlert.AccessNotGiven
             error == SyncError.BackupDeleted -> SyncAlert.BackupDeleted
             else -> null
@@ -22,7 +22,7 @@ internal fun SyncToggleStore.State.toGoogleDriveSyncState(): GoogleDriveSyncStat
     )
 }
 
-private fun SyncError.toMessage(): SyncAlert? =
+private fun SyncError.toAlert(): SyncAlert? =
     when (this) {
         SyncError.NoConnection -> SyncAlert.NoConnection
         SyncError.NoAccess -> SyncAlert.NoAccess

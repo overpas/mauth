@@ -15,15 +15,15 @@ import platform.UIKit.UIApplication
 @SingleIn(AppScope::class)
 internal class IosWorkScheduler(
     @MainDispatcher private val mainDispatcher: CoroutineDispatcher,
-    private val tasks: IosBackgroundTasks,
-    private val works: Set<BackgroundWork>,
+    private val iosBackgroundTasks: IosBackgroundTasks,
+    private val backgroundWorks: Set<BackgroundWork>,
 ) : WorkScheduler {
 
     override suspend fun start(lifecycle: Lifecycle) {
         val application = UIApplication.sharedApplication
         coroutineScope {
-            works.forEach { work ->
-                tasks.register(work.id) { task ->
+            backgroundWorks.forEach { work ->
+                iosBackgroundTasks.register(work.id) { task ->
                     val job = launch {
                         schedule(work)
                         task.setTaskCompletedWithSuccess(work.run().isSuccess)
@@ -34,10 +34,12 @@ internal class IosWorkScheduler(
                     }
                 }
             }
-            works.forEach { work -> schedule(work) }
+            backgroundWorks.forEach { work -> schedule(work) }
             lifecycle.stops().flowOn(mainDispatcher).collect {
                 val job = launch {
-                    works.filter { work -> work.isEnabled() }.forEach { work -> work.run() }
+                    backgroundWorks
+                        .filter { work -> work.isEnabled() }
+                        .forEach { work -> work.run() }
                 }
                 val identifier = application.beginBackgroundTaskWithExpirationHandler {
                     job.cancel()
@@ -48,19 +50,19 @@ internal class IosWorkScheduler(
     }
 
     override fun schedulePeriodic(id: String) {
-        tasks.schedulePeriodic(id)
+        iosBackgroundTasks.schedulePeriodic(id)
     }
 
     override fun cancel(id: String) {
-        tasks.cancel(id)
+        iosBackgroundTasks.cancel(id)
     }
 
     private suspend fun schedule(work: BackgroundWork): Boolean =
         work.isEnabled().also { isEnabled ->
             if (isEnabled) {
-                tasks.schedulePeriodic(work.id)
+                iosBackgroundTasks.schedulePeriodic(work.id)
             } else {
-                tasks.cancel(work.id)
+                iosBackgroundTasks.cancel(work.id)
             }
         }
 }

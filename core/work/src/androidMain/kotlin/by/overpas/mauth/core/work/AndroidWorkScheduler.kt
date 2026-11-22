@@ -12,21 +12,21 @@ import kotlinx.coroutines.flow.flowOn
 @SingleIn(AppScope::class)
 internal class AndroidWorkScheduler(
     @MainDispatcher private val mainDispatcher: CoroutineDispatcher,
-    private val queue: AndroidWorkQueue,
-    private val works: Set<BackgroundWork>,
+    private val androidWorkQueue: AndroidWorkQueue,
+    private val backgroundWorks: Set<BackgroundWork>,
 ) : WorkScheduler {
 
     override suspend fun start(lifecycle: Lifecycle) {
-        works.forEach { work ->
+        backgroundWorks.forEach { work ->
             if (work.isEnabled()) {
-                queue.schedulePeriodic(work.id)
+                androidWorkQueue.schedulePeriodic(work.id)
             } else {
-                queue.cancel(work.id)
+                androidWorkQueue.cancel(work.id)
             }
         }
         lifecycle.stops().flowOn(mainDispatcher).collect {
-            works.filter { work -> work.isEnabled() }.forEach { work ->
-                queue.runInBackground(
+            backgroundWorks.filter { work -> work.isEnabled() }.forEach { work ->
+                androidWorkQueue.runInBackground(
                     work.id,
                 )
             }
@@ -34,10 +34,10 @@ internal class AndroidWorkScheduler(
     }
 
     override fun schedulePeriodic(id: String) {
-        queue.schedulePeriodic(id)
+        androidWorkQueue.schedulePeriodic(id)
     }
 
     override fun cancel(id: String) {
-        queue.cancel(id)
+        androidWorkQueue.cancel(id)
     }
 }

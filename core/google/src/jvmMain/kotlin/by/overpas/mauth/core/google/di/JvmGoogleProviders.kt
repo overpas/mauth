@@ -23,10 +23,10 @@ object JvmGoogleProviders {
         )
 
     @Provides
-    internal fun browser(browser: JvmBrowserAuthorizer): BrowserAuthorizer =
-        browser
+    internal fun browser(jvmBrowserAuthorizer: JvmBrowserAuthorizer): BrowserAuthorizer =
+        jvmBrowserAuthorizer
 
     @Provides
-    internal fun tokens(tokens: JvmRefreshTokenStore): RefreshTokenStore =
-        tokens
+    internal fun tokens(jvmRefreshTokenStore: JvmRefreshTokenStore): RefreshTokenStore =
+        jvmRefreshTokenStore
 }

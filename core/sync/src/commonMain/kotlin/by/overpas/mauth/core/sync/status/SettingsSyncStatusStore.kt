@@ -1,7 +1,11 @@
 package by.overpas.mauth.core.sync.status
 
+import by.overpas.mauth.core.arch.di.IoDispatcher
 import by.overpas.mauth.core.sync.error.SyncError
 import com.russhwolf.settings.Settings
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 import kotlin.time.Instant
@@ -9,9 +13,11 @@ import kotlin.time.Instant
 private const val LAST_SYNC_KEY = "sync_last_sync_millis"
 private const val ERROR_KEY = "sync_error"
 
+@Inject
+@SingleIn(AppScope::class)
 internal class SettingsSyncStatusStore(
     settings: Lazy<Settings>,
-    private val ioDispatcher: CoroutineDispatcher,
+    @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : SyncStatusStore {
 
     private val settings: Settings by settings

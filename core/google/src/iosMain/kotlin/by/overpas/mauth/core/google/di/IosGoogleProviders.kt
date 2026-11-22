@@ -20,10 +20,10 @@ object IosGoogleProviders {
         OAuthClient(id = GoogleClientConfig.IOS_CLIENT_ID, secret = null)
 
     @Provides
-    internal fun browser(browser: IosBrowserAuthorizer): BrowserAuthorizer =
-        browser
+    internal fun browser(iosBrowserAuthorizer: IosBrowserAuthorizer): BrowserAuthorizer =
+        iosBrowserAuthorizer
 
     @Provides
-    internal fun tokens(tokens: IosRefreshTokenStore): RefreshTokenStore =
-        tokens
+    internal fun tokens(iosRefreshTokenStore: IosRefreshTokenStore): RefreshTokenStore =
+        iosRefreshTokenStore
 }

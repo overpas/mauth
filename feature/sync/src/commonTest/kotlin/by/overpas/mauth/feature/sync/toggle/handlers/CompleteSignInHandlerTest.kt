@@ -39,7 +39,7 @@ class CompleteSignInHandlerTest {
             val sut = CompleteSignInHandler(
                 syncSwitch = syncSwitch,
                 syncRunner = FakeSyncRunner(),
-                loader = syncOverviewLoader(googleAccountStore, syncStatusStore),
+                syncOverviewLoader = syncOverviewLoader(googleAccountStore, syncStatusStore),
             )
             val expected = listOf(Message.AccessRefusedChanged(isRefused = true)) to null
 
@@ -57,7 +57,7 @@ class CompleteSignInHandlerTest {
             val sut = CompleteSignInHandler(
                 syncSwitch = syncSwitch,
                 syncRunner = FakeSyncRunner(sync = { emailsAtSync += googleAccountStore.email() }),
-                loader = syncOverviewLoader(googleAccountStore, syncStatusStore),
+                syncOverviewLoader = syncOverviewLoader(googleAccountStore, syncStatusStore),
             )
             val expected = listOf<String?>("me@example.com")
 
@@ -75,7 +75,7 @@ class CompleteSignInHandlerTest {
             val sut = CompleteSignInHandler(
                 syncSwitch = syncSwitch,
                 syncRunner = FakeSyncRunner(sync = { syncStatusStore.recordSuccess(now) }),
-                loader = syncOverviewLoader(
+                syncOverviewLoader = syncOverviewLoader(
                     googleAccountStore = googleAccountStore,
                     syncStatusStore = syncStatusStore,
                     now = now,

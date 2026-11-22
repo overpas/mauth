@@ -7,7 +7,7 @@ private const val FORBIDDEN = 403
 private const val NOT_FOUND = 404
 private const val QUOTA_EXCEEDED_REASON = "storageQuotaExceeded"
 
-internal fun Throwable.toGoogleException(): Throwable =
+internal fun Throwable.mapNetworkFailure(): Throwable =
     when (this) {
         is NetworkException.NoConnection,
         is NetworkException.Timeout,
@@ -33,4 +33,4 @@ internal fun Throwable.toGoogleException(): Throwable =
     }
 
 internal fun <T> Result<T>.mapGoogleFailure(): Result<T> =
-    exceptionOrNull()?.let { Result.failure(it.toGoogleException()) } ?: this
+    exceptionOrNull()?.let { Result.failure(it.mapNetworkFailure()) } ?: this

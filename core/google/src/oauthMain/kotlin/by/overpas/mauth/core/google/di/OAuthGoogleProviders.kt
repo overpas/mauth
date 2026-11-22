@@ -1,13 +1,12 @@
 package by.overpas.mauth.core.google.di
 
 import by.overpas.mauth.core.google.GoogleSignIn
-import by.overpas.mauth.core.google.OAuthGoogleSignInFactory
+import by.overpas.mauth.core.google.oauth.GoogleOAuthSignIn
 import by.overpas.mauth.core.google.oauth.GoogleOAuthUrls
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
-import dev.zacsweers.metro.SingleIn
 
 @BindingContainer
 @ContributesTo(AppScope::class)
@@ -21,7 +20,6 @@ object OAuthGoogleProviders {
         )
 
     @Provides
-    @SingleIn(AppScope::class)
-    internal fun signIn(factory: OAuthGoogleSignInFactory): GoogleSignIn =
-        factory.create()
+    internal fun signIn(googleOAuthSignIn: GoogleOAuthSignIn): GoogleSignIn =
+        googleOAuthSignIn
 }

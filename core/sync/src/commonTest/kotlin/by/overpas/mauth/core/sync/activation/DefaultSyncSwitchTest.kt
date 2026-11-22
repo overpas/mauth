@@ -18,9 +18,9 @@ internal class DefaultSyncSwitchTest {
             syncStatusStore.recordError(SyncError.BackupDeleted)
             val sut = DefaultSyncSwitch(
                 googleAccountStore = googleAccountStore,
-                signIn = FakeGoogleSignIn(),
+                googleSignIn = FakeGoogleSignIn(),
                 syncStatusStore = syncStatusStore,
-                scheduler = lazyOf(FakeWorkScheduler()),
+                workScheduler = lazyOf(FakeWorkScheduler()),
             )
             val expected = listOf("user@example.com", SyncStatus(null, null), true)
 
@@ -39,9 +39,9 @@ internal class DefaultSyncSwitchTest {
             syncStatusStore.recordSuccess(Instant.fromEpochSeconds(1L))
             val sut = DefaultSyncSwitch(
                 googleAccountStore = googleAccountStore,
-                signIn = signIn,
+                googleSignIn = signIn,
                 syncStatusStore = syncStatusStore,
-                scheduler = lazyOf(FakeWorkScheduler()),
+                workScheduler = lazyOf(FakeWorkScheduler()),
             )
             val expected = listOf(null, 1, SyncStatus(null, null), false)
 
@@ -62,9 +62,9 @@ internal class DefaultSyncSwitchTest {
             val scheduler = FakeWorkScheduler()
             val sut = DefaultSyncSwitch(
                 googleAccountStore = FakeGoogleAccountStore(),
-                signIn = FakeGoogleSignIn(),
+                googleSignIn = FakeGoogleSignIn(),
                 syncStatusStore = settingsSyncStatusStore(),
-                scheduler = lazyOf(scheduler),
+                workScheduler = lazyOf(scheduler),
             )
             val expected = listOf("by.overpas.mauth.sync")
 
@@ -80,9 +80,9 @@ internal class DefaultSyncSwitchTest {
             val scheduler = FakeWorkScheduler()
             val sut = DefaultSyncSwitch(
                 googleAccountStore = FakeGoogleAccountStore("user@example.com"),
-                signIn = FakeGoogleSignIn(),
+                googleSignIn = FakeGoogleSignIn(),
                 syncStatusStore = settingsSyncStatusStore(),
-                scheduler = lazyOf(scheduler),
+                workScheduler = lazyOf(scheduler),
             )
             val expected = listOf("by.overpas.mauth.sync")
 

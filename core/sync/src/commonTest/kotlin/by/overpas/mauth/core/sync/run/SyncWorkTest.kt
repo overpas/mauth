@@ -25,7 +25,7 @@ internal class SyncWorkTest {
             val sut = SyncWork(
                 googleAccountStore = googleAccountStore,
                 syncRunner = SyncRun(
-                    attempt = SyncAttempt(
+                    syncAttempt = SyncAttempt(
                         otpSyncDb = FakeOtpSyncDb(SyncSnapshot(emptyList(), emptyList())),
                         driveBackupRepository = DefaultDriveBackupRepository(
                             driveApi = FakeDriveApi(),
@@ -58,7 +58,7 @@ internal class SyncWorkTest {
             val sut = SyncWork(
                 googleAccountStore = FakeGoogleAccountStore(),
                 syncRunner = SyncRun(
-                    attempt = SyncAttempt(
+                    syncAttempt = SyncAttempt(
                         otpSyncDb = FakeOtpSyncDb(SyncSnapshot(emptyList(), emptyList())),
                         driveBackupRepository = DefaultDriveBackupRepository(
                             driveApi = FakeDriveApi(),

@@ -12,6 +12,6 @@ import dev.zacsweers.metro.Provides
 object JvmWorkProviders {
 
     @Provides
-    internal fun scheduler(scheduler: JvmWorkScheduler): WorkScheduler =
-        scheduler
+    internal fun scheduler(jvmWorkScheduler: JvmWorkScheduler): WorkScheduler =
+        jvmWorkScheduler
 }

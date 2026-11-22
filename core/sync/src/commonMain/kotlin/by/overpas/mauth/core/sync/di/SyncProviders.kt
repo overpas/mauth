@@ -1,8 +1,5 @@
 package by.overpas.mauth.core.sync.di
 
-import by.overpas.mauth.core.arch.di.IoDispatcher
-import by.overpas.mauth.core.google.GoogleAccountStore
-import by.overpas.mauth.core.google.GoogleSignIn
 import by.overpas.mauth.core.sync.activation.DefaultSyncSwitch
 import by.overpas.mauth.core.sync.activation.SyncSwitch
 import by.overpas.mauth.core.sync.backup.DefaultDriveBackupRepository
@@ -14,42 +11,23 @@ import by.overpas.mauth.core.sync.run.SyncWork
 import by.overpas.mauth.core.sync.status.SettingsSyncStatusStore
 import by.overpas.mauth.core.sync.status.SyncStatusStore
 import by.overpas.mauth.core.work.BackgroundWork
-import by.overpas.mauth.core.work.WorkScheduler
-import com.russhwolf.settings.Settings
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.IntoSet
 import dev.zacsweers.metro.Provides
-import dev.zacsweers.metro.SingleIn
-import kotlinx.coroutines.CoroutineDispatcher
 
 @BindingContainer
 @ContributesTo(AppScope::class)
 object SyncProviders {
 
     @Provides
-    @SingleIn(AppScope::class)
-    internal fun statusStore(
-        settings: Lazy<Settings>,
-        @IoDispatcher ioDispatcher: CoroutineDispatcher,
-    ): SyncStatusStore =
-        SettingsSyncStatusStore(settings = settings, ioDispatcher = ioDispatcher)
+    internal fun statusStore(settingsSyncStatusStore: SettingsSyncStatusStore): SyncStatusStore =
+        settingsSyncStatusStore
 
     @Provides
-    @SingleIn(AppScope::class)
-    internal fun switch(
-        googleAccountStore: GoogleAccountStore,
-        signIn: GoogleSignIn,
-        syncStatusStore: SyncStatusStore,
-        scheduler: Lazy<WorkScheduler>,
-    ): SyncSwitch =
-        DefaultSyncSwitch(
-            googleAccountStore = googleAccountStore,
-            signIn = signIn,
-            syncStatusStore = syncStatusStore,
-            scheduler = scheduler,
-        )
+    internal fun switch(defaultSyncSwitch: DefaultSyncSwitch): SyncSwitch =
+        defaultSyncSwitch
 
     @Provides
     internal fun runner(syncRun: SyncRun): SyncRunner =
@@ -69,10 +47,6 @@ object SyncProviders {
 
     @Provides
     @IntoSet
-    @SingleIn(AppScope::class)
-    internal fun work(
-        googleAccountStore: GoogleAccountStore,
-        syncRunner: SyncRunner,
-    ): BackgroundWork =
-        SyncWork(googleAccountStore = googleAccountStore, syncRunner = syncRunner)
+    internal fun work(syncWork: SyncWork): BackgroundWork =
+        syncWork
 }

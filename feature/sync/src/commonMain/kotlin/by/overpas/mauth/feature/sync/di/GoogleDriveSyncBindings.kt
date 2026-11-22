@@ -11,10 +11,10 @@ import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Message
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.State
 import by.overpas.mauth.feature.sync.toggle.handlers.CompleteSignInHandler
 import by.overpas.mauth.feature.sync.toggle.handlers.OnBackClickHandler
+import by.overpas.mauth.feature.sync.toggle.handlers.OnDeleteBackupClickHandler
 import by.overpas.mauth.feature.sync.toggle.handlers.OnDeleteConfirmClickHandler
-import by.overpas.mauth.feature.sync.toggle.handlers.OnDeleteCopyClickHandler
 import by.overpas.mauth.feature.sync.toggle.handlers.OnDismissHandler
-import by.overpas.mauth.feature.sync.toggle.handlers.OnKeepCopyClickHandler
+import by.overpas.mauth.feature.sync.toggle.handlers.OnKeepBackupClickHandler
 import by.overpas.mauth.feature.sync.toggle.handlers.OnResumeHandler
 import by.overpas.mauth.feature.sync.toggle.handlers.OnSignInAgainClickHandler
 import by.overpas.mauth.feature.sync.toggle.handlers.OnSignInResultHandler
@@ -57,13 +57,13 @@ internal interface GoogleDriveSyncBindings {
 
     @Binds
     @IntoMap
-    @ClassKey(Intent.OnKeepCopyClick::class)
-    val OnKeepCopyClickHandler.bind: ToggleIntentHandler
+    @ClassKey(Intent.OnKeepBackupClick::class)
+    val OnKeepBackupClickHandler.bind: ToggleIntentHandler
 
     @Binds
     @IntoMap
-    @ClassKey(Intent.OnDeleteCopyClick::class)
-    val OnDeleteCopyClickHandler.bind: ToggleIntentHandler
+    @ClassKey(Intent.OnDeleteBackupClick::class)
+    val OnDeleteBackupClickHandler.bind: ToggleIntentHandler
 
     @Binds
     @IntoMap

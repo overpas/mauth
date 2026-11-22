@@ -3,6 +3,7 @@ package by.overpas.mauth.core.google.oauth
 import by.overpas.mauth.core.google.FakeNetworkClient
 import by.overpas.mauth.core.google.GoogleException
 import by.overpas.mauth.core.google.GoogleUserInfoApi
+import by.overpas.mauth.core.google.GoogleUserInfoUrls
 import by.overpas.mauth.core.google.TestJsonCodec
 import by.overpas.mauth.core.network.NetworkException
 import by.overpas.mauth.core.network.NetworkResponse
@@ -15,8 +16,10 @@ import kotlin.time.Instant
 
 internal class GoogleOAuthSignInTest {
 
+    private val googleUserInfoUrls =
+        GoogleUserInfoUrls(userInfo = "https://openidconnect.googleapis.com/v1/userinfo")
     private val now = Instant.fromEpochSeconds(1_000_000L)
-    private val urls = GoogleOAuthUrls(
+    private val googleOAuthUrls = GoogleOAuthUrls(
         authorize = "https://accounts.google.com/o/oauth2/v2/auth",
         token = "https://oauth2.googleapis.com/token",
     )
@@ -51,21 +54,21 @@ internal class GoogleOAuthSignInTest {
                 ),
             )
             val sut = GoogleOAuthSignIn(
-                tokenApi = GoogleTokenApi(
-                    network = network,
-                    codec = TestJsonCodec(),
-                    client = OAuthClient(id = "client", secret = null),
-                    urls = urls,
-                    userInfo = GoogleUserInfoApi(
-                        network = network,
-                        codec = TestJsonCodec(),
-                        url = "https://openidconnect.googleapis.com/v1/userinfo",
+                googleTokenApi = GoogleTokenApi(
+                    networkClient = network,
+                    jsonCodec = TestJsonCodec(),
+                    oAuthClient = OAuthClient(id = "client", secret = null),
+                    googleOAuthUrls = googleOAuthUrls,
+                    googleUserInfoApi = GoogleUserInfoApi(
+                        networkClient = network,
+                        jsonCodec = TestJsonCodec(),
+                        googleUserInfoUrls = googleUserInfoUrls,
                     ),
                 ),
-                browser = browser,
-                tokens = FakeRefreshTokenStore(),
-                clientId = "client",
-                authorizeUrl = urls.authorize,
+                browserAuthorizer = browser,
+                refreshTokenStore = FakeRefreshTokenStore(),
+                oAuthClient = OAuthClient(id = "client", secret = null),
+                googleOAuthUrls = googleOAuthUrls,
                 currentTime = { now },
             )
             val expected = listOf(
@@ -109,21 +112,21 @@ internal class GoogleOAuthSignInTest {
                 ),
             )
             val sut = GoogleOAuthSignIn(
-                tokenApi = GoogleTokenApi(
-                    network = network,
-                    codec = TestJsonCodec(),
-                    client = OAuthClient(id = "client", secret = "secret"),
-                    urls = urls,
-                    userInfo = GoogleUserInfoApi(
-                        network = network,
-                        codec = TestJsonCodec(),
-                        url = "https://openidconnect.googleapis.com/v1/userinfo",
+                googleTokenApi = GoogleTokenApi(
+                    networkClient = network,
+                    jsonCodec = TestJsonCodec(),
+                    oAuthClient = OAuthClient(id = "client", secret = "secret"),
+                    googleOAuthUrls = googleOAuthUrls,
+                    googleUserInfoApi = GoogleUserInfoApi(
+                        networkClient = network,
+                        jsonCodec = TestJsonCodec(),
+                        googleUserInfoUrls = googleUserInfoUrls,
                     ),
                 ),
-                browser = browser,
-                tokens = FakeRefreshTokenStore(),
-                clientId = "client",
-                authorizeUrl = urls.authorize,
+                browserAuthorizer = browser,
+                refreshTokenStore = FakeRefreshTokenStore(),
+                oAuthClient = OAuthClient(id = "client", secret = null),
+                googleOAuthUrls = googleOAuthUrls,
                 currentTime = { now },
             )
             val expected = listOf<Any?>(
@@ -165,21 +168,21 @@ internal class GoogleOAuthSignInTest {
                 ),
             )
             val sut = GoogleOAuthSignIn(
-                tokenApi = GoogleTokenApi(
-                    network = network,
-                    codec = TestJsonCodec(),
-                    client = OAuthClient(id = "client", secret = null),
-                    urls = urls,
-                    userInfo = GoogleUserInfoApi(
-                        network = network,
-                        codec = TestJsonCodec(),
-                        url = "https://openidconnect.googleapis.com/v1/userinfo",
+                googleTokenApi = GoogleTokenApi(
+                    networkClient = network,
+                    jsonCodec = TestJsonCodec(),
+                    oAuthClient = OAuthClient(id = "client", secret = null),
+                    googleOAuthUrls = googleOAuthUrls,
+                    googleUserInfoApi = GoogleUserInfoApi(
+                        networkClient = network,
+                        jsonCodec = TestJsonCodec(),
+                        googleUserInfoUrls = googleUserInfoUrls,
                     ),
                 ),
-                browser = FakeBrowserAuthorizer(redirectUri, approve),
-                tokens = tokens,
-                clientId = "client",
-                authorizeUrl = urls.authorize,
+                browserAuthorizer = FakeBrowserAuthorizer(redirectUri, approve),
+                refreshTokenStore = tokens,
+                oAuthClient = OAuthClient(id = "client", secret = null),
+                googleOAuthUrls = googleOAuthUrls,
                 currentTime = { now },
             )
             val expected = Result.success("user@example.com") to "r"
@@ -202,21 +205,21 @@ internal class GoogleOAuthSignInTest {
                 ),
             )
             val sut = GoogleOAuthSignIn(
-                tokenApi = GoogleTokenApi(
-                    network = network,
-                    codec = TestJsonCodec(),
-                    client = OAuthClient(id = "client", secret = null),
-                    urls = urls,
-                    userInfo = GoogleUserInfoApi(
-                        network = network,
-                        codec = TestJsonCodec(),
-                        url = "https://openidconnect.googleapis.com/v1/userinfo",
+                googleTokenApi = GoogleTokenApi(
+                    networkClient = network,
+                    jsonCodec = TestJsonCodec(),
+                    oAuthClient = OAuthClient(id = "client", secret = null),
+                    googleOAuthUrls = googleOAuthUrls,
+                    googleUserInfoApi = GoogleUserInfoApi(
+                        networkClient = network,
+                        jsonCodec = TestJsonCodec(),
+                        googleUserInfoUrls = googleUserInfoUrls,
                     ),
                 ),
-                browser = FakeBrowserAuthorizer(redirectUri, approve),
-                tokens = FakeRefreshTokenStore(),
-                clientId = "client",
-                authorizeUrl = urls.authorize,
+                browserAuthorizer = FakeBrowserAuthorizer(redirectUri, approve),
+                refreshTokenStore = FakeRefreshTokenStore(),
+                oAuthClient = OAuthClient(id = "client", secret = null),
+                googleOAuthUrls = googleOAuthUrls,
                 currentTime = { now },
             )
             val expected = Result.success("info@example.com") to "Bearer a"
@@ -232,21 +235,21 @@ internal class GoogleOAuthSignInTest {
         runTest {
             val browser = FakeBrowserAuthorizer(redirectUri, approve)
             val sut = GoogleOAuthSignIn(
-                tokenApi = GoogleTokenApi(
-                    network = FakeNetworkClient(),
-                    codec = TestJsonCodec(),
-                    client = OAuthClient(id = "", secret = null),
-                    urls = urls,
-                    userInfo = GoogleUserInfoApi(
-                        network = FakeNetworkClient(),
-                        codec = TestJsonCodec(),
-                        url = "https://openidconnect.googleapis.com/v1/userinfo",
+                googleTokenApi = GoogleTokenApi(
+                    networkClient = FakeNetworkClient(),
+                    jsonCodec = TestJsonCodec(),
+                    oAuthClient = OAuthClient(id = "", secret = null),
+                    googleOAuthUrls = googleOAuthUrls,
+                    googleUserInfoApi = GoogleUserInfoApi(
+                        networkClient = FakeNetworkClient(),
+                        jsonCodec = TestJsonCodec(),
+                        googleUserInfoUrls = googleUserInfoUrls,
                     ),
                 ),
-                browser = browser,
-                tokens = FakeRefreshTokenStore(),
-                clientId = "",
-                authorizeUrl = urls.authorize,
+                browserAuthorizer = browser,
+                refreshTokenStore = FakeRefreshTokenStore(),
+                oAuthClient = OAuthClient(id = "", secret = null),
+                googleOAuthUrls = googleOAuthUrls,
                 currentTime = { now },
             )
             val expected = true to 0
@@ -263,21 +266,21 @@ internal class GoogleOAuthSignInTest {
             val cancelled = Result.failure<String>(cancellation)
             val browser = FakeBrowserAuthorizer(redirectUri) { cancelled }
             val sut = GoogleOAuthSignIn(
-                tokenApi = GoogleTokenApi(
-                    network = FakeNetworkClient(),
-                    codec = TestJsonCodec(),
-                    client = OAuthClient(id = "client", secret = null),
-                    urls = urls,
-                    userInfo = GoogleUserInfoApi(
-                        network = FakeNetworkClient(),
-                        codec = TestJsonCodec(),
-                        url = "https://openidconnect.googleapis.com/v1/userinfo",
+                googleTokenApi = GoogleTokenApi(
+                    networkClient = FakeNetworkClient(),
+                    jsonCodec = TestJsonCodec(),
+                    oAuthClient = OAuthClient(id = "client", secret = null),
+                    googleOAuthUrls = googleOAuthUrls,
+                    googleUserInfoApi = GoogleUserInfoApi(
+                        networkClient = FakeNetworkClient(),
+                        jsonCodec = TestJsonCodec(),
+                        googleUserInfoUrls = googleUserInfoUrls,
                     ),
                 ),
-                browser = browser,
-                tokens = FakeRefreshTokenStore(),
-                clientId = "client",
-                authorizeUrl = urls.authorize,
+                browserAuthorizer = browser,
+                refreshTokenStore = FakeRefreshTokenStore(),
+                oAuthClient = OAuthClient(id = "client", secret = null),
+                googleOAuthUrls = googleOAuthUrls,
                 currentTime = { now },
             )
 
@@ -293,21 +296,21 @@ internal class GoogleOAuthSignInTest {
                 redirectUri,
             ) { Result.success("$redirectUri/?code=c&state=other") }
             val sut = GoogleOAuthSignIn(
-                tokenApi = GoogleTokenApi(
-                    network = FakeNetworkClient(),
-                    codec = TestJsonCodec(),
-                    client = OAuthClient(id = "client", secret = null),
-                    urls = urls,
-                    userInfo = GoogleUserInfoApi(
-                        network = FakeNetworkClient(),
-                        codec = TestJsonCodec(),
-                        url = "https://openidconnect.googleapis.com/v1/userinfo",
+                googleTokenApi = GoogleTokenApi(
+                    networkClient = FakeNetworkClient(),
+                    jsonCodec = TestJsonCodec(),
+                    oAuthClient = OAuthClient(id = "client", secret = null),
+                    googleOAuthUrls = googleOAuthUrls,
+                    googleUserInfoApi = GoogleUserInfoApi(
+                        networkClient = FakeNetworkClient(),
+                        jsonCodec = TestJsonCodec(),
+                        googleUserInfoUrls = googleUserInfoUrls,
                     ),
                 ),
-                browser = browser,
-                tokens = FakeRefreshTokenStore(),
-                clientId = "client",
-                authorizeUrl = urls.authorize,
+                browserAuthorizer = browser,
+                refreshTokenStore = FakeRefreshTokenStore(),
+                oAuthClient = OAuthClient(id = "client", secret = null),
+                googleOAuthUrls = googleOAuthUrls,
                 currentTime = { now },
             )
 
@@ -323,21 +326,21 @@ internal class GoogleOAuthSignInTest {
                 redirectUri,
             ) { Result.success("$redirectUri/?error=access_denied") }
             val sut = GoogleOAuthSignIn(
-                tokenApi = GoogleTokenApi(
-                    network = FakeNetworkClient(),
-                    codec = TestJsonCodec(),
-                    client = OAuthClient(id = "client", secret = null),
-                    urls = urls,
-                    userInfo = GoogleUserInfoApi(
-                        network = FakeNetworkClient(),
-                        codec = TestJsonCodec(),
-                        url = "https://openidconnect.googleapis.com/v1/userinfo",
+                googleTokenApi = GoogleTokenApi(
+                    networkClient = FakeNetworkClient(),
+                    jsonCodec = TestJsonCodec(),
+                    oAuthClient = OAuthClient(id = "client", secret = null),
+                    googleOAuthUrls = googleOAuthUrls,
+                    googleUserInfoApi = GoogleUserInfoApi(
+                        networkClient = FakeNetworkClient(),
+                        jsonCodec = TestJsonCodec(),
+                        googleUserInfoUrls = googleUserInfoUrls,
                     ),
                 ),
-                browser = browser,
-                tokens = FakeRefreshTokenStore(),
-                clientId = "client",
-                authorizeUrl = urls.authorize,
+                browserAuthorizer = browser,
+                refreshTokenStore = FakeRefreshTokenStore(),
+                oAuthClient = OAuthClient(id = "client", secret = null),
+                googleOAuthUrls = googleOAuthUrls,
                 currentTime = { now },
             )
 
@@ -355,21 +358,21 @@ internal class GoogleOAuthSignInTest {
                 ),
             )
             val sut = GoogleOAuthSignIn(
-                tokenApi = GoogleTokenApi(
-                    network = network,
-                    codec = TestJsonCodec(),
-                    client = OAuthClient(id = "client", secret = null),
-                    urls = urls,
-                    userInfo = GoogleUserInfoApi(
-                        network = network,
-                        codec = TestJsonCodec(),
-                        url = "https://openidconnect.googleapis.com/v1/userinfo",
+                googleTokenApi = GoogleTokenApi(
+                    networkClient = network,
+                    jsonCodec = TestJsonCodec(),
+                    oAuthClient = OAuthClient(id = "client", secret = null),
+                    googleOAuthUrls = googleOAuthUrls,
+                    googleUserInfoApi = GoogleUserInfoApi(
+                        networkClient = network,
+                        jsonCodec = TestJsonCodec(),
+                        googleUserInfoUrls = googleUserInfoUrls,
                     ),
                 ),
-                browser = FakeBrowserAuthorizer(redirectUri, approve),
-                tokens = FakeRefreshTokenStore(),
-                clientId = "client",
-                authorizeUrl = urls.authorize,
+                browserAuthorizer = FakeBrowserAuthorizer(redirectUri, approve),
+                refreshTokenStore = FakeRefreshTokenStore(),
+                oAuthClient = OAuthClient(id = "client", secret = null),
+                googleOAuthUrls = googleOAuthUrls,
                 currentTime = { now },
             )
 
@@ -389,21 +392,21 @@ internal class GoogleOAuthSignInTest {
                 ),
             )
             val sut = GoogleOAuthSignIn(
-                tokenApi = GoogleTokenApi(
-                    network = network,
-                    codec = TestJsonCodec(),
-                    client = OAuthClient(id = "client", secret = null),
-                    urls = urls,
-                    userInfo = GoogleUserInfoApi(
-                        network = network,
-                        codec = TestJsonCodec(),
-                        url = "https://openidconnect.googleapis.com/v1/userinfo",
+                googleTokenApi = GoogleTokenApi(
+                    networkClient = network,
+                    jsonCodec = TestJsonCodec(),
+                    oAuthClient = OAuthClient(id = "client", secret = null),
+                    googleOAuthUrls = googleOAuthUrls,
+                    googleUserInfoApi = GoogleUserInfoApi(
+                        networkClient = network,
+                        jsonCodec = TestJsonCodec(),
+                        googleUserInfoUrls = googleUserInfoUrls,
                     ),
                 ),
-                browser = FakeBrowserAuthorizer(redirectUri, approve),
-                tokens = FakeRefreshTokenStore(),
-                clientId = "client",
-                authorizeUrl = urls.authorize,
+                browserAuthorizer = FakeBrowserAuthorizer(redirectUri, approve),
+                refreshTokenStore = FakeRefreshTokenStore(),
+                oAuthClient = OAuthClient(id = "client", secret = null),
+                googleOAuthUrls = googleOAuthUrls,
                 currentTime = { now },
             )
 
@@ -423,21 +426,21 @@ internal class GoogleOAuthSignInTest {
                 ),
             )
             val sut = GoogleOAuthSignIn(
-                tokenApi = GoogleTokenApi(
-                    network = network,
-                    codec = TestJsonCodec(),
-                    client = OAuthClient(id = "client", secret = null),
-                    urls = urls,
-                    userInfo = GoogleUserInfoApi(
-                        network = network,
-                        codec = TestJsonCodec(),
-                        url = "https://openidconnect.googleapis.com/v1/userinfo",
+                googleTokenApi = GoogleTokenApi(
+                    networkClient = network,
+                    jsonCodec = TestJsonCodec(),
+                    oAuthClient = OAuthClient(id = "client", secret = null),
+                    googleOAuthUrls = googleOAuthUrls,
+                    googleUserInfoApi = GoogleUserInfoApi(
+                        networkClient = network,
+                        jsonCodec = TestJsonCodec(),
+                        googleUserInfoUrls = googleUserInfoUrls,
                     ),
                 ),
-                browser = FakeBrowserAuthorizer(redirectUri, approve),
-                tokens = FakeRefreshTokenStore("r1"),
-                clientId = "client",
-                authorizeUrl = urls.authorize,
+                browserAuthorizer = FakeBrowserAuthorizer(redirectUri, approve),
+                refreshTokenStore = FakeRefreshTokenStore("r1"),
+                oAuthClient = OAuthClient(id = "client", secret = null),
+                googleOAuthUrls = googleOAuthUrls,
                 currentTime = { now },
             )
             val expected = Result.success("fresh") to listOf("refresh_token", "r1")
@@ -460,21 +463,21 @@ internal class GoogleOAuthSignInTest {
                 ),
             )
             val sut = GoogleOAuthSignIn(
-                tokenApi = GoogleTokenApi(
-                    network = network,
-                    codec = TestJsonCodec(),
-                    client = OAuthClient(id = "client", secret = null),
-                    urls = urls,
-                    userInfo = GoogleUserInfoApi(
-                        network = network,
-                        codec = TestJsonCodec(),
-                        url = "https://openidconnect.googleapis.com/v1/userinfo",
+                googleTokenApi = GoogleTokenApi(
+                    networkClient = network,
+                    jsonCodec = TestJsonCodec(),
+                    oAuthClient = OAuthClient(id = "client", secret = null),
+                    googleOAuthUrls = googleOAuthUrls,
+                    googleUserInfoApi = GoogleUserInfoApi(
+                        networkClient = network,
+                        jsonCodec = TestJsonCodec(),
+                        googleUserInfoUrls = googleUserInfoUrls,
                     ),
                 ),
-                browser = FakeBrowserAuthorizer(redirectUri, approve),
-                tokens = FakeRefreshTokenStore("r1"),
-                clientId = "client",
-                authorizeUrl = urls.authorize,
+                browserAuthorizer = FakeBrowserAuthorizer(redirectUri, approve),
+                refreshTokenStore = FakeRefreshTokenStore("r1"),
+                oAuthClient = OAuthClient(id = "client", secret = null),
+                googleOAuthUrls = googleOAuthUrls,
                 currentTime = { now },
             )
             val expected = Result.success("fresh") to 1
@@ -500,21 +503,21 @@ internal class GoogleOAuthSignInTest {
                 ),
             )
             val sut = GoogleOAuthSignIn(
-                tokenApi = GoogleTokenApi(
-                    network = network,
-                    codec = TestJsonCodec(),
-                    client = OAuthClient(id = "client", secret = null),
-                    urls = urls,
-                    userInfo = GoogleUserInfoApi(
-                        network = network,
-                        codec = TestJsonCodec(),
-                        url = "https://openidconnect.googleapis.com/v1/userinfo",
+                googleTokenApi = GoogleTokenApi(
+                    networkClient = network,
+                    jsonCodec = TestJsonCodec(),
+                    oAuthClient = OAuthClient(id = "client", secret = null),
+                    googleOAuthUrls = googleOAuthUrls,
+                    googleUserInfoApi = GoogleUserInfoApi(
+                        networkClient = network,
+                        jsonCodec = TestJsonCodec(),
+                        googleUserInfoUrls = googleUserInfoUrls,
                     ),
                 ),
-                browser = FakeBrowserAuthorizer(redirectUri, approve),
-                tokens = FakeRefreshTokenStore("r1"),
-                clientId = "client",
-                authorizeUrl = urls.authorize,
+                browserAuthorizer = FakeBrowserAuthorizer(redirectUri, approve),
+                refreshTokenStore = FakeRefreshTokenStore("r1"),
+                oAuthClient = OAuthClient(id = "client", secret = null),
+                googleOAuthUrls = googleOAuthUrls,
                 currentTime = { now },
             )
             val expected = Result.success("second") to 2
@@ -536,21 +539,21 @@ internal class GoogleOAuthSignInTest {
                 ),
             )
             val sut = GoogleOAuthSignIn(
-                tokenApi = GoogleTokenApi(
-                    network = network,
-                    codec = TestJsonCodec(),
-                    client = OAuthClient(id = "client", secret = null),
-                    urls = urls,
-                    userInfo = GoogleUserInfoApi(
-                        network = network,
-                        codec = TestJsonCodec(),
-                        url = "https://openidconnect.googleapis.com/v1/userinfo",
+                googleTokenApi = GoogleTokenApi(
+                    networkClient = network,
+                    jsonCodec = TestJsonCodec(),
+                    oAuthClient = OAuthClient(id = "client", secret = null),
+                    googleOAuthUrls = googleOAuthUrls,
+                    googleUserInfoApi = GoogleUserInfoApi(
+                        networkClient = network,
+                        jsonCodec = TestJsonCodec(),
+                        googleUserInfoUrls = googleUserInfoUrls,
                     ),
                 ),
-                browser = FakeBrowserAuthorizer(redirectUri, approve),
-                tokens = tokens,
-                clientId = "client",
-                authorizeUrl = urls.authorize,
+                browserAuthorizer = FakeBrowserAuthorizer(redirectUri, approve),
+                refreshTokenStore = tokens,
+                oAuthClient = OAuthClient(id = "client", secret = null),
+                googleOAuthUrls = googleOAuthUrls,
                 currentTime = { now },
             )
             val expected = true to null
@@ -569,21 +572,21 @@ internal class GoogleOAuthSignInTest {
                 listOf(Result.failure(lost)),
             )
             val sut = GoogleOAuthSignIn(
-                tokenApi = GoogleTokenApi(
-                    network = network,
-                    codec = TestJsonCodec(),
-                    client = OAuthClient(id = "client", secret = null),
-                    urls = urls,
-                    userInfo = GoogleUserInfoApi(
-                        network = network,
-                        codec = TestJsonCodec(),
-                        url = "https://openidconnect.googleapis.com/v1/userinfo",
+                googleTokenApi = GoogleTokenApi(
+                    networkClient = network,
+                    jsonCodec = TestJsonCodec(),
+                    oAuthClient = OAuthClient(id = "client", secret = null),
+                    googleOAuthUrls = googleOAuthUrls,
+                    googleUserInfoApi = GoogleUserInfoApi(
+                        networkClient = network,
+                        jsonCodec = TestJsonCodec(),
+                        googleUserInfoUrls = googleUserInfoUrls,
                     ),
                 ),
-                browser = FakeBrowserAuthorizer(redirectUri, approve),
-                tokens = tokens,
-                clientId = "client",
-                authorizeUrl = urls.authorize,
+                browserAuthorizer = FakeBrowserAuthorizer(redirectUri, approve),
+                refreshTokenStore = tokens,
+                oAuthClient = OAuthClient(id = "client", secret = null),
+                googleOAuthUrls = googleOAuthUrls,
                 currentTime = { now },
             )
             val expected = true to "r1"
@@ -598,21 +601,21 @@ internal class GoogleOAuthSignInTest {
     fun `access token with no refresh token is no access`() =
         runTest {
             val sut = GoogleOAuthSignIn(
-                tokenApi = GoogleTokenApi(
-                    network = FakeNetworkClient(),
-                    codec = TestJsonCodec(),
-                    client = OAuthClient(id = "client", secret = null),
-                    urls = urls,
-                    userInfo = GoogleUserInfoApi(
-                        network = FakeNetworkClient(),
-                        codec = TestJsonCodec(),
-                        url = "https://openidconnect.googleapis.com/v1/userinfo",
+                googleTokenApi = GoogleTokenApi(
+                    networkClient = FakeNetworkClient(),
+                    jsonCodec = TestJsonCodec(),
+                    oAuthClient = OAuthClient(id = "client", secret = null),
+                    googleOAuthUrls = googleOAuthUrls,
+                    googleUserInfoApi = GoogleUserInfoApi(
+                        networkClient = FakeNetworkClient(),
+                        jsonCodec = TestJsonCodec(),
+                        googleUserInfoUrls = googleUserInfoUrls,
                     ),
                 ),
-                browser = FakeBrowserAuthorizer(redirectUri, approve),
-                tokens = FakeRefreshTokenStore(),
-                clientId = "client",
-                authorizeUrl = urls.authorize,
+                browserAuthorizer = FakeBrowserAuthorizer(redirectUri, approve),
+                refreshTokenStore = FakeRefreshTokenStore(),
+                oAuthClient = OAuthClient(id = "client", secret = null),
+                googleOAuthUrls = googleOAuthUrls,
                 currentTime = { now },
             )
 
@@ -626,21 +629,21 @@ internal class GoogleOAuthSignInTest {
         runTest {
             val tokens = FakeRefreshTokenStore("r1")
             val sut = GoogleOAuthSignIn(
-                tokenApi = GoogleTokenApi(
-                    network = FakeNetworkClient(),
-                    codec = TestJsonCodec(),
-                    client = OAuthClient(id = "client", secret = null),
-                    urls = urls,
-                    userInfo = GoogleUserInfoApi(
-                        network = FakeNetworkClient(),
-                        codec = TestJsonCodec(),
-                        url = "https://openidconnect.googleapis.com/v1/userinfo",
+                googleTokenApi = GoogleTokenApi(
+                    networkClient = FakeNetworkClient(),
+                    jsonCodec = TestJsonCodec(),
+                    oAuthClient = OAuthClient(id = "client", secret = null),
+                    googleOAuthUrls = googleOAuthUrls,
+                    googleUserInfoApi = GoogleUserInfoApi(
+                        networkClient = FakeNetworkClient(),
+                        jsonCodec = TestJsonCodec(),
+                        googleUserInfoUrls = googleUserInfoUrls,
                     ),
                 ),
-                browser = FakeBrowserAuthorizer(redirectUri, approve),
-                tokens = tokens,
-                clientId = "client",
-                authorizeUrl = urls.authorize,
+                browserAuthorizer = FakeBrowserAuthorizer(redirectUri, approve),
+                refreshTokenStore = tokens,
+                oAuthClient = OAuthClient(id = "client", secret = null),
+                googleOAuthUrls = googleOAuthUrls,
                 currentTime = { now },
             )
             val expected = null

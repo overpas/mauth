@@ -14,6 +14,6 @@ object AndroidGoogleProviders {
 
     @Provides
     @SingleIn(AppScope::class)
-    internal fun signIn(signIn: AndroidGoogleSignIn): GoogleSignIn =
-        signIn
+    internal fun signIn(androidGoogleSignIn: AndroidGoogleSignIn): GoogleSignIn =
+        androidGoogleSignIn
 }

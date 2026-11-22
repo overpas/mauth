@@ -10,11 +10,11 @@ import kotlinx.coroutines.withContext
 @Inject
 internal class JvmBrowserAuthorizer(
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
-    private val server: LoopbackServer,
+    private val loopbackServer: LoopbackServer,
 ) : BrowserAuthorizer {
 
     override suspend fun authorize(
         urlFor: (redirectUri: String) -> String,
     ): Result<BrowserResponse> =
-        withContext(ioDispatcher) { server.awaitCallback(urlFor) }
+        withContext(ioDispatcher) { loopbackServer.awaitCallback(urlFor) }
 }

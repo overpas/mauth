@@ -8,10 +8,10 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
 
 fun startWorkScheduler(
-    scheduler: WorkScheduler,
-    dispatcher: CoroutineDispatcher,
+    workScheduler: WorkScheduler,
+    computationDispatcher: CoroutineDispatcher,
     lifecycle: Lifecycle,
 ) {
-    val workScope = CoroutineScope(dispatcher)
-    workScope.launch(start = CoroutineStart.UNDISPATCHED) { scheduler.start(lifecycle) }
+    val workScope = CoroutineScope(computationDispatcher)
+    workScope.launch(start = CoroutineStart.UNDISPATCHED) { workScheduler.start(lifecycle) }
 }

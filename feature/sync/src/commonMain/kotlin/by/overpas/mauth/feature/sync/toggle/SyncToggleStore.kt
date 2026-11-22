@@ -40,9 +40,9 @@ internal object SyncToggleStore {
 
         data class OnSignInResult(val result: Result<String>) : Intent
 
-        data object OnKeepCopyClick : Intent
+        data object OnKeepBackupClick : Intent
 
-        data object OnDeleteCopyClick : Intent
+        data object OnDeleteBackupClick : Intent
 
         data object OnDeleteConfirmClick : Intent
 

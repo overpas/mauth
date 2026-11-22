@@ -35,9 +35,9 @@ interface GoogleDriveSyncComponent {
 
     fun onSignInResult(result: Result<String>)
 
-    fun onKeepCopyClick()
+    fun onKeepBackupClick()
 
-    fun onDeleteCopyClick()
+    fun onDeleteBackupClick()
 
     fun onDeleteConfirmClick()
 
@@ -111,12 +111,12 @@ internal class DefaultGoogleDriveSyncComponent(
         store.accept(SyncToggleStore.Intent.OnSignInResult(result))
     }
 
-    override fun onKeepCopyClick() {
-        store.accept(SyncToggleStore.Intent.OnKeepCopyClick)
+    override fun onKeepBackupClick() {
+        store.accept(SyncToggleStore.Intent.OnKeepBackupClick)
     }
 
-    override fun onDeleteCopyClick() {
-        store.accept(SyncToggleStore.Intent.OnDeleteCopyClick)
+    override fun onDeleteBackupClick() {
+        store.accept(SyncToggleStore.Intent.OnDeleteBackupClick)
     }
 
     override fun onDeleteConfirmClick() {

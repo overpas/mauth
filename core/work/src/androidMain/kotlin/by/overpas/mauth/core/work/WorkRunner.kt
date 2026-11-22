@@ -8,12 +8,12 @@ internal const val WORK_ID_KEY = "work-id"
 
 internal class WorkRunner(
     context: Context,
-    parameters: WorkerParameters,
-    private val works: Set<BackgroundWork>,
-) : CoroutineWorker(context, parameters) {
+    workerParameters: WorkerParameters,
+    private val backgroundWorks: Set<BackgroundWork>,
+) : CoroutineWorker(context, workerParameters) {
 
     override suspend fun doWork(): Result {
-        val work = works.firstOrNull { it.id == inputData.getString(WORK_ID_KEY) }
+        val work = backgroundWorks.firstOrNull { it.id == inputData.getString(WORK_ID_KEY) }
         return if (work != null && work.run().isSuccess) {
             Result.success()
         } else {

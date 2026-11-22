@@ -11,11 +11,11 @@ import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.State
 import dev.zacsweers.metro.Inject
 
 @Inject
-internal class OnDeleteCopyClickHandler :
-    IntentHandler<State, Message, Action, Label, Intent.OnDeleteCopyClick> {
+internal class OnDeleteBackupClickHandler :
+    IntentHandler<State, Message, Action, Label, Intent.OnDeleteBackupClick> {
 
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
-        event: Intent.OnDeleteCopyClick,
+        event: Intent.OnDeleteBackupClick,
     ) {
         dispatch(Message.SheetChanged(SyncSheet.Delete))
     }

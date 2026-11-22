@@ -65,13 +65,13 @@ abstract class DbProviders {
         @Provides
         @SingleIn(AppScope::class)
         internal fun otpSync(
-            queriesProvider: OtpEntriesQueriesProvider,
-            mapper: OtpEntryMapper,
+            otpEntriesQueriesProvider: OtpEntriesQueriesProvider,
+            otpEntryMapper: OtpEntryMapper,
             @IoDispatcher ioDispatcher: CoroutineDispatcher,
         ): OtpSyncDb =
             SqliteOtpSyncDb(
-                otpEntriesQueries = queriesProvider::get,
-                mapper = mapper,
+                otpEntriesQueries = otpEntriesQueriesProvider::get,
+                otpEntryMapper = otpEntryMapper,
                 ioDispatcher = ioDispatcher,
             )
     }

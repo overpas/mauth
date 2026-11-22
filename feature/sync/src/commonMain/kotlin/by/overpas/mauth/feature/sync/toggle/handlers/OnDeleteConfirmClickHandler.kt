@@ -17,7 +17,7 @@ import kotlinx.coroutines.launch
 internal class OnDeleteConfirmClickHandler(
     private val driveBackupRepository: DriveBackupRepository,
     private val syncSwitch: SyncSwitch,
-    private val loader: SyncOverviewLoader,
+    private val syncOverviewLoader: SyncOverviewLoader,
 ) : IntentHandler<State, Message, Action, Label, Intent.OnDeleteConfirmClick> {
 
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
@@ -27,7 +27,7 @@ internal class OnDeleteConfirmClickHandler(
             safeDispatch(Message.DeletingChanged(isDeleting = true))
             driveBackupRepository.delete().onSuccess {
                 syncSwitch.turnOff()
-                safeDispatch(Message.OverviewLoaded(loader.load()))
+                safeDispatch(Message.OverviewLoaded(syncOverviewLoader.load()))
                 safeDispatch(Message.SheetChanged(null))
             }
             safeDispatch(Message.DeletingChanged(isDeleting = false))

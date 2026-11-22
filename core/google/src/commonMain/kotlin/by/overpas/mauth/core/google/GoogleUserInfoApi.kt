@@ -7,25 +7,27 @@ import by.overpas.mauth.core.network.NetworkMethod
 import by.overpas.mauth.core.network.NetworkRequest
 import by.overpas.mauth.core.serialization.JsonCodec
 import by.overpas.mauth.core.serialization.decode
+import dev.zacsweers.metro.Inject
 
+@Inject
 internal class GoogleUserInfoApi(
-    private val network: NetworkClient,
-    private val codec: JsonCodec,
-    private val url: String,
+    private val networkClient: NetworkClient,
+    private val jsonCodec: JsonCodec,
+    private val googleUserInfoUrls: GoogleUserInfoUrls,
 ) {
 
     suspend fun emailOf(accessToken: String): Result<String> =
-        network
+        networkClient
             .send(
                 NetworkRequest(
                     method = NetworkMethod.GET,
-                    url = url,
+                    url = googleUserInfoUrls.userInfo,
                     headers = mapOf("Authorization" to "Bearer $accessToken"),
                 ),
             )
             .fold(
-                onSuccess = { response -> codec.decode<EmailClaim>(response.body) },
-                onFailure = { failure -> Result.failure(failure.toGoogleException()) },
+                onSuccess = { response -> jsonCodec.decode<EmailClaim>(response.body) },
+                onFailure = { failure -> Result.failure(failure.mapNetworkFailure()) },
             )
             .flatMap { claim ->
                 claim.email

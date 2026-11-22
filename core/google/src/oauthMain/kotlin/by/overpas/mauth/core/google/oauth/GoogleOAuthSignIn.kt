@@ -5,6 +5,9 @@ import by.overpas.mauth.core.google.GoogleSignIn
 import by.overpas.mauth.core.google.oauth.response.BrowserResponse
 import by.overpas.mauth.core.google.oauth.response.TokenResponse
 import by.overpas.mauth.core.kotlinx.result.flatMap
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlin.time.Duration.Companion.seconds
@@ -12,12 +15,14 @@ import kotlin.time.Instant
 
 private val EXPIRY_MARGIN = 60.seconds
 
+@Inject
+@SingleIn(AppScope::class)
 internal class GoogleOAuthSignIn(
-    private val tokenApi: GoogleTokenApi,
-    private val browser: BrowserAuthorizer,
-    private val tokens: RefreshTokenStore,
-    private val clientId: String,
-    private val authorizeUrl: String,
+    private val googleTokenApi: GoogleTokenApi,
+    private val browserAuthorizer: BrowserAuthorizer,
+    private val refreshTokenStore: RefreshTokenStore,
+    private val oAuthClient: OAuthClient,
+    private val googleOAuthUrls: GoogleOAuthUrls,
     private val currentTime: () -> Instant,
 ) : GoogleSignIn {
 
@@ -27,15 +32,15 @@ internal class GoogleOAuthSignIn(
     override val isUiRequired: Boolean = false
 
     override suspend fun begin(loginHint: String?): Result<String> =
-        if (clientId.isEmpty()) {
+        if (oAuthClient.id.isEmpty()) {
             Result.failure(GoogleException.NoAccess())
         } else {
             val session = AuthorizationSession.start(loginHint)
-            browser
+            browserAuthorizer
                 .authorize { redirectUri ->
                     session.url(
-                        authorizeUrl = authorizeUrl,
-                        clientId = clientId,
+                        authorizeUrl = googleOAuthUrls.authorize,
+                        clientId = oAuthClient.id,
                         redirectUri = redirectUri,
                     )
                 }
@@ -49,7 +54,7 @@ internal class GoogleOAuthSignIn(
                     onFailure = { Result.failure(GoogleException.NoAccess()) },
                 )
                 .flatMap { (code, response) ->
-                    tokenApi.exchange(
+                    googleTokenApi.exchange(
                         code = code,
                         verifier = session.verifier,
                         redirectUri = response.redirectUri,
@@ -63,7 +68,7 @@ internal class GoogleOAuthSignIn(
                     } ?: noAccess()
                 }
                 .flatMap { token ->
-                    tokenApi
+                    googleTokenApi
                         .emailOf(accessToken = token.accessToken, idToken = token.idToken)
                         .onSuccess { mutex.withLock { remember(token) } }
                 }
@@ -83,24 +88,24 @@ internal class GoogleOAuthSignIn(
         }
 
     override suspend fun clear() {
-        tokens.clear()
+        refreshTokenStore.clear()
         mutex.withLock { cached = null }
     }
 
     private suspend fun refresh(): Result<String> {
-        val refreshToken = tokens.read().getOrNull()
-        val result = if (refreshToken == null) noAccess() else tokenApi.refresh(refreshToken)
+        val refreshToken = refreshTokenStore.read().getOrNull()
+        val result = if (refreshToken == null) noAccess() else googleTokenApi.refresh(refreshToken)
         return result
             .onFailure { failure ->
                 if (failure is GoogleException.NoAccess) {
-                    tokens.clear()
+                    refreshTokenStore.clear()
                 }
             }
             .map { token -> remember(token) }
     }
 
     private suspend fun remember(token: TokenResponse): String {
-        token.refreshToken?.let { refreshToken -> tokens.write(refreshToken) }
+        token.refreshToken?.let { refreshToken -> refreshTokenStore.write(refreshToken) }
         cached = CachedToken(
             value = token.accessToken,
             expiresAt = currentTime() + token.expiresIn.seconds - EXPIRY_MARGIN,

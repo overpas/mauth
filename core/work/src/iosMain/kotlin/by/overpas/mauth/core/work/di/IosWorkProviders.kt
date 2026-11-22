@@ -12,6 +12,6 @@ import dev.zacsweers.metro.Provides
 object IosWorkProviders {
 
     @Provides
-    internal fun scheduler(scheduler: IosWorkScheduler): WorkScheduler =
-        scheduler
+    internal fun scheduler(iosWorkScheduler: IosWorkScheduler): WorkScheduler =
+        iosWorkScheduler
 }

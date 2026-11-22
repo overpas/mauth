@@ -24,10 +24,10 @@ internal class FakeGoogleDriveSyncComponent(private val navigator: GoogleDriveSy
     override fun onSignInResult(result: Result<String>) =
         Unit
 
-    override fun onKeepCopyClick() =
+    override fun onKeepBackupClick() =
         Unit
 
-    override fun onDeleteCopyClick() =
+    override fun onDeleteBackupClick() =
         Unit
 
     override fun onDeleteConfirmClick() =

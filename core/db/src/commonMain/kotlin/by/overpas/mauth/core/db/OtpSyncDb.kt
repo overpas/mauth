@@ -12,7 +12,7 @@ interface OtpSyncDb {
 
 internal class SqliteOtpSyncDb(
     private val otpEntriesQueries: suspend () -> OtpEntriesQueries,
-    private val mapper: OtpEntryMapper,
+    private val otpEntryMapper: OtpEntryMapper,
     private val ioDispatcher: CoroutineDispatcher,
 ) : OtpSyncDb {
 
@@ -22,7 +22,7 @@ internal class SqliteOtpSyncDb(
             queries.transactionWithResult {
                 SyncSnapshot(
                     entries = queries.getAllOtpEntries().executeAsList().mapNotNull { entry ->
-                        mapper.map(entry)?.let { info -> SyncEntry(info, entry.updatedAt) }
+                        otpEntryMapper.map(entry)?.let { info -> SyncEntry(info, entry.updatedAt) }
                     },
                     removals = queries.getAllRemovedOtpEntries().executeAsList().map { removed ->
                         SyncRemoval(removed.id, removed.removedAt)
@@ -38,7 +38,7 @@ internal class SqliteOtpSyncDb(
                 changes.renames.forEach { (oldId, newId) -> queries.renameOtpEntry(newId, oldId) }
                 changes.deleteIds.forEach { id -> queries.deleteOtpEntryById(id) }
                 changes.upsert.forEach { synced ->
-                    with(mapper.map(synced.info)) {
+                    with(otpEntryMapper.map(synced.info)) {
                         queries.insertOtpEntryIfMissing(
                             id = id,
                             otpType = otpType,

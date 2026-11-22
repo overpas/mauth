@@ -1,9 +1,11 @@
 package by.overpas.mauth.core.google
 
+import by.overpas.mauth.core.arch.di.MainDispatcher
 import by.overpas.mauth.core.google.oauth.BrowserAuthorizer
+import by.overpas.mauth.core.google.oauth.OAuthClient
 import by.overpas.mauth.core.google.oauth.response.BrowserResponse
 import dev.zacsweers.metro.Inject
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import platform.AuthenticationServices.ASPresentationAnchor
@@ -20,18 +22,21 @@ private const val SCHEME_PREFIX = "com.googleusercontent.apps."
 private const val REDIRECT_PATH = ":/oauth2redirect"
 
 @Inject
-internal class IosBrowserAuthorizer : BrowserAuthorizer {
+internal class IosBrowserAuthorizer(
+    private val oAuthClient: OAuthClient,
+    @MainDispatcher private val mainDispatcher: CoroutineDispatcher,
+) : BrowserAuthorizer {
 
     private val anchorProvider = AnchorProvider()
 
     override suspend fun authorize(
         urlFor: (redirectUri: String) -> String,
     ): Result<BrowserResponse> {
-        val scheme = SCHEME_PREFIX + GoogleClientConfig.IOS_CLIENT_ID.removeSuffix(CLIENT_ID_SUFFIX)
+        val scheme = SCHEME_PREFIX + oAuthClient.id.removeSuffix(CLIENT_ID_SUFFIX)
         val redirectUri = scheme + REDIRECT_PATH
         val url = NSURL.URLWithString(urlFor(redirectUri))
             ?: return Result.failure(GoogleException.NoAccess())
-        return withContext(Dispatchers.Main) {
+        return withContext(mainDispatcher) {
             suspendCancellableCoroutine { continuation ->
                 val session = ASWebAuthenticationSession(
                     uRL = url,

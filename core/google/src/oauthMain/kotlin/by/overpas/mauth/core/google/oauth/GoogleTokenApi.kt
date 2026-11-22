@@ -2,10 +2,10 @@ package by.overpas.mauth.core.google.oauth
 
 import by.overpas.mauth.core.google.GoogleException
 import by.overpas.mauth.core.google.GoogleUserInfoApi
+import by.overpas.mauth.core.google.mapNetworkFailure
 import by.overpas.mauth.core.google.oauth.request.toFormBody
 import by.overpas.mauth.core.google.oauth.response.TokenResponse
 import by.overpas.mauth.core.google.response.EmailClaim
-import by.overpas.mauth.core.google.toGoogleException
 import by.overpas.mauth.core.network.NetworkClient
 import by.overpas.mauth.core.network.NetworkException
 import by.overpas.mauth.core.network.NetworkMethod
@@ -21,11 +21,11 @@ private const val ID_TOKEN_PARTS = 3
 
 @Inject
 internal class GoogleTokenApi(
-    private val network: NetworkClient,
-    private val codec: JsonCodec,
-    private val client: OAuthClient,
-    private val urls: GoogleOAuthUrls,
-    private val userInfo: GoogleUserInfoApi,
+    private val networkClient: NetworkClient,
+    private val jsonCodec: JsonCodec,
+    private val oAuthClient: OAuthClient,
+    private val googleOAuthUrls: GoogleOAuthUrls,
+    private val googleUserInfoApi: GoogleUserInfoApi,
 ) {
 
     suspend fun exchange(
@@ -52,25 +52,25 @@ internal class GoogleTokenApi(
     ): Result<String> =
         idToken?.let(::emailFromIdToken)
             ?.let { email -> Result.success(email) }
-            ?: userInfo.emailOf(accessToken)
+            ?: googleUserInfoApi.emailOf(accessToken)
 
     private suspend fun request(vararg parameters: Pair<String, String>): Result<TokenResponse> {
         val form = buildMap {
-            put("client_id", client.id)
-            client.secret?.let { put("client_secret", it) }
+            put("client_id", oAuthClient.id)
+            oAuthClient.secret?.let { put("client_secret", it) }
             putAll(parameters)
         }
-        return network
+        return networkClient
             .send(
                 NetworkRequest(
                     method = NetworkMethod.POST,
-                    url = urls.token,
+                    url = googleOAuthUrls.token,
                     headers = mapOf("Content-Type" to FORM_TYPE),
                     body = form.toFormBody(),
                 ),
             )
             .fold(
-                onSuccess = { response -> codec.decode<TokenResponse>(response.body) },
+                onSuccess = { response -> jsonCodec.decode<TokenResponse>(response.body) },
                 onFailure = { failure -> Result.failure(failure.toTokenException()) },
             )
     }
@@ -78,7 +78,9 @@ internal class GoogleTokenApi(
     private fun emailFromIdToken(idToken: String): String? {
         val parts = idToken.split('.')
         return if (parts.size == ID_TOKEN_PARTS) {
-            codec.decode<EmailClaim>(decodeUrlSafe(parts[1]).decodeToString()).getOrNull()?.email
+            jsonCodec.decode<EmailClaim>(
+                decodeUrlSafe(parts[1]).decodeToString(),
+            ).getOrNull()?.email
         } else {
             null
         }
@@ -88,6 +90,6 @@ internal class GoogleTokenApi(
         if (this is NetworkException.Http && (status == BAD_REQUEST || status == UNAUTHORIZED)) {
             GoogleException.NoAccess()
         } else {
-            toGoogleException()
+            mapNetworkFailure()
         }
 }

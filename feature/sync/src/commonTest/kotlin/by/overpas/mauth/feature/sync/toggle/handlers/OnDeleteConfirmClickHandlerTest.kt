@@ -27,7 +27,7 @@ class OnDeleteConfirmClickHandlerTest {
     private val googleAccountStore = FakeGoogleAccountStore("me@example.com")
     private val syncStatusStore = FakeSyncStatusStore()
     private val syncSwitch = FakeSyncSwitch(googleAccountStore, syncStatusStore)
-    private val loader = syncOverviewLoader(googleAccountStore, syncStatusStore)
+    private val syncOverviewLoader = syncOverviewLoader(googleAccountStore, syncStatusStore)
     private val scope = TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
         stateFlow = MutableStateFlow(State(email = "me@example.com", sheet = SyncSheet.Delete)),
         context = testDispatcher,
@@ -40,7 +40,7 @@ class OnDeleteConfirmClickHandlerTest {
             val sut = OnDeleteConfirmClickHandler(
                 driveBackupRepository = driveBackupRepository,
                 syncSwitch = syncSwitch,
-                loader = loader,
+                syncOverviewLoader = syncOverviewLoader,
             )
             val expected = 1 to 1
 
@@ -57,7 +57,7 @@ class OnDeleteConfirmClickHandlerTest {
             val sut = OnDeleteConfirmClickHandler(
                 driveBackupRepository = FakeDriveBackupRepository(),
                 syncSwitch = syncSwitch,
-                loader = loader,
+                syncOverviewLoader = syncOverviewLoader,
             )
             val expected = listOf(
                 Message.DeletingChanged(isDeleting = true),
@@ -86,7 +86,7 @@ class OnDeleteConfirmClickHandlerTest {
             val sut = OnDeleteConfirmClickHandler(
                 driveBackupRepository = FakeDriveBackupRepository(Result.failure(failure)),
                 syncSwitch = syncSwitch,
-                loader = loader,
+                syncOverviewLoader = syncOverviewLoader,
             )
             val expected = listOf(
                 Message.DeletingChanged(isDeleting = true),

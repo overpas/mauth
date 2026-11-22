@@ -37,8 +37,8 @@ class AndroidWorkSchedulerTest {
         runTest {
             val sut = AndroidWorkScheduler(
                 mainDispatcher = StandardTestDispatcher(testScheduler),
-                queue = AndroidWorkQueue(workManager),
-                works = setOf(FakeBackgroundWork("work", isTurnedOn = true)),
+                androidWorkQueue = AndroidWorkQueue(workManager),
+                backgroundWorks = setOf(FakeBackgroundWork("work", isTurnedOn = true)),
             )
             val expected = true to NetworkType.CONNECTED
 
@@ -55,8 +55,8 @@ class AndroidWorkSchedulerTest {
         runTest {
             val sut = AndroidWorkScheduler(
                 mainDispatcher = StandardTestDispatcher(testScheduler),
-                queue = AndroidWorkQueue(workManager),
-                works = setOf(FakeBackgroundWork("work", isTurnedOn = false)),
+                androidWorkQueue = AndroidWorkQueue(workManager),
+                backgroundWorks = setOf(FakeBackgroundWork("work", isTurnedOn = false)),
             )
             val expected = 0
 
@@ -72,8 +72,8 @@ class AndroidWorkSchedulerTest {
         runTest {
             val sut = AndroidWorkScheduler(
                 mainDispatcher = StandardTestDispatcher(testScheduler),
-                queue = AndroidWorkQueue(workManager),
-                works = setOf(FakeBackgroundWork("work", isTurnedOn = true)),
+                androidWorkQueue = AndroidWorkQueue(workManager),
+                backgroundWorks = setOf(FakeBackgroundWork("work", isTurnedOn = true)),
             )
             val expected = 1
 
@@ -95,8 +95,8 @@ class AndroidWorkSchedulerTest {
         runTest {
             val sut = AndroidWorkScheduler(
                 mainDispatcher = StandardTestDispatcher(testScheduler),
-                queue = AndroidWorkQueue(workManager),
-                works = setOf(FakeBackgroundWork("work", isTurnedOn = false)),
+                androidWorkQueue = AndroidWorkQueue(workManager),
+                backgroundWorks = setOf(FakeBackgroundWork("work", isTurnedOn = false)),
             )
             val expected = 0
 
@@ -115,8 +115,8 @@ class AndroidWorkSchedulerTest {
         runTest {
             val sut = AndroidWorkScheduler(
                 mainDispatcher = StandardTestDispatcher(testScheduler),
-                queue = AndroidWorkQueue(workManager),
-                works = emptySet(),
+                androidWorkQueue = AndroidWorkQueue(workManager),
+                backgroundWorks = emptySet(),
             )
             val expected = WorkInfo.State.ENQUEUED
 
@@ -131,8 +131,8 @@ class AndroidWorkSchedulerTest {
         runTest {
             val sut = AndroidWorkScheduler(
                 mainDispatcher = StandardTestDispatcher(testScheduler),
-                queue = AndroidWorkQueue(workManager),
-                works = emptySet(),
+                androidWorkQueue = AndroidWorkQueue(workManager),
+                backgroundWorks = emptySet(),
             )
             sut.schedulePeriodic("work")
             val expected = WorkInfo.State.CANCELLED

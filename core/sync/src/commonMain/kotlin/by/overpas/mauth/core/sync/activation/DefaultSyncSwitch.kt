@@ -5,15 +5,20 @@ import by.overpas.mauth.core.google.GoogleSignIn
 import by.overpas.mauth.core.sync.run.SYNC_WORK_ID
 import by.overpas.mauth.core.sync.status.SyncStatusStore
 import by.overpas.mauth.core.work.WorkScheduler
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 
+@Inject
+@SingleIn(AppScope::class)
 internal class DefaultSyncSwitch(
     private val googleAccountStore: GoogleAccountStore,
-    private val signIn: GoogleSignIn,
+    private val googleSignIn: GoogleSignIn,
     private val syncStatusStore: SyncStatusStore,
-    scheduler: Lazy<WorkScheduler>,
+    workScheduler: Lazy<WorkScheduler>,
 ) : SyncSwitch {
 
-    private val workScheduler: WorkScheduler by scheduler
+    private val workScheduler: WorkScheduler by workScheduler
 
     override suspend fun isOn(): Boolean =
         googleAccountStore.email() != null
@@ -25,7 +30,7 @@ internal class DefaultSyncSwitch(
     }
 
     override suspend fun turnOff() {
-        signIn.clear()
+        googleSignIn.clear()
         googleAccountStore.clear()
         syncStatusStore.clear()
         workScheduler.cancel(SYNC_WORK_ID)

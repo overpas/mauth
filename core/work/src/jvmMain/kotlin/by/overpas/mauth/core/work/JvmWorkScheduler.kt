@@ -7,10 +7,10 @@ import dev.zacsweers.metro.SingleIn
 
 @Inject
 @SingleIn(AppScope::class)
-internal class JvmWorkScheduler(private val works: Set<BackgroundWork>) : WorkScheduler {
+internal class JvmWorkScheduler(private val backgroundWorks: Set<BackgroundWork>) : WorkScheduler {
 
     override suspend fun start(lifecycle: Lifecycle) {
-        works.filter { work -> work.isEnabled() }.forEach { work -> work.run() }
+        backgroundWorks.filter { work -> work.isEnabled() }.forEach { work -> work.run() }
     }
 
     override fun schedulePeriodic(id: String) =

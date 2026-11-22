@@ -21,13 +21,13 @@ object AndroidWorkProviders {
     @SingleIn(AppScope::class)
     internal fun manager(
         context: Context,
-        configurationFactory: WorkConfigurationFactory,
+        workConfigurationFactory: WorkConfigurationFactory,
     ): WorkManager {
-        WorkManager.initialize(context, configurationFactory.create())
+        WorkManager.initialize(context, workConfigurationFactory.create())
         return WorkManager.getInstance(context)
     }
 
     @Provides
-    internal fun scheduler(scheduler: AndroidWorkScheduler): WorkScheduler =
-        scheduler
+    internal fun scheduler(androidWorkScheduler: AndroidWorkScheduler): WorkScheduler =
+        androidWorkScheduler
 }

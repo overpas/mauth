@@ -13,17 +13,17 @@ import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.launch
 
 @Inject
-internal class OnKeepCopyClickHandler(
+internal class OnKeepBackupClickHandler(
     private val syncSwitch: SyncSwitch,
-    private val loader: SyncOverviewLoader,
-) : IntentHandler<State, Message, Action, Label, Intent.OnKeepCopyClick> {
+    private val syncOverviewLoader: SyncOverviewLoader,
+) : IntentHandler<State, Message, Action, Label, Intent.OnKeepBackupClick> {
 
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
-        event: Intent.OnKeepCopyClick,
+        event: Intent.OnKeepBackupClick,
     ) {
         launch {
             syncSwitch.turnOff()
-            safeDispatch(Message.OverviewLoaded(loader.load()))
+            safeDispatch(Message.OverviewLoaded(syncOverviewLoader.load()))
             safeDispatch(Message.SheetChanged(null))
         }
     }

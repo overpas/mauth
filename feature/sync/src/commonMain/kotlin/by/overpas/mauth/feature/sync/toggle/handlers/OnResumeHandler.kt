@@ -12,14 +12,14 @@ import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.launch
 
 @Inject
-internal class OnResumeHandler(private val loader: SyncOverviewLoader) :
+internal class OnResumeHandler(private val syncOverviewLoader: SyncOverviewLoader) :
     IntentHandler<State, Message, Action, Label, Intent.OnResume> {
 
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Intent.OnResume,
     ) {
         launch {
-            safeDispatch(Message.OverviewLoaded(loader.load()))
+            safeDispatch(Message.OverviewLoaded(syncOverviewLoader.load()))
         }
     }
 }

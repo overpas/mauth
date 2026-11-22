@@ -14,7 +14,7 @@ import by.overpas.mauth.core.strings.sync_error_no_connection
 import by.overpas.mauth.core.strings.sync_error_storage_full
 import by.overpas.mauth.core.strings.sync_intro
 import by.overpas.mauth.core.strings.sync_notice_access_not_given
-import by.overpas.mauth.core.strings.sync_notice_copy_deleted
+import by.overpas.mauth.core.strings.sync_notice_backup_deleted
 import by.overpas.mauth.core.strings.sync_sign_in_again_button
 import by.overpas.mauth.core.strings.sync_status_last_good_sync
 import by.overpas.mauth.core.strings.sync_status_last_sync
@@ -451,7 +451,7 @@ class GoogleDriveSyncUiTest : ComposeUiTestBase() {
         }
 
     @Test
-    fun aDeletedCopyShowsTheNoticeWithTheSwitchOff() =
+    fun aDeletedBackupShowsTheNoticeWithTheSwitchOff() =
         runUltronUiTest {
             val syncStatusStore = FakeSyncStatusStore(
                 SyncStatus(lastSync = null, error = SyncError.BackupDeleted),
@@ -468,7 +468,7 @@ class GoogleDriveSyncUiTest : ComposeUiTestBase() {
             with(GoogleDriveSyncPage) {
                 setContent(screen)
 
-                assertNoticeEquals(getString(Res.string.sync_notice_copy_deleted))
+                assertNoticeEquals(getString(Res.string.sync_notice_backup_deleted))
                 assertSwitchIsOff()
             }
         }
@@ -560,7 +560,7 @@ class GoogleDriveSyncUiTest : ComposeUiTestBase() {
         }
 
     @Test
-    fun keepingTheCopyTurnsSyncOffWithoutDeletingTheCopy() =
+    fun keepingTheBackupTurnsSyncOffWithoutDeletingTheBackup() =
         runUltronUiTest {
             val googleAccountStore = FakeGoogleAccountStore(email)
             val syncStatusStore = FakeSyncStatusStore()
@@ -655,7 +655,7 @@ class GoogleDriveSyncUiTest : ComposeUiTestBase() {
         }
 
     @Test
-    fun confirmingTheDeleteSheetDeletesTheCopyAndTurnsSyncOff() =
+    fun confirmingTheDeleteSheetDeletesTheBackupAndTurnsSyncOff() =
         runUltronUiTest {
             val googleAccountStore = FakeGoogleAccountStore(email)
             val syncStatusStore = FakeSyncStatusStore()

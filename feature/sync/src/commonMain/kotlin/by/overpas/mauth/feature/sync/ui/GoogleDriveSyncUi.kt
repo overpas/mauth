@@ -47,8 +47,8 @@ fun GoogleDriveSyncUi(
             onSwitchClick = component::onSwitchClick,
             onSignInAgainClick = component::onSignInAgainClick,
             turnOff = TurnOffActions(
-                onKeepClick = component::onKeepCopyClick,
-                onDeleteClick = component::onDeleteCopyClick,
+                onKeepClick = component::onKeepBackupClick,
+                onDeleteClick = component::onDeleteBackupClick,
                 onDismiss = component::onDismiss,
             ),
             delete = DeleteActions(

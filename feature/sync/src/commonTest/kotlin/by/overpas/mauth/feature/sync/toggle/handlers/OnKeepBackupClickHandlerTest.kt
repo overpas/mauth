@@ -19,7 +19,7 @@ import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 
-class OnKeepCopyClickHandlerTest {
+class OnKeepBackupClickHandlerTest {
 
     private val testDispatcher = StandardTestDispatcher()
     private val googleAccountStore = FakeGoogleAccountStore("me@example.com")
@@ -29,9 +29,9 @@ class OnKeepCopyClickHandlerTest {
         stateFlow = MutableStateFlow(State(email = "me@example.com")),
         context = testDispatcher,
     )
-    private val sut = OnKeepCopyClickHandler(
+    private val sut = OnKeepBackupClickHandler(
         syncSwitch = syncSwitch,
-        loader = syncOverviewLoader(googleAccountStore, syncStatusStore),
+        syncOverviewLoader = syncOverviewLoader(googleAccountStore, syncStatusStore),
     )
 
     @Test
@@ -39,7 +39,7 @@ class OnKeepCopyClickHandlerTest {
         runTest(testDispatcher) {
             val expected = 1
 
-            with(scope) { sut.runWith(Intent.OnKeepCopyClick) }
+            with(scope) { sut.runWith(Intent.OnKeepBackupClick) }
             testScheduler.advanceUntilIdle()
             val actual = syncSwitch.turnOffCount
 
@@ -51,7 +51,7 @@ class OnKeepCopyClickHandlerTest {
         runTest(testDispatcher) {
             val expected = Message.SheetChanged(null)
 
-            with(scope) { sut.runWith(Intent.OnKeepCopyClick) }
+            with(scope) { sut.runWith(Intent.OnKeepBackupClick) }
             testScheduler.advanceUntilIdle()
             val actual = scope.dispatchedMessages
 
@@ -69,7 +69,7 @@ class OnKeepCopyClickHandlerTest {
                 ),
             )
 
-            with(scope) { sut.runWith(Intent.OnKeepCopyClick) }
+            with(scope) { sut.runWith(Intent.OnKeepBackupClick) }
             testScheduler.advanceUntilIdle()
             val actual = scope.dispatchedMessages
 

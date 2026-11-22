@@ -7,7 +7,7 @@ import by.overpas.mauth.core.strings.sync_error_no_access
 import by.overpas.mauth.core.strings.sync_error_no_connection
 import by.overpas.mauth.core.strings.sync_error_storage_full
 import by.overpas.mauth.core.strings.sync_notice_access_not_given
-import by.overpas.mauth.core.strings.sync_notice_copy_deleted
+import by.overpas.mauth.core.strings.sync_notice_backup_deleted
 import by.overpas.mauth.core.strings.sync_time_date_at
 import by.overpas.mauth.core.strings.sync_time_just_now
 import by.overpas.mauth.core.strings.sync_time_minutes_ago
@@ -21,7 +21,7 @@ import org.jetbrains.compose.resources.stringResource
 internal fun SyncAlert.text(): String =
     when (this) {
         SyncAlert.AccessNotGiven -> stringResource(Res.string.sync_notice_access_not_given)
-        SyncAlert.BackupDeleted -> stringResource(Res.string.sync_notice_copy_deleted)
+        SyncAlert.BackupDeleted -> stringResource(Res.string.sync_notice_backup_deleted)
         SyncAlert.NoConnection -> stringResource(Res.string.sync_error_no_connection)
         SyncAlert.NoAccess -> stringResource(Res.string.sync_error_no_access)
         SyncAlert.StorageFull -> stringResource(Res.string.sync_error_storage_full)

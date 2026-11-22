@@ -36,7 +36,7 @@ class SqliteOtpSyncDbTest {
 
     private val sut = SqliteOtpSyncDb(
         otpEntriesQueries = { queries },
-        mapper = OtpEntryMapper(),
+        otpEntryMapper = OtpEntryMapper(),
         ioDispatcher = testDispatcher,
     )
 

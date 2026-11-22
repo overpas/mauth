@@ -7,8 +7,8 @@ import dev.zacsweers.metro.Inject
 @Inject
 internal class AndroidGoogleSignIn(
     private val context: Context,
-    private val accountStore: GoogleAccountStore,
-    private val userInfo: GoogleUserInfoApi,
+    private val googleAccountStore: GoogleAccountStore,
+    private val googleUserInfoApi: GoogleUserInfoApi,
 ) : GoogleSignIn {
 
     override val isUiRequired: Boolean = true
@@ -17,11 +17,11 @@ internal class AndroidGoogleSignIn(
         Result.failure(GoogleException.NoAccess())
 
     override suspend fun finish(accessToken: String): Result<String> =
-        userInfo.emailOf(accessToken)
+        googleUserInfoApi.emailOf(accessToken)
 
     override suspend fun accessToken(): Result<String> =
         Identity.getAuthorizationClient(context)
-            .authorize(authorizationRequest(accountStore.email()))
+            .authorize(authorizationRequest(googleAccountStore.email()))
             .await()
             .toAccessToken()
 

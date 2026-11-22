@@ -8,7 +8,7 @@ import dev.zacsweers.metro.Inject
 private val EMPTY_SNAPSHOT = SyncSnapshot(entries = emptyList(), removals = emptyList())
 
 @Inject
-internal class SyncScenarioPlanner(private val merge: SyncMerge) {
+internal class SyncScenarioPlanner(private val syncMerge: SyncMerge) {
 
     fun plan(
         local: SyncSnapshot,
@@ -22,12 +22,12 @@ internal class SyncScenarioPlanner(private val merge: SyncMerge) {
 
             null -> {
                 SyncScenario.FirstUpload(
-                    merge.merge(local = local, remote = EMPTY_SNAPSHOT, adoptsIds = true),
+                    syncMerge.merge(local = local, remote = EMPTY_SNAPSHOT, adoptsIds = true),
                 )
             }
 
             else -> {
-                val result = merge.merge(
+                val result = syncMerge.merge(
                     local = local,
                     remote = backup.snapshot,
                     adoptsIds = !hasSynced,

@@ -43,8 +43,8 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
         WorkSchedulerStartKt.startWorkScheduler(
-            scheduler: appEntryPoint.workScheduler,
-            dispatcher: appEntryPoint.computationDispatcher,
+            workScheduler: appEntryPoint.workScheduler,
+            computationDispatcher: appEntryPoint.computationDispatcher,
             lifecycle: lifecycle
         )
         return true

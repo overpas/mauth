@@ -1,14 +1,20 @@
 package by.overpas.mauth.core.google
 
+import by.overpas.mauth.core.arch.di.IoDispatcher
 import com.russhwolf.settings.Settings
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 
 private const val EMAIL_KEY = "google_account_email"
 
+@Inject
+@SingleIn(AppScope::class)
 internal class SettingsGoogleAccountStore(
     settings: Lazy<Settings>,
-    private val ioDispatcher: CoroutineDispatcher,
+    @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : GoogleAccountStore {
 
     private val settings: Settings by settings
