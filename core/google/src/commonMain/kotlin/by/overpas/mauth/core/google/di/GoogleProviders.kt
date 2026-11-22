@@ -5,9 +5,9 @@ import by.overpas.mauth.core.google.DriveApi
 import by.overpas.mauth.core.google.DriveUrls
 import by.overpas.mauth.core.google.GoogleAccountStore
 import by.overpas.mauth.core.google.GoogleSignIn
+import by.overpas.mauth.core.google.GoogleUserInfoApi
 import by.overpas.mauth.core.google.NetworkDriveApi
 import by.overpas.mauth.core.google.SettingsGoogleAccountStore
-import by.overpas.mauth.core.google.oauth.GoogleOAuthUrls
 import by.overpas.mauth.core.network.NetworkClient
 import by.overpas.mauth.core.serialization.JsonCodec
 import com.russhwolf.settings.Settings
@@ -38,11 +38,14 @@ object GoogleProviders {
         )
 
     @Provides
-    internal fun oAuthUrls(): GoogleOAuthUrls =
-        GoogleOAuthUrls(
-            authorize = "https://accounts.google.com/o/oauth2/v2/auth",
-            token = "https://oauth2.googleapis.com/token",
-            userInfo = "https://openidconnect.googleapis.com/v1/userinfo",
+    internal fun userInfoApi(
+        network: NetworkClient,
+        codec: JsonCodec,
+    ): GoogleUserInfoApi =
+        GoogleUserInfoApi(
+            network = network,
+            codec = codec,
+            url = "https://openidconnect.googleapis.com/v1/userinfo",
         )
 
     @Provides

@@ -71,23 +71,17 @@ kotlin {
             implementation(libs.androidx.activity.compose)
             implementation(libs.play.services.auth)
         }
-        commonMain {
-            kotlin.srcDir(generateGoogleClientConfig.flatMap { it.outputDirectory })
+        commonMain.dependencies {
+            implementation(projects.core.arch)
+            implementation(projects.core.kotlinx)
+            implementation(projects.core.network)
+            implementation(projects.core.serialization)
 
-            dependencies {
-                implementation(projects.core.arch)
-                implementation(projects.core.kotlinx)
-                implementation(projects.core.network)
-                implementation(projects.core.serialization)
-
-                implementation(libs.compose.runtime)
-                implementation(libs.cryptography.core)
-                implementation(libs.cryptography.provider.optimal)
-                implementation(libs.kotlinx.coroutines.core)
-                implementation(libs.kotlinx.serialization.json)
-                implementation(libs.multiplatform.settings)
-                implementation(libs.multiplatform.settings.coroutines)
-            }
+            implementation(libs.compose.runtime)
+            implementation(libs.kotlinx.coroutines.core)
+            implementation(libs.kotlinx.serialization.json)
+            implementation(libs.multiplatform.settings)
+            implementation(libs.multiplatform.settings.coroutines)
         }
         commonTest.dependencies {
             implementation(libs.multiplatform.settings.test)
@@ -100,5 +94,21 @@ kotlin {
         jvmTest.dependencies {
             implementation(libs.kotlinx.coroutines.swing)
         }
+        val oauthMain by creating {
+            dependsOn(commonMain.get())
+            kotlin.srcDir(generateGoogleClientConfig.flatMap { it.outputDirectory })
+
+            dependencies {
+                implementation(libs.cryptography.core)
+                implementation(libs.cryptography.provider.optimal)
+            }
+        }
+        val oauthTest by creating {
+            dependsOn(getByName("nonDeviceTest"))
+        }
+        iosMain.get().dependsOn(oauthMain)
+        jvmMain.get().dependsOn(oauthMain)
+        iosTest.get().dependsOn(oauthTest)
+        jvmTest.get().dependsOn(oauthTest)
     }
 }

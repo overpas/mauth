@@ -1,4 +1,4 @@
-package by.overpas.mauth.core.google.oauth
+package by.overpas.mauth.core.google
 
 private const val HEX_DIGITS = "0123456789ABCDEF"
 private const val NIBBLE_BITS = 4

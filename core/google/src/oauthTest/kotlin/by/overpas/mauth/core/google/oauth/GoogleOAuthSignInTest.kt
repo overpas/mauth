@@ -2,6 +2,7 @@ package by.overpas.mauth.core.google.oauth
 
 import by.overpas.mauth.core.google.FakeNetworkClient
 import by.overpas.mauth.core.google.GoogleException
+import by.overpas.mauth.core.google.GoogleUserInfoApi
 import by.overpas.mauth.core.google.TestJsonCodec
 import by.overpas.mauth.core.network.NetworkException
 import by.overpas.mauth.core.network.NetworkResponse
@@ -18,7 +19,6 @@ internal class GoogleOAuthSignInTest {
     private val urls = GoogleOAuthUrls(
         authorize = "https://accounts.google.com/o/oauth2/v2/auth",
         token = "https://oauth2.googleapis.com/token",
-        userInfo = "https://openidconnect.googleapis.com/v1/userinfo",
     )
     private val base64Url = Base64.UrlSafe.withPadding(Base64.PaddingOption.ABSENT)
     private val idToken = "e30." +
@@ -56,6 +56,11 @@ internal class GoogleOAuthSignInTest {
                     codec = TestJsonCodec(),
                     client = OAuthClient(id = "client", secret = null),
                     urls = urls,
+                    userInfo = GoogleUserInfoApi(
+                        network = network,
+                        codec = TestJsonCodec(),
+                        url = "https://openidconnect.googleapis.com/v1/userinfo",
+                    ),
                 ),
                 browser = browser,
                 tokens = FakeRefreshTokenStore(),
@@ -109,6 +114,11 @@ internal class GoogleOAuthSignInTest {
                     codec = TestJsonCodec(),
                     client = OAuthClient(id = "client", secret = "secret"),
                     urls = urls,
+                    userInfo = GoogleUserInfoApi(
+                        network = network,
+                        codec = TestJsonCodec(),
+                        url = "https://openidconnect.googleapis.com/v1/userinfo",
+                    ),
                 ),
                 browser = browser,
                 tokens = FakeRefreshTokenStore(),
@@ -160,6 +170,11 @@ internal class GoogleOAuthSignInTest {
                     codec = TestJsonCodec(),
                     client = OAuthClient(id = "client", secret = null),
                     urls = urls,
+                    userInfo = GoogleUserInfoApi(
+                        network = network,
+                        codec = TestJsonCodec(),
+                        url = "https://openidconnect.googleapis.com/v1/userinfo",
+                    ),
                 ),
                 browser = FakeBrowserAuthorizer(redirectUri, approve),
                 tokens = tokens,
@@ -192,6 +207,11 @@ internal class GoogleOAuthSignInTest {
                     codec = TestJsonCodec(),
                     client = OAuthClient(id = "client", secret = null),
                     urls = urls,
+                    userInfo = GoogleUserInfoApi(
+                        network = network,
+                        codec = TestJsonCodec(),
+                        url = "https://openidconnect.googleapis.com/v1/userinfo",
+                    ),
                 ),
                 browser = FakeBrowserAuthorizer(redirectUri, approve),
                 tokens = FakeRefreshTokenStore(),
@@ -217,6 +237,11 @@ internal class GoogleOAuthSignInTest {
                     codec = TestJsonCodec(),
                     client = OAuthClient(id = "", secret = null),
                     urls = urls,
+                    userInfo = GoogleUserInfoApi(
+                        network = FakeNetworkClient(),
+                        codec = TestJsonCodec(),
+                        url = "https://openidconnect.googleapis.com/v1/userinfo",
+                    ),
                 ),
                 browser = browser,
                 tokens = FakeRefreshTokenStore(),
@@ -243,6 +268,11 @@ internal class GoogleOAuthSignInTest {
                     codec = TestJsonCodec(),
                     client = OAuthClient(id = "client", secret = null),
                     urls = urls,
+                    userInfo = GoogleUserInfoApi(
+                        network = FakeNetworkClient(),
+                        codec = TestJsonCodec(),
+                        url = "https://openidconnect.googleapis.com/v1/userinfo",
+                    ),
                 ),
                 browser = browser,
                 tokens = FakeRefreshTokenStore(),
@@ -268,6 +298,11 @@ internal class GoogleOAuthSignInTest {
                     codec = TestJsonCodec(),
                     client = OAuthClient(id = "client", secret = null),
                     urls = urls,
+                    userInfo = GoogleUserInfoApi(
+                        network = FakeNetworkClient(),
+                        codec = TestJsonCodec(),
+                        url = "https://openidconnect.googleapis.com/v1/userinfo",
+                    ),
                 ),
                 browser = browser,
                 tokens = FakeRefreshTokenStore(),
@@ -293,6 +328,11 @@ internal class GoogleOAuthSignInTest {
                     codec = TestJsonCodec(),
                     client = OAuthClient(id = "client", secret = null),
                     urls = urls,
+                    userInfo = GoogleUserInfoApi(
+                        network = FakeNetworkClient(),
+                        codec = TestJsonCodec(),
+                        url = "https://openidconnect.googleapis.com/v1/userinfo",
+                    ),
                 ),
                 browser = browser,
                 tokens = FakeRefreshTokenStore(),
@@ -320,6 +360,11 @@ internal class GoogleOAuthSignInTest {
                     codec = TestJsonCodec(),
                     client = OAuthClient(id = "client", secret = null),
                     urls = urls,
+                    userInfo = GoogleUserInfoApi(
+                        network = network,
+                        codec = TestJsonCodec(),
+                        url = "https://openidconnect.googleapis.com/v1/userinfo",
+                    ),
                 ),
                 browser = FakeBrowserAuthorizer(redirectUri, approve),
                 tokens = FakeRefreshTokenStore(),
@@ -349,6 +394,11 @@ internal class GoogleOAuthSignInTest {
                     codec = TestJsonCodec(),
                     client = OAuthClient(id = "client", secret = null),
                     urls = urls,
+                    userInfo = GoogleUserInfoApi(
+                        network = network,
+                        codec = TestJsonCodec(),
+                        url = "https://openidconnect.googleapis.com/v1/userinfo",
+                    ),
                 ),
                 browser = FakeBrowserAuthorizer(redirectUri, approve),
                 tokens = FakeRefreshTokenStore(),
@@ -378,6 +428,11 @@ internal class GoogleOAuthSignInTest {
                     codec = TestJsonCodec(),
                     client = OAuthClient(id = "client", secret = null),
                     urls = urls,
+                    userInfo = GoogleUserInfoApi(
+                        network = network,
+                        codec = TestJsonCodec(),
+                        url = "https://openidconnect.googleapis.com/v1/userinfo",
+                    ),
                 ),
                 browser = FakeBrowserAuthorizer(redirectUri, approve),
                 tokens = FakeRefreshTokenStore("r1"),
@@ -410,6 +465,11 @@ internal class GoogleOAuthSignInTest {
                     codec = TestJsonCodec(),
                     client = OAuthClient(id = "client", secret = null),
                     urls = urls,
+                    userInfo = GoogleUserInfoApi(
+                        network = network,
+                        codec = TestJsonCodec(),
+                        url = "https://openidconnect.googleapis.com/v1/userinfo",
+                    ),
                 ),
                 browser = FakeBrowserAuthorizer(redirectUri, approve),
                 tokens = FakeRefreshTokenStore("r1"),
@@ -445,6 +505,11 @@ internal class GoogleOAuthSignInTest {
                     codec = TestJsonCodec(),
                     client = OAuthClient(id = "client", secret = null),
                     urls = urls,
+                    userInfo = GoogleUserInfoApi(
+                        network = network,
+                        codec = TestJsonCodec(),
+                        url = "https://openidconnect.googleapis.com/v1/userinfo",
+                    ),
                 ),
                 browser = FakeBrowserAuthorizer(redirectUri, approve),
                 tokens = FakeRefreshTokenStore("r1"),
@@ -476,6 +541,11 @@ internal class GoogleOAuthSignInTest {
                     codec = TestJsonCodec(),
                     client = OAuthClient(id = "client", secret = null),
                     urls = urls,
+                    userInfo = GoogleUserInfoApi(
+                        network = network,
+                        codec = TestJsonCodec(),
+                        url = "https://openidconnect.googleapis.com/v1/userinfo",
+                    ),
                 ),
                 browser = FakeBrowserAuthorizer(redirectUri, approve),
                 tokens = tokens,
@@ -504,6 +574,11 @@ internal class GoogleOAuthSignInTest {
                     codec = TestJsonCodec(),
                     client = OAuthClient(id = "client", secret = null),
                     urls = urls,
+                    userInfo = GoogleUserInfoApi(
+                        network = network,
+                        codec = TestJsonCodec(),
+                        url = "https://openidconnect.googleapis.com/v1/userinfo",
+                    ),
                 ),
                 browser = FakeBrowserAuthorizer(redirectUri, approve),
                 tokens = tokens,
@@ -528,6 +603,11 @@ internal class GoogleOAuthSignInTest {
                     codec = TestJsonCodec(),
                     client = OAuthClient(id = "client", secret = null),
                     urls = urls,
+                    userInfo = GoogleUserInfoApi(
+                        network = FakeNetworkClient(),
+                        codec = TestJsonCodec(),
+                        url = "https://openidconnect.googleapis.com/v1/userinfo",
+                    ),
                 ),
                 browser = FakeBrowserAuthorizer(redirectUri, approve),
                 tokens = FakeRefreshTokenStore(),
@@ -551,6 +631,11 @@ internal class GoogleOAuthSignInTest {
                     codec = TestJsonCodec(),
                     client = OAuthClient(id = "client", secret = null),
                     urls = urls,
+                    userInfo = GoogleUserInfoApi(
+                        network = FakeNetworkClient(),
+                        codec = TestJsonCodec(),
+                        url = "https://openidconnect.googleapis.com/v1/userinfo",
+                    ),
                 ),
                 browser = FakeBrowserAuthorizer(redirectUri, approve),
                 tokens = tokens,

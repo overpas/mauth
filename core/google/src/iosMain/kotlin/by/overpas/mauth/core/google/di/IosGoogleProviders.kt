@@ -1,19 +1,29 @@
 package by.overpas.mauth.core.google.di
 
-import by.overpas.mauth.core.google.GoogleSignIn
-import by.overpas.mauth.core.google.IosGoogleSignInFactory
+import by.overpas.mauth.core.google.GoogleClientConfig
+import by.overpas.mauth.core.google.IosBrowserAuthorizer
+import by.overpas.mauth.core.google.IosRefreshTokenStore
+import by.overpas.mauth.core.google.oauth.BrowserAuthorizer
+import by.overpas.mauth.core.google.oauth.OAuthClient
+import by.overpas.mauth.core.google.oauth.RefreshTokenStore
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
-import dev.zacsweers.metro.SingleIn
 
 @BindingContainer
 @ContributesTo(AppScope::class)
 object IosGoogleProviders {
 
     @Provides
-    @SingleIn(AppScope::class)
-    internal fun signIn(factory: IosGoogleSignInFactory): GoogleSignIn =
-        factory.create()
+    internal fun client(): OAuthClient =
+        OAuthClient(id = GoogleClientConfig.IOS_CLIENT_ID, secret = null)
+
+    @Provides
+    internal fun browser(browser: IosBrowserAuthorizer): BrowserAuthorizer =
+        browser
+
+    @Provides
+    internal fun tokens(tokens: IosRefreshTokenStore): RefreshTokenStore =
+        tokens
 }

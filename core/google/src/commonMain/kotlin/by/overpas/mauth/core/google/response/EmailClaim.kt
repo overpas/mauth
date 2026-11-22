@@ -1,4 +1,4 @@
-package by.overpas.mauth.core.google.oauth.response
+package by.overpas.mauth.core.google.response
 
 import kotlinx.serialization.Serializable
 

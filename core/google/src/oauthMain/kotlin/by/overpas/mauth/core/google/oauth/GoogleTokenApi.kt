@@ -1,28 +1,31 @@
 package by.overpas.mauth.core.google.oauth
 
 import by.overpas.mauth.core.google.GoogleException
+import by.overpas.mauth.core.google.GoogleUserInfoApi
 import by.overpas.mauth.core.google.oauth.request.toFormBody
-import by.overpas.mauth.core.google.oauth.response.EmailClaim
 import by.overpas.mauth.core.google.oauth.response.TokenResponse
+import by.overpas.mauth.core.google.response.EmailClaim
 import by.overpas.mauth.core.google.toGoogleException
-import by.overpas.mauth.core.kotlinx.result.flatMap
 import by.overpas.mauth.core.network.NetworkClient
 import by.overpas.mauth.core.network.NetworkException
 import by.overpas.mauth.core.network.NetworkMethod
 import by.overpas.mauth.core.network.NetworkRequest
 import by.overpas.mauth.core.serialization.JsonCodec
 import by.overpas.mauth.core.serialization.decode
+import dev.zacsweers.metro.Inject
 
 private const val FORM_TYPE = "application/x-www-form-urlencoded"
 private const val BAD_REQUEST = 400
 private const val UNAUTHORIZED = 401
 private const val ID_TOKEN_PARTS = 3
 
+@Inject
 internal class GoogleTokenApi(
     private val network: NetworkClient,
     private val codec: JsonCodec,
     private val client: OAuthClient,
     private val urls: GoogleOAuthUrls,
+    private val userInfo: GoogleUserInfoApi,
 ) {
 
     suspend fun exchange(
@@ -46,30 +49,10 @@ internal class GoogleTokenApi(
     suspend fun emailOf(
         accessToken: String,
         idToken: String?,
-    ): Result<String> {
-        val fromIdToken = idToken?.let(::emailFromIdToken)
-        return if (fromIdToken != null) {
-            Result.success(fromIdToken)
-        } else {
-            network
-                .send(
-                    NetworkRequest(
-                        method = NetworkMethod.GET,
-                        url = urls.userInfo,
-                        headers = mapOf("Authorization" to "Bearer $accessToken"),
-                    ),
-                )
-                .fold(
-                    onSuccess = { response -> codec.decode<EmailClaim>(response.body) },
-                    onFailure = { failure -> Result.failure(failure.toGoogleException()) },
-                )
-                .flatMap { claim ->
-                    claim.email
-                        ?.let { email -> Result.success(email) }
-                        ?: Result.failure(GoogleException.NoAccess())
-                }
-        }
-    }
+    ): Result<String> =
+        idToken?.let(::emailFromIdToken)
+            ?.let { email -> Result.success(email) }
+            ?: userInfo.emailOf(accessToken)
 
     private suspend fun request(vararg parameters: Pair<String, String>): Result<TokenResponse> {
         val form = buildMap {
