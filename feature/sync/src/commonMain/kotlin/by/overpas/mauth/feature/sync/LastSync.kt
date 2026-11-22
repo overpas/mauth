@@ -1,10 +1,13 @@
 package by.overpas.mauth.feature.sync
 
+import kotlin.time.Instant
+
 sealed interface LastSync {
 
-    data object JustNow : LastSync
-
-    data class MinutesAgo(val minutes: Int) : LastSync
+    data class Recent(
+        val time: Instant,
+        val now: Instant,
+    ) : LastSync
 
     data class Today(val time: String) : LastSync
 

@@ -94,7 +94,7 @@ class CompleteSignInHandlerTest {
                     SyncOverview(
                         email = "me@example.com",
                         status = SyncStatus(lastSync = now, error = null),
-                        lastSync = LastSync.JustNow,
+                        lastSync = LastSync.Recent(time = now, now = now),
                     ),
                 ),
             )

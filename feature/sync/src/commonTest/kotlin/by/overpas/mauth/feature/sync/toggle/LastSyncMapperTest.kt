@@ -5,8 +5,6 @@ import kotlinx.datetime.TimeZone
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.hours
-import kotlin.time.Duration.Companion.minutes
-import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 class LastSyncMapperTest {
@@ -15,20 +13,14 @@ class LastSyncMapperTest {
     private val now = Instant.parse("2026-11-19T14:05:00Z")
 
     @Test
-    fun `a sync under a minute ago is just now`() {
-        val expected = LastSync.JustNow
-
-        val actual = sut.map(lastSync = now - 59.seconds, now = now, zone = TimeZone.UTC)
-
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a sync minutes ago counts the whole minutes`() {
-        val expected = LastSync.MinutesAgo(5)
+    fun `a sync under an hour ago is recent`() {
+        val expected = LastSync.Recent(
+            time = Instant.parse("2026-11-19T13:05:01Z"),
+            now = now,
+        )
 
         val actual = sut.map(
-            lastSync = now - 5.minutes - 30.seconds,
+            lastSync = Instant.parse("2026-11-19T13:05:01Z"),
             now = now,
             zone = TimeZone.UTC,
         )

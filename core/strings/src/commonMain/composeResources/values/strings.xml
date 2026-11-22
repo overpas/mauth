@@ -274,11 +274,6 @@
     <string name="sync_status_not_synced">Not synced yet</string>
     <string name="sync_status_last_sync">Last sync: %1$s</string>
     <string name="sync_status_last_good_sync">Last good sync: %1$s</string>
-    <string name="sync_time_just_now">just now</string>
-    <plurals name="sync_time_minutes_ago">
-        <item quantity="one">%1$d minute ago</item>
-        <item quantity="other">%1$d minutes ago</item>
-    </plurals>
     <string name="sync_time_today_at">today at %1$s</string>
     <string name="sync_time_date_at">%1$s at %2$s</string>
     <string name="sync_error_no_connection">Last sync failed: no connection.</string>

@@ -19,8 +19,6 @@ import by.overpas.mauth.core.strings.sync_sign_in_again_button
 import by.overpas.mauth.core.strings.sync_status_last_good_sync
 import by.overpas.mauth.core.strings.sync_status_last_sync
 import by.overpas.mauth.core.strings.sync_status_not_synced
-import by.overpas.mauth.core.strings.sync_time_just_now
-import by.overpas.mauth.core.strings.sync_time_minutes_ago
 import by.overpas.mauth.core.strings.sync_title
 import by.overpas.mauth.core.strings.sync_turn_off_delete_button
 import by.overpas.mauth.core.strings.sync_turn_off_keep_button
@@ -46,7 +44,7 @@ import com.arkivanov.essenty.lifecycle.pause
 import com.arkivanov.essenty.lifecycle.resume
 import com.atiurin.ultron.core.compose.runUltronUiTest
 import dev.zacsweers.metro.createGraphFactory
-import org.jetbrains.compose.resources.getPluralString
+import nl.jacobras.humanreadable.HumanReadable
 import org.jetbrains.compose.resources.getString
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -196,7 +194,7 @@ class GoogleDriveSyncUiTest : ComposeUiTestBase() {
                 assertStatusEquals(
                     getString(
                         Res.string.sync_status_last_sync,
-                        getString(Res.string.sync_time_just_now),
+                        HumanReadable.timeAgo(instant = now, baseInstant = now),
                     ),
                 )
             }
@@ -224,7 +222,7 @@ class GoogleDriveSyncUiTest : ComposeUiTestBase() {
                 assertStatusEquals(
                     getString(
                         Res.string.sync_status_last_sync,
-                        getString(Res.string.sync_time_just_now),
+                        HumanReadable.timeAgo(instant = now, baseInstant = now),
                     ),
                 )
             }
@@ -256,7 +254,7 @@ class GoogleDriveSyncUiTest : ComposeUiTestBase() {
                 assertStatusEquals(
                     getString(
                         Res.string.sync_status_last_sync,
-                        getString(Res.string.sync_time_just_now),
+                        HumanReadable.timeAgo(instant = now, baseInstant = now),
                     ),
                 )
             }
@@ -285,7 +283,7 @@ class GoogleDriveSyncUiTest : ComposeUiTestBase() {
                 assertStatusEquals(
                     getString(
                         Res.string.sync_status_last_sync,
-                        getPluralString(Res.plurals.sync_time_minutes_ago, 5, 5),
+                        HumanReadable.timeAgo(instant = now - 5.minutes, baseInstant = now),
                     ),
                 )
             }
@@ -315,7 +313,7 @@ class GoogleDriveSyncUiTest : ComposeUiTestBase() {
                 assertLastGoodSyncEquals(
                     getString(
                         Res.string.sync_status_last_good_sync,
-                        getPluralString(Res.plurals.sync_time_minutes_ago, 5, 5),
+                        HumanReadable.timeAgo(instant = now - 5.minutes, baseInstant = now),
                     ),
                 )
             }

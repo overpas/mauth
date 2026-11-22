@@ -24,8 +24,7 @@ internal class LastSyncMapper {
         val time = "${local.hour.toString().padStart(TIME_DIGITS, '0')}:" +
             local.minute.toString().padStart(TIME_DIGITS, '0')
         return when {
-            elapsed < 1.minutes -> LastSync.JustNow
-            elapsed < 60.minutes -> LastSync.MinutesAgo(elapsed.inWholeMinutes.toInt())
+            elapsed < 60.minutes -> LastSync.Recent(time = lastSync, now = now)
             local.date == now.toLocalDateTime(zone).date -> LastSync.Today(time)
             else -> LastSync.Date(date = "${local.day} ${local.month.shortName()}", time = time)
         }

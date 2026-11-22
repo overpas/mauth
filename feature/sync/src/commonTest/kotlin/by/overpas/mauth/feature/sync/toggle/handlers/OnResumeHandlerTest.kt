@@ -46,7 +46,7 @@ class OnResumeHandlerTest {
                     SyncOverview(
                         email = "me@example.com",
                         status = status,
-                        lastSync = LastSync.MinutesAgo(5),
+                        lastSync = LastSync.Recent(time = now - 5.minutes, now = now),
                     ),
                 ),
             )

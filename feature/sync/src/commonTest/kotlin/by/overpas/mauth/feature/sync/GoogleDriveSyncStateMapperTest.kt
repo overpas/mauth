@@ -42,11 +42,14 @@ class GoogleDriveSyncStateMapperTest {
 
     @Test
     fun `an account is on with its last sync`() {
-        val sut = SyncToggleStore.State(email = "me@example.com", lastSync = LastSync.JustNow)
+        val sut = SyncToggleStore.State(
+            email = "me@example.com",
+            lastSync = LastSync.Today("13:05"),
+        )
         val expected = GoogleDriveSyncState(
             isOn = true,
             email = "me@example.com",
-            lastSync = LastSync.JustNow,
+            lastSync = LastSync.Today("13:05"),
         )
 
         val actual = sut.toGoogleDriveSyncState()

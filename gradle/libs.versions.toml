@@ -23,6 +23,7 @@ kotlin = "2.4.10"
 ktor = "3.6.1"
 kotlinx-coroutines = "1.11.0"
 kotlinx-datetime = "0.8.0"
+human-readable = "2.0.0"
 material3 = "1.11.0-alpha07"
 play-services-auth = "22.0.0"
 robolectric = "4.16.1"
@@ -84,6 +85,7 @@ kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-c
 kotlinx-coroutines-swing = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-swing", version.ref = "kotlinx-coroutines" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinx-coroutines" }
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinx-datetime" }
+human-readable = { module = "nl.jacobras:Human-Readable", version.ref = "human-readable" }
 androidx-work-runtime = { module = "androidx.work:work-runtime", version.ref = "work" }
 androidx-work-testing = { module = "androidx.work:work-testing", version.ref = "work" }
 play-services-auth = { module = "com.google.android.gms:play-services-auth", version.ref = "play-services-auth" }
