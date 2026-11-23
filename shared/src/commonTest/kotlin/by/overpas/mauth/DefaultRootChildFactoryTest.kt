@@ -20,9 +20,9 @@ internal class DefaultRootChildFactoryTest {
 
     private val accountsChild = RootComponent.Child.Accounts(
         component = FakeAccountsComponent(),
-        add = FakeAccountsAddComponent(),
-        image = FakeAccountsImageComponent(),
-        cameraAccess = FakeCameraAccessComponent(),
+        accountsAddComponent = FakeAccountsAddComponent(),
+        accountsImageComponent = FakeAccountsImageComponent(),
+        cameraAccessComponent = FakeCameraAccessComponent(),
     )
     private val addManualChild = RootComponent.Child.AddManual(
         component = FakeAddManualComponent(),
@@ -33,8 +33,8 @@ internal class DefaultRootChildFactoryTest {
 
     private val importChild = RootComponent.Child.Import(
         component = FakeImportComponent(navigator = rootGraphProviders.importNavigator),
-        scanner = FakeImportScannerComponent(),
-        cameraAccess = FakeCameraAccessComponent(),
+        importScannerComponent = FakeImportScannerComponent(),
+        cameraAccessComponent = FakeCameraAccessComponent(),
     )
 
     private val sut = DefaultRootChildFactory(

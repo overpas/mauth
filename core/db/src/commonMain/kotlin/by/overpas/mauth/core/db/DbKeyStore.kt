@@ -10,11 +10,14 @@ private const val DB_KEY_SIZE_BYTES = 32
 
 @Inject
 @OptIn(ExperimentalSettingsApi::class)
-internal class DbKeyStore(private val settings: Lazy<SuspendSettings>) {
+internal class DbKeyStore(lazySettings: Lazy<SuspendSettings>) {
+
+    private val settings by lazySettings
 
     suspend fun load(): String =
-        settings.value.getStringOrNull(DB_KEY)
+        settings.getStringOrNull(DB_KEY)
             ?: CryptographyRandom.nextBytes(DB_KEY_SIZE_BYTES)
                 .toSqlCipherRawKey()
-                .also { key -> settings.value.putString(DB_KEY, key) }
+                .value
+                .also { key -> settings.putString(DB_KEY, key) }
 }

@@ -2,9 +2,9 @@ package by.overpas.mauth
 
 import by.overpas.mauth.core.camera.access.CameraAccessComponent
 import by.overpas.mauth.di.RootScope
+import by.overpas.mauth.feature.accounts.AccountsAddComponent
 import by.overpas.mauth.feature.accounts.AccountsComponent
-import by.overpas.mauth.feature.accounts.add.AccountsAddComponent
-import by.overpas.mauth.feature.accounts.image.AccountsImageComponent
+import by.overpas.mauth.feature.accounts.AccountsImageComponent
 import by.overpas.mauth.feature.add.importing.ImportComponent
 import by.overpas.mauth.feature.add.importing.ImportScannerComponent
 import by.overpas.mauth.feature.add.manual.AddManualComponent
@@ -26,9 +26,9 @@ interface RootComponent {
 
         class Accounts(
             val component: AccountsComponent,
-            val add: AccountsAddComponent,
-            val image: AccountsImageComponent,
-            val cameraAccess: CameraAccessComponent,
+            val accountsAddComponent: AccountsAddComponent,
+            val accountsImageComponent: AccountsImageComponent,
+            val cameraAccessComponent: CameraAccessComponent,
         ) : Child
 
         class AddManual(val component: AddManualComponent) : Child
@@ -37,8 +37,8 @@ interface RootComponent {
 
         class Import(
             val component: ImportComponent,
-            val scanner: ImportScannerComponent,
-            val cameraAccess: CameraAccessComponent,
+            val importScannerComponent: ImportScannerComponent,
+            val cameraAccessComponent: CameraAccessComponent,
         ) : Child
 
         class Export(val component: ExportComponent) : Child

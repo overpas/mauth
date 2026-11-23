@@ -1,4 +1,4 @@
-package by.overpas.mauth.feature.accounts.add
+package by.overpas.mauth.feature.accounts
 
 data class AccountsAddState(
     val isMenuOpen: Boolean = false,

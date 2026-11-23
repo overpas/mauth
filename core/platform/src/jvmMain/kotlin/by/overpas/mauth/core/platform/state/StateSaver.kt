@@ -1,6 +1,9 @@
 package by.overpas.mauth.core.platform.state
 
 import com.arkivanov.essenty.statekeeper.StateKeeperDispatcher
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import java.io.File
 
 interface StateSaver : StateKeeperDispatcher {
@@ -8,6 +11,8 @@ interface StateSaver : StateKeeperDispatcher {
     operator fun invoke()
 }
 
+@Inject
+@SingleIn(AppScope::class)
 internal class FileStateSaver(
     private val file: File,
     private val savedStateFileSerializer: SavedStateFileSerializer,

@@ -1,8 +1,13 @@
 package by.overpas.mauth.core.otp
 
 import by.overpas.mauth.core.otp.di.Hotp
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlin.time.Instant
 
+@Inject
+@SingleIn(AppScope::class)
 internal class TotpGenerator(
     @Hotp private val hotpGenerator: OtpGenerator<HotpConfig>,
     private val currentTimeProvider: () -> Instant,

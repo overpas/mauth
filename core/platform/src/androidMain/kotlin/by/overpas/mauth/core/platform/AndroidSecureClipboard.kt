@@ -4,9 +4,14 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.os.PersistableBundle
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 
 internal const val EXTRA_IS_SENSITIVE = "android.content.extra.IS_SENSITIVE"
 
+@Inject
+@SingleIn(AppScope::class)
 internal class AndroidSecureClipboard(private val context: Context) : SecureClipboard {
 
     override val hasSystemConfirmation: Boolean = true

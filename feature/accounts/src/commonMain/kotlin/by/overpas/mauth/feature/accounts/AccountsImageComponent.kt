@@ -1,9 +1,10 @@
-package by.overpas.mauth.feature.accounts.image
+package by.overpas.mauth.feature.accounts
 
 import by.overpas.mauth.core.arch.componentSharing
 import by.overpas.mauth.core.arch.di.ComputationDispatcher
 import by.overpas.mauth.core.arch.instanceScope
 import by.overpas.mauth.core.qrimage.PickedImage
+import by.overpas.mauth.feature.accounts.image.AccountImageStore
 import by.overpas.mauth.feature.accounts.notification.AccountNotificationStore
 import by.overpas.mauth.feature.accounts.notification.AccountsNotification
 import com.arkivanov.decompose.ComponentContext

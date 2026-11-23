@@ -1,5 +1,8 @@
 package by.overpas.mauth.core.otp
 
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlin.reflect.KClass
 
 interface CommonOtpGenerator {
@@ -7,6 +10,8 @@ interface CommonOtpGenerator {
     fun generate(config: OtpConfig): String
 }
 
+@Inject
+@SingleIn(AppScope::class)
 internal class DispatchingCommonOtpGenerator(
     private val generators: Map<KClass<*>, OtpGenerator<OtpConfig>>,
 ) : CommonOtpGenerator {

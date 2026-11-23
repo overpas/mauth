@@ -1,7 +1,7 @@
 package by.overpas.mauth
 
-import by.overpas.mauth.feature.accounts.add.AccountsAddComponent
-import by.overpas.mauth.feature.accounts.add.AccountsAddState
+import by.overpas.mauth.feature.accounts.AccountsAddComponent
+import by.overpas.mauth.feature.accounts.AccountsAddState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 

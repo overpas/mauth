@@ -1,14 +1,8 @@
-package by.overpas.mauth.feature.accounts.add
+package by.overpas.mauth.feature.accounts
 
 import by.overpas.mauth.core.platform.CameraAccessStatus
 import by.overpas.mauth.core.qrimage.QrImageReadResult
 import by.overpas.mauth.core.test.collectCurrentOnBackground
-import by.overpas.mauth.feature.accounts.AccountsScreenFactory
-import by.overpas.mauth.feature.accounts.FakeAccountsAppDependencies
-import by.overpas.mauth.feature.accounts.FakeAccountsNavigator
-import by.overpas.mauth.feature.accounts.FakeAccountsRootDependencies
-import by.overpas.mauth.feature.accounts.FakeCameraAccess
-import by.overpas.mauth.feature.accounts.FakePickedImage
 import by.overpas.mauth.feature.accounts.di.AccountsGraph
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.backhandler.BackDispatcher

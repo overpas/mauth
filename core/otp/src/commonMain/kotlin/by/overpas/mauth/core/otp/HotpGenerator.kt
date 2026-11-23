@@ -6,9 +6,14 @@ import dev.whyoleg.cryptography.algorithms.HMAC
 import dev.whyoleg.cryptography.algorithms.SHA1
 import dev.whyoleg.cryptography.algorithms.SHA256
 import dev.whyoleg.cryptography.algorithms.SHA512
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlin.experimental.and
 import kotlin.math.pow
 
+@Inject
+@SingleIn(AppScope::class)
 internal class HotpGenerator : OtpGenerator<HotpConfig> {
 
     @OptIn(DelicateCryptographyApi::class)

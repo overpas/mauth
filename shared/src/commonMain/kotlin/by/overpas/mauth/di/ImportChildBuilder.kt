@@ -26,17 +26,19 @@ internal class ImportChildBuilder(private val dependencies: ImportAppDependencie
         val cameraAccessStore = componentContext.instanceKeeper.getStore {
             graph.cameraAccessStoreFactory.create(autoInit = true)
         }
+        val cameraAccessRequests =
+            graph.cameraAccessRequestsFactory.create(store = cameraAccessStore)
         return RootComponent.Child.Import(
             component = graph.componentFactory.create(
                 componentContext = componentContext,
                 sessionStore = sessionStore,
-                cameraAccessStore = cameraAccessStore,
+                cameraAccessRequests = cameraAccessRequests,
             ),
-            scanner = graph.scannerFactory.create(
+            importScannerComponent = graph.scannerFactory.create(
                 componentContext = componentContext.childContext(key = "scanner"),
                 sessionStore = sessionStore,
             ),
-            cameraAccess = graph.cameraAccessFactory.create(
+            cameraAccessComponent = graph.cameraAccessFactory.create(
                 componentContext = componentContext.childContext(key = "cameraAccess"),
                 store = cameraAccessStore,
             ),

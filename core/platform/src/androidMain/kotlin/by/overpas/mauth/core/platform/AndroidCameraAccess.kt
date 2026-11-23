@@ -6,10 +6,15 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.Settings
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 
 internal const val CAMERA_ACCESS_PREFERENCES = "mauth_camera_access"
 internal const val CAMERA_ASKED_KEY = "asked"
 
+@Inject
+@SingleIn(AppScope::class)
 internal class AndroidCameraAccess(private val context: Context) : CameraAccess {
 
     private val preferences = context.getSharedPreferences(

@@ -23,7 +23,7 @@ import by.overpas.mauth.core.strings.accounts_image_cancel_label
 import by.overpas.mauth.core.strings.accounts_image_choose_another_label
 import by.overpas.mauth.core.strings.accounts_image_done_label
 import by.overpas.mauth.core.strings.accounts_image_reading_label
-import by.overpas.mauth.feature.accounts.image.AccountsImageComponent
+import by.overpas.mauth.feature.accounts.AccountsImageComponent
 import by.overpas.mauth.feature.accounts.image.ImageProblem
 import by.overpas.mauth.feature.accounts.ui.AccountsTags
 import org.jetbrains.compose.resources.stringResource

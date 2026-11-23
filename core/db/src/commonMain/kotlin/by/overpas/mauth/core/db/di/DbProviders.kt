@@ -4,7 +4,6 @@ import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlSchema
 import by.overpas.mauth.core.arch.di.ComputationDispatcher
 import by.overpas.mauth.core.arch.di.IoDispatcher
-import by.overpas.mauth.core.db.DriverFactory
 import by.overpas.mauth.core.db.IdGenerator
 import by.overpas.mauth.core.db.OtpDb
 import by.overpas.mauth.core.db.OtpEntriesDatabase
@@ -13,6 +12,7 @@ import by.overpas.mauth.core.db.SqliteOtpDb
 import by.overpas.mauth.core.db.UuidIdGenerator
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
+import dev.zacsweers.metro.Binds
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.GraphPrivate
 import dev.zacsweers.metro.Provides
@@ -23,49 +23,38 @@ private const val DB_FILE_NAME = "otp_entries.db"
 
 @BindingContainer
 @ContributesTo(AppScope::class)
-object DbProviders {
+abstract class DbProviders {
 
-    @Provides
-    @GraphPrivate
-    @SingleIn(AppScope::class)
-    internal fun schema(): SqlSchema<QueryResult.Value<Unit>> =
-        OtpEntriesDatabase.Schema
+    @Binds
+    internal abstract val UuidIdGenerator.bind: IdGenerator
 
-    @Provides
-    @GraphPrivate
-    @SingleIn(AppScope::class)
-    internal fun fileName(): String =
-        DB_FILE_NAME
+    companion object {
 
-    @Provides
-    @GraphPrivate
-    @SingleIn(AppScope::class)
-    internal fun otpEntriesQueriesProvider(
-        driverFactory: DriverFactory,
-        @IoDispatcher ioDispatcher: CoroutineDispatcher,
-    ): OtpEntriesQueriesProvider =
-        OtpEntriesQueriesProvider(
-            driverFactory = driverFactory,
-            ioDispatcher = ioDispatcher,
-        )
+        @Provides
+        @GraphPrivate
+        @SingleIn(AppScope::class)
+        internal fun schema(): SqlSchema<QueryResult.Value<Unit>> =
+            OtpEntriesDatabase.Schema
 
-    @Provides
-    @SingleIn(AppScope::class)
-    internal fun otpEntries(
-        queriesProvider: OtpEntriesQueriesProvider,
-        mapper: OtpEntryMapper,
-        @IoDispatcher ioDispatcher: CoroutineDispatcher,
-        @ComputationDispatcher computationDispatcher: CoroutineDispatcher,
-    ): OtpDb =
-        SqliteOtpDb(
-            otpEntriesQueries = queriesProvider::get,
-            mapper = mapper,
-            ioDispatcher = ioDispatcher,
-            computationDispatcher = computationDispatcher,
-        )
+        @Provides
+        @GraphPrivate
+        @SingleIn(AppScope::class)
+        internal fun fileName(): String =
+            DB_FILE_NAME
 
-    @Provides
-    @SingleIn(AppScope::class)
-    fun idGenerator(): IdGenerator =
-        UuidIdGenerator()
+        @Provides
+        @SingleIn(AppScope::class)
+        internal fun otpEntries(
+            queriesProvider: OtpEntriesQueriesProvider,
+            mapper: OtpEntryMapper,
+            @IoDispatcher ioDispatcher: CoroutineDispatcher,
+            @ComputationDispatcher computationDispatcher: CoroutineDispatcher,
+        ): OtpDb =
+            SqliteOtpDb(
+                otpEntriesQueries = queriesProvider::get,
+                mapper = mapper,
+                ioDispatcher = ioDispatcher,
+                computationDispatcher = computationDispatcher,
+            )
+    }
 }
