@@ -2,9 +2,9 @@ package by.overpas.mauth
 
 import by.overpas.mauth.core.camera.access.CameraAccessComponent
 import by.overpas.mauth.di.RootScope
+import by.overpas.mauth.feature.accounts.AccountsAddComponent
 import by.overpas.mauth.feature.accounts.AccountsComponent
-import by.overpas.mauth.feature.accounts.add.AccountsAddComponent
-import by.overpas.mauth.feature.accounts.image.AccountsImageComponent
+import by.overpas.mauth.feature.accounts.AccountsImageComponent
 import by.overpas.mauth.feature.add.importing.ImportComponent
 import by.overpas.mauth.feature.add.importing.ImportScannerComponent
 import by.overpas.mauth.feature.add.manual.AddManualComponent

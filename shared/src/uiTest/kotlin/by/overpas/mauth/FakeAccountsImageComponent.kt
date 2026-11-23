@@ -1,8 +1,8 @@
 package by.overpas.mauth
 
 import by.overpas.mauth.core.qrimage.PickedImage
-import by.overpas.mauth.feature.accounts.image.AccountsImageComponent
-import by.overpas.mauth.feature.accounts.image.AccountsImageState
+import by.overpas.mauth.feature.accounts.AccountsImageComponent
+import by.overpas.mauth.feature.accounts.AccountsImageState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 

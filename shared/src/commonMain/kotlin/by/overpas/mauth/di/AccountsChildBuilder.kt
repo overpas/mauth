@@ -23,6 +23,8 @@ internal class AccountsChildBuilder(private val dependencies: AccountsAppDepende
         val cameraAccessStore = componentContext.instanceKeeper.getStore {
             graph.cameraAccessStoreFactory.create(autoInit = true)
         }
+        val cameraAccessRequests =
+            graph.cameraAccessRequestsFactory.create(store = cameraAccessStore)
         val imageStore = componentContext.instanceKeeper.getStore {
             graph.imageStoreFactory.create(autoInit = true)
         }
@@ -36,7 +38,7 @@ internal class AccountsChildBuilder(private val dependencies: AccountsAppDepende
             ),
             accountsAddComponent = graph.addFactory.create(
                 componentContext = componentContext.childContext(key = "add"),
-                cameraAccessStore = cameraAccessStore,
+                cameraAccessRequests = cameraAccessRequests,
                 imageStore = imageStore,
             ),
             accountsImageComponent = graph.imageFactory.create(

@@ -12,6 +12,8 @@ class AccountsScreenFactory(private val graph: AccountsGraph) {
         val cameraAccessStore = componentContext.instanceKeeper.getStore {
             graph.cameraAccessStoreFactory.create(autoInit = true)
         }
+        val cameraAccessRequests =
+            graph.cameraAccessRequestsFactory.create(store = cameraAccessStore)
         val imageStore = componentContext.instanceKeeper.getStore {
             graph.imageStoreFactory.create(autoInit = true)
         }
@@ -25,7 +27,7 @@ class AccountsScreenFactory(private val graph: AccountsGraph) {
             ),
             add = graph.addFactory.create(
                 componentContext = componentContext.childContext(key = "add"),
-                cameraAccessStore = cameraAccessStore,
+                cameraAccessRequests = cameraAccessRequests,
                 imageStore = imageStore,
             ),
             image = graph.imageFactory.create(

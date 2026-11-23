@@ -1,12 +1,9 @@
-package by.overpas.mauth.feature.accounts.image
+package by.overpas.mauth.feature.accounts
 
 import by.overpas.mauth.core.qrimage.QrImageReadResult
 import by.overpas.mauth.core.test.collectCurrentOnBackground
-import by.overpas.mauth.feature.accounts.AccountsScreenFactory
-import by.overpas.mauth.feature.accounts.FakeAccountsAppDependencies
-import by.overpas.mauth.feature.accounts.FakeAccountsRootDependencies
-import by.overpas.mauth.feature.accounts.FakePickedImage
 import by.overpas.mauth.feature.accounts.di.AccountsGraph
+import by.overpas.mauth.feature.accounts.image.ImageProblem
 import by.overpas.mauth.feature.accounts.notification.AccountsNotification
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.lifecycle.Lifecycle

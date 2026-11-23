@@ -23,6 +23,9 @@ abstract class CameraAccessBindings {
     internal abstract val DefaultCameraAccessComponent.Factory.bind: CameraAccessComponent.Factory
 
     @Binds
+    internal abstract val DefaultCameraAccessRequests.Factory.bind: CameraAccessRequests.Factory
+
+    @Binds
     internal abstract val CameraAccessStore.Factory.bind: CameraAccessStoreFactory
 
     @Binds

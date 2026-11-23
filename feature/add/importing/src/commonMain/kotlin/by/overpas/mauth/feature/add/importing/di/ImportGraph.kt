@@ -2,6 +2,7 @@ package by.overpas.mauth.feature.add.importing.di
 
 import by.overpas.mauth.core.camera.access.CameraAccessBindings
 import by.overpas.mauth.core.camera.access.CameraAccessComponent
+import by.overpas.mauth.core.camera.access.CameraAccessRequests
 import by.overpas.mauth.core.camera.access.CameraAccessStoreFactory
 import by.overpas.mauth.feature.add.importing.ImportComponent
 import by.overpas.mauth.feature.add.importing.ImportScannerComponent
@@ -20,6 +21,8 @@ interface ImportGraph {
     val scannerFactory: ImportScannerComponent.Factory
 
     val cameraAccessFactory: CameraAccessComponent.Factory
+
+    val cameraAccessRequestsFactory: CameraAccessRequests.Factory
 
     val sessionStoreFactory: ImportSessionStoreFactory
 

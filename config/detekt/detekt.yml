@@ -86,7 +86,7 @@ overpas-architecture:
     testSourcePatterns: ['**/src/*Test/**', '**/src/test/**', '**/ui-test/**', '**/core/test/**']
   StoreTypeLeak:
     active: true
-    excludes: ['**/test/**', '**/androidTest/**', '**/e2eTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/uiTest/**', '**/ui-test/**', '**/di/**', '**/AccountsAddComponent.kt', '**/AccountsImageComponent.kt', '**/ImportComponent.kt']
+    excludes: ['**/test/**', '**/androidTest/**', '**/e2eTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/uiTest/**', '**/ui-test/**', '**/di/**']
     storeSuffix: 'Store'
     storeTypes: ['Intent', 'Action', 'Message', 'State', 'Label']
     allowedSubpackages: ['handlers']

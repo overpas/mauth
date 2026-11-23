@@ -1,10 +1,12 @@
-package by.overpas.mauth.feature.accounts.add
+package by.overpas.mauth.feature.accounts
 
 import by.overpas.mauth.core.arch.componentSharing
 import by.overpas.mauth.core.arch.di.ComputationDispatcher
 import by.overpas.mauth.core.arch.instanceScope
-import by.overpas.mauth.core.camera.access.CameraAccessStore
-import by.overpas.mauth.feature.accounts.AccountsNavigator
+import by.overpas.mauth.core.camera.access.CameraAccessOutcome
+import by.overpas.mauth.core.camera.access.CameraAccessRequests
+import by.overpas.mauth.feature.accounts.add.AccountAddStore
+import by.overpas.mauth.feature.accounts.add.AccountAddStoreFactory
 import by.overpas.mauth.feature.accounts.image.AccountImageStore
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.essenty.backhandler.BackCallback
@@ -46,11 +48,7 @@ interface AccountsAddComponent {
 
         fun create(
             componentContext: ComponentContext,
-            cameraAccessStore: Store<
-                CameraAccessStore.Intent,
-                CameraAccessStore.State,
-                CameraAccessStore.Label,
-                >,
+            cameraAccessRequests: CameraAccessRequests,
             imageStore: Store<
                 AccountImageStore.Intent,
                 AccountImageStore.State,
@@ -64,11 +62,7 @@ interface AccountsAddComponent {
 internal class DefaultAccountsAddComponent(
     @Assisted componentContext: ComponentContext,
     @Assisted
-    private val cameraAccessStore: Store<
-        CameraAccessStore.Intent,
-        CameraAccessStore.State,
-        CameraAccessStore.Label,
-        >,
+    private val cameraAccessRequests: CameraAccessRequests,
     @Assisted
     private val imageStore: Store<
         AccountImageStore.Intent,
@@ -108,8 +102,8 @@ internal class DefaultAccountsAddComponent(
             store.labels
                 .onEach(::handleLabel)
                 .launchIn(instanceScope)
-            cameraAccessStore.labels
-                .onEach(::handleCameraAccessLabel)
+            cameraAccessRequests.outcomes
+                .onEach(::handleCameraAccessOutcome)
                 .launchIn(instanceScope)
             store.stateFlow
                 .onEach { storeState -> closeMenuCallback.isEnabled = storeState.isMenuOpen }
@@ -133,7 +127,7 @@ internal class DefaultAccountsAddComponent(
             }
 
             AccountAddStore.Label.RequestScan -> {
-                cameraAccessStore.accept(CameraAccessStore.Intent.OnScanClick(SCAN_REQUEST_KEY))
+                cameraAccessRequests.request(SCAN_REQUEST_KEY)
             }
 
             AccountAddStore.Label.RequestImage -> {
@@ -142,13 +136,13 @@ internal class DefaultAccountsAddComponent(
         }
     }
 
-    private fun handleCameraAccessLabel(label: CameraAccessStore.Label) {
-        when (label) {
-            is CameraAccessStore.Label.AccessGranted -> {
+    private fun handleCameraAccessOutcome(outcome: CameraAccessOutcome) {
+        when (outcome) {
+            is CameraAccessOutcome.Granted -> {
                 navigator.navigateToScan()
             }
 
-            CameraAccessStore.Label.NavigateToAddManually -> {
+            CameraAccessOutcome.EnterManually -> {
                 navigator.navigateToAddManually()
             }
         }
@@ -183,11 +177,7 @@ internal class DefaultAccountsAddComponent(
 
         abstract override fun create(
             componentContext: ComponentContext,
-            cameraAccessStore: Store<
-                CameraAccessStore.Intent,
-                CameraAccessStore.State,
-                CameraAccessStore.Label,
-                >,
+            cameraAccessRequests: CameraAccessRequests,
             imageStore: Store<
                 AccountImageStore.Intent,
                 AccountImageStore.State,

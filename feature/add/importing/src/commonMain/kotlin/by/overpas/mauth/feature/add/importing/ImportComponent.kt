@@ -3,7 +3,8 @@ package by.overpas.mauth.feature.add.importing
 import by.overpas.mauth.core.arch.componentSharing
 import by.overpas.mauth.core.arch.di.ComputationDispatcher
 import by.overpas.mauth.core.arch.instanceScope
-import by.overpas.mauth.core.camera.access.CameraAccessStore
+import by.overpas.mauth.core.camera.access.CameraAccessOutcome
+import by.overpas.mauth.core.camera.access.CameraAccessRequests
 import by.overpas.mauth.feature.add.importing.session.ImportSessionStore
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.essenty.backhandler.BackCallback
@@ -42,11 +43,7 @@ interface ImportComponent :
                 ImportSessionStore.State,
                 ImportSessionStore.Label,
                 >,
-            cameraAccessStore: Store<
-                CameraAccessStore.Intent,
-                CameraAccessStore.State,
-                CameraAccessStore.Label,
-                >,
+            cameraAccessRequests: CameraAccessRequests,
         ): ImportComponent
     }
 }
@@ -61,11 +58,7 @@ internal class DefaultImportComponent(
         ImportSessionStore.Label,
         >,
     @Assisted
-    private val cameraAccessStore: Store<
-        CameraAccessStore.Intent,
-        CameraAccessStore.State,
-        CameraAccessStore.Label,
-        >,
+    private val cameraAccessRequests: CameraAccessRequests,
     private val navigator: ImportNavigator,
     @ComputationDispatcher computationDispatcher: CoroutineDispatcher,
 ) : ImportComponent,
@@ -94,8 +87,8 @@ internal class DefaultImportComponent(
             sessionStore.labels
                 .onEach(::handleSessionLabel)
                 .launchIn(instanceScope)
-            cameraAccessStore.labels
-                .onEach(::handleCameraAccessLabel)
+            cameraAccessRequests.outcomes
+                .onEach(::handleCameraAccessOutcome)
                 .launchIn(instanceScope)
         }
     }
@@ -112,10 +105,10 @@ internal class DefaultImportComponent(
         }
     }
 
-    private fun handleCameraAccessLabel(label: CameraAccessStore.Label) {
-        when (label) {
-            is CameraAccessStore.Label.AccessGranted -> {
-                when (label.requestKey) {
+    private fun handleCameraAccessOutcome(outcome: CameraAccessOutcome) {
+        when (outcome) {
+            is CameraAccessOutcome.Granted -> {
+                when (outcome.requestKey) {
                     QR_SCAN_REQUEST_KEY -> navigator.navigateToScan()
 
                     TRANSFER_SCAN_REQUEST_KEY -> sessionStore.accept(
@@ -124,7 +117,7 @@ internal class DefaultImportComponent(
                 }
             }
 
-            CameraAccessStore.Label.NavigateToAddManually -> {
+            CameraAccessOutcome.EnterManually -> {
                 navigator.navigateToAddManually()
             }
         }
@@ -143,7 +136,7 @@ internal class DefaultImportComponent(
     }
 
     override fun onScanQrClick() {
-        cameraAccessStore.accept(CameraAccessStore.Intent.OnScanClick(QR_SCAN_REQUEST_KEY))
+        cameraAccessRequests.request(QR_SCAN_REQUEST_KEY)
     }
 
     override fun onEnterManuallyClick() {
@@ -151,7 +144,7 @@ internal class DefaultImportComponent(
     }
 
     override fun onScanTransferCodesClick() {
-        cameraAccessStore.accept(CameraAccessStore.Intent.OnScanClick(TRANSFER_SCAN_REQUEST_KEY))
+        cameraAccessRequests.request(TRANSFER_SCAN_REQUEST_KEY)
     }
 
     override fun onTickClick(key: Int) {
@@ -176,11 +169,7 @@ internal class DefaultImportComponent(
                 ImportSessionStore.State,
                 ImportSessionStore.Label,
                 >,
-            cameraAccessStore: Store<
-                CameraAccessStore.Intent,
-                CameraAccessStore.State,
-                CameraAccessStore.Label,
-                >,
+            cameraAccessRequests: CameraAccessRequests,
         ): DefaultImportComponent
     }
 }

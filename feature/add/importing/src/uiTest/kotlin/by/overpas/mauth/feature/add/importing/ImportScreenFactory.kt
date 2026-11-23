@@ -15,11 +15,13 @@ class ImportScreenFactory(private val graph: ImportGraph) {
         val cameraAccessStore = componentContext.instanceKeeper.getStore {
             graph.cameraAccessStoreFactory.create(autoInit = true)
         }
+        val cameraAccessRequests =
+            graph.cameraAccessRequestsFactory.create(store = cameraAccessStore)
         return ImportScreen(
             component = graph.componentFactory.create(
                 componentContext = componentContext,
                 sessionStore = sessionStore,
-                cameraAccessStore = cameraAccessStore,
+                cameraAccessRequests = cameraAccessRequests,
             ),
             scanner = graph.scannerFactory.create(
                 componentContext = componentContext.childContext(key = "scanner"),

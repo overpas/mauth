@@ -5,7 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import by.overpas.mauth.feature.accounts.add.AccountsAddComponent
+import by.overpas.mauth.feature.accounts.AccountsAddComponent
 import by.overpas.mauth.feature.accounts.ui.AddAccountMenu
 import by.overpas.mauth.feature.accounts.ui.AddAccountMenuActions
 import by.overpas.mauth.feature.accounts.ui.NoAccountsState
