@@ -82,7 +82,7 @@ class RunConfigurationTests(unittest.TestCase):
 
         self.assertEqual(tested, set(_configurations()))
 
-    def test_ios_app_starts(self):
+    def test_iphone_app_starts(self):
         booted_before = _booted_simulators()
 
         def running():
@@ -95,7 +95,7 @@ class RunConfigurationTests(unittest.TestCase):
                     subprocess.run(["xcrun", "simctl", "shutdown", udid], capture_output=True)
 
         self.addCleanup(stop)
-        self._assert_starts("iosApp", running)
+        self._assert_starts("iphoneApp", running)
 
     def _assert_starts(self, name, running):
         configuration = _configurations()[name]
