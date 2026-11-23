@@ -26,9 +26,9 @@ interface RootComponent {
 
         class Accounts(
             val component: AccountsComponent,
-            val add: AccountsAddComponent,
-            val image: AccountsImageComponent,
-            val cameraAccess: CameraAccessComponent,
+            val accountsAddComponent: AccountsAddComponent,
+            val accountsImageComponent: AccountsImageComponent,
+            val cameraAccessComponent: CameraAccessComponent,
         ) : Child
 
         class AddManual(val component: AddManualComponent) : Child
@@ -37,8 +37,8 @@ interface RootComponent {
 
         class Import(
             val component: ImportComponent,
-            val scanner: ImportScannerComponent,
-            val cameraAccess: CameraAccessComponent,
+            val importScannerComponent: ImportScannerComponent,
+            val cameraAccessComponent: CameraAccessComponent,
         ) : Child
 
         class Export(val component: ExportComponent) : Child

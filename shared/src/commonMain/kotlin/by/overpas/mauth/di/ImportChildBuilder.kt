@@ -32,11 +32,11 @@ internal class ImportChildBuilder(private val dependencies: ImportAppDependencie
                 sessionStore = sessionStore,
                 cameraAccessStore = cameraAccessStore,
             ),
-            scanner = graph.scannerFactory.create(
+            importScannerComponent = graph.scannerFactory.create(
                 componentContext = componentContext.childContext(key = "scanner"),
                 sessionStore = sessionStore,
             ),
-            cameraAccess = graph.cameraAccessFactory.create(
+            cameraAccessComponent = graph.cameraAccessFactory.create(
                 componentContext = componentContext.childContext(key = "cameraAccess"),
                 store = cameraAccessStore,
             ),

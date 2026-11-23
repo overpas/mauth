@@ -1,31 +1,25 @@
 package by.overpas.mauth.core.platform.di
 
 import by.overpas.mauth.core.platform.state.FileStateSaver
-import by.overpas.mauth.core.platform.state.SavedStateFileSerializer
 import by.overpas.mauth.core.platform.state.StateSaver
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
+import dev.zacsweers.metro.Binds
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import kotlinx.serialization.json.Json
-import java.io.File
 
 @BindingContainer
-internal object JvmPlatformProviders {
+internal abstract class JvmPlatformProviders {
 
-    @Provides
-    @SingleIn(AppScope::class)
-    fun json(): Json =
-        Json
+    @Binds
+    internal abstract val FileStateSaver.bind: StateSaver
 
-    @Provides
-    @SingleIn(AppScope::class)
-    fun stateSaver(
-        savedStateFile: File,
-        savedStateFileSerializer: SavedStateFileSerializer,
-    ): StateSaver =
-        FileStateSaver(
-            file = savedStateFile,
-            savedStateFileSerializer = savedStateFileSerializer,
-        )
+    companion object {
+
+        @Provides
+        @SingleIn(AppScope::class)
+        fun json(): Json =
+            Json
+    }
 }

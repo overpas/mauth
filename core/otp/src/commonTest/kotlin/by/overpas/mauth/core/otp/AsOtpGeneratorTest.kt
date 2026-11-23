@@ -5,11 +5,11 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.time.Duration.Companion.seconds
 
-internal class AsCommonTest {
+internal class AsOtpGeneratorTest {
 
     @Test
     fun `a matching config reaches the typed generator`() {
-        val sut = OtpGenerator<HotpConfig> { config -> "code-${config.counter}" }.asCommon()
+        val sut = OtpGenerator<HotpConfig> { config -> "code-${config.counter}" }.asOtpGenerator()
         val config = HotpConfig(
             hashingAlgorithm = HashingAlgorithm.SHA256,
             digits = 8,
@@ -24,7 +24,7 @@ internal class AsCommonTest {
 
     @Test
     fun `a config of another type fails`() {
-        val sut = OtpGenerator<HotpConfig> { "11111111" }.asCommon()
+        val sut = OtpGenerator<HotpConfig> { "11111111" }.asOtpGenerator()
         val config = TotpConfig(
             hashingAlgorithm = HashingAlgorithm.SHA512,
             digits = 6,

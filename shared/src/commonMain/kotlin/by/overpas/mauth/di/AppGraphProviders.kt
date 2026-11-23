@@ -12,12 +12,12 @@ import by.overpas.mauth.feature.add.scan.di.ScanAppDependencies
 import by.overpas.mauth.feature.add.scan.di.ScanGraph
 import by.overpas.mauth.feature.export.di.ExportAppDependencies
 import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Binds
 import dev.zacsweers.metro.ClassKey
 import dev.zacsweers.metro.IntoMap
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import dev.zacsweers.metro.createGraphFactory
-import kotlin.reflect.KClass
 
 internal interface AppGraphProviders :
     RootDependencies,
@@ -26,6 +26,9 @@ internal interface AppGraphProviders :
     ScanAppDependencies,
     ImportAppDependencies,
     ExportAppDependencies {
+
+    @Binds
+    val DefaultRootChildFactory.bind: RootChildFactory<DefaultRootComponent.Config>
 
     @Provides
     @IntoMap
@@ -81,15 +84,6 @@ internal interface AppGraphProviders :
     @SingleIn(AppScope::class)
     fun exportChildBuilder(): RootChildBuilder =
         ExportChildBuilder(dependencies = this)
-
-    @Provides
-    @SingleIn(AppScope::class)
-    fun rootChildFactory(
-        childBuilders: Map<KClass<*>, RootChildBuilder>,
-    ): RootChildFactory<DefaultRootComponent.Config> =
-        DefaultRootChildFactory(
-            childBuilders = childBuilders,
-        )
 
     @Provides
     @SingleIn(AppScope::class)

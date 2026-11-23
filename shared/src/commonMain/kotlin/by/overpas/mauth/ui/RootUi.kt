@@ -41,25 +41,31 @@ fun RootUi(
                 AccountsUi(
                     component = child.component,
                     emptyState = { emptyStateModifier ->
-                        AccountsEmptyUi(component = child.add, modifier = emptyStateModifier)
+                        AccountsEmptyUi(
+                            component = child.accountsAddComponent,
+                            modifier = emptyStateModifier,
+                        )
                     },
                     addMenu = { isVisible, isExtended, addMenuModifier ->
                         AccountsAddMenuUi(
-                            component = child.add,
+                            component = child.accountsAddComponent,
                             isVisible = isVisible,
                             isExtended = isExtended,
                             modifier = addMenuModifier,
                         )
                     },
                     status = { statusModifier ->
-                        AccountsImageStatusUi(component = child.image, modifier = statusModifier)
+                        AccountsImageStatusUi(
+                            component = child.accountsImageComponent,
+                            modifier = statusModifier,
+                        )
                     },
                     sheets = {
                         AccountsImageUi(
-                            component = child.image,
+                            component = child.accountsImageComponent,
                             rememberImagePicker = rememberImagePicker,
                         )
-                        AccountsCameraAccessUi(component = child.cameraAccess)
+                        AccountsCameraAccessUi(component = child.cameraAccessComponent)
                     },
                     modifier = Modifier.fillMaxSize(),
                 )
@@ -83,11 +89,14 @@ fun RootUi(
                 ImportUi(
                     component = child.component,
                     scanner = { scannerModifier ->
-                        ImportScannerUi(component = child.scanner, modifier = scannerModifier)
+                        ImportScannerUi(
+                            component = child.importScannerComponent,
+                            modifier = scannerModifier,
+                        )
                     },
                     sheets = {
-                        ImportCameraAccessUi(component = child.cameraAccess)
-                        ImportMissingCodesUi(component = child.scanner)
+                        ImportCameraAccessUi(component = child.cameraAccessComponent)
+                        ImportMissingCodesUi(component = child.importScannerComponent)
                     },
                     modifier = Modifier.fillMaxSize(),
                 )

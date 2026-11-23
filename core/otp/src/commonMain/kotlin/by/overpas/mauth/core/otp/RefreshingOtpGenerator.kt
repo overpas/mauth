@@ -1,5 +1,8 @@
 package by.overpas.mauth.core.otp
 
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.filterNotNull
@@ -18,6 +21,8 @@ fun interface RefreshingOtpGenerator {
     fun generate(config: OtpConfig): Flow<GeneratedOtp>
 }
 
+@Inject
+@SingleIn(AppScope::class)
 internal class PeriodicRefreshingOtpGenerator(
     private val otpGenerator: CommonOtpGenerator,
     private val currentTimeProvider: () -> Instant,

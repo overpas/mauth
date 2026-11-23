@@ -21,9 +21,9 @@ internal class FakeDefaultRootChildFactory(
 
             is Config.Accounts -> RootComponent.Child.Accounts(
                 component = accountsComponent,
-                add = FakeAccountsAddComponent(),
-                image = FakeAccountsImageComponent(),
-                cameraAccess = FakeCameraAccessComponent(),
+                accountsAddComponent = FakeAccountsAddComponent(),
+                accountsImageComponent = FakeAccountsImageComponent(),
+                cameraAccessComponent = FakeCameraAccessComponent(),
             )
 
             is Config.Scan -> RootComponent.Child.Scan(
@@ -32,8 +32,8 @@ internal class FakeDefaultRootChildFactory(
 
             is Config.Import -> RootComponent.Child.Import(
                 component = FakeImportComponent(navigator = rootGraphProviders.importNavigator),
-                scanner = FakeImportScannerComponent(),
-                cameraAccess = FakeCameraAccessComponent(),
+                importScannerComponent = FakeImportScannerComponent(),
+                cameraAccessComponent = FakeCameraAccessComponent(),
             )
 
             is Config.Export -> RootComponent.Child.Export(

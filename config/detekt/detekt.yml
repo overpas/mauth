@@ -72,6 +72,11 @@ intellij-android-kotlin:
     excludes: ['**/test/**', '**/androidTest/**', '**/e2eTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/uiTest/**', '**/ui-test/**']
 
 overpas-architecture:
+  HardcodedUrl:
+    active: true
+    excludes: ['**/test/**', '**/androidTest/**', '**/e2eTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/uiTest/**', '**/ui-test/**', '**/*.gradle.kts']
+    allowedPackageSegments: ['di']
+    allowedUrlPrefixes: ['http://schemas.android.com/', 'http://www.w3.org/']
   NonInjectedDependency:
     active: true
     providerAnnotations: ['Provides', 'Binds']
@@ -79,6 +84,15 @@ overpas-architecture:
     active: true
     testClassLimit: 600
     testSourcePatterns: ['**/src/*Test/**', '**/src/test/**', '**/ui-test/**', '**/core/test/**']
+  StoreTypeLeak:
+    active: true
+    excludes: ['**/test/**', '**/androidTest/**', '**/e2eTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/uiTest/**', '**/ui-test/**', '**/di/**', '**/AccountsAddComponent.kt', '**/AccountsImageComponent.kt', '**/ImportComponent.kt']
+    storeSuffix: 'Store'
+    storeTypes: ['Intent', 'Action', 'Message', 'State', 'Label']
+    allowedSubpackages: ['handlers']
+    componentTypes: ['Intent', 'State', 'Label']
+    uiPackage: 'ui'
+    uiTypes: ['State', 'Label']
 
 overpas-compose:
   AnimatedContentTargetIgnored:
@@ -161,6 +175,10 @@ overpas-gradle:
     testLibraries: ['androidx.compose.ui.test', 'androidx.espresso', 'androidx.test', 'compose.ui.test', 'junit', 'kotlin.test', 'kotlinx.coroutines.test', 'robolectric', 'ultron']
 
 overpas-style:
+  ConversionNameMismatch:
+    active: true
+    ignoredSuffixes: ['OrNull', 'OrThrow', 'OrDefault', 'OrElse', 'OrEmpty']
+    ignoredReceiverTypes: ['String', 'Boolean', 'Byte', 'Short', 'Int', 'Long', 'Float', 'Double', 'Char']
   ExpressionBodyOnNewLine:
     active: true
   FileStructure:
@@ -184,6 +202,8 @@ overpas-style:
     active: true
     ignoredWords: ['And', 'At', 'By', 'For', 'From', 'In', 'Of', 'On', 'Or', 'To', 'With']
     excludes: ['**/test/**', '**/androidTest/**', '**/e2eTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/uiTest/**', '**/ui-test/**']
+  RepeatedLazyValue:
+    active: true
   SetupWithoutApply:
     active: true
     minUseCount: 2

@@ -6,6 +6,7 @@ import by.overpas.mauth.core.platform.JvmSecureClipboard
 import by.overpas.mauth.core.platform.SecureClipboard
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
+import dev.zacsweers.metro.Binds
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
@@ -13,15 +14,16 @@ import java.awt.Toolkit
 
 @BindingContainer
 @ContributesTo(AppScope::class)
-object JvmServiceProviders {
+abstract class JvmServiceProviders {
 
-    @Provides
-    @SingleIn(AppScope::class)
-    internal fun secureClipboard(): SecureClipboard =
-        JvmSecureClipboard { Toolkit.getDefaultToolkit().systemClipboard }
+    @Binds
+    internal abstract val JvmCameraAccess.bind: CameraAccess
 
-    @Provides
-    @SingleIn(AppScope::class)
-    internal fun cameraAccess(): CameraAccess =
-        JvmCameraAccess()
+    companion object {
+
+        @Provides
+        @SingleIn(AppScope::class)
+        internal fun secureClipboard(): SecureClipboard =
+            JvmSecureClipboard { Toolkit.getDefaultToolkit().systemClipboard }
+    }
 }

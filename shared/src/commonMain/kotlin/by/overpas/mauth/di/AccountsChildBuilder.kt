@@ -34,17 +34,17 @@ internal class AccountsChildBuilder(private val dependencies: AccountsAppDepende
                 componentContext = componentContext,
                 notificationStore = notificationStore,
             ),
-            add = graph.addFactory.create(
+            accountsAddComponent = graph.addFactory.create(
                 componentContext = componentContext.childContext(key = "add"),
                 cameraAccessStore = cameraAccessStore,
                 imageStore = imageStore,
             ),
-            image = graph.imageFactory.create(
+            accountsImageComponent = graph.imageFactory.create(
                 componentContext = componentContext.childContext(key = "image"),
                 store = imageStore,
                 notificationStore = notificationStore,
             ),
-            cameraAccess = graph.cameraAccessFactory.create(
+            cameraAccessComponent = graph.cameraAccessFactory.create(
                 componentContext = componentContext.childContext(key = "cameraAccess"),
                 store = cameraAccessStore,
             ),

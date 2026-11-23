@@ -1,18 +1,24 @@
 package by.overpas.mauth.core.db.di
 
 import app.cash.sqldelight.db.SqlDriver
+import by.overpas.mauth.core.arch.di.IoDispatcher
 import by.overpas.mauth.core.db.DriverFactory
 import by.overpas.mauth.core.db.OtpEntriesDatabase
 import by.overpas.mauth.core.db.OtpEntriesQueries
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
+@Inject
+@SingleIn(AppScope::class)
 internal class OtpEntriesQueriesProvider(
     private val driverFactory: DriverFactory,
-    private val ioDispatcher: CoroutineDispatcher,
+    @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) {
 
     private val mutex = Mutex()
