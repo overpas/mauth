@@ -35,8 +35,16 @@ internal class SyncAttempt(
                 }
 
                 is SyncScenario.DeviceUpdate -> {
-                    otpSyncDb.apply(scenario.result.changes)
-                    Result.success(AttemptOutcome.Synced)
+                    val isApplied = otpSyncDb.apply(
+                        base = scenario.result.base,
+                        changes = scenario.result.changes,
+                    )
+                    val outcome = if (isApplied || isFinal) {
+                        AttemptOutcome.Synced
+                    } else {
+                        AttemptOutcome.Conflict
+                    }
+                    Result.success(outcome)
                 }
 
                 is SyncScenario.Upload -> {
@@ -52,11 +60,13 @@ internal class SyncAttempt(
     ): Result<AttemptOutcome> =
         driveBackupRepository.save(file, result.merged).flatMap { uploaded ->
             driveBackupRepository.version(uploaded).map { current ->
-                if (current.version != uploaded.version && !isFinal) {
-                    AttemptOutcome.Conflict
-                } else {
-                    otpSyncDb.apply(result.changes)
-                    AttemptOutcome.Synced
+                when {
+                    current.version != uploaded.version && !isFinal -> AttemptOutcome.Conflict
+
+                    otpSyncDb.apply(base = result.base, changes = result.changes) || isFinal ->
+                        AttemptOutcome.Synced
+
+                    else -> AttemptOutcome.Conflict
                 }
             }
         }

@@ -3,6 +3,7 @@ package by.overpas.mauth.core.sync.run
 import by.overpas.mauth.core.kotlinx.result.flatMap
 import by.overpas.mauth.core.sync.activation.SyncSwitch
 import by.overpas.mauth.core.sync.status.SyncStatusStore
+import by.overpas.mauth.core.work.BackgroundWork
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
@@ -12,6 +13,8 @@ import kotlin.time.Instant
 
 private const val MAX_ATTEMPTS = 3
 
+internal const val SYNC_WORK_ID = "by.overpas.mauth.sync"
+
 @Inject
 @SingleIn(AppScope::class)
 internal class SyncRun(
@@ -20,9 +23,14 @@ internal class SyncRun(
     private val syncStatusStore: SyncStatusStore,
     private val syncSwitch: SyncSwitch,
     private val currentTime: () -> Instant,
-) : SyncRunner {
+) : BackgroundWork {
 
     private val mutex = Mutex()
+
+    override val id: String = SYNC_WORK_ID
+
+    override suspend fun isEnabled(): Boolean =
+        syncSwitch.isOn()
 
     override suspend fun run(): Result<Unit> =
         mutex.withLock {

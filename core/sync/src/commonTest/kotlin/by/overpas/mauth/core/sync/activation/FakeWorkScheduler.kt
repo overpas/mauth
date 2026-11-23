@@ -12,6 +12,9 @@ internal class FakeWorkScheduler : WorkScheduler {
     override suspend fun start(lifecycle: Lifecycle) =
         Unit
 
+    override suspend fun runNow(id: String): Result<Unit> =
+        Result.success(Unit)
+
     override fun schedulePeriodic(id: String) {
         scheduled += id
     }

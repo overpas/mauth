@@ -18,7 +18,9 @@ internal class JvmSettingsFactory(private val savedStateFile: File) {
             file.inputStream().use(properties::load)
         }
         return PropertiesSettings(properties) { modified ->
-            file.outputStream().use { modified.store(it, null) }
+            synchronized(modified) {
+                file.outputStream().use { modified.store(it, null) }
+            }
         }
     }
 }

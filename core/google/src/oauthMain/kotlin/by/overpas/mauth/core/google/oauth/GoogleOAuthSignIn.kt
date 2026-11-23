@@ -65,7 +65,7 @@ internal class GoogleOAuthSignIn(
                         Result.success(
                             token,
                         )
-                    } ?: noAccess()
+                    } ?: Result.failure(GoogleException.NoAccess())
                 }
                 .flatMap { token ->
                     googleTokenApi
@@ -73,9 +73,6 @@ internal class GoogleOAuthSignIn(
                         .onSuccess { mutex.withLock { remember(token) } }
                 }
         }
-
-    override suspend fun finish(accessToken: String): Result<String> =
-        noAccess()
 
     override suspend fun accessToken(): Result<String> =
         mutex.withLock {
@@ -94,7 +91,11 @@ internal class GoogleOAuthSignIn(
 
     private suspend fun refresh(): Result<String> {
         val refreshToken = refreshTokenStore.read().getOrNull()
-        val result = if (refreshToken == null) noAccess() else googleTokenApi.refresh(refreshToken)
+        val result = if (refreshToken == null) {
+            Result.failure(GoogleException.NoAccess())
+        } else {
+            googleTokenApi.refresh(refreshToken)
+        }
         return result
             .onFailure { failure ->
                 if (failure is GoogleException.NoAccess) {
@@ -124,10 +125,7 @@ internal class GoogleOAuthSignIn(
                 code,
             )
         } else {
-            noAccess()
+            Result.failure(GoogleException.NoAccess())
         }
     }
-
-    private fun <T> noAccess(): Result<T> =
-        Result.failure(GoogleException.NoAccess())
 }

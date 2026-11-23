@@ -2,8 +2,8 @@ package by.overpas.mauth.core.google.oauth
 
 import by.overpas.mauth.core.google.FakeNetworkClient
 import by.overpas.mauth.core.google.GoogleException
-import by.overpas.mauth.core.google.GoogleUserInfoApi
 import by.overpas.mauth.core.google.GoogleUserInfoUrls
+import by.overpas.mauth.core.google.NetworkGoogleUserInfoApi
 import by.overpas.mauth.core.google.TestJsonCodec
 import by.overpas.mauth.core.network.NetworkException
 import by.overpas.mauth.core.network.NetworkResponse
@@ -59,7 +59,7 @@ internal class GoogleOAuthSignInTest {
                     jsonCodec = TestJsonCodec(),
                     oAuthClient = OAuthClient(id = "client", secret = null),
                     googleOAuthUrls = googleOAuthUrls,
-                    googleUserInfoApi = GoogleUserInfoApi(
+                    googleUserInfoApi = NetworkGoogleUserInfoApi(
                         networkClient = network,
                         jsonCodec = TestJsonCodec(),
                         googleUserInfoUrls = googleUserInfoUrls,
@@ -117,7 +117,7 @@ internal class GoogleOAuthSignInTest {
                     jsonCodec = TestJsonCodec(),
                     oAuthClient = OAuthClient(id = "client", secret = "secret"),
                     googleOAuthUrls = googleOAuthUrls,
-                    googleUserInfoApi = GoogleUserInfoApi(
+                    googleUserInfoApi = NetworkGoogleUserInfoApi(
                         networkClient = network,
                         jsonCodec = TestJsonCodec(),
                         googleUserInfoUrls = googleUserInfoUrls,
@@ -173,7 +173,7 @@ internal class GoogleOAuthSignInTest {
                     jsonCodec = TestJsonCodec(),
                     oAuthClient = OAuthClient(id = "client", secret = null),
                     googleOAuthUrls = googleOAuthUrls,
-                    googleUserInfoApi = GoogleUserInfoApi(
+                    googleUserInfoApi = NetworkGoogleUserInfoApi(
                         networkClient = network,
                         jsonCodec = TestJsonCodec(),
                         googleUserInfoUrls = googleUserInfoUrls,
@@ -210,7 +210,7 @@ internal class GoogleOAuthSignInTest {
                     jsonCodec = TestJsonCodec(),
                     oAuthClient = OAuthClient(id = "client", secret = null),
                     googleOAuthUrls = googleOAuthUrls,
-                    googleUserInfoApi = GoogleUserInfoApi(
+                    googleUserInfoApi = NetworkGoogleUserInfoApi(
                         networkClient = network,
                         jsonCodec = TestJsonCodec(),
                         googleUserInfoUrls = googleUserInfoUrls,
@@ -240,7 +240,7 @@ internal class GoogleOAuthSignInTest {
                     jsonCodec = TestJsonCodec(),
                     oAuthClient = OAuthClient(id = "", secret = null),
                     googleOAuthUrls = googleOAuthUrls,
-                    googleUserInfoApi = GoogleUserInfoApi(
+                    googleUserInfoApi = NetworkGoogleUserInfoApi(
                         networkClient = FakeNetworkClient(),
                         jsonCodec = TestJsonCodec(),
                         googleUserInfoUrls = googleUserInfoUrls,
@@ -271,7 +271,7 @@ internal class GoogleOAuthSignInTest {
                     jsonCodec = TestJsonCodec(),
                     oAuthClient = OAuthClient(id = "client", secret = null),
                     googleOAuthUrls = googleOAuthUrls,
-                    googleUserInfoApi = GoogleUserInfoApi(
+                    googleUserInfoApi = NetworkGoogleUserInfoApi(
                         networkClient = FakeNetworkClient(),
                         jsonCodec = TestJsonCodec(),
                         googleUserInfoUrls = googleUserInfoUrls,
@@ -301,7 +301,7 @@ internal class GoogleOAuthSignInTest {
                     jsonCodec = TestJsonCodec(),
                     oAuthClient = OAuthClient(id = "client", secret = null),
                     googleOAuthUrls = googleOAuthUrls,
-                    googleUserInfoApi = GoogleUserInfoApi(
+                    googleUserInfoApi = NetworkGoogleUserInfoApi(
                         networkClient = FakeNetworkClient(),
                         jsonCodec = TestJsonCodec(),
                         googleUserInfoUrls = googleUserInfoUrls,
@@ -331,7 +331,7 @@ internal class GoogleOAuthSignInTest {
                     jsonCodec = TestJsonCodec(),
                     oAuthClient = OAuthClient(id = "client", secret = null),
                     googleOAuthUrls = googleOAuthUrls,
-                    googleUserInfoApi = GoogleUserInfoApi(
+                    googleUserInfoApi = NetworkGoogleUserInfoApi(
                         networkClient = FakeNetworkClient(),
                         jsonCodec = TestJsonCodec(),
                         googleUserInfoUrls = googleUserInfoUrls,
@@ -363,7 +363,7 @@ internal class GoogleOAuthSignInTest {
                     jsonCodec = TestJsonCodec(),
                     oAuthClient = OAuthClient(id = "client", secret = null),
                     googleOAuthUrls = googleOAuthUrls,
-                    googleUserInfoApi = GoogleUserInfoApi(
+                    googleUserInfoApi = NetworkGoogleUserInfoApi(
                         networkClient = network,
                         jsonCodec = TestJsonCodec(),
                         googleUserInfoUrls = googleUserInfoUrls,
@@ -397,7 +397,7 @@ internal class GoogleOAuthSignInTest {
                     jsonCodec = TestJsonCodec(),
                     oAuthClient = OAuthClient(id = "client", secret = null),
                     googleOAuthUrls = googleOAuthUrls,
-                    googleUserInfoApi = GoogleUserInfoApi(
+                    googleUserInfoApi = NetworkGoogleUserInfoApi(
                         networkClient = network,
                         jsonCodec = TestJsonCodec(),
                         googleUserInfoUrls = googleUserInfoUrls,
@@ -431,7 +431,7 @@ internal class GoogleOAuthSignInTest {
                     jsonCodec = TestJsonCodec(),
                     oAuthClient = OAuthClient(id = "client", secret = null),
                     googleOAuthUrls = googleOAuthUrls,
-                    googleUserInfoApi = GoogleUserInfoApi(
+                    googleUserInfoApi = NetworkGoogleUserInfoApi(
                         networkClient = network,
                         jsonCodec = TestJsonCodec(),
                         googleUserInfoUrls = googleUserInfoUrls,
@@ -468,7 +468,7 @@ internal class GoogleOAuthSignInTest {
                     jsonCodec = TestJsonCodec(),
                     oAuthClient = OAuthClient(id = "client", secret = null),
                     googleOAuthUrls = googleOAuthUrls,
-                    googleUserInfoApi = GoogleUserInfoApi(
+                    googleUserInfoApi = NetworkGoogleUserInfoApi(
                         networkClient = network,
                         jsonCodec = TestJsonCodec(),
                         googleUserInfoUrls = googleUserInfoUrls,
@@ -508,7 +508,7 @@ internal class GoogleOAuthSignInTest {
                     jsonCodec = TestJsonCodec(),
                     oAuthClient = OAuthClient(id = "client", secret = null),
                     googleOAuthUrls = googleOAuthUrls,
-                    googleUserInfoApi = GoogleUserInfoApi(
+                    googleUserInfoApi = NetworkGoogleUserInfoApi(
                         networkClient = network,
                         jsonCodec = TestJsonCodec(),
                         googleUserInfoUrls = googleUserInfoUrls,
@@ -544,7 +544,7 @@ internal class GoogleOAuthSignInTest {
                     jsonCodec = TestJsonCodec(),
                     oAuthClient = OAuthClient(id = "client", secret = null),
                     googleOAuthUrls = googleOAuthUrls,
-                    googleUserInfoApi = GoogleUserInfoApi(
+                    googleUserInfoApi = NetworkGoogleUserInfoApi(
                         networkClient = network,
                         jsonCodec = TestJsonCodec(),
                         googleUserInfoUrls = googleUserInfoUrls,
@@ -577,7 +577,7 @@ internal class GoogleOAuthSignInTest {
                     jsonCodec = TestJsonCodec(),
                     oAuthClient = OAuthClient(id = "client", secret = null),
                     googleOAuthUrls = googleOAuthUrls,
-                    googleUserInfoApi = GoogleUserInfoApi(
+                    googleUserInfoApi = NetworkGoogleUserInfoApi(
                         networkClient = network,
                         jsonCodec = TestJsonCodec(),
                         googleUserInfoUrls = googleUserInfoUrls,
@@ -606,7 +606,7 @@ internal class GoogleOAuthSignInTest {
                     jsonCodec = TestJsonCodec(),
                     oAuthClient = OAuthClient(id = "client", secret = null),
                     googleOAuthUrls = googleOAuthUrls,
-                    googleUserInfoApi = GoogleUserInfoApi(
+                    googleUserInfoApi = NetworkGoogleUserInfoApi(
                         networkClient = FakeNetworkClient(),
                         jsonCodec = TestJsonCodec(),
                         googleUserInfoUrls = googleUserInfoUrls,
@@ -634,7 +634,7 @@ internal class GoogleOAuthSignInTest {
                     jsonCodec = TestJsonCodec(),
                     oAuthClient = OAuthClient(id = "client", secret = null),
                     googleOAuthUrls = googleOAuthUrls,
-                    googleUserInfoApi = GoogleUserInfoApi(
+                    googleUserInfoApi = NetworkGoogleUserInfoApi(
                         networkClient = FakeNetworkClient(),
                         jsonCodec = TestJsonCodec(),
                         googleUserInfoUrls = googleUserInfoUrls,

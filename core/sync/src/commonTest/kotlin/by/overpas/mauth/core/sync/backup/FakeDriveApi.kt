@@ -4,7 +4,7 @@ import by.overpas.mauth.core.google.DriveApi
 import by.overpas.mauth.core.google.DriveFile
 
 internal class FakeDriveApi(
-    finds: List<Result<DriveFile?>> = emptyList(),
+    finds: List<Result<List<DriveFile>>> = emptyList(),
     downloads: List<Result<String>> = emptyList(),
     saves: List<Result<DriveFile>> = emptyList(),
     versions: List<Result<DriveFile>> = emptyList(),
@@ -22,8 +22,8 @@ internal class FakeDriveApi(
     var downloadCount = 0
         private set
 
-    override suspend fun find(name: String): Result<DriveFile?> =
-        findQueue.removeFirstOrNull() ?: Result.success(stored?.first)
+    override suspend fun find(name: String): Result<List<DriveFile>> =
+        findQueue.removeFirstOrNull() ?: Result.success(listOfNotNull(stored?.first))
 
     override suspend fun download(id: String): Result<String> {
         downloadCount++

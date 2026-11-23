@@ -29,6 +29,7 @@ internal class SyncMerge {
                 .mapValues { (_, times) -> times.max() },
         )
         return MergeResult(
+            base = local,
             merged = merged,
             changes = diffChanges(
                 local = SyncSnapshot(entries = adoption.entries, removals = local.removals),

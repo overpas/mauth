@@ -6,6 +6,7 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
@@ -17,11 +18,13 @@ internal class IosWorkScheduler(
     @MainDispatcher private val mainDispatcher: CoroutineDispatcher,
     private val iosBackgroundTasks: IosBackgroundTasks,
     private val backgroundWorks: Set<BackgroundWork>,
+    private val workRequests: WorkRequests,
 ) : WorkScheduler {
 
     override suspend fun start(lifecycle: Lifecycle) {
         val application = UIApplication.sharedApplication
         coroutineScope {
+            launch { workRequests.serve { job -> job.keepRunningInBackground(application) } }
             backgroundWorks.forEach { work ->
                 iosBackgroundTasks.register(work.id) { task ->
                     val job = launch {
@@ -41,13 +44,13 @@ internal class IosWorkScheduler(
                         .filter { work -> work.isEnabled() }
                         .forEach { work -> work.run() }
                 }
-                val identifier = application.beginBackgroundTaskWithExpirationHandler {
-                    job.cancel()
-                }
-                job.invokeOnCompletion { application.endBackgroundTask(identifier) }
+                job.keepRunningInBackground(application)
             }
         }
     }
+
+    override suspend fun runNow(id: String): Result<Unit> =
+        workRequests.run(id)
 
     override fun schedulePeriodic(id: String) {
         iosBackgroundTasks.schedulePeriodic(id)
@@ -65,4 +68,9 @@ internal class IosWorkScheduler(
                 iosBackgroundTasks.cancel(work.id)
             }
         }
+}
+
+private fun Job.keepRunningInBackground(application: UIApplication) {
+    val identifier = application.beginBackgroundTaskWithExpirationHandler { cancel() }
+    invokeOnCompletion { application.endBackgroundTask(identifier) }
 }

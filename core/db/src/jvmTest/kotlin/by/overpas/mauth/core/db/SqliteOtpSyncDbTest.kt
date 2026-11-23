@@ -99,7 +99,8 @@ class SqliteOtpSyncDbTest {
             otpDb.insert(local)
 
             sut.apply(
-                SyncChanges(
+                base = sut.snapshot(),
+                changes = SyncChanges(
                     upsert = listOf(SyncEntry(changed, 7L), SyncEntry(added, 9L)),
                     deleteIds = emptyList(),
                     removals = emptyList(),
@@ -130,7 +131,8 @@ class SqliteOtpSyncDbTest {
             otpDb.insert(local)
 
             sut.apply(
-                SyncChanges(
+                base = sut.snapshot(),
+                changes = SyncChanges(
                     upsert = listOf(SyncEntry(local.copy(name = "changed", usageCount = 0L), 7L)),
                     deleteIds = emptyList(),
                     removals = emptyList(),
@@ -161,7 +163,8 @@ class SqliteOtpSyncDbTest {
             otpDb.insert(local)
 
             sut.apply(
-                SyncChanges(
+                base = sut.snapshot(),
+                changes = SyncChanges(
                     upsert = listOf(SyncEntry(local.copy(id = "new"), 7L)),
                     deleteIds = emptyList(),
                     removals = emptyList(),
@@ -194,7 +197,8 @@ class SqliteOtpSyncDbTest {
             otpDb.insert(entry)
 
             sut.apply(
-                SyncChanges(
+                base = sut.snapshot(),
+                changes = SyncChanges(
                     upsert = emptyList(),
                     deleteIds = listOf("gone"),
                     removals = listOf(SyncRemoval("gone", 11L)),
@@ -228,8 +232,45 @@ class SqliteOtpSyncDbTest {
             otpDb.delete("back")
 
             sut.apply(
-                SyncChanges(
+                base = sut.snapshot(),
+                changes = SyncChanges(
                     upsert = listOf(SyncEntry(entry, 20L)),
+                    deleteIds = emptyList(),
+                    removals = emptyList(),
+                    renames = emptyMap(),
+                ),
+            )
+            val actual = sut.snapshot()
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `apply writes nothing when an entry is removed after the snapshot`() =
+        runTest(testDispatcher) {
+            val entry = OtpInfo(
+                id = "removed",
+                config = TotpConfig(
+                    hashingAlgorithm = HashingAlgorithm.SHA1,
+                    digits = 6,
+                    secret = Secret(byteArrayOf(1)),
+                    period = 30.seconds,
+                ),
+                name = "name",
+                issuer = "issuer",
+            )
+            val expected = SyncSnapshot(
+                entries = emptyList(),
+                removals = listOf(SyncRemoval("removed", 1_000L)),
+            )
+            otpDb.insert(entry)
+            val base = sut.snapshot()
+            otpDb.delete("removed")
+
+            sut.apply(
+                base = base,
+                changes = SyncChanges(
+                    upsert = listOf(SyncEntry(entry.copy(name = "changed"), 20L)),
                     deleteIds = emptyList(),
                     removals = emptyList(),
                     renames = emptyMap(),

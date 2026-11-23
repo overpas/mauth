@@ -4,14 +4,23 @@ import by.overpas.mauth.core.db.OtpSyncDb
 import by.overpas.mauth.core.db.SyncChanges
 import by.overpas.mauth.core.db.SyncSnapshot
 
-internal class FakeOtpSyncDb(private val current: SyncSnapshot) : OtpSyncDb {
+internal class FakeOtpSyncDb(
+    private val snapshot: SyncSnapshot,
+    private val isUnchanged: Boolean = true,
+) : OtpSyncDb {
 
     val applied = mutableListOf<SyncChanges>()
 
     override suspend fun snapshot(): SyncSnapshot =
-        current
+        snapshot
 
-    override suspend fun apply(changes: SyncChanges) {
-        applied.add(changes)
+    override suspend fun apply(
+        base: SyncSnapshot,
+        changes: SyncChanges,
+    ): Boolean {
+        if (isUnchanged) {
+            applied.add(changes)
+        }
+        return isUnchanged
     }
 }

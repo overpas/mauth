@@ -71,7 +71,7 @@ internal class GoogleTokenApi(
             )
             .fold(
                 onSuccess = { response -> jsonCodec.decode<TokenResponse>(response.body) },
-                onFailure = { failure -> Result.failure(failure.toTokenException()) },
+                onFailure = { failure -> Result.failure(failure.mapTokenFailure()) },
             )
     }
 
@@ -86,7 +86,7 @@ internal class GoogleTokenApi(
         }
     }
 
-    private fun Throwable.toTokenException(): Throwable =
+    private fun Throwable.mapTokenFailure(): Throwable =
         if (this is NetworkException.Http && (status == BAD_REQUEST || status == UNAUTHORIZED)) {
             GoogleException.NoAccess()
         } else {

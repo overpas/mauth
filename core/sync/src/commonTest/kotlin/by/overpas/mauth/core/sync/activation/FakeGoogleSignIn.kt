@@ -13,9 +13,6 @@ internal class FakeGoogleSignIn : GoogleSignIn {
     override suspend fun begin(loginHint: String?): Result<String> =
         Result.failure(GoogleException.NoAccess())
 
-    override suspend fun finish(accessToken: String): Result<String> =
-        Result.failure(GoogleException.NoAccess())
-
     override suspend fun accessToken(): Result<String> =
         Result.failure(GoogleException.NoAccess())
 

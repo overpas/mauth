@@ -29,15 +29,15 @@ internal class NetworkDriveApi(
     private val driveUrls: DriveUrls,
 ) : DriveApi {
 
-    override suspend fun find(name: String): Result<DriveFile?> {
+    override suspend fun find(name: String): Result<List<DriveFile>> {
         val query = "name = '$name'".percentEncode()
-        val url = "${driveUrls.files}?spaces=$APP_DATA_FOLDER&q=$query&fields=files(id,version)"
+        val url = "${driveUrls.files}?spaces=$APP_DATA_FOLDER&q=$query" +
+            "&orderBy=createdTime&fields=files(id,version)"
         return send(NetworkRequest(NetworkMethod.GET, url))
             .mapCatching { response ->
                 jsonCodec.decode<DriveFileList>(response.body).getOrThrow()
                     .files
-                    .firstOrNull()
-                    ?.let { DriveFile(id = it.id, version = it.version) }
+                    .map { DriveFile(id = it.id, version = it.version) }
             }
     }
 

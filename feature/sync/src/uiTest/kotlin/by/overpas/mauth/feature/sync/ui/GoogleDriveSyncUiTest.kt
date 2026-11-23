@@ -248,7 +248,7 @@ class GoogleDriveSyncUiTest : ComposeUiTestBase() {
                 setContent(screen)
 
                 lifecycle.pause()
-                syncStatusStore.current = SyncStatus(lastSync = now, error = null)
+                syncStatusStore.syncStatus = SyncStatus(lastSync = now, error = null)
                 lifecycle.resume()
 
                 assertStatusEquals(

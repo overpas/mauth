@@ -26,6 +26,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
@@ -63,7 +64,7 @@ internal class SyncRunTest {
     fun `no backup and never synced creates the backup with the accounts of the device`() =
         runTest {
             val drive = FakeDriveApi(
-                finds = listOf(Result.success(null)),
+                finds = listOf(Result.success(emptyList())),
                 saves = listOf(Result.success(file)),
                 versions = listOf(Result.success(file)),
             )
@@ -106,7 +107,7 @@ internal class SyncRunTest {
         runTest {
             val gate = CompletableDeferred<Unit>()
             val drive = FakeDriveApi(
-                finds = listOf(Result.success(null)),
+                finds = listOf(Result.success(emptyList())),
                 saves = listOf(Result.success(file)),
                 versions = listOf(Result.success(file)),
             )
@@ -120,8 +121,11 @@ internal class SyncRunTest {
                             return snapshot
                         }
 
-                        override suspend fun apply(changes: SyncChanges) =
-                            Unit
+                        override suspend fun apply(
+                            base: SyncSnapshot,
+                            changes: SyncChanges,
+                        ) =
+                            true
                     },
                     driveBackupRepository = DefaultDriveBackupRepository(
                         driveApi = drive,
@@ -155,7 +159,7 @@ internal class SyncRunTest {
     fun `an empty device makes an empty backup`() =
         runTest {
             val drive = FakeDriveApi(
-                finds = listOf(Result.success(null)),
+                finds = listOf(Result.success(emptyList())),
                 saves = listOf(Result.success(file)),
                 versions = listOf(Result.success(file)),
             )
@@ -200,7 +204,7 @@ internal class SyncRunTest {
                 syncAttempt = SyncAttempt(
                     otpSyncDb = otpSyncDb,
                     driveBackupRepository = DefaultDriveBackupRepository(
-                        driveApi = FakeDriveApi(finds = listOf(Result.success(null))),
+                        driveApi = FakeDriveApi(finds = listOf(Result.success(emptyList()))),
                         driveBackupCodec = DriveBackupCodec(
                             jsonCodec = TestJsonCodec(),
                             driveBackupMapper = DriveBackupMapper(),
@@ -235,7 +239,7 @@ internal class SyncRunTest {
             val status = settingsSyncStatusStore()
             val otpSyncDb = FakeOtpSyncDb(snapshot)
             val drive = FakeDriveApi(
-                finds = listOf(Result.success(file)),
+                finds = listOf(Result.success(listOf(file))),
                 downloads = listOf(Result.success("""{"formatVersion":2,"accounts":[]}""")),
             )
             val sut = SyncRun(
@@ -343,7 +347,7 @@ internal class SyncRunTest {
         runTest {
             val status = settingsSyncStatusStore()
             val drive = FakeDriveApi(
-                finds = listOf(Result.success(file)),
+                finds = listOf(Result.success(listOf(file))),
                 downloads = listOf(Result.success(emptyBackup)),
                 saves = listOf(Result.failure(storageFull)),
             )
@@ -382,7 +386,7 @@ internal class SyncRunTest {
             val otpSyncDb = FakeOtpSyncDb(snapshot)
             val status = settingsSyncStatusStore()
             val drive = FakeDriveApi(
-                finds = listOf(Result.success(file)),
+                finds = listOf(Result.success(listOf(file))),
                 downloads = listOf(Result.success(remoteBackup)),
                 saves = listOf(Result.failure(noConnection)),
             )
@@ -421,7 +425,7 @@ internal class SyncRunTest {
             val otpSyncDb = FakeOtpSyncDb(snapshot)
             val status = settingsSyncStatusStore()
             val drive = FakeDriveApi(
-                finds = listOf(Result.success(file)),
+                finds = listOf(Result.success(listOf(file))),
                 downloads = listOf(Result.success(remoteBackup)),
                 saves = listOf(Result.success(saved)),
                 versions = listOf(Result.success(saved)),
@@ -464,7 +468,7 @@ internal class SyncRunTest {
             val otpSyncDb = FakeOtpSyncDb(SyncSnapshot(emptyList(), emptyList()))
             val status = settingsSyncStatusStore()
             val drive = FakeDriveApi(
-                finds = listOf(Result.success(file)),
+                finds = listOf(Result.success(listOf(file))),
                 downloads = listOf(Result.success(emptyBackup)),
             )
             val sut = SyncRun(
@@ -502,7 +506,7 @@ internal class SyncRunTest {
             val status = settingsSyncStatusStore()
             val newer = DriveFile(id = "file", version = "3")
             val drive = FakeDriveApi(
-                finds = listOf(Result.success(file), Result.success(newer)),
+                finds = listOf(Result.success(listOf(file)), Result.success(listOf(newer))),
                 downloads = listOf(Result.success(emptyBackup), Result.success(emptyBackup)),
                 saves = listOf(Result.success(saved), Result.success(saved)),
                 versions = listOf(Result.success(newer), Result.success(saved)),
@@ -542,7 +546,7 @@ internal class SyncRunTest {
             val status = settingsSyncStatusStore()
             val newer = DriveFile(id = "file", version = "9")
             val drive = FakeDriveApi(
-                finds = List(3) { Result.success(file) },
+                finds = List(3) { Result.success(listOf(file)) },
                 downloads = List(3) { Result.success(emptyBackup) },
                 saves = List(3) { Result.success(saved) },
                 versions = List(3) { Result.success(newer) },
@@ -574,6 +578,78 @@ internal class SyncRunTest {
             val actual = listOf(drive.downloadCount, status.read().lastSync)
 
             assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `a local change during the sync reads the copy again`() =
+        runTest {
+            val status = settingsSyncStatusStore()
+            val drive = FakeDriveApi(
+                finds = List(3) { Result.success(listOf(file)) },
+                downloads = List(3) { Result.success(remoteBackup) },
+            )
+            val sut = SyncRun(
+                syncAttempt = SyncAttempt(
+                    otpSyncDb = FakeOtpSyncDb(
+                        snapshot = SyncSnapshot(entries = emptyList(), removals = emptyList()),
+                        isUnchanged = false,
+                    ),
+                    driveBackupRepository = DefaultDriveBackupRepository(
+                        driveApi = drive,
+                        driveBackupCodec = DriveBackupCodec(
+                            jsonCodec = TestJsonCodec(),
+                            driveBackupMapper = DriveBackupMapper(),
+                        ),
+                    ),
+                    syncScenarioPlanner = SyncScenarioPlanner(SyncMerge()),
+                    syncStatusStore = status,
+                ),
+                syncFailureHandler = SyncFailureHandler(
+                    syncStatusStore = status,
+                    syncSwitch = FakeSyncSwitch(isTurnedOn = true),
+                ),
+                syncStatusStore = status,
+                syncSwitch = FakeSyncSwitch(isTurnedOn = true),
+                currentTime = { now },
+            )
+            val expected = 3
+
+            sut.run()
+            val actual = drive.downloadCount
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `the run is enabled while sync is on`() =
+        runTest {
+            val status = settingsSyncStatusStore()
+            val syncSwitch = FakeSyncSwitch(isTurnedOn = true)
+            val sut = SyncRun(
+                syncAttempt = SyncAttempt(
+                    otpSyncDb = FakeOtpSyncDb(snapshot),
+                    driveBackupRepository = DefaultDriveBackupRepository(
+                        driveApi = FakeDriveApi(),
+                        driveBackupCodec = DriveBackupCodec(
+                            jsonCodec = TestJsonCodec(),
+                            driveBackupMapper = DriveBackupMapper(),
+                        ),
+                    ),
+                    syncScenarioPlanner = SyncScenarioPlanner(SyncMerge()),
+                    syncStatusStore = status,
+                ),
+                syncFailureHandler = SyncFailureHandler(
+                    syncStatusStore = status,
+                    syncSwitch = syncSwitch,
+                ),
+                syncStatusStore = status,
+                syncSwitch = syncSwitch,
+                currentTime = { now },
+            )
+
+            val isEnabled = sut.isEnabled()
+
+            assertTrue(isEnabled)
         }
 
     @Test

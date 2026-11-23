@@ -7,7 +7,10 @@ interface OtpSyncDb {
 
     suspend fun snapshot(): SyncSnapshot
 
-    suspend fun apply(changes: SyncChanges)
+    suspend fun apply(
+        base: SyncSnapshot,
+        changes: SyncChanges,
+    ): Boolean
 }
 
 internal class SqliteOtpSyncDb(
@@ -19,59 +22,71 @@ internal class SqliteOtpSyncDb(
     override suspend fun snapshot(): SyncSnapshot =
         withContext(ioDispatcher) {
             val queries = otpEntriesQueries()
+            queries.transactionWithResult { queries.readSnapshot() }
+        }
+
+    override suspend fun apply(
+        base: SyncSnapshot,
+        changes: SyncChanges,
+    ): Boolean =
+        withContext(ioDispatcher) {
+            val queries = otpEntriesQueries()
             queries.transactionWithResult {
-                SyncSnapshot(
-                    entries = queries.getAllOtpEntries().executeAsList().mapNotNull { entry ->
-                        otpEntryMapper.map(entry)?.let { info -> SyncEntry(info, entry.updatedAt) }
-                    },
-                    removals = queries.getAllRemovedOtpEntries().executeAsList().map { removed ->
-                        SyncRemoval(removed.id, removed.removedAt)
-                    },
-                )
+                val current = queries.readSnapshot()
+                val isUnchanged = current.removals.toSet() == base.removals.toSet() &&
+                    current.entries.associate { entry -> entry.info.id to entry.updatedAt } ==
+                    base.entries.associate { entry -> entry.info.id to entry.updatedAt }
+                if (isUnchanged) {
+                    queries.write(changes)
+                }
+                isUnchanged
             }
         }
 
-    override suspend fun apply(changes: SyncChanges) {
-        withContext(ioDispatcher) {
-            val queries = otpEntriesQueries()
-            queries.transaction {
-                changes.renames.forEach { (oldId, newId) -> queries.renameOtpEntry(newId, oldId) }
-                changes.deleteIds.forEach { id -> queries.deleteOtpEntryById(id) }
-                changes.upsert.forEach { synced ->
-                    with(otpEntryMapper.map(synced.info)) {
-                        queries.insertOtpEntryIfMissing(
-                            id = id,
-                            otpType = otpType,
-                            name = name,
-                            issuer = issuer,
-                            note = note,
-                            secret = secret,
-                            digits = digits,
-                            hashingAlgorithm = hashingAlgorithm,
-                            counter = counter,
-                            period = period,
-                            updatedAt = synced.updatedAt,
-                        )
-                        queries.updateOtpEntry(
-                            otpType = otpType,
-                            name = name,
-                            issuer = issuer,
-                            note = note,
-                            secret = secret,
-                            digits = digits,
-                            hashingAlgorithm = hashingAlgorithm,
-                            counter = counter,
-                            period = period,
-                            id = id,
-                        )
-                        queries.setOtpEntryUpdatedAt(synced.updatedAt, id)
-                        queries.forgetRemovedOtpEntry(id)
-                    }
-                }
-                changes.removals.forEach { removal ->
-                    queries.recordRemovedOtpEntry(removal.id, removal.removedAt)
-                }
+    private fun OtpEntriesQueries.readSnapshot(): SyncSnapshot =
+        SyncSnapshot(
+            entries = getAllOtpEntries().executeAsList().mapNotNull { entry ->
+                otpEntryMapper.map(entry)?.let { info -> SyncEntry(info, entry.updatedAt) }
+            },
+            removals = getAllRemovedOtpEntries().executeAsList().map { removed ->
+                SyncRemoval(removed.id, removed.removedAt)
+            },
+        )
+
+    private fun OtpEntriesQueries.write(changes: SyncChanges) {
+        changes.renames.forEach { (oldId, newId) -> renameOtpEntry(newId, oldId) }
+        changes.deleteIds.forEach { id -> deleteOtpEntryById(id) }
+        changes.upsert.forEach { synced ->
+            with(otpEntryMapper.map(synced.info)) {
+                insertOtpEntryIfMissing(
+                    id = id,
+                    otpType = otpType,
+                    name = name,
+                    issuer = issuer,
+                    note = note,
+                    secret = secret,
+                    digits = digits,
+                    hashingAlgorithm = hashingAlgorithm,
+                    counter = counter,
+                    period = period,
+                    updatedAt = synced.updatedAt,
+                )
+                updateOtpEntry(
+                    otpType = otpType,
+                    name = name,
+                    issuer = issuer,
+                    note = note,
+                    secret = secret,
+                    digits = digits,
+                    hashingAlgorithm = hashingAlgorithm,
+                    counter = counter,
+                    period = period,
+                    id = id,
+                )
+                setOtpEntryUpdatedAt(synced.updatedAt, id)
+                forgetRemovedOtpEntry(id)
             }
         }
+        changes.removals.forEach { removal -> recordRemovedOtpEntry(removal.id, removal.removedAt) }
     }
 }

@@ -15,8 +15,8 @@ main thread.
 ## Decision
 
 The work module defines a background work (an id, a check whether it is enabled and a run) and a
-work scheduler with three calls: start with the Essenty app `Lifecycle`, schedule a work id
-periodically and cancel a work id. Modules contribute works to the app graph as a set.
+work scheduler with four calls: start with the Essenty app `Lifecycle`, run a work id now and wait
+for its result, schedule a work id periodically and cancel a work id. Modules contribute works to the app graph as a set.
 
 - The switch schedules the sync work periodically when it turns on and cancels it when it turns
   off. A run that
@@ -36,9 +36,13 @@ periodically and cancel a work id. Modules contribute works to the app graph as 
     thread before launch ends. Scheduling requests a refresh task one day later; each refresh
     task requests the next one. The background run uses a background task.
   - Desktop: start runs the enabled works once; scheduling and cancelling do nothing.
+- Start also serves the requests to run a work now, on all platforms in the scope of the entry
+  point. A caller waits for the result, but a cancelled caller does not cancel the run. On iOS the
+  run uses a background task.
 
-The sync work is enabled while a Google account is saved. The sync screen runs the first sync after
-turn-on itself and then reads the account and the status again. The screen reads them when it
+The sync work is enabled while a Google account is saved. After turn-on the sync screen asks the
+scheduler to run the sync now, waits for the result and then reads the account and the status
+again. When the user leaves the screen first, the sync goes on. The screen reads them when it
 resumes and after each of its own actions. No store exposes a flow.
 
 ## Alternatives
@@ -48,7 +52,9 @@ resumes and after each of its own actions. No store exposes a flow.
   writer.
 - The scheduler reads the enabled state only at start and at each stop: the daily run then waits
   for the next background event after a turn-on or a turn-off.
-- The scheduler runs the first sync: the screen must observe the status to show its result.
+- The sync screen runs the first sync in its own scope: leaving the screen cancels the sync.
+- The run now request is a one-time WorkManager work on Android: it survives the end of the
+  process, but the screen cannot wait for its result.
 - A platform observer per scheduler (process lifecycle, notification center): each scheduler then
   owns a scope, and the three schedulers share no code for the background event.
 

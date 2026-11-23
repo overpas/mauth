@@ -15,7 +15,8 @@ internal class DefaultDriveBackupRepository(
 ) : SyncDriveBackupRepository {
 
     override suspend fun find(): Result<DriveBackup?> =
-        driveApi.find(FILE_NAME).flatMap { file ->
+        driveApi.find(FILE_NAME).flatMap { files ->
+            val file = files.firstOrNull()
             if (file == null) {
                 Result.success(null)
             } else {
@@ -42,7 +43,9 @@ internal class DefaultDriveBackupRepository(
         driveApi.version(file.id)
 
     override suspend fun delete(): Result<Unit> =
-        driveApi.find(FILE_NAME).flatMap { file ->
-            if (file == null) Result.success(Unit) else driveApi.delete(file.id)
+        driveApi.find(FILE_NAME).flatMap { files ->
+            files.fold(Result.success(Unit)) { result, file ->
+                result.flatMap { driveApi.delete(file.id) }
+            }
         }
 }

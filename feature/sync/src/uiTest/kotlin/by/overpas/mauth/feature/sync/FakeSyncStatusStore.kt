@@ -5,21 +5,21 @@ import by.overpas.mauth.core.sync.status.SyncStatus
 import by.overpas.mauth.core.sync.status.SyncStatusStore
 import kotlin.time.Instant
 
-class FakeSyncStatusStore(var current: SyncStatus = SyncStatus(lastSync = null, error = null)) :
+class FakeSyncStatusStore(var syncStatus: SyncStatus = SyncStatus(lastSync = null, error = null)) :
     SyncStatusStore {
 
     override suspend fun read(): SyncStatus =
-        current
+        syncStatus
 
     override suspend fun recordSuccess(time: Instant) {
-        current = SyncStatus(lastSync = time, error = null)
+        syncStatus = SyncStatus(lastSync = time, error = null)
     }
 
     override suspend fun recordError(error: SyncError) {
-        current = current.copy(error = error)
+        syncStatus = syncStatus.copy(error = error)
     }
 
     override suspend fun clear() {
-        current = SyncStatus(lastSync = null, error = null)
+        syncStatus = SyncStatus(lastSync = null, error = null)
     }
 }

@@ -9,15 +9,8 @@ class FakeGoogleSignIn(
 
     val hints = mutableListOf<String?>()
 
-    val finishedTokens = mutableListOf<String>()
-
     override suspend fun begin(loginHint: String?): Result<String> {
         hints.add(loginHint)
-        return outcome
-    }
-
-    override suspend fun finish(accessToken: String): Result<String> {
-        finishedTokens.add(accessToken)
         return outcome
     }
 

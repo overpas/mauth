@@ -2,7 +2,7 @@ package by.overpas.mauth.feature.sync.toggle.handlers
 
 import by.overpas.mauth.core.arch.mvi.IntentHandler
 import by.overpas.mauth.core.arch.mvi.SafeCoroutineExecutorScope
-import by.overpas.mauth.core.google.GoogleSignIn
+import by.overpas.mauth.core.google.GoogleUserInfoApi
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Action
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Intent
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Label
@@ -12,7 +12,7 @@ import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.launch
 
 @Inject
-internal class OnSignInResultHandler(private val signIn: GoogleSignIn) :
+internal class OnSignInResultHandler(private val googleUserInfoApi: GoogleUserInfoApi) :
     IntentHandler<State, Message, Action, Label, Intent.OnSignInResult> {
 
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
@@ -21,7 +21,7 @@ internal class OnSignInResultHandler(private val signIn: GoogleSignIn) :
         dispatch(Message.SignInRequested(null))
         launch {
             val email = event.result.fold(
-                onSuccess = { token -> signIn.finish(token) },
+                onSuccess = { token -> googleUserInfoApi.emailOf(token) },
                 onFailure = { failure -> Result.failure(failure) },
             )
             safeForward(Action.CompleteSignIn(email))

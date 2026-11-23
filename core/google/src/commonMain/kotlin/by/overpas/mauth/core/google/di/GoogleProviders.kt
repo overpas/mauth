@@ -3,8 +3,10 @@ package by.overpas.mauth.core.google.di
 import by.overpas.mauth.core.google.DriveApi
 import by.overpas.mauth.core.google.DriveUrls
 import by.overpas.mauth.core.google.GoogleAccountStore
+import by.overpas.mauth.core.google.GoogleUserInfoApi
 import by.overpas.mauth.core.google.GoogleUserInfoUrls
 import by.overpas.mauth.core.google.NetworkDriveApi
+import by.overpas.mauth.core.google.NetworkGoogleUserInfoApi
 import by.overpas.mauth.core.google.SettingsGoogleAccountStore
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
@@ -35,4 +37,10 @@ object GoogleProviders {
     @Provides
     internal fun driveApi(networkDriveApi: NetworkDriveApi): DriveApi =
         networkDriveApi
+
+    @Provides
+    internal fun userInfoApi(
+        networkGoogleUserInfoApi: NetworkGoogleUserInfoApi,
+    ): GoogleUserInfoApi =
+        networkGoogleUserInfoApi
 }

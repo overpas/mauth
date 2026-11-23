@@ -6,7 +6,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 
-internal class GoogleUserInfoApiTest {
+internal class NetworkGoogleUserInfoApiTest {
 
     private val googleUserInfoUrls =
         GoogleUserInfoUrls(userInfo = "https://openidconnect.googleapis.com/v1/userinfo")
@@ -17,7 +17,7 @@ internal class GoogleUserInfoApiTest {
             val network = FakeNetworkClient(
                 listOf(Result.success(NetworkResponse(200, """{"email":"info@example.com"}"""))),
             )
-            val sut = GoogleUserInfoApi(
+            val sut = NetworkGoogleUserInfoApi(
                 networkClient = network,
                 jsonCodec = TestJsonCodec(),
                 googleUserInfoUrls = googleUserInfoUrls,
@@ -33,7 +33,7 @@ internal class GoogleUserInfoApiTest {
     @Test
     fun `user info without an email is no access`() =
         runTest {
-            val sut = GoogleUserInfoApi(
+            val sut = NetworkGoogleUserInfoApi(
                 networkClient = FakeNetworkClient(
                     listOf(Result.success(NetworkResponse(200, "{}"))),
                 ),

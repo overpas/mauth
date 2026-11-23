@@ -32,12 +32,15 @@ internal class NetworkDriveApiTest {
     private val noAccess = GoogleException.NoAccess()
 
     @Test
-    fun `find lists the app data folder by name`() =
+    fun `find lists the copies in the app data folder by name oldest first`() =
         runTest {
             val network = FakeNetworkClient(
                 listOf(
                     Result.success(
-                        NetworkResponse(200, """{"files":[{"id":"f1","version":"7"}]}"""),
+                        NetworkResponse(
+                            200,
+                            """{"files":[{"id":"f1","version":"7"},{"id":"f2","version":"1"}]}""",
+                        ),
                     ),
                 ),
             )
@@ -51,10 +54,11 @@ internal class NetworkDriveApiTest {
                 NetworkRequest(
                     method = NetworkMethod.GET,
                     url = "https://www.googleapis.com/drive/v3/files?spaces=appDataFolder" +
-                        "&q=name%20%3D%20%27mauth-sync.json%27&fields=files(id,version)",
+                        "&q=name%20%3D%20%27mauth-sync.json%27&orderBy=createdTime" +
+                        "&fields=files(id,version)",
                     headers = authorization,
                 ),
-            ) to DriveFile(id = "f1", version = "7")
+            ) to listOf(DriveFile(id = "f1", version = "7"), DriveFile(id = "f2", version = "1"))
 
             val file = sut.find("mauth-sync.json").getOrNull()
             val actual = network.requests.toList() to file
@@ -74,7 +78,7 @@ internal class NetworkDriveApiTest {
                 googleSignIn = googleSignIn,
                 driveUrls = driveUrls,
             )
-            val expected = Result.success<DriveFile?>(null)
+            val expected = Result.success(emptyList<DriveFile>())
 
             val actual = sut.find("mauth-sync.json")
 
