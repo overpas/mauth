@@ -22,7 +22,7 @@ actual fun rememberGoogleSignInRequest(onResult: (Result<String>) -> Unit): (Str
         currentOnResult(
             Identity.getAuthorizationClient(context)
                 .runCatching { getAuthorizationResultFromIntent(activityResult.data) }
-                .toAccessToken(),
+                .accessToken(),
         )
     }
     return { loginHint ->
@@ -34,7 +34,7 @@ actual fun rememberGoogleSignInRequest(onResult: (Result<String>) -> Unit): (Str
                 ?.takeIf { it.hasResolution() }
                 ?.pendingIntent
             if (pendingIntent == null) {
-                currentOnResult(authorization.toAccessToken())
+                currentOnResult(authorization.accessToken())
             } else {
                 launcher.launch(IntentSenderRequest.Builder(pendingIntent.intentSender).build())
             }

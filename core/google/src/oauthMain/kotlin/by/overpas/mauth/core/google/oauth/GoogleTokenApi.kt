@@ -3,7 +3,7 @@ package by.overpas.mauth.core.google.oauth
 import by.overpas.mauth.core.google.GoogleException
 import by.overpas.mauth.core.google.GoogleUserInfoApi
 import by.overpas.mauth.core.google.mapNetworkFailure
-import by.overpas.mauth.core.google.oauth.request.toFormBody
+import by.overpas.mauth.core.google.oauth.request.formEncoded
 import by.overpas.mauth.core.google.oauth.response.TokenResponse
 import by.overpas.mauth.core.google.response.EmailClaim
 import by.overpas.mauth.core.network.NetworkClient
@@ -66,7 +66,7 @@ internal class GoogleTokenApi(
                     method = NetworkMethod.POST,
                     url = googleOAuthUrls.token,
                     headers = mapOf("Content-Type" to FORM_TYPE),
-                    body = form.toFormBody(),
+                    body = form.formEncoded(),
                 ),
             )
             .fold(

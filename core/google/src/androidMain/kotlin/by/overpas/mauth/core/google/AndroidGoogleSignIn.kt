@@ -19,7 +19,7 @@ internal class AndroidGoogleSignIn(
         Identity.getAuthorizationClient(context)
             .authorize(authorizationRequest(googleAccountStore.email()))
             .await()
-            .toAccessToken()
+            .accessToken()
 
     override suspend fun clear() {
         googleAccountStore.email()?.let { email ->

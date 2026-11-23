@@ -1,8 +1,6 @@
 package by.overpas.mauth.core.google.oauth
 
-import by.overpas.mauth.core.google.oauth.request.toFormBody
-
-private const val SCOPES = "https://www.googleapis.com/auth/drive.appdata openid email"
+import by.overpas.mauth.core.google.oauth.request.formEncoded
 
 internal class AuthorizationSession(
     val verifier: String,
@@ -12,7 +10,7 @@ internal class AuthorizationSession(
 ) {
 
     fun url(
-        authorizeUrl: String,
+        googleOAuthUrls: GoogleOAuthUrls,
         clientId: String,
         redirectUri: String,
     ): String {
@@ -20,7 +18,7 @@ internal class AuthorizationSession(
             put("response_type", "code")
             put("client_id", clientId)
             put("redirect_uri", redirectUri)
-            put("scope", SCOPES)
+            put("scope", googleOAuthUrls.scopes)
             put("code_challenge", challenge)
             put("code_challenge_method", "S256")
             put("state", state)
@@ -28,7 +26,7 @@ internal class AuthorizationSession(
             put("prompt", "consent")
             loginHint?.let { put("login_hint", it) }
         }
-        return "$authorizeUrl?${parameters.toFormBody()}"
+        return "${googleOAuthUrls.authorize}?${parameters.formEncoded()}"
     }
 
     companion object {

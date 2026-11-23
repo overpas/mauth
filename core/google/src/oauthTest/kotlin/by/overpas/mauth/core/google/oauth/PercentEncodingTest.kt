@@ -1,6 +1,6 @@
 package by.overpas.mauth.core.google.oauth
 
-import by.overpas.mauth.core.google.oauth.request.toFormBody
+import by.overpas.mauth.core.google.oauth.request.formEncoded
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -31,7 +31,7 @@ internal class PercentEncodingTest {
         val sut = linkedMapOf("a" to "1 2", "b" to "&")
         val expected = "a=1%202&b=%26"
 
-        val actual = sut.toFormBody()
+        val actual = sut.formEncoded()
 
         assertEquals(expected, actual)
     }

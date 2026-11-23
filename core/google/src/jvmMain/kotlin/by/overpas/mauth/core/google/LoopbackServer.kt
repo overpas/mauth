@@ -27,7 +27,15 @@ internal class LoopbackServer {
         try {
             ServerSocket(0, LOOPBACK_BACKLOG, InetAddress.getLoopbackAddress()).use { server ->
                 server.soTimeout = WAIT_MILLIS
-                val redirectUri = "http://127.0.0.1:${server.localPort}"
+                val redirectUri = URI(
+                    "http",
+                    null,
+                    server.inetAddress.hostAddress,
+                    server.localPort,
+                    null,
+                    null,
+                    null,
+                ).toString()
                 Desktop.getDesktop().browse(URI(urlFor(redirectUri)))
                 server.accept().use { socket ->
                     val requestLine = socket.getInputStream().bufferedReader().readLine().orEmpty()

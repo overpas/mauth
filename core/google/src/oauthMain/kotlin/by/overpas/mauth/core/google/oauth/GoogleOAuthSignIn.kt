@@ -39,7 +39,7 @@ internal class GoogleOAuthSignIn(
             browserAuthorizer
                 .authorize { redirectUri ->
                     session.url(
-                        authorizeUrl = googleOAuthUrls.authorize,
+                        googleOAuthUrls = googleOAuthUrls,
                         clientId = oAuthClient.id,
                         redirectUri = redirectUri,
                     )

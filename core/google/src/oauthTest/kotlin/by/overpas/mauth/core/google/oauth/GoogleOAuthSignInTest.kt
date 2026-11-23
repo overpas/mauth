@@ -22,6 +22,7 @@ internal class GoogleOAuthSignInTest {
     private val googleOAuthUrls = GoogleOAuthUrls(
         authorize = "https://accounts.google.com/o/oauth2/v2/auth",
         token = "https://oauth2.googleapis.com/token",
+        scopes = "https://www.googleapis.com/auth/drive.appdata openid email",
     )
     private val base64Url = Base64.UrlSafe.withPadding(Base64.PaddingOption.ABSENT)
     private val idToken = "e30." +
