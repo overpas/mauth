@@ -30,6 +30,22 @@ internal class NetworkDriveApiTest {
         body = QUOTA_BODY,
     )
     private val forbidden = NetworkException.Http(status = 403, body = "insufficient")
+    private val rateLimit = NetworkException.Http(
+        status = 403,
+        body = """{"error":{"errors":[{"reason":"rateLimitExceeded"}]}}""",
+    )
+    private val userRateLimit = NetworkException.Http(
+        status = 403,
+        body = """{"error":{"errors":[{"reason":"userRateLimitExceeded"}]}}""",
+    )
+    private val dailyLimit = NetworkException.Http(
+        status = 403,
+        body = """{"error":{"errors":[{"reason":"dailyLimitExceeded"}]}}""",
+    )
+    private val itemCreationLimit = NetworkException.Http(
+        status = 403,
+        body = """{"error":{"errors":[{"reason":"activeItemCreationLimitExceeded"}]}}""",
+    )
     private val missing = NetworkException.Http(status = 404, body = "")
     private val unavailable = NetworkException.Http(status = 503, body = "")
     private val conflict = NetworkException.Http(status = 409, body = "")
@@ -328,6 +344,78 @@ internal class NetworkDriveApiTest {
             val actual = sut.update("f1", "x").exceptionOrNull()
 
             assertIs<GoogleException.NoAccess>(actual)
+        }
+
+    @Test
+    fun `an exceeded rate limit is an unknown failure`() =
+        runTest {
+            val network = FakeNetworkClient(
+                listOf(Result.failure(rateLimit)),
+            )
+            val sut = NetworkDriveApi(
+                networkClient = network,
+                jsonCodec = jsonCodec,
+                googleSession = googleSession,
+                driveUrls = driveUrls,
+            )
+
+            val actual = sut.update("f1", "x").exceptionOrNull()
+
+            assertIs<GoogleException.Unknown>(actual)
+        }
+
+    @Test
+    fun `an exceeded user rate limit is an unknown failure`() =
+        runTest {
+            val network = FakeNetworkClient(
+                listOf(Result.failure(userRateLimit)),
+            )
+            val sut = NetworkDriveApi(
+                networkClient = network,
+                jsonCodec = jsonCodec,
+                googleSession = googleSession,
+                driveUrls = driveUrls,
+            )
+
+            val actual = sut.update("f1", "x").exceptionOrNull()
+
+            assertIs<GoogleException.Unknown>(actual)
+        }
+
+    @Test
+    fun `an exceeded daily limit is an unknown failure`() =
+        runTest {
+            val network = FakeNetworkClient(
+                listOf(Result.failure(dailyLimit)),
+            )
+            val sut = NetworkDriveApi(
+                networkClient = network,
+                jsonCodec = jsonCodec,
+                googleSession = googleSession,
+                driveUrls = driveUrls,
+            )
+
+            val actual = sut.update("f1", "x").exceptionOrNull()
+
+            assertIs<GoogleException.Unknown>(actual)
+        }
+
+    @Test
+    fun `an exceeded item creation limit is an unknown failure`() =
+        runTest {
+            val network = FakeNetworkClient(
+                listOf(Result.failure(itemCreationLimit)),
+            )
+            val sut = NetworkDriveApi(
+                networkClient = network,
+                jsonCodec = jsonCodec,
+                googleSession = googleSession,
+                driveUrls = driveUrls,
+            )
+
+            val actual = sut.update("f1", "x").exceptionOrNull()
+
+            assertIs<GoogleException.Unknown>(actual)
         }
 
     @Test
