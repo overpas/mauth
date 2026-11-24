@@ -215,6 +215,31 @@ internal class DefaultOAuthSessionTest {
         }
 
     @Test
+    fun `a token that cannot be read is no access and is kept`() =
+        runTest {
+            val tokens = FakeRefreshTokenStore(
+                token = "r1",
+                readFailure = IllegalStateException("locked"),
+            )
+            val sut = DefaultOAuthSession(
+                googleTokenApi = GoogleTokenApi(
+                    networkClient = FakeNetworkClient(),
+                    jsonCodec = TestJsonCodec(),
+                    oAuthClientCredentials = OAuthClientCredentials(id = "client", secret = null),
+                    googleOAuthConfig = googleOAuthConfig,
+                ),
+                refreshTokenStore = tokens,
+                currentTime = { now },
+            )
+            val expected = true to "r1"
+
+            val failure = sut.accessToken().exceptionOrNull()
+            val actual = (failure is GoogleException.NoAccess) to tokens.token
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
     fun `the end of the session forgets the refresh token`() =
         runTest {
             val tokens = FakeRefreshTokenStore("r1")

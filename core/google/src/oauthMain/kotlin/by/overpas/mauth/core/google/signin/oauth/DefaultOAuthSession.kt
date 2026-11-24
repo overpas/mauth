@@ -50,14 +50,13 @@ internal class DefaultOAuthSession(
             Result.failure(GoogleException.NoAccess())
         } else {
             googleTokenApi.refresh(refreshToken)
-        }
-        return result
-            .onFailure { failure ->
-                if (failure is GoogleException.NoAccess) {
-                    refreshTokenStore.clear()
+                .onFailure { failure ->
+                    if (failure is GoogleException.NoAccess) {
+                        refreshTokenStore.clear()
+                    }
                 }
-            }
-            .map { token -> remember(token) }
+        }
+        return result.map { token -> remember(token) }
     }
 
     private suspend fun remember(token: TokenResponse): AccessToken {
