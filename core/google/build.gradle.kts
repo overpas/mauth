@@ -45,10 +45,7 @@ kotlin {
         }
         val oauthMain by creating {
             dependsOn(commonMain.get())
-            kotlin.srcDir(
-                tasks.named<GenerateGoogleClientConfig>("generateGoogleClientConfig")
-                    .flatMap { it.outputDirectory },
-            )
+            kotlin.srcDir(tasks.generateGoogleClientConfig.flatMap { it.outputDirectory })
 
             dependencies {
                 implementation(projects.core.system)
@@ -65,4 +62,8 @@ kotlin {
         iosTest.get().dependsOn(oauthTest)
         jvmTest.get().dependsOn(oauthTest)
     }
+}
+
+tasks.generateGoogleClientConfig {
+    packageName = "by.overpas.mauth.core.google.signin.oauth"
 }

@@ -11,7 +11,6 @@ tasks.register<GenerateGoogleClientConfig>(
     "generateGoogleClientConfig",
 ) {
     description = "Generates the Google client ids from local.properties"
-    packageName.set("by.overpas.mauth.core.google.signin.oauth")
     iosClientId.set(localProperties.map { it.getProperty("google.clientId.ios", "") })
     desktopClientId.set(localProperties.map { it.getProperty("google.clientId.desktop", "") })
     desktopClientSecret.set(
