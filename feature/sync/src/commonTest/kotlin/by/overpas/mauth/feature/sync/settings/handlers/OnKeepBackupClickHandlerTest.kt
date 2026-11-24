@@ -2,32 +2,42 @@ package by.overpas.mauth.feature.sync.settings.handlers
 
 import by.overpas.mauth.core.arch.mvi.TestSafeCoroutineExecutorScope
 import by.overpas.mauth.core.google.account.GoogleAccount
+import by.overpas.mauth.core.sync.overview.SyncOverview
+import by.overpas.mauth.core.sync.status.SyncStatus
 import by.overpas.mauth.feature.sync.FakeSync
-import by.overpas.mauth.feature.sync.settings.GoogleDriveSyncOverview
 import by.overpas.mauth.feature.sync.settings.SyncSettingsStore.Action
 import by.overpas.mauth.feature.sync.settings.SyncSettingsStore.Intent
 import by.overpas.mauth.feature.sync.settings.SyncSettingsStore.Label
 import by.overpas.mauth.feature.sync.settings.SyncSettingsStore.Message
 import by.overpas.mauth.feature.sync.settings.SyncSettingsStore.State
-import by.overpas.mauth.feature.sync.settings.googleDriveSyncOverviewLoader
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
+import kotlin.time.Instant
 
 class OnKeepBackupClickHandlerTest {
 
     private val testDispatcher = StandardTestDispatcher()
+    private val now = Instant.fromEpochSeconds(1_800_000_000L)
     private val sync = FakeSync(account = GoogleAccount("me@example.com"))
     private val scope = TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
-        stateFlow = MutableStateFlow(State(account = GoogleAccount("me@example.com"))),
+        stateFlow = MutableStateFlow(
+            State(
+                overview = SyncOverview(
+                    account = GoogleAccount("me@example.com"),
+                    status = SyncStatus(lastSync = null, error = null),
+                ),
+            ),
+        ),
         context = testDispatcher,
     )
     private val sut = OnKeepBackupClickHandler(
         syncSwitch = sync,
-        googleDriveSyncOverviewLoader = googleDriveSyncOverviewLoader(sync),
+        syncOverviewReader = sync,
+        currentTime = { now },
     )
 
     @Test
@@ -58,11 +68,11 @@ class OnKeepBackupClickHandlerTest {
     fun `the switch shows off`() =
         runTest(testDispatcher) {
             val expected = Message.OverviewLoaded(
-                GoogleDriveSyncOverview(
+                overview = SyncOverview(
                     account = null,
-                    lastSync = null,
-                    error = null,
+                    status = SyncStatus(lastSync = null, error = null),
                 ),
+                readAt = now,
             )
 
             with(scope) { sut.runWith(Intent.OnKeepBackupClick) }

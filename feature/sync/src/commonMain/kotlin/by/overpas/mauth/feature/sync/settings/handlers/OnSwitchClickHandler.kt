@@ -17,7 +17,7 @@ internal class OnSwitchClickHandler :
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Intent.OnSwitchClick,
     ) {
-        if (state.account == null) {
+        if (state.overview?.account == null) {
             forward(Action.StartSignIn(loginHint = null))
         } else {
             dispatch(Message.TurnOffStepChanged(TurnOffStep.ChooseBackupFate))

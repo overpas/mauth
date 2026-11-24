@@ -3,31 +3,35 @@ package by.overpas.mauth.feature.sync.settings.handlers
 import by.overpas.mauth.core.arch.mvi.TestSafeCoroutineExecutorScope
 import by.overpas.mauth.core.google.account.GoogleAccount
 import by.overpas.mauth.core.google.error.GoogleException
+import by.overpas.mauth.core.sync.overview.SyncOverview
+import by.overpas.mauth.core.sync.status.SyncStatus
 import by.overpas.mauth.feature.sync.FakeDriveBackupEraser
 import by.overpas.mauth.feature.sync.FakeSync
 import by.overpas.mauth.feature.sync.TurnOffStep
-import by.overpas.mauth.feature.sync.settings.GoogleDriveSyncOverview
 import by.overpas.mauth.feature.sync.settings.SyncSettingsStore.Action
 import by.overpas.mauth.feature.sync.settings.SyncSettingsStore.Intent
 import by.overpas.mauth.feature.sync.settings.SyncSettingsStore.Label
 import by.overpas.mauth.feature.sync.settings.SyncSettingsStore.Message
 import by.overpas.mauth.feature.sync.settings.SyncSettingsStore.State
-import by.overpas.mauth.feature.sync.settings.googleDriveSyncOverviewLoader
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.Instant
 
 class OnDeleteConfirmClickHandlerTest {
 
     private val testDispatcher = StandardTestDispatcher()
+    private val now = Instant.fromEpochSeconds(1_800_000_000L)
     private val sync = FakeSync(account = GoogleAccount("me@example.com"))
-    private val googleDriveSyncOverviewLoader = googleDriveSyncOverviewLoader(sync)
     private val scope = TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
         stateFlow = MutableStateFlow(
             State(
-                account = GoogleAccount("me@example.com"),
+                overview = SyncOverview(
+                    account = GoogleAccount("me@example.com"),
+                    status = SyncStatus(lastSync = null, error = null),
+                ),
                 turnOffStep = TurnOffStep.ConfirmDeletion,
             ),
         ),
@@ -41,7 +45,8 @@ class OnDeleteConfirmClickHandlerTest {
             val sut = OnDeleteConfirmClickHandler(
                 driveBackupEraser = driveBackupEraser,
                 syncSwitch = sync,
-                googleDriveSyncOverviewLoader = googleDriveSyncOverviewLoader,
+                syncOverviewReader = sync,
+                currentTime = { now },
             )
             val expected = 1 to 1
 
@@ -58,16 +63,17 @@ class OnDeleteConfirmClickHandlerTest {
             val sut = OnDeleteConfirmClickHandler(
                 driveBackupEraser = FakeDriveBackupEraser(),
                 syncSwitch = sync,
-                googleDriveSyncOverviewLoader = googleDriveSyncOverviewLoader,
+                syncOverviewReader = sync,
+                currentTime = { now },
             )
             val expected = listOf(
                 Message.DeletingChanged(isDeleting = true),
                 Message.OverviewLoaded(
-                    GoogleDriveSyncOverview(
+                    overview = SyncOverview(
                         account = null,
-                        lastSync = null,
-                        error = null,
+                        status = SyncStatus(lastSync = null, error = null),
                     ),
+                    readAt = now,
                 ),
                 Message.TurnOffStepChanged(null),
                 Message.DeletingChanged(isDeleting = false),
@@ -87,7 +93,8 @@ class OnDeleteConfirmClickHandlerTest {
             val sut = OnDeleteConfirmClickHandler(
                 driveBackupEraser = FakeDriveBackupEraser(Result.failure(failure)),
                 syncSwitch = sync,
-                googleDriveSyncOverviewLoader = googleDriveSyncOverviewLoader,
+                syncOverviewReader = sync,
+                currentTime = { now },
             )
             val expected = listOf(
                 Message.DeletingChanged(isDeleting = true),

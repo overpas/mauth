@@ -3,16 +3,14 @@ package by.overpas.mauth.feature.sync.settings.handlers
 import by.overpas.mauth.core.arch.mvi.TestSafeCoroutineExecutorScope
 import by.overpas.mauth.core.google.account.GoogleAccount
 import by.overpas.mauth.core.sync.error.SyncError
+import by.overpas.mauth.core.sync.overview.SyncOverview
 import by.overpas.mauth.core.sync.status.SyncStatus
 import by.overpas.mauth.feature.sync.FakeSync
-import by.overpas.mauth.feature.sync.LastSync
-import by.overpas.mauth.feature.sync.settings.GoogleDriveSyncOverview
 import by.overpas.mauth.feature.sync.settings.SyncSettingsStore.Action
 import by.overpas.mauth.feature.sync.settings.SyncSettingsStore.Intent
 import by.overpas.mauth.feature.sync.settings.SyncSettingsStore.Label
 import by.overpas.mauth.feature.sync.settings.SyncSettingsStore.Message
 import by.overpas.mauth.feature.sync.settings.SyncSettingsStore.State
-import by.overpas.mauth.feature.sync.settings.googleDriveSyncOverviewLoader
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -35,21 +33,19 @@ class OnResumeHandlerTest {
         runTest(testDispatcher) {
             val status = SyncStatus(lastSync = now - 5.minutes, error = SyncError.NoConnection)
             val sut = OnResumeHandler(
-                googleDriveSyncOverviewLoader(
-                    syncOverviewReader = FakeSync(
-                        account = GoogleAccount("me@example.com"),
-                        status = status,
-                    ),
-                    now = now,
+                syncOverviewReader = FakeSync(
+                    account = GoogleAccount("me@example.com"),
+                    status = status,
                 ),
+                currentTime = { now },
             )
             val expected = listOf(
                 Message.OverviewLoaded(
-                    GoogleDriveSyncOverview(
+                    overview = SyncOverview(
                         account = GoogleAccount("me@example.com"),
-                        lastSync = LastSync.Recent(time = now - 5.minutes, now = now),
-                        error = SyncError.NoConnection,
+                        status = status,
                     ),
+                    readAt = now,
                 ),
             )
 

@@ -2,6 +2,8 @@ package by.overpas.mauth.feature.sync.settings.handlers
 
 import by.overpas.mauth.core.arch.mvi.TestSafeCoroutineExecutorScope
 import by.overpas.mauth.core.google.account.GoogleAccount
+import by.overpas.mauth.core.sync.overview.SyncOverview
+import by.overpas.mauth.core.sync.status.SyncStatus
 import by.overpas.mauth.feature.sync.settings.SyncSettingsStore.Action
 import by.overpas.mauth.feature.sync.settings.SyncSettingsStore.Intent
 import by.overpas.mauth.feature.sync.settings.SyncSettingsStore.Label
@@ -17,7 +19,14 @@ class OnSignInAgainClickHandlerTest {
 
     private val testDispatcher = StandardTestDispatcher()
     private val scope = TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
-        stateFlow = MutableStateFlow(State(account = GoogleAccount("me@example.com"))),
+        stateFlow = MutableStateFlow(
+            State(
+                overview = SyncOverview(
+                    account = GoogleAccount("me@example.com"),
+                    status = SyncStatus(lastSync = null, error = null),
+                ),
+            ),
+        ),
         context = testDispatcher,
     )
 

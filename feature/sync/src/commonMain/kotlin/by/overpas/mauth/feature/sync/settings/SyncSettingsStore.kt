@@ -2,8 +2,7 @@ package by.overpas.mauth.feature.sync.settings
 
 import by.overpas.mauth.core.google.account.AccessToken
 import by.overpas.mauth.core.google.account.GoogleAccount
-import by.overpas.mauth.core.sync.error.SyncError
-import by.overpas.mauth.feature.sync.LastSync
+import by.overpas.mauth.core.sync.overview.SyncOverview
 import by.overpas.mauth.feature.sync.SignInRequest
 import by.overpas.mauth.feature.sync.TurnOffStep
 import by.overpas.mauth.feature.sync.di.GoogleDriveSyncScope
@@ -11,15 +10,15 @@ import com.arkivanov.mvikotlin.core.store.Store
 import com.arkivanov.mvikotlin.core.store.StoreFactory
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
+import kotlin.time.Instant
 
 internal object SyncSettingsStore {
 
     internal val reducer: State.(Message) -> State = { message ->
         when (message) {
             is Message.OverviewLoaded -> copy(
-                account = message.overview.account,
-                lastSync = message.overview.lastSync,
-                error = message.overview.error,
+                overview = message.overview,
+                readAt = message.readAt,
             )
 
             is Message.SignInFailureChanged -> copy(signInFailure = message.failure)
@@ -70,7 +69,10 @@ internal object SyncSettingsStore {
 
     internal sealed interface Message {
 
-        data class OverviewLoaded(val overview: GoogleDriveSyncOverview) : Message
+        data class OverviewLoaded(
+            val overview: SyncOverview,
+            val readAt: Instant,
+        ) : Message
 
         data class SignInFailureChanged(val failure: SignInFailure?) : Message
 
@@ -89,9 +91,8 @@ internal object SyncSettingsStore {
     }
 
     internal data class State(
-        val account: GoogleAccount? = null,
-        val lastSync: LastSync? = null,
-        val error: SyncError? = null,
+        val overview: SyncOverview? = null,
+        val readAt: Instant? = null,
         val signInFailure: SignInFailure? = null,
         val turnOffStep: TurnOffStep? = null,
         val isDeleting: Boolean = false,

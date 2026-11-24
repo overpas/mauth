@@ -3,17 +3,15 @@ package by.overpas.mauth.feature.sync.settings.handlers
 import by.overpas.mauth.core.arch.mvi.TestSafeCoroutineExecutorScope
 import by.overpas.mauth.core.google.account.GoogleAccount
 import by.overpas.mauth.core.google.error.GoogleException
+import by.overpas.mauth.core.sync.overview.SyncOverview
 import by.overpas.mauth.core.sync.status.SyncStatus
 import by.overpas.mauth.feature.sync.FakeSync
 import by.overpas.mauth.feature.sync.FakeSyncRequester
-import by.overpas.mauth.feature.sync.LastSync
-import by.overpas.mauth.feature.sync.settings.GoogleDriveSyncOverview
 import by.overpas.mauth.feature.sync.settings.SignInFailure
 import by.overpas.mauth.feature.sync.settings.SyncSettingsStore.Action
 import by.overpas.mauth.feature.sync.settings.SyncSettingsStore.Label
 import by.overpas.mauth.feature.sync.settings.SyncSettingsStore.Message
 import by.overpas.mauth.feature.sync.settings.SyncSettingsStore.State
-import by.overpas.mauth.feature.sync.settings.googleDriveSyncOverviewLoader
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -24,6 +22,7 @@ import kotlin.time.Instant
 class CompleteSignInHandlerTest {
 
     private val testDispatcher = StandardTestDispatcher()
+    private val now = Instant.fromEpochSeconds(1_800_000_000L)
     private val sync = FakeSync()
     private val scope = TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
         stateFlow = MutableStateFlow(State()),
@@ -37,7 +36,8 @@ class CompleteSignInHandlerTest {
             val sut = CompleteSignInHandler(
                 syncSwitch = sync,
                 syncRequester = FakeSyncRequester(),
-                googleDriveSyncOverviewLoader = googleDriveSyncOverviewLoader(sync),
+                syncOverviewReader = sync,
+                currentTime = { now },
             )
             val expected =
                 listOf(Message.SignInFailureChanged(SignInFailure.AccessNotGiven)) to null
@@ -56,7 +56,8 @@ class CompleteSignInHandlerTest {
             val sut = CompleteSignInHandler(
                 syncSwitch = sync,
                 syncRequester = FakeSyncRequester(),
-                googleDriveSyncOverviewLoader = googleDriveSyncOverviewLoader(sync),
+                syncOverviewReader = sync,
+                currentTime = { now },
             )
             val expected =
                 listOf(Message.SignInFailureChanged(SignInFailure.Unknown)) to null
@@ -77,7 +78,8 @@ class CompleteSignInHandlerTest {
                 syncRequester = FakeSyncRequester(
                     sync = { accountsAtSync += sync.read().account },
                 ),
-                googleDriveSyncOverviewLoader = googleDriveSyncOverviewLoader(sync),
+                syncOverviewReader = sync,
+                currentTime = { now },
             )
             val expected = listOf<GoogleAccount?>(GoogleAccount("me@example.com"))
 
@@ -97,7 +99,6 @@ class CompleteSignInHandlerTest {
     @Test
     fun `the switch is on before the first sync and its result is shown after it`() =
         runTest(testDispatcher) {
-            val now = Instant.fromEpochSeconds(1_800_000_000L)
             val sut = CompleteSignInHandler(
                 syncSwitch = sync,
                 syncRequester = FakeSyncRequester(
@@ -107,23 +108,24 @@ class CompleteSignInHandlerTest {
                         )
                     },
                 ),
-                googleDriveSyncOverviewLoader = googleDriveSyncOverviewLoader(sync, now),
+                syncOverviewReader = sync,
+                currentTime = { now },
             )
             val expected = listOf(
                 Message.SignInFailureChanged(null),
                 Message.OverviewLoaded(
-                    GoogleDriveSyncOverview(
+                    overview = SyncOverview(
                         account = GoogleAccount("me@example.com"),
-                        lastSync = null,
-                        error = null,
+                        status = SyncStatus(lastSync = null, error = null),
                     ),
+                    readAt = now,
                 ),
                 Message.OverviewLoaded(
-                    GoogleDriveSyncOverview(
+                    overview = SyncOverview(
                         account = GoogleAccount("me@example.com"),
-                        lastSync = LastSync.Recent(time = now, now = now),
-                        error = null,
+                        status = SyncStatus(lastSync = now, error = null),
                     ),
+                    readAt = now,
                 ),
             )
 

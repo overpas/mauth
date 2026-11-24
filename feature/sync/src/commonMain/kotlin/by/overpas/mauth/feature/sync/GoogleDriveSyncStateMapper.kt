@@ -5,11 +5,14 @@ import by.overpas.mauth.feature.sync.settings.SignInFailure
 import by.overpas.mauth.feature.sync.settings.SyncSettingsStore
 
 internal fun SyncSettingsStore.State.toGoogleDriveSyncState(): GoogleDriveSyncState {
+    val account = overview?.account
+    val status = overview?.status
+    val error = status?.error
     val isOn = account != null
     return GoogleDriveSyncState(
         isOn = isOn,
         email = account?.email,
-        lastSync = lastSync,
+        lastSync = readAt?.let { now -> status?.lastSync?.toLastSync(now) },
         notice = when {
             isOn -> null
             signInFailure == SignInFailure.AccessNotGiven -> SyncNotice.AccessNotGiven

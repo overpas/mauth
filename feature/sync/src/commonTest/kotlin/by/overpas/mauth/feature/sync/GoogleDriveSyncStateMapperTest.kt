@@ -2,13 +2,18 @@ package by.overpas.mauth.feature.sync
 
 import by.overpas.mauth.core.google.account.GoogleAccount
 import by.overpas.mauth.core.sync.error.SyncError
+import by.overpas.mauth.core.sync.overview.SyncOverview
+import by.overpas.mauth.core.sync.status.SyncStatus
 import by.overpas.mauth.feature.sync.settings.SignInFailure
 import by.overpas.mauth.feature.sync.settings.SyncSettingsStore
-import kotlinx.datetime.LocalTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
 
 class GoogleDriveSyncStateMapperTest {
+
+    private val now = Instant.fromEpochSeconds(1_800_000_000L)
 
     @Test
     fun `no account is off with no problem`() {
@@ -43,7 +48,10 @@ class GoogleDriveSyncStateMapperTest {
     @Test
     fun `a deleted backup is off with the notice`() {
         val sut = SyncSettingsStore.State(
-            error = SyncError.BackupDeleted,
+            overview = SyncOverview(
+                account = null,
+                status = SyncStatus(lastSync = null, error = SyncError.BackupDeleted),
+            ),
         )
         val expected = GoogleDriveSyncState(notice = SyncNotice.BackupDeleted)
 
@@ -55,13 +63,16 @@ class GoogleDriveSyncStateMapperTest {
     @Test
     fun `an account is on with its last sync`() {
         val sut = SyncSettingsStore.State(
-            account = GoogleAccount("me@example.com"),
-            lastSync = LastSync.Today(LocalTime(hour = 13, minute = 5)),
+            overview = SyncOverview(
+                account = GoogleAccount("me@example.com"),
+                status = SyncStatus(lastSync = now - 5.minutes, error = null),
+            ),
+            readAt = now,
         )
         val expected = GoogleDriveSyncState(
             isOn = true,
             email = "me@example.com",
-            lastSync = LastSync.Today(LocalTime(hour = 13, minute = 5)),
+            lastSync = LastSync.Recent(time = now - 5.minutes, now = now),
         )
 
         val actual = sut.toGoogleDriveSyncState()
@@ -72,8 +83,10 @@ class GoogleDriveSyncStateMapperTest {
     @Test
     fun `an error of a sync is the problem of an account that is on`() {
         val sut = SyncSettingsStore.State(
-            account = GoogleAccount("me@example.com"),
-            error = SyncError.StorageFull,
+            overview = SyncOverview(
+                account = GoogleAccount("me@example.com"),
+                status = SyncStatus(lastSync = null, error = SyncError.StorageFull),
+            ),
         )
         val expected = SyncProblem.StorageFull
 
@@ -85,8 +98,10 @@ class GoogleDriveSyncStateMapperTest {
     @Test
     fun `a connection error is the connection problem`() {
         val sut = SyncSettingsStore.State(
-            account = GoogleAccount("me@example.com"),
-            error = SyncError.NoConnection,
+            overview = SyncOverview(
+                account = GoogleAccount("me@example.com"),
+                status = SyncStatus(lastSync = null, error = SyncError.NoConnection),
+            ),
         )
         val expected = SyncProblem.NoConnection
 
@@ -98,8 +113,10 @@ class GoogleDriveSyncStateMapperTest {
     @Test
     fun `an access error is the access problem`() {
         val sut = SyncSettingsStore.State(
-            account = GoogleAccount("me@example.com"),
-            error = SyncError.NoAccess,
+            overview = SyncOverview(
+                account = GoogleAccount("me@example.com"),
+                status = SyncStatus(lastSync = null, error = SyncError.NoAccess),
+            ),
         )
         val expected = SyncProblem.NoAccess
 
@@ -111,8 +128,10 @@ class GoogleDriveSyncStateMapperTest {
     @Test
     fun `a newer version error is the newer version problem`() {
         val sut = SyncSettingsStore.State(
-            account = GoogleAccount("me@example.com"),
-            error = SyncError.NewerVersion,
+            overview = SyncOverview(
+                account = GoogleAccount("me@example.com"),
+                status = SyncStatus(lastSync = null, error = SyncError.NewerVersion),
+            ),
         )
         val expected = SyncProblem.NewerVersion
 
@@ -124,8 +143,10 @@ class GoogleDriveSyncStateMapperTest {
     @Test
     fun `a damaged backup error is the damaged backup problem`() {
         val sut = SyncSettingsStore.State(
-            account = GoogleAccount("me@example.com"),
-            error = SyncError.BackupDamaged,
+            overview = SyncOverview(
+                account = GoogleAccount("me@example.com"),
+                status = SyncStatus(lastSync = null, error = SyncError.BackupDamaged),
+            ),
         )
         val expected = SyncProblem.BackupDamaged
 
@@ -137,8 +158,10 @@ class GoogleDriveSyncStateMapperTest {
     @Test
     fun `an unknown error is the failed problem`() {
         val sut = SyncSettingsStore.State(
-            account = GoogleAccount("me@example.com"),
-            error = SyncError.Unknown,
+            overview = SyncOverview(
+                account = GoogleAccount("me@example.com"),
+                status = SyncStatus(lastSync = null, error = SyncError.Unknown),
+            ),
         )
         val expected = SyncProblem.Failed
 
@@ -150,8 +173,10 @@ class GoogleDriveSyncStateMapperTest {
     @Test
     fun `a conflict is the failed problem`() {
         val sut = SyncSettingsStore.State(
-            account = GoogleAccount("me@example.com"),
-            error = SyncError.Conflict,
+            overview = SyncOverview(
+                account = GoogleAccount("me@example.com"),
+                status = SyncStatus(lastSync = null, error = SyncError.Conflict),
+            ),
         )
         val expected = SyncProblem.Failed
 

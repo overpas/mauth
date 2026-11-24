@@ -16,6 +16,6 @@ internal class OnSignInAgainClickHandler :
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Intent.OnSignInAgainClick,
     ) {
-        forward(Action.StartSignIn(loginHint = state.account))
+        forward(Action.StartSignIn(loginHint = state.overview?.account))
     }
 }
