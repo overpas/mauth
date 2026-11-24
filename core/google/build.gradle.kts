@@ -34,12 +34,6 @@ kotlin {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
         }
-        iosMain.dependencies {
-            implementation(projects.core.storage)
-        }
-        jvmMain.dependencies {
-            implementation(libs.java.keyring)
-        }
         jvmTest.dependencies {
             implementation(libs.kotlinx.coroutines.swing)
         }
@@ -48,6 +42,7 @@ kotlin {
             kotlin.srcDir(tasks.generateGoogleClientConfig.flatMap { it.outputDirectory })
 
             dependencies {
+                implementation(projects.core.storage)
                 implementation(projects.core.system)
 
                 implementation(libs.cryptography.core)

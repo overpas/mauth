@@ -33,8 +33,11 @@ configs with a child builder in the app shell.
   an answer that is not the expected JSON). A Play services failure maps by its status code: a
   network error or a timeout is no connection; a needed sign-in or consent, an account that is not
   valid and a cancellation are no access; all others are unknown.
-- `:core:storage`: the secure storage of the platform for a small secret, under a service name. The
-  database key and the refresh token use it on iOS.
+- `:core:storage`: the secure storage of the platform for a small secret, under a service name, with
+  one contract in common code: read, write and remove a text by its key, each with a `Result`. It
+  hides an encrypted data store with a keystore key on Android, the Keychain on iOS and the operating
+  system keychain on desktop (ADR 0029). The database key uses it on Android and iOS, the refresh
+  token on iOS and desktop.
 - `:core:sync`: the Drive backup (the `mauth-sync.json` file; the feature can only delete it), the
   merge, the sync run, the sync status store (last sync time, last error, "synced before"), a
   read-only overview of the account and the status, and the background work of sync, enabled while

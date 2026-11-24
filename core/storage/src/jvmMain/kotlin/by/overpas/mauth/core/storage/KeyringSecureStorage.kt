@@ -1,19 +1,15 @@
-package by.overpas.mauth.core.google.signin.oauth
+package by.overpas.mauth.core.storage
 
-import by.overpas.mauth.core.arch.di.IoDispatcher
 import com.github.javakeyring.BackendNotSupportedException
 import com.github.javakeyring.Keyring
 import com.github.javakeyring.PasswordAccessException
-import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 
-private const val SERVICE = "by.overpas.mauth.google"
-private const val ACCOUNT = "refresh_token"
-
-@Inject
-internal class JvmRefreshTokenStore(@IoDispatcher private val ioDispatcher: CoroutineDispatcher) :
-    RefreshTokenStore {
+internal class KeyringSecureStorage(
+    private val serviceName: String,
+    private val ioDispatcher: CoroutineDispatcher,
+) : SecureStorage {
 
     private val keyring: Result<Keyring> by lazy {
         try {
@@ -23,22 +19,25 @@ internal class JvmRefreshTokenStore(@IoDispatcher private val ioDispatcher: Coro
         }
     }
 
-    override suspend fun read(): Result<String?> =
+    override suspend fun read(key: String): Result<String?> =
         withContext(ioDispatcher) {
-            keyring.mapCatching { it.getPassword(SERVICE, ACCOUNT) }
+            keyring.mapCatching { it.getPassword(serviceName, key) }
                 .recoverCatching { failure ->
                     if (failure is PasswordAccessException) null else throw failure
                 }
         }
 
-    override suspend fun write(token: String): Result<Unit> =
+    override suspend fun write(
+        key: String,
+        value: String,
+    ): Result<Unit> =
         withContext(ioDispatcher) {
-            keyring.mapCatching { it.setPassword(SERVICE, ACCOUNT, token) }
+            keyring.mapCatching { it.setPassword(serviceName, key, value) }
         }
 
-    override suspend fun clear(): Result<Unit> =
+    override suspend fun remove(key: String): Result<Unit> =
         withContext(ioDispatcher) {
-            keyring.mapCatching { it.deletePassword(SERVICE, ACCOUNT) }
+            keyring.mapCatching { it.deletePassword(serviceName, key) }
                 .recoverCatching { failure ->
                     if (failure is PasswordAccessException) Unit else throw failure
                 }

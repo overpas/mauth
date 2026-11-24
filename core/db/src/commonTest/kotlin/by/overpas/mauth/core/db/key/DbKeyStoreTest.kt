@@ -1,19 +1,15 @@
 package by.overpas.mauth.core.db.key
 
-import com.russhwolf.settings.ExperimentalSettingsApi
-import com.russhwolf.settings.MapSettings
-import com.russhwolf.settings.coroutines.toSuspendSettings
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-@OptIn(ExperimentalSettingsApi::class)
 class DbKeyStoreTest {
 
-    private val settings = MapSettings()
+    private val values = mutableMapOf<String, String>()
 
-    private val sut = DbKeyStore(lazyOf(settings.toSuspendSettings()))
+    private val sut = DbKeyStore(FakeSecureStorage(values))
 
     @Test
     fun `new key has sqlcipher raw key format`() =
@@ -25,10 +21,10 @@ class DbKeyStoreTest {
         }
 
     @Test
-    fun `new key stored in settings`() =
+    fun `new key stored in the secure storage`() =
         runTest {
             val key = sut.load()
-            val stored = settings.getStringOrNull("db_key")
+            val stored = values["db_key"]
 
             assertEquals(key, stored)
         }
@@ -46,7 +42,7 @@ class DbKeyStoreTest {
     @Test
     fun `stored key returned unchanged`() =
         runTest {
-            settings.putString("db_key", "x'AB'")
+            values["db_key"] = "x'AB'"
 
             val key = sut.load()
 
