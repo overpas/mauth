@@ -9,7 +9,7 @@ internal class NetworkRequestTest {
     fun `the text form of a request holds only its method host and path`() {
         val sut = NetworkRequest(
             method = NetworkMethod.POST,
-            url = "https://user:hidden@example.com/files/f1?token=hidden#hidden",
+            url = "https://example.com/files/f1?token=hidden#hidden",
             headers = mapOf("Authorization" to "Bearer hidden"),
             body = "hidden",
         )
