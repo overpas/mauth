@@ -49,6 +49,6 @@ For iOS, open `iosApp` in Xcode and run it there.
 
 ## Security
 
-Secrets leave the device only in an export that the user starts. The local database is encrypted
-at rest with a key that the platform secure store keeps on the device, so a platform backup holds no
-readable secret. Desktop does not encrypt the database yet.
+Secrets leave the device only in an export that the user starts, or in the backup when the user turns
+on sync. On Android and iOS the database is encrypted at rest with a key that the platform secure
+store keeps on the device. On desktop the database is not encrypted.
