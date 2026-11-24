@@ -12,6 +12,7 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
+            implementation(projects.core.kotlinx)
             implementation(projects.core.system)
 
             implementation(libs.cryptography.core)

@@ -1,9 +1,9 @@
-package by.overpas.mauth.core.otp
+package by.overpas.mauth.core.kotlinx.text
 
 private const val PERCENT_SEQUENCE_LENGTH = 3
 private const val HEX_RADIX = 16
 
-internal fun String.percentDecoded(plusAsSpace: Boolean): String {
+fun String.percentDecoded(plusAsSpace: Boolean): String {
     val result = StringBuilder(length)
     val pending = ArrayList<Byte>()
     var index = 0

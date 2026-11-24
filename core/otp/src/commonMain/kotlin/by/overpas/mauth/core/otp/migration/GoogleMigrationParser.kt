@@ -1,6 +1,6 @@
 package by.overpas.mauth.core.otp.migration
 
-import by.overpas.mauth.core.otp.percentDecoded
+import by.overpas.mauth.core.kotlinx.text.percentDecoded
 import dev.zacsweers.metro.Inject
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.decodeFromByteArray

@@ -24,4 +24,14 @@ internal class QueryParametersTest {
 
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a plus in a query is a space`() {
+        val sut = "http://127.0.0.1:5000/?error_description=not+allowed%2Bhere"
+        val expected = mapOf("error_description" to "not allowed+here")
+
+        val actual = sut.queryParameters()
+
+        assertEquals(expected, actual)
+    }
 }
