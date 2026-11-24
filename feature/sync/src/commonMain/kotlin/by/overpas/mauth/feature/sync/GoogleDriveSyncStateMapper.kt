@@ -28,6 +28,7 @@ private fun SyncError.toAlert(): SyncAlert? =
         SyncError.NoAccess -> SyncAlert.NoAccess
         SyncError.StorageFull -> SyncAlert.StorageFull
         SyncError.NewerVersion -> SyncAlert.NewerVersion
+        SyncError.Conflict -> SyncAlert.Failed
         SyncError.Unknown -> SyncAlert.Failed
         SyncError.BackupDeleted -> null
     }

@@ -79,9 +79,9 @@ between all devices of the user that turn the feature on, as the 2FAS app does.
     Google Drive is from a newer mAuth. Update mAuth to sync."
 19. A failed sync never removes, changes or adds an account on the device.
 20. The screens and sheets follow the light or dark appearance of the system.
-21. When a sync fails for a reason that criteria 14-18 do not name, such as a server error or an
-    answer that mAuth cannot read, the row shows "Last sync failed. mAuth tries again at the next
-    sync." and, after an earlier sync, "Last good sync: today at 14:05".
+21. When a sync fails for a reason that criteria 14-18 do not name, such as a server error, an
+    answer that mAuth cannot read or changes that go on during the whole sync, the row shows "Last
+    sync failed. mAuth tries again at the next sync." and, after an earlier sync, "Last good sync: today at 14:05".
 
 ## Scope
 
@@ -107,6 +107,9 @@ between all devices of the user that turn the feature on, as the 2FAS app does.
 - The app closes during a sync: the next sync starts again; no account is lost or doubled.
 - Two devices sync at the same time: neither change is lost; the slower device reads the copy again
   and merges.
+- The copy or the accounts of the device change in all three tries of a sync: criterion 21. The sync
+  counts as failed, and the next sync tries again. When this is the first sync of the device, the
+  next sync is still its first sync (criterion 6).
 - The user's Google account has two-step sign-in: the platform sign-in handles it.
 
 ## Security and privacy

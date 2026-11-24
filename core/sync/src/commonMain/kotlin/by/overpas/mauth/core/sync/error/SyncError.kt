@@ -7,5 +7,6 @@ enum class SyncError {
     StorageFull,
     NewerVersion,
     BackupDeleted,
+    Conflict,
     Unknown,
 }

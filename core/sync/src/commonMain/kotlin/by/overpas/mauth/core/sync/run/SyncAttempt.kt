@@ -18,7 +18,7 @@ internal class SyncAttempt(
     private val syncStatusStore: SyncStatusStore,
 ) {
 
-    suspend fun perform(isFinal: Boolean): Result<AttemptOutcome> =
+    suspend fun perform(): Result<AttemptOutcome> =
         driveBackupRepository.find().flatMap { backup ->
             val scenario = syncScenarioPlanner.plan(
                 local = otpSyncDb.snapshot(),
@@ -31,7 +31,7 @@ internal class SyncAttempt(
                 }
 
                 is SyncScenario.FirstUpload -> {
-                    upload(file = null, result = scenario.result, isFinal = isFinal)
+                    upload(file = null, result = scenario.result)
                 }
 
                 is SyncScenario.DeviceUpdate -> {
@@ -39,35 +39,25 @@ internal class SyncAttempt(
                         base = scenario.result.base,
                         changes = scenario.result.changes,
                     )
-                    val outcome = if (isApplied || isFinal) {
-                        AttemptOutcome.Synced
-                    } else {
-                        AttemptOutcome.Conflict
-                    }
-                    Result.success(outcome)
+                    Result.success(isApplied)
                 }
 
                 is SyncScenario.Upload -> {
-                    upload(file = scenario.file, result = scenario.result, isFinal = isFinal)
+                    upload(file = scenario.file, result = scenario.result)
                 }
             }
+        }.map { isApplied ->
+            if (isApplied) AttemptOutcome.Synced else AttemptOutcome.Conflict
         }
 
     private suspend fun upload(
         file: DriveFile?,
         result: MergeResult,
-        isFinal: Boolean,
-    ): Result<AttemptOutcome> =
+    ): Result<Boolean> =
         driveBackupRepository.save(file, result.merged).flatMap { uploaded ->
             driveBackupRepository.version(uploaded).map { current ->
-                when {
-                    current.version != uploaded.version && !isFinal -> AttemptOutcome.Conflict
-
-                    otpSyncDb.apply(base = result.base, changes = result.changes) || isFinal ->
-                        AttemptOutcome.Synced
-
-                    else -> AttemptOutcome.Conflict
-                }
+                current.version == uploaded.version &&
+                    otpSyncDb.apply(base = result.base, changes = result.changes)
             }
         }
 }

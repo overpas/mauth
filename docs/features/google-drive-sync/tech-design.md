@@ -54,8 +54,10 @@ configs with a child builder in the app shell.
 - Run: download the backup, then take one of four paths. No backup after an earlier sync: the
   backup was deleted. No backup and no earlier sync: the first upload. A backup and nothing to
   upload: apply the merge on the device only. A backup and changes to upload: upload, then read the
-  version again; if another device wrote in between, run the merge again, at most three times. A
-  failure changes nothing on the device.
+  version again; if another device wrote in between or an account of the device changed, run the
+  merge again, at most three times in all. An attempt only reports its outcome; the run counts the
+  attempts. After the third conflict the run fails with the "conflict" error and records no success,
+  so the device has not "synced before" because of it. A failure changes nothing on the device.
 - A device that synced before and finds no backup turns sync off and stores the "backup deleted"
   error. A backup file that is not found at the download is no backup; one that is not found at the
   deletion is deleted.

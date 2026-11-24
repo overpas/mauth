@@ -6,7 +6,7 @@ import by.overpas.mauth.core.db.SyncSnapshot
 
 internal class FakeOtpSyncDb(
     private val snapshot: SyncSnapshot,
-    private val isUnchanged: Boolean = true,
+    var isUnchanged: Boolean = true,
 ) : OtpSyncDb {
 
     val applied = mutableListOf<SyncChanges>()

@@ -2,6 +2,8 @@ package by.overpas.mauth.core.sync.run
 
 import by.overpas.mauth.core.kotlinx.result.flatMap
 import by.overpas.mauth.core.sync.activation.SyncSwitch
+import by.overpas.mauth.core.sync.error.SyncError
+import by.overpas.mauth.core.sync.error.SyncFailure
 import by.overpas.mauth.core.sync.status.SyncStatusStore
 import by.overpas.mauth.core.work.BackgroundWork
 import dev.zacsweers.metro.AppScope
@@ -47,11 +49,11 @@ internal class SyncRun(
         }
 
     private suspend fun attempts(attemptsLeft: Int): Result<Unit> =
-        syncAttempt.perform(isFinal = attemptsLeft <= 1).flatMap { outcome ->
-            if (outcome == AttemptOutcome.Conflict) {
-                attempts(attemptsLeft - 1)
-            } else {
-                Result.success(Unit)
+        syncAttempt.perform().flatMap { outcome ->
+            when (outcome) {
+                AttemptOutcome.Synced -> Result.success(Unit)
+                AttemptOutcome.Conflict if attemptsLeft > 1 -> attempts(attemptsLeft - 1)
+                AttemptOutcome.Conflict -> Result.failure(SyncFailure(SyncError.Conflict))
             }
         }
 }

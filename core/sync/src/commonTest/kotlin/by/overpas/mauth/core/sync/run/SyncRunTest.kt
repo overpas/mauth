@@ -572,10 +572,14 @@ internal class SyncRunTest {
                 syncSwitch = FakeSyncSwitch(isTurnedOn = true),
                 currentTime = { now },
             )
-            val expected = listOf(3, now)
+            val expected = listOf(3, null, SyncError.Conflict)
 
             sut.run()
-            val actual = listOf(drive.downloadCount, status.read().lastSync)
+            val actual = listOf(
+                drive.downloadCount,
+                status.read().lastSync,
+                status.read().error,
+            )
 
             assertEquals(expected, actual)
         }
