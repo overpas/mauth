@@ -4,14 +4,13 @@ import by.overpas.mauth.core.google.account.AccessToken
 import by.overpas.mauth.core.google.account.GoogleAccount
 import by.overpas.mauth.core.google.account.GoogleUserInfoApi
 import by.overpas.mauth.core.google.account.response.EmailClaim
+import by.overpas.mauth.core.google.url.base64UrlDecode
+import by.overpas.mauth.core.kotlinx.result.flatMap
 import by.overpas.mauth.core.serialization.JsonCodec
 import by.overpas.mauth.core.serialization.decode
 import dev.zacsweers.metro.Inject
-import kotlin.io.encoding.Base64
 
 private const val ID_TOKEN_PARTS = 3
-
-private val base64Url = Base64.UrlSafe.withPadding(Base64.PaddingOption.ABSENT)
 
 @Inject
 internal class GoogleAccountResolver(
@@ -30,8 +29,8 @@ internal class GoogleAccountResolver(
     private fun accountOfIdToken(idToken: String): GoogleAccount? {
         val parts = idToken.split('.')
         return if (parts.size == ID_TOKEN_PARTS) {
-            jsonCodec
-                .decode<EmailClaim>(base64Url.decode(parts[1].trimEnd('=')).decodeToString())
+            parts[1].base64UrlDecode()
+                .flatMap { payload -> jsonCodec.decode<EmailClaim>(payload) }
                 .getOrNull()
                 ?.email
                 ?.let(::GoogleAccount)
