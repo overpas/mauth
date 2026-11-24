@@ -1,7 +1,7 @@
 package by.overpas.mauth.feature.sync.toggle.handlers
 
 import by.overpas.mauth.core.arch.mvi.TestSafeCoroutineExecutorScope
-import by.overpas.mauth.core.google.GoogleAccount
+import by.overpas.mauth.core.google.account.GoogleAccount
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Action
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Intent
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Label

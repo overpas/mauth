@@ -1,7 +1,7 @@
 package by.overpas.mauth.core.sync.run
 
 import by.overpas.mauth.core.db.OtpSyncDb
-import by.overpas.mauth.core.google.DriveFile
+import by.overpas.mauth.core.google.drive.DriveFile
 import by.overpas.mauth.core.kotlinx.result.flatMap
 import by.overpas.mauth.core.sync.backup.SyncDriveBackupRepository
 import by.overpas.mauth.core.sync.error.SyncError
@@ -55,7 +55,7 @@ internal class SyncAttempt(
         result: MergeResult,
     ): Result<Boolean> =
         driveBackupRepository.save(file, result.merged).flatMap { uploaded ->
-            driveBackupRepository.version(uploaded).map { current ->
+            driveBackupRepository.refresh(uploaded).map { current ->
                 current.version == uploaded.version &&
                     otpSyncDb.apply(base = result.base, changes = result.changes)
             }

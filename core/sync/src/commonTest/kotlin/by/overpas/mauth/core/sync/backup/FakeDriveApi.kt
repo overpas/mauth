@@ -1,7 +1,7 @@
 package by.overpas.mauth.core.sync.backup
 
-import by.overpas.mauth.core.google.DriveApi
-import by.overpas.mauth.core.google.DriveFile
+import by.overpas.mauth.core.google.drive.DriveApi
+import by.overpas.mauth.core.google.drive.DriveFile
 
 internal class FakeDriveApi(
     finds: List<Result<List<DriveFile>>> = emptyList(),
@@ -53,6 +53,6 @@ internal class FakeDriveApi(
         return deletionQueue.removeFirstOrNull() ?: Result.success(Unit)
     }
 
-    override suspend fun version(id: String): Result<DriveFile> =
+    override suspend fun get(id: String): Result<DriveFile> =
         versionQueue.removeFirst()
 }

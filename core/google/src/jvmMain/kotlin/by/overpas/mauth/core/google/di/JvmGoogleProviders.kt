@@ -1,11 +1,11 @@
 package by.overpas.mauth.core.google.di
 
-import by.overpas.mauth.core.google.GoogleClientConfig
-import by.overpas.mauth.core.google.JvmBrowserAuthorizer
-import by.overpas.mauth.core.google.JvmRefreshTokenStore
-import by.overpas.mauth.core.google.oauth.BrowserAuthorizer
-import by.overpas.mauth.core.google.oauth.OAuthClient
-import by.overpas.mauth.core.google.oauth.RefreshTokenStore
+import by.overpas.mauth.core.google.signin.oauth.BrowserAuthorizer
+import by.overpas.mauth.core.google.signin.oauth.GoogleClientConfig
+import by.overpas.mauth.core.google.signin.oauth.JvmBrowserAuthorizer
+import by.overpas.mauth.core.google.signin.oauth.JvmRefreshTokenStore
+import by.overpas.mauth.core.google.signin.oauth.OAuthClientCredentials
+import by.overpas.mauth.core.google.signin.oauth.RefreshTokenStore
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
@@ -16,8 +16,8 @@ import dev.zacsweers.metro.Provides
 object JvmGoogleProviders {
 
     @Provides
-    internal fun client(): OAuthClient =
-        OAuthClient(
+    internal fun clientCredentials(): OAuthClientCredentials =
+        OAuthClientCredentials(
             id = GoogleClientConfig.DESKTOP_CLIENT_ID,
             secret = GoogleClientConfig.DESKTOP_CLIENT_SECRET.ifEmpty { null },
         )

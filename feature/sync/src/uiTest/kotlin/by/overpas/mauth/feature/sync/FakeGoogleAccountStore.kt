@@ -1,7 +1,7 @@
 package by.overpas.mauth.feature.sync
 
-import by.overpas.mauth.core.google.GoogleAccount
-import by.overpas.mauth.core.google.GoogleAccountStore
+import by.overpas.mauth.core.google.account.GoogleAccount
+import by.overpas.mauth.core.google.account.GoogleAccountStore
 
 class FakeGoogleAccountStore(private var saved: GoogleAccount? = null) : GoogleAccountStore {
 

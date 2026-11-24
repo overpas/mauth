@@ -1,8 +1,8 @@
 package by.overpas.mauth.core.sync.activation
 
-import by.overpas.mauth.core.google.GoogleAccount
-import by.overpas.mauth.core.google.GoogleAccountStore
-import by.overpas.mauth.core.google.GoogleSession
+import by.overpas.mauth.core.google.account.GoogleAccount
+import by.overpas.mauth.core.google.account.GoogleAccountStore
+import by.overpas.mauth.core.google.signin.GoogleSession
 import by.overpas.mauth.core.sync.error.SyncError
 import by.overpas.mauth.core.sync.run.SYNC_WORK_ID
 import by.overpas.mauth.core.sync.status.SyncStatusStore

@@ -1,7 +1,7 @@
 package by.overpas.mauth.core.sync.backup
 
-import by.overpas.mauth.core.google.DriveFile
-import by.overpas.mauth.core.google.GoogleException
+import by.overpas.mauth.core.google.drive.DriveFile
+import by.overpas.mauth.core.google.error.GoogleException
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals

@@ -1,13 +1,13 @@
 package by.overpas.mauth.core.google.di
 
-import by.overpas.mauth.core.google.DriveApi
-import by.overpas.mauth.core.google.DriveUrls
-import by.overpas.mauth.core.google.GoogleAccountStore
-import by.overpas.mauth.core.google.GoogleUserInfoApi
-import by.overpas.mauth.core.google.GoogleUserInfoUrls
-import by.overpas.mauth.core.google.NetworkDriveApi
-import by.overpas.mauth.core.google.NetworkGoogleUserInfoApi
-import by.overpas.mauth.core.google.SettingsGoogleAccountStore
+import by.overpas.mauth.core.google.account.GoogleAccountStore
+import by.overpas.mauth.core.google.account.GoogleUserInfoApi
+import by.overpas.mauth.core.google.account.GoogleUserInfoUrls
+import by.overpas.mauth.core.google.account.NetworkGoogleUserInfoApi
+import by.overpas.mauth.core.google.account.SettingsGoogleAccountStore
+import by.overpas.mauth.core.google.drive.DriveApi
+import by.overpas.mauth.core.google.drive.DriveUrls
+import by.overpas.mauth.core.google.drive.NetworkDriveApi
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo

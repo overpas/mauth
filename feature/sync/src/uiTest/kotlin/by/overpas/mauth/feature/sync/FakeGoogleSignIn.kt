@@ -1,9 +1,9 @@
 package by.overpas.mauth.feature.sync
 
-import by.overpas.mauth.core.google.AccessToken
-import by.overpas.mauth.core.google.GoogleAccount
-import by.overpas.mauth.core.google.GoogleSignIn
-import by.overpas.mauth.core.google.SignInStep
+import by.overpas.mauth.core.google.account.AccessToken
+import by.overpas.mauth.core.google.account.GoogleAccount
+import by.overpas.mauth.core.google.signin.GoogleSignIn
+import by.overpas.mauth.core.google.signin.SignInStep
 
 class FakeGoogleSignIn(
     private val step: Result<SignInStep> =

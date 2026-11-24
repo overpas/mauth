@@ -3,7 +3,7 @@ package by.overpas.mauth.feature.sync
 import by.overpas.mauth.core.arch.componentSharing
 import by.overpas.mauth.core.arch.di.ComputationDispatcher
 import by.overpas.mauth.core.arch.instanceScope
-import by.overpas.mauth.core.google.AccessToken
+import by.overpas.mauth.core.google.account.AccessToken
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStoreFactory
 import com.arkivanov.decompose.ComponentContext

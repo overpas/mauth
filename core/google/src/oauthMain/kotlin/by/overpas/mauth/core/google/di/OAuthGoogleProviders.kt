@@ -1,11 +1,11 @@
 package by.overpas.mauth.core.google.di
 
-import by.overpas.mauth.core.google.GoogleSession
-import by.overpas.mauth.core.google.GoogleSignIn
-import by.overpas.mauth.core.google.oauth.DefaultOAuthSession
-import by.overpas.mauth.core.google.oauth.GoogleOAuthSignIn
-import by.overpas.mauth.core.google.oauth.GoogleOAuthUrls
-import by.overpas.mauth.core.google.oauth.OAuthSession
+import by.overpas.mauth.core.google.signin.GoogleSession
+import by.overpas.mauth.core.google.signin.GoogleSignIn
+import by.overpas.mauth.core.google.signin.oauth.DefaultOAuthSession
+import by.overpas.mauth.core.google.signin.oauth.GoogleOAuthConfig
+import by.overpas.mauth.core.google.signin.oauth.GoogleOAuthSignIn
+import by.overpas.mauth.core.google.signin.oauth.OAuthSession
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
@@ -16,10 +16,10 @@ import dev.zacsweers.metro.Provides
 object OAuthGoogleProviders {
 
     @Provides
-    internal fun oAuthUrls(): GoogleOAuthUrls =
-        GoogleOAuthUrls(
-            authorize = "https://accounts.google.com/o/oauth2/v2/auth",
-            token = "https://oauth2.googleapis.com/token",
+    internal fun oAuthConfig(): GoogleOAuthConfig =
+        GoogleOAuthConfig(
+            authorizeUrl = "https://accounts.google.com/o/oauth2/v2/auth",
+            tokenUrl = "https://oauth2.googleapis.com/token",
             scopes = "https://www.googleapis.com/auth/drive.appdata openid email",
         )
 

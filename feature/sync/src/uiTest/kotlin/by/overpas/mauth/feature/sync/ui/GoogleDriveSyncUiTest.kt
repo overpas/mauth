@@ -1,8 +1,8 @@
 package by.overpas.mauth.feature.sync.ui
 
 import androidx.compose.ui.test.ExperimentalTestApi
-import by.overpas.mauth.core.google.GoogleAccount
-import by.overpas.mauth.core.google.GoogleException
+import by.overpas.mauth.core.google.account.GoogleAccount
+import by.overpas.mauth.core.google.error.GoogleException
 import by.overpas.mauth.core.strings.Res
 import by.overpas.mauth.core.strings.sync_back_description
 import by.overpas.mauth.core.strings.sync_cancel_button

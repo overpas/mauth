@@ -1,7 +1,7 @@
 package by.overpas.mauth.feature.sync
 
-import by.overpas.mauth.core.google.GoogleAccountStore
-import by.overpas.mauth.core.google.GoogleSignIn
+import by.overpas.mauth.core.google.account.GoogleAccountStore
+import by.overpas.mauth.core.google.signin.GoogleSignIn
 import by.overpas.mauth.core.sync.backup.DriveBackupRepository
 import by.overpas.mauth.core.sync.run.SyncRunner
 import by.overpas.mauth.core.sync.status.SyncStatusStore

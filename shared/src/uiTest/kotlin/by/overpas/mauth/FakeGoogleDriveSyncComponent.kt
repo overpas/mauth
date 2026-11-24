@@ -1,6 +1,6 @@
 package by.overpas.mauth
 
-import by.overpas.mauth.core.google.AccessToken
+import by.overpas.mauth.core.google.account.AccessToken
 import by.overpas.mauth.feature.sync.GoogleDriveSyncComponent
 import by.overpas.mauth.feature.sync.GoogleDriveSyncNavigator
 import by.overpas.mauth.feature.sync.GoogleDriveSyncState

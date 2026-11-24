@@ -17,7 +17,7 @@ import by.overpas.mauth.core.design.ui.FlatbirdScreen
 import by.overpas.mauth.core.design.ui.FlatbirdText
 import by.overpas.mauth.core.design.ui.FlatbirdTone
 import by.overpas.mauth.core.design.ui.FlatbirdTopBar
-import by.overpas.mauth.core.google.rememberGoogleConsentLauncher
+import by.overpas.mauth.core.google.signin.rememberGoogleConsentLauncher
 import by.overpas.mauth.core.strings.Res
 import by.overpas.mauth.core.strings.sync_back_description
 import by.overpas.mauth.core.strings.sync_intro

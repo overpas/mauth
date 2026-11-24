@@ -1,6 +1,6 @@
 package by.overpas.mauth.core.sync.activation
 
-import by.overpas.mauth.core.google.GoogleAccount
+import by.overpas.mauth.core.google.account.GoogleAccount
 import by.overpas.mauth.core.sync.error.SyncError
 import by.overpas.mauth.core.sync.status.SyncStatus
 import by.overpas.mauth.core.sync.status.settingsSyncStatusStore

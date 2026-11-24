@@ -1,7 +1,7 @@
 package by.overpas.mauth.core.sync.backup
 
 import by.overpas.mauth.core.db.SyncSnapshot
-import by.overpas.mauth.core.google.DriveFile
+import by.overpas.mauth.core.google.drive.DriveFile
 
 internal data class DriveBackup(
     val file: DriveFile,

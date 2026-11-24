@@ -1,6 +1,6 @@
 package by.overpas.mauth.core.sync.error
 
-import by.overpas.mauth.core.google.GoogleException
+import by.overpas.mauth.core.google.error.GoogleException
 
 internal fun Throwable.toSyncError(): SyncError =
     when (this) {

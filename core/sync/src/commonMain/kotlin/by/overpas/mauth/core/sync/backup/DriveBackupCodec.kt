@@ -3,7 +3,7 @@ package by.overpas.mauth.core.sync.backup
 import by.overpas.mauth.core.db.SyncEntry
 import by.overpas.mauth.core.db.SyncRemoval
 import by.overpas.mauth.core.db.SyncSnapshot
-import by.overpas.mauth.core.google.DriveFile
+import by.overpas.mauth.core.google.drive.DriveFile
 import by.overpas.mauth.core.kotlinx.result.flatMap
 import by.overpas.mauth.core.serialization.JsonCodec
 import by.overpas.mauth.core.serialization.decode

@@ -2,8 +2,8 @@ package by.overpas.mauth.feature.sync.toggle.handlers
 
 import by.overpas.mauth.core.arch.mvi.ActionHandler
 import by.overpas.mauth.core.arch.mvi.SafeCoroutineExecutorScope
-import by.overpas.mauth.core.google.GoogleSignIn
-import by.overpas.mauth.core.google.SignInStep
+import by.overpas.mauth.core.google.signin.GoogleSignIn
+import by.overpas.mauth.core.google.signin.SignInStep
 import by.overpas.mauth.feature.sync.SignInRequest
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Action
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Label

@@ -1,9 +1,9 @@
 package by.overpas.mauth.core.sync.backup
 
 import by.overpas.mauth.core.db.SyncSnapshot
-import by.overpas.mauth.core.google.DriveApi
-import by.overpas.mauth.core.google.DriveFile
-import by.overpas.mauth.core.google.GoogleException
+import by.overpas.mauth.core.google.drive.DriveApi
+import by.overpas.mauth.core.google.drive.DriveFile
+import by.overpas.mauth.core.google.error.GoogleException
 import by.overpas.mauth.core.kotlinx.result.flatMap
 import dev.zacsweers.metro.Inject
 
@@ -42,8 +42,8 @@ internal class DefaultDriveBackupRepository(
         }
     }
 
-    override suspend fun version(file: DriveFile): Result<DriveFile> =
-        driveApi.version(file.id)
+    override suspend fun refresh(file: DriveFile): Result<DriveFile> =
+        driveApi.get(file.id)
 
     override suspend fun delete(): Result<Unit> =
         driveApi.find(FILE_NAME).flatMap { files ->

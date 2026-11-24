@@ -1,7 +1,7 @@
 package by.overpas.mauth.core.sync.backup
 
 import by.overpas.mauth.core.db.SyncSnapshot
-import by.overpas.mauth.core.google.DriveFile
+import by.overpas.mauth.core.google.drive.DriveFile
 
 internal interface SyncDriveBackupRepository : DriveBackupRepository {
 
@@ -12,5 +12,5 @@ internal interface SyncDriveBackupRepository : DriveBackupRepository {
         snapshot: SyncSnapshot,
     ): Result<DriveFile>
 
-    suspend fun version(file: DriveFile): Result<DriveFile>
+    suspend fun refresh(file: DriveFile): Result<DriveFile>
 }

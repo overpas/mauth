@@ -4,8 +4,8 @@ import by.overpas.mauth.core.db.OtpSyncDb
 import by.overpas.mauth.core.db.SyncChanges
 import by.overpas.mauth.core.db.SyncEntry
 import by.overpas.mauth.core.db.SyncSnapshot
-import by.overpas.mauth.core.google.DriveFile
-import by.overpas.mauth.core.google.GoogleException
+import by.overpas.mauth.core.google.drive.DriveFile
+import by.overpas.mauth.core.google.error.GoogleException
 import by.overpas.mauth.core.otp.HashingAlgorithm
 import by.overpas.mauth.core.otp.OtpInfo
 import by.overpas.mauth.core.otp.Secret
