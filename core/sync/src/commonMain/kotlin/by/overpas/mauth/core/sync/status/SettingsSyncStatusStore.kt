@@ -43,6 +43,10 @@ internal class SettingsSyncStatusStore(
         withContext(ioDispatcher) { settings.putString(ERROR_KEY, error.name) }
     }
 
+    override suspend fun clearError() {
+        withContext(ioDispatcher) { settings.remove(ERROR_KEY) }
+    }
+
     override suspend fun clear() {
         withContext(ioDispatcher) {
             settings.remove(LAST_SYNC_KEY)

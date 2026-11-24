@@ -76,7 +76,8 @@ between all devices of the user that turn the feature on, as the 2FAS app does.
     next sync.
 16. When mAuth loses access to Google Drive (access removed in the Google account, password
     change), the row shows "mAuth can't reach your Google Drive. Sign in again." with the button
-    "Sign in again", which runs the sign-in of criterion 3 with the same account.
+    "Sign in again", which runs the sign-in of criterion 3 with the same account. After it the time
+    of the last sync stays, and criterion 14 applies when the copy is gone.
 17. When Google Drive is full, the row shows "Your Google Drive is full. Free some space to keep
     syncing."
 18. When the copy was made by a newer version of mAuth, or has an account of a type or with an
@@ -107,6 +108,8 @@ between all devices of the user that turn the feature on, as the 2FAS app does.
   copy and shows "On".
 - The user turns sync off and on again with another Google account: the device merges with the copy
   of that account; the copy of the first account stays as it is.
+- The user turns sync off and on again with the same Google account: the next sync is a first sync
+  (criterion 6), and mAuth makes a new copy when there is none.
 - The user removes the access of mAuth in the Google account settings: criterion 16.
 - Another device deletes the copy during a sync: criterion 14 when mAuth finds no copy to download.
   The user deletes a copy that is already gone: the same as criterion 13.

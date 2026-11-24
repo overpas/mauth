@@ -74,6 +74,20 @@ internal class SettingsSyncStatusStoreTest {
         }
 
     @Test
+    fun `clear error keeps the last good sync`() =
+        runTest {
+            val sut = settingsSyncStatusStore(settings)
+            sut.recordSuccess(time)
+            sut.recordError(SyncError.NoAccess)
+            val expected = SyncStatus(lastSync = time, error = null)
+
+            sut.clearError()
+            val actual = settingsSyncStatusStore(settings).read()
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
     fun `clear forgets the sync and the error`() =
         runTest {
             val sut = settingsSyncStatusStore(settings)

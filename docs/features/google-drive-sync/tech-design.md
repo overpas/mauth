@@ -39,8 +39,9 @@ configs with a child builder in the app shell.
   merge, the sync run, the sync status store (last sync time, last error, "synced before"), a
   read-only overview of the account and the status, and the background work of sync, enabled while
   an account is saved. The switch schedules the work periodically when it turns on and cancels it
-  when it turns off; a run that finds no backup gives the switch the error as the reason. Each of
-  these parts has its own package.
+  when it turns off; a run that finds no backup gives the switch the error as the reason. To turn on
+  the account that is already on clears only the error; to turn on another account or to turn off
+  also clears the last sync time. Each of these parts has its own package.
 - `:feature:sync` (+ `tags`, `ui-test`): the screen, its store and the two sheets.
 
 ### Data

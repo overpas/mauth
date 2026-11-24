@@ -24,7 +24,10 @@ class FakeSync(
     override suspend fun turnOn(account: GoogleAccount) {
         overview = SyncOverview(
             account = account,
-            status = SyncStatus(lastSync = null, error = null),
+            status = SyncStatus(
+                lastSync = overview.status.lastSync.takeIf { overview.account == account },
+                error = null,
+            ),
         )
     }
 

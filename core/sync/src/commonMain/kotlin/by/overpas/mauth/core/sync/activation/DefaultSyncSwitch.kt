@@ -26,7 +26,11 @@ internal class DefaultSyncSwitch(
         googleAccountStore.read() != null
 
     override suspend fun turnOn(account: GoogleAccount) {
-        syncStatusStore.clear()
+        if (googleAccountStore.read() == account) {
+            syncStatusStore.clearError()
+        } else {
+            syncStatusStore.clear()
+        }
         googleAccountStore.save(account)
         workScheduler.schedulePeriodic(SYNC_WORK_ID)
     }

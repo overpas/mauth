@@ -11,5 +11,7 @@ internal interface SyncStatusStore {
 
     suspend fun recordError(error: SyncError)
 
+    suspend fun clearError()
+
     suspend fun clear()
 }

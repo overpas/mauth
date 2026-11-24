@@ -34,6 +34,67 @@ internal class DefaultSyncSwitchTest {
         }
 
     @Test
+    fun `turn on with the same account keeps the last sync and clears the error`() =
+        runTest {
+            val syncStatusStore = settingsSyncStatusStore()
+            syncStatusStore.recordSuccess(Instant.fromEpochSeconds(1L))
+            syncStatusStore.recordError(SyncError.NoAccess)
+            val sut = DefaultSyncSwitch(
+                googleAccountStore = FakeGoogleAccountStore(account),
+                googleSession = FakeGoogleSession(),
+                syncStatusStore = syncStatusStore,
+                workScheduler = lazyOf(FakeWorkScheduler()),
+            )
+            val expected = SyncStatus(lastSync = Instant.fromEpochSeconds(1L), error = null)
+
+            sut.turnOn(account)
+            val actual = syncStatusStore.read()
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `turn on with another account clears the last sync and the error`() =
+        runTest {
+            val syncStatusStore = settingsSyncStatusStore()
+            syncStatusStore.recordSuccess(Instant.fromEpochSeconds(1L))
+            syncStatusStore.recordError(SyncError.NoAccess)
+            val sut = DefaultSyncSwitch(
+                googleAccountStore = FakeGoogleAccountStore(account),
+                googleSession = FakeGoogleSession(),
+                syncStatusStore = syncStatusStore,
+                workScheduler = lazyOf(FakeWorkScheduler()),
+            )
+            val expected = SyncStatus(lastSync = null, error = null)
+
+            sut.turnOn(GoogleAccount("other@example.com"))
+            val actual = syncStatusStore.read()
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `turn on after a turn off with the same account has no last sync`() =
+        runTest {
+            val syncStatusStore = settingsSyncStatusStore()
+            syncStatusStore.recordSuccess(Instant.fromEpochSeconds(1L))
+            syncStatusStore.recordError(SyncError.NoAccess)
+            val sut = DefaultSyncSwitch(
+                googleAccountStore = FakeGoogleAccountStore(account),
+                googleSession = FakeGoogleSession(),
+                syncStatusStore = syncStatusStore,
+                workScheduler = lazyOf(FakeWorkScheduler()),
+            )
+            val expected = SyncStatus(lastSync = null, error = null)
+
+            sut.turnOff()
+            sut.turnOn(account)
+            val actual = syncStatusStore.read()
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
     fun `turn off forgets the token the account and the status`() =
         runTest {
             val googleAccountStore = FakeGoogleAccountStore(account)
