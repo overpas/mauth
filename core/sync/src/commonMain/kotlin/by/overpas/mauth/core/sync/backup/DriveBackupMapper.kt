@@ -3,13 +3,14 @@ package by.overpas.mauth.core.sync.backup
 import by.overpas.mauth.core.db.SyncEntry
 import by.overpas.mauth.core.otp.HashingAlgorithm
 import by.overpas.mauth.core.otp.HotpConfig
-import by.overpas.mauth.core.otp.OtpConfig
 import by.overpas.mauth.core.otp.OtpInfo
 import by.overpas.mauth.core.otp.OtpType
 import by.overpas.mauth.core.otp.Secret
 import by.overpas.mauth.core.otp.TotpConfig
 import by.overpas.mauth.core.otp.base32DecodeNoPadding
 import by.overpas.mauth.core.otp.base32EncodeNoPadding
+import by.overpas.mauth.core.sync.error.SyncError
+import by.overpas.mauth.core.sync.error.SyncFailure
 import dev.zacsweers.metro.Inject
 import kotlin.time.Duration.Companion.seconds
 
@@ -34,44 +35,54 @@ internal class DriveBackupMapper {
         )
     }
 
-    fun map(account: DriveBackupAccount): SyncEntry? {
+    fun map(account: DriveBackupAccount): Result<SyncEntry> {
+        val type = OtpType.entries.firstOrNull { it.name == account.type }
         val algorithm = HashingAlgorithm.entries.firstOrNull { it.name == account.algorithm }
-        val secret = runCatching { Secret(account.secret.base32DecodeNoPadding()) }.getOrNull()
-        val config: OtpConfig? = when {
-            algorithm == null || secret == null -> null
+        val secret = runCatching { Secret(account.secret.base32DecodeNoPadding()) }
+            .getOrNull()
+            ?.takeIf { it.bytes().isNotEmpty() }
+        val period = account.period ?: DEFAULT_PERIOD_SECONDS
+        val isInRange = account.digits in DIGITS_RANGE && period > 0L
+        return when {
+            type == null || algorithm == null -> {
+                Result.failure(SyncFailure(SyncError.NewerVersion))
+            }
 
-            account.type == OtpType.TOTP.name -> TotpConfig(
-                hashingAlgorithm = algorithm,
-                digits = account.digits,
-                secret = secret,
-                period = (account.period ?: DEFAULT_PERIOD_SECONDS).seconds,
-            )
+            secret == null || !isInRange -> {
+                Result.failure(SyncFailure(SyncError.Unknown))
+            }
 
-            account.type == OtpType.HOTP.name -> HotpConfig(
-                hashingAlgorithm = algorithm,
-                digits = account.digits,
-                secret = secret,
-                counter = account.counter ?: 0L,
-            )
+            else -> {
+                val config = when (type) {
+                    OtpType.TOTP -> TotpConfig(
+                        hashingAlgorithm = algorithm,
+                        digits = account.digits,
+                        secret = secret,
+                        period = period.seconds,
+                    )
 
-            else -> null
-        }
-        return config?.let { otpConfig ->
-            SyncEntry(
-                info = OtpInfo(
+                    OtpType.HOTP -> HotpConfig(
+                        hashingAlgorithm = algorithm,
+                        digits = account.digits,
+                        secret = secret,
+                        counter = account.counter ?: 0L,
+                    )
+                }
+                val info = OtpInfo(
                     id = account.id,
                     name = account.name,
                     issuer = account.issuer,
                     note = account.note,
-                    config = otpConfig,
-                ),
-                updatedAt = account.updatedAt,
-            )
+                    config = config,
+                )
+                Result.success(SyncEntry(info = info, updatedAt = account.updatedAt))
+            }
         }
     }
 
     private companion object {
 
         const val DEFAULT_PERIOD_SECONDS = 30L
+        val DIGITS_RANGE = 1..10
     }
 }

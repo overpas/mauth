@@ -75,8 +75,9 @@ between all devices of the user that turn the feature on, as the 2FAS app does.
     "Sign in again", which runs the sign-in of criterion 3 with the same account.
 17. When Google Drive is full, the row shows "Your Google Drive is full. Free some space to keep
     syncing."
-18. When the copy was made by a newer version of mAuth, sync stops and the row shows "The copy in
-    Google Drive is from a newer mAuth. Update mAuth to sync."
+18. When the copy was made by a newer version of mAuth, or has an account of a type or with an
+    algorithm that this mAuth does not know, sync stops, the device and the copy stay as they are,
+    and the row shows "The copy in Google Drive is from a newer mAuth. Update mAuth to sync."
 19. A failed sync never removes, changes or adds an account on the device.
 20. The screens and sheets follow the light or dark appearance of the system.
 21. When a sync fails for a reason that criteria 14-18 do not name, such as a server error, an
@@ -104,6 +105,9 @@ between all devices of the user that turn the feature on, as the 2FAS app does.
 - The user removes the access of mAuth in the Google account settings: criterion 16.
 - Another device deletes the copy during a sync: criterion 14 when mAuth finds no copy to download.
   The user deletes a copy that is already gone: the same as criterion 13.
+- The copy has a damaged account, such as one with a secret key that mAuth cannot read: sync stops,
+  the device and the copy stay as they are, and criterion 21 applies. mAuth never removes an account
+  from the copy because it cannot read it.
 - The app closes during a sync: the next sync starts again; no account is lost or doubled.
 - Two devices sync at the same time: neither change is lost; the slower device reads the copy again
   and merges.

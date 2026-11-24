@@ -48,6 +48,9 @@ configs with a child builder in the app shell.
 - `mauth-sync.json`: `formatVersion`, `accounts` (id, issuer, name, Base32 secret, type, algorithm,
   digits, period, counter, note, `updatedAt`), `removed` (id, `removedAt`). No usage counts.
 - A backup with a higher `formatVersion` stops the sync with "newer mAuth".
+- The backup is read as a whole or not at all, so an upload never drops an account. An unknown type
+  or algorithm stops the sync with "newer mAuth". A secret that is empty or not Base32, digits
+  outside 1-10 or a period that is not positive stops it with "unknown". Nothing is written then.
 - Merge per id: the later of `updatedAt` and `removedAt` wins; for an id on both sides the counter
   is the maximum. On the first sync of a device, a local account with the same secret as a backup
   account takes the backup id.

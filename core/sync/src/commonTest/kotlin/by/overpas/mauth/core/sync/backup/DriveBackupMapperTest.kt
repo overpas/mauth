@@ -6,9 +6,10 @@ import by.overpas.mauth.core.otp.HotpConfig
 import by.overpas.mauth.core.otp.OtpInfo
 import by.overpas.mauth.core.otp.Secret
 import by.overpas.mauth.core.otp.TotpConfig
+import by.overpas.mauth.core.sync.error.SyncError
+import by.overpas.mauth.core.sync.error.toSyncError
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 import kotlin.time.Duration.Companion.seconds
 
 internal class DriveBackupMapperTest {
@@ -78,13 +79,13 @@ internal class DriveBackupMapperTest {
             updatedAt = 12L,
         )
 
-        val actual = sut.map(account)
+        val actual = sut.map(account).getOrNull()
 
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `an account with an unknown algorithm is skipped`() {
+    fun `an account with an unknown algorithm is of a newer version`() {
         val account = DriveBackupAccount(
             id = "id",
             secret = "AAAQE",
@@ -93,30 +94,15 @@ internal class DriveBackupMapperTest {
             digits = 6,
             updatedAt = 1L,
         )
+        val expected = SyncError.NewerVersion
 
-        val actual = sut.map(account)
+        val actual = sut.map(account).exceptionOrNull()?.toSyncError()
 
-        assertNull(actual)
+        assertEquals(expected, actual)
     }
 
     @Test
-    fun `an account with a broken secret is skipped`() {
-        val account = DriveBackupAccount(
-            id = "id",
-            secret = "!!!",
-            type = "TOTP",
-            algorithm = "SHA1",
-            digits = 6,
-            updatedAt = 1L,
-        )
-
-        val actual = sut.map(account)
-
-        assertNull(actual)
-    }
-
-    @Test
-    fun `an account of an unknown type is skipped`() {
+    fun `an account of an unknown type is of a newer version`() {
         val account = DriveBackupAccount(
             id = "id",
             secret = "AAAQE",
@@ -125,9 +111,96 @@ internal class DriveBackupMapperTest {
             digits = 5,
             updatedAt = 1L,
         )
+        val expected = SyncError.NewerVersion
 
-        val actual = sut.map(account)
+        val actual = sut.map(account).exceptionOrNull()?.toSyncError()
 
-        assertNull(actual)
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an account with a broken secret is an unknown failure`() {
+        val account = DriveBackupAccount(
+            id = "id",
+            secret = "!!!",
+            type = "TOTP",
+            algorithm = "SHA1",
+            digits = 6,
+            updatedAt = 1L,
+        )
+        val expected = SyncError.Unknown
+
+        val actual = sut.map(account).exceptionOrNull()?.toSyncError()
+
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an account with an empty secret is an unknown failure`() {
+        val account = DriveBackupAccount(
+            id = "id",
+            secret = "",
+            type = "TOTP",
+            algorithm = "SHA1",
+            digits = 6,
+            updatedAt = 1L,
+        )
+        val expected = SyncError.Unknown
+
+        val actual = sut.map(account).exceptionOrNull()?.toSyncError()
+
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an account with no digits is an unknown failure`() {
+        val account = DriveBackupAccount(
+            id = "id",
+            secret = "AAAQE",
+            type = "TOTP",
+            algorithm = "SHA1",
+            digits = 0,
+            updatedAt = 1L,
+        )
+        val expected = SyncError.Unknown
+
+        val actual = sut.map(account).exceptionOrNull()?.toSyncError()
+
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an account with too many digits is an unknown failure`() {
+        val account = DriveBackupAccount(
+            id = "id",
+            secret = "AAAQE",
+            type = "TOTP",
+            algorithm = "SHA1",
+            digits = 11,
+            updatedAt = 1L,
+        )
+        val expected = SyncError.Unknown
+
+        val actual = sut.map(account).exceptionOrNull()?.toSyncError()
+
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an account with no period is an unknown failure`() {
+        val account = DriveBackupAccount(
+            id = "id",
+            secret = "AAAQE",
+            type = "TOTP",
+            algorithm = "SHA1",
+            digits = 6,
+            period = 0L,
+            updatedAt = 1L,
+        )
+        val expected = SyncError.Unknown
+
+        val actual = sut.map(account).exceptionOrNull()?.toSyncError()
+
+        assertEquals(expected, actual)
     }
 }

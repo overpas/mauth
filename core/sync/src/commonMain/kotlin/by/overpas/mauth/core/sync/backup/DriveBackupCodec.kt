@@ -1,5 +1,6 @@
 package by.overpas.mauth.core.sync.backup
 
+import by.overpas.mauth.core.db.SyncEntry
 import by.overpas.mauth.core.db.SyncRemoval
 import by.overpas.mauth.core.db.SyncSnapshot
 import by.overpas.mauth.core.google.DriveFile
@@ -36,15 +37,22 @@ internal class DriveBackupCodec(
             if (header.formatVersion > FORMAT_VERSION) {
                 Result.failure(SyncFailure(SyncError.NewerVersion))
             } else {
-                jsonCodec.decode<DriveBackupContent>(text).map { content ->
-                    DriveBackup(
-                        file = file,
-                        snapshot = SyncSnapshot(
-                            entries = content.accounts.mapNotNull(driveBackupMapper::map),
-                            removals = content.removed.map { SyncRemoval(it.id, it.removedAt) },
-                        ),
-                    )
+                jsonCodec.decode<DriveBackupContent>(text).flatMap { content ->
+                    entries(content.accounts).map { entries ->
+                        DriveBackup(
+                            file = file,
+                            snapshot = SyncSnapshot(
+                                entries = entries,
+                                removals = content.removed.map { SyncRemoval(it.id, it.removedAt) },
+                            ),
+                        )
+                    }
                 }
             }
+        }
+
+    private fun entries(accounts: List<DriveBackupAccount>): Result<List<SyncEntry>> =
+        accounts.fold(Result.success(emptyList())) { result, account ->
+            result.flatMap { entries -> driveBackupMapper.map(account).map { entries + it } }
         }
 }
