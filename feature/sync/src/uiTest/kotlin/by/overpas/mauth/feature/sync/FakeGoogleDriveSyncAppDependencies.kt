@@ -1,9 +1,9 @@
 package by.overpas.mauth.feature.sync
 
-import by.overpas.mauth.core.google.account.GoogleAccountStore
 import by.overpas.mauth.core.google.signin.GoogleSignIn
+import by.overpas.mauth.core.sync.activation.SyncSwitch
 import by.overpas.mauth.core.sync.backup.DriveBackupEraser
-import by.overpas.mauth.core.sync.status.SyncStatusStore
+import by.overpas.mauth.core.sync.overview.SyncOverviewReader
 import by.overpas.mauth.core.sync.work.SyncRequester
 import by.overpas.mauth.feature.sync.di.GoogleDriveSyncAppDependencies
 import com.arkivanov.mvikotlin.core.store.StoreFactory
@@ -16,8 +16,7 @@ import kotlin.time.Instant
 @OptIn(ExperimentalCoroutinesApi::class)
 class FakeGoogleDriveSyncAppDependencies(
     override val googleSignIn: GoogleSignIn = FakeGoogleSignIn(),
-    override val googleAccountStore: GoogleAccountStore = FakeGoogleAccountStore(),
-    override val syncStatusStore: SyncStatusStore = FakeSyncStatusStore(),
+    sync: FakeSync = FakeSync(),
     override val driveBackupEraser: DriveBackupEraser = FakeDriveBackupEraser(),
     override val syncRequester: SyncRequester = FakeSyncRequester(),
 ) : GoogleDriveSyncAppDependencies {
@@ -28,7 +27,9 @@ class FakeGoogleDriveSyncAppDependencies(
 
     override val storeFactory: StoreFactory = DefaultStoreFactory()
 
-    override val syncSwitch: FakeSyncSwitch = FakeSyncSwitch(googleAccountStore, syncStatusStore)
+    override val syncSwitch: SyncSwitch = sync
+
+    override val syncOverviewReader: SyncOverviewReader = sync
 
     override val currentInstant: Instant
         get() = Instant.fromEpochSeconds(NOW_SECONDS)

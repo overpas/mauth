@@ -4,8 +4,8 @@ import by.overpas.mauth.core.arch.componentSharing
 import by.overpas.mauth.core.arch.di.ComputationDispatcher
 import by.overpas.mauth.core.arch.instanceScope
 import by.overpas.mauth.core.google.account.AccessToken
-import by.overpas.mauth.feature.sync.toggle.SyncToggleStore
-import by.overpas.mauth.feature.sync.toggle.SyncToggleStoreFactory
+import by.overpas.mauth.feature.sync.settings.SyncSettingsStore
+import by.overpas.mauth.feature.sync.settings.SyncSettingsStoreFactory
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.essenty.backhandler.BackCallback
 import com.arkivanov.essenty.lifecycle.doOnCreate
@@ -53,7 +53,7 @@ interface GoogleDriveSyncComponent {
 @AssistedInject
 internal class DefaultGoogleDriveSyncComponent(
     @Assisted componentContext: ComponentContext,
-    storeFactory: SyncToggleStoreFactory,
+    storeFactory: SyncSettingsStoreFactory,
     private val navigator: GoogleDriveSyncNavigator,
     @ComputationDispatcher computationDispatcher: CoroutineDispatcher,
 ) : GoogleDriveSyncComponent,
@@ -62,12 +62,12 @@ internal class DefaultGoogleDriveSyncComponent(
     private val store = instanceKeeper.getStore { storeFactory.create() }
 
     private val backCallback = BackCallback(isEnabled = false) {
-        store.accept(SyncToggleStore.Intent.OnDismiss)
+        store.accept(SyncSettingsStore.Intent.OnDismiss)
     }
 
     override val state: StateFlow<GoogleDriveSyncState> =
         store.stateFlow
-            .map(SyncToggleStore.State::toGoogleDriveSyncState)
+            .map(SyncSettingsStore.State::toGoogleDriveSyncState)
             .flowOn(computationDispatcher)
             .stateIn(
                 scope = instanceScope,
@@ -78,54 +78,54 @@ internal class DefaultGoogleDriveSyncComponent(
     init {
         backHandler.register(backCallback)
         lifecycle.doOnResume {
-            store.accept(SyncToggleStore.Intent.OnResume)
+            store.accept(SyncSettingsStore.Intent.OnResume)
         }
         lifecycle.doOnCreate {
             store.labels
                 .onEach(::handleLabel)
                 .launchIn(instanceScope)
             store.stateFlow
-                .onEach { storeState -> backCallback.isEnabled = storeState.sheet != null }
+                .onEach { storeState -> backCallback.isEnabled = storeState.turnOffStep != null }
                 .launchIn(instanceScope)
         }
     }
 
-    private fun handleLabel(label: SyncToggleStore.Label) {
+    private fun handleLabel(label: SyncSettingsStore.Label) {
         when (label) {
-            SyncToggleStore.Label.Close -> navigator.close()
+            SyncSettingsStore.Label.Close -> navigator.close()
         }
     }
 
     override fun onBackClick() {
-        store.accept(SyncToggleStore.Intent.OnBackClick)
+        store.accept(SyncSettingsStore.Intent.OnBackClick)
     }
 
     override fun onSwitchClick() {
-        store.accept(SyncToggleStore.Intent.OnSwitchClick)
+        store.accept(SyncSettingsStore.Intent.OnSwitchClick)
     }
 
     override fun onSignInAgainClick() {
-        store.accept(SyncToggleStore.Intent.OnSignInAgainClick)
+        store.accept(SyncSettingsStore.Intent.OnSignInAgainClick)
     }
 
     override fun onConsentResult(result: Result<AccessToken>) {
-        store.accept(SyncToggleStore.Intent.OnConsentResult(result))
+        store.accept(SyncSettingsStore.Intent.OnConsentResult(result))
     }
 
     override fun onKeepBackupClick() {
-        store.accept(SyncToggleStore.Intent.OnKeepBackupClick)
+        store.accept(SyncSettingsStore.Intent.OnKeepBackupClick)
     }
 
     override fun onDeleteBackupClick() {
-        store.accept(SyncToggleStore.Intent.OnDeleteBackupClick)
+        store.accept(SyncSettingsStore.Intent.OnDeleteBackupClick)
     }
 
     override fun onDeleteConfirmClick() {
-        store.accept(SyncToggleStore.Intent.OnDeleteConfirmClick)
+        store.accept(SyncSettingsStore.Intent.OnDeleteConfirmClick)
     }
 
     override fun onDismiss() {
-        store.accept(SyncToggleStore.Intent.OnDismiss)
+        store.accept(SyncSettingsStore.Intent.OnDismiss)
     }
 
     @AssistedFactory

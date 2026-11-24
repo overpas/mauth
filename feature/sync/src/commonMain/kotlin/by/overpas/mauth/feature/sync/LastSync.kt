@@ -1,5 +1,7 @@
 package by.overpas.mauth.feature.sync
 
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
 import kotlin.time.Instant
 
 sealed interface LastSync {
@@ -9,10 +11,7 @@ sealed interface LastSync {
         val now: Instant,
     ) : LastSync
 
-    data class Today(val time: String) : LastSync
+    data class Today(val time: LocalTime) : LastSync
 
-    data class Date(
-        val date: String,
-        val time: String,
-    ) : LastSync
+    data class Earlier(val dateTime: LocalDateTime) : LastSync
 }

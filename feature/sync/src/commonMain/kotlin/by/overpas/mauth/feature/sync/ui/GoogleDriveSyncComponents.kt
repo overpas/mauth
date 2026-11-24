@@ -1,41 +1,37 @@
 package by.overpas.mauth.feature.sync.ui
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import by.overpas.mauth.core.design.ui.FlatbirdSwitchRow
-import by.overpas.mauth.core.design.ui.ListGroup
-import by.overpas.mauth.core.strings.Res
-import by.overpas.mauth.core.strings.sync_switch_label
-import by.overpas.mauth.feature.sync.GoogleDriveSyncState
-import org.jetbrains.compose.resources.stringResource
-
-private enum class SyncCardRow {
-
-    Switch,
-    Details,
-}
+import androidx.compose.ui.platform.testTag
+import by.overpas.mauth.core.design.ic_warning
+import by.overpas.mauth.core.design.theme.Dimens
+import by.overpas.mauth.core.design.ui.FlatbirdIcon
+import by.overpas.mauth.core.design.ui.FlatbirdText
+import by.overpas.mauth.core.design.ui.FlatbirdTone
+import by.overpas.mauth.core.design.Res as DesignRes
 
 @Composable
-internal fun SyncCard(
-    state: GoogleDriveSyncState,
-    actions: GoogleDriveSyncActions,
+internal fun SyncAlertLine(
+    text: String,
+    tag: String,
     modifier: Modifier = Modifier,
 ) {
-    val hasDetails = state.isOn || state.alert != null
-    ListGroup(
-        items = SyncCardRow.entries.filter { row -> row == SyncCardRow.Switch || hasDetails },
-        itemKey = SyncCardRow::name,
+    Row(
         modifier = modifier,
-    ) { row ->
-        when (row) {
-            SyncCardRow.Switch -> FlatbirdSwitchRow(
-                title = stringResource(Res.string.sync_switch_label),
-                isChecked = state.isOn,
-                onCheckedChange = { actions.onSwitchClick() },
-                switchTag = GoogleDriveSyncTags.SWITCH,
-            )
-
-            SyncCardRow.Details -> SyncDetails(state = state, actions = actions)
-        }
+        horizontalArrangement = Arrangement.spacedBy(Dimens.space2),
+        verticalAlignment = Alignment.Top,
+    ) {
+        FlatbirdIcon(
+            icon = DesignRes.drawable.ic_warning,
+            tone = FlatbirdTone.Error,
+        )
+        FlatbirdText(
+            text = text,
+            modifier = Modifier.testTag(tag),
+            tone = FlatbirdTone.Error,
+        )
     }
 }

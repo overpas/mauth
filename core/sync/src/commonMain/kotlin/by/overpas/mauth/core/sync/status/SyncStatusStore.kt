@@ -3,7 +3,7 @@ package by.overpas.mauth.core.sync.status
 import by.overpas.mauth.core.sync.error.SyncError
 import kotlin.time.Instant
 
-interface SyncStatusStore {
+internal interface SyncStatusStore {
 
     suspend fun read(): SyncStatus
 

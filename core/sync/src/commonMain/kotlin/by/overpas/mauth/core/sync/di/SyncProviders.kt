@@ -5,6 +5,8 @@ import by.overpas.mauth.core.sync.activation.SyncSwitch
 import by.overpas.mauth.core.sync.backup.DefaultDriveBackupRepository
 import by.overpas.mauth.core.sync.backup.DriveBackupEraser
 import by.overpas.mauth.core.sync.backup.DriveBackupRepository
+import by.overpas.mauth.core.sync.overview.DefaultSyncOverviewReader
+import by.overpas.mauth.core.sync.overview.SyncOverviewReader
 import by.overpas.mauth.core.sync.run.SyncWork
 import by.overpas.mauth.core.sync.status.SettingsSyncStatusStore
 import by.overpas.mauth.core.sync.status.SyncStatusStore
@@ -24,6 +26,12 @@ object SyncProviders {
     @Provides
     internal fun statusStore(settingsSyncStatusStore: SettingsSyncStatusStore): SyncStatusStore =
         settingsSyncStatusStore
+
+    @Provides
+    internal fun overviewReader(
+        defaultSyncOverviewReader: DefaultSyncOverviewReader,
+    ): SyncOverviewReader =
+        defaultSyncOverviewReader
 
     @Provides
     internal fun switch(defaultSyncSwitch: DefaultSyncSwitch): SyncSwitch =

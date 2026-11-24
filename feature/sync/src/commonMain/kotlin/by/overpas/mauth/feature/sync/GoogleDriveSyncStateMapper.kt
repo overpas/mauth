@@ -1,35 +1,35 @@
 package by.overpas.mauth.feature.sync
 
 import by.overpas.mauth.core.sync.error.SyncError
-import by.overpas.mauth.feature.sync.toggle.SyncToggleStore
+import by.overpas.mauth.feature.sync.settings.SyncSettingsStore
 
-internal fun SyncToggleStore.State.toGoogleDriveSyncState(): GoogleDriveSyncState {
+internal fun SyncSettingsStore.State.toGoogleDriveSyncState(): GoogleDriveSyncState {
     val isOn = account != null
-    val error = status.error
     return GoogleDriveSyncState(
         isOn = isOn,
         email = account?.email,
         lastSync = lastSync,
-        alert = when {
-            isOn -> error?.toAlert()
-            isAccessRefused -> SyncAlert.AccessNotGiven
-            error == SyncError.BackupDeleted -> SyncAlert.BackupDeleted
+        notice = when {
+            isOn -> null
+            isAccessRefused -> SyncNotice.AccessNotGiven
+            error == SyncError.BackupDeleted -> SyncNotice.BackupDeleted
             else -> null
         },
-        sheet = sheet,
+        error = if (isOn) error?.toMessage() else null,
+        turnOffStep = turnOffStep,
         isDeleting = isDeleting,
         isDeletionFailed = isDeletionFailed,
         signInRequest = signInRequest,
     )
 }
 
-private fun SyncError.toAlert(): SyncAlert? =
+private fun SyncError.toMessage(): SyncErrorMessage? =
     when (this) {
-        SyncError.NoConnection -> SyncAlert.NoConnection
-        SyncError.NoAccess -> SyncAlert.NoAccess
-        SyncError.StorageFull -> SyncAlert.StorageFull
-        SyncError.NewerVersion -> SyncAlert.NewerVersion
-        SyncError.Conflict -> SyncAlert.Failed
-        SyncError.Unknown -> SyncAlert.Failed
+        SyncError.NoConnection -> SyncErrorMessage.NoConnection
+        SyncError.NoAccess -> SyncErrorMessage.NoAccess
+        SyncError.StorageFull -> SyncErrorMessage.StorageFull
+        SyncError.NewerVersion -> SyncErrorMessage.NewerVersion
+        SyncError.Conflict -> SyncErrorMessage.Failed
+        SyncError.Unknown -> SyncErrorMessage.Failed
         SyncError.BackupDeleted -> null
     }

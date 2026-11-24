@@ -11,10 +11,9 @@ import by.overpas.mauth.core.sync.error.SyncError
 import by.overpas.mauth.core.sync.status.SyncStatus
 import by.overpas.mauth.core.ui.test.ComposeUiTestBase
 import by.overpas.mauth.feature.sync.FakeDriveBackupEraser
-import by.overpas.mauth.feature.sync.FakeGoogleAccountStore
 import by.overpas.mauth.feature.sync.FakeGoogleDriveSyncAppDependencies
 import by.overpas.mauth.feature.sync.FakeGoogleDriveSyncRootDependencies
-import by.overpas.mauth.feature.sync.FakeSyncStatusStore
+import by.overpas.mauth.feature.sync.FakeSync
 import by.overpas.mauth.feature.sync.GoogleDriveSyncScreenFactory
 import by.overpas.mauth.feature.sync.di.GoogleDriveSyncGraph
 import com.arkivanov.decompose.DefaultComponentContext
@@ -40,15 +39,14 @@ class GoogleDriveSyncFailureUiTest : ComposeUiTestBase() {
     @Test
     fun unknownFailureShowsTheErrorAndTheLastGoodSync() =
         runUltronUiTest {
-            val googleAccountStore = FakeGoogleAccountStore(account)
-            val syncStatusStore = FakeSyncStatusStore(
-                SyncStatus(lastSync = now - 5.minutes, error = SyncError.Unknown),
+            val sync = FakeSync(
+                account = account,
+                status = SyncStatus(lastSync = now - 5.minutes, error = SyncError.Unknown),
             )
             val graph = createGraphFactory<GoogleDriveSyncGraph.Factory>()
                 .create(
                     dependencies = FakeGoogleDriveSyncAppDependencies(
-                        googleAccountStore = googleAccountStore,
-                        syncStatusStore = syncStatusStore,
+                        sync = sync,
                     ),
                     rootDependencies = FakeGoogleDriveSyncRootDependencies(),
                 )
@@ -75,7 +73,7 @@ class GoogleDriveSyncFailureUiTest : ComposeUiTestBase() {
             val graph = createGraphFactory<GoogleDriveSyncGraph.Factory>()
                 .create(
                     dependencies = FakeGoogleDriveSyncAppDependencies(
-                        googleAccountStore = FakeGoogleAccountStore(account),
+                        sync = FakeSync(account = account),
                         driveBackupEraser = driveBackupEraser,
                     ),
                     rootDependencies = FakeGoogleDriveSyncRootDependencies(),
@@ -107,7 +105,7 @@ class GoogleDriveSyncFailureUiTest : ComposeUiTestBase() {
             val graph = createGraphFactory<GoogleDriveSyncGraph.Factory>()
                 .create(
                     dependencies = FakeGoogleDriveSyncAppDependencies(
-                        googleAccountStore = FakeGoogleAccountStore(account),
+                        sync = FakeSync(account = account),
                         driveBackupEraser = driveBackupEraser,
                     ),
                     rootDependencies = FakeGoogleDriveSyncRootDependencies(),

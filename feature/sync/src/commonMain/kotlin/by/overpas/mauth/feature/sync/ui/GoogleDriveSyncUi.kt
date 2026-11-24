@@ -24,7 +24,8 @@ import by.overpas.mauth.core.strings.sync_intro
 import by.overpas.mauth.core.strings.sync_title
 import by.overpas.mauth.feature.sync.GoogleDriveSyncComponent
 import by.overpas.mauth.feature.sync.GoogleDriveSyncState
-import by.overpas.mauth.feature.sync.SyncSheet
+import by.overpas.mauth.feature.sync.TurnOffStep
+import by.overpas.mauth.feature.sync.ui.card.CardContent
 import by.overpas.mauth.feature.sync.ui.delete.DeleteActions
 import by.overpas.mauth.feature.sync.ui.delete.DeleteContent
 import by.overpas.mauth.feature.sync.ui.turnoff.TurnOffActions
@@ -62,10 +63,10 @@ fun GoogleDriveSyncUi(
         actions = actions,
         modifier = modifier,
     )
-    when (state.sheet) {
-        SyncSheet.TurnOff -> TurnOffContent(actions = actions.turnOff)
+    when (state.turnOffStep) {
+        TurnOffStep.ChooseBackupFate -> TurnOffContent(actions = actions.turnOff)
 
-        SyncSheet.Delete -> DeleteContent(
+        TurnOffStep.ConfirmDeletion -> DeleteContent(
             isDeleting = state.isDeleting,
             isDeletionFailed = state.isDeletionFailed,
             actions = actions.delete,
@@ -104,7 +105,7 @@ private fun GoogleDriveSyncContent(
                     .testTag(GoogleDriveSyncTags.INTRO),
                 tone = FlatbirdTone.Secondary,
             )
-            SyncCard(state = state, actions = actions)
+            CardContent(state = state, actions = actions)
         }
     }
 }
