@@ -1,9 +1,11 @@
 package by.overpas.mauth.core.sync.backup
 
 import by.overpas.mauth.core.google.DriveFile
+import by.overpas.mauth.core.google.GoogleException
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 
 internal class DefaultDriveBackupRepositoryTest {
 
@@ -14,6 +16,8 @@ internal class DefaultDriveBackupRepositoryTest {
         jsonCodec = TestJsonCodec(),
         driveBackupMapper = DriveBackupMapper(),
     )
+    private val notFound = GoogleException.NotFound()
+    private val unknown = GoogleException.Unknown()
 
     @Test
     fun `find reads the oldest copy when Drive has two`() =
@@ -30,6 +34,69 @@ internal class DefaultDriveBackupRepositoryTest {
             val actual = sut.find().getOrNull()?.file
 
             assertEquals(oldest, actual)
+        }
+
+    @Test
+    fun `a copy that disappears before the download is no copy`() =
+        runTest {
+            val sut = DefaultDriveBackupRepository(
+                driveApi = FakeDriveApi(
+                    finds = listOf(Result.success(listOf(oldest))),
+                    downloads = listOf(Result.failure(notFound)),
+                ),
+                driveBackupCodec = driveBackupCodec,
+            )
+            val expected = Result.success(null)
+
+            val actual = sut.find()
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `a folder that is not found is a failure`() =
+        runTest {
+            val sut = DefaultDriveBackupRepository(
+                driveApi = FakeDriveApi(finds = listOf(Result.failure(notFound))),
+                driveBackupCodec = driveBackupCodec,
+            )
+
+            val actual = sut.find().exceptionOrNull()
+
+            assertIs<GoogleException.NotFound>(actual)
+        }
+
+    @Test
+    fun `a copy that is already gone is deleted`() =
+        runTest {
+            val sut = DefaultDriveBackupRepository(
+                driveApi = FakeDriveApi(
+                    finds = listOf(Result.success(listOf(oldest))),
+                    deletions = listOf(Result.failure(notFound)),
+                ),
+                driveBackupCodec = driveBackupCodec,
+            )
+            val expected = Result.success(Unit)
+
+            val actual = sut.delete()
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `a copy that cannot be deleted is a failure`() =
+        runTest {
+            val sut = DefaultDriveBackupRepository(
+                driveApi = FakeDriveApi(
+                    finds = listOf(Result.success(listOf(oldest))),
+                    deletions = listOf(Result.failure(unknown)),
+                ),
+                driveBackupCodec = driveBackupCodec,
+            )
+
+            val actual = sut.delete().exceptionOrNull()
+
+            assertIs<GoogleException.Unknown>(actual)
         }
 
     @Test

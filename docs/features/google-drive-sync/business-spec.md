@@ -102,6 +102,8 @@ between all devices of the user that turn the feature on, as the 2FAS app does.
 - The user turns sync off and on again with another Google account: the device merges with the copy
   of that account; the copy of the first account stays as it is.
 - The user removes the access of mAuth in the Google account settings: criterion 16.
+- Another device deletes the copy during a sync: criterion 14 when mAuth finds no copy to download.
+  The user deletes a copy that is already gone: the same as criterion 13.
 - The app closes during a sync: the next sync starts again; no account is lost or doubled.
 - Two devices sync at the same time: neither change is lost; the slower device reads the copy again
   and merges.

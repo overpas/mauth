@@ -57,7 +57,8 @@ configs with a child builder in the app shell.
   version again; if another device wrote in between, run the merge again, at most three times. A
   failure changes nothing on the device.
 - A device that synced before and finds no backup turns sync off and stores the "backup deleted"
-  error.
+  error. A backup file that is not found at the download is no backup; one that is not found at the
+  deletion is deleted.
 - Only a connection failure or a timeout is the "no connection" error. All failures without their
   own error are the "unknown" error.
 

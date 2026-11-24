@@ -8,12 +8,14 @@ internal class FakeDriveApi(
     downloads: List<Result<String>> = emptyList(),
     saves: List<Result<DriveFile>> = emptyList(),
     versions: List<Result<DriveFile>> = emptyList(),
+    deletions: List<Result<Unit>> = emptyList(),
 ) : DriveApi {
 
     private val findQueue = ArrayDeque(finds)
     private val downloadQueue = ArrayDeque(downloads)
     private val saveQueue = ArrayDeque(saves)
     private val versionQueue = ArrayDeque(versions)
+    private val deletionQueue = ArrayDeque(deletions)
     private var stored: Pair<DriveFile, String>? = null
 
     val created = mutableListOf<String>()
@@ -48,7 +50,7 @@ internal class FakeDriveApi(
 
     override suspend fun delete(id: String): Result<Unit> {
         deleted.add(id)
-        return Result.success(Unit)
+        return deletionQueue.removeFirstOrNull() ?: Result.success(Unit)
     }
 
     override suspend fun version(id: String): Result<DriveFile> =

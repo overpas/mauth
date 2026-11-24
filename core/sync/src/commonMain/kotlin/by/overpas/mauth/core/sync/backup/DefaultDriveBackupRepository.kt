@@ -3,6 +3,7 @@ package by.overpas.mauth.core.sync.backup
 import by.overpas.mauth.core.db.SyncSnapshot
 import by.overpas.mauth.core.google.DriveApi
 import by.overpas.mauth.core.google.DriveFile
+import by.overpas.mauth.core.google.GoogleException
 import by.overpas.mauth.core.kotlinx.result.flatMap
 import dev.zacsweers.metro.Inject
 
@@ -20,7 +21,9 @@ internal class DefaultDriveBackupRepository(
             if (file == null) {
                 Result.success(null)
             } else {
-                driveApi.download(file.id).flatMap { text -> driveBackupCodec.decode(file, text) }
+                driveApi.download(file.id)
+                    .flatMap { text -> driveBackupCodec.decode(file, text) }
+                    .orIfNotFound(null)
             }
         }
 
@@ -45,7 +48,10 @@ internal class DefaultDriveBackupRepository(
     override suspend fun delete(): Result<Unit> =
         driveApi.find(FILE_NAME).flatMap { files ->
             files.fold(Result.success(Unit)) { result, file ->
-                result.flatMap { driveApi.delete(file.id) }
+                result.flatMap { driveApi.delete(file.id).orIfNotFound(Unit) }
             }
         }
+
+    private fun <T> Result<T>.orIfNotFound(value: T): Result<T> =
+        if (exceptionOrNull() is GoogleException.NotFound) Result.success(value) else this
 }

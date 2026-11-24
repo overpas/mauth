@@ -23,7 +23,46 @@ internal class SyncRunFailureTest {
     private val before = Instant.fromEpochSeconds(1_000L)
     private val file = DriveFile(id = "file", version = "1")
     private val snapshot = SyncSnapshot(entries = emptyList(), removals = emptyList())
+    private val notFound = GoogleException.NotFound()
     private val unknown = GoogleException.Unknown()
+
+    @Test
+    fun `a backup that disappears before the download turns sync off`() =
+        runTest {
+            val status = settingsSyncStatusStore()
+            status.recordSuccess(before)
+            val syncSwitch = FakeSyncSwitch(isTurnedOn = true)
+            val sut = SyncRun(
+                syncAttempt = SyncAttempt(
+                    otpSyncDb = FakeOtpSyncDb(snapshot),
+                    driveBackupRepository = DefaultDriveBackupRepository(
+                        driveApi = FakeDriveApi(
+                            finds = listOf(Result.success(listOf(file))),
+                            downloads = listOf(Result.failure(notFound)),
+                        ),
+                        driveBackupCodec = DriveBackupCodec(
+                            jsonCodec = TestJsonCodec(),
+                            driveBackupMapper = DriveBackupMapper(),
+                        ),
+                    ),
+                    syncScenarioPlanner = SyncScenarioPlanner(SyncMerge()),
+                    syncStatusStore = status,
+                ),
+                syncFailureHandler = SyncFailureHandler(
+                    syncStatusStore = status,
+                    syncSwitch = syncSwitch,
+                ),
+                syncStatusStore = status,
+                syncSwitch = syncSwitch,
+                currentTime = { now },
+            )
+            val expected = listOf(1, SyncError.BackupDeleted)
+
+            sut.run()
+            val actual = listOf(syncSwitch.turnOffCount, status.read().error)
+
+            assertEquals(expected, actual)
+        }
 
     @Test
     fun `an unknown failure keeps the last good sync time`() =
