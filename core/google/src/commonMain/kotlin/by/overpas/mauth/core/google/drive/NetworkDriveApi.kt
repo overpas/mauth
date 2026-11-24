@@ -5,8 +5,8 @@ import by.overpas.mauth.core.google.drive.response.DriveFileInfo
 import by.overpas.mauth.core.google.drive.response.DriveFileList
 import by.overpas.mauth.core.google.error.mapRequestFailure
 import by.overpas.mauth.core.google.signin.GoogleSession
-import by.overpas.mauth.core.google.url.percentEncode
 import by.overpas.mauth.core.kotlinx.result.flatMap
+import by.overpas.mauth.core.kotlinx.text.percentEncoded
 import by.overpas.mauth.core.network.NetworkClient
 import by.overpas.mauth.core.network.NetworkMethod
 import by.overpas.mauth.core.network.NetworkRequest
@@ -33,7 +33,7 @@ internal class NetworkDriveApi(
 ) : DriveApi {
 
     override suspend fun find(name: String): Result<List<DriveFile>> {
-        val query = "name = '$name'".percentEncode()
+        val query = "name = '$name'".percentEncoded()
         val url = "${driveUrls.files}?spaces=$APP_DATA_FOLDER&q=$query" +
             "&orderBy=createdTime&fields=files(id,headRevisionId)"
         return send(NetworkRequest(NetworkMethod.GET, url))

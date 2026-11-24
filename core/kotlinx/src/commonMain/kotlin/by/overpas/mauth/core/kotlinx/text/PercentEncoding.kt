@@ -1,13 +1,13 @@
-package by.overpas.mauth.core.google.url
+package by.overpas.mauth.core.kotlinx.text
 
 private const val HEX_DIGITS = "0123456789ABCDEF"
 private const val NIBBLE_BITS = 4
 private const val NIBBLE_MASK = 0x0F
 private const val BYTE_MASK = 0xFF
 
-internal fun String.percentEncode(): String =
+fun String.percentEncoded(): String =
     buildString {
-        this@percentEncode.encodeToByteArray().forEach { byte ->
+        this@percentEncoded.encodeToByteArray().forEach { byte ->
             val value = byte.toInt() and BYTE_MASK
             val char = value.toChar()
             if (char.isUnreserved()) {

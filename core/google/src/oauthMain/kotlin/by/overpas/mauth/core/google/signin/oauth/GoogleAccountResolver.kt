@@ -4,7 +4,6 @@ import by.overpas.mauth.core.google.account.AccessToken
 import by.overpas.mauth.core.google.account.GoogleAccount
 import by.overpas.mauth.core.google.account.GoogleUserInfoApi
 import by.overpas.mauth.core.google.account.response.EmailClaim
-import by.overpas.mauth.core.google.url.base64UrlDecode
 import by.overpas.mauth.core.kotlinx.result.flatMap
 import by.overpas.mauth.core.serialization.JsonCodec
 import by.overpas.mauth.core.serialization.decode
