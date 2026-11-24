@@ -27,6 +27,8 @@ internal class NetworkDriveApiTest {
     private val forbidden = NetworkException.Http(status = 403, body = "insufficient")
     private val missing = NetworkException.Http(status = 404, body = "")
     private val unavailable = NetworkException.Http(status = 503, body = "")
+    private val conflict = NetworkException.Http(status = 409, body = "")
+    private val unknown = NetworkException.Unknown(null)
     private val lost = NetworkException.NoConnection(null)
     private val timedOut = NetworkException.Timeout(null)
     private val noAccess = GoogleException.NoAccess()
@@ -323,7 +325,7 @@ internal class NetworkDriveApiTest {
         }
 
     @Test
-    fun `server error is no connection`() =
+    fun `server error is an unknown failure`() =
         runTest {
             val network = FakeNetworkClient(
                 listOf(Result.failure(unavailable)),
@@ -337,7 +339,79 @@ internal class NetworkDriveApiTest {
 
             val actual = sut.download("f1").exceptionOrNull()
 
-            assertIs<GoogleException.NoConnection>(actual)
+            assertIs<GoogleException.Unknown>(actual)
+        }
+
+    @Test
+    fun `another client error is an unknown failure`() =
+        runTest {
+            val network = FakeNetworkClient(
+                listOf(Result.failure(conflict)),
+            )
+            val sut = NetworkDriveApi(
+                networkClient = network,
+                jsonCodec = jsonCodec,
+                googleSignIn = googleSignIn,
+                driveUrls = driveUrls,
+            )
+
+            val actual = sut.download("f1").exceptionOrNull()
+
+            assertIs<GoogleException.Unknown>(actual)
+        }
+
+    @Test
+    fun `an unknown network failure is an unknown failure`() =
+        runTest {
+            val network = FakeNetworkClient(
+                listOf(Result.failure(unknown)),
+            )
+            val sut = NetworkDriveApi(
+                networkClient = network,
+                jsonCodec = jsonCodec,
+                googleSignIn = googleSignIn,
+                driveUrls = driveUrls,
+            )
+
+            val actual = sut.download("f1").exceptionOrNull()
+
+            assertIs<GoogleException.Unknown>(actual)
+        }
+
+    @Test
+    fun `an unreadable file list is an unknown failure`() =
+        runTest {
+            val network = FakeNetworkClient(
+                listOf(Result.success(NetworkResponse(200, "{not json"))),
+            )
+            val sut = NetworkDriveApi(
+                networkClient = network,
+                jsonCodec = jsonCodec,
+                googleSignIn = googleSignIn,
+                driveUrls = driveUrls,
+            )
+
+            val actual = sut.find("a.json").exceptionOrNull()
+
+            assertIs<GoogleException.Unknown>(actual)
+        }
+
+    @Test
+    fun `an unreadable file is an unknown failure`() =
+        runTest {
+            val network = FakeNetworkClient(
+                listOf(Result.success(NetworkResponse(200, "{not json"))),
+            )
+            val sut = NetworkDriveApi(
+                networkClient = network,
+                jsonCodec = jsonCodec,
+                googleSignIn = googleSignIn,
+                driveUrls = driveUrls,
+            )
+
+            val actual = sut.version("f1").exceptionOrNull()
+
+            assertIs<GoogleException.Unknown>(actual)
         }
 
     @Test

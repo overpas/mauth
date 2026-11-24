@@ -31,6 +31,22 @@ internal class NetworkGoogleUserInfoApiTest {
         }
 
     @Test
+    fun `unreadable user info is an unknown failure`() =
+        runTest {
+            val sut = NetworkGoogleUserInfoApi(
+                networkClient = FakeNetworkClient(
+                    listOf(Result.success(NetworkResponse(200, "{not json"))),
+                ),
+                jsonCodec = TestJsonCodec(),
+                googleUserInfoUrls = googleUserInfoUrls,
+            )
+
+            val actual = sut.emailOf("a").exceptionOrNull()
+
+            assertIs<GoogleException.Unknown>(actual)
+        }
+
+    @Test
     fun `user info without an email is no access`() =
         runTest {
             val sut = NetworkGoogleUserInfoApi(

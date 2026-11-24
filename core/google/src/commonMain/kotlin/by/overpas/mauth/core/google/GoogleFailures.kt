@@ -9,6 +9,8 @@ private const val QUOTA_EXCEEDED_REASON = "storageQuotaExceeded"
 
 internal fun Throwable.mapNetworkFailure(): Throwable =
     when (this) {
+        is GoogleException -> this
+
         is NetworkException.NoConnection,
         is NetworkException.Timeout,
         -> GoogleException.NoConnection()
@@ -26,10 +28,10 @@ internal fun Throwable.mapNetworkFailure(): Throwable =
 
             NOT_FOUND -> GoogleException.NotFound()
 
-            else -> GoogleException.NoConnection()
+            else -> GoogleException.Unknown()
         }
 
-        else -> this
+        else -> GoogleException.Unknown()
     }
 
 internal fun <T> Result<T>.mapGoogleFailure(): Result<T> =

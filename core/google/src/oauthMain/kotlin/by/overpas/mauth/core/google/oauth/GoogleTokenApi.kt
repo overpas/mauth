@@ -2,6 +2,7 @@ package by.overpas.mauth.core.google.oauth
 
 import by.overpas.mauth.core.google.GoogleException
 import by.overpas.mauth.core.google.GoogleUserInfoApi
+import by.overpas.mauth.core.google.mapGoogleFailure
 import by.overpas.mauth.core.google.mapNetworkFailure
 import by.overpas.mauth.core.google.oauth.request.formEncoded
 import by.overpas.mauth.core.google.oauth.response.TokenResponse
@@ -70,7 +71,9 @@ internal class GoogleTokenApi(
                 ),
             )
             .fold(
-                onSuccess = { response -> jsonCodec.decode<TokenResponse>(response.body) },
+                onSuccess = { response ->
+                    jsonCodec.decode<TokenResponse>(response.body).mapGoogleFailure()
+                },
                 onFailure = { failure -> Result.failure(failure.mapTokenFailure()) },
             )
     }

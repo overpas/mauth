@@ -9,6 +9,8 @@ sealed class NetworkException(
 
     class Timeout(cause: Throwable?) : NetworkException("Timeout", cause)
 
+    class Unknown(cause: Throwable?) : NetworkException("Unknown", cause)
+
     class Http(
         val status: Int,
         val body: String,

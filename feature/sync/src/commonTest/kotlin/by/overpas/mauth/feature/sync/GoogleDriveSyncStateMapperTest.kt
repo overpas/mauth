@@ -110,6 +110,19 @@ class GoogleDriveSyncStateMapperTest {
     }
 
     @Test
+    fun `an unknown error is the failed alert`() {
+        val sut = SyncToggleStore.State(
+            email = "me@example.com",
+            status = SyncStatus(lastSync = null, error = SyncError.Unknown),
+        )
+        val expected = SyncAlert.Failed
+
+        val actual = sut.toGoogleDriveSyncState().alert
+
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `the sheet and the sign in request are passed through`() {
         val sut = SyncToggleStore.State(
             sheet = SyncSheet.Delete,

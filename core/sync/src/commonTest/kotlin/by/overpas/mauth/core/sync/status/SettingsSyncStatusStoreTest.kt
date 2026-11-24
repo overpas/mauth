@@ -62,6 +62,18 @@ internal class SettingsSyncStatusStoreTest {
         }
 
     @Test
+    fun `a stored error that this version does not know is no error`() =
+        runTest {
+            settings.putString("sync_error", "ErrorOfAnotherVersion")
+            val sut = settingsSyncStatusStore(settings)
+            val expected = SyncStatus(lastSync = null, error = null)
+
+            val actual = sut.read()
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
     fun `clear forgets the sync and the error`() =
         runTest {
             val sut = settingsSyncStatusStore(settings)

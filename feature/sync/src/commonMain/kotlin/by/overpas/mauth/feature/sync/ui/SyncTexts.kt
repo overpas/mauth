@@ -2,6 +2,7 @@ package by.overpas.mauth.feature.sync.ui
 
 import androidx.compose.runtime.Composable
 import by.overpas.mauth.core.strings.Res
+import by.overpas.mauth.core.strings.sync_error_failed
 import by.overpas.mauth.core.strings.sync_error_newer_version
 import by.overpas.mauth.core.strings.sync_error_no_access
 import by.overpas.mauth.core.strings.sync_error_no_connection
@@ -24,6 +25,7 @@ internal fun SyncAlert.text(): String =
         SyncAlert.NoAccess -> stringResource(Res.string.sync_error_no_access)
         SyncAlert.StorageFull -> stringResource(Res.string.sync_error_storage_full)
         SyncAlert.NewerVersion -> stringResource(Res.string.sync_error_newer_version)
+        SyncAlert.Failed -> stringResource(Res.string.sync_error_failed)
     }
 
 @Composable

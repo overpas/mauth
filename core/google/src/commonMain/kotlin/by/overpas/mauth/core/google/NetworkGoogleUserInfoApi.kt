@@ -25,10 +25,8 @@ internal class NetworkGoogleUserInfoApi(
                     headers = mapOf("Authorization" to "Bearer $accessToken"),
                 ),
             )
-            .fold(
-                onSuccess = { response -> jsonCodec.decode<EmailClaim>(response.body) },
-                onFailure = { failure -> Result.failure(failure.mapNetworkFailure()) },
-            )
+            .flatMap { response -> jsonCodec.decode<EmailClaim>(response.body) }
+            .mapGoogleFailure()
             .flatMap { claim ->
                 claim.email
                     ?.let { email -> Result.success(email) }

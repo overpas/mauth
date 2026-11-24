@@ -7,5 +7,6 @@ internal fun Throwable.toSyncError(): SyncError =
         is SyncFailure -> error
         is GoogleException.NoAccess -> SyncError.NoAccess
         is GoogleException.StorageFull -> SyncError.StorageFull
-        else -> SyncError.NoConnection
+        is GoogleException.NoConnection -> SyncError.NoConnection
+        else -> SyncError.Unknown
     }

@@ -9,4 +9,6 @@ sealed class GoogleException(message: String) : Exception(message) {
     class StorageFull : GoogleException("Storage full")
 
     class NotFound : GoogleException("Not found")
+
+    class Unknown : GoogleException("Unknown")
 }

@@ -16,6 +16,8 @@ import by.overpas.mauth.feature.sync.GoogleDriveSyncState
 import by.overpas.mauth.feature.sync.SyncAlert
 import org.jetbrains.compose.resources.stringResource
 
+private val LAST_GOOD_SYNC_ALERTS = setOf(SyncAlert.NoConnection, SyncAlert.Failed)
+
 @Composable
 internal fun SyncProblem(
     alert: SyncAlert,
@@ -31,7 +33,7 @@ internal fun SyncProblem(
             alert = alert,
             tag = if (state.isOn) GoogleDriveSyncTags.ERROR else GoogleDriveSyncTags.NOTICE,
         )
-        if (alert == SyncAlert.NoConnection && state.lastSync != null) {
+        if (alert in LAST_GOOD_SYNC_ALERTS && state.lastSync != null) {
             FlatbirdText(
                 text = stringResource(Res.string.sync_status_last_good_sync, state.lastSync.text()),
                 modifier = Modifier.testTag(GoogleDriveSyncTags.LAST_GOOD_SYNC),

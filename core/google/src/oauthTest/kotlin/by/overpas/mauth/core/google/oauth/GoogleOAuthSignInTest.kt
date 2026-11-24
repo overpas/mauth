@@ -599,6 +599,39 @@ internal class GoogleOAuthSignInTest {
         }
 
     @Test
+    fun `an unreadable token while refreshing keeps the refresh token`() =
+        runTest {
+            val tokens = FakeRefreshTokenStore("r1")
+            val network = FakeNetworkClient(
+                listOf(Result.success(NetworkResponse(200, "{not json"))),
+            )
+            val sut = GoogleOAuthSignIn(
+                googleTokenApi = GoogleTokenApi(
+                    networkClient = network,
+                    jsonCodec = TestJsonCodec(),
+                    oAuthClient = OAuthClient(id = "client", secret = null),
+                    googleOAuthUrls = googleOAuthUrls,
+                    googleUserInfoApi = NetworkGoogleUserInfoApi(
+                        networkClient = network,
+                        jsonCodec = TestJsonCodec(),
+                        googleUserInfoUrls = googleUserInfoUrls,
+                    ),
+                ),
+                browserAuthorizer = FakeBrowserAuthorizer(redirectUri, approve),
+                refreshTokenStore = tokens,
+                oAuthClient = OAuthClient(id = "client", secret = null),
+                googleOAuthUrls = googleOAuthUrls,
+                currentTime = { now },
+            )
+            val expected = true to "r1"
+
+            val failure = sut.accessToken().exceptionOrNull()
+            val actual = (failure is GoogleException.Unknown) to tokens.read().getOrNull()
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
     fun `access token with no refresh token is no access`() =
         runTest {
             val sut = GoogleOAuthSignIn(

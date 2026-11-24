@@ -8,4 +8,5 @@ enum class SyncAlert {
     NoAccess,
     StorageFull,
     NewerVersion,
+    Failed,
 }

@@ -6,11 +6,14 @@ import io.ktor.client.engine.mock.respond
 import io.ktor.client.engine.mock.toByteArray
 import io.ktor.client.plugins.HttpRequestTimeoutException
 import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.headersOf
 import kotlinx.coroutines.test.runTest
 import kotlinx.io.IOException
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFails
 import kotlin.test.assertIs
 
 internal class KtorNetworkClientTest {
@@ -139,5 +142,59 @@ internal class KtorNetworkClientTest {
                         assertIs<NetworkException.Timeout>(actual)
                     }
                 }
+        }
+
+    @Test
+    fun `endless redirect gives unknown failure`() =
+        runTest {
+            MockEngine { request ->
+                respond(
+                    content = "",
+                    status = HttpStatusCode.Found,
+                    headers = headersOf(HttpHeaders.Location, request.url.toString()),
+                )
+            }.use { engine ->
+                HttpClient(engine) { installDefaults() }.use { client ->
+                    val sut = KtorNetworkClient(client)
+
+                    val actual = sut.send(getRequest).exceptionOrNull()
+
+                    assertIs<NetworkException.Unknown>(actual)
+                }
+            }
+        }
+
+    @Test
+    fun `unreadable content type of the answer gives unknown failure`() =
+        runTest {
+            MockEngine {
+                respond(
+                    content = "hello",
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "json"),
+                )
+            }.use { engine ->
+                HttpClient(engine) { installDefaults() }.use { client ->
+                    val sut = KtorNetworkClient(client)
+
+                    val actual = sut.send(getRequest).exceptionOrNull()
+
+                    assertIs<NetworkException.Unknown>(actual)
+                }
+            }
+        }
+
+    @Test
+    fun `an illegal state is not hidden`() =
+        runTest {
+            MockEngine { error("bug") }.use { engine ->
+                HttpClient(engine) { installDefaults() }.use { client ->
+                    val sut = KtorNetworkClient(client)
+
+                    val actual = assertFails { sut.send(getRequest) }
+
+                    assertIs<IllegalStateException>(actual)
+                }
+            }
         }
 }

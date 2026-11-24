@@ -34,11 +34,9 @@ internal class NetworkDriveApi(
         val url = "${driveUrls.files}?spaces=$APP_DATA_FOLDER&q=$query" +
             "&orderBy=createdTime&fields=files(id,version)"
         return send(NetworkRequest(NetworkMethod.GET, url))
-            .mapCatching { response ->
-                jsonCodec.decode<DriveFileList>(response.body).getOrThrow()
-                    .files
-                    .map { DriveFile(id = it.id, version = it.version) }
-            }
+            .flatMap { response -> jsonCodec.decode<DriveFileList>(response.body) }
+            .mapGoogleFailure()
+            .map { list -> list.files.map { DriveFile(id = it.id, version = it.version) } }
     }
 
     override suspend fun download(id: String): Result<String> =
@@ -104,8 +102,7 @@ internal class NetworkDriveApi(
         }
 
     private fun Result<NetworkResponse>.toDriveFile(): Result<DriveFile> =
-        mapCatching { response ->
-            val info = jsonCodec.decode<DriveFileInfo>(response.body).getOrThrow()
-            DriveFile(id = info.id, version = info.version)
-        }
+        flatMap { response -> jsonCodec.decode<DriveFileInfo>(response.body) }
+            .mapGoogleFailure()
+            .map { info -> DriveFile(id = info.id, version = info.version) }
 }

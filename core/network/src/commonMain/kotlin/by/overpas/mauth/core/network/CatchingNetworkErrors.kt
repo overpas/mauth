@@ -3,6 +3,8 @@ package by.overpas.mauth.core.network
 import io.ktor.client.network.sockets.ConnectTimeoutException
 import io.ktor.client.network.sockets.SocketTimeoutException
 import io.ktor.client.plugins.HttpRequestTimeoutException
+import io.ktor.client.plugins.SendCountExceedException
+import io.ktor.http.BadContentTypeFormatException
 import kotlinx.coroutines.CancellationException
 import kotlinx.io.IOException
 
@@ -21,6 +23,8 @@ internal inline fun <T> catchingNetworkErrors(block: () -> T): Result<T> =
         Result.failure(NetworkException.Timeout(e))
     } catch (e: IOException) {
         Result.failure(NetworkException.NoConnection(e))
-    } catch (e: IllegalStateException) {
-        Result.failure(NetworkException.NoConnection(e))
+    } catch (e: SendCountExceedException) {
+        Result.failure(NetworkException.Unknown(e))
+    } catch (e: BadContentTypeFormatException) {
+        Result.failure(NetworkException.Unknown(e))
     }

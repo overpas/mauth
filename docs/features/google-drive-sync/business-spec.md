@@ -43,7 +43,7 @@ between all devices of the user that turn the feature on, as the 2FAS app does.
    shows, under a divider, the e-mail of the Google account and "Not synced yet".
 5. After a successful sync the row shows "Last sync: just now" (later "Last sync: 5 minutes ago",
    "Last sync: today at 14:05", "Last sync: 3 Nov at 14:05") in place of "Not synced yet". Only a
-   failed sync shows a message (criteria 14-18).
+   failed sync shows a message (criteria 14-18 and 21).
 6. On the first sync, mAuth merges the accounts of the device with the accounts of the copy. Each
    account shows once; two accounts with the same secret key become one. Nothing is removed.
 7. An account added on one device shows on another device after the next sync of both devices:
@@ -79,6 +79,9 @@ between all devices of the user that turn the feature on, as the 2FAS app does.
     Google Drive is from a newer mAuth. Update mAuth to sync."
 19. A failed sync never removes, changes or adds an account on the device.
 20. The screens and sheets follow the light or dark appearance of the system.
+21. When a sync fails for a reason that criteria 14-18 do not name, such as a server error or an
+    answer that mAuth cannot read, the row shows "Last sync failed. mAuth tries again at the next
+    sync." and, after an earlier sync, "Last good sync: today at 14:05".
 
 ## Scope
 
@@ -143,9 +146,9 @@ Android, iOS and desktop. Accounts sync between any of them.
 - On: the switch is on (ink track, inverse thumb); under a divider the e-mail, "Not synced yet"
   before the first sync or "Last sync: just now" in the secondary ink. No button
   starts a sync, and no state shows a sync in progress.
-- Sync failed: the e-mail, an error-colored line with an alert icon (the message of criteria 15-18),
-  "Last good sync: today at 14:05" for "no connection", and the text button "Sign in again" only
-  for "no access".
+- Sync failed: the e-mail, an error-colored line with an alert icon (the message of criteria 15-18 and
+  21), "Last good sync: today at 14:05" for "no connection" and for criterion 21, and the text
+  button "Sign in again" only for "no access".
 - Turn-off sheet: the look of "Remove <Issuer> from mAuth?": a bottom sheet over a scrim with a
   handle, the title "Turn off Google Drive sync?", the text, then a dark filled "Keep the copy in
   Drive", an outlined red "Delete the copy from Drive" with a trash icon, and a text "Cancel".

@@ -12,7 +12,9 @@ configs with a child builder in the app shell.
 ### Modules
 
 - `:core:network`: `NetworkClient.send(NetworkRequest): Result<NetworkResponse>` over Ktor (OkHttp,
-  Darwin, Java engines). Failures: `NetworkException.NoConnection`, `Timeout`, `Http(status, body)`.
+  Darwin, Java engines). Failures: `NetworkException.NoConnection`, `Timeout`, `Http(status, body)`
+  and `Unknown` for an answer that the client cannot handle. An unexpected exception is not a
+  failure value.
 - `:core:serialization`: `JsonCodec` with `encode`/`decode` and `inline reified` extensions, bound
   over one `Json { ignoreUnknownKeys = true }`.
 - `:core:work`: the background work (id, enabled check, run), a scheduler that starts with the
@@ -20,8 +22,9 @@ configs with a child builder in the app shell.
   platform. Depends only on `:core:arch`, for the dispatcher qualifiers.
 - `:core:google`: sign-in per platform (ADR 0028), the account store (e-mail), token storage, and a
   Drive API for the app data folder: find, download, upload (create or update), delete, and read
-  the file version. Errors map to: no connection, no access (401, `invalid_grant`), storage full
-  (403 `storageQuotaExceeded`), not found (404 or no file).
+  the file version. Errors map to: no connection (only a connection failure or a timeout), no
+  access (401, `invalid_grant`), storage full (403 `storageQuotaExceeded`), not found (404), unknown
+  (all other failures, such as 5xx or an answer that is not the expected JSON).
 - `:core:sync`: the Drive backup (the `mauth-sync.json` file and a public repository that the
   feature uses to delete it), the merge, the sync run, the sync status store (last sync time, last
   error, "synced before"), and the background work of sync, enabled while an account is saved. The
@@ -55,6 +58,8 @@ configs with a child builder in the app shell.
   failure changes nothing on the device.
 - A device that synced before and finds no backup turns sync off and stores the "backup deleted"
   error.
+- Only a connection failure or a timeout is the "no connection" error. All failures without their
+  own error are the "unknown" error.
 
 ### Scheduling (ADR 0030)
 
