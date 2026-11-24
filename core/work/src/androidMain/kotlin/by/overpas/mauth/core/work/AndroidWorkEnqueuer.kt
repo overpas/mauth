@@ -12,7 +12,7 @@ import dev.zacsweers.metro.Inject
 import java.util.concurrent.TimeUnit
 
 @Inject
-internal class AndroidPeriodicWork(private val workManager: WorkManager) {
+internal class AndroidWorkEnqueuer(private val workManager: WorkManager) {
 
     private val constraints = Constraints.Builder()
         .setRequiredNetworkType(NetworkType.CONNECTED)

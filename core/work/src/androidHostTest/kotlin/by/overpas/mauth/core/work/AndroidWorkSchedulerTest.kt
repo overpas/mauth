@@ -37,7 +37,7 @@ class AndroidWorkSchedulerTest {
         runTest {
             val sut = AndroidWorkScheduler(
                 mainDispatcher = StandardTestDispatcher(testScheduler),
-                androidPeriodicWork = AndroidPeriodicWork(workManager),
+                androidWorkEnqueuer = AndroidWorkEnqueuer(workManager),
                 backgroundWorks = setOf(FakeBackgroundWork("work", isTurnedOn = true)),
                 workRequestServer = WorkRequestServer(emptySet()),
             )
@@ -56,7 +56,7 @@ class AndroidWorkSchedulerTest {
         runTest {
             val sut = AndroidWorkScheduler(
                 mainDispatcher = StandardTestDispatcher(testScheduler),
-                androidPeriodicWork = AndroidPeriodicWork(workManager),
+                androidWorkEnqueuer = AndroidWorkEnqueuer(workManager),
                 backgroundWorks = setOf(FakeBackgroundWork("work", isTurnedOn = false)),
                 workRequestServer = WorkRequestServer(emptySet()),
             )
@@ -74,7 +74,7 @@ class AndroidWorkSchedulerTest {
         runTest {
             val sut = AndroidWorkScheduler(
                 mainDispatcher = StandardTestDispatcher(testScheduler),
-                androidPeriodicWork = AndroidPeriodicWork(workManager),
+                androidWorkEnqueuer = AndroidWorkEnqueuer(workManager),
                 backgroundWorks = setOf(FakeBackgroundWork("work", isTurnedOn = true)),
                 workRequestServer = WorkRequestServer(emptySet()),
             )
@@ -98,7 +98,7 @@ class AndroidWorkSchedulerTest {
         runTest {
             val sut = AndroidWorkScheduler(
                 mainDispatcher = StandardTestDispatcher(testScheduler),
-                androidPeriodicWork = AndroidPeriodicWork(workManager),
+                androidWorkEnqueuer = AndroidWorkEnqueuer(workManager),
                 backgroundWorks = setOf(FakeBackgroundWork("work", isTurnedOn = false)),
                 workRequestServer = WorkRequestServer(emptySet()),
             )
@@ -119,7 +119,7 @@ class AndroidWorkSchedulerTest {
         runTest {
             val sut = AndroidWorkScheduler(
                 mainDispatcher = StandardTestDispatcher(testScheduler),
-                androidPeriodicWork = AndroidPeriodicWork(workManager),
+                androidWorkEnqueuer = AndroidWorkEnqueuer(workManager),
                 backgroundWorks = emptySet(),
                 workRequestServer = WorkRequestServer(emptySet()),
             )
@@ -136,7 +136,7 @@ class AndroidWorkSchedulerTest {
         runTest {
             val sut = AndroidWorkScheduler(
                 mainDispatcher = StandardTestDispatcher(testScheduler),
-                androidPeriodicWork = AndroidPeriodicWork(workManager),
+                androidWorkEnqueuer = AndroidWorkEnqueuer(workManager),
                 backgroundWorks = emptySet(),
                 workRequestServer = WorkRequestServer(emptySet()),
             )
