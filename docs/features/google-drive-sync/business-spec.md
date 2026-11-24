@@ -64,7 +64,9 @@ between all devices of the user that turn the feature on, as the 2FAS app does.
 13. "Delete the copy from Drive" opens the sheet "Delete the copy from Drive?" with "Your other
     devices stop syncing. Accounts stay on all devices. You can't undo this.", the red button
     "Delete" and "Cancel". "Delete" removes the copy from Drive and turns sync off on this device.
-    "Cancel" closes the sheet and changes nothing.
+    "Cancel" closes the sheet and changes nothing. When the deletion fails, sync stays on, the sheet
+    stays open and shows "The copy was not deleted. Try again.", and its buttons are active again.
+    The error goes away when the user taps "Delete" again or closes the sheet.
 14. A device that synced before and finds no copy in Drive turns sync off and shows "The copy in
     Google Drive was deleted. Google Drive sync is off on this device."
 15. With no network, the accounts screen works as before; the row under the switch
@@ -82,7 +84,8 @@ between all devices of the user that turn the feature on, as the 2FAS app does.
 20. The screens and sheets follow the light or dark appearance of the system.
 21. When a sync fails for a reason that criteria 14-18 do not name, such as a server error, an
     answer that mAuth cannot read or changes that go on during the whole sync, the row shows "Last
-    sync failed. mAuth tries again at the next sync." and, after an earlier sync, "Last good sync: today at 14:05".
+    sync failed. mAuth tries again at the next sync." and, after an earlier sync, "Last
+    good sync: today at 14:05".
 
 ## Scope
 
@@ -155,11 +158,12 @@ Android, iOS and desktop. Accounts sync between any of them.
 - On: the switch is on (ink track, inverse thumb); under a divider the e-mail, "Not synced yet"
   before the first sync or "Last sync: just now" in the secondary ink. No button
   starts a sync, and no state shows a sync in progress.
-- Sync failed: the e-mail, an error-colored line with an alert icon (the message of criteria 15-18 and
-  21), "Last good sync: today at 14:05" for "no connection" and for criterion 21, and the text
+- Sync failed: the e-mail, an error-colored line with an alert icon (the message of criteria 15-18
+  and 21), "Last good sync: today at 14:05" for "no connection" and for criterion 21, and the text
   button "Sign in again" only for "no access".
 - Turn-off sheet: the look of "Remove <Issuer> from mAuth?": a bottom sheet over a scrim with a
   handle, the title "Turn off Google Drive sync?", the text, then a dark filled "Keep the copy in
   Drive", an outlined red "Delete the copy from Drive" with a trash icon, and a text "Cancel".
 - Delete sheet: the title "Delete the copy from Drive?", the text and "You can't undo this.", then an
-  outlined "Cancel" above a red filled "Delete".
+  outlined "Cancel" above a red filled "Delete". After a failed deletion, an error-colored line
+  with an alert icon is under the text.

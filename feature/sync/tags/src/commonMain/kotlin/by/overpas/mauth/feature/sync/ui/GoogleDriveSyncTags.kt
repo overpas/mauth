@@ -22,6 +22,7 @@ object GoogleDriveSyncTags {
     const val TURN_OFF_CANCEL_BUTTON = "$TAG_PREFIX-turn-off-cancel-button"
     const val DELETE_TITLE = "$TAG_PREFIX-delete-title"
     const val DELETE_MESSAGE = "$TAG_PREFIX-delete-message"
+    const val DELETE_ERROR = "$TAG_PREFIX-delete-error"
     const val DELETE_CONFIRM_BUTTON = "$TAG_PREFIX-delete-confirm-button"
     const val DELETE_CANCEL_BUTTON = "$TAG_PREFIX-delete-cancel-button"
 }

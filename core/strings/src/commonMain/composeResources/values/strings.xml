@@ -289,5 +289,6 @@
     <string name="sync_cancel_button">Cancel</string>
     <string name="sync_delete_title">Delete the copy from Drive?</string>
     <string name="sync_delete_message">Your other devices stop syncing. Accounts stay on all devices. You can't undo this.</string>
+    <string name="sync_delete_error">The copy was not deleted. Try again.</string>
     <string name="sync_delete_confirm_button">Delete</string>
 </resources>

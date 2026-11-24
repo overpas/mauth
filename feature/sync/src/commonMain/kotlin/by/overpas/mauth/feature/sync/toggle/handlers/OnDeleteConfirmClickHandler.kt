@@ -25,12 +25,13 @@ internal class OnDeleteConfirmClickHandler(
     ) {
         launch {
             safeDispatch(Message.DeletingChanged(isDeleting = true))
-            driveBackupRepository.delete().onSuccess {
+            val deletion = driveBackupRepository.delete().onSuccess {
                 syncSwitch.turnOff()
                 safeDispatch(Message.OverviewLoaded(syncOverviewLoader.load()))
                 safeDispatch(Message.SheetChanged(null))
             }
             safeDispatch(Message.DeletingChanged(isDeleting = false))
+            deletion.onFailure { safeDispatch(Message.DeletionFailed) }
         }
     }
 }

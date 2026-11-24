@@ -7,5 +7,6 @@ data class GoogleDriveSyncState(
     val alert: SyncAlert? = null,
     val sheet: SyncSheet? = null,
     val isDeleting: Boolean = false,
+    val isDeletionFailed: Boolean = false,
     val signInRequest: SignInRequest? = null,
 )

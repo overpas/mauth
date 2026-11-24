@@ -22,9 +22,14 @@ internal object SyncToggleStore {
 
             is Message.AccessRefusedChanged -> copy(isAccessRefused = message.isRefused)
 
-            is Message.SheetChanged -> copy(sheet = message.sheet)
+            is Message.SheetChanged -> copy(sheet = message.sheet, isDeletionFailed = false)
 
-            is Message.DeletingChanged -> copy(isDeleting = message.isDeleting)
+            is Message.DeletingChanged -> copy(
+                isDeleting = message.isDeleting,
+                isDeletionFailed = false,
+            )
+
+            Message.DeletionFailed -> copy(isDeletionFailed = true)
 
             is Message.SignInRequested -> copy(signInRequest = message.request)
         }
@@ -68,6 +73,8 @@ internal object SyncToggleStore {
 
         data class DeletingChanged(val isDeleting: Boolean) : Message
 
+        data object DeletionFailed : Message
+
         data class SignInRequested(val request: SignInRequest?) : Message
     }
 
@@ -83,6 +90,7 @@ internal object SyncToggleStore {
         val isAccessRefused: Boolean = false,
         val sheet: SyncSheet? = null,
         val isDeleting: Boolean = false,
+        val isDeletionFailed: Boolean = false,
         val signInRequest: SignInRequest? = null,
     )
 

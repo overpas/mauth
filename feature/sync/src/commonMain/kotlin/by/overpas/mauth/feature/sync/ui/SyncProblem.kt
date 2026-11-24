@@ -30,7 +30,7 @@ internal fun SyncProblem(
         verticalArrangement = Arrangement.spacedBy(Dimens.space2),
     ) {
         SyncAlertLine(
-            alert = alert,
+            text = alert.text(),
             tag = if (state.isOn) GoogleDriveSyncTags.ERROR else GoogleDriveSyncTags.NOTICE,
         )
         if (alert in LAST_GOOD_SYNC_ALERTS && state.lastSync != null) {

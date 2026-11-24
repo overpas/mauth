@@ -11,14 +11,17 @@ import by.overpas.mauth.core.design.ui.FlatbirdTone
 import by.overpas.mauth.core.strings.Res
 import by.overpas.mauth.core.strings.sync_cancel_button
 import by.overpas.mauth.core.strings.sync_delete_confirm_button
+import by.overpas.mauth.core.strings.sync_delete_error
 import by.overpas.mauth.core.strings.sync_delete_message
 import by.overpas.mauth.core.strings.sync_delete_title
 import by.overpas.mauth.feature.sync.ui.GoogleDriveSyncTags
+import by.overpas.mauth.feature.sync.ui.SyncAlertLine
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun DeleteContent(
     isDeleting: Boolean,
+    isDeletionFailed: Boolean,
     actions: DeleteActions,
     modifier: Modifier = Modifier,
 ) {
@@ -48,5 +51,11 @@ internal fun DeleteContent(
             modifier = Modifier.testTag(GoogleDriveSyncTags.DELETE_MESSAGE),
             tone = FlatbirdTone.Secondary,
         )
+        if (isDeletionFailed) {
+            SyncAlertLine(
+                text = stringResource(Res.string.sync_delete_error),
+                tag = GoogleDriveSyncTags.DELETE_ERROR,
+            )
+        }
     }
 }

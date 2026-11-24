@@ -11,12 +11,11 @@ import by.overpas.mauth.core.design.theme.Dimens
 import by.overpas.mauth.core.design.ui.FlatbirdIcon
 import by.overpas.mauth.core.design.ui.FlatbirdText
 import by.overpas.mauth.core.design.ui.FlatbirdTone
-import by.overpas.mauth.feature.sync.SyncAlert
 import by.overpas.mauth.core.design.Res as DesignRes
 
 @Composable
 internal fun SyncAlertLine(
-    alert: SyncAlert,
+    text: String,
     tag: String,
     modifier: Modifier = Modifier,
 ) {
@@ -30,7 +29,7 @@ internal fun SyncAlertLine(
             tone = FlatbirdTone.Error,
         )
         FlatbirdText(
-            text = alert.text(),
+            text = text,
             modifier = Modifier.testTag(tag),
             tone = FlatbirdTone.Error,
         )

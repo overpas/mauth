@@ -90,8 +90,9 @@ configs with a child builder in the app shell.
   action, with no polling: the relative time of the last sync is made at that read. Turning on
   signs in, stores the account, shows the switch on, then asks the work scheduler to run the
   first sync now, waits for it and reads the state again. Turning off clears the account and, for "Delete", deletes the backup first through the
-  repository of the Drive backup. Only the store and its handlers use the store types; other
-  classes of the feature give domain values.
+  repository of the Drive backup. A failed deletion turns nothing off; the store keeps it as a state
+  of the delete sheet until the next try or until the sheet closes. Only the store and its
+  handlers use the store types; other classes of the feature give domain values.
 
 ### Libraries
 

@@ -80,7 +80,7 @@ class OnDeleteConfirmClickHandlerTest {
         }
 
     @Test
-    fun `a failed delete keeps sync on and the sheet open`() =
+    fun `a failed delete keeps sync on and the sheet open with an error`() =
         runTest(testDispatcher) {
             val failure = GoogleException.NoConnection()
             val sut = OnDeleteConfirmClickHandler(
@@ -91,6 +91,7 @@ class OnDeleteConfirmClickHandlerTest {
             val expected = listOf(
                 Message.DeletingChanged(isDeleting = true),
                 Message.DeletingChanged(isDeleting = false),
+                Message.DeletionFailed,
             ) to 0
 
             with(scope) { sut.runWith(Intent.OnDeleteConfirmClick) }

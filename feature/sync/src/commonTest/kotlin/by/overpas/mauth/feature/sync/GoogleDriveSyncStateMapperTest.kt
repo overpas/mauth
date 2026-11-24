@@ -140,11 +140,13 @@ class GoogleDriveSyncStateMapperTest {
         val sut = SyncToggleStore.State(
             sheet = SyncSheet.Delete,
             isDeleting = true,
+            isDeletionFailed = true,
             signInRequest = SignInRequest(loginHint = "me@example.com"),
         )
         val expected = GoogleDriveSyncState(
             sheet = SyncSheet.Delete,
             isDeleting = true,
+            isDeletionFailed = true,
             signInRequest = SignInRequest(loginHint = "me@example.com"),
         )
 

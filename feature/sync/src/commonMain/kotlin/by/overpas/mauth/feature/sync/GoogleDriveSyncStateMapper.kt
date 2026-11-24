@@ -18,6 +18,7 @@ internal fun SyncToggleStore.State.toGoogleDriveSyncState(): GoogleDriveSyncStat
         },
         sheet = sheet,
         isDeleting = isDeleting,
+        isDeletionFailed = isDeletionFailed,
         signInRequest = signInRequest,
     )
 }

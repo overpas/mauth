@@ -64,7 +64,13 @@ fun GoogleDriveSyncUi(
     )
     when (state.sheet) {
         SyncSheet.TurnOff -> TurnOffContent(actions = actions.turnOff)
-        SyncSheet.Delete -> DeleteContent(isDeleting = state.isDeleting, actions = actions.delete)
+
+        SyncSheet.Delete -> DeleteContent(
+            isDeleting = state.isDeleting,
+            isDeletionFailed = state.isDeletionFailed,
+            actions = actions.delete,
+        )
+
         null -> Unit
     }
 }
