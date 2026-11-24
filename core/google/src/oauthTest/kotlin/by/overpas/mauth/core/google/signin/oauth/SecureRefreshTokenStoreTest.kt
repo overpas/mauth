@@ -13,13 +13,12 @@ internal class SecureRefreshTokenStoreTest {
             values["service"] = serviceName
             FakeSecureStorage(values)
         },
-        key = "token",
     )
 
     @Test
     fun `the token is read under its key`() =
         runTest {
-            values["token"] = "r1"
+            values["refresh_token"] = "r1"
             val expected = Result.success("r1")
 
             val actual = sut.read()
@@ -33,7 +32,7 @@ internal class SecureRefreshTokenStoreTest {
             val expected = mapOf(
                 "other" to "kept",
                 "service" to "by.overpas.mauth.google",
-                "token" to "r2",
+                "refresh_token" to "r2",
             )
 
             sut.write("r2")
@@ -45,7 +44,7 @@ internal class SecureRefreshTokenStoreTest {
     @Test
     fun `only the token is cleared`() =
         runTest {
-            values["token"] = "r1"
+            values["refresh_token"] = "r1"
             val expected = mapOf("other" to "kept", "service" to "by.overpas.mauth.google")
 
             sut.clear()

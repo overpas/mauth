@@ -6,6 +6,8 @@ import by.overpas.mauth.core.google.signin.oauth.DefaultOAuthSession
 import by.overpas.mauth.core.google.signin.oauth.GoogleOAuthConfig
 import by.overpas.mauth.core.google.signin.oauth.GoogleOAuthSignIn
 import by.overpas.mauth.core.google.signin.oauth.OAuthSession
+import by.overpas.mauth.core.google.signin.oauth.RefreshTokenStore
+import by.overpas.mauth.core.google.signin.oauth.SecureRefreshTokenStore
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
@@ -34,4 +36,10 @@ object OAuthGoogleProviders {
     @Provides
     internal fun session(oAuthSession: OAuthSession): GoogleSession =
         oAuthSession
+
+    @Provides
+    internal fun refreshTokenStore(
+        secureRefreshTokenStore: SecureRefreshTokenStore,
+    ): RefreshTokenStore =
+        secureRefreshTokenStore
 }
