@@ -13,5 +13,5 @@ fun startWorkScheduler(
     lifecycle: Lifecycle,
 ) {
     val workScope = CoroutineScope(computationDispatcher)
-    workScope.launch(start = CoroutineStart.UNDISPATCHED) { workScheduler.start(lifecycle) }
+    workScope.launch(start = CoroutineStart.UNDISPATCHED) { workScheduler.runWith(lifecycle) }
 }

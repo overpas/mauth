@@ -12,17 +12,17 @@ import dev.zacsweers.metro.Inject
 import java.util.concurrent.TimeUnit
 
 @Inject
-internal class AndroidWorkQueue(private val workManager: WorkManager) {
+internal class AndroidPeriodicWork(private val workManager: WorkManager) {
 
     private val constraints = Constraints.Builder()
         .setRequiredNetworkType(NetworkType.CONNECTED)
         .build()
 
-    fun schedulePeriodic(id: String) {
+    fun schedule(id: String) {
         workManager.enqueueUniquePeriodicWork(
             uniqueWorkName = id,
             existingPeriodicWorkPolicy = ExistingPeriodicWorkPolicy.KEEP,
-            request = PeriodicWorkRequestBuilder<WorkRunner>(1, TimeUnit.DAYS)
+            request = PeriodicWorkRequestBuilder<BackgroundWorker>(1, TimeUnit.DAYS)
                 .setInitialDelay(1, TimeUnit.DAYS)
                 .setConstraints(constraints)
                 .setInputData(workDataOf(WORK_ID_KEY to id))
@@ -35,11 +35,11 @@ internal class AndroidWorkQueue(private val workManager: WorkManager) {
         workManager.cancelUniqueWork("$id$BACKGROUND_SUFFIX")
     }
 
-    fun runInBackground(id: String) {
+    fun runOnce(id: String) {
         workManager.enqueueUniqueWork(
             uniqueWorkName = "$id$BACKGROUND_SUFFIX",
             existingWorkPolicy = ExistingWorkPolicy.KEEP,
-            request = OneTimeWorkRequestBuilder<WorkRunner>()
+            request = OneTimeWorkRequestBuilder<BackgroundWorker>()
                 .setConstraints(constraints)
                 .setInputData(workDataOf(WORK_ID_KEY to id))
                 .build(),

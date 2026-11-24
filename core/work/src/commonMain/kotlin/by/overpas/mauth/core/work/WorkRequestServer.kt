@@ -11,12 +11,12 @@ import kotlinx.coroutines.launch
 
 @Inject
 @SingleIn(AppScope::class)
-internal class WorkRequests(private val backgroundWorks: Set<BackgroundWork>) {
+internal class WorkRequestServer(private val backgroundWorks: Set<BackgroundWork>) {
 
-    private val requests = Channel<WorkRequest>(Channel.UNLIMITED)
+    private val requests = Channel<RunRequest>(Channel.UNLIMITED)
 
     suspend fun run(id: String): Result<Unit> {
-        val request = WorkRequest(id = id, result = CompletableDeferred())
+        val request = RunRequest(id = id, result = CompletableDeferred())
         requests.send(request)
         return request.result.await()
     }

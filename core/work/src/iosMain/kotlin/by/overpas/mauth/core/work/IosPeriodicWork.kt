@@ -11,7 +11,7 @@ import platform.Foundation.dateWithTimeIntervalSinceNow
 private const val REFRESH_INTERVAL_SECONDS = 24.0 * 60.0 * 60.0
 
 @Inject
-internal class IosBackgroundTasks {
+internal class IosPeriodicWork {
 
     fun register(
         identifier: String,
@@ -24,7 +24,7 @@ internal class IosBackgroundTasks {
     }
 
     @OptIn(ExperimentalForeignApi::class)
-    fun schedulePeriodic(identifier: String) {
+    fun schedule(identifier: String) {
         val request = BGAppRefreshTaskRequest(identifier = identifier)
         request.earliestBeginDate = NSDate.dateWithTimeIntervalSinceNow(REFRESH_INTERVAL_SECONDS)
         BGTaskScheduler.sharedScheduler.submitTaskRequest(request, error = null)

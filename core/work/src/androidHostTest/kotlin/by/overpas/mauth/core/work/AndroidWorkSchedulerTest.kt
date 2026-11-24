@@ -37,13 +37,13 @@ class AndroidWorkSchedulerTest {
         runTest {
             val sut = AndroidWorkScheduler(
                 mainDispatcher = StandardTestDispatcher(testScheduler),
-                androidWorkQueue = AndroidWorkQueue(workManager),
+                androidPeriodicWork = AndroidPeriodicWork(workManager),
                 backgroundWorks = setOf(FakeBackgroundWork("work", isTurnedOn = true)),
-                workRequests = WorkRequests(emptySet()),
+                workRequestServer = WorkRequestServer(emptySet()),
             )
             val expected = true to NetworkType.CONNECTED
 
-            backgroundScope.launch { sut.start(lifecycle) }
+            backgroundScope.launch { sut.runWith(lifecycle) }
             runCurrent()
             val info = workManager.getWorkInfosForUniqueWork("work").get().single()
             val actual = (info.periodicityInfo != null) to info.constraints.requiredNetworkType
@@ -56,13 +56,13 @@ class AndroidWorkSchedulerTest {
         runTest {
             val sut = AndroidWorkScheduler(
                 mainDispatcher = StandardTestDispatcher(testScheduler),
-                androidWorkQueue = AndroidWorkQueue(workManager),
+                androidPeriodicWork = AndroidPeriodicWork(workManager),
                 backgroundWorks = setOf(FakeBackgroundWork("work", isTurnedOn = false)),
-                workRequests = WorkRequests(emptySet()),
+                workRequestServer = WorkRequestServer(emptySet()),
             )
             val expected = 0
 
-            backgroundScope.launch { sut.start(lifecycle) }
+            backgroundScope.launch { sut.runWith(lifecycle) }
             runCurrent()
             val actual = workManager.getWorkInfosForUniqueWork("work").get().size
 
@@ -74,13 +74,13 @@ class AndroidWorkSchedulerTest {
         runTest {
             val sut = AndroidWorkScheduler(
                 mainDispatcher = StandardTestDispatcher(testScheduler),
-                androidWorkQueue = AndroidWorkQueue(workManager),
+                androidPeriodicWork = AndroidPeriodicWork(workManager),
                 backgroundWorks = setOf(FakeBackgroundWork("work", isTurnedOn = true)),
-                workRequests = WorkRequests(emptySet()),
+                workRequestServer = WorkRequestServer(emptySet()),
             )
             val expected = 1
 
-            backgroundScope.launch { sut.start(lifecycle) }
+            backgroundScope.launch { sut.runWith(lifecycle) }
             runCurrent()
             lifecycle.resume()
             lifecycle.stop()
@@ -98,13 +98,13 @@ class AndroidWorkSchedulerTest {
         runTest {
             val sut = AndroidWorkScheduler(
                 mainDispatcher = StandardTestDispatcher(testScheduler),
-                androidWorkQueue = AndroidWorkQueue(workManager),
+                androidPeriodicWork = AndroidPeriodicWork(workManager),
                 backgroundWorks = setOf(FakeBackgroundWork("work", isTurnedOn = false)),
-                workRequests = WorkRequests(emptySet()),
+                workRequestServer = WorkRequestServer(emptySet()),
             )
             val expected = 0
 
-            backgroundScope.launch { sut.start(lifecycle) }
+            backgroundScope.launch { sut.runWith(lifecycle) }
             runCurrent()
             lifecycle.resume()
             lifecycle.stop()
@@ -119,9 +119,9 @@ class AndroidWorkSchedulerTest {
         runTest {
             val sut = AndroidWorkScheduler(
                 mainDispatcher = StandardTestDispatcher(testScheduler),
-                androidWorkQueue = AndroidWorkQueue(workManager),
+                androidPeriodicWork = AndroidPeriodicWork(workManager),
                 backgroundWorks = emptySet(),
-                workRequests = WorkRequests(emptySet()),
+                workRequestServer = WorkRequestServer(emptySet()),
             )
             val expected = WorkInfo.State.ENQUEUED
 
@@ -136,9 +136,9 @@ class AndroidWorkSchedulerTest {
         runTest {
             val sut = AndroidWorkScheduler(
                 mainDispatcher = StandardTestDispatcher(testScheduler),
-                androidWorkQueue = AndroidWorkQueue(workManager),
+                androidPeriodicWork = AndroidPeriodicWork(workManager),
                 backgroundWorks = emptySet(),
-                workRequests = WorkRequests(emptySet()),
+                workRequestServer = WorkRequestServer(emptySet()),
             )
             sut.schedulePeriodic("work")
             val expected = WorkInfo.State.CANCELLED

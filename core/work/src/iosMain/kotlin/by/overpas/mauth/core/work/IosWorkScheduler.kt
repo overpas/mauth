@@ -16,19 +16,19 @@ import platform.UIKit.UIApplication
 @SingleIn(AppScope::class)
 internal class IosWorkScheduler(
     @MainDispatcher private val mainDispatcher: CoroutineDispatcher,
-    private val iosBackgroundTasks: IosBackgroundTasks,
+    private val iosPeriodicWork: IosPeriodicWork,
     private val backgroundWorks: Set<BackgroundWork>,
-    private val workRequests: WorkRequests,
+    private val workRequestServer: WorkRequestServer,
 ) : WorkScheduler {
 
-    override suspend fun start(lifecycle: Lifecycle) {
+    override suspend fun runWith(lifecycle: Lifecycle) {
         val application = UIApplication.sharedApplication
         coroutineScope {
-            launch { workRequests.serve { job -> job.keepRunningInBackground(application) } }
+            launch { workRequestServer.serve { job -> application.keepAliveUntilDone(job) } }
             backgroundWorks.forEach { work ->
-                iosBackgroundTasks.register(work.id) { task ->
+                iosPeriodicWork.register(work.id) { task ->
                     val job = launch {
-                        schedule(work)
+                        updateSchedule(work)
                         task.setTaskCompletedWithSuccess(work.run().isSuccess)
                     }
                     task.expirationHandler = {
@@ -37,40 +37,39 @@ internal class IosWorkScheduler(
                     }
                 }
             }
-            backgroundWorks.forEach { work -> schedule(work) }
+            backgroundWorks.forEach { work -> updateSchedule(work) }
             lifecycle.stops().flowOn(mainDispatcher).collect {
                 val job = launch {
                     backgroundWorks
                         .filter { work -> work.isEnabled() }
                         .forEach { work -> work.run() }
                 }
-                job.keepRunningInBackground(application)
+                application.keepAliveUntilDone(job)
             }
         }
     }
 
     override suspend fun runNow(id: String): Result<Unit> =
-        workRequests.run(id)
+        workRequestServer.run(id)
 
     override fun schedulePeriodic(id: String) {
-        iosBackgroundTasks.schedulePeriodic(id)
+        iosPeriodicWork.schedule(id)
     }
 
     override fun cancel(id: String) {
-        iosBackgroundTasks.cancel(id)
+        iosPeriodicWork.cancel(id)
     }
 
-    private suspend fun schedule(work: BackgroundWork): Boolean =
-        work.isEnabled().also { isEnabled ->
-            if (isEnabled) {
-                iosBackgroundTasks.schedulePeriodic(work.id)
-            } else {
-                iosBackgroundTasks.cancel(work.id)
-            }
+    private suspend fun updateSchedule(work: BackgroundWork) {
+        if (work.isEnabled()) {
+            iosPeriodicWork.schedule(work.id)
+        } else {
+            iosPeriodicWork.cancel(work.id)
         }
+    }
 }
 
-private fun Job.keepRunningInBackground(application: UIApplication) {
-    val identifier = application.beginBackgroundTaskWithExpirationHandler { cancel() }
-    invokeOnCompletion { application.endBackgroundTask(identifier) }
+private fun UIApplication.keepAliveUntilDone(job: Job) {
+    val identifier = beginBackgroundTaskWithExpirationHandler { job.cancel() }
+    job.invokeOnCompletion { endBackgroundTask(identifier) }
 }

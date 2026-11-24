@@ -6,7 +6,7 @@ import androidx.work.WorkerParameters
 
 internal const val WORK_ID_KEY = "work-id"
 
-internal class WorkRunner(
+internal class BackgroundWorker(
     context: Context,
     workerParameters: WorkerParameters,
     private val backgroundWorks: Set<BackgroundWork>,

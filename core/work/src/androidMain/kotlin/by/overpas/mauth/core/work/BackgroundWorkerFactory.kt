@@ -7,7 +7,7 @@ import androidx.work.WorkerParameters
 import dev.zacsweers.metro.Inject
 
 @Inject
-internal class WorkRunnerFactory(private val backgroundWorks: Set<BackgroundWork>) :
+internal class BackgroundWorkerFactory(private val backgroundWorks: Set<BackgroundWork>) :
     WorkerFactory() {
 
     override fun createWorker(
@@ -15,8 +15,8 @@ internal class WorkRunnerFactory(private val backgroundWorks: Set<BackgroundWork
         workerClassName: String,
         workerParameters: WorkerParameters,
     ): ListenableWorker? =
-        if (workerClassName == WorkRunner::class.java.name) {
-            WorkRunner(
+        if (workerClassName == BackgroundWorker::class.java.name) {
+            BackgroundWorker(
                 context = appContext,
                 workerParameters = workerParameters,
                 backgroundWorks = backgroundWorks,

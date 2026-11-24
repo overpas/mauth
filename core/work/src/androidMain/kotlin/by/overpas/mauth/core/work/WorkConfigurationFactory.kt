@@ -4,10 +4,12 @@ import androidx.work.Configuration
 import dev.zacsweers.metro.Inject
 
 @Inject
-internal class WorkConfigurationFactory(private val workRunnerFactory: WorkRunnerFactory) {
+internal class WorkConfigurationFactory(
+    private val backgroundWorkerFactory: BackgroundWorkerFactory,
+) {
 
     fun create(): Configuration =
         Configuration.Builder()
-            .setWorkerFactory(workRunnerFactory)
+            .setWorkerFactory(backgroundWorkerFactory)
             .build()
 }

@@ -19,6 +19,6 @@ fun PlatformApi.createRootComponent(
     )
     val appEntryPoint = createAppEntryPoint()
     val workScope = CoroutineScope(appEntryPoint.computationDispatcher)
-    workScope.launch { appEntryPoint.workScheduler.start(lifecycle) }
+    workScope.launch { appEntryPoint.workScheduler.runWith(lifecycle) }
     return appEntryPoint.rootEntryPointFactory.create(componentContext).rootComponent
 }

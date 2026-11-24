@@ -14,24 +14,24 @@ import kotlinx.coroutines.launch
 @SingleIn(AppScope::class)
 internal class AndroidWorkScheduler(
     @MainDispatcher private val mainDispatcher: CoroutineDispatcher,
-    private val androidWorkQueue: AndroidWorkQueue,
+    private val androidPeriodicWork: AndroidPeriodicWork,
     private val backgroundWorks: Set<BackgroundWork>,
-    private val workRequests: WorkRequests,
+    private val workRequestServer: WorkRequestServer,
 ) : WorkScheduler {
 
-    override suspend fun start(lifecycle: Lifecycle) {
+    override suspend fun runWith(lifecycle: Lifecycle) {
         coroutineScope {
-            launch { workRequests.serve() }
+            launch { workRequestServer.serve() }
             backgroundWorks.forEach { work ->
                 if (work.isEnabled()) {
-                    androidWorkQueue.schedulePeriodic(work.id)
+                    androidPeriodicWork.schedule(work.id)
                 } else {
-                    androidWorkQueue.cancel(work.id)
+                    androidPeriodicWork.cancel(work.id)
                 }
             }
             lifecycle.stops().flowOn(mainDispatcher).collect {
                 backgroundWorks.filter { work -> work.isEnabled() }.forEach { work ->
-                    androidWorkQueue.runInBackground(
+                    androidPeriodicWork.runOnce(
                         work.id,
                     )
                 }
@@ -40,13 +40,13 @@ internal class AndroidWorkScheduler(
     }
 
     override suspend fun runNow(id: String): Result<Unit> =
-        workRequests.run(id)
+        workRequestServer.run(id)
 
     override fun schedulePeriodic(id: String) {
-        androidWorkQueue.schedulePeriodic(id)
+        androidPeriodicWork.schedule(id)
     }
 
     override fun cancel(id: String) {
-        androidWorkQueue.cancel(id)
+        androidPeriodicWork.cancel(id)
     }
 }

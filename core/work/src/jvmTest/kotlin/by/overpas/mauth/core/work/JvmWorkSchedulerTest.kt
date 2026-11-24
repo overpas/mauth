@@ -17,10 +17,13 @@ internal class JvmWorkSchedulerTest {
         runTest {
             val work = FakeBackgroundWork("work", isTurnedOn = true)
             val works = setOf<BackgroundWork>(work)
-            val sut = JvmWorkScheduler(backgroundWorks = works, workRequests = WorkRequests(works))
+            val sut = JvmWorkScheduler(
+                backgroundWorks = works,
+                workRequestServer = WorkRequestServer(works),
+            )
             val expected = 1
 
-            backgroundScope.launch { sut.start(lifecycle) }
+            backgroundScope.launch { sut.runWith(lifecycle) }
             runCurrent()
             val actual = work.runCount
 
@@ -32,10 +35,13 @@ internal class JvmWorkSchedulerTest {
         runTest {
             val work = FakeBackgroundWork("work", isTurnedOn = false)
             val works = setOf<BackgroundWork>(work)
-            val sut = JvmWorkScheduler(backgroundWorks = works, workRequests = WorkRequests(works))
+            val sut = JvmWorkScheduler(
+                backgroundWorks = works,
+                workRequestServer = WorkRequestServer(works),
+            )
             val expected = 0
 
-            backgroundScope.launch { sut.start(lifecycle) }
+            backgroundScope.launch { sut.runWith(lifecycle) }
             runCurrent()
             val actual = work.runCount
 
@@ -48,10 +54,13 @@ internal class JvmWorkSchedulerTest {
             val gate = CompletableDeferred<Unit>()
             val work = FakeBackgroundWork(id = "work", isTurnedOn = false, gate = gate)
             val works = setOf<BackgroundWork>(work)
-            val sut = JvmWorkScheduler(backgroundWorks = works, workRequests = WorkRequests(works))
+            val sut = JvmWorkScheduler(
+                backgroundWorks = works,
+                workRequestServer = WorkRequestServer(works),
+            )
             val expected = 1
 
-            backgroundScope.launch { sut.start(lifecycle) }
+            backgroundScope.launch { sut.runWith(lifecycle) }
             val caller = launch { sut.runNow("work") }
             runCurrent()
             caller.cancel()

@@ -4,7 +4,7 @@ import com.arkivanov.essenty.lifecycle.Lifecycle
 
 interface WorkScheduler {
 
-    suspend fun start(lifecycle: Lifecycle)
+    suspend fun runWith(lifecycle: Lifecycle)
 
     suspend fun runNow(id: String): Result<Unit>
 

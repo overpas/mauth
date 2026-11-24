@@ -9,7 +9,7 @@ internal class FakeWorkScheduler : WorkScheduler {
 
     val cancelled = mutableListOf<String>()
 
-    override suspend fun start(lifecycle: Lifecycle) =
+    override suspend fun runWith(lifecycle: Lifecycle) =
         Unit
 
     override suspend fun runNow(id: String): Result<Unit> =

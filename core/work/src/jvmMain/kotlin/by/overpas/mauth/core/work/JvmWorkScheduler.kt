@@ -11,18 +11,18 @@ import kotlinx.coroutines.launch
 @SingleIn(AppScope::class)
 internal class JvmWorkScheduler(
     private val backgroundWorks: Set<BackgroundWork>,
-    private val workRequests: WorkRequests,
+    private val workRequestServer: WorkRequestServer,
 ) : WorkScheduler {
 
-    override suspend fun start(lifecycle: Lifecycle) {
+    override suspend fun runWith(lifecycle: Lifecycle) {
         coroutineScope {
-            launch { workRequests.serve() }
+            launch { workRequestServer.serve() }
             backgroundWorks.filter { work -> work.isEnabled() }.forEach { work -> work.run() }
         }
     }
 
     override suspend fun runNow(id: String): Result<Unit> =
-        workRequests.run(id)
+        workRequestServer.run(id)
 
     override fun schedulePeriodic(id: String) =
         Unit
