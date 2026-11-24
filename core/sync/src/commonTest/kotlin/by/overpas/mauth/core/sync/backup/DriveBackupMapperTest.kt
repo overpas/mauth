@@ -203,4 +203,22 @@ internal class DriveBackupMapperTest {
 
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `an account with a negative counter is a damaged backup`() {
+        val account = DriveBackupAccount(
+            id = "id",
+            secret = "AAAQE",
+            type = "HOTP",
+            algorithm = "SHA1",
+            digits = 6,
+            counter = -1L,
+            updatedAt = 1L,
+        )
+        val expected = SyncError.BackupDamaged
+
+        val actual = sut.mapToLocal(account).exceptionOrNull()?.toSyncError()
+
+        assertEquals(expected, actual)
+    }
 }

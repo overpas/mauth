@@ -29,14 +29,16 @@ class OtpEntryMapper {
                     period = period?.seconds,
                     counter = counter,
                 )
-                OtpInfo(
-                    id = id,
-                    name = name,
-                    issuer = issuer,
-                    note = note,
-                    usageCount = usageCount,
-                    config = parts.toOtpConfig(),
-                )
+                parts.toOtpConfig().getOrNull()?.let { config ->
+                    OtpInfo(
+                        id = id,
+                        name = name,
+                        issuer = issuer,
+                        note = note,
+                        usageCount = usageCount,
+                        config = config,
+                    )
+                }
             }
         }
 

@@ -771,6 +771,28 @@ class OtpEntryMapperTest {
     }
 
     @Test
+    fun `a negative counter yields no otp info`() {
+        val entry = OtpEntry(
+            id = "id",
+            otpType = "HOTP",
+            name = "test",
+            issuer = "test",
+            note = "test",
+            secret = byteArrayOf(0),
+            digits = 6,
+            hashingAlgorithm = "SHA1",
+            counter = -1,
+            period = null,
+            usageCount = 0,
+            updatedAt = 0,
+        )
+
+        val actual = sut.map(entry)
+
+        assertNull(actual)
+    }
+
+    @Test
     fun `totp info mapped to otp entry`() {
         listOf(
             OtpInfo(

@@ -79,6 +79,24 @@ class GoogleMigrationParserTest {
     }
 
     @Test
+    fun `hotp account with a negative counter is unsupported`() {
+        val text = "otpauth-migration://offline?data=" +
+            "Ci0KCkhlbGxvId6tvu8SBWFsaWNlGgdFeGFtcGxlIAEoATABOP%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEQARgBKLlg"
+        val expected = GoogleMigrationResult.Batch(
+            id = 12_345,
+            index = 0,
+            size = 1,
+            accounts = listOf(
+                GoogleMigrationAccount.Unsupported(name = "alice", issuer = "Example"),
+            ),
+        )
+
+        val actual = sut.parse(text)
+
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `sha512 algorithm is supported`() {
         val text = "otpauth-migration://offline?data=" +
             "CiIKCkhlbGxvId6tvu8SBWFsaWNlGgdFeGFtcGxlIAMoATACEAEYASi5YA%3D%3D"

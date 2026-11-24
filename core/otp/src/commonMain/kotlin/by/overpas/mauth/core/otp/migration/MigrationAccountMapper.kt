@@ -1,14 +1,13 @@
 package by.overpas.mauth.core.otp.migration
 
-import by.overpas.mauth.core.otp.HotpConfig
 import by.overpas.mauth.core.otp.OtpConfig
+import by.overpas.mauth.core.otp.OtpConfigParts
+import by.overpas.mauth.core.otp.OtpType
 import by.overpas.mauth.core.otp.Secret
-import by.overpas.mauth.core.otp.TotpConfig
-import kotlin.time.Duration.Companion.seconds
+import by.overpas.mauth.core.otp.toOtpConfig
 
 private const val TYPE_HOTP = 1
 private const val TYPE_TOTP = 2
-private const val PERIOD_SECONDS = 30L
 
 internal class MigrationAccountMapper {
 
@@ -17,7 +16,12 @@ internal class MigrationAccountMapper {
         val accountName = label.substringAfter(':').trim().ifEmpty { null }
         val accountIssuer = parameters.issuer.trim().ifEmpty { null }
             ?: label.substringBefore(':', missingDelimiterValue = "").trim().ifEmpty { null }
-        val config = toOtpConfig(parameters)
+        val type = when (parameters.type) {
+            TYPE_HOTP -> OtpType.HOTP
+            TYPE_TOTP -> OtpType.TOTP
+            else -> null
+        }
+        val config = type?.let { toOtpConfig(it, parameters) }
         return if (config != null && (accountName != null || accountIssuer != null)) {
             GoogleMigrationAccount.Supported(
                 name = accountName,
@@ -29,32 +33,23 @@ internal class MigrationAccountMapper {
         }
     }
 
-    private fun toOtpConfig(parameters: MigrationOtpParameters): OtpConfig? {
+    private fun toOtpConfig(
+        type: OtpType,
+        parameters: MigrationOtpParameters,
+    ): OtpConfig? {
         val hashingAlgorithm = parameters.hashingAlgorithm()
         val digitCount = parameters.digitCount()
         return if (
             parameters.secret.isNotEmpty() && hashingAlgorithm != null && digitCount != null
         ) {
-            val secret = Secret(parameters.secret)
-            when (parameters.type) {
-                TYPE_TOTP -> TotpConfig(
-                    hashingAlgorithm = hashingAlgorithm,
-                    digits = digitCount,
-                    secret = secret,
-                    period = PERIOD_SECONDS.seconds,
-                )
-
-                TYPE_HOTP -> parameters.counter.takeIf { it >= 0L }?.let { counter ->
-                    HotpConfig(
-                        hashingAlgorithm = hashingAlgorithm,
-                        digits = digitCount,
-                        secret = secret,
-                        counter = counter,
-                    )
-                }
-
-                else -> null
-            }
+            OtpConfigParts(
+                type = type,
+                hashingAlgorithm = hashingAlgorithm,
+                digits = digitCount,
+                secret = Secret(parameters.secret),
+                period = null,
+                counter = parameters.counter.takeIf { type == OtpType.HOTP },
+            ).toOtpConfig().getOrNull()
         } else {
             null
         }

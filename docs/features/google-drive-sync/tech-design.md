@@ -62,9 +62,10 @@ configs with a child builder in the app shell.
 - A backup with a higher `formatVersion` stops the sync with "newer mAuth".
 - The backup is read as a whole or not at all, so an upload never drops an account. An unknown type
   or algorithm stops the sync with "newer mAuth". A file that is not JSON of the format, a secret
-  that is empty or not Base32, digits outside 1-10 or a period that is not positive stops it with
-  "damaged". Nothing is written then. The deletion of the backup does not read it, so it also works
-  for a damaged backup.
+  that is empty or not Base32, digits outside 1-10, a period that is not positive or a negative
+  counter stops it with "damaged". Nothing is written then. The deletion of the backup does not read
+  it, so it also works for a damaged backup. The limits of a code live in `:core:otp`; a stored or
+  imported code has the same limits.
 - Merge per id: the later of `updatedAt` and `removedAt` wins; for an id on both sides the counter
   is the maximum. On the first sync of a device, a local account with the same secret as a backup
   account takes the backup id.

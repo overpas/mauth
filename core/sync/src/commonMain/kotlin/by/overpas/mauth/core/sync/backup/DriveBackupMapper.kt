@@ -47,40 +47,37 @@ internal class DriveBackupMapper {
         val type = OtpType.entries.firstOrNull { it.name == account.type }
         val algorithm = HashingAlgorithm.entries.firstOrNull { it.name == account.algorithm }
         val secret = account.secret.toSecret().getOrNull()?.takeIf { it.bytes().isNotEmpty() }
-        val isInRange = account.digits in DIGITS_RANGE &&
-            (account.period == null || account.period > 0L)
         return when {
             type == null || algorithm == null -> {
                 Result.failure(SyncException(SyncError.NewerVersion))
             }
 
-            secret == null || !isInRange -> {
+            secret == null -> {
                 Result.failure(SyncException(SyncError.BackupDamaged))
             }
 
             else -> {
-                val parts = OtpConfigParts(
+                OtpConfigParts(
                     type = type,
                     hashingAlgorithm = algorithm,
                     digits = account.digits,
                     secret = secret,
                     period = account.period?.seconds,
                     counter = account.counter,
+                ).toOtpConfig().fold(
+                    onSuccess = { config ->
+                        val info = OtpInfo(
+                            id = account.id,
+                            name = account.name,
+                            issuer = account.issuer,
+                            note = account.note,
+                            config = config,
+                        )
+                        Result.success(SyncEntry(info = info, updatedAt = account.updatedAt))
+                    },
+                    onFailure = { Result.failure(SyncException(SyncError.BackupDamaged)) },
                 )
-                val info = OtpInfo(
-                    id = account.id,
-                    name = account.name,
-                    issuer = account.issuer,
-                    note = account.note,
-                    config = parts.toOtpConfig(),
-                )
-                Result.success(SyncEntry(info = info, updatedAt = account.updatedAt))
             }
         }
-    }
-
-    private companion object {
-
-        val DIGITS_RANGE = 1..10
     }
 }
