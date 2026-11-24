@@ -270,6 +270,7 @@
     <string name="sync_intro">Keep a copy of your accounts in your Google Drive and get them on all your devices that turn this on.</string>
     <string name="sync_switch_label">Google Drive sync</string>
     <string name="sync_notice_access_not_given">Access to Google Drive was not given.</string>
+    <string name="sync_notice_sign_in_failed">The sign-in failed. Try again.</string>
     <string name="sync_notice_backup_deleted">The copy in Google Drive was deleted. Google Drive sync is off on this device.</string>
     <string name="sync_status_not_synced">Not synced yet</string>
     <string name="sync_status_last_sync">Last sync: %1$s</string>

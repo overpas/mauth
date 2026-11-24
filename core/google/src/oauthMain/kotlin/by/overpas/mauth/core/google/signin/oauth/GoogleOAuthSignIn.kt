@@ -3,11 +3,14 @@ package by.overpas.mauth.core.google.signin.oauth
 import by.overpas.mauth.core.google.account.AccessToken
 import by.overpas.mauth.core.google.account.GoogleAccount
 import by.overpas.mauth.core.google.error.GoogleException
+import by.overpas.mauth.core.google.error.mapRequestFailure
 import by.overpas.mauth.core.google.signin.GoogleSignIn
 import by.overpas.mauth.core.google.signin.SignInStep
 import by.overpas.mauth.core.google.url.queryParameters
 import by.overpas.mauth.core.kotlinx.result.flatMap
 import dev.zacsweers.metro.Inject
+
+private const val ACCESS_DENIED = "access_denied"
 
 @Inject
 internal class GoogleOAuthSignIn(
@@ -32,15 +35,10 @@ internal class GoogleOAuthSignIn(
                         redirectUri = redirectUri,
                     )
                 }
-                .fold(
-                    onSuccess = { response ->
-                        codeOf(
-                            response,
-                            session.state,
-                        ).map { code -> code to response }
-                    },
-                    onFailure = { Result.failure(GoogleException.NoAccess()) },
-                )
+                .mapRequestFailure()
+                .flatMap { response ->
+                    codeOf(response, session.state).map { code -> code to response }
+                }
                 .flatMap { (code, response) ->
                     googleTokenApi.exchange(
                         code = code,
@@ -75,12 +73,10 @@ internal class GoogleOAuthSignIn(
     ): Result<String> {
         val parameters = response.callbackUrl.queryParameters()
         val code = parameters["code"]
-        return if (code != null && parameters["state"] == state) {
-            Result.success(
-                code,
-            )
-        } else {
-            Result.failure(GoogleException.NoAccess())
+        return when {
+            parameters["error"] == ACCESS_DENIED -> Result.failure(GoogleException.NoAccess())
+            code != null && parameters["state"] == state -> Result.success(code)
+            else -> Result.failure(GoogleException.Unknown())
         }
     }
 }

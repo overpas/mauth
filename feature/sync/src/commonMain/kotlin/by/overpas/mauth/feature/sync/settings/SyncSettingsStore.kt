@@ -22,7 +22,7 @@ internal object SyncSettingsStore {
                 error = message.overview.error,
             )
 
-            is Message.AccessRefusedChanged -> copy(isAccessRefused = message.isRefused)
+            is Message.SignInFailureChanged -> copy(signInFailure = message.failure)
 
             is Message.TurnOffStepChanged -> copy(
                 turnOffStep = message.step,
@@ -72,7 +72,7 @@ internal object SyncSettingsStore {
 
         data class OverviewLoaded(val overview: GoogleDriveSyncOverview) : Message
 
-        data class AccessRefusedChanged(val isRefused: Boolean) : Message
+        data class SignInFailureChanged(val failure: SignInFailure?) : Message
 
         data class TurnOffStepChanged(val step: TurnOffStep?) : Message
 
@@ -92,7 +92,7 @@ internal object SyncSettingsStore {
         val account: GoogleAccount? = null,
         val lastSync: LastSync? = null,
         val error: SyncError? = null,
-        val isAccessRefused: Boolean = false,
+        val signInFailure: SignInFailure? = null,
         val turnOffStep: TurnOffStep? = null,
         val isDeleting: Boolean = false,
         val isDeletionFailed: Boolean = false,

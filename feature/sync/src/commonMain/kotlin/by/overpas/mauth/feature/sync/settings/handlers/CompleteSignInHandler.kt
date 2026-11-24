@@ -2,9 +2,11 @@ package by.overpas.mauth.feature.sync.settings.handlers
 
 import by.overpas.mauth.core.arch.mvi.ActionHandler
 import by.overpas.mauth.core.arch.mvi.SafeCoroutineExecutorScope
+import by.overpas.mauth.core.google.error.GoogleException
 import by.overpas.mauth.core.sync.activation.SyncSwitch
 import by.overpas.mauth.core.sync.work.SyncRequester
 import by.overpas.mauth.feature.sync.settings.GoogleDriveSyncOverviewLoader
+import by.overpas.mauth.feature.sync.settings.SignInFailure
 import by.overpas.mauth.feature.sync.settings.SyncSettingsStore.Action
 import by.overpas.mauth.feature.sync.settings.SyncSettingsStore.Label
 import by.overpas.mauth.feature.sync.settings.SyncSettingsStore.Message
@@ -22,7 +24,12 @@ internal class CompleteSignInHandler(
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Action.CompleteSignIn,
     ) {
-        dispatch(Message.AccessRefusedChanged(isRefused = event.result.isFailure))
+        val failure = when (event.result.exceptionOrNull()) {
+            null -> null
+            is GoogleException.NoAccess -> SignInFailure.AccessNotGiven
+            else -> SignInFailure.Unknown
+        }
+        dispatch(Message.SignInFailureChanged(failure))
         event.result.onSuccess { account ->
             launch {
                 syncSwitch.turnOn(account)

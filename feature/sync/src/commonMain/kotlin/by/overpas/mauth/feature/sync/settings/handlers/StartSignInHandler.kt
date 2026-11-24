@@ -19,7 +19,7 @@ internal class StartSignInHandler(private val googleSignIn: GoogleSignIn) :
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Action.StartSignIn,
     ) {
-        dispatch(Message.AccessRefusedChanged(isRefused = false))
+        dispatch(Message.SignInFailureChanged(null))
         launch {
             googleSignIn.begin(event.loginHint)
                 .onSuccess { step ->

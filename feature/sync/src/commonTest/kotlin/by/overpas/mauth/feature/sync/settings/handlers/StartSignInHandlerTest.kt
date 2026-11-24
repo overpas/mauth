@@ -30,7 +30,7 @@ class StartSignInHandlerTest {
             val signIn = FakeGoogleSignIn(Result.success(SignInStep.ConsentNeeded))
             val sut = StartSignInHandler(signIn)
             val expected = listOf(
-                Message.AccessRefusedChanged(isRefused = false),
+                Message.SignInFailureChanged(null),
                 Message.SignInRequested(SignInRequest(loginHint = GoogleAccount("me@example.com"))),
             ) to listOf<GoogleAccount?>(GoogleAccount("me@example.com"))
 

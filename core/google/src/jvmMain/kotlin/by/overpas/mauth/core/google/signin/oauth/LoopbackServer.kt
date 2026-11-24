@@ -1,10 +1,12 @@
 package by.overpas.mauth.core.google.signin.oauth
 
+import by.overpas.mauth.core.google.error.GoogleException
 import dev.zacsweers.metro.Inject
 import java.awt.Desktop
 import java.io.IOException
 import java.net.InetAddress
 import java.net.ServerSocket
+import java.net.SocketTimeoutException
 import java.net.URI
 
 private const val LOOPBACK_BACKLOG = 1
@@ -45,6 +47,8 @@ internal class LoopbackServer {
                     Result.success(BrowserResponse(redirectUri, redirectUri + path))
                 }
             }
+        } catch (_: SocketTimeoutException) {
+            Result.failure(GoogleException.NoAccess())
         } catch (e: IOException) {
             Result.failure(e)
         } catch (e: UnsupportedOperationException) {

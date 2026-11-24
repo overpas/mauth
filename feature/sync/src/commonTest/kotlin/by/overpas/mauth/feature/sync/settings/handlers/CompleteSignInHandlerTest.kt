@@ -8,6 +8,7 @@ import by.overpas.mauth.feature.sync.FakeSync
 import by.overpas.mauth.feature.sync.FakeSyncRequester
 import by.overpas.mauth.feature.sync.LastSync
 import by.overpas.mauth.feature.sync.settings.GoogleDriveSyncOverview
+import by.overpas.mauth.feature.sync.settings.SignInFailure
 import by.overpas.mauth.feature.sync.settings.SyncSettingsStore.Action
 import by.overpas.mauth.feature.sync.settings.SyncSettingsStore.Label
 import by.overpas.mauth.feature.sync.settings.SyncSettingsStore.Message
@@ -38,9 +39,29 @@ class CompleteSignInHandlerTest {
                 syncRequester = FakeSyncRequester(),
                 googleDriveSyncOverviewLoader = googleDriveSyncOverviewLoader(sync),
             )
-            val expected = listOf(Message.AccessRefusedChanged(isRefused = true)) to null
+            val expected =
+                listOf(Message.SignInFailureChanged(SignInFailure.AccessNotGiven)) to null
 
             with(scope) { sut.runWith(Action.CompleteSignIn(Result.failure(refusal))) }
+            testScheduler.advanceUntilIdle()
+            val actual = scope.dispatchedMessages to sync.read().account
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `a sign in that fails for another reason shows that it failed`() =
+        runTest(testDispatcher) {
+            val failure = GoogleException.NoConnection()
+            val sut = CompleteSignInHandler(
+                syncSwitch = sync,
+                syncRequester = FakeSyncRequester(),
+                googleDriveSyncOverviewLoader = googleDriveSyncOverviewLoader(sync),
+            )
+            val expected =
+                listOf(Message.SignInFailureChanged(SignInFailure.Unknown)) to null
+
+            with(scope) { sut.runWith(Action.CompleteSignIn(Result.failure(failure))) }
             testScheduler.advanceUntilIdle()
             val actual = scope.dispatchedMessages to sync.read().account
 
@@ -89,7 +110,7 @@ class CompleteSignInHandlerTest {
                 googleDriveSyncOverviewLoader = googleDriveSyncOverviewLoader(sync, now),
             )
             val expected = listOf(
-                Message.AccessRefusedChanged(isRefused = false),
+                Message.SignInFailureChanged(null),
                 Message.OverviewLoaded(
                     GoogleDriveSyncOverview(
                         account = GoogleAccount("me@example.com"),

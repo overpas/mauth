@@ -29,6 +29,7 @@ import by.overpas.mauth.core.strings.sync_month_october_short
 import by.overpas.mauth.core.strings.sync_month_september_short
 import by.overpas.mauth.core.strings.sync_notice_access_not_given
 import by.overpas.mauth.core.strings.sync_notice_backup_deleted
+import by.overpas.mauth.core.strings.sync_notice_sign_in_failed
 import by.overpas.mauth.core.strings.sync_sign_in_again_button
 import by.overpas.mauth.core.strings.sync_status_last_good_sync
 import by.overpas.mauth.core.strings.sync_status_last_sync
@@ -105,6 +106,7 @@ internal fun CardError(
 internal fun SyncNotice.text(): String =
     when (this) {
         SyncNotice.AccessNotGiven -> stringResource(Res.string.sync_notice_access_not_given)
+        SyncNotice.SignInFailed -> stringResource(Res.string.sync_notice_sign_in_failed)
         SyncNotice.BackupDeleted -> stringResource(Res.string.sync_notice_backup_deleted)
     }
 

@@ -2,6 +2,7 @@ package by.overpas.mauth.feature.sync
 
 import by.overpas.mauth.core.google.account.GoogleAccount
 import by.overpas.mauth.core.sync.error.SyncError
+import by.overpas.mauth.feature.sync.settings.SignInFailure
 import by.overpas.mauth.feature.sync.settings.SyncSettingsStore
 import kotlinx.datetime.LocalTime
 import kotlin.test.Test
@@ -21,8 +22,18 @@ class GoogleDriveSyncStateMapperTest {
 
     @Test
     fun `a refused sign in is off with the notice`() {
-        val sut = SyncSettingsStore.State(isAccessRefused = true)
+        val sut = SyncSettingsStore.State(signInFailure = SignInFailure.AccessNotGiven)
         val expected = GoogleDriveSyncState(notice = SyncNotice.AccessNotGiven)
+
+        val actual = sut.toGoogleDriveSyncState()
+
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a failed sign in is off with the notice`() {
+        val sut = SyncSettingsStore.State(signInFailure = SignInFailure.Unknown)
+        val expected = GoogleDriveSyncState(notice = SyncNotice.SignInFailed)
 
         val actual = sut.toGoogleDriveSyncState()
 

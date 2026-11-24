@@ -32,7 +32,8 @@ internal class GoogleOAuthSignInTest {
     private val idToken = "e30." +
         base64Url.encode("""{"email":"user@example.com"}""".encodeToByteArray()) + ".sig"
     private val redirectUri = "http://127.0.0.1:5000"
-    private val cancellation = IllegalStateException("cancelled")
+    private val cancellation = GoogleException.NoAccess()
+    private val browserFailure = IllegalStateException("broken")
     private val revoked = NetworkException.Http(
         status = 400,
         body = """{"error":"invalid_grant"}""",
@@ -379,7 +380,50 @@ internal class GoogleOAuthSignInTest {
         }
 
     @Test
-    fun `sign in with a callback of another state is no access`() =
+    fun `sign in with a broken browser is an unknown failure`() =
+        runTest {
+            val broken = Result.failure<String>(browserFailure)
+            val browser = FakeBrowserAuthorizer(redirectUri) { broken }
+            val sut = GoogleOAuthSignIn(
+                googleTokenApi = GoogleTokenApi(
+                    networkClient = FakeNetworkClient(),
+                    jsonCodec = TestJsonCodec(),
+                    oAuthClientCredentials = OAuthClientCredentials(id = "client", secret = null),
+                    googleOAuthConfig = googleOAuthConfig,
+                ),
+                browserAuthorizer = browser,
+                oAuthClientCredentials = OAuthClientCredentials(id = "client", secret = null),
+                googleOAuthConfig = googleOAuthConfig,
+                oAuthSession = DefaultOAuthSession(
+                    googleTokenApi = GoogleTokenApi(
+                        networkClient = FakeNetworkClient(),
+                        jsonCodec = TestJsonCodec(),
+                        oAuthClientCredentials = OAuthClientCredentials(
+                            id = "client",
+                            secret = null,
+                        ),
+                        googleOAuthConfig = googleOAuthConfig,
+                    ),
+                    refreshTokenStore = FakeRefreshTokenStore(),
+                    currentTime = { now },
+                ),
+                googleAccountResolver = GoogleAccountResolver(
+                    jsonCodec = TestJsonCodec(),
+                    googleUserInfoApi = NetworkGoogleUserInfoApi(
+                        networkClient = FakeNetworkClient(),
+                        jsonCodec = TestJsonCodec(),
+                        googleUserInfoUrls = googleUserInfoUrls,
+                    ),
+                ),
+            )
+
+            val actual = sut.begin(null).exceptionOrNull()
+
+            assertIs<GoogleException.Unknown>(actual)
+        }
+
+    @Test
+    fun `sign in with a callback of another state is an unknown failure`() =
         runTest {
             val browser = FakeBrowserAuthorizer(
                 redirectUri,
@@ -419,7 +463,51 @@ internal class GoogleOAuthSignInTest {
 
             val actual = sut.begin(null).exceptionOrNull()
 
-            assertIs<GoogleException.NoAccess>(actual)
+            assertIs<GoogleException.Unknown>(actual)
+        }
+
+    @Test
+    fun `sign in with a callback of another error is an unknown failure`() =
+        runTest {
+            val browser = FakeBrowserAuthorizer(
+                redirectUri,
+            ) { Result.success("$redirectUri/?error=server_error") }
+            val sut = GoogleOAuthSignIn(
+                googleTokenApi = GoogleTokenApi(
+                    networkClient = FakeNetworkClient(),
+                    jsonCodec = TestJsonCodec(),
+                    oAuthClientCredentials = OAuthClientCredentials(id = "client", secret = null),
+                    googleOAuthConfig = googleOAuthConfig,
+                ),
+                browserAuthorizer = browser,
+                oAuthClientCredentials = OAuthClientCredentials(id = "client", secret = null),
+                googleOAuthConfig = googleOAuthConfig,
+                oAuthSession = DefaultOAuthSession(
+                    googleTokenApi = GoogleTokenApi(
+                        networkClient = FakeNetworkClient(),
+                        jsonCodec = TestJsonCodec(),
+                        oAuthClientCredentials = OAuthClientCredentials(
+                            id = "client",
+                            secret = null,
+                        ),
+                        googleOAuthConfig = googleOAuthConfig,
+                    ),
+                    refreshTokenStore = FakeRefreshTokenStore(),
+                    currentTime = { now },
+                ),
+                googleAccountResolver = GoogleAccountResolver(
+                    jsonCodec = TestJsonCodec(),
+                    googleUserInfoApi = NetworkGoogleUserInfoApi(
+                        networkClient = FakeNetworkClient(),
+                        jsonCodec = TestJsonCodec(),
+                        googleUserInfoUrls = googleUserInfoUrls,
+                    ),
+                ),
+            )
+
+            val actual = sut.begin(null).exceptionOrNull()
+
+            assertIs<GoogleException.Unknown>(actual)
         }
 
     @Test

@@ -1,6 +1,7 @@
 package by.overpas.mauth.feature.sync
 
 import by.overpas.mauth.core.sync.error.SyncError
+import by.overpas.mauth.feature.sync.settings.SignInFailure
 import by.overpas.mauth.feature.sync.settings.SyncSettingsStore
 
 internal fun SyncSettingsStore.State.toGoogleDriveSyncState(): GoogleDriveSyncState {
@@ -11,7 +12,8 @@ internal fun SyncSettingsStore.State.toGoogleDriveSyncState(): GoogleDriveSyncSt
         lastSync = lastSync,
         notice = when {
             isOn -> null
-            isAccessRefused -> SyncNotice.AccessNotGiven
+            signInFailure == SignInFailure.AccessNotGiven -> SyncNotice.AccessNotGiven
+            signInFailure == SignInFailure.Unknown -> SyncNotice.SignInFailed
             error == SyncError.BackupDeleted -> SyncNotice.BackupDeleted
             else -> null
         },

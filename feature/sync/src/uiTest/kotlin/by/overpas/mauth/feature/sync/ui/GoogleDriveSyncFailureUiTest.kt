@@ -6,6 +6,7 @@ import by.overpas.mauth.core.google.error.GoogleException
 import by.overpas.mauth.core.strings.Res
 import by.overpas.mauth.core.strings.sync_delete_error
 import by.overpas.mauth.core.strings.sync_error_failed
+import by.overpas.mauth.core.strings.sync_notice_sign_in_failed
 import by.overpas.mauth.core.strings.sync_status_last_good_sync
 import by.overpas.mauth.core.sync.error.SyncError
 import by.overpas.mauth.core.sync.status.SyncStatus
@@ -13,6 +14,7 @@ import by.overpas.mauth.core.ui.test.ComposeUiTestBase
 import by.overpas.mauth.feature.sync.FakeDriveBackupEraser
 import by.overpas.mauth.feature.sync.FakeGoogleDriveSyncAppDependencies
 import by.overpas.mauth.feature.sync.FakeGoogleDriveSyncRootDependencies
+import by.overpas.mauth.feature.sync.FakeGoogleSignIn
 import by.overpas.mauth.feature.sync.FakeSync
 import by.overpas.mauth.feature.sync.GoogleDriveSyncScreenFactory
 import by.overpas.mauth.feature.sync.di.GoogleDriveSyncGraph
@@ -62,6 +64,29 @@ class GoogleDriveSyncFailureUiTest : ComposeUiTestBase() {
                         HumanReadable.timeAgo(instant = now - 5.minutes, baseInstant = now),
                     ),
                 )
+            }
+        }
+
+    @Test
+    fun aSignInWithNoConnectionKeepsTheSwitchOffAndShowsTheNotice() =
+        runUltronUiTest {
+            val noConnection = GoogleException.NoConnection()
+            val graph = createGraphFactory<GoogleDriveSyncGraph.Factory>()
+                .create(
+                    dependencies = FakeGoogleDriveSyncAppDependencies(
+                        googleSignIn = FakeGoogleSignIn(step = Result.failure(noConnection)),
+                    ),
+                    rootDependencies = FakeGoogleDriveSyncRootDependencies(),
+                )
+            val screen = GoogleDriveSyncScreenFactory(graph).create(componentContext)
+
+            with(GoogleDriveSyncPage) {
+                setContent(screen)
+
+                clickSwitch()
+
+                assertNoticeEquals(getString(Res.string.sync_notice_sign_in_failed))
+                assertSwitchIsOff()
             }
         }
 

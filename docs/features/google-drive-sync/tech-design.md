@@ -24,14 +24,15 @@ configs with a child builder in the app shell.
   store (e-mail), token storage, and a Drive API for the app data folder: find, download, upload
   (create or update), delete, and read the state of a file. A sign-in starts with a step: the
   platform needs the consent of the user on the screen, or the account is signed in. A token and an
-  account have their own types. The sign-in gives the account of a consent token. The end of a
-  session takes the account that it ends. Errors map to: no connection (only a connection failure or a timeout), no
-  access (401, `invalid_grant`, 403 without a limit reason), storage full (403
-  `storageQuotaExceeded`), not found (404), unknown (all other failures, such as 403 with the reason
-  of a rate, daily or item creation limit, 5xx or an answer that is not the expected JSON). A Play
-  services failure maps by its status code: a network error or a timeout is no connection; a needed
-  sign-in or consent, an account that is not valid and a cancellation are no access; all others are
-  unknown.
+  account have their own types. A sign-in that the user cancels or does not allow is no access; a
+  browser that fails or an answer of Google that the sign-in did not ask for is unknown. The sign-in
+  gives the account of a consent token. The end of a session takes the account that it ends. Errors
+  map to: no connection (only a connection failure or a timeout), no access (401, `invalid_grant`,
+  403 without a limit reason), storage full (403 `storageQuotaExceeded`), not found (404), unknown
+  (all other failures, such as 403 with the reason of a rate, daily or item creation limit, 5xx or
+  an answer that is not the expected JSON). A Play services failure maps by its status code: a
+  network error or a timeout is no connection; a needed sign-in or consent, an account that is not
+  valid and a cancellation are no access; all others are unknown.
 - `:core:storage`: the secure storage of the platform for a small secret, under a service name. The
   database key and the refresh token use it on iOS.
 - `:core:sync`: the Drive backup (the `mauth-sync.json` file; the feature can only delete it), the

@@ -9,6 +9,7 @@ import kotlinx.coroutines.withContext
 import platform.AuthenticationServices.ASPresentationAnchor
 import platform.AuthenticationServices.ASWebAuthenticationPresentationContextProvidingProtocol
 import platform.AuthenticationServices.ASWebAuthenticationSession
+import platform.AuthenticationServices.ASWebAuthenticationSessionErrorCodeCanceledLogin
 import platform.Foundation.NSURL
 import platform.UIKit.UIApplication
 import platform.UIKit.UIWindow
@@ -33,7 +34,7 @@ internal class IosBrowserAuthorizer(
         val scheme = SCHEME_PREFIX + oAuthClientCredentials.id.removeSuffix(CLIENT_ID_SUFFIX)
         val redirectUri = scheme + REDIRECT_PATH
         val url = NSURL.URLWithString(urlFor(redirectUri))
-            ?: return Result.failure(GoogleException.NoAccess())
+            ?: return Result.failure(GoogleException.Unknown())
         return withContext(mainDispatcher) {
             suspendCancellableCoroutine { continuation ->
                 val session = ASWebAuthenticationSession(
@@ -42,10 +43,18 @@ internal class IosBrowserAuthorizer(
                 ) { callbackUrl, error ->
                     val callback = callbackUrl?.absoluteString
                     continuation.resume(
-                        if (callback != null && error == null) {
-                            Result.success(BrowserResponse(redirectUri, callback))
-                        } else {
-                            Result.failure(GoogleException.NoAccess())
+                        when {
+                            callback != null && error == null -> {
+                                Result.success(BrowserResponse(redirectUri, callback))
+                            }
+
+                            error?.code == ASWebAuthenticationSessionErrorCodeCanceledLogin -> {
+                                Result.failure(GoogleException.NoAccess())
+                            }
+
+                            else -> {
+                                Result.failure(GoogleException.Unknown())
+                            }
                         },
                     )
                 }

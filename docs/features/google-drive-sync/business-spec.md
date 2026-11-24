@@ -34,7 +34,9 @@ between all devices of the user that turn the feature on, as the 2FAS app does.
    off.
 3. Turning the switch on opens the Google sign-in of the platform, which asks only for access to
    the data of mAuth in Google Drive. When the user cancels it or does not allow the access, the
-   switch goes back to off and the row shows "Access to Google Drive was not given.".
+   switch goes back to off and the row shows "Access to Google Drive was not given.". When the
+   sign-in fails for another reason, such as no network, the switch goes back to off and the row
+   shows "The sign-in failed. Try again.".
 4. Sync runs in the background and shows no progress. On Android and iOS mAuth syncs right after
    the switch is turned on, each time mAuth goes to the background, and about once a day when the
    system allows. On desktop mAuth syncs when it starts and right after the switch is turned on.
@@ -111,6 +113,8 @@ between all devices of the user that turn the feature on, as the 2FAS app does.
 - The copy has a damaged account, such as one with a secret key that mAuth cannot read: sync stops,
   the device and the copy stay as they are, and criterion 21 applies. mAuth never removes an account
   from the copy because it cannot read it.
+- The user closes the browser of the sign-in on desktop: mAuth cannot see this. After five minutes
+  the sign-in ends as not allowed (criterion 3).
 - The app closes during a sync: the next sync starts again; no account is lost or doubled.
 - Two devices sync at the same time: neither change is lost; the slower device reads the copy again
   and merges.
@@ -153,8 +157,8 @@ Android, iOS and desktop. Accounts sync between any of them.
   64 px row, "Google Drive sync" in the strong style and a switch at the right. The switch is off:
   sunken track with a strong outline and a small thumb.
 - Off with a notice: under a divider in the card, an error-colored line with an alert icon:
-  "Access to Google Drive was not given." or "The copy in Google Drive was deleted. Google Drive
-  sync is off on this device."
+  "Access to Google Drive was not given.", "The sign-in failed. Try again." or "The copy in Google
+  Drive was deleted. Google Drive sync is off on this device."
 - On: the switch is on (ink track, inverse thumb); under a divider the e-mail, "Not synced yet"
   before the first sync or "Last sync: just now" in the secondary ink. No button
   starts a sync, and no state shows a sync in progress.
