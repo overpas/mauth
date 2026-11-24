@@ -1,11 +1,12 @@
 # core:otp
 
-Holds one-time-password generation: the algorithms, their configuration, the secret that a code
-comes from, and the reading of a secret as the user types it. Vetted libraries supply the
-cryptographic and encoding primitives; only what no vetted library supplies is written here.
+Holds one-time-password generation: the HOTP and TOTP algorithms, the configuration each needs, the
+`Secret` the code is derived from, and Base32 decoding of a secret as a user types it. The HMAC and
+Base32 primitives come from vetted libraries; only the RFC 4226 truncation is written here.
 
-Callers reach generation through one entry point, not through an algorithm directly. The codes are
-also available as a flow that emits again each time the code changes.
+Callers reach generation through the single `CommonOtpGenerator` rather than through either
+algorithm directly. `RefreshingOtpGenerator`
+wraps it as a flow of codes: a TOTP config re-emits on every period boundary, a HOTP config emits once.
 
-It also reads account data from the import formats that it supports, such as the `otpauth://` text
-of a QR code, or reports that the text is not account data.
+`OtpAuthUriParser` reads the `otpauth://` text of a QR code into the fields of an account, or reports that
+the text is not an account code. It checks the type, secret, algorithm, digits, period and counter.

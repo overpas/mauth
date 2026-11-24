@@ -1,11 +1,11 @@
 # mauth
 
-A one-time-password authenticator for Android, iOS and desktop. It keeps accounts in a local
-database and shows their codes, which refresh as time passes.
+A one-time-password authenticator for Android, iOS and desktop. Entries are added by hand, kept in a
+local database, and shown as codes that refresh as time passes. Nothing leaves the device.
 
-The user interface is shared across all targets with Compose Multiplatform. Navigation is
+The user interface is shared across all three targets with Compose Multiplatform. Navigation is
 Decompose, each feature is a unidirectional data flow over MviKotlin, dependencies are wired with
-Metro, and accounts are stored through SQLDelight.
+Metro, and entries are stored through SQLDelight.
 
 ## Layout
 
@@ -14,7 +14,7 @@ Metro, and accounts are stored through SQLDelight.
 | `shared/` | the application shell: root composable, root navigation, the aggregating graph |
 | `core/` | capabilities several features share — see each module's own README |
 | `feature/` | one screen or flow each, with its test tags and page objects beside it |
-| `androidApp/`, `desktopApp/`, `iosApp/` | the platform entry points |
+| `androidApp/`, `desktopApp/`, `iosApp/` | the three entry points |
 | `build-logic/` | the convention plugins every module applies |
 
 ## Prerequisites
@@ -40,7 +40,7 @@ For iOS, open `iosApp` in Xcode and run it there.
 ```bash
 ./gradlew allTests                     # every module, every runnable target
 ./gradlew :shared:jvmTest              # fastest feedback on shared logic
-./gradlew koverVerify                  # fails under the coverage threshold
+./gradlew koverVerify                  # fails under 80% line coverage
 
 ./scripts/desktop-e2e.sh               # desktop end-to-end tests, with an Allure report
 ./scripts/android-e2e-test.sh          # Android end-to-end tests, with an Allure report
@@ -49,6 +49,6 @@ For iOS, open `iosApp` in Xcode and run it there.
 
 ## Security
 
-Secrets are excluded from platform backup. They leave the device only when the user turns on sync.
-The local database is encrypted at rest with a key that the platform secure store keeps. Desktop does
-not encrypt the database yet.
+Secrets never leave the device and are excluded from platform backup. They are held unencrypted at
+rest on all three targets; encrypting them, keyed by the platform secure store, is tracked work and
+is not yet done.

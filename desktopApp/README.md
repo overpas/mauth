@@ -1,4 +1,4 @@
 # desktopApp
 
-The desktop entry point: it opens the window that shows the shared root and restores the navigation
-state of the previous run.
+The desktop entry point: the main function that opens a window showing the shared root composable
+and restores the navigation state saved by the previous run.
