@@ -35,6 +35,7 @@ testing {
                 implementation(project())
                 implementation(projects.core.platform)
                 implementation(projects.core.uiTest)
+                implementation(projects.core.work)
                 implementation(projects.feature.accounts.uiTest)
                 implementation(projects.feature.add.manual.uiTest)
                 implementation(projects.feature.export.uiTest)

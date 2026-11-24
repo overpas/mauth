@@ -7,10 +7,13 @@ import androidx.compose.ui.window.rememberWindowState
 import by.overpas.mauth.core.platform.di.JvmPlatformGraph
 import by.overpas.mauth.core.strings.Res
 import by.overpas.mauth.core.strings.app_name
+import by.overpas.mauth.di.createAppEntryPoint
 import com.arkivanov.decompose.extensions.compose.lifecycle.LifecycleController
 import com.arkivanov.essenty.backhandler.BackDispatcher
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import dev.zacsweers.metro.createGraphFactory
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import java.io.File
 import java.util.concurrent.ExecutionException
@@ -25,8 +28,15 @@ fun main() {
             properties = System.getProperties(),
             savedStateFile = File("saved_state.dat"),
         )
+    val appEntryPoint = platformApi.createAppEntryPoint()
+    val workScope = CoroutineScope(appEntryPoint.computationDispatcher)
+    workScope.launch { appEntryPoint.workScheduler.runWith(lifecycle) }
     val rootComponent = runOnUiThread {
-        platformApi.createRootComponent(lifecycle, backDispatcher)
+        appEntryPoint.createRootComponent(
+            lifecycle = lifecycle,
+            stateKeeper = platformApi.stateSaver,
+            backHandler = backDispatcher,
+        )
     }.getOrThrow()
     application {
         val windowState = rememberWindowState()
