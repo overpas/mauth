@@ -30,12 +30,12 @@ internal class CurrentTimeProviderTest {
 
     @Test
     fun `current time provided`() {
-        val actual = sut()
+        val before = Clock.System.now()
 
-        assertTrue {
-            val currentTimeInstant = Clock.System.now()
-            actual in currentTimeInstant - 20.milliseconds..currentTimeInstant + 20.milliseconds
-        }
+        val actual = sut()
+        val after = Clock.System.now()
+
+        assertTrue(actual in before..after)
     }
 
     @Test
