@@ -19,9 +19,12 @@ internal object SyncSettingsStore {
             is Message.OverviewLoaded -> copy(
                 overview = message.overview,
                 readAt = message.readAt,
+                signInFailure = signInFailure.takeIf { message.overview.account == null },
             )
 
-            is Message.SignInFailureChanged -> copy(signInFailure = message.failure)
+            is Message.SignInFailureChanged -> copy(
+                signInFailure = message.failure.takeIf { overview?.account == null },
+            )
 
             is Message.TurnOffStepChanged -> copy(
                 turnOffStep = message.step,

@@ -92,6 +92,71 @@ class GoogleDriveSyncFailureUiTest : ComposeUiTestBase() {
         }
 
     @Test
+    fun aFailedSignInAgainShowsNoNoticeAfterKeepingTheBackup() =
+        runUltronUiTest {
+            val noConnection = GoogleException.NoConnection()
+            val googleSignIn = FakeGoogleSignIn(step = Result.failure(noConnection))
+            val sync = FakeSync(
+                account = account,
+                status = SyncStatus(lastSync = null, error = SyncError.NoAccess),
+            )
+            val graph = createGraphFactory<GoogleDriveSyncGraph.Factory>()
+                .create(
+                    dependencies = FakeGoogleDriveSyncAppDependencies(
+                        googleSignIn = googleSignIn,
+                        sync = sync,
+                    ),
+                    rootDependencies = FakeGoogleDriveSyncRootDependencies(),
+                )
+            val screen = GoogleDriveSyncScreenFactory(graph).create(componentContext)
+
+            with(GoogleDriveSyncPage) {
+                setContent(screen)
+
+                clickSignInAgainButton()
+                waitUntil { googleSignIn.hints.isNotEmpty() }
+                clickSwitch()
+                GoogleDriveSyncTurnOffPage.clickKeepButton()
+
+                assertSwitchIsOff()
+                assertNoticeDoesNotExist()
+            }
+        }
+
+    @Test
+    fun aFailedSignInAgainShowsNoNoticeAfterDeletingTheBackup() =
+        runUltronUiTest {
+            val noConnection = GoogleException.NoConnection()
+            val googleSignIn = FakeGoogleSignIn(step = Result.failure(noConnection))
+            val sync = FakeSync(
+                account = account,
+                status = SyncStatus(lastSync = null, error = SyncError.NoAccess),
+            )
+            val graph = createGraphFactory<GoogleDriveSyncGraph.Factory>()
+                .create(
+                    dependencies = FakeGoogleDriveSyncAppDependencies(
+                        googleSignIn = googleSignIn,
+                        sync = sync,
+                    ),
+                    rootDependencies = FakeGoogleDriveSyncRootDependencies(),
+                )
+            val screen = GoogleDriveSyncScreenFactory(graph).create(componentContext)
+
+            with(GoogleDriveSyncPage) {
+                setContent(screen)
+
+                clickSignInAgainButton()
+                waitUntil { googleSignIn.hints.isNotEmpty() }
+                clickSwitch()
+                GoogleDriveSyncTurnOffPage.clickDeleteButton()
+                GoogleDriveSyncDeletePage.clickConfirmButton()
+
+                assertSwitchIsOff()
+                assertNoticeDoesNotExist()
+            }
+        }
+
+    @Test
     fun aDamagedBackupShowsTheErrorAndCanBeDeleted() =
         runUltronUiTest {
             val sync = FakeSync(
