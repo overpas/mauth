@@ -26,10 +26,10 @@ internal class GoogleOAuthSignIn(
         if (oAuthClientCredentials.id.isEmpty()) {
             Result.failure(GoogleException.NoAccess())
         } else {
-            val session = AuthorizationSession.start(loginHint?.email)
+            val attempt = AuthorizationAttempt.create(loginHint?.email)
             browserAuthorizer
                 .authorize { redirectUri ->
-                    session.url(
+                    attempt.url(
                         googleOAuthConfig = googleOAuthConfig,
                         clientId = oAuthClientCredentials.id,
                         redirectUri = redirectUri,
@@ -37,12 +37,12 @@ internal class GoogleOAuthSignIn(
                 }
                 .mapRequestFailure()
                 .flatMap { response ->
-                    codeOf(response, session.state).map { code -> code to response }
+                    codeOf(response, attempt.state).map { code -> code to response }
                 }
                 .flatMap { (code, response) ->
                     googleTokenApi.exchange(
                         code = code,
-                        verifier = session.verifier,
+                        verifier = attempt.verifier,
                         redirectUri = response.redirectUri,
                     )
                 }

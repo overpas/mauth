@@ -2,7 +2,7 @@ package by.overpas.mauth.core.google.signin.oauth
 
 import by.overpas.mauth.core.google.url.formEncoded
 
-internal class AuthorizationSession(
+internal class AuthorizationAttempt(
     val verifier: String,
     val state: String,
     private val challenge: String,
@@ -31,9 +31,9 @@ internal class AuthorizationSession(
 
     companion object {
 
-        suspend fun start(loginHint: String?): AuthorizationSession {
+        suspend fun create(loginHint: String?): AuthorizationAttempt {
             val verifier = randomUrlSafeString()
-            return AuthorizationSession(
+            return AuthorizationAttempt(
                 verifier = verifier,
                 state = randomUrlSafeString(),
                 challenge = codeChallenge(verifier),
