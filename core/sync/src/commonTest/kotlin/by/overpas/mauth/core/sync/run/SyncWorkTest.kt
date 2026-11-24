@@ -34,8 +34,8 @@ internal class SyncWorkTest {
 
     private val now = Instant.fromEpochSeconds(2_000L)
     private val before = Instant.fromEpochSeconds(1_000L)
-    private val file = DriveFile(id = "file", version = "1")
-    private val saved = DriveFile(id = "file", version = "2")
+    private val file = DriveFile(id = "file", revision = "1")
+    private val saved = DriveFile(id = "file", revision = "2")
     private val local = SyncEntry(
         info = OtpInfo(
             id = "local",
@@ -66,7 +66,7 @@ internal class SyncWorkTest {
             val drive = FakeDriveApi(
                 finds = listOf(Result.success(emptyList())),
                 saves = listOf(Result.success(file)),
-                versions = listOf(Result.success(file)),
+                revisions = listOf(Result.success(file)),
             )
             val status = settingsSyncStatusStore()
             val sut = SyncWork(
@@ -109,7 +109,7 @@ internal class SyncWorkTest {
             val drive = FakeDriveApi(
                 finds = listOf(Result.success(emptyList())),
                 saves = listOf(Result.success(file)),
-                versions = listOf(Result.success(file)),
+                revisions = listOf(Result.success(file)),
             )
             val status = settingsSyncStatusStore()
             val syncSwitch = FakeSyncSwitch(isTurnedOn = true)
@@ -161,7 +161,7 @@ internal class SyncWorkTest {
             val drive = FakeDriveApi(
                 finds = listOf(Result.success(emptyList())),
                 saves = listOf(Result.success(file)),
-                versions = listOf(Result.success(file)),
+                revisions = listOf(Result.success(file)),
             )
             val status = settingsSyncStatusStore()
             val sut = SyncWork(
@@ -424,7 +424,7 @@ internal class SyncWorkTest {
                 finds = listOf(Result.success(listOf(file))),
                 downloads = listOf(Result.success(remoteBackup)),
                 saves = listOf(Result.success(saved)),
-                versions = listOf(Result.success(saved)),
+                revisions = listOf(Result.success(saved)),
             )
             val sut = SyncWork(
                 syncAttempt = SyncAttempt(
@@ -500,12 +500,12 @@ internal class SyncWorkTest {
     fun `another writer after the upload makes the run merge again`() =
         runTest {
             val status = settingsSyncStatusStore()
-            val newer = DriveFile(id = "file", version = "3")
+            val newer = DriveFile(id = "file", revision = "3")
             val drive = FakeDriveApi(
                 finds = listOf(Result.success(listOf(file)), Result.success(listOf(newer))),
                 downloads = listOf(Result.success(emptyBackup), Result.success(emptyBackup)),
                 saves = listOf(Result.success(saved), Result.success(saved)),
-                versions = listOf(Result.success(newer), Result.success(saved)),
+                revisions = listOf(Result.success(newer), Result.success(saved)),
             )
             val sut = SyncWork(
                 syncAttempt = SyncAttempt(
@@ -540,12 +540,12 @@ internal class SyncWorkTest {
     fun `the run merges at most three times`() =
         runTest {
             val status = settingsSyncStatusStore()
-            val newer = DriveFile(id = "file", version = "9")
+            val newer = DriveFile(id = "file", revision = "9")
             val drive = FakeDriveApi(
                 finds = List(3) { Result.success(listOf(file)) },
                 downloads = List(3) { Result.success(emptyBackup) },
                 saves = List(3) { Result.success(saved) },
-                versions = List(3) { Result.success(newer) },
+                revisions = List(3) { Result.success(newer) },
             )
             val sut = SyncWork(
                 syncAttempt = SyncAttempt(

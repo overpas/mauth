@@ -35,11 +35,11 @@ internal class NetworkDriveApi(
     override suspend fun find(name: String): Result<List<DriveFile>> {
         val query = "name = '$name'".percentEncode()
         val url = "${driveUrls.files}?spaces=$APP_DATA_FOLDER&q=$query" +
-            "&orderBy=createdTime&fields=files(id,version)"
+            "&orderBy=createdTime&fields=files(id,headRevisionId)"
         return send(NetworkRequest(NetworkMethod.GET, url))
             .flatMap { response -> jsonCodec.decode<DriveFileList>(response.body) }
             .mapRequestFailure()
-            .map { list -> list.files.map { DriveFile(id = it.id, version = it.version) } }
+            .map { list -> list.files.map { DriveFile(id = it.id, revision = it.headRevisionId) } }
     }
 
     override suspend fun download(id: String): Result<String> =
@@ -67,7 +67,7 @@ internal class NetworkDriveApi(
         return send(
             NetworkRequest(
                 method = NetworkMethod.POST,
-                url = "${driveUrls.upload}?uploadType=multipart&fields=id,version",
+                url = "${driveUrls.upload}?uploadType=multipart&fields=id,headRevisionId",
                 headers = mapOf("Content-Type" to "multipart/related; boundary=$BOUNDARY"),
                 body = body,
             ),
@@ -81,7 +81,7 @@ internal class NetworkDriveApi(
         send(
             NetworkRequest(
                 method = NetworkMethod.PATCH,
-                url = "${driveUrls.upload}/$id?uploadType=media&fields=id,version",
+                url = "${driveUrls.upload}/$id?uploadType=media&fields=id,headRevisionId",
                 headers = mapOf("Content-Type" to JSON_TYPE),
                 body = content,
             ),
@@ -92,7 +92,7 @@ internal class NetworkDriveApi(
 
     override suspend fun get(id: String): Result<DriveFile> =
         send(
-            NetworkRequest(NetworkMethod.GET, "${driveUrls.files}/$id?fields=id,version"),
+            NetworkRequest(NetworkMethod.GET, "${driveUrls.files}/$id?fields=id,headRevisionId"),
         ).toDriveFile()
 
     private suspend fun send(request: NetworkRequest): Result<NetworkResponse> =
@@ -109,5 +109,5 @@ internal class NetworkDriveApi(
     private fun Result<NetworkResponse>.toDriveFile(): Result<DriveFile> =
         flatMap { response -> jsonCodec.decode<DriveFileInfo>(response.body) }
             .mapRequestFailure()
-            .map { info -> DriveFile(id = info.id, version = info.version) }
+            .map { info -> DriveFile(id = info.id, revision = info.headRevisionId) }
 }

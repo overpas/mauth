@@ -56,7 +56,8 @@ internal class SyncAttempt(
     ): Result<Boolean> =
         driveBackupRepository.save(file, result.merged).flatMap { uploaded ->
             driveBackupRepository.refresh(uploaded).map { current ->
-                current.version == uploaded.version &&
+                uploaded.revision != null &&
+                    uploaded.revision == current.revision &&
                     otpSyncDb.apply(base = result.base, changes = result.changes)
             }
         }

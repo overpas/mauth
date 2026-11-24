@@ -27,9 +27,9 @@ internal class SyncWorkConflictTest {
 
     private val before = Instant.fromEpochSeconds(1_000L)
     private val now = Instant.fromEpochSeconds(2_000L)
-    private val file = DriveFile(id = "file", version = "1")
-    private val saved = DriveFile(id = "file", version = "2")
-    private val newer = DriveFile(id = "file", version = "9")
+    private val file = DriveFile(id = "file", revision = "1")
+    private val saved = DriveFile(id = "file", revision = "2")
+    private val newer = DriveFile(id = "file", revision = "9")
     private val local = SyncEntry(
         info = OtpInfo(
             id = "local",
@@ -105,7 +105,7 @@ internal class SyncWorkConflictTest {
                             finds = List(3) { Result.success(listOf(file)) },
                             downloads = List(3) { Result.success(remoteBackup) },
                             saves = List(3) { Result.success(saved) },
-                            versions = List(3) { Result.success(newer) },
+                            revisions = List(3) { Result.success(newer) },
                         ),
                         driveBackupCodec = DriveBackupCodec(
                             jsonCodec = TestJsonCodec(),
@@ -127,6 +127,44 @@ internal class SyncWorkConflictTest {
 
             sut.run()
             val actual = otpSyncDb.applied
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `an upload with no revision is read again before the sync succeeds`() =
+        runTest {
+            val status = settingsSyncStatusStore()
+            val withoutRevision = DriveFile(id = "file", revision = null)
+            val drive = FakeDriveApi(
+                saves = listOf(Result.success(withoutRevision)),
+                revisions = listOf(Result.success(withoutRevision)),
+            )
+            val sut = SyncWork(
+                syncAttempt = SyncAttempt(
+                    otpSyncDb = FakeOtpSyncDb(SyncSnapshot(listOf(local), emptyList())),
+                    driveBackupRepository = DefaultDriveBackupRepository(
+                        driveApi = drive,
+                        driveBackupCodec = DriveBackupCodec(
+                            jsonCodec = TestJsonCodec(),
+                            driveBackupMapper = DriveBackupMapper(),
+                        ),
+                    ),
+                    syncPlanner = SyncPlanner(SnapshotMerger()),
+                    syncStatusStore = status,
+                ),
+                syncFailureRecorder = SyncFailureRecorder(
+                    syncStatusStore = status,
+                    syncSwitch = FakeSyncSwitch(isTurnedOn = true),
+                ),
+                syncStatusStore = status,
+                syncSwitch = FakeSyncSwitch(isTurnedOn = true),
+                currentTime = { now },
+            )
+            val expected = listOf(1, 1, SyncStatus(lastSync = now, error = null))
+
+            sut.run()
+            val actual = listOf(drive.created.size, drive.downloadCount, status.read())
 
             assertEquals(expected, actual)
         }

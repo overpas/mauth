@@ -63,8 +63,10 @@ configs with a child builder in the app shell.
 - Run: download the backup, then take one of four paths. No backup after an earlier sync: the
   backup was deleted. No backup and no earlier sync: the first upload. A backup and nothing to
   upload: apply the merge on the device only. A backup and changes to upload: upload, then read the
-  version again; if another device wrote in between or an account of the device changed, run the
-  merge again, at most three times in all. An attempt only reports its outcome; the run counts the
+  revision of its content again; if another device wrote in between, Drive gives no revision or an
+  account of the device changed, run the merge again, at most three times in all. The revision is
+  the Drive head revision, which only a change of the content changes; the Drive version also counts
+  changes that the server makes itself. An attempt only reports its outcome; the run counts the
   attempts. After the third conflict the run fails with the "conflict" error and records no success,
   so the device has not "synced before" because of it. A failure changes nothing on the device.
 - A device that synced before and finds no backup turns sync off and stores the "backup deleted"

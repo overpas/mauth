@@ -45,7 +45,8 @@ internal class NetworkDriveApiTest {
                 listOf(
                     Result.success(
                         NetworkResponse(
-                            """{"files":[{"id":"f1","version":"7"},{"id":"f2","version":"1"}]}""",
+                            """{"files":[{"id":"f1","headRevisionId":"7"},""" +
+                                """{"id":"f2","headRevisionId":"1"}]}""",
                         ),
                     ),
                 ),
@@ -61,10 +62,10 @@ internal class NetworkDriveApiTest {
                     method = NetworkMethod.GET,
                     url = "https://www.googleapis.com/drive/v3/files?spaces=appDataFolder" +
                         "&q=name%20%3D%20%27mauth-sync.json%27&orderBy=createdTime" +
-                        "&fields=files(id,version)",
+                        "&fields=files(id,headRevisionId)",
                     headers = authorization,
                 ),
-            ) to listOf(DriveFile(id = "f1", version = "7"), DriveFile(id = "f2", version = "1"))
+            ) to listOf(DriveFile(id = "f1", revision = "7"), DriveFile(id = "f2", revision = "1"))
 
             val file = sut.find("mauth-sync.json").getOrNull()
             val actual = network.requests.toList() to file
@@ -122,7 +123,7 @@ internal class NetworkDriveApiTest {
         runTest {
             val network = FakeNetworkClient(
                 listOf(
-                    Result.success(NetworkResponse("""{"id":"f2","version":"1"}""")),
+                    Result.success(NetworkResponse("""{"id":"f2","headRevisionId":"1"}""")),
                 ),
             )
             val sut = NetworkDriveApi(
@@ -133,11 +134,11 @@ internal class NetworkDriveApiTest {
             )
             val expected = listOf(
                 NetworkMethod.POST,
-                "$UPLOAD_URL?uploadType=multipart&fields=id,version",
+                "$UPLOAD_URL?uploadType=multipart&fields=id,headRevisionId",
                 "multipart/related; boundary=mauth-sync-boundary",
                 true,
                 true,
-            ) to DriveFile(id = "f2", version = "1")
+            ) to DriveFile(id = "f2", revision = "1")
 
             val file = sut.create("mauth-sync.json", """{"formatVersion":1}""").getOrNull()
             val request = network.requests.single()
@@ -157,7 +158,7 @@ internal class NetworkDriveApiTest {
         runTest {
             val network = FakeNetworkClient(
                 listOf(
-                    Result.success(NetworkResponse("""{"id":"f1","version":"8"}""")),
+                    Result.success(NetworkResponse("""{"id":"f1","headRevisionId":"8"}""")),
                 ),
             )
             val sut = NetworkDriveApi(
@@ -170,11 +171,11 @@ internal class NetworkDriveApiTest {
                 NetworkRequest(
                     method = NetworkMethod.PATCH,
                     url = "https://www.googleapis.com/upload/drive/v3/files/f1" +
-                        "?uploadType=media&fields=id,version",
+                        "?uploadType=media&fields=id,headRevisionId",
                     headers = authorization + ("Content-Type" to "application/json; charset=UTF-8"),
                     body = "new",
                 ),
-            ) to DriveFile(id = "f1", version = "8")
+            ) to DriveFile(id = "f1", revision = "8")
 
             val file = sut.update("f1", "new").getOrNull()
             val actual = network.requests.toList() to file
@@ -209,11 +210,11 @@ internal class NetworkDriveApiTest {
         }
 
     @Test
-    fun `version reads the version field`() =
+    fun `get reads the head revision`() =
         runTest {
             val network = FakeNetworkClient(
                 listOf(
-                    Result.success(NetworkResponse("""{"id":"f1","version":"9"}""")),
+                    Result.success(NetworkResponse("""{"id":"f1","headRevisionId":"9"}""")),
                 ),
             )
             val sut = NetworkDriveApi(
@@ -225,13 +226,32 @@ internal class NetworkDriveApiTest {
             val expected = listOf(
                 NetworkRequest(
                     method = NetworkMethod.GET,
-                    url = "https://www.googleapis.com/drive/v3/files/f1?fields=id,version",
+                    url = "https://www.googleapis.com/drive/v3/files/f1?fields=id,headRevisionId",
                     headers = authorization,
                 ),
-            ) to DriveFile(id = "f1", version = "9")
+            ) to DriveFile(id = "f1", revision = "9")
 
             val file = sut.get("f1").getOrNull()
             val actual = network.requests.toList() to file
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `a file with no head revision has no revision`() =
+        runTest {
+            val network = FakeNetworkClient(
+                listOf(Result.success(NetworkResponse("""{"id":"f1"}"""))),
+            )
+            val sut = NetworkDriveApi(
+                networkClient = network,
+                jsonCodec = jsonCodec,
+                googleSession = googleSession,
+                driveUrls = driveUrls,
+            )
+            val expected = Result.success(DriveFile(id = "f1", revision = null))
+
+            val actual = sut.get("f1")
 
             assertEquals(expected, actual)
         }

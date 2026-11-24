@@ -17,7 +17,7 @@ import kotlin.time.Duration.Companion.seconds
 internal class SyncPlannerTest {
 
     private val sut = SyncPlanner(SnapshotMerger())
-    private val file = DriveFile(id = "file", version = "1")
+    private val file = DriveFile(id = "file", revision = "1")
     private val local = SyncSnapshot(
         entries = listOf(
             SyncEntry(

@@ -27,7 +27,7 @@ internal class SyncWorkFailureTest {
 
     private val now = Instant.fromEpochSeconds(2_000L)
     private val before = Instant.fromEpochSeconds(1_000L)
-    private val file = DriveFile(id = "file", version = "1")
+    private val file = DriveFile(id = "file", revision = "1")
     private val local = SyncEntry(
         info = OtpInfo(
             id = "local",
@@ -169,7 +169,7 @@ internal class SyncWorkFailureTest {
                 finds = listOf(Result.success(listOf(file))),
                 downloads = listOf(Result.success(unknownTypeBackup)),
                 saves = listOf(Result.success(file)),
-                versions = listOf(Result.success(file)),
+                revisions = listOf(Result.success(file)),
             )
             val sut = SyncWork(
                 syncAttempt = SyncAttempt(
@@ -209,7 +209,7 @@ internal class SyncWorkFailureTest {
                 finds = listOf(Result.success(listOf(file))),
                 downloads = listOf(Result.success(damagedBackup)),
                 saves = listOf(Result.success(file)),
-                versions = listOf(Result.success(file)),
+                revisions = listOf(Result.success(file)),
             )
             val sut = SyncWork(
                 syncAttempt = SyncAttempt(
