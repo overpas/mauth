@@ -2,11 +2,13 @@ package by.overpas.mauth.core.db.key
 
 import by.overpas.mauth.core.storage.SecureStorage
 
-internal class FakeSecureStorage(private val values: MutableMap<String, String> = mutableMapOf()) :
-    SecureStorage {
+internal class FakeSecureStorage(
+    private val values: MutableMap<String, String> = mutableMapOf(),
+    private val readFailure: Throwable? = null,
+) : SecureStorage {
 
     override suspend fun read(key: String): Result<String?> =
-        Result.success(values[key])
+        readFailure?.let { failure -> Result.failure(failure) } ?: Result.success(values[key])
 
     override suspend fun write(
         key: String,

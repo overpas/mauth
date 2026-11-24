@@ -22,9 +22,6 @@ internal class KeyringSecureStorage(
     override suspend fun read(key: String): Result<String?> =
         withContext(ioDispatcher) {
             keyring.mapCatching { it.getPassword(serviceName, key) }
-                .recoverCatching { failure ->
-                    if (failure is PasswordAccessException) null else throw failure
-                }
         }
 
     override suspend fun write(

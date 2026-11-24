@@ -29,14 +29,21 @@ internal class KeychainSecureStorage(
     }
 
     override suspend fun read(key: String): Result<String?> =
-        withContext(ioDispatcher) { Result.success(settings.getStringOrNull(key)) }
+        withContext(ioDispatcher) { catchingKeychainErrors { settings.getStringOrNull(key) } }
 
     override suspend fun write(
         key: String,
         value: String,
     ): Result<Unit> =
-        withContext(ioDispatcher) { Result.success(settings.putString(key, value)) }
+        withContext(ioDispatcher) { catchingKeychainErrors { settings.putString(key, value) } }
 
     override suspend fun remove(key: String): Result<Unit> =
-        withContext(ioDispatcher) { Result.success(settings.remove(key)) }
+        withContext(ioDispatcher) { catchingKeychainErrors { settings.remove(key) } }
+
+    private fun <T> catchingKeychainErrors(block: () -> T): Result<T> =
+        try {
+            Result.success(block())
+        } catch (e: IllegalStateException) {
+            Result.failure(e)
+        }
 }

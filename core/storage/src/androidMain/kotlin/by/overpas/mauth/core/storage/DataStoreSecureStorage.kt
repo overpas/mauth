@@ -14,6 +14,9 @@ import com.google.crypto.tink.integration.android.AndroidKeysetManager
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
+import java.io.IOException
+import java.security.GeneralSecurityException
+import java.security.ProviderException
 
 private const val KEY_TEMPLATE = "AES256_GCM"
 
@@ -34,7 +37,7 @@ internal class DataStoreSecureStorage(
 
     override suspend fun read(key: String): Result<String?> =
         withContext(ioDispatcher) {
-            Result.success(dataStore.data.first()[stringPreferencesKey(key)])
+            catchingStorageErrors { dataStore.data.first()[stringPreferencesKey(key)] }
         }
 
     override suspend fun write(
@@ -42,14 +45,27 @@ internal class DataStoreSecureStorage(
         value: String,
     ): Result<Unit> =
         withContext(ioDispatcher) {
-            dataStore.edit { preferences -> preferences[stringPreferencesKey(key)] = value }
-            Result.success(Unit)
+            catchingStorageErrors {
+                dataStore.edit { preferences -> preferences[stringPreferencesKey(key)] = value }
+            }.map { }
         }
 
     override suspend fun remove(key: String): Result<Unit> =
         withContext(ioDispatcher) {
-            dataStore.edit { preferences -> preferences.remove(stringPreferencesKey(key)) }
-            Result.success(Unit)
+            catchingStorageErrors {
+                dataStore.edit { preferences -> preferences.remove(stringPreferencesKey(key)) }
+            }.map { }
+        }
+
+    private inline fun <T> catchingStorageErrors(block: () -> T): Result<T> =
+        try {
+            Result.success(block())
+        } catch (e: IOException) {
+            Result.failure(e)
+        } catch (e: GeneralSecurityException) {
+            Result.failure(e)
+        } catch (e: ProviderException) {
+            Result.failure(e)
         }
 
     private fun aead(): Aead {

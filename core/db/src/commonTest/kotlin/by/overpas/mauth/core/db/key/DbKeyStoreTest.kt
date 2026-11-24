@@ -1,5 +1,8 @@
 package by.overpas.mauth.core.db.key
 
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -47,5 +50,25 @@ class DbKeyStoreTest {
             val key = sut.load()
 
             assertEquals("x'AB'", key)
+        }
+
+    @Test
+    fun `key that cannot be read is never replaced`() =
+        runTest {
+            val sut = DbKeyStore(
+                FakeSecureStorage(
+                    values = values,
+                    readFailure = IllegalStateException("locked"),
+                ),
+            )
+            values["db_key"] = "x'AB'"
+            val expected = "no key" to "x'AB'"
+
+            val loaded = flow { emit(sut.load()) }
+                .catch { emit("no key") }
+                .first()
+            val actual = loaded to values["db_key"]
+
+            assertEquals(expected, actual)
         }
 }
