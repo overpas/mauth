@@ -28,7 +28,10 @@ configs with a child builder in the app shell.
   session takes the account that it ends. Errors map to: no connection (only a connection failure or a timeout), no
   access (401, `invalid_grant`, 403 without a limit reason), storage full (403
   `storageQuotaExceeded`), not found (404), unknown (all other failures, such as 403 with the reason
-  of a rate, daily or item creation limit, 5xx or an answer that is not the expected JSON).
+  of a rate, daily or item creation limit, 5xx or an answer that is not the expected JSON). A Play
+  services failure maps by its status code: a network error or a timeout is no connection; a needed
+  sign-in or consent, an account that is not valid and a cancellation are no access; all others are
+  unknown.
 - `:core:storage`: the secure storage of the platform for a small secret, under a service name. The
   database key and the refresh token use it on iOS.
 - `:core:sync`: the Drive backup (the `mauth-sync.json` file; the feature can only delete it), the

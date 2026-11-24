@@ -10,6 +10,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
 import by.overpas.mauth.core.google.account.AccessToken
 import by.overpas.mauth.core.google.account.GoogleAccount
+import by.overpas.mauth.core.google.error.GoogleException
 import com.google.android.gms.auth.api.identity.Identity
 import kotlinx.coroutines.launch
 
@@ -24,9 +25,13 @@ actual fun rememberGoogleConsentLauncher(
         contract = ActivityResultContracts.StartIntentSenderForResult(),
     ) { activityResult ->
         currentOnResult(
-            Identity.getAuthorizationClient(context)
-                .runCatching { getAuthorizationResultFromIntent(activityResult.data) }
-                .accessToken(),
+            activityResult.data
+                ?.let { data ->
+                    Identity.getAuthorizationClient(context)
+                        .runCatching { getAuthorizationResultFromIntent(data) }
+                        .accessToken()
+                }
+                ?: Result.failure(GoogleException.NoAccess()),
         )
     }
     return { loginHint ->
