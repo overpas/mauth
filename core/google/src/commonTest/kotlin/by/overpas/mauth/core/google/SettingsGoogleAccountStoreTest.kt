@@ -7,16 +7,17 @@ import kotlin.test.assertEquals
 
 internal class SettingsGoogleAccountStoreTest {
 
+    private val account = GoogleAccount("user@example.com")
     private val settings = MapSettings()
 
     @Test
     fun `a saved email is kept and read again`() =
         runTest {
             val sut = settingsGoogleAccountStore(settings)
-            val expected = "user@example.com" to "user@example.com"
+            val expected = account to account
 
-            sut.save("user@example.com")
-            val actual = sut.email() to settingsGoogleAccountStore(settings).email()
+            sut.save(account)
+            val actual = sut.read() to settingsGoogleAccountStore(settings).read()
 
             assertEquals(expected, actual)
         }
@@ -25,11 +26,11 @@ internal class SettingsGoogleAccountStoreTest {
     fun `a cleared email is gone`() =
         runTest {
             val sut = settingsGoogleAccountStore(settings)
-            sut.save("user@example.com")
+            sut.save(account)
             val expected = null to null
 
             sut.clear()
-            val actual = sut.email() to settingsGoogleAccountStore(settings).email()
+            val actual = sut.read() to settingsGoogleAccountStore(settings).read()
 
             assertEquals(expected, actual)
         }
@@ -39,7 +40,7 @@ internal class SettingsGoogleAccountStoreTest {
         runTest {
             val sut = settingsGoogleAccountStore(settings)
 
-            val actual = sut.email()
+            val actual = sut.read()
 
             assertEquals(null, actual)
         }

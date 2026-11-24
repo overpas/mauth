@@ -1,8 +1,10 @@
 package by.overpas.mauth.feature.sync.toggle.handlers
 
 import by.overpas.mauth.core.arch.mvi.TestSafeCoroutineExecutorScope
+import by.overpas.mauth.core.google.AccessToken
+import by.overpas.mauth.core.google.GoogleAccount
 import by.overpas.mauth.core.google.GoogleException
-import by.overpas.mauth.feature.sync.FakeGoogleUserInfoApi
+import by.overpas.mauth.feature.sync.FakeGoogleSignIn
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Action
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Intent
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Label
@@ -14,7 +16,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-class OnSignInResultHandlerTest {
+class OnConsentResultHandlerTest {
 
     private val testDispatcher = StandardTestDispatcher()
     private val scope = TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
@@ -25,42 +27,46 @@ class OnSignInResultHandlerTest {
     @Test
     fun `the request is cleared`() =
         runTest(testDispatcher) {
-            val sut = OnSignInResultHandler(FakeGoogleUserInfoApi())
+            val sut = OnConsentResultHandler(FakeGoogleSignIn())
             val expected = listOf(Message.SignInRequested(null))
 
-            with(scope) { sut.runWith(Intent.OnSignInResult(Result.success("token"))) }
+            with(
+                scope,
+            ) { sut.runWith(Intent.OnConsentResult(Result.success(AccessToken("token")))) }
             val actual = scope.dispatchedMessages
 
             assertEquals(expected, actual)
         }
 
     @Test
-    fun `the email of a token is completed`() =
+    fun `the account of a token is completed`() =
         runTest(testDispatcher) {
-            val googleUserInfoApi = FakeGoogleUserInfoApi()
-            val sut = OnSignInResultHandler(googleUserInfoApi)
-            val expected = listOf("token") to
-                listOf(Action.CompleteSignIn(Result.success("me@example.com")))
+            val googleSignIn = FakeGoogleSignIn()
+            val sut = OnConsentResultHandler(googleSignIn)
+            val expected = listOf(AccessToken("token")) to
+                listOf(Action.CompleteSignIn(Result.success(GoogleAccount("me@example.com"))))
 
-            with(scope) { sut.runWith(Intent.OnSignInResult(Result.success("token"))) }
+            with(
+                scope,
+            ) { sut.runWith(Intent.OnConsentResult(Result.success(AccessToken("token")))) }
             testScheduler.advanceUntilIdle()
-            val actual = googleUserInfoApi.accessTokens.toList() to scope.forwardedActions
+            val actual = googleSignIn.completed.toList() to scope.forwardedActions
 
             assertEquals(expected, actual)
         }
 
     @Test
-    fun `a refused result is completed with no email lookup`() =
+    fun `a refused result is completed with no account lookup`() =
         runTest(testDispatcher) {
             val refusal = GoogleException.NoAccess()
-            val googleUserInfoApi = FakeGoogleUserInfoApi()
-            val sut = OnSignInResultHandler(googleUserInfoApi)
-            val expected = emptyList<String>() to
+            val googleSignIn = FakeGoogleSignIn()
+            val sut = OnConsentResultHandler(googleSignIn)
+            val expected = emptyList<AccessToken>() to
                 listOf(Action.CompleteSignIn(Result.failure(refusal)))
 
-            with(scope) { sut.runWith(Intent.OnSignInResult(Result.failure(refusal))) }
+            with(scope) { sut.runWith(Intent.OnConsentResult(Result.failure(refusal))) }
             testScheduler.advanceUntilIdle()
-            val actual = googleUserInfoApi.accessTokens.toList() to scope.forwardedActions
+            val actual = googleSignIn.completed.toList() to scope.forwardedActions
 
             assertEquals(expected, actual)
         }

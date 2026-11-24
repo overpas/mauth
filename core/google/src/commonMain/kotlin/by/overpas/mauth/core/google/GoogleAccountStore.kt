@@ -2,9 +2,9 @@ package by.overpas.mauth.core.google
 
 interface GoogleAccountStore {
 
-    suspend fun email(): String?
+    suspend fun read(): GoogleAccount?
 
-    suspend fun save(email: String)
+    suspend fun save(account: GoogleAccount)
 
     suspend fun clear()
 }

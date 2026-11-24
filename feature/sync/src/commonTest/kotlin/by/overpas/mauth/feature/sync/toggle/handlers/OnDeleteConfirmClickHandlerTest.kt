@@ -1,6 +1,7 @@
 package by.overpas.mauth.feature.sync.toggle.handlers
 
 import by.overpas.mauth.core.arch.mvi.TestSafeCoroutineExecutorScope
+import by.overpas.mauth.core.google.GoogleAccount
 import by.overpas.mauth.core.google.GoogleException
 import by.overpas.mauth.core.sync.status.SyncStatus
 import by.overpas.mauth.feature.sync.FakeDriveBackupRepository
@@ -24,12 +25,14 @@ import kotlin.test.assertEquals
 class OnDeleteConfirmClickHandlerTest {
 
     private val testDispatcher = StandardTestDispatcher()
-    private val googleAccountStore = FakeGoogleAccountStore("me@example.com")
+    private val googleAccountStore = FakeGoogleAccountStore(GoogleAccount("me@example.com"))
     private val syncStatusStore = FakeSyncStatusStore()
     private val syncSwitch = FakeSyncSwitch(googleAccountStore, syncStatusStore)
     private val syncOverviewLoader = syncOverviewLoader(googleAccountStore, syncStatusStore)
     private val scope = TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
-        stateFlow = MutableStateFlow(State(email = "me@example.com", sheet = SyncSheet.Delete)),
+        stateFlow = MutableStateFlow(
+            State(account = GoogleAccount("me@example.com"), sheet = SyncSheet.Delete),
+        ),
         context = testDispatcher,
     )
 
@@ -63,7 +66,7 @@ class OnDeleteConfirmClickHandlerTest {
                 Message.DeletingChanged(isDeleting = true),
                 Message.OverviewLoaded(
                     SyncOverview(
-                        email = null,
+                        account = null,
                         status = SyncStatus(lastSync = null, error = null),
                         lastSync = null,
                     ),

@@ -1,19 +1,20 @@
 package by.overpas.mauth.core.sync.run
 
+import by.overpas.mauth.core.google.GoogleAccount
 import by.overpas.mauth.core.sync.activation.SyncSwitch
+import by.overpas.mauth.core.sync.error.SyncError
 
 internal class FakeSyncSwitch(private val isTurnedOn: Boolean) : SyncSwitch {
 
-    var turnOffCount = 0
-        private set
+    val turnOffReasons = mutableListOf<SyncError?>()
 
     override suspend fun isOn(): Boolean =
         isTurnedOn
 
-    override suspend fun turnOn(email: String) =
+    override suspend fun turnOn(account: GoogleAccount) =
         Unit
 
-    override suspend fun turnOff() {
-        turnOffCount++
+    override suspend fun turnOff(reason: SyncError?) {
+        turnOffReasons += reason
     }
 }

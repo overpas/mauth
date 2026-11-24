@@ -17,7 +17,7 @@ import by.overpas.mauth.core.design.ui.FlatbirdScreen
 import by.overpas.mauth.core.design.ui.FlatbirdText
 import by.overpas.mauth.core.design.ui.FlatbirdTone
 import by.overpas.mauth.core.design.ui.FlatbirdTopBar
-import by.overpas.mauth.core.google.rememberGoogleSignInRequest
+import by.overpas.mauth.core.google.rememberGoogleConsentLauncher
 import by.overpas.mauth.core.strings.Res
 import by.overpas.mauth.core.strings.sync_back_description
 import by.overpas.mauth.core.strings.sync_intro
@@ -37,9 +37,9 @@ fun GoogleDriveSyncUi(
     modifier: Modifier = Modifier,
 ) {
     val state by component.state.collectAsStateWithLifecycle()
-    val requestSignIn = rememberGoogleSignInRequest(onResult = component::onSignInResult)
+    val launchConsent = rememberGoogleConsentLauncher(onResult = component::onConsentResult)
     LaunchedEffect(state.signInRequest) {
-        state.signInRequest?.let { request -> requestSignIn(request.loginHint) }
+        state.signInRequest?.let { request -> launchConsent(request.loginHint) }
     }
     val actions = remember(component) {
         GoogleDriveSyncActions(

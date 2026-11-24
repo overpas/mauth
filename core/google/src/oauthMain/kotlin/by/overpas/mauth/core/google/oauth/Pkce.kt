@@ -16,6 +16,3 @@ internal suspend fun codeChallenge(verifier: String): String =
     base64Url.encode(
         CryptographyProvider.Default.get(SHA256).hasher().hash(verifier.encodeToByteArray()),
     )
-
-internal fun decodeUrlSafe(text: String): ByteArray =
-    base64Url.decode(text.trimEnd('='))

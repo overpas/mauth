@@ -1,7 +1,9 @@
 package by.overpas.mauth.feature.sync.toggle.handlers
 
 import by.overpas.mauth.core.arch.mvi.TestSafeCoroutineExecutorScope
+import by.overpas.mauth.core.google.GoogleAccount
 import by.overpas.mauth.core.google.GoogleException
+import by.overpas.mauth.core.google.SignInStep
 import by.overpas.mauth.feature.sync.FakeGoogleSignIn
 import by.overpas.mauth.feature.sync.SignInRequest
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Action
@@ -23,16 +25,18 @@ class StartSignInHandlerTest {
     )
 
     @Test
-    fun `a platform with a launcher requests the sign in with the hint`() =
+    fun `a sign in that needs the consent requests it with the hint`() =
         runTest(testDispatcher) {
-            val signIn = FakeGoogleSignIn(isUiRequired = true)
+            val signIn = FakeGoogleSignIn(Result.success(SignInStep.ConsentNeeded))
             val sut = StartSignInHandler(signIn)
             val expected = listOf(
                 Message.AccessRefusedChanged(isRefused = false),
-                Message.SignInRequested(SignInRequest(loginHint = "me@example.com")),
-            ) to emptyList<String?>()
+                Message.SignInRequested(SignInRequest(loginHint = GoogleAccount("me@example.com"))),
+            ) to listOf<GoogleAccount?>(GoogleAccount("me@example.com"))
 
-            with(scope) { sut.runWith(Action.StartSignIn(loginHint = "me@example.com")) }
+            with(
+                scope,
+            ) { sut.runWith(Action.StartSignIn(loginHint = GoogleAccount("me@example.com"))) }
             testScheduler.advanceUntilIdle()
             val actual = scope.dispatchedMessages to signIn.hints
 
@@ -40,13 +44,15 @@ class StartSignInHandlerTest {
         }
 
     @Test
-    fun `a platform with no launcher signs in with the hint`() =
+    fun `a sign in starts with the hint`() =
         runTest(testDispatcher) {
             val signIn = FakeGoogleSignIn()
             val sut = StartSignInHandler(signIn)
-            val expected = listOf<String?>("me@example.com")
+            val expected = listOf<GoogleAccount?>(GoogleAccount("me@example.com"))
 
-            with(scope) { sut.runWith(Action.StartSignIn(loginHint = "me@example.com")) }
+            with(
+                scope,
+            ) { sut.runWith(Action.StartSignIn(loginHint = GoogleAccount("me@example.com"))) }
             testScheduler.advanceUntilIdle()
             val actual = signIn.hints
 
@@ -54,7 +60,22 @@ class StartSignInHandlerTest {
         }
 
     @Test
-    fun `the result of the sign in is completed`() =
+    fun `an account that is signed in is completed`() =
+        runTest(testDispatcher) {
+            val sut = StartSignInHandler(FakeGoogleSignIn())
+            val expected = listOf(
+                Action.CompleteSignIn(Result.success(GoogleAccount("me@example.com"))),
+            )
+
+            with(scope) { sut.runWith(Action.StartSignIn(loginHint = null)) }
+            testScheduler.advanceUntilIdle()
+            val actual = scope.forwardedActions
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `a refused sign in is completed`() =
         runTest(testDispatcher) {
             val refusal = GoogleException.NoAccess()
             val sut = StartSignInHandler(FakeGoogleSignIn(Result.failure(refusal)))

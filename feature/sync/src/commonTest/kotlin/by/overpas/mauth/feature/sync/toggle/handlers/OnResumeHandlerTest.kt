@@ -1,6 +1,7 @@
 package by.overpas.mauth.feature.sync.toggle.handlers
 
 import by.overpas.mauth.core.arch.mvi.TestSafeCoroutineExecutorScope
+import by.overpas.mauth.core.google.GoogleAccount
 import by.overpas.mauth.core.sync.error.SyncError
 import by.overpas.mauth.core.sync.status.SyncStatus
 import by.overpas.mauth.feature.sync.FakeGoogleAccountStore
@@ -36,7 +37,7 @@ class OnResumeHandlerTest {
             val status = SyncStatus(lastSync = now - 5.minutes, error = SyncError.NoConnection)
             val sut = OnResumeHandler(
                 syncOverviewLoader(
-                    googleAccountStore = FakeGoogleAccountStore("me@example.com"),
+                    googleAccountStore = FakeGoogleAccountStore(GoogleAccount("me@example.com")),
                     syncStatusStore = FakeSyncStatusStore(status),
                     now = now,
                 ),
@@ -44,7 +45,7 @@ class OnResumeHandlerTest {
             val expected = listOf(
                 Message.OverviewLoaded(
                     SyncOverview(
-                        email = "me@example.com",
+                        account = GoogleAccount("me@example.com"),
                         status = status,
                         lastSync = LastSync.Recent(time = now - 5.minutes, now = now),
                     ),

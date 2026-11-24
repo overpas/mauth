@@ -23,9 +23,9 @@ internal class CompleteSignInHandler(
         event: Action.CompleteSignIn,
     ) {
         dispatch(Message.AccessRefusedChanged(isRefused = event.result.isFailure))
-        event.result.onSuccess { email ->
+        event.result.onSuccess { account ->
             launch {
-                syncSwitch.turnOn(email)
+                syncSwitch.turnOn(account)
                 safeDispatch(Message.OverviewLoaded(syncOverviewLoader.load()))
                 syncRunner.run()
                 safeDispatch(Message.OverviewLoaded(syncOverviewLoader.load()))

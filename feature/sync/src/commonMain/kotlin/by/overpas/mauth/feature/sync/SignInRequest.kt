@@ -1,3 +1,5 @@
 package by.overpas.mauth.feature.sync
 
-data class SignInRequest(val loginHint: String?)
+import by.overpas.mauth.core.google.GoogleAccount
+
+data class SignInRequest(val loginHint: GoogleAccount?)

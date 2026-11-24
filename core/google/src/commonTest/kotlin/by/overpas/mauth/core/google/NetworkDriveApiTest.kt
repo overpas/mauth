@@ -12,7 +12,7 @@ import kotlin.test.assertIs
 
 internal class NetworkDriveApiTest {
 
-    private val googleSignIn = FakeGoogleSignIn(Result.success("token"))
+    private val googleSession = FakeGoogleSession(Result.success(AccessToken("token")))
     private val jsonCodec: JsonCodec = TestJsonCodec()
     private val driveUrls = DriveUrls(
         files = "https://www.googleapis.com/drive/v3/files",
@@ -49,7 +49,7 @@ internal class NetworkDriveApiTest {
             val sut = NetworkDriveApi(
                 networkClient = network,
                 jsonCodec = jsonCodec,
-                googleSignIn = googleSignIn,
+                googleSession = googleSession,
                 driveUrls = driveUrls,
             )
             val expected = listOf(
@@ -77,7 +77,7 @@ internal class NetworkDriveApiTest {
             val sut = NetworkDriveApi(
                 networkClient = network,
                 jsonCodec = jsonCodec,
-                googleSignIn = googleSignIn,
+                googleSession = googleSession,
                 driveUrls = driveUrls,
             )
             val expected = Result.success(emptyList<DriveFile>())
@@ -96,7 +96,7 @@ internal class NetworkDriveApiTest {
             val sut = NetworkDriveApi(
                 networkClient = network,
                 jsonCodec = jsonCodec,
-                googleSignIn = googleSignIn,
+                googleSession = googleSession,
                 driveUrls = driveUrls,
             )
             val expected = listOf(
@@ -124,7 +124,7 @@ internal class NetworkDriveApiTest {
             val sut = NetworkDriveApi(
                 networkClient = network,
                 jsonCodec = jsonCodec,
-                googleSignIn = googleSignIn,
+                googleSession = googleSession,
                 driveUrls = driveUrls,
             )
             val expected = listOf(
@@ -159,7 +159,7 @@ internal class NetworkDriveApiTest {
             val sut = NetworkDriveApi(
                 networkClient = network,
                 jsonCodec = jsonCodec,
-                googleSignIn = googleSignIn,
+                googleSession = googleSession,
                 driveUrls = driveUrls,
             )
             val expected = listOf(
@@ -187,7 +187,7 @@ internal class NetworkDriveApiTest {
             val sut = NetworkDriveApi(
                 networkClient = network,
                 jsonCodec = jsonCodec,
-                googleSignIn = googleSignIn,
+                googleSession = googleSession,
                 driveUrls = driveUrls,
             )
             val expected = listOf(
@@ -215,7 +215,7 @@ internal class NetworkDriveApiTest {
             val sut = NetworkDriveApi(
                 networkClient = network,
                 jsonCodec = jsonCodec,
-                googleSignIn = googleSignIn,
+                googleSession = googleSession,
                 driveUrls = driveUrls,
             )
             val expected = listOf(
@@ -239,7 +239,7 @@ internal class NetworkDriveApiTest {
             val sut = NetworkDriveApi(
                 networkClient = network,
                 jsonCodec = jsonCodec,
-                googleSignIn = FakeGoogleSignIn(Result.failure(noAccess)),
+                googleSession = FakeGoogleSession(Result.failure(noAccess)),
                 driveUrls = driveUrls,
             )
 
@@ -257,7 +257,7 @@ internal class NetworkDriveApiTest {
             val sut = NetworkDriveApi(
                 networkClient = network,
                 jsonCodec = jsonCodec,
-                googleSignIn = googleSignIn,
+                googleSession = googleSession,
                 driveUrls = driveUrls,
             )
 
@@ -279,7 +279,7 @@ internal class NetworkDriveApiTest {
             val sut = NetworkDriveApi(
                 networkClient = network,
                 jsonCodec = jsonCodec,
-                googleSignIn = googleSignIn,
+                googleSession = googleSession,
                 driveUrls = driveUrls,
             )
 
@@ -297,7 +297,7 @@ internal class NetworkDriveApiTest {
             val sut = NetworkDriveApi(
                 networkClient = network,
                 jsonCodec = jsonCodec,
-                googleSignIn = googleSignIn,
+                googleSession = googleSession,
                 driveUrls = driveUrls,
             )
 
@@ -315,7 +315,7 @@ internal class NetworkDriveApiTest {
             val sut = NetworkDriveApi(
                 networkClient = network,
                 jsonCodec = jsonCodec,
-                googleSignIn = googleSignIn,
+                googleSession = googleSession,
                 driveUrls = driveUrls,
             )
 
@@ -333,7 +333,7 @@ internal class NetworkDriveApiTest {
             val sut = NetworkDriveApi(
                 networkClient = network,
                 jsonCodec = jsonCodec,
-                googleSignIn = googleSignIn,
+                googleSession = googleSession,
                 driveUrls = driveUrls,
             )
 
@@ -351,7 +351,7 @@ internal class NetworkDriveApiTest {
             val sut = NetworkDriveApi(
                 networkClient = network,
                 jsonCodec = jsonCodec,
-                googleSignIn = googleSignIn,
+                googleSession = googleSession,
                 driveUrls = driveUrls,
             )
 
@@ -369,7 +369,7 @@ internal class NetworkDriveApiTest {
             val sut = NetworkDriveApi(
                 networkClient = network,
                 jsonCodec = jsonCodec,
-                googleSignIn = googleSignIn,
+                googleSession = googleSession,
                 driveUrls = driveUrls,
             )
 
@@ -387,7 +387,7 @@ internal class NetworkDriveApiTest {
             val sut = NetworkDriveApi(
                 networkClient = network,
                 jsonCodec = jsonCodec,
-                googleSignIn = googleSignIn,
+                googleSession = googleSession,
                 driveUrls = driveUrls,
             )
 
@@ -405,7 +405,7 @@ internal class NetworkDriveApiTest {
             val sut = NetworkDriveApi(
                 networkClient = network,
                 jsonCodec = jsonCodec,
-                googleSignIn = googleSignIn,
+                googleSession = googleSession,
                 driveUrls = driveUrls,
             )
 
@@ -423,7 +423,7 @@ internal class NetworkDriveApiTest {
             val sut = NetworkDriveApi(
                 networkClient = network,
                 jsonCodec = jsonCodec,
-                googleSignIn = googleSignIn,
+                googleSession = googleSession,
                 driveUrls = driveUrls,
             )
 
@@ -441,7 +441,7 @@ internal class NetworkDriveApiTest {
             val sut = NetworkDriveApi(
                 networkClient = network,
                 jsonCodec = jsonCodec,
-                googleSignIn = googleSignIn,
+                googleSession = googleSession,
                 driveUrls = driveUrls,
             )
 

@@ -1,5 +1,6 @@
 package by.overpas.mauth.feature.sync
 
+import by.overpas.mauth.core.google.GoogleAccount
 import by.overpas.mauth.core.sync.error.SyncError
 import by.overpas.mauth.core.sync.status.SyncStatus
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore
@@ -43,7 +44,7 @@ class GoogleDriveSyncStateMapperTest {
     @Test
     fun `an account is on with its last sync`() {
         val sut = SyncToggleStore.State(
-            email = "me@example.com",
+            account = GoogleAccount("me@example.com"),
             lastSync = LastSync.Today("13:05"),
         )
         val expected = GoogleDriveSyncState(
@@ -60,7 +61,7 @@ class GoogleDriveSyncStateMapperTest {
     @Test
     fun `an error of a sync is the message of an account that is on`() {
         val sut = SyncToggleStore.State(
-            email = "me@example.com",
+            account = GoogleAccount("me@example.com"),
             status = SyncStatus(lastSync = null, error = SyncError.StorageFull),
         )
         val expected = SyncAlert.StorageFull
@@ -73,7 +74,7 @@ class GoogleDriveSyncStateMapperTest {
     @Test
     fun `a connection error is the connection alert`() {
         val sut = SyncToggleStore.State(
-            email = "me@example.com",
+            account = GoogleAccount("me@example.com"),
             status = SyncStatus(lastSync = null, error = SyncError.NoConnection),
         )
         val expected = SyncAlert.NoConnection
@@ -86,7 +87,7 @@ class GoogleDriveSyncStateMapperTest {
     @Test
     fun `an access error is the access alert`() {
         val sut = SyncToggleStore.State(
-            email = "me@example.com",
+            account = GoogleAccount("me@example.com"),
             status = SyncStatus(lastSync = null, error = SyncError.NoAccess),
         )
         val expected = SyncAlert.NoAccess
@@ -99,7 +100,7 @@ class GoogleDriveSyncStateMapperTest {
     @Test
     fun `a newer version error is the newer version alert`() {
         val sut = SyncToggleStore.State(
-            email = "me@example.com",
+            account = GoogleAccount("me@example.com"),
             status = SyncStatus(lastSync = null, error = SyncError.NewerVersion),
         )
         val expected = SyncAlert.NewerVersion
@@ -112,7 +113,7 @@ class GoogleDriveSyncStateMapperTest {
     @Test
     fun `an unknown error is the failed alert`() {
         val sut = SyncToggleStore.State(
-            email = "me@example.com",
+            account = GoogleAccount("me@example.com"),
             status = SyncStatus(lastSync = null, error = SyncError.Unknown),
         )
         val expected = SyncAlert.Failed
@@ -125,7 +126,7 @@ class GoogleDriveSyncStateMapperTest {
     @Test
     fun `a conflict is the failed alert`() {
         val sut = SyncToggleStore.State(
-            email = "me@example.com",
+            account = GoogleAccount("me@example.com"),
             status = SyncStatus(lastSync = null, error = SyncError.Conflict),
         )
         val expected = SyncAlert.Failed
@@ -141,13 +142,13 @@ class GoogleDriveSyncStateMapperTest {
             sheet = SyncSheet.Delete,
             isDeleting = true,
             isDeletionFailed = true,
-            signInRequest = SignInRequest(loginHint = "me@example.com"),
+            signInRequest = SignInRequest(loginHint = GoogleAccount("me@example.com")),
         )
         val expected = GoogleDriveSyncState(
             sheet = SyncSheet.Delete,
             isDeleting = true,
             isDeletionFailed = true,
-            signInRequest = SignInRequest(loginHint = "me@example.com"),
+            signInRequest = SignInRequest(loginHint = GoogleAccount("me@example.com")),
         )
 
         val actual = sut.toGoogleDriveSyncState()

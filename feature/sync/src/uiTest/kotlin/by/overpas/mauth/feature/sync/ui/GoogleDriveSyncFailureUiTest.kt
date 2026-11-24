@@ -1,6 +1,7 @@
 package by.overpas.mauth.feature.sync.ui
 
 import androidx.compose.ui.test.ExperimentalTestApi
+import by.overpas.mauth.core.google.GoogleAccount
 import by.overpas.mauth.core.google.GoogleException
 import by.overpas.mauth.core.strings.Res
 import by.overpas.mauth.core.strings.sync_delete_error
@@ -31,7 +32,7 @@ import kotlin.time.Instant
 class GoogleDriveSyncFailureUiTest : ComposeUiTestBase() {
 
     private val now = Instant.fromEpochSeconds(FakeGoogleDriveSyncAppDependencies.NOW_SECONDS)
-    private val email = "me@example.com"
+    private val account = GoogleAccount("me@example.com")
     private val componentContext = DefaultComponentContext(
         LifecycleRegistry(initialState = Lifecycle.State.RESUMED),
     )
@@ -39,7 +40,7 @@ class GoogleDriveSyncFailureUiTest : ComposeUiTestBase() {
     @Test
     fun unknownFailureShowsTheErrorAndTheLastGoodSync() =
         runUltronUiTest {
-            val googleAccountStore = FakeGoogleAccountStore(email)
+            val googleAccountStore = FakeGoogleAccountStore(account)
             val syncStatusStore = FakeSyncStatusStore(
                 SyncStatus(lastSync = now - 5.minutes, error = SyncError.Unknown),
             )
@@ -74,7 +75,7 @@ class GoogleDriveSyncFailureUiTest : ComposeUiTestBase() {
             val graph = createGraphFactory<GoogleDriveSyncGraph.Factory>()
                 .create(
                     dependencies = FakeGoogleDriveSyncAppDependencies(
-                        googleAccountStore = FakeGoogleAccountStore(email),
+                        googleAccountStore = FakeGoogleAccountStore(account),
                         driveBackupRepository = driveBackupRepository,
                     ),
                     rootDependencies = FakeGoogleDriveSyncRootDependencies(),
@@ -106,7 +107,7 @@ class GoogleDriveSyncFailureUiTest : ComposeUiTestBase() {
             val graph = createGraphFactory<GoogleDriveSyncGraph.Factory>()
                 .create(
                     dependencies = FakeGoogleDriveSyncAppDependencies(
-                        googleAccountStore = FakeGoogleAccountStore(email),
+                        googleAccountStore = FakeGoogleAccountStore(account),
                         driveBackupRepository = driveBackupRepository,
                     ),
                     rootDependencies = FakeGoogleDriveSyncRootDependencies(),

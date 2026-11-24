@@ -16,7 +16,7 @@ internal class SyncOverviewLoader(
     suspend fun load(): SyncOverview {
         val status = syncStatusStore.read()
         return SyncOverview(
-            email = googleAccountStore.email(),
+            account = googleAccountStore.read(),
             status = status,
             lastSync = status.lastSync?.let { time -> lastSyncMapper.map(time, currentTime()) },
         )

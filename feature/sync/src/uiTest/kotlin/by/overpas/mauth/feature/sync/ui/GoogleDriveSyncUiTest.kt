@@ -1,6 +1,7 @@
 package by.overpas.mauth.feature.sync.ui
 
 import androidx.compose.ui.test.ExperimentalTestApi
+import by.overpas.mauth.core.google.GoogleAccount
 import by.overpas.mauth.core.google.GoogleException
 import by.overpas.mauth.core.strings.Res
 import by.overpas.mauth.core.strings.sync_back_description
@@ -56,7 +57,7 @@ import kotlin.time.Instant
 class GoogleDriveSyncUiTest : ComposeUiTestBase() {
 
     private val now = Instant.fromEpochSeconds(FakeGoogleDriveSyncAppDependencies.NOW_SECONDS)
-    private val email = "me@example.com"
+    private val account = GoogleAccount("me@example.com")
     private val componentContext = DefaultComponentContext(
         LifecycleRegistry(initialState = Lifecycle.State.RESUMED),
     )
@@ -145,7 +146,7 @@ class GoogleDriveSyncUiTest : ComposeUiTestBase() {
                 clickSwitch()
 
                 assertSwitchIsOn()
-                assertEmailEquals(email)
+                assertEmailEquals(account.email)
                 assertStatusEquals(getString(Res.string.sync_status_not_synced))
             }
         }
@@ -157,7 +158,7 @@ class GoogleDriveSyncUiTest : ComposeUiTestBase() {
             val graph = createGraphFactory<GoogleDriveSyncGraph.Factory>()
                 .create(
                     dependencies = FakeGoogleDriveSyncAppDependencies(
-                        googleSignIn = FakeGoogleSignIn(outcome = Result.failure(noAccess)),
+                        googleSignIn = FakeGoogleSignIn(step = Result.failure(noAccess)),
                     ),
                     rootDependencies = FakeGoogleDriveSyncRootDependencies(),
                 )
@@ -176,7 +177,7 @@ class GoogleDriveSyncUiTest : ComposeUiTestBase() {
     @Test
     fun lastSyncJustNowIsShownForANewSync() =
         runUltronUiTest {
-            val googleAccountStore = FakeGoogleAccountStore(email)
+            val googleAccountStore = FakeGoogleAccountStore(account)
             val syncStatusStore = FakeSyncStatusStore(SyncStatus(lastSync = now, error = null))
             val graph = createGraphFactory<GoogleDriveSyncGraph.Factory>()
                 .create(
@@ -236,7 +237,7 @@ class GoogleDriveSyncUiTest : ComposeUiTestBase() {
             val graph = createGraphFactory<GoogleDriveSyncGraph.Factory>()
                 .create(
                     dependencies = FakeGoogleDriveSyncAppDependencies(
-                        googleAccountStore = FakeGoogleAccountStore(email),
+                        googleAccountStore = FakeGoogleAccountStore(account),
                         syncStatusStore = syncStatusStore,
                     ),
                     rootDependencies = FakeGoogleDriveSyncRootDependencies(),
@@ -263,7 +264,7 @@ class GoogleDriveSyncUiTest : ComposeUiTestBase() {
     @Test
     fun lastSyncMinutesAgoIsShownForAnOlderSync() =
         runUltronUiTest {
-            val googleAccountStore = FakeGoogleAccountStore(email)
+            val googleAccountStore = FakeGoogleAccountStore(account)
             val syncStatusStore = FakeSyncStatusStore(
                 SyncStatus(lastSync = now - 5.minutes, error = null),
             )
@@ -292,7 +293,7 @@ class GoogleDriveSyncUiTest : ComposeUiTestBase() {
     @Test
     fun noConnectionShowsTheErrorAndTheLastGoodSync() =
         runUltronUiTest {
-            val googleAccountStore = FakeGoogleAccountStore(email)
+            val googleAccountStore = FakeGoogleAccountStore(account)
             val syncStatusStore = FakeSyncStatusStore(
                 SyncStatus(lastSync = now - 5.minutes, error = SyncError.NoConnection),
             )
@@ -322,7 +323,7 @@ class GoogleDriveSyncUiTest : ComposeUiTestBase() {
     @Test
     fun noConnectionBeforeAnySyncHasNoLastGoodSync() =
         runUltronUiTest {
-            val googleAccountStore = FakeGoogleAccountStore(email)
+            val googleAccountStore = FakeGoogleAccountStore(account)
             val syncStatusStore = FakeSyncStatusStore(
                 SyncStatus(lastSync = null, error = SyncError.NoConnection),
             )
@@ -347,7 +348,7 @@ class GoogleDriveSyncUiTest : ComposeUiTestBase() {
     @Test
     fun noAccessShowsTheErrorAndSignInAgain() =
         runUltronUiTest {
-            val googleAccountStore = FakeGoogleAccountStore(email)
+            val googleAccountStore = FakeGoogleAccountStore(account)
             val syncStatusStore = FakeSyncStatusStore(
                 SyncStatus(lastSync = null, error = SyncError.NoAccess),
             )
@@ -372,7 +373,7 @@ class GoogleDriveSyncUiTest : ComposeUiTestBase() {
     @Test
     fun signInAgainUsesTheSameAccount() =
         runUltronUiTest {
-            val googleAccountStore = FakeGoogleAccountStore(email)
+            val googleAccountStore = FakeGoogleAccountStore(account)
             val syncStatusStore = FakeSyncStatusStore(
                 SyncStatus(lastSync = null, error = SyncError.NoAccess),
             )
@@ -394,14 +395,14 @@ class GoogleDriveSyncUiTest : ComposeUiTestBase() {
                 clickSignInAgainButton()
                 waitUntil { signIn.hints.isNotEmpty() }
 
-                assertEquals(listOf<String?>(email), signIn.hints)
+                assertEquals(listOf<GoogleAccount?>(account), signIn.hints)
             }
         }
 
     @Test
     fun storageFullShowsTheErrorWithoutSignInAgain() =
         runUltronUiTest {
-            val googleAccountStore = FakeGoogleAccountStore(email)
+            val googleAccountStore = FakeGoogleAccountStore(account)
             val syncStatusStore = FakeSyncStatusStore(
                 SyncStatus(lastSync = null, error = SyncError.StorageFull),
             )
@@ -426,7 +427,7 @@ class GoogleDriveSyncUiTest : ComposeUiTestBase() {
     @Test
     fun newerVersionShowsTheErrorWithoutSignInAgain() =
         runUltronUiTest {
-            val googleAccountStore = FakeGoogleAccountStore(email)
+            val googleAccountStore = FakeGoogleAccountStore(account)
             val syncStatusStore = FakeSyncStatusStore(
                 SyncStatus(lastSync = null, error = SyncError.NewerVersion),
             )
@@ -474,7 +475,7 @@ class GoogleDriveSyncUiTest : ComposeUiTestBase() {
     @Test
     fun turningOffOpensTheTurnOffSheet() =
         runUltronUiTest {
-            val googleAccountStore = FakeGoogleAccountStore(email)
+            val googleAccountStore = FakeGoogleAccountStore(account)
             val graph = createGraphFactory<GoogleDriveSyncGraph.Factory>()
                 .create(
                     dependencies = FakeGoogleDriveSyncAppDependencies(
@@ -510,7 +511,7 @@ class GoogleDriveSyncUiTest : ComposeUiTestBase() {
     @Test
     fun cancelClosesTheTurnOffSheetAndLeavesTheSwitchOn() =
         runUltronUiTest {
-            val googleAccountStore = FakeGoogleAccountStore(email)
+            val googleAccountStore = FakeGoogleAccountStore(account)
             val graph = createGraphFactory<GoogleDriveSyncGraph.Factory>()
                 .create(
                     dependencies = FakeGoogleDriveSyncAppDependencies(
@@ -535,7 +536,7 @@ class GoogleDriveSyncUiTest : ComposeUiTestBase() {
     @Test
     fun tapOutsideClosesTheTurnOffSheetAndLeavesTheSwitchOn() =
         runUltronUiTest {
-            val googleAccountStore = FakeGoogleAccountStore(email)
+            val googleAccountStore = FakeGoogleAccountStore(account)
             val graph = createGraphFactory<GoogleDriveSyncGraph.Factory>()
                 .create(
                     dependencies = FakeGoogleDriveSyncAppDependencies(
@@ -560,7 +561,7 @@ class GoogleDriveSyncUiTest : ComposeUiTestBase() {
     @Test
     fun keepingTheBackupTurnsSyncOffWithoutDeletingTheBackup() =
         runUltronUiTest {
-            val googleAccountStore = FakeGoogleAccountStore(email)
+            val googleAccountStore = FakeGoogleAccountStore(account)
             val syncStatusStore = FakeSyncStatusStore()
             val driveBackupRepository = FakeDriveBackupRepository()
             val dependencies = FakeGoogleDriveSyncAppDependencies(
@@ -590,7 +591,7 @@ class GoogleDriveSyncUiTest : ComposeUiTestBase() {
     @Test
     fun deletingOpensTheDeleteSheet() =
         runUltronUiTest {
-            val googleAccountStore = FakeGoogleAccountStore(email)
+            val googleAccountStore = FakeGoogleAccountStore(account)
             val graph = createGraphFactory<GoogleDriveSyncGraph.Factory>()
                 .create(
                     dependencies = FakeGoogleDriveSyncAppDependencies(
@@ -623,7 +624,7 @@ class GoogleDriveSyncUiTest : ComposeUiTestBase() {
     @Test
     fun cancellingTheDeleteSheetChangesNothing() =
         runUltronUiTest {
-            val googleAccountStore = FakeGoogleAccountStore(email)
+            val googleAccountStore = FakeGoogleAccountStore(account)
             val syncStatusStore = FakeSyncStatusStore()
             val driveBackupRepository = FakeDriveBackupRepository()
             val dependencies = FakeGoogleDriveSyncAppDependencies(
@@ -655,7 +656,7 @@ class GoogleDriveSyncUiTest : ComposeUiTestBase() {
     @Test
     fun confirmingTheDeleteSheetDeletesTheBackupAndTurnsSyncOff() =
         runUltronUiTest {
-            val googleAccountStore = FakeGoogleAccountStore(email)
+            val googleAccountStore = FakeGoogleAccountStore(account)
             val syncStatusStore = FakeSyncStatusStore()
             val driveBackupRepository = FakeDriveBackupRepository()
             val dependencies = FakeGoogleDriveSyncAppDependencies(
@@ -687,7 +688,7 @@ class GoogleDriveSyncUiTest : ComposeUiTestBase() {
     @Test
     fun aFailedDeleteKeepsTheSheetAndTheSwitchOn() =
         runUltronUiTest {
-            val googleAccountStore = FakeGoogleAccountStore(email)
+            val googleAccountStore = FakeGoogleAccountStore(account)
             val noConnection = GoogleException.NoConnection()
             val driveBackupRepository = FakeDriveBackupRepository(Result.failure(noConnection))
             val graph = createGraphFactory<GoogleDriveSyncGraph.Factory>()

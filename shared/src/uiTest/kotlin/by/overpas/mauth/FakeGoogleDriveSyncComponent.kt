@@ -1,5 +1,6 @@
 package by.overpas.mauth
 
+import by.overpas.mauth.core.google.AccessToken
 import by.overpas.mauth.feature.sync.GoogleDriveSyncComponent
 import by.overpas.mauth.feature.sync.GoogleDriveSyncNavigator
 import by.overpas.mauth.feature.sync.GoogleDriveSyncState
@@ -21,7 +22,7 @@ internal class FakeGoogleDriveSyncComponent(private val navigator: GoogleDriveSy
     override fun onSignInAgainClick() =
         Unit
 
-    override fun onSignInResult(result: Result<String>) =
+    override fun onConsentResult(result: Result<AccessToken>) =
         Unit
 
     override fun onKeepBackupClick() =

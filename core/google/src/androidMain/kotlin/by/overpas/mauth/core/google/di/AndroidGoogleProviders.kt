@@ -1,6 +1,8 @@
 package by.overpas.mauth.core.google.di
 
+import by.overpas.mauth.core.google.AndroidGoogleSession
 import by.overpas.mauth.core.google.AndroidGoogleSignIn
+import by.overpas.mauth.core.google.GoogleSession
 import by.overpas.mauth.core.google.GoogleSignIn
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
@@ -16,4 +18,9 @@ object AndroidGoogleProviders {
     @SingleIn(AppScope::class)
     internal fun signIn(androidGoogleSignIn: AndroidGoogleSignIn): GoogleSignIn =
         androidGoogleSignIn
+
+    @Provides
+    @SingleIn(AppScope::class)
+    internal fun session(androidGoogleSession: AndroidGoogleSession): GoogleSession =
+        androidGoogleSession
 }

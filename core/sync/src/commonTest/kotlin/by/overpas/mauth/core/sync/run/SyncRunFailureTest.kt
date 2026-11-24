@@ -82,10 +82,10 @@ internal class SyncRunFailureTest {
                 syncSwitch = syncSwitch,
                 currentTime = { now },
             )
-            val expected = listOf(1, SyncError.BackupDeleted)
+            val expected = listOf<SyncError?>(SyncError.BackupDeleted)
 
             sut.run()
-            val actual = listOf(syncSwitch.turnOffCount, status.read().error)
+            val actual = syncSwitch.turnOffReasons.toList()
 
             assertEquals(expected, actual)
         }

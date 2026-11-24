@@ -4,11 +4,11 @@ import by.overpas.mauth.core.sync.error.SyncError
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore
 
 internal fun SyncToggleStore.State.toGoogleDriveSyncState(): GoogleDriveSyncState {
-    val isOn = email != null
+    val isOn = account != null
     val error = status.error
     return GoogleDriveSyncState(
         isOn = isOn,
-        email = email,
+        email = account?.email,
         lastSync = lastSync,
         alert = when {
             isOn -> error?.toAlert()

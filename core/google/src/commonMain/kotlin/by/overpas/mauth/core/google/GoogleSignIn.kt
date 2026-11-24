@@ -2,11 +2,7 @@ package by.overpas.mauth.core.google
 
 interface GoogleSignIn {
 
-    val isUiRequired: Boolean
+    suspend fun begin(loginHint: GoogleAccount?): Result<SignInStep>
 
-    suspend fun begin(loginHint: String?): Result<String>
-
-    suspend fun accessToken(): Result<String>
-
-    suspend fun clear()
+    suspend fun complete(accessToken: AccessToken): Result<GoogleAccount>
 }

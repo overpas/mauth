@@ -2,7 +2,6 @@ package by.overpas.mauth.feature.sync
 
 import by.overpas.mauth.core.google.GoogleAccountStore
 import by.overpas.mauth.core.google.GoogleSignIn
-import by.overpas.mauth.core.google.GoogleUserInfoApi
 import by.overpas.mauth.core.sync.backup.DriveBackupRepository
 import by.overpas.mauth.core.sync.run.SyncRunner
 import by.overpas.mauth.core.sync.status.SyncStatusStore
@@ -17,7 +16,6 @@ import kotlin.time.Instant
 @OptIn(ExperimentalCoroutinesApi::class)
 class FakeGoogleDriveSyncAppDependencies(
     override val googleSignIn: GoogleSignIn = FakeGoogleSignIn(),
-    override val googleUserInfoApi: GoogleUserInfoApi = FakeGoogleUserInfoApi(),
     override val googleAccountStore: GoogleAccountStore = FakeGoogleAccountStore(),
     override val syncStatusStore: SyncStatusStore = FakeSyncStatusStore(),
     override val driveBackupRepository: DriveBackupRepository = FakeDriveBackupRepository(),

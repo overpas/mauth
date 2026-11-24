@@ -22,9 +22,9 @@ internal class NetworkGoogleUserInfoApiTest {
                 jsonCodec = TestJsonCodec(),
                 googleUserInfoUrls = googleUserInfoUrls,
             )
-            val expected = Result.success("info@example.com") to "Bearer a"
+            val expected = Result.success(GoogleAccount("info@example.com")) to "Bearer a"
 
-            val result = sut.emailOf("a")
+            val result = sut.accountOf(AccessToken("a"))
             val actual = result to network.requests.single().headers["Authorization"]
 
             assertEquals(expected, actual)
@@ -41,7 +41,7 @@ internal class NetworkGoogleUserInfoApiTest {
                 googleUserInfoUrls = googleUserInfoUrls,
             )
 
-            val actual = sut.emailOf("a").exceptionOrNull()
+            val actual = sut.accountOf(AccessToken("a")).exceptionOrNull()
 
             assertIs<GoogleException.Unknown>(actual)
         }
@@ -57,7 +57,7 @@ internal class NetworkGoogleUserInfoApiTest {
                 googleUserInfoUrls = googleUserInfoUrls,
             )
 
-            val actual = sut.emailOf("a").exceptionOrNull()
+            val actual = sut.accountOf(AccessToken("a")).exceptionOrNull()
 
             assertIs<GoogleException.NoAccess>(actual)
         }

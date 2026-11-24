@@ -1,6 +1,7 @@
 package by.overpas.mauth.feature.sync.toggle.handlers
 
 import by.overpas.mauth.core.arch.mvi.TestSafeCoroutineExecutorScope
+import by.overpas.mauth.core.google.GoogleAccount
 import by.overpas.mauth.feature.sync.SyncSheet
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Action
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Intent
@@ -22,7 +23,7 @@ class OnSwitchClickHandlerTest {
     fun `an account on opens the turn off sheet`() =
         runTest(testDispatcher) {
             val scope = TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
-                stateFlow = MutableStateFlow(State(email = "me@example.com")),
+                stateFlow = MutableStateFlow(State(account = GoogleAccount("me@example.com"))),
                 context = testDispatcher,
             )
             val expected = listOf(Message.SheetChanged(SyncSheet.TurnOff))

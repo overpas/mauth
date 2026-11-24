@@ -1,6 +1,7 @@
 package by.overpas.mauth.feature.sync.toggle.handlers
 
 import by.overpas.mauth.core.arch.mvi.TestSafeCoroutineExecutorScope
+import by.overpas.mauth.core.google.GoogleAccount
 import by.overpas.mauth.core.sync.status.SyncStatus
 import by.overpas.mauth.feature.sync.FakeGoogleAccountStore
 import by.overpas.mauth.feature.sync.FakeSyncStatusStore
@@ -22,11 +23,11 @@ import kotlin.test.assertEquals
 class OnKeepBackupClickHandlerTest {
 
     private val testDispatcher = StandardTestDispatcher()
-    private val googleAccountStore = FakeGoogleAccountStore("me@example.com")
+    private val googleAccountStore = FakeGoogleAccountStore(GoogleAccount("me@example.com"))
     private val syncStatusStore = FakeSyncStatusStore()
     private val syncSwitch = FakeSyncSwitch(googleAccountStore, syncStatusStore)
     private val scope = TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
-        stateFlow = MutableStateFlow(State(email = "me@example.com")),
+        stateFlow = MutableStateFlow(State(account = GoogleAccount("me@example.com"))),
         context = testDispatcher,
     )
     private val sut = OnKeepBackupClickHandler(
@@ -63,7 +64,7 @@ class OnKeepBackupClickHandlerTest {
         runTest(testDispatcher) {
             val expected = Message.OverviewLoaded(
                 SyncOverview(
-                    email = null,
+                    account = null,
                     status = SyncStatus(lastSync = null, error = null),
                     lastSync = null,
                 ),

@@ -15,8 +15,9 @@ internal class SyncFailureHandler(
     suspend fun handle(failure: Throwable) {
         val error = failure.toSyncError()
         if (error == SyncError.BackupDeleted) {
-            syncSwitch.turnOff()
+            syncSwitch.turnOff(reason = error)
+        } else {
+            syncStatusStore.recordError(error)
         }
-        syncStatusStore.recordError(error)
     }
 }

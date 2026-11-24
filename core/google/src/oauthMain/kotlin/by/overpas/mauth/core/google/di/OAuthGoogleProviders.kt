@@ -1,8 +1,11 @@
 package by.overpas.mauth.core.google.di
 
+import by.overpas.mauth.core.google.GoogleSession
 import by.overpas.mauth.core.google.GoogleSignIn
+import by.overpas.mauth.core.google.oauth.DefaultOAuthSession
 import by.overpas.mauth.core.google.oauth.GoogleOAuthSignIn
 import by.overpas.mauth.core.google.oauth.GoogleOAuthUrls
+import by.overpas.mauth.core.google.oauth.OAuthSession
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
@@ -23,4 +26,12 @@ object OAuthGoogleProviders {
     @Provides
     internal fun signIn(googleOAuthSignIn: GoogleOAuthSignIn): GoogleSignIn =
         googleOAuthSignIn
+
+    @Provides
+    internal fun oAuthSession(defaultOAuthSession: DefaultOAuthSession): OAuthSession =
+        defaultOAuthSession
+
+    @Provides
+    internal fun session(oAuthSession: OAuthSession): GoogleSession =
+        oAuthSession
 }

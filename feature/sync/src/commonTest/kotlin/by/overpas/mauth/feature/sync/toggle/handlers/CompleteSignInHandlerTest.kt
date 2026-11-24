@@ -1,6 +1,7 @@
 package by.overpas.mauth.feature.sync.toggle.handlers
 
 import by.overpas.mauth.core.arch.mvi.TestSafeCoroutineExecutorScope
+import by.overpas.mauth.core.google.GoogleAccount
 import by.overpas.mauth.core.google.GoogleException
 import by.overpas.mauth.core.sync.status.SyncStatus
 import by.overpas.mauth.feature.sync.FakeGoogleAccountStore
@@ -45,7 +46,7 @@ class CompleteSignInHandlerTest {
 
             with(scope) { sut.runWith(Action.CompleteSignIn(Result.failure(refusal))) }
             testScheduler.advanceUntilIdle()
-            val actual = scope.dispatchedMessages to googleAccountStore.email()
+            val actual = scope.dispatchedMessages to googleAccountStore.read()
 
             assertEquals(expected, actual)
         }
@@ -53,17 +54,25 @@ class CompleteSignInHandlerTest {
     @Test
     fun `the first sync runs after the account is saved`() =
         runTest(testDispatcher) {
-            val emailsAtSync = mutableListOf<String?>()
+            val accountsAtSync = mutableListOf<GoogleAccount?>()
             val sut = CompleteSignInHandler(
                 syncSwitch = syncSwitch,
-                syncRunner = FakeSyncRunner(sync = { emailsAtSync += googleAccountStore.email() }),
+                syncRunner = FakeSyncRunner(
+                    sync = { accountsAtSync += googleAccountStore.read() },
+                ),
                 syncOverviewLoader = syncOverviewLoader(googleAccountStore, syncStatusStore),
             )
-            val expected = listOf<String?>("me@example.com")
+            val expected = listOf<GoogleAccount?>(GoogleAccount("me@example.com"))
 
-            with(scope) { sut.runWith(Action.CompleteSignIn(Result.success("me@example.com"))) }
+            with(
+                scope,
+            ) {
+                sut.runWith(
+                    Action.CompleteSignIn(Result.success(GoogleAccount("me@example.com"))),
+                )
+            }
             testScheduler.advanceUntilIdle()
-            val actual = emailsAtSync.toList()
+            val actual = accountsAtSync.toList()
 
             assertEquals(expected, actual)
         }
@@ -85,21 +94,27 @@ class CompleteSignInHandlerTest {
                 Message.AccessRefusedChanged(isRefused = false),
                 Message.OverviewLoaded(
                     SyncOverview(
-                        email = "me@example.com",
+                        account = GoogleAccount("me@example.com"),
                         status = SyncStatus(lastSync = null, error = null),
                         lastSync = null,
                     ),
                 ),
                 Message.OverviewLoaded(
                     SyncOverview(
-                        email = "me@example.com",
+                        account = GoogleAccount("me@example.com"),
                         status = SyncStatus(lastSync = now, error = null),
                         lastSync = LastSync.Recent(time = now, now = now),
                     ),
                 ),
             )
 
-            with(scope) { sut.runWith(Action.CompleteSignIn(Result.success("me@example.com"))) }
+            with(
+                scope,
+            ) {
+                sut.runWith(
+                    Action.CompleteSignIn(Result.success(GoogleAccount("me@example.com"))),
+                )
+            }
             testScheduler.advanceUntilIdle()
             val actual = scope.dispatchedMessages
 

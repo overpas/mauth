@@ -12,7 +12,9 @@ import com.google.android.gms.auth.api.identity.Identity
 import kotlinx.coroutines.launch
 
 @Composable
-actual fun rememberGoogleSignInRequest(onResult: (Result<String>) -> Unit): (String?) -> Unit {
+actual fun rememberGoogleConsentLauncher(
+    onResult: (Result<AccessToken>) -> Unit,
+): (GoogleAccount?) -> Unit {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val currentOnResult by rememberUpdatedState(onResult)

@@ -221,14 +221,10 @@ internal class SyncRunTest {
                 syncSwitch = syncSwitch,
                 currentTime = { now },
             )
-            val expected = listOf(1, SyncError.BackupDeleted, emptyList<SyncChanges>())
+            val expected = listOf<SyncError?>(SyncError.BackupDeleted) to emptyList<SyncChanges>()
 
             sut.run()
-            val actual = listOf(
-                syncSwitch.turnOffCount,
-                status.read().error,
-                otpSyncDb.applied,
-            )
+            val actual = syncSwitch.turnOffReasons.toList() to otpSyncDb.applied
 
             assertEquals(expected, actual)
         }

@@ -3,6 +3,7 @@ package by.overpas.mauth.feature.sync
 import by.overpas.mauth.core.arch.componentSharing
 import by.overpas.mauth.core.arch.di.ComputationDispatcher
 import by.overpas.mauth.core.arch.instanceScope
+import by.overpas.mauth.core.google.AccessToken
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStoreFactory
 import com.arkivanov.decompose.ComponentContext
@@ -33,7 +34,7 @@ interface GoogleDriveSyncComponent {
 
     fun onSignInAgainClick()
 
-    fun onSignInResult(result: Result<String>)
+    fun onConsentResult(result: Result<AccessToken>)
 
     fun onKeepBackupClick()
 
@@ -107,8 +108,8 @@ internal class DefaultGoogleDriveSyncComponent(
         store.accept(SyncToggleStore.Intent.OnSignInAgainClick)
     }
 
-    override fun onSignInResult(result: Result<String>) {
-        store.accept(SyncToggleStore.Intent.OnSignInResult(result))
+    override fun onConsentResult(result: Result<AccessToken>) {
+        store.accept(SyncToggleStore.Intent.OnConsentResult(result))
     }
 
     override fun onKeepBackupClick() {

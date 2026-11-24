@@ -16,20 +16,20 @@ internal class NetworkGoogleUserInfoApi(
     private val googleUserInfoUrls: GoogleUserInfoUrls,
 ) : GoogleUserInfoApi {
 
-    override suspend fun emailOf(accessToken: String): Result<String> =
+    override suspend fun accountOf(accessToken: AccessToken): Result<GoogleAccount> =
         networkClient
             .send(
                 NetworkRequest(
                     method = NetworkMethod.GET,
                     url = googleUserInfoUrls.userInfo,
-                    headers = mapOf("Authorization" to "Bearer $accessToken"),
+                    headers = mapOf("Authorization" to "Bearer ${accessToken.value}"),
                 ),
             )
             .flatMap { response -> jsonCodec.decode<EmailClaim>(response.body) }
             .mapGoogleFailure()
             .flatMap { claim ->
                 claim.email
-                    ?.let { email -> Result.success(email) }
+                    ?.let { email -> Result.success(GoogleAccount(email)) }
                     ?: Result.failure(GoogleException.NoAccess())
             }
 }

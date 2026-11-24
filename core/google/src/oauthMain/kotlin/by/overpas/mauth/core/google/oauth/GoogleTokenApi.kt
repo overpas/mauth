@@ -1,12 +1,10 @@
 package by.overpas.mauth.core.google.oauth
 
 import by.overpas.mauth.core.google.GoogleException
-import by.overpas.mauth.core.google.GoogleUserInfoApi
 import by.overpas.mauth.core.google.mapGoogleFailure
 import by.overpas.mauth.core.google.mapNetworkFailure
 import by.overpas.mauth.core.google.oauth.request.formEncoded
 import by.overpas.mauth.core.google.oauth.response.TokenResponse
-import by.overpas.mauth.core.google.response.EmailClaim
 import by.overpas.mauth.core.network.NetworkClient
 import by.overpas.mauth.core.network.NetworkException
 import by.overpas.mauth.core.network.NetworkMethod
@@ -18,7 +16,6 @@ import dev.zacsweers.metro.Inject
 private const val FORM_TYPE = "application/x-www-form-urlencoded"
 private const val BAD_REQUEST = 400
 private const val UNAUTHORIZED = 401
-private const val ID_TOKEN_PARTS = 3
 
 @Inject
 internal class GoogleTokenApi(
@@ -26,7 +23,6 @@ internal class GoogleTokenApi(
     private val jsonCodec: JsonCodec,
     private val oAuthClient: OAuthClient,
     private val googleOAuthUrls: GoogleOAuthUrls,
-    private val googleUserInfoApi: GoogleUserInfoApi,
 ) {
 
     suspend fun exchange(
@@ -46,14 +42,6 @@ internal class GoogleTokenApi(
             "grant_type" to "refresh_token",
             "refresh_token" to refreshToken,
         )
-
-    suspend fun emailOf(
-        accessToken: String,
-        idToken: String?,
-    ): Result<String> =
-        idToken?.let(::emailFromIdToken)
-            ?.let { email -> Result.success(email) }
-            ?: googleUserInfoApi.emailOf(accessToken)
 
     private suspend fun request(vararg parameters: Pair<String, String>): Result<TokenResponse> {
         val form = buildMap {
@@ -76,17 +64,6 @@ internal class GoogleTokenApi(
                 },
                 onFailure = { failure -> Result.failure(failure.mapTokenFailure()) },
             )
-    }
-
-    private fun emailFromIdToken(idToken: String): String? {
-        val parts = idToken.split('.')
-        return if (parts.size == ID_TOKEN_PARTS) {
-            jsonCodec.decode<EmailClaim>(
-                decodeUrlSafe(parts[1]).decodeToString(),
-            ).getOrNull()?.email
-        } else {
-            null
-        }
     }
 
     private fun Throwable.mapTokenFailure(): Throwable =

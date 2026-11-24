@@ -25,7 +25,7 @@ private const val CRLF = "\r\n"
 internal class NetworkDriveApi(
     private val networkClient: NetworkClient,
     private val jsonCodec: JsonCodec,
-    private val googleSignIn: GoogleSignIn,
+    private val googleSession: GoogleSession,
     private val driveUrls: DriveUrls,
 ) : DriveApi {
 
@@ -93,10 +93,12 @@ internal class NetworkDriveApi(
         ).toDriveFile()
 
     private suspend fun send(request: NetworkRequest): Result<NetworkResponse> =
-        googleSignIn.accessToken().flatMap { token ->
+        googleSession.accessToken().flatMap { token ->
             networkClient
                 .send(
-                    request.copy(headers = request.headers + ("Authorization" to "Bearer $token")),
+                    request.copy(
+                        headers = request.headers + ("Authorization" to "Bearer ${token.value}"),
+                    ),
                 )
                 .mapGoogleFailure()
         }

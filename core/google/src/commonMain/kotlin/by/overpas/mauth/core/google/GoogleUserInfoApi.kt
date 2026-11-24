@@ -1,6 +1,6 @@
 package by.overpas.mauth.core.google
 
-interface GoogleUserInfoApi {
+internal interface GoogleUserInfoApi {
 
-    suspend fun emailOf(accessToken: String): Result<String>
+    suspend fun accountOf(accessToken: AccessToken): Result<GoogleAccount>
 }

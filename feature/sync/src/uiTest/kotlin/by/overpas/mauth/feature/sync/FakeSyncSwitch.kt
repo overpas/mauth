@@ -1,7 +1,9 @@
 package by.overpas.mauth.feature.sync
 
+import by.overpas.mauth.core.google.GoogleAccount
 import by.overpas.mauth.core.google.GoogleAccountStore
 import by.overpas.mauth.core.sync.activation.SyncSwitch
+import by.overpas.mauth.core.sync.error.SyncError
 import by.overpas.mauth.core.sync.status.SyncStatusStore
 
 class FakeSyncSwitch(
@@ -13,14 +15,14 @@ class FakeSyncSwitch(
         private set
 
     override suspend fun isOn(): Boolean =
-        googleAccountStore.email() != null
+        googleAccountStore.read() != null
 
-    override suspend fun turnOn(email: String) {
+    override suspend fun turnOn(account: GoogleAccount) {
         syncStatusStore.clear()
-        googleAccountStore.save(email)
+        googleAccountStore.save(account)
     }
 
-    override suspend fun turnOff() {
+    override suspend fun turnOff(reason: SyncError?) {
         turnOffCount++
         googleAccountStore.clear()
         syncStatusStore.clear()

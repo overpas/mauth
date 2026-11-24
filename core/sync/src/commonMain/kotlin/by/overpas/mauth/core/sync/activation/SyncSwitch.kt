@@ -1,10 +1,13 @@
 package by.overpas.mauth.core.sync.activation
 
+import by.overpas.mauth.core.google.GoogleAccount
+import by.overpas.mauth.core.sync.error.SyncError
+
 interface SyncSwitch {
 
     suspend fun isOn(): Boolean
 
-    suspend fun turnOn(email: String)
+    suspend fun turnOn(account: GoogleAccount)
 
-    suspend fun turnOff()
+    suspend fun turnOff(reason: SyncError? = null)
 }

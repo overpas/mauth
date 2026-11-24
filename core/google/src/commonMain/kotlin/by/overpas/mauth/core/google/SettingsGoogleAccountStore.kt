@@ -19,11 +19,11 @@ internal class SettingsGoogleAccountStore(
 
     private val settings: Settings by settings
 
-    override suspend fun email(): String? =
-        withContext(ioDispatcher) { settings.getStringOrNull(EMAIL_KEY) }
+    override suspend fun read(): GoogleAccount? =
+        withContext(ioDispatcher) { settings.getStringOrNull(EMAIL_KEY)?.let(::GoogleAccount) }
 
-    override suspend fun save(email: String) {
-        withContext(ioDispatcher) { settings.putString(EMAIL_KEY, email) }
+    override suspend fun save(account: GoogleAccount) {
+        withContext(ioDispatcher) { settings.putString(EMAIL_KEY, account.email) }
     }
 
     override suspend fun clear() {

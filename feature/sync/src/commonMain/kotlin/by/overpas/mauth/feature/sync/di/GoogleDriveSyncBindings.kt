@@ -11,13 +11,13 @@ import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Message
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.State
 import by.overpas.mauth.feature.sync.toggle.handlers.CompleteSignInHandler
 import by.overpas.mauth.feature.sync.toggle.handlers.OnBackClickHandler
+import by.overpas.mauth.feature.sync.toggle.handlers.OnConsentResultHandler
 import by.overpas.mauth.feature.sync.toggle.handlers.OnDeleteBackupClickHandler
 import by.overpas.mauth.feature.sync.toggle.handlers.OnDeleteConfirmClickHandler
 import by.overpas.mauth.feature.sync.toggle.handlers.OnDismissHandler
 import by.overpas.mauth.feature.sync.toggle.handlers.OnKeepBackupClickHandler
 import by.overpas.mauth.feature.sync.toggle.handlers.OnResumeHandler
 import by.overpas.mauth.feature.sync.toggle.handlers.OnSignInAgainClickHandler
-import by.overpas.mauth.feature.sync.toggle.handlers.OnSignInResultHandler
 import by.overpas.mauth.feature.sync.toggle.handlers.OnSwitchClickHandler
 import by.overpas.mauth.feature.sync.toggle.handlers.StartSignInHandler
 import dev.zacsweers.metro.BindingContainer
@@ -52,8 +52,8 @@ internal interface GoogleDriveSyncBindings {
 
     @Binds
     @IntoMap
-    @ClassKey(Intent.OnSignInResult::class)
-    val OnSignInResultHandler.bind: ToggleIntentHandler
+    @ClassKey(Intent.OnConsentResult::class)
+    val OnConsentResultHandler.bind: ToggleIntentHandler
 
     @Binds
     @IntoMap

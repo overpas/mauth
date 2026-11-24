@@ -1,14 +1,15 @@
 package by.overpas.mauth.feature.sync
 
+import by.overpas.mauth.core.google.GoogleAccount
 import by.overpas.mauth.core.google.GoogleAccountStore
 
-class FakeGoogleAccountStore(private var saved: String? = null) : GoogleAccountStore {
+class FakeGoogleAccountStore(private var saved: GoogleAccount? = null) : GoogleAccountStore {
 
-    override suspend fun email(): String? =
+    override suspend fun read(): GoogleAccount? =
         saved
 
-    override suspend fun save(email: String) {
-        saved = email
+    override suspend fun save(account: GoogleAccount) {
+        saved = account
     }
 
     override suspend fun clear() {

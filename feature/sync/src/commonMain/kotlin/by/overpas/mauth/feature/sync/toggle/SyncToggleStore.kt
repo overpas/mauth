@@ -1,5 +1,7 @@
 package by.overpas.mauth.feature.sync.toggle
 
+import by.overpas.mauth.core.google.AccessToken
+import by.overpas.mauth.core.google.GoogleAccount
 import by.overpas.mauth.core.sync.status.SyncStatus
 import by.overpas.mauth.feature.sync.LastSync
 import by.overpas.mauth.feature.sync.SignInRequest
@@ -15,7 +17,7 @@ internal object SyncToggleStore {
     internal val reducer: State.(Message) -> State = { message ->
         when (message) {
             is Message.OverviewLoaded -> copy(
-                email = message.overview.email,
+                account = message.overview.account,
                 status = message.overview.status,
                 lastSync = message.overview.lastSync,
             )
@@ -43,7 +45,7 @@ internal object SyncToggleStore {
 
         data object OnSignInAgainClick : Intent
 
-        data class OnSignInResult(val result: Result<String>) : Intent
+        data class OnConsentResult(val result: Result<AccessToken>) : Intent
 
         data object OnKeepBackupClick : Intent
 
@@ -58,9 +60,9 @@ internal object SyncToggleStore {
 
     internal sealed interface Action {
 
-        data class StartSignIn(val loginHint: String?) : Action
+        data class StartSignIn(val loginHint: GoogleAccount?) : Action
 
-        data class CompleteSignIn(val result: Result<String>) : Action
+        data class CompleteSignIn(val result: Result<GoogleAccount>) : Action
     }
 
     internal sealed interface Message {
@@ -84,7 +86,7 @@ internal object SyncToggleStore {
     }
 
     internal data class State(
-        val email: String? = null,
+        val account: GoogleAccount? = null,
         val status: SyncStatus = SyncStatus(lastSync = null, error = null),
         val lastSync: LastSync? = null,
         val isAccessRefused: Boolean = false,

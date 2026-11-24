@@ -16,15 +16,15 @@ private const val GOOGLE_ACCOUNT_TYPE = "com.google"
 
 private val scopes = listOf(Scope(Scopes.DRIVE_APPFOLDER), Scope(Scopes.EMAIL))
 
-internal fun authorizationRequest(email: String?): AuthorizationRequest =
+internal fun authorizationRequest(account: GoogleAccount?): AuthorizationRequest =
     AuthorizationRequest.builder()
         .setRequestedScopes(scopes)
-        .apply { email?.let { setAccount(Account(it, GOOGLE_ACCOUNT_TYPE)) } }
+        .apply { account?.let { setAccount(Account(it.email, GOOGLE_ACCOUNT_TYPE)) } }
         .build()
 
-internal fun revokeAccessRequest(email: String): RevokeAccessRequest =
+internal fun revokeAccessRequest(account: GoogleAccount): RevokeAccessRequest =
     RevokeAccessRequest.builder()
-        .setAccount(Account(email, GOOGLE_ACCOUNT_TYPE))
+        .setAccount(Account(account.email, GOOGLE_ACCOUNT_TYPE))
         .setScopes(scopes)
         .build()
 
@@ -34,11 +34,11 @@ internal suspend fun <T> Task<T>.await(): Result<T> =
         addOnFailureListener { failure -> continuation.resume(Result.failure(failure)) }
     }
 
-internal fun Result<AuthorizationResult>.accessToken(): Result<String> =
+internal fun Result<AuthorizationResult>.accessToken(): Result<AccessToken> =
     fold(
         onSuccess = { authorization ->
             authorization.takeUnless { it.hasResolution() }?.accessToken
-                ?.let { Result.success(it) }
+                ?.let { Result.success(AccessToken(it)) }
                 ?: Result.failure(GoogleException.NoAccess())
         },
         onFailure = { failure -> Result.failure(failure.toGoogleException()) },
