@@ -72,8 +72,14 @@ def _review(*severities):
     }
 
 
-def _demo():
-    return {"path": "/repo/.demos/otp-search/index.html", "media": ["after-search.mp4"], "highlights": ["Search"], "problems": []}
+def _demo(*defects):
+    return {
+        "path": "/repo/.demos/otp-search/index.html",
+        "media": ["after-search.mp4"],
+        "highlights": ["Search"],
+        "defects": [{"evidence": "after-search.mp4 shows it", "file": "strings.xml", "line": 7, "problem": defect, "change": "fix it"} for defect in defects],
+        "problems": [],
+    }
 
 
 def _run(args, responses):
@@ -97,7 +103,7 @@ class FeatureBuildTests(unittest.TestCase):
         result, calls = _run(_args(), {"coder": [_work()], "verifier": [_verification("r1a1")], "code-reviewer": [_review()], "demo": [_demo()]})
 
         self.assertEqual("passed", result["status"])
-        self.assertEqual(["implement r1a1", "gates r1a1", "review r1", "demo"], [call["label"] for call in calls])
+        self.assertEqual(["implement r1a1", "gates r1a1", "review r1", "demo r1"], [call["label"] for call in calls])
 
     def test_start_command_runs_the_base_gate_runner_with_ordered_gates(self):
 
@@ -212,6 +218,112 @@ class FeatureBuildTests(unittest.TestCase):
         )
 
         self.assertEqual(("failed", "review-exhausted"), (result["status"], result["reason"]))
+
+    def test_demo_defect_goes_back_through_implementation_verification_review_and_demo(self):
+
+        result, calls = _run(
+            _args(),
+            {
+                "coder": [_work(), _work()],
+                "verifier": [_verification("r1a1"), _verification("r2a1")],
+                "code-reviewer": [_review(), _review()],
+                "demo": [_demo("A backslash shows."), _demo()],
+            },
+        )
+
+        defect = "1. [demo] strings.xml:7: A backslash shows. Evidence: after-search.mp4 shows it\n   Required change: fix it"
+        self.assertEqual(("passed", 2, []), (result["status"], result["rounds"], result["demo"]["defects"]))
+        self.assertEqual(
+            ["implement r1a1", "gates r1a1", "review r1", "demo r1", "implement r2a1", "gates r2a1", "review r2", "demo r2"],
+            [call["label"] for call in calls],
+        )
+        self.assertIn(defect, calls[4]["prompt"])
+        self.assertIn(f"## Earlier blocking findings\n\n{defect}", calls[6]["prompt"])
+        self.assertIn(f"## Earlier defects\n\n{defect}", calls[7]["prompt"])
+
+    def test_demo_defect_starts_new_review_rounds(self):
+
+        result, calls = _run(
+            _args(limits={"rounds": 1}),
+            {
+                "coder": [_work(), _work()],
+                "verifier": [_verification("r1a1"), _verification("r2a1")],
+                "code-reviewer": [_review(), _review("blocking")],
+                "demo": [_demo("A backslash shows.")],
+            },
+        )
+
+        self.assertEqual(("failed", "review-exhausted"), (result["status"], result["reason"]))
+        self.assertEqual("A backslash shows.", result["demo"]["defects"][0]["problem"])
+
+    def test_defects_in_every_demo_stop_the_run_with_the_last_demo(self):
+
+        result, calls = _run(
+            _args(limits={"demos": 2}),
+            {
+                "coder": [_work(), _work()],
+                "verifier": [_verification("r1a1"), _verification("r2a1")],
+                "code-reviewer": [_review(), _review()],
+                "demo": [_demo("First defect."), _demo("Second defect.")],
+            },
+        )
+
+        self.assertEqual(("failed", "demo-exhausted"), (result["status"], result["reason"]))
+        self.assertIn("Second defect.", result["detail"])
+        self.assertEqual("/repo/.demos/otp-search/index.html", result["demo"]["path"])
+
+    def test_dead_demo_passes_only_without_earlier_defects(self):
+
+        first, _ = _run(_args(), {"coder": [_work()], "verifier": [_verification("r1a1")], "code-reviewer": [_review()], "demo": [None]})
+        second, _ = _run(
+            _args(),
+            {
+                "coder": [_work(), _work()],
+                "verifier": [_verification("r1a1"), _verification("r2a1")],
+                "code-reviewer": [_review(), _review()],
+                "demo": [_demo("A backslash shows."), None],
+            },
+        )
+
+        self.assertEqual("passed", first["status"])
+        self.assertEqual(("failed", "agent-died"), (second["status"], second["reason"]))
+
+    def test_same_failure_after_a_pass_is_not_a_stall(self):
+
+        result, calls = _run(
+            _args(limits={"stall": 2}),
+            {
+                "coder": [_work() for _ in range(4)],
+                "verifier": [
+                    _verification("r1a1", failing={"unit": "same"}),
+                    _verification("r1a2"),
+                    _verification("r2a1", failing={"unit": "same"}),
+                    _verification("r2a2"),
+                ],
+                "code-reviewer": [_review(), _review()],
+                "demo": [_demo("A backslash shows."), _demo()],
+            },
+        )
+
+        self.assertEqual("passed", result["status"])
+
+    def test_feedback_restarts_a_finished_build(self):
+
+        result, calls = _run(
+            _args(feedback="The sheet shows a backslash."),
+            {"coder": [_work()], "verifier": [_verification("r1a1")], "code-reviewer": [_review()], "demo": [_demo()]},
+        )
+
+        self.assertEqual("passed", result["status"])
+        self.assertNotIn("Implement the plan.", calls[0]["prompt"])
+        for index in (0, 2, 3):
+            self.assertIn("The sheet shows a backslash.", calls[index]["prompt"])
+
+    def test_empty_feedback_is_reported_before_any_agent(self):
+
+        result, calls = _run(_args(feedback=" "), {})
+
+        self.assertEqual(("error", ["feedback must be a text when present"], []), (result["status"], result["problems"], calls))
 
     def test_invalid_args_are_reported_before_any_agent(self):
 
