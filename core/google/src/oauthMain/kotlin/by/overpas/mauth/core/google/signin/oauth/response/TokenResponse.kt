@@ -9,4 +9,8 @@ internal data class TokenResponse(
     @SerialName("refresh_token") val refreshToken: String? = null,
     @SerialName("id_token") val idToken: String? = null,
     @SerialName("expires_in") val expiresIn: Long = 0L,
-)
+) {
+
+    override fun toString(): String =
+        "TokenResponse(redacted)"
+}
