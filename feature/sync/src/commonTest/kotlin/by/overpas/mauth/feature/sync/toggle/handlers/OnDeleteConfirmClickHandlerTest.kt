@@ -4,7 +4,7 @@ import by.overpas.mauth.core.arch.mvi.TestSafeCoroutineExecutorScope
 import by.overpas.mauth.core.google.account.GoogleAccount
 import by.overpas.mauth.core.google.error.GoogleException
 import by.overpas.mauth.core.sync.status.SyncStatus
-import by.overpas.mauth.feature.sync.FakeDriveBackupRepository
+import by.overpas.mauth.feature.sync.FakeDriveBackupEraser
 import by.overpas.mauth.feature.sync.FakeGoogleAccountStore
 import by.overpas.mauth.feature.sync.FakeSyncStatusStore
 import by.overpas.mauth.feature.sync.FakeSyncSwitch
@@ -39,9 +39,9 @@ class OnDeleteConfirmClickHandlerTest {
     @Test
     fun `the backup is deleted and sync turns off`() =
         runTest(testDispatcher) {
-            val driveBackupRepository = FakeDriveBackupRepository()
+            val driveBackupEraser = FakeDriveBackupEraser()
             val sut = OnDeleteConfirmClickHandler(
-                driveBackupRepository = driveBackupRepository,
+                driveBackupEraser = driveBackupEraser,
                 syncSwitch = syncSwitch,
                 syncOverviewLoader = syncOverviewLoader,
             )
@@ -49,7 +49,7 @@ class OnDeleteConfirmClickHandlerTest {
 
             with(scope) { sut.runWith(Intent.OnDeleteConfirmClick) }
             testScheduler.advanceUntilIdle()
-            val actual = driveBackupRepository.deleteCount to syncSwitch.turnOffCount
+            val actual = driveBackupEraser.deleteCount to syncSwitch.turnOffCount
 
             assertEquals(expected, actual)
         }
@@ -58,7 +58,7 @@ class OnDeleteConfirmClickHandlerTest {
     fun `the sheet closes after the backup is deleted`() =
         runTest(testDispatcher) {
             val sut = OnDeleteConfirmClickHandler(
-                driveBackupRepository = FakeDriveBackupRepository(),
+                driveBackupEraser = FakeDriveBackupEraser(),
                 syncSwitch = syncSwitch,
                 syncOverviewLoader = syncOverviewLoader,
             )
@@ -87,7 +87,7 @@ class OnDeleteConfirmClickHandlerTest {
         runTest(testDispatcher) {
             val failure = GoogleException.NoConnection()
             val sut = OnDeleteConfirmClickHandler(
-                driveBackupRepository = FakeDriveBackupRepository(Result.failure(failure)),
+                driveBackupEraser = FakeDriveBackupEraser(Result.failure(failure)),
                 syncSwitch = syncSwitch,
                 syncOverviewLoader = syncOverviewLoader,
             )

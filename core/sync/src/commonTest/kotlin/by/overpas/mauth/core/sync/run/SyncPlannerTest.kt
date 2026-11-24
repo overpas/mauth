@@ -8,15 +8,15 @@ import by.overpas.mauth.core.otp.OtpInfo
 import by.overpas.mauth.core.otp.Secret
 import by.overpas.mauth.core.otp.TotpConfig
 import by.overpas.mauth.core.sync.backup.DriveBackup
-import by.overpas.mauth.core.sync.merge.SyncMerge
+import by.overpas.mauth.core.sync.merge.SnapshotMerger
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.time.Duration.Companion.seconds
 
-internal class SyncScenarioPlannerTest {
+internal class SyncPlannerTest {
 
-    private val sut = SyncScenarioPlanner(SyncMerge())
+    private val sut = SyncPlanner(SnapshotMerger())
     private val file = DriveFile(id = "file", version = "1")
     private val local = SyncSnapshot(
         entries = listOf(
@@ -40,7 +40,7 @@ internal class SyncScenarioPlannerTest {
 
     @Test
     fun `no backup after an earlier sync means the backup was deleted`() {
-        val expected = SyncScenario.BackupDeleted
+        val expected = SyncPlan.BackupDeleted
 
         val actual = sut.plan(local = local, backup = null, hasSynced = true)
 
@@ -53,7 +53,7 @@ internal class SyncScenarioPlannerTest {
 
         val actual = sut.plan(local = local, backup = null, hasSynced = false)
 
-        assertEquals(expected, assertIs<SyncScenario.FirstUpload>(actual).result.merged.entries)
+        assertEquals(expected, assertIs<SyncPlan.FirstUpload>(actual).result.merged.entries)
     }
 
     @Test
@@ -62,7 +62,7 @@ internal class SyncScenarioPlannerTest {
 
         val actual = sut.plan(local = local, backup = backup, hasSynced = true)
 
-        assertIs<SyncScenario.DeviceUpdate>(actual)
+        assertIs<SyncPlan.DeviceUpdate>(actual)
     }
 
     @Test
@@ -75,6 +75,6 @@ internal class SyncScenarioPlannerTest {
 
         val actual = sut.plan(local = local, backup = backup, hasSynced = true)
 
-        assertEquals(expected, assertIs<SyncScenario.Upload>(actual).file)
+        assertEquals(expected, assertIs<SyncPlan.Upload>(actual).file)
     }
 }

@@ -9,26 +9,14 @@ internal fun mergeEntries(
     remote: Map<String, SyncEntry>,
     removedAt: Map<String, Long>,
 ): SyncSnapshot {
-    val ids = buildSet {
-        addAll(local.keys)
-        addAll(remote.keys)
-        addAll(removedAt.keys)
-    }
-    val resolutions = ids.associateWith { id ->
-        resolveEntry(
-            candidates = listOfNotNull(local[id], remote[id]),
-            removedAt = removedAt[id],
-        )
-    }
+    val kept = (local.values + remote.values)
+        .groupBy { it.info.id }
+        .mapValues { (_, candidates) -> candidates.reduce(::resolveEntry) }
+        .filter { (id, entry) -> entry.updatedAt >= removedAt.getOrElse(id) { entry.updatedAt } }
     return SyncSnapshot(
-        entries = resolutions.values.filterIsInstance<EntryResolution.Kept>().map { it.entry },
-        removals = resolutions.mapNotNull { (id, resolution) ->
-            (resolution as? EntryResolution.Removed)?.let { removed ->
-                SyncRemoval(
-                    id,
-                    removed.removedAt,
-                )
-            }
-        },
+        entries = kept.values.toList(),
+        removals = removedAt
+            .filterKeys { id -> id !in kept }
+            .map { (id, time) -> SyncRemoval(id = id, removedAt = time) },
     )
 }

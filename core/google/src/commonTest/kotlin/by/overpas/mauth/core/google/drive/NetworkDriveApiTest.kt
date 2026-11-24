@@ -39,7 +39,7 @@ internal class NetworkDriveApiTest {
     private val noAccess = GoogleException.NoAccess()
 
     @Test
-    fun `find lists the copies in the app data folder by name oldest first`() =
+    fun `find lists the backups in the app data folder by name oldest first`() =
         runTest {
             val network = FakeNetworkClient(
                 listOf(

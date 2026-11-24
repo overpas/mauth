@@ -10,7 +10,7 @@ import by.overpas.mauth.core.strings.sync_status_last_good_sync
 import by.overpas.mauth.core.sync.error.SyncError
 import by.overpas.mauth.core.sync.status.SyncStatus
 import by.overpas.mauth.core.ui.test.ComposeUiTestBase
-import by.overpas.mauth.feature.sync.FakeDriveBackupRepository
+import by.overpas.mauth.feature.sync.FakeDriveBackupEraser
 import by.overpas.mauth.feature.sync.FakeGoogleAccountStore
 import by.overpas.mauth.feature.sync.FakeGoogleDriveSyncAppDependencies
 import by.overpas.mauth.feature.sync.FakeGoogleDriveSyncRootDependencies
@@ -71,12 +71,12 @@ class GoogleDriveSyncFailureUiTest : ComposeUiTestBase() {
     fun aFailedDeletionShowsTheErrorInTheSheetAndKeepsSyncOn() =
         runUltronUiTest {
             val failure = GoogleException.Unknown()
-            val driveBackupRepository = FakeDriveBackupRepository(Result.failure(failure))
+            val driveBackupEraser = FakeDriveBackupEraser(Result.failure(failure))
             val graph = createGraphFactory<GoogleDriveSyncGraph.Factory>()
                 .create(
                     dependencies = FakeGoogleDriveSyncAppDependencies(
                         googleAccountStore = FakeGoogleAccountStore(account),
-                        driveBackupRepository = driveBackupRepository,
+                        driveBackupEraser = driveBackupEraser,
                     ),
                     rootDependencies = FakeGoogleDriveSyncRootDependencies(),
                 )
@@ -89,7 +89,7 @@ class GoogleDriveSyncFailureUiTest : ComposeUiTestBase() {
                 GoogleDriveSyncTurnOffPage.clickDeleteButton()
 
                 GoogleDriveSyncDeletePage.clickConfirmButton()
-                waitUntil { driveBackupRepository.deleteCount == 1 }
+                waitUntil { driveBackupEraser.deleteCount == 1 }
 
                 GoogleDriveSyncDeletePage.assertErrorEquals(
                     getString(Res.string.sync_delete_error),
@@ -103,12 +103,12 @@ class GoogleDriveSyncFailureUiTest : ComposeUiTestBase() {
     fun aClosedDeleteSheetForgetsTheFailedDeletion() =
         runUltronUiTest {
             val failure = GoogleException.Unknown()
-            val driveBackupRepository = FakeDriveBackupRepository(Result.failure(failure))
+            val driveBackupEraser = FakeDriveBackupEraser(Result.failure(failure))
             val graph = createGraphFactory<GoogleDriveSyncGraph.Factory>()
                 .create(
                     dependencies = FakeGoogleDriveSyncAppDependencies(
                         googleAccountStore = FakeGoogleAccountStore(account),
-                        driveBackupRepository = driveBackupRepository,
+                        driveBackupEraser = driveBackupEraser,
                     ),
                     rootDependencies = FakeGoogleDriveSyncRootDependencies(),
                 )
@@ -121,7 +121,7 @@ class GoogleDriveSyncFailureUiTest : ComposeUiTestBase() {
                 GoogleDriveSyncTurnOffPage.clickDeleteButton()
 
                 GoogleDriveSyncDeletePage.clickConfirmButton()
-                waitUntil { driveBackupRepository.deleteCount == 1 }
+                waitUntil { driveBackupEraser.deleteCount == 1 }
                 GoogleDriveSyncDeletePage.assertErrorEquals(
                     getString(Res.string.sync_delete_error),
                 )

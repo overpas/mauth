@@ -3,13 +3,13 @@ package by.overpas.mauth.core.sync.di
 import by.overpas.mauth.core.sync.activation.DefaultSyncSwitch
 import by.overpas.mauth.core.sync.activation.SyncSwitch
 import by.overpas.mauth.core.sync.backup.DefaultDriveBackupRepository
+import by.overpas.mauth.core.sync.backup.DriveBackupEraser
 import by.overpas.mauth.core.sync.backup.DriveBackupRepository
-import by.overpas.mauth.core.sync.backup.SyncDriveBackupRepository
-import by.overpas.mauth.core.sync.run.ScheduledSyncRunner
-import by.overpas.mauth.core.sync.run.SyncRun
-import by.overpas.mauth.core.sync.run.SyncRunner
+import by.overpas.mauth.core.sync.run.SyncWork
 import by.overpas.mauth.core.sync.status.SettingsSyncStatusStore
 import by.overpas.mauth.core.sync.status.SyncStatusStore
+import by.overpas.mauth.core.sync.work.SyncRequester
+import by.overpas.mauth.core.sync.work.WorkSyncRequester
 import by.overpas.mauth.core.work.BackgroundWork
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
@@ -30,23 +30,23 @@ object SyncProviders {
         defaultSyncSwitch
 
     @Provides
-    internal fun runner(scheduledSyncRunner: ScheduledSyncRunner): SyncRunner =
-        scheduledSyncRunner
-
-    @Provides
-    internal fun internalDriveBackupRepository(
-        driveBackupRepository: DefaultDriveBackupRepository,
-    ): SyncDriveBackupRepository =
-        driveBackupRepository
+    internal fun requester(workSyncRequester: WorkSyncRequester): SyncRequester =
+        workSyncRequester
 
     @Provides
     internal fun driveBackupRepository(
-        driveBackupRepository: SyncDriveBackupRepository,
+        defaultDriveBackupRepository: DefaultDriveBackupRepository,
     ): DriveBackupRepository =
+        defaultDriveBackupRepository
+
+    @Provides
+    internal fun driveBackupEraser(
+        driveBackupRepository: DriveBackupRepository,
+    ): DriveBackupEraser =
         driveBackupRepository
 
     @Provides
     @IntoSet
-    internal fun work(syncRun: SyncRun): BackgroundWork =
-        syncRun
+    internal fun work(syncWork: SyncWork): BackgroundWork =
+        syncWork
 }

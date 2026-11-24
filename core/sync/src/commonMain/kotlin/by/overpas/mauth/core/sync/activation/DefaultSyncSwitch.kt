@@ -4,8 +4,8 @@ import by.overpas.mauth.core.google.account.GoogleAccount
 import by.overpas.mauth.core.google.account.GoogleAccountStore
 import by.overpas.mauth.core.google.signin.GoogleSession
 import by.overpas.mauth.core.sync.error.SyncError
-import by.overpas.mauth.core.sync.run.SYNC_WORK_ID
 import by.overpas.mauth.core.sync.status.SyncStatusStore
+import by.overpas.mauth.core.sync.work.SYNC_WORK_ID
 import by.overpas.mauth.core.work.WorkScheduler
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject

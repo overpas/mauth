@@ -7,12 +7,12 @@ import by.overpas.mauth.core.sync.status.SyncStatusStore
 import dev.zacsweers.metro.Inject
 
 @Inject
-internal class SyncFailureHandler(
+internal class SyncFailureRecorder(
     private val syncStatusStore: SyncStatusStore,
     private val syncSwitch: SyncSwitch,
 ) {
 
-    suspend fun handle(failure: Throwable) {
+    suspend fun record(failure: Throwable) {
         val error = failure.toSyncError()
         if (error == SyncError.BackupDeleted) {
             syncSwitch.turnOff(reason = error)

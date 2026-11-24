@@ -1,6 +1,7 @@
 package by.overpas.mauth.core.sync.backup
 
 import by.overpas.mauth.core.db.SyncEntry
+import by.overpas.mauth.core.db.SyncRemoval
 import by.overpas.mauth.core.otp.HashingAlgorithm
 import by.overpas.mauth.core.otp.HotpConfig
 import by.overpas.mauth.core.otp.OtpInfo
@@ -10,14 +11,14 @@ import by.overpas.mauth.core.otp.TotpConfig
 import by.overpas.mauth.core.otp.base32DecodeNoPadding
 import by.overpas.mauth.core.otp.base32EncodeNoPadding
 import by.overpas.mauth.core.sync.error.SyncError
-import by.overpas.mauth.core.sync.error.SyncFailure
+import by.overpas.mauth.core.sync.error.SyncException
 import dev.zacsweers.metro.Inject
 import kotlin.time.Duration.Companion.seconds
 
 @Inject
 internal class DriveBackupMapper {
 
-    fun map(entry: SyncEntry): DriveBackupAccount {
+    fun mapToRemote(entry: SyncEntry): DriveBackupAccount {
         val info = entry.info
         val config = info.config
         return DriveBackupAccount(
@@ -35,7 +36,13 @@ internal class DriveBackupMapper {
         )
     }
 
-    fun map(account: DriveBackupAccount): Result<SyncEntry> {
+    fun mapToRemote(removal: SyncRemoval): DriveBackupRemoval =
+        DriveBackupRemoval(id = removal.id, removedAt = removal.removedAt)
+
+    fun mapToLocal(removal: DriveBackupRemoval): SyncRemoval =
+        SyncRemoval(id = removal.id, removedAt = removal.removedAt)
+
+    fun mapToLocal(account: DriveBackupAccount): Result<SyncEntry> {
         val type = OtpType.entries.firstOrNull { it.name == account.type }
         val algorithm = HashingAlgorithm.entries.firstOrNull { it.name == account.algorithm }
         val secret = runCatching { Secret(account.secret.base32DecodeNoPadding()) }
@@ -45,11 +52,11 @@ internal class DriveBackupMapper {
         val isInRange = account.digits in DIGITS_RANGE && period > 0L
         return when {
             type == null || algorithm == null -> {
-                Result.failure(SyncFailure(SyncError.NewerVersion))
+                Result.failure(SyncException(SyncError.NewerVersion))
             }
 
             secret == null || !isInRange -> {
-                Result.failure(SyncFailure(SyncError.Unknown))
+                Result.failure(SyncException(SyncError.Unknown))
             }
 
             else -> {

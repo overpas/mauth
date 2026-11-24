@@ -13,9 +13,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.seconds
 
-internal class SyncMergeTest {
+internal class SnapshotMergerTest {
 
-    private val sut = SyncMerge()
+    private val sut = SnapshotMerger()
     private val first = SyncEntry(
         info = OtpInfo(
             id = "first",
@@ -75,7 +75,7 @@ internal class SyncMergeTest {
             true,
         )
 
-        val result = sut.merge(local = local, remote = remote, adoptsIds = false)
+        val result = sut.merge(local = local, remote = remote)
         val actual = listOf(result.merged.entries.toSet(), result.changes, result.isUploadNeeded)
 
         assertEquals(expected, actual)
@@ -83,15 +83,15 @@ internal class SyncMergeTest {
 
     @Test
     fun `a first sync takes the backup id for an account with the same secret`() {
-        val duplicate = first.copy(info = first.info.copy(id = "copy-id"), updatedAt = 1L)
+        val duplicate = first.copy(info = first.info.copy(id = "backup-id"), updatedAt = 1L)
         val local = SyncSnapshot(listOf(first), emptyList())
         val remote = SyncSnapshot(listOf(duplicate), emptyList())
         val expected = listOf(
-            listOf(first.copy(info = first.info.copy(id = "copy-id"))),
-            mapOf("first" to "copy-id"),
+            listOf(first.copy(info = first.info.copy(id = "backup-id"))),
+            mapOf("first" to "backup-id"),
         )
 
-        val result = sut.merge(local = local, remote = remote, adoptsIds = true)
+        val result = sut.firstMerge(local = local, remote = remote)
         val actual = listOf(result.merged.entries, result.changes.renames)
 
         assertEquals(expected, actual)
@@ -99,12 +99,12 @@ internal class SyncMergeTest {
 
     @Test
     fun `a later sync keeps both accounts with the same secret`() {
-        val duplicate = first.copy(info = first.info.copy(id = "copy-id"))
+        val duplicate = first.copy(info = first.info.copy(id = "backup-id"))
         val local = SyncSnapshot(listOf(first), emptyList())
         val remote = SyncSnapshot(listOf(duplicate), emptyList())
-        val expected = setOf("first", "copy-id")
+        val expected = setOf("first", "backup-id")
 
-        val result = sut.merge(local = local, remote = remote, adoptsIds = false)
+        val result = sut.merge(local = local, remote = remote)
         val actual = result.merged.entries.map { it.info.id }.toSet()
 
         assertEquals(expected, actual)
@@ -117,7 +117,7 @@ internal class SyncMergeTest {
         val remote = SyncSnapshot(listOf(changed), emptyList())
         val expected = listOf(listOf(changed), listOf(changed), false)
 
-        val result = sut.merge(local = local, remote = remote, adoptsIds = false)
+        val result = sut.merge(local = local, remote = remote)
         val actual = listOf(result.merged.entries, result.changes.upsert, result.isUploadNeeded)
 
         assertEquals(expected, actual)
@@ -138,7 +138,7 @@ internal class SyncMergeTest {
             false,
         )
 
-        val result = sut.merge(local = local, remote = remote, adoptsIds = false)
+        val result = sut.merge(local = local, remote = remote)
         val actual = listOf(result.merged.entries, result.changes, result.isUploadNeeded)
 
         assertEquals(expected, actual)
@@ -150,7 +150,7 @@ internal class SyncMergeTest {
         val remote = SyncSnapshot(emptyList(), listOf(SyncRemoval("first", 8L)))
         val expected = listOf(listOf(first.copy(updatedAt = 12L)), emptyList<SyncRemoval>(), true)
 
-        val result = sut.merge(local = local, remote = remote, adoptsIds = false)
+        val result = sut.merge(local = local, remote = remote)
         val actual = listOf(result.merged.entries, result.merged.removals, result.isUploadNeeded)
 
         assertEquals(expected, actual)
@@ -162,7 +162,7 @@ internal class SyncMergeTest {
         val remote = SyncSnapshot(listOf(first), emptyList())
         val expected = listOf(emptyList<SyncEntry>(), listOf(SyncRemoval("first", 8L)), true)
 
-        val result = sut.merge(local = local, remote = remote, adoptsIds = false)
+        val result = sut.merge(local = local, remote = remote)
         val actual = listOf(result.merged.entries, result.merged.removals, result.isUploadNeeded)
 
         assertEquals(expected, actual)
@@ -196,7 +196,7 @@ internal class SyncMergeTest {
         val remote = SyncSnapshot(listOf(remoteCounted), emptyList())
         val expected = 9L to 10L
 
-        val result = sut.merge(local = local, remote = remote, adoptsIds = false)
+        val result = sut.merge(local = local, remote = remote)
         val merged = result.merged.entries.single()
         val actual = (merged.info.config as HotpConfig).counter to merged.updatedAt
 
@@ -210,7 +210,7 @@ internal class SyncMergeTest {
         val remote = SyncSnapshot(listOf(first), emptyList())
         val expected = listOf(emptyList<SyncEntry>(), false)
 
-        val result = sut.merge(local = local, remote = remote, adoptsIds = false)
+        val result = sut.merge(local = local, remote = remote)
         val actual = listOf(result.changes.upsert, result.isUploadNeeded)
 
         assertEquals(expected, actual)
@@ -221,7 +221,7 @@ internal class SyncMergeTest {
         val local = SyncSnapshot(listOf(first), emptyList())
         val expected = listOf(listOf(first), true)
 
-        val result = sut.merge(local = local, remote = empty, adoptsIds = true)
+        val result = sut.firstMerge(local = local, remote = empty)
         val actual = listOf(result.merged.entries, result.isUploadNeeded)
 
         assertEquals(expected, actual)

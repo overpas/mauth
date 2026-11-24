@@ -28,13 +28,13 @@ import by.overpas.mauth.core.strings.sync_turn_off_title
 import by.overpas.mauth.core.sync.error.SyncError
 import by.overpas.mauth.core.sync.status.SyncStatus
 import by.overpas.mauth.core.ui.test.ComposeUiTestBase
-import by.overpas.mauth.feature.sync.FakeDriveBackupRepository
+import by.overpas.mauth.feature.sync.FakeDriveBackupEraser
 import by.overpas.mauth.feature.sync.FakeGoogleAccountStore
 import by.overpas.mauth.feature.sync.FakeGoogleDriveSyncAppDependencies
 import by.overpas.mauth.feature.sync.FakeGoogleDriveSyncNavigator
 import by.overpas.mauth.feature.sync.FakeGoogleDriveSyncRootDependencies
 import by.overpas.mauth.feature.sync.FakeGoogleSignIn
-import by.overpas.mauth.feature.sync.FakeSyncRunner
+import by.overpas.mauth.feature.sync.FakeSyncRequester
 import by.overpas.mauth.feature.sync.FakeSyncStatusStore
 import by.overpas.mauth.feature.sync.GoogleDriveSyncScreenFactory
 import by.overpas.mauth.feature.sync.di.GoogleDriveSyncGraph
@@ -209,7 +209,9 @@ class GoogleDriveSyncUiTest : ComposeUiTestBase() {
                 .create(
                     dependencies = FakeGoogleDriveSyncAppDependencies(
                         syncStatusStore = syncStatusStore,
-                        syncRunner = FakeSyncRunner(sync = { syncStatusStore.recordSuccess(now) }),
+                        syncRequester = FakeSyncRequester(
+                            sync = { syncStatusStore.recordSuccess(now) },
+                        ),
                     ),
                     rootDependencies = FakeGoogleDriveSyncRootDependencies(),
                 )
@@ -563,11 +565,11 @@ class GoogleDriveSyncUiTest : ComposeUiTestBase() {
         runUltronUiTest {
             val googleAccountStore = FakeGoogleAccountStore(account)
             val syncStatusStore = FakeSyncStatusStore()
-            val driveBackupRepository = FakeDriveBackupRepository()
+            val driveBackupEraser = FakeDriveBackupEraser()
             val dependencies = FakeGoogleDriveSyncAppDependencies(
                 googleAccountStore = googleAccountStore,
                 syncStatusStore = syncStatusStore,
-                driveBackupRepository = driveBackupRepository,
+                driveBackupEraser = driveBackupEraser,
             )
             val graph = createGraphFactory<GoogleDriveSyncGraph.Factory>()
                 .create(
@@ -584,7 +586,7 @@ class GoogleDriveSyncUiTest : ComposeUiTestBase() {
                 waitUntil { dependencies.syncSwitch.turnOffCount == 1 }
 
                 assertSwitchIsOff()
-                assertEquals(0, driveBackupRepository.deleteCount)
+                assertEquals(0, driveBackupEraser.deleteCount)
             }
         }
 
@@ -626,11 +628,11 @@ class GoogleDriveSyncUiTest : ComposeUiTestBase() {
         runUltronUiTest {
             val googleAccountStore = FakeGoogleAccountStore(account)
             val syncStatusStore = FakeSyncStatusStore()
-            val driveBackupRepository = FakeDriveBackupRepository()
+            val driveBackupEraser = FakeDriveBackupEraser()
             val dependencies = FakeGoogleDriveSyncAppDependencies(
                 googleAccountStore = googleAccountStore,
                 syncStatusStore = syncStatusStore,
-                driveBackupRepository = driveBackupRepository,
+                driveBackupEraser = driveBackupEraser,
             )
             val graph = createGraphFactory<GoogleDriveSyncGraph.Factory>()
                 .create(
@@ -649,7 +651,7 @@ class GoogleDriveSyncUiTest : ComposeUiTestBase() {
 
                 GoogleDriveSyncDeletePage.assertDoesNotExist()
                 assertSwitchIsOn()
-                assertEquals(0, driveBackupRepository.deleteCount)
+                assertEquals(0, driveBackupEraser.deleteCount)
             }
         }
 
@@ -658,11 +660,11 @@ class GoogleDriveSyncUiTest : ComposeUiTestBase() {
         runUltronUiTest {
             val googleAccountStore = FakeGoogleAccountStore(account)
             val syncStatusStore = FakeSyncStatusStore()
-            val driveBackupRepository = FakeDriveBackupRepository()
+            val driveBackupEraser = FakeDriveBackupEraser()
             val dependencies = FakeGoogleDriveSyncAppDependencies(
                 googleAccountStore = googleAccountStore,
                 syncStatusStore = syncStatusStore,
-                driveBackupRepository = driveBackupRepository,
+                driveBackupEraser = driveBackupEraser,
             )
             val graph = createGraphFactory<GoogleDriveSyncGraph.Factory>()
                 .create(
@@ -681,7 +683,7 @@ class GoogleDriveSyncUiTest : ComposeUiTestBase() {
                 waitUntil { dependencies.syncSwitch.turnOffCount == 1 }
 
                 assertSwitchIsOff()
-                assertEquals(1, driveBackupRepository.deleteCount)
+                assertEquals(1, driveBackupEraser.deleteCount)
             }
         }
 
@@ -690,12 +692,12 @@ class GoogleDriveSyncUiTest : ComposeUiTestBase() {
         runUltronUiTest {
             val googleAccountStore = FakeGoogleAccountStore(account)
             val noConnection = GoogleException.NoConnection()
-            val driveBackupRepository = FakeDriveBackupRepository(Result.failure(noConnection))
+            val driveBackupEraser = FakeDriveBackupEraser(Result.failure(noConnection))
             val graph = createGraphFactory<GoogleDriveSyncGraph.Factory>()
                 .create(
                     dependencies = FakeGoogleDriveSyncAppDependencies(
                         googleAccountStore = googleAccountStore,
-                        driveBackupRepository = driveBackupRepository,
+                        driveBackupEraser = driveBackupEraser,
                     ),
                     rootDependencies = FakeGoogleDriveSyncRootDependencies(),
                 )
@@ -708,7 +710,7 @@ class GoogleDriveSyncUiTest : ComposeUiTestBase() {
                 GoogleDriveSyncTurnOffPage.clickDeleteButton()
 
                 GoogleDriveSyncDeletePage.clickConfirmButton()
-                waitUntil { driveBackupRepository.deleteCount == 1 }
+                waitUntil { driveBackupEraser.deleteCount == 1 }
 
                 GoogleDriveSyncDeletePage.assertIsDisplayed()
             }

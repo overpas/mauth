@@ -20,7 +20,7 @@ internal class DefaultDriveBackupRepositoryTest {
     private val unknown = GoogleException.Unknown()
 
     @Test
-    fun `find reads the oldest copy when Drive has two`() =
+    fun `find reads the oldest backup when Drive has two`() =
         runTest {
             val driveApi = FakeDriveApi(
                 finds = listOf(Result.success(listOf(oldest, newest))),
@@ -37,7 +37,7 @@ internal class DefaultDriveBackupRepositoryTest {
         }
 
     @Test
-    fun `a copy that disappears before the download is no copy`() =
+    fun `a backup that disappears before the download is no backup`() =
         runTest {
             val sut = DefaultDriveBackupRepository(
                 driveApi = FakeDriveApi(
@@ -67,7 +67,7 @@ internal class DefaultDriveBackupRepositoryTest {
         }
 
     @Test
-    fun `a copy that is already gone is deleted`() =
+    fun `a backup that is already gone is deleted`() =
         runTest {
             val sut = DefaultDriveBackupRepository(
                 driveApi = FakeDriveApi(
@@ -84,7 +84,7 @@ internal class DefaultDriveBackupRepositoryTest {
         }
 
     @Test
-    fun `a copy that cannot be deleted is a failure`() =
+    fun `a backup that cannot be deleted is a failure`() =
         runTest {
             val sut = DefaultDriveBackupRepository(
                 driveApi = FakeDriveApi(
@@ -100,7 +100,7 @@ internal class DefaultDriveBackupRepositoryTest {
         }
 
     @Test
-    fun `delete removes every copy`() =
+    fun `delete removes every backup`() =
         runTest {
             val driveApi = FakeDriveApi(finds = listOf(Result.success(listOf(oldest, newest))))
             val sut = DefaultDriveBackupRepository(

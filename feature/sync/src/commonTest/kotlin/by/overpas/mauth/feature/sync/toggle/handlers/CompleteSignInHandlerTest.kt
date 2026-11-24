@@ -5,7 +5,7 @@ import by.overpas.mauth.core.google.account.GoogleAccount
 import by.overpas.mauth.core.google.error.GoogleException
 import by.overpas.mauth.core.sync.status.SyncStatus
 import by.overpas.mauth.feature.sync.FakeGoogleAccountStore
-import by.overpas.mauth.feature.sync.FakeSyncRunner
+import by.overpas.mauth.feature.sync.FakeSyncRequester
 import by.overpas.mauth.feature.sync.FakeSyncStatusStore
 import by.overpas.mauth.feature.sync.FakeSyncSwitch
 import by.overpas.mauth.feature.sync.LastSync
@@ -39,7 +39,7 @@ class CompleteSignInHandlerTest {
             val refusal = GoogleException.NoAccess()
             val sut = CompleteSignInHandler(
                 syncSwitch = syncSwitch,
-                syncRunner = FakeSyncRunner(),
+                syncRequester = FakeSyncRequester(),
                 syncOverviewLoader = syncOverviewLoader(googleAccountStore, syncStatusStore),
             )
             val expected = listOf(Message.AccessRefusedChanged(isRefused = true)) to null
@@ -57,7 +57,7 @@ class CompleteSignInHandlerTest {
             val accountsAtSync = mutableListOf<GoogleAccount?>()
             val sut = CompleteSignInHandler(
                 syncSwitch = syncSwitch,
-                syncRunner = FakeSyncRunner(
+                syncRequester = FakeSyncRequester(
                     sync = { accountsAtSync += googleAccountStore.read() },
                 ),
                 syncOverviewLoader = syncOverviewLoader(googleAccountStore, syncStatusStore),
@@ -83,7 +83,7 @@ class CompleteSignInHandlerTest {
             val now = Instant.fromEpochSeconds(1_800_000_000L)
             val sut = CompleteSignInHandler(
                 syncSwitch = syncSwitch,
-                syncRunner = FakeSyncRunner(sync = { syncStatusStore.recordSuccess(now) }),
+                syncRequester = FakeSyncRequester(sync = { syncStatusStore.recordSuccess(now) }),
                 syncOverviewLoader = syncOverviewLoader(
                     googleAccountStore = googleAccountStore,
                     syncStatusStore = syncStatusStore,

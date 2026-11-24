@@ -3,7 +3,7 @@ package by.overpas.mauth.feature.sync.toggle.handlers
 import by.overpas.mauth.core.arch.mvi.ActionHandler
 import by.overpas.mauth.core.arch.mvi.SafeCoroutineExecutorScope
 import by.overpas.mauth.core.sync.activation.SyncSwitch
-import by.overpas.mauth.core.sync.run.SyncRunner
+import by.overpas.mauth.core.sync.work.SyncRequester
 import by.overpas.mauth.feature.sync.toggle.SyncOverviewLoader
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Action
 import by.overpas.mauth.feature.sync.toggle.SyncToggleStore.Label
@@ -15,7 +15,7 @@ import kotlinx.coroutines.launch
 @Inject
 internal class CompleteSignInHandler(
     private val syncSwitch: SyncSwitch,
-    private val syncRunner: SyncRunner,
+    private val syncRequester: SyncRequester,
     private val syncOverviewLoader: SyncOverviewLoader,
 ) : ActionHandler<State, Message, Action, Label, Action.CompleteSignIn> {
 
@@ -27,7 +27,7 @@ internal class CompleteSignInHandler(
             launch {
                 syncSwitch.turnOn(account)
                 safeDispatch(Message.OverviewLoaded(syncOverviewLoader.load()))
-                syncRunner.run()
+                syncRequester.runNow()
                 safeDispatch(Message.OverviewLoaded(syncOverviewLoader.load()))
             }
         }

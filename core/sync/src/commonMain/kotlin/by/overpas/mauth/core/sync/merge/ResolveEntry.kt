@@ -4,25 +4,17 @@ import by.overpas.mauth.core.db.SyncEntry
 import by.overpas.mauth.core.otp.HotpConfig
 
 internal fun resolveEntry(
-    candidates: List<SyncEntry>,
-    removedAt: Long?,
-): EntryResolution {
-    val latest = candidates.maxByOrNull { it.updatedAt }
-    return if (latest == null || (removedAt != null && removedAt > latest.updatedAt)) {
-        EntryResolution.Removed(removedAt ?: 0L)
+    local: SyncEntry,
+    remote: SyncEntry,
+): SyncEntry {
+    val isRemoteLatest = remote.updatedAt > local.updatedAt
+    val latest = if (isRemoteLatest) remote else local
+    val config = latest.info.config
+    val earlierConfig = if (isRemoteLatest) local.info.config else remote.info.config
+    return if (config is HotpConfig && earlierConfig is HotpConfig) {
+        val counter = maxOf(config.counter, earlierConfig.counter)
+        latest.copy(info = latest.info.copy(config = config.copy(counter = counter)))
     } else {
-        EntryResolution.Kept(latest.withHighestCounter(candidates))
-    }
-}
-
-private fun SyncEntry.withHighestCounter(candidates: List<SyncEntry>): SyncEntry {
-    val config = info.config
-    return if (config is HotpConfig) {
-        val counters = candidates.map { candidate ->
-            (candidate.info.config as? HotpConfig)?.counter ?: config.counter
-        }
-        copy(info = info.copy(config = config.copy(counter = counters.max())))
-    } else {
-        this
+        latest
     }
 }

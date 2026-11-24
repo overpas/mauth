@@ -3,9 +3,9 @@ package by.overpas.mauth.core.sync.run
 import by.overpas.mauth.core.db.OtpSyncDb
 import by.overpas.mauth.core.google.drive.DriveFile
 import by.overpas.mauth.core.kotlinx.result.flatMap
-import by.overpas.mauth.core.sync.backup.SyncDriveBackupRepository
+import by.overpas.mauth.core.sync.backup.DriveBackupRepository
 import by.overpas.mauth.core.sync.error.SyncError
-import by.overpas.mauth.core.sync.error.SyncFailure
+import by.overpas.mauth.core.sync.error.SyncException
 import by.overpas.mauth.core.sync.merge.MergeResult
 import by.overpas.mauth.core.sync.status.SyncStatusStore
 import dev.zacsweers.metro.Inject
@@ -13,37 +13,37 @@ import dev.zacsweers.metro.Inject
 @Inject
 internal class SyncAttempt(
     private val otpSyncDb: OtpSyncDb,
-    private val driveBackupRepository: SyncDriveBackupRepository,
-    private val syncScenarioPlanner: SyncScenarioPlanner,
+    private val driveBackupRepository: DriveBackupRepository,
+    private val syncPlanner: SyncPlanner,
     private val syncStatusStore: SyncStatusStore,
 ) {
 
     suspend fun perform(): Result<AttemptOutcome> =
         driveBackupRepository.find().flatMap { backup ->
-            val scenario = syncScenarioPlanner.plan(
+            val plan = syncPlanner.plan(
                 local = otpSyncDb.snapshot(),
                 backup = backup,
                 hasSynced = syncStatusStore.read().lastSync != null,
             )
-            when (scenario) {
-                SyncScenario.BackupDeleted -> {
-                    Result.failure(SyncFailure(SyncError.BackupDeleted))
+            when (plan) {
+                SyncPlan.BackupDeleted -> {
+                    Result.failure(SyncException(SyncError.BackupDeleted))
                 }
 
-                is SyncScenario.FirstUpload -> {
-                    upload(file = null, result = scenario.result)
+                is SyncPlan.FirstUpload -> {
+                    upload(file = null, result = plan.result)
                 }
 
-                is SyncScenario.DeviceUpdate -> {
+                is SyncPlan.DeviceUpdate -> {
                     val isApplied = otpSyncDb.apply(
-                        base = scenario.result.base,
-                        changes = scenario.result.changes,
+                        base = plan.result.base,
+                        changes = plan.result.changes,
                     )
                     Result.success(isApplied)
                 }
 
-                is SyncScenario.Upload -> {
-                    upload(file = scenario.file, result = scenario.result)
+                is SyncPlan.Upload -> {
+                    upload(file = plan.file, result = plan.result)
                 }
             }
         }.map { isApplied ->

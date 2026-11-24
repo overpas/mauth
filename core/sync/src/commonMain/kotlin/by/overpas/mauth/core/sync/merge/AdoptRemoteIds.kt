@@ -24,7 +24,6 @@ internal fun adoptRemoteIds(
     }
     return IdAdoption(
         entries = entries,
-        adoptedIds = adopted.values.toSet(),
         renames = adopted,
     )
 }

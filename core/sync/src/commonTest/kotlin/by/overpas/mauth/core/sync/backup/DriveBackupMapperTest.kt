@@ -48,7 +48,7 @@ internal class DriveBackupMapperTest {
             updatedAt = 12L,
         )
 
-        val actual = sut.map(entry)
+        val actual = sut.mapToRemote(entry)
 
         assertEquals(expected, actual)
     }
@@ -79,7 +79,7 @@ internal class DriveBackupMapperTest {
             updatedAt = 12L,
         )
 
-        val actual = sut.map(account).getOrNull()
+        val actual = sut.mapToLocal(account).getOrNull()
 
         assertEquals(expected, actual)
     }
@@ -96,7 +96,7 @@ internal class DriveBackupMapperTest {
         )
         val expected = SyncError.NewerVersion
 
-        val actual = sut.map(account).exceptionOrNull()?.toSyncError()
+        val actual = sut.mapToLocal(account).exceptionOrNull()?.toSyncError()
 
         assertEquals(expected, actual)
     }
@@ -113,7 +113,7 @@ internal class DriveBackupMapperTest {
         )
         val expected = SyncError.NewerVersion
 
-        val actual = sut.map(account).exceptionOrNull()?.toSyncError()
+        val actual = sut.mapToLocal(account).exceptionOrNull()?.toSyncError()
 
         assertEquals(expected, actual)
     }
@@ -130,7 +130,7 @@ internal class DriveBackupMapperTest {
         )
         val expected = SyncError.Unknown
 
-        val actual = sut.map(account).exceptionOrNull()?.toSyncError()
+        val actual = sut.mapToLocal(account).exceptionOrNull()?.toSyncError()
 
         assertEquals(expected, actual)
     }
@@ -147,7 +147,7 @@ internal class DriveBackupMapperTest {
         )
         val expected = SyncError.Unknown
 
-        val actual = sut.map(account).exceptionOrNull()?.toSyncError()
+        val actual = sut.mapToLocal(account).exceptionOrNull()?.toSyncError()
 
         assertEquals(expected, actual)
     }
@@ -164,7 +164,7 @@ internal class DriveBackupMapperTest {
         )
         val expected = SyncError.Unknown
 
-        val actual = sut.map(account).exceptionOrNull()?.toSyncError()
+        val actual = sut.mapToLocal(account).exceptionOrNull()?.toSyncError()
 
         assertEquals(expected, actual)
     }
@@ -181,7 +181,7 @@ internal class DriveBackupMapperTest {
         )
         val expected = SyncError.Unknown
 
-        val actual = sut.map(account).exceptionOrNull()?.toSyncError()
+        val actual = sut.mapToLocal(account).exceptionOrNull()?.toSyncError()
 
         assertEquals(expected, actual)
     }
@@ -199,7 +199,7 @@ internal class DriveBackupMapperTest {
         )
         val expected = SyncError.Unknown
 
-        val actual = sut.map(account).exceptionOrNull()?.toSyncError()
+        val actual = sut.mapToLocal(account).exceptionOrNull()?.toSyncError()
 
         assertEquals(expected, actual)
     }

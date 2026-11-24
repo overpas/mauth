@@ -16,7 +16,7 @@ import by.overpas.mauth.core.sync.backup.DriveBackupMapper
 import by.overpas.mauth.core.sync.backup.FakeDriveApi
 import by.overpas.mauth.core.sync.backup.TestJsonCodec
 import by.overpas.mauth.core.sync.error.SyncError
-import by.overpas.mauth.core.sync.merge.SyncMerge
+import by.overpas.mauth.core.sync.merge.SnapshotMerger
 import by.overpas.mauth.core.sync.status.SyncStatus
 import by.overpas.mauth.core.sync.status.settingsSyncStatusStore
 import kotlinx.coroutines.CompletableDeferred
@@ -30,7 +30,7 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
-internal class SyncRunTest {
+internal class SyncWorkTest {
 
     private val now = Instant.fromEpochSeconds(2_000L)
     private val before = Instant.fromEpochSeconds(1_000L)
@@ -69,7 +69,7 @@ internal class SyncRunTest {
                 versions = listOf(Result.success(file)),
             )
             val status = settingsSyncStatusStore()
-            val sut = SyncRun(
+            val sut = SyncWork(
                 syncAttempt = SyncAttempt(
                     otpSyncDb = FakeOtpSyncDb(snapshot),
                     driveBackupRepository = DefaultDriveBackupRepository(
@@ -79,10 +79,10 @@ internal class SyncRunTest {
                             driveBackupMapper = DriveBackupMapper(),
                         ),
                     ),
-                    syncScenarioPlanner = SyncScenarioPlanner(SyncMerge()),
+                    syncPlanner = SyncPlanner(SnapshotMerger()),
                     syncStatusStore = status,
                 ),
-                syncFailureHandler = SyncFailureHandler(
+                syncFailureRecorder = SyncFailureRecorder(
                     syncStatusStore = status,
                     syncSwitch = FakeSyncSwitch(isTurnedOn = true),
                 ),
@@ -113,7 +113,7 @@ internal class SyncRunTest {
             )
             val status = settingsSyncStatusStore()
             val syncSwitch = FakeSyncSwitch(isTurnedOn = true)
-            val sut = SyncRun(
+            val sut = SyncWork(
                 syncAttempt = SyncAttempt(
                     otpSyncDb = object : OtpSyncDb {
                         override suspend fun snapshot(): SyncSnapshot {
@@ -134,10 +134,10 @@ internal class SyncRunTest {
                             driveBackupMapper = DriveBackupMapper(),
                         ),
                     ),
-                    syncScenarioPlanner = SyncScenarioPlanner(SyncMerge()),
+                    syncPlanner = SyncPlanner(SnapshotMerger()),
                     syncStatusStore = status,
                 ),
-                syncFailureHandler = SyncFailureHandler(
+                syncFailureRecorder = SyncFailureRecorder(
                     syncStatusStore = status,
                     syncSwitch = syncSwitch,
                 ),
@@ -164,7 +164,7 @@ internal class SyncRunTest {
                 versions = listOf(Result.success(file)),
             )
             val status = settingsSyncStatusStore()
-            val sut = SyncRun(
+            val sut = SyncWork(
                 syncAttempt = SyncAttempt(
                     otpSyncDb = FakeOtpSyncDb(SyncSnapshot(emptyList(), emptyList())),
                     driveBackupRepository = DefaultDriveBackupRepository(
@@ -174,10 +174,10 @@ internal class SyncRunTest {
                             driveBackupMapper = DriveBackupMapper(),
                         ),
                     ),
-                    syncScenarioPlanner = SyncScenarioPlanner(SyncMerge()),
+                    syncPlanner = SyncPlanner(SnapshotMerger()),
                     syncStatusStore = status,
                 ),
-                syncFailureHandler = SyncFailureHandler(
+                syncFailureRecorder = SyncFailureRecorder(
                     syncStatusStore = status,
                     syncSwitch = FakeSyncSwitch(isTurnedOn = true),
                 ),
@@ -200,7 +200,7 @@ internal class SyncRunTest {
             status.recordSuccess(before)
             val syncSwitch = FakeSyncSwitch(isTurnedOn = true)
             val otpSyncDb = FakeOtpSyncDb(snapshot)
-            val sut = SyncRun(
+            val sut = SyncWork(
                 syncAttempt = SyncAttempt(
                     otpSyncDb = otpSyncDb,
                     driveBackupRepository = DefaultDriveBackupRepository(
@@ -210,10 +210,10 @@ internal class SyncRunTest {
                             driveBackupMapper = DriveBackupMapper(),
                         ),
                     ),
-                    syncScenarioPlanner = SyncScenarioPlanner(SyncMerge()),
+                    syncPlanner = SyncPlanner(SnapshotMerger()),
                     syncStatusStore = status,
                 ),
-                syncFailureHandler = SyncFailureHandler(
+                syncFailureRecorder = SyncFailureRecorder(
                     syncStatusStore = status,
                     syncSwitch = syncSwitch,
                 ),
@@ -238,7 +238,7 @@ internal class SyncRunTest {
                 finds = listOf(Result.success(listOf(file))),
                 downloads = listOf(Result.success("""{"formatVersion":2,"accounts":[]}""")),
             )
-            val sut = SyncRun(
+            val sut = SyncWork(
                 syncAttempt = SyncAttempt(
                     otpSyncDb = otpSyncDb,
                     driveBackupRepository = DefaultDriveBackupRepository(
@@ -248,10 +248,10 @@ internal class SyncRunTest {
                             driveBackupMapper = DriveBackupMapper(),
                         ),
                     ),
-                    syncScenarioPlanner = SyncScenarioPlanner(SyncMerge()),
+                    syncPlanner = SyncPlanner(SnapshotMerger()),
                     syncStatusStore = status,
                 ),
-                syncFailureHandler = SyncFailureHandler(
+                syncFailureRecorder = SyncFailureRecorder(
                     syncStatusStore = status,
                     syncSwitch = FakeSyncSwitch(isTurnedOn = true),
                 ),
@@ -276,7 +276,7 @@ internal class SyncRunTest {
         runTest {
             val status = settingsSyncStatusStore()
             status.recordSuccess(before)
-            val sut = SyncRun(
+            val sut = SyncWork(
                 syncAttempt = SyncAttempt(
                     otpSyncDb = FakeOtpSyncDb(snapshot),
                     driveBackupRepository = DefaultDriveBackupRepository(
@@ -286,10 +286,10 @@ internal class SyncRunTest {
                             driveBackupMapper = DriveBackupMapper(),
                         ),
                     ),
-                    syncScenarioPlanner = SyncScenarioPlanner(SyncMerge()),
+                    syncPlanner = SyncPlanner(SnapshotMerger()),
                     syncStatusStore = status,
                 ),
-                syncFailureHandler = SyncFailureHandler(
+                syncFailureRecorder = SyncFailureRecorder(
                     syncStatusStore = status,
                     syncSwitch = FakeSyncSwitch(isTurnedOn = true),
                 ),
@@ -309,7 +309,7 @@ internal class SyncRunTest {
     fun `no access stores the access error`() =
         runTest {
             val status = settingsSyncStatusStore()
-            val sut = SyncRun(
+            val sut = SyncWork(
                 syncAttempt = SyncAttempt(
                     otpSyncDb = FakeOtpSyncDb(snapshot),
                     driveBackupRepository = DefaultDriveBackupRepository(
@@ -319,10 +319,10 @@ internal class SyncRunTest {
                             driveBackupMapper = DriveBackupMapper(),
                         ),
                     ),
-                    syncScenarioPlanner = SyncScenarioPlanner(SyncMerge()),
+                    syncPlanner = SyncPlanner(SnapshotMerger()),
                     syncStatusStore = status,
                 ),
-                syncFailureHandler = SyncFailureHandler(
+                syncFailureRecorder = SyncFailureRecorder(
                     syncStatusStore = status,
                     syncSwitch = FakeSyncSwitch(isTurnedOn = true),
                 ),
@@ -347,7 +347,7 @@ internal class SyncRunTest {
                 downloads = listOf(Result.success(emptyBackup)),
                 saves = listOf(Result.failure(storageFull)),
             )
-            val sut = SyncRun(
+            val sut = SyncWork(
                 syncAttempt = SyncAttempt(
                     otpSyncDb = FakeOtpSyncDb(snapshot),
                     driveBackupRepository = DefaultDriveBackupRepository(
@@ -357,10 +357,10 @@ internal class SyncRunTest {
                             driveBackupMapper = DriveBackupMapper(),
                         ),
                     ),
-                    syncScenarioPlanner = SyncScenarioPlanner(SyncMerge()),
+                    syncPlanner = SyncPlanner(SnapshotMerger()),
                     syncStatusStore = status,
                 ),
-                syncFailureHandler = SyncFailureHandler(
+                syncFailureRecorder = SyncFailureRecorder(
                     syncStatusStore = status,
                     syncSwitch = FakeSyncSwitch(isTurnedOn = true),
                 ),
@@ -386,7 +386,7 @@ internal class SyncRunTest {
                 downloads = listOf(Result.success(remoteBackup)),
                 saves = listOf(Result.failure(noConnection)),
             )
-            val sut = SyncRun(
+            val sut = SyncWork(
                 syncAttempt = SyncAttempt(
                     otpSyncDb = otpSyncDb,
                     driveBackupRepository = DefaultDriveBackupRepository(
@@ -396,10 +396,10 @@ internal class SyncRunTest {
                             driveBackupMapper = DriveBackupMapper(),
                         ),
                     ),
-                    syncScenarioPlanner = SyncScenarioPlanner(SyncMerge()),
+                    syncPlanner = SyncPlanner(SnapshotMerger()),
                     syncStatusStore = status,
                 ),
-                syncFailureHandler = SyncFailureHandler(
+                syncFailureRecorder = SyncFailureRecorder(
                     syncStatusStore = status,
                     syncSwitch = FakeSyncSwitch(isTurnedOn = true),
                 ),
@@ -426,7 +426,7 @@ internal class SyncRunTest {
                 saves = listOf(Result.success(saved)),
                 versions = listOf(Result.success(saved)),
             )
-            val sut = SyncRun(
+            val sut = SyncWork(
                 syncAttempt = SyncAttempt(
                     otpSyncDb = otpSyncDb,
                     driveBackupRepository = DefaultDriveBackupRepository(
@@ -436,10 +436,10 @@ internal class SyncRunTest {
                             driveBackupMapper = DriveBackupMapper(),
                         ),
                     ),
-                    syncScenarioPlanner = SyncScenarioPlanner(SyncMerge()),
+                    syncPlanner = SyncPlanner(SnapshotMerger()),
                     syncStatusStore = status,
                 ),
-                syncFailureHandler = SyncFailureHandler(
+                syncFailureRecorder = SyncFailureRecorder(
                     syncStatusStore = status,
                     syncSwitch = FakeSyncSwitch(isTurnedOn = true),
                 ),
@@ -467,7 +467,7 @@ internal class SyncRunTest {
                 finds = listOf(Result.success(listOf(file))),
                 downloads = listOf(Result.success(emptyBackup)),
             )
-            val sut = SyncRun(
+            val sut = SyncWork(
                 syncAttempt = SyncAttempt(
                     otpSyncDb = otpSyncDb,
                     driveBackupRepository = DefaultDriveBackupRepository(
@@ -477,10 +477,10 @@ internal class SyncRunTest {
                             driveBackupMapper = DriveBackupMapper(),
                         ),
                     ),
-                    syncScenarioPlanner = SyncScenarioPlanner(SyncMerge()),
+                    syncPlanner = SyncPlanner(SnapshotMerger()),
                     syncStatusStore = status,
                 ),
-                syncFailureHandler = SyncFailureHandler(
+                syncFailureRecorder = SyncFailureRecorder(
                     syncStatusStore = status,
                     syncSwitch = FakeSyncSwitch(isTurnedOn = true),
                 ),
@@ -507,7 +507,7 @@ internal class SyncRunTest {
                 saves = listOf(Result.success(saved), Result.success(saved)),
                 versions = listOf(Result.success(newer), Result.success(saved)),
             )
-            val sut = SyncRun(
+            val sut = SyncWork(
                 syncAttempt = SyncAttempt(
                     otpSyncDb = FakeOtpSyncDb(snapshot),
                     driveBackupRepository = DefaultDriveBackupRepository(
@@ -517,10 +517,10 @@ internal class SyncRunTest {
                             driveBackupMapper = DriveBackupMapper(),
                         ),
                     ),
-                    syncScenarioPlanner = SyncScenarioPlanner(SyncMerge()),
+                    syncPlanner = SyncPlanner(SnapshotMerger()),
                     syncStatusStore = status,
                 ),
-                syncFailureHandler = SyncFailureHandler(
+                syncFailureRecorder = SyncFailureRecorder(
                     syncStatusStore = status,
                     syncSwitch = FakeSyncSwitch(isTurnedOn = true),
                 ),
@@ -547,7 +547,7 @@ internal class SyncRunTest {
                 saves = List(3) { Result.success(saved) },
                 versions = List(3) { Result.success(newer) },
             )
-            val sut = SyncRun(
+            val sut = SyncWork(
                 syncAttempt = SyncAttempt(
                     otpSyncDb = FakeOtpSyncDb(snapshot),
                     driveBackupRepository = DefaultDriveBackupRepository(
@@ -557,10 +557,10 @@ internal class SyncRunTest {
                             driveBackupMapper = DriveBackupMapper(),
                         ),
                     ),
-                    syncScenarioPlanner = SyncScenarioPlanner(SyncMerge()),
+                    syncPlanner = SyncPlanner(SnapshotMerger()),
                     syncStatusStore = status,
                 ),
-                syncFailureHandler = SyncFailureHandler(
+                syncFailureRecorder = SyncFailureRecorder(
                     syncStatusStore = status,
                     syncSwitch = FakeSyncSwitch(isTurnedOn = true),
                 ),
@@ -581,14 +581,14 @@ internal class SyncRunTest {
         }
 
     @Test
-    fun `a local change during the sync reads the copy again`() =
+    fun `a local change during the sync reads the backup again`() =
         runTest {
             val status = settingsSyncStatusStore()
             val drive = FakeDriveApi(
                 finds = List(3) { Result.success(listOf(file)) },
                 downloads = List(3) { Result.success(remoteBackup) },
             )
-            val sut = SyncRun(
+            val sut = SyncWork(
                 syncAttempt = SyncAttempt(
                     otpSyncDb = FakeOtpSyncDb(
                         snapshot = SyncSnapshot(entries = emptyList(), removals = emptyList()),
@@ -601,10 +601,10 @@ internal class SyncRunTest {
                             driveBackupMapper = DriveBackupMapper(),
                         ),
                     ),
-                    syncScenarioPlanner = SyncScenarioPlanner(SyncMerge()),
+                    syncPlanner = SyncPlanner(SnapshotMerger()),
                     syncStatusStore = status,
                 ),
-                syncFailureHandler = SyncFailureHandler(
+                syncFailureRecorder = SyncFailureRecorder(
                     syncStatusStore = status,
                     syncSwitch = FakeSyncSwitch(isTurnedOn = true),
                 ),
@@ -625,7 +625,7 @@ internal class SyncRunTest {
         runTest {
             val status = settingsSyncStatusStore()
             val syncSwitch = FakeSyncSwitch(isTurnedOn = true)
-            val sut = SyncRun(
+            val sut = SyncWork(
                 syncAttempt = SyncAttempt(
                     otpSyncDb = FakeOtpSyncDb(snapshot),
                     driveBackupRepository = DefaultDriveBackupRepository(
@@ -635,10 +635,10 @@ internal class SyncRunTest {
                             driveBackupMapper = DriveBackupMapper(),
                         ),
                     ),
-                    syncScenarioPlanner = SyncScenarioPlanner(SyncMerge()),
+                    syncPlanner = SyncPlanner(SnapshotMerger()),
                     syncStatusStore = status,
                 ),
-                syncFailureHandler = SyncFailureHandler(
+                syncFailureRecorder = SyncFailureRecorder(
                     syncStatusStore = status,
                     syncSwitch = syncSwitch,
                 ),
@@ -657,7 +657,7 @@ internal class SyncRunTest {
         runTest {
             val status = settingsSyncStatusStore()
             val drive = FakeDriveApi()
-            val sut = SyncRun(
+            val sut = SyncWork(
                 syncAttempt = SyncAttempt(
                     otpSyncDb = FakeOtpSyncDb(snapshot),
                     driveBackupRepository = DefaultDriveBackupRepository(
@@ -667,10 +667,10 @@ internal class SyncRunTest {
                             driveBackupMapper = DriveBackupMapper(),
                         ),
                     ),
-                    syncScenarioPlanner = SyncScenarioPlanner(SyncMerge()),
+                    syncPlanner = SyncPlanner(SnapshotMerger()),
                     syncStatusStore = status,
                 ),
-                syncFailureHandler = SyncFailureHandler(
+                syncFailureRecorder = SyncFailureRecorder(
                     syncStatusStore = status,
                     syncSwitch = FakeSyncSwitch(isTurnedOn = false),
                 ),

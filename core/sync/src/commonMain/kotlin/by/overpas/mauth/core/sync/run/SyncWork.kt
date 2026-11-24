@@ -3,8 +3,9 @@ package by.overpas.mauth.core.sync.run
 import by.overpas.mauth.core.kotlinx.result.flatMap
 import by.overpas.mauth.core.sync.activation.SyncSwitch
 import by.overpas.mauth.core.sync.error.SyncError
-import by.overpas.mauth.core.sync.error.SyncFailure
+import by.overpas.mauth.core.sync.error.SyncException
 import by.overpas.mauth.core.sync.status.SyncStatusStore
+import by.overpas.mauth.core.sync.work.SYNC_WORK_ID
 import by.overpas.mauth.core.work.BackgroundWork
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
@@ -15,13 +16,11 @@ import kotlin.time.Instant
 
 private const val MAX_ATTEMPTS = 3
 
-internal const val SYNC_WORK_ID = "by.overpas.mauth.sync"
-
 @Inject
 @SingleIn(AppScope::class)
-internal class SyncRun(
+internal class SyncWork(
     private val syncAttempt: SyncAttempt,
-    private val syncFailureHandler: SyncFailureHandler,
+    private val syncFailureRecorder: SyncFailureRecorder,
     private val syncStatusStore: SyncStatusStore,
     private val syncSwitch: SyncSwitch,
     private val currentTime: () -> Instant,
@@ -37,10 +36,10 @@ internal class SyncRun(
     override suspend fun run(): Result<Unit> =
         mutex.withLock {
             if (syncSwitch.isOn()) {
-                attempts(MAX_ATTEMPTS).also { result ->
+                runUntilSynced(MAX_ATTEMPTS).also { result ->
                     result.fold(
                         onSuccess = { syncStatusStore.recordSuccess(currentTime()) },
-                        onFailure = { failure -> syncFailureHandler.handle(failure) },
+                        onFailure = { failure -> syncFailureRecorder.record(failure) },
                     )
                 }
             } else {
@@ -48,12 +47,12 @@ internal class SyncRun(
             }
         }
 
-    private suspend fun attempts(attemptsLeft: Int): Result<Unit> =
+    private suspend fun runUntilSynced(attemptsLeft: Int): Result<Unit> =
         syncAttempt.perform().flatMap { outcome ->
             when (outcome) {
                 AttemptOutcome.Synced -> Result.success(Unit)
-                AttemptOutcome.Conflict if attemptsLeft > 1 -> attempts(attemptsLeft - 1)
-                AttemptOutcome.Conflict -> Result.failure(SyncFailure(SyncError.Conflict))
+                AttemptOutcome.Conflict if attemptsLeft > 1 -> runUntilSynced(attemptsLeft - 1)
+                AttemptOutcome.Conflict -> Result.failure(SyncException(SyncError.Conflict))
             }
         }
 }

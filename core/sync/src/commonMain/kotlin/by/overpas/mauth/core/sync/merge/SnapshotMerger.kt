@@ -4,25 +4,35 @@ import by.overpas.mauth.core.db.SyncSnapshot
 import dev.zacsweers.metro.Inject
 
 @Inject
-internal class SyncMerge {
+internal class SnapshotMerger {
+
+    fun firstMerge(
+        local: SyncSnapshot,
+        remote: SyncSnapshot,
+    ): MergeResult =
+        merge(
+            local = local,
+            remote = remote,
+            adoption = adoptRemoteIds(local = local.entries, remote = remote.entries),
+        )
 
     fun merge(
         local: SyncSnapshot,
         remote: SyncSnapshot,
-        adoptsIds: Boolean,
+    ): MergeResult =
+        merge(
+            local = local,
+            remote = remote,
+            adoption = IdAdoption(entries = local.entries, renames = emptyMap()),
+        )
+
+    private fun merge(
+        local: SyncSnapshot,
+        remote: SyncSnapshot,
+        adoption: IdAdoption,
     ): MergeResult {
-        val adoption = if (adoptsIds) {
-            adoptRemoteIds(local.entries, remote.entries)
-        } else {
-            IdAdoption(
-                entries = local.entries,
-                adoptedIds = emptySet(),
-                renames = emptyMap(),
-            )
-        }
-        val localById = adoption.entries.associateBy { it.info.id }
         val merged = mergeEntries(
-            local = localById,
+            local = adoption.entries.associateBy { it.info.id },
             remote = remote.entries.associateBy { it.info.id },
             removedAt = (local.removals + remote.removals)
                 .groupBy({ it.id }, { it.removedAt })
@@ -32,9 +42,9 @@ internal class SyncMerge {
             base = local,
             merged = merged,
             changes = diffChanges(
-                local = SyncSnapshot(entries = adoption.entries, removals = local.removals),
+                adoptedLocal = local.copy(entries = adoption.entries),
                 merged = merged,
-                adoption = adoption,
+                renames = adoption.renames,
             ),
             isUploadNeeded = merged.entries.map { it.withoutUsage() }.toSet() !=
                 remote.entries.map { it.withoutUsage() }.toSet() ||
