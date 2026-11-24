@@ -20,15 +20,21 @@ configs with a child builder in the app shell.
 - `:core:work`: the background work (id, enabled check, run), a scheduler that starts with the
   Essenty `Lifecycle` and schedules or cancels a periodic work by id, and one scheduler per
   platform. Depends only on `:core:arch`, for the dispatcher qualifiers.
-- `:core:google`: sign-in per platform (ADR 0028), the account store (e-mail), token storage, and a
-  Drive API for the app data folder: find, download, upload (create or update), delete, and read
-  the file version. Errors map to: no connection (only a connection failure or a timeout), no
+- `:core:google`: sign-in per platform (ADR 0028), the session of a signed-in account, the account
+  store (e-mail), token storage, and a Drive API for the app data folder: find, download, upload
+  (create or update), delete, and read the state of a file. A sign-in starts with a step: the
+  platform needs the consent of the user on the screen, or the account is signed in. A token and an
+  account have their own types. The sign-in gives the account of a consent token. The end of a
+  session takes the account that it ends. Errors map to: no connection (only a connection failure or a timeout), no
   access (401, `invalid_grant`), storage full (403 `storageQuotaExceeded`), not found (404), unknown
   (all other failures, such as 5xx or an answer that is not the expected JSON).
-- `:core:sync`: the Drive backup (the `mauth-sync.json` file and a public repository that the
-  feature uses to delete it), the merge, the sync run, the sync status store (last sync time, last
-  error, "synced before"), and the background work of sync, enabled while an account is saved. The
-  switch schedules the work periodically when it turns on and cancels it when it turns off. Each of
+- `:core:storage`: the secure storage of the platform for a small secret, under a service name. The
+  database key and the refresh token use it on iOS.
+- `:core:sync`: the Drive backup (the `mauth-sync.json` file; the feature can only delete it), the
+  merge, the sync run, the sync status store (last sync time, last error, "synced before"), a
+  read-only overview of the account and the status, and the background work of sync, enabled while
+  an account is saved. The switch schedules the work periodically when it turns on and cancels it
+  when it turns off; a run that finds no backup gives the switch the error as the reason. Each of
   these parts has its own package.
 - `:feature:sync` (+ `tags`, `ui-test`): the screen, its store and the two sheets.
 
@@ -76,9 +82,10 @@ configs with a child builder in the app shell.
   lifecycle; network constraint; the daily run first runs one day after it is scheduled.
 - iOS: `BGTaskScheduler` registration and an `Info.plist` identifier; `beginBackgroundTask` for the
   background run. The app delegate starts the scheduler undispatched at launch with
-  `ApplicationLifecycle`, so the handlers are registered before launch ends.
+  `ApplicationLifecycle`, in a scope that it owns and passes in, so the handlers are registered before launch ends.
 - Desktop: `main` starts the scheduler with the window lifecycle; a work that is enabled at start
   runs once.
+- The settings of the desktop app are in the app data folder, beside the database.
 
 ### UI and navigation
 
@@ -86,13 +93,15 @@ configs with a child builder in the app shell.
   `openGoogleDriveSync()`.
 - Root: config `GoogleDriveSync` with a child builder; back pops.
 - `:feature:sync` store: intents for the switch, the two sheets, "Sign in again" and back; state
-  read from the account store and the sync status store when the screen resumes and after each
-  action, with no polling: the relative time of the last sync is made at that read. Turning on
-  signs in, stores the account, shows the switch on, then asks the work scheduler to run the
-  first sync now, waits for it and reads the state again. Turning off clears the account and, for "Delete", deletes the backup first through the
-  repository of the Drive backup. A failed deletion turns nothing off; the store keeps it as a state
-  of the delete sheet until the next try or until the sheet closes. Only the store and its
-  handlers use the store types; other classes of the feature give domain values.
+  read from the sync overview when the screen resumes and after each action, with no polling: the
+  time of the last sync is compared with the current time at that read, and the UI makes its text
+  from string resources. Turning on signs in, stores the account, shows the switch on, then asks the
+  work scheduler to run the first sync now, waits for it and reads the state again. Turning off
+  clears the account and, for "Delete", deletes the backup first. A failed deletion turns nothing
+  off; the store keeps it as a state of the step that confirms the deletion, until the next try or
+  until the step closes. The store and the UI state name the steps of the turn-off decision; the UI
+  shows a sheet for each step. Only the store and its handlers use the store types; other classes of
+  the feature give domain values.
 
 ### Libraries
 
