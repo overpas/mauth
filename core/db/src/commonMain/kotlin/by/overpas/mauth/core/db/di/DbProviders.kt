@@ -8,10 +8,10 @@ import by.overpas.mauth.core.db.IdGenerator
 import by.overpas.mauth.core.db.OtpDb
 import by.overpas.mauth.core.db.OtpEntriesDatabase
 import by.overpas.mauth.core.db.OtpEntryMapper
-import by.overpas.mauth.core.db.OtpSyncDb
 import by.overpas.mauth.core.db.SqliteOtpDb
-import by.overpas.mauth.core.db.SqliteOtpSyncDb
 import by.overpas.mauth.core.db.UuidIdGenerator
+import by.overpas.mauth.core.db.sync.OtpSyncDb
+import by.overpas.mauth.core.db.sync.SqliteOtpSyncDb
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Binds

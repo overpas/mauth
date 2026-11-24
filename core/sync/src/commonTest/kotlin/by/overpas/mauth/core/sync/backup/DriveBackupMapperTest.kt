@@ -1,6 +1,6 @@
 package by.overpas.mauth.core.sync.backup
 
-import by.overpas.mauth.core.db.SyncEntry
+import by.overpas.mauth.core.db.sync.SyncEntry
 import by.overpas.mauth.core.otp.HashingAlgorithm
 import by.overpas.mauth.core.otp.HotpConfig
 import by.overpas.mauth.core.otp.OtpInfo

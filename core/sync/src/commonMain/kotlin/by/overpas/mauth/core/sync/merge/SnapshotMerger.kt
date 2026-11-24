@@ -1,6 +1,6 @@
 package by.overpas.mauth.core.sync.merge
 
-import by.overpas.mauth.core.db.SyncSnapshot
+import by.overpas.mauth.core.db.sync.SyncSnapshot
 import dev.zacsweers.metro.Inject
 
 @Inject

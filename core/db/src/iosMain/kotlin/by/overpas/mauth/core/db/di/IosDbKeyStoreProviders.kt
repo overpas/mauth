@@ -1,6 +1,6 @@
 package by.overpas.mauth.core.db.di
 
-import by.overpas.mauth.core.db.DbKeySettingsFactory
+import by.overpas.mauth.core.db.key.DbKeySettingsFactory
 import com.russhwolf.settings.ExperimentalSettingsApi
 import com.russhwolf.settings.coroutines.SuspendSettings
 import dev.zacsweers.metro.AppScope

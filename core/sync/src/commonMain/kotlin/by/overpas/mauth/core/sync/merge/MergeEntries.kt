@@ -1,8 +1,8 @@
 package by.overpas.mauth.core.sync.merge
 
-import by.overpas.mauth.core.db.SyncEntry
-import by.overpas.mauth.core.db.SyncRemoval
-import by.overpas.mauth.core.db.SyncSnapshot
+import by.overpas.mauth.core.db.sync.SyncEntry
+import by.overpas.mauth.core.db.sync.SyncRemoval
+import by.overpas.mauth.core.db.sync.SyncSnapshot
 
 internal fun mergeEntries(
     local: Map<String, SyncEntry>,

@@ -1,4 +1,4 @@
-package by.overpas.mauth.core.db
+package by.overpas.mauth.core.db.key
 
 import kotlin.jvm.JvmInline
 

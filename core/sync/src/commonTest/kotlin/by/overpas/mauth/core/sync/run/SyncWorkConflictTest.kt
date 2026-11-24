@@ -1,8 +1,8 @@
 package by.overpas.mauth.core.sync.run
 
-import by.overpas.mauth.core.db.SyncChanges
-import by.overpas.mauth.core.db.SyncEntry
-import by.overpas.mauth.core.db.SyncSnapshot
+import by.overpas.mauth.core.db.sync.SyncChanges
+import by.overpas.mauth.core.db.sync.SyncEntry
+import by.overpas.mauth.core.db.sync.SyncSnapshot
 import by.overpas.mauth.core.google.drive.DriveFile
 import by.overpas.mauth.core.otp.HashingAlgorithm
 import by.overpas.mauth.core.otp.OtpInfo

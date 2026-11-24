@@ -1,7 +1,7 @@
 package by.overpas.mauth.core.sync.backup
 
-import by.overpas.mauth.core.db.SyncEntry
-import by.overpas.mauth.core.db.SyncSnapshot
+import by.overpas.mauth.core.db.sync.SyncEntry
+import by.overpas.mauth.core.db.sync.SyncSnapshot
 import by.overpas.mauth.core.kotlinx.result.flatMap
 import by.overpas.mauth.core.serialization.JsonCodec
 import by.overpas.mauth.core.serialization.decode

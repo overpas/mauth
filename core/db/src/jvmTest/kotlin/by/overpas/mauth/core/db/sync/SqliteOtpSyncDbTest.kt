@@ -1,6 +1,10 @@
-package by.overpas.mauth.core.db
+package by.overpas.mauth.core.db.sync
 
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
+import by.overpas.mauth.core.db.OtpEntriesDatabase
+import by.overpas.mauth.core.db.OtpEntriesQueries
+import by.overpas.mauth.core.db.OtpEntryMapper
+import by.overpas.mauth.core.db.SqliteOtpDb
 import by.overpas.mauth.core.otp.HashingAlgorithm
 import by.overpas.mauth.core.otp.HotpConfig
 import by.overpas.mauth.core.otp.OtpInfo

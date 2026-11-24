@@ -1,6 +1,6 @@
 package by.overpas.mauth.core.sync.backup
 
-import by.overpas.mauth.core.db.SyncSnapshot
+import by.overpas.mauth.core.db.sync.SyncSnapshot
 import by.overpas.mauth.core.google.drive.DriveApi
 import by.overpas.mauth.core.google.drive.DriveFile
 import by.overpas.mauth.core.google.error.GoogleException

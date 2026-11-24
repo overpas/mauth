@@ -1,6 +1,6 @@
 package by.overpas.mauth.core.sync.merge
 
-import by.overpas.mauth.core.db.SyncEntry
+import by.overpas.mauth.core.db.sync.SyncEntry
 import by.overpas.mauth.core.otp.HotpConfig
 
 internal fun resolveEntry(

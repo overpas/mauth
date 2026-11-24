@@ -1,6 +1,6 @@
 package by.overpas.mauth.core.sync.run
 
-import by.overpas.mauth.core.db.SyncSnapshot
+import by.overpas.mauth.core.db.sync.SyncSnapshot
 import by.overpas.mauth.core.sync.backup.DriveBackup
 import by.overpas.mauth.core.sync.merge.SnapshotMerger
 import dev.zacsweers.metro.Inject

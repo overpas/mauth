@@ -1,7 +1,7 @@
 package by.overpas.mauth.core.sync.merge
 
-import by.overpas.mauth.core.db.SyncChanges
-import by.overpas.mauth.core.db.SyncSnapshot
+import by.overpas.mauth.core.db.sync.SyncChanges
+import by.overpas.mauth.core.db.sync.SyncSnapshot
 
 internal fun diffChanges(
     adoptedLocal: SyncSnapshot,

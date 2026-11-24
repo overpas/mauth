@@ -1,8 +1,8 @@
 package by.overpas.mauth.core.sync.run
 
-import by.overpas.mauth.core.db.OtpSyncDb
-import by.overpas.mauth.core.db.SyncChanges
-import by.overpas.mauth.core.db.SyncSnapshot
+import by.overpas.mauth.core.db.sync.OtpSyncDb
+import by.overpas.mauth.core.db.sync.SyncChanges
+import by.overpas.mauth.core.db.sync.SyncSnapshot
 
 internal class FakeOtpSyncDb(
     private val snapshot: SyncSnapshot,

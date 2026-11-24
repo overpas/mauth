@@ -1,10 +1,11 @@
-package by.overpas.mauth.core.db
+package by.overpas.mauth.core.db.driver
 
 import android.content.Context
 import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.db.SqlSchema
 import app.cash.sqldelight.driver.android.AndroidSqliteDriver
+import by.overpas.mauth.core.db.key.DbKeyStore
 import dev.zacsweers.metro.Inject
 import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 
