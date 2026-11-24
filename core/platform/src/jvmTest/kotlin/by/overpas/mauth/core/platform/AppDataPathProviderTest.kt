@@ -1,4 +1,4 @@
-package by.overpas.mauth.core.db
+package by.overpas.mauth.core.platform
 
 import java.util.Properties
 import kotlin.test.Test

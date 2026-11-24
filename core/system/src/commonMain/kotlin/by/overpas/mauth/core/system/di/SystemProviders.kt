@@ -1,4 +1,4 @@
-package by.overpas.mauth.core.kotlinx.di
+package by.overpas.mauth.core.system.di
 
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
@@ -9,7 +9,7 @@ import kotlin.time.Instant
 
 @BindingContainer
 @ContributesTo(AppScope::class)
-object KotlinxProviders {
+object SystemProviders {
 
     @Provides
     fun currentTimeInstant(): Instant =

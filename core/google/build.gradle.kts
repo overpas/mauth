@@ -32,6 +32,9 @@ kotlin {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
         }
+        iosMain.dependencies {
+            implementation(projects.core.storage)
+        }
         jvmMain.dependencies {
             implementation(libs.java.keyring)
         }
@@ -46,6 +49,8 @@ kotlin {
             )
 
             dependencies {
+                implementation(projects.core.system)
+
                 implementation(libs.cryptography.core)
                 implementation(libs.cryptography.provider.optimal)
             }

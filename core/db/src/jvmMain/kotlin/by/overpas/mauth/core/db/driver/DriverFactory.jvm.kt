@@ -4,7 +4,7 @@ import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.db.SqlSchema
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
-import by.overpas.mauth.core.db.AppDataPathProvider
+import by.overpas.mauth.core.platform.AppDataPathProvider
 import dev.zacsweers.metro.Inject
 import java.io.File
 import java.io.File.separator

@@ -22,5 +22,4 @@ node_modules/
 .claude/worktrees/
 .demos/
 desktopApp/saved_state.dat
-desktopApp/settings.properties
 iosApp/Configuration/Local.xcconfig

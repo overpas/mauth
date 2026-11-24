@@ -1,4 +1,4 @@
-package by.overpas.mauth.core.db
+package by.overpas.mauth.core.platform
 
 import dev.zacsweers.metro.Inject
 import java.util.Properties
@@ -6,7 +6,7 @@ import java.util.Properties
 private const val DATA_DIR_PROPERTY = "mauth.data.dir"
 
 @Inject
-internal class AppDataPathProvider(private val properties: Properties) : () -> String {
+class AppDataPathProvider(private val properties: Properties) : () -> String {
 
     override fun invoke(): String {
         val osName = properties.getProperty("os.name").lowercase()

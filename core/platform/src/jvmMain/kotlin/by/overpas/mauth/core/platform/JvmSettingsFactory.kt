@@ -9,10 +9,12 @@ import java.util.Properties
 private const val SETTINGS_FILE_NAME = "settings.properties"
 
 @Inject
-internal class JvmSettingsFactory(private val savedStateFile: File) {
+internal class JvmSettingsFactory(private val appDataPathProvider: AppDataPathProvider) {
 
     fun create(): Settings {
-        val file = File(savedStateFile.absoluteFile.parentFile, SETTINGS_FILE_NAME)
+        val directory = File(appDataPathProvider())
+        directory.mkdirs()
+        val file = directory.resolve(SETTINGS_FILE_NAME)
         val properties = Properties()
         if (file.exists()) {
             file.inputStream().use(properties::load)

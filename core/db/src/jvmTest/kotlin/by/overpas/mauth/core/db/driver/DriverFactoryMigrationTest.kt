@@ -1,8 +1,8 @@
 package by.overpas.mauth.core.db.driver
 
-import by.overpas.mauth.core.db.AppDataPathProvider
 import by.overpas.mauth.core.db.OtpEntriesDatabase
 import by.overpas.mauth.core.db.sync.SyncRemoval
+import by.overpas.mauth.core.platform.AppDataPathProvider
 import kotlinx.coroutines.test.runTest
 import java.io.File
 import java.sql.DriverManager

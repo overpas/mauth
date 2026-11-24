@@ -1,30 +1,17 @@
 package by.overpas.mauth.core.db.key
 
+import by.overpas.mauth.core.storage.SecureSettingsFactory
 import com.russhwolf.settings.ExperimentalSettingsApi
-import com.russhwolf.settings.ExperimentalSettingsImplementation
-import com.russhwolf.settings.KeychainSettings
 import com.russhwolf.settings.coroutines.SuspendSettings
 import com.russhwolf.settings.coroutines.toSuspendSettings
 import dev.zacsweers.metro.Inject
-import kotlinx.cinterop.ExperimentalForeignApi
-import platform.Foundation.CFBridgingRetain
-import platform.Security.kSecAttrAccessible
-import platform.Security.kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
-import platform.Security.kSecAttrService
 
-private const val KEYCHAIN_SERVICE = "by.overpas.mauth"
+private const val SERVICE_NAME = "by.overpas.mauth"
 
 @Inject
-@OptIn(
-    ExperimentalForeignApi::class,
-    ExperimentalSettingsApi::class,
-    ExperimentalSettingsImplementation::class,
-)
-internal class DbKeySettingsFactory {
+@OptIn(ExperimentalSettingsApi::class)
+internal class DbKeySettingsFactory(private val secureSettingsFactory: SecureSettingsFactory) {
 
     fun create(): SuspendSettings =
-        KeychainSettings(
-            kSecAttrService to CFBridgingRetain(KEYCHAIN_SERVICE),
-            kSecAttrAccessible to kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,
-        ).toSuspendSettings()
+        secureSettingsFactory.create(SERVICE_NAME).toSuspendSettings()
 }

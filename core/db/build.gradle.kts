@@ -20,9 +20,9 @@ kotlin {
         }
         commonMain.dependencies {
             implementation(projects.core.arch)
-            implementation(projects.core.kotlinx)
             implementation(projects.core.otp)
             implementation(projects.core.platform)
+            implementation(projects.core.system)
 
             implementation(libs.cryptography.core)
             implementation(libs.kotlinx.coroutines.core)
@@ -39,6 +39,8 @@ kotlin {
             implementation(libs.kotlinx.coroutines.test)
         }
         iosMain.dependencies {
+            implementation(projects.core.storage)
+
             implementation(libs.sqldelight.driver.native)
         }
         jvmMain.dependencies {

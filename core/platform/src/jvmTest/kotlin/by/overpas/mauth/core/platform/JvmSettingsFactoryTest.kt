@@ -1,6 +1,6 @@
 package by.overpas.mauth.core.platform
 
-import java.io.File
+import java.util.Properties
 import kotlin.io.path.createTempDirectory
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -9,12 +9,18 @@ import kotlin.test.assertEquals
 class JvmSettingsFactoryTest {
 
     private val dataDir = createTempDirectory("mauth-settings-test").toFile()
-    private val sut = JvmSettingsFactory(File(dataDir, "saved_state.dat"))
+    private val appDataPathProvider = AppDataPathProvider(
+        Properties().apply {
+            putAll(System.getProperties())
+            setProperty("mauth.data.dir", dataDir.resolve("mAuth").path)
+        },
+    )
+    private val sut = JvmSettingsFactory(appDataPathProvider)
 
     @Test
     fun `a stored value is read by a new instance`() {
         val expected = "value"
-        JvmSettingsFactory(File(dataDir, "saved_state.dat"))
+        JvmSettingsFactory(appDataPathProvider)
             .create()
             .putString("key", "value")
 

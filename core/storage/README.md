@@ -1,0 +1,8 @@
+# core:storage
+
+Holds the secure storage that the platform gives for a small secret, such as a key or a token. A
+caller asks for a storage under its own service name, so that two callers never share an entry. An
+entry can be read after the first unlock of the device and never leaves the device.
+
+It does not know what a secret is for. The key of an entry, and what to do when the entry is missing,
+belong to the caller.
