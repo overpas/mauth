@@ -38,8 +38,8 @@ import by.overpas.mauth.core.strings.sync_status_not_synced
 import by.overpas.mauth.core.strings.sync_time_date_at
 import by.overpas.mauth.core.strings.sync_time_today_at
 import by.overpas.mauth.feature.sync.LastSync
-import by.overpas.mauth.feature.sync.SyncErrorMessage
 import by.overpas.mauth.feature.sync.SyncNotice
+import by.overpas.mauth.feature.sync.SyncProblem
 import by.overpas.mauth.feature.sync.ui.GoogleDriveSyncTags
 import by.overpas.mauth.feature.sync.ui.SyncAlertLine
 import kotlinx.datetime.LocalTime
@@ -50,7 +50,7 @@ import nl.jacobras.humanreadable.HumanReadable
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-private val LAST_GOOD_SYNC_ERRORS = setOf(SyncErrorMessage.NoConnection, SyncErrorMessage.Failed)
+private val LAST_GOOD_SYNC_PROBLEMS = setOf(SyncProblem.NoConnection, SyncProblem.Failed)
 
 private val hoursAndMinutes = LocalTime.Format {
     hour()
@@ -75,8 +75,8 @@ internal fun CardStatus(
 }
 
 @Composable
-internal fun CardError(
-    error: SyncErrorMessage,
+internal fun CardProblem(
+    problem: SyncProblem,
     lastSync: LastSync?,
     onSignInAgainClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -85,15 +85,15 @@ internal fun CardError(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(Dimens.space2),
     ) {
-        SyncAlertLine(text = error.text(), tag = GoogleDriveSyncTags.ERROR)
-        if (error in LAST_GOOD_SYNC_ERRORS && lastSync != null) {
+        SyncAlertLine(text = problem.text(), tag = GoogleDriveSyncTags.ERROR)
+        if (problem in LAST_GOOD_SYNC_PROBLEMS && lastSync != null) {
             FlatbirdText(
                 text = stringResource(Res.string.sync_status_last_good_sync, lastSync.text()),
                 modifier = Modifier.testTag(GoogleDriveSyncTags.LAST_GOOD_SYNC),
                 tone = FlatbirdTone.Secondary,
             )
         }
-        if (error == SyncErrorMessage.NoAccess) {
+        if (problem == SyncProblem.NoAccess) {
             TextAction(
                 text = stringResource(Res.string.sync_sign_in_again_button),
                 onClick = onSignInAgainClick,
@@ -112,14 +112,14 @@ internal fun SyncNotice.text(): String =
     }
 
 @Composable
-private fun SyncErrorMessage.text(): String =
+private fun SyncProblem.text(): String =
     when (this) {
-        SyncErrorMessage.NoConnection -> stringResource(Res.string.sync_error_no_connection)
-        SyncErrorMessage.NoAccess -> stringResource(Res.string.sync_error_no_access)
-        SyncErrorMessage.StorageFull -> stringResource(Res.string.sync_error_storage_full)
-        SyncErrorMessage.NewerVersion -> stringResource(Res.string.sync_error_newer_version)
-        SyncErrorMessage.BackupDamaged -> stringResource(Res.string.sync_error_backup_damaged)
-        SyncErrorMessage.Failed -> stringResource(Res.string.sync_error_failed)
+        SyncProblem.NoConnection -> stringResource(Res.string.sync_error_no_connection)
+        SyncProblem.NoAccess -> stringResource(Res.string.sync_error_no_access)
+        SyncProblem.StorageFull -> stringResource(Res.string.sync_error_storage_full)
+        SyncProblem.NewerVersion -> stringResource(Res.string.sync_error_newer_version)
+        SyncProblem.BackupDamaged -> stringResource(Res.string.sync_error_backup_damaged)
+        SyncProblem.Failed -> stringResource(Res.string.sync_error_failed)
     }
 
 @Composable

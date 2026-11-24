@@ -5,7 +5,7 @@ data class GoogleDriveSyncState(
     val email: String? = null,
     val lastSync: LastSync? = null,
     val notice: SyncNotice? = null,
-    val error: SyncErrorMessage? = null,
+    val problem: SyncProblem? = null,
     val turnOffStep: TurnOffStep? = null,
     val isDeleting: Boolean = false,
     val isDeletionFailed: Boolean = false,

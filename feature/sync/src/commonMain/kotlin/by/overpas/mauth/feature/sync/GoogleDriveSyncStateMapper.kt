@@ -17,7 +17,7 @@ internal fun SyncSettingsStore.State.toGoogleDriveSyncState(): GoogleDriveSyncSt
             error == SyncError.BackupDeleted -> SyncNotice.BackupDeleted
             else -> null
         },
-        error = if (isOn) error?.toMessage() else null,
+        problem = if (isOn) error?.toProblem() else null,
         turnOffStep = turnOffStep,
         isDeleting = isDeleting,
         isDeletionFailed = isDeletionFailed,
@@ -25,14 +25,14 @@ internal fun SyncSettingsStore.State.toGoogleDriveSyncState(): GoogleDriveSyncSt
     )
 }
 
-private fun SyncError.toMessage(): SyncErrorMessage? =
+private fun SyncError.toProblem(): SyncProblem? =
     when (this) {
-        SyncError.NoConnection -> SyncErrorMessage.NoConnection
-        SyncError.NoAccess -> SyncErrorMessage.NoAccess
-        SyncError.StorageFull -> SyncErrorMessage.StorageFull
-        SyncError.NewerVersion -> SyncErrorMessage.NewerVersion
-        SyncError.BackupDamaged -> SyncErrorMessage.BackupDamaged
-        SyncError.Conflict -> SyncErrorMessage.Failed
-        SyncError.Unknown -> SyncErrorMessage.Failed
+        SyncError.NoConnection -> SyncProblem.NoConnection
+        SyncError.NoAccess -> SyncProblem.NoAccess
+        SyncError.StorageFull -> SyncProblem.StorageFull
+        SyncError.NewerVersion -> SyncProblem.NewerVersion
+        SyncError.BackupDamaged -> SyncProblem.BackupDamaged
+        SyncError.Conflict -> SyncProblem.Failed
+        SyncError.Unknown -> SyncProblem.Failed
         SyncError.BackupDeleted -> null
     }

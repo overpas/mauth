@@ -11,7 +11,7 @@ import kotlin.test.assertEquals
 class GoogleDriveSyncStateMapperTest {
 
     @Test
-    fun `no account is off with no message`() {
+    fun `no account is off with no problem`() {
         val sut = SyncSettingsStore.State()
         val expected = GoogleDriveSyncState()
 
@@ -70,92 +70,92 @@ class GoogleDriveSyncStateMapperTest {
     }
 
     @Test
-    fun `an error of a sync is the message of an account that is on`() {
+    fun `an error of a sync is the problem of an account that is on`() {
         val sut = SyncSettingsStore.State(
             account = GoogleAccount("me@example.com"),
             error = SyncError.StorageFull,
         )
-        val expected = SyncErrorMessage.StorageFull
+        val expected = SyncProblem.StorageFull
 
-        val actual = sut.toGoogleDriveSyncState().error
+        val actual = sut.toGoogleDriveSyncState().problem
 
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `a connection error is the connection message`() {
+    fun `a connection error is the connection problem`() {
         val sut = SyncSettingsStore.State(
             account = GoogleAccount("me@example.com"),
             error = SyncError.NoConnection,
         )
-        val expected = SyncErrorMessage.NoConnection
+        val expected = SyncProblem.NoConnection
 
-        val actual = sut.toGoogleDriveSyncState().error
+        val actual = sut.toGoogleDriveSyncState().problem
 
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `an access error is the access message`() {
+    fun `an access error is the access problem`() {
         val sut = SyncSettingsStore.State(
             account = GoogleAccount("me@example.com"),
             error = SyncError.NoAccess,
         )
-        val expected = SyncErrorMessage.NoAccess
+        val expected = SyncProblem.NoAccess
 
-        val actual = sut.toGoogleDriveSyncState().error
+        val actual = sut.toGoogleDriveSyncState().problem
 
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `a newer version error is the newer version message`() {
+    fun `a newer version error is the newer version problem`() {
         val sut = SyncSettingsStore.State(
             account = GoogleAccount("me@example.com"),
             error = SyncError.NewerVersion,
         )
-        val expected = SyncErrorMessage.NewerVersion
+        val expected = SyncProblem.NewerVersion
 
-        val actual = sut.toGoogleDriveSyncState().error
+        val actual = sut.toGoogleDriveSyncState().problem
 
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `a damaged backup error is the damaged backup message`() {
+    fun `a damaged backup error is the damaged backup problem`() {
         val sut = SyncSettingsStore.State(
             account = GoogleAccount("me@example.com"),
             error = SyncError.BackupDamaged,
         )
-        val expected = SyncErrorMessage.BackupDamaged
+        val expected = SyncProblem.BackupDamaged
 
-        val actual = sut.toGoogleDriveSyncState().error
+        val actual = sut.toGoogleDriveSyncState().problem
 
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `an unknown error is the failed message`() {
+    fun `an unknown error is the failed problem`() {
         val sut = SyncSettingsStore.State(
             account = GoogleAccount("me@example.com"),
             error = SyncError.Unknown,
         )
-        val expected = SyncErrorMessage.Failed
+        val expected = SyncProblem.Failed
 
-        val actual = sut.toGoogleDriveSyncState().error
+        val actual = sut.toGoogleDriveSyncState().problem
 
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `a conflict is the failed message`() {
+    fun `a conflict is the failed problem`() {
         val sut = SyncSettingsStore.State(
             account = GoogleAccount("me@example.com"),
             error = SyncError.Conflict,
         )
-        val expected = SyncErrorMessage.Failed
+        val expected = SyncProblem.Failed
 
-        val actual = sut.toGoogleDriveSyncState().error
+        val actual = sut.toGoogleDriveSyncState().problem
 
         assertEquals(expected, actual)
     }

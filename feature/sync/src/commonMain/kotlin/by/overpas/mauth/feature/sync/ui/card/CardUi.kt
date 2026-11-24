@@ -76,8 +76,8 @@ private fun CardDetails(
                 tag = GoogleDriveSyncTags.NOTICE,
             )
 
-            state.error != null -> CardError(
-                error = state.error,
+            state.problem != null -> CardProblem(
+                problem = state.problem,
                 lastSync = state.lastSync,
                 onSignInAgainClick = onSignInAgainClick,
             )

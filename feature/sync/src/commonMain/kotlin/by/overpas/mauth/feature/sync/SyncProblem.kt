@@ -1,6 +1,6 @@
 package by.overpas.mauth.feature.sync
 
-enum class SyncErrorMessage {
+enum class SyncProblem {
 
     NoConnection,
     NoAccess,
