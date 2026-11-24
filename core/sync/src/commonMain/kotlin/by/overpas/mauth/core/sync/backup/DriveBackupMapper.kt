@@ -55,7 +55,7 @@ internal class DriveBackupMapper {
             }
 
             secret == null || !isInRange -> {
-                Result.failure(SyncException(SyncError.Unknown))
+                Result.failure(SyncException(SyncError.BackupDamaged))
             }
 
             else -> {

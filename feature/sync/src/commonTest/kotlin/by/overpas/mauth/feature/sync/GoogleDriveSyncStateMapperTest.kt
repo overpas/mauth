@@ -122,6 +122,19 @@ class GoogleDriveSyncStateMapperTest {
     }
 
     @Test
+    fun `a damaged backup error is the damaged backup message`() {
+        val sut = SyncSettingsStore.State(
+            account = GoogleAccount("me@example.com"),
+            error = SyncError.BackupDamaged,
+        )
+        val expected = SyncErrorMessage.BackupDamaged
+
+        val actual = sut.toGoogleDriveSyncState().error
+
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `an unknown error is the failed message`() {
         val sut = SyncSettingsStore.State(
             account = GoogleAccount("me@example.com"),

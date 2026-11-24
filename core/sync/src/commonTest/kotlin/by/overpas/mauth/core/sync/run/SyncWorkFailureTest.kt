@@ -48,6 +48,9 @@ internal class SyncWorkFailureTest {
     private val damagedBackup =
         """{"formatVersion":1,"accounts":[{"id":"remote","secret":"!!!","type":"TOTP",""" +
             """"algorithm":"SHA1","digits":6,"updatedAt":5}],"removed":[]}"""
+    private val incompleteBackup =
+        """{"formatVersion":1,"accounts":[{"id":"remote","type":"TOTP",""" +
+            """"algorithm":"SHA1","digits":6,"updatedAt":5}],"removed":[]}"""
     private val snapshot = SyncSnapshot(entries = emptyList(), removals = emptyList())
     private val notFound = GoogleException.NotFound()
     private val unknown = GoogleException.Unknown()
@@ -125,7 +128,7 @@ internal class SyncWorkFailureTest {
         }
 
     @Test
-    fun `a backup that is not json is an unknown failure`() =
+    fun `a backup that is not json is a damaged backup`() =
         runTest {
             val status = settingsSyncStatusStore()
             val sut = SyncWork(
@@ -152,7 +155,43 @@ internal class SyncWorkFailureTest {
                 syncSwitch = FakeSyncSwitch(isTurnedOn = true),
                 currentTime = { now },
             )
-            val expected = SyncError.Unknown
+            val expected = SyncError.BackupDamaged
+
+            sut.run()
+            val actual = status.read().error
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `a backup with an account without a secret is a damaged backup`() =
+        runTest {
+            val status = settingsSyncStatusStore()
+            val sut = SyncWork(
+                syncAttempt = SyncAttempt(
+                    otpSyncDb = FakeOtpSyncDb(snapshot),
+                    driveBackupRepository = DefaultDriveBackupRepository(
+                        driveApi = FakeDriveApi(
+                            finds = listOf(Result.success(listOf(file))),
+                            downloads = listOf(Result.success(incompleteBackup)),
+                        ),
+                        driveBackupCodec = DriveBackupCodec(
+                            jsonCodec = TestJsonCodec(),
+                            driveBackupMapper = DriveBackupMapper(),
+                        ),
+                    ),
+                    syncPlanner = SyncPlanner(SnapshotMerger()),
+                    syncStatusStore = status,
+                ),
+                syncFailureRecorder = SyncFailureRecorder(
+                    syncStatusStore = status,
+                    syncSwitch = FakeSyncSwitch(isTurnedOn = true),
+                ),
+                syncStatusStore = status,
+                syncSwitch = FakeSyncSwitch(isTurnedOn = true),
+                currentTime = { now },
+            )
+            val expected = SyncError.BackupDamaged
 
             sut.run()
             val actual = status.read().error
@@ -232,7 +271,7 @@ internal class SyncWorkFailureTest {
                 syncSwitch = FakeSyncSwitch(isTurnedOn = true),
                 currentTime = { now },
             )
-            val expected = listOf(SyncStatus(lastSync = null, error = SyncError.Unknown), 0)
+            val expected = listOf(SyncStatus(lastSync = null, error = SyncError.BackupDamaged), 0)
 
             sut.run()
             val actual = listOf(status.read(), drive.updated.size + otpSyncDb.applied.size)

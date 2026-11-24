@@ -31,6 +31,7 @@ private fun SyncError.toMessage(): SyncErrorMessage? =
         SyncError.NoAccess -> SyncErrorMessage.NoAccess
         SyncError.StorageFull -> SyncErrorMessage.StorageFull
         SyncError.NewerVersion -> SyncErrorMessage.NewerVersion
+        SyncError.BackupDamaged -> SyncErrorMessage.BackupDamaged
         SyncError.Conflict -> SyncErrorMessage.Failed
         SyncError.Unknown -> SyncErrorMessage.Failed
         SyncError.BackupDeleted -> null

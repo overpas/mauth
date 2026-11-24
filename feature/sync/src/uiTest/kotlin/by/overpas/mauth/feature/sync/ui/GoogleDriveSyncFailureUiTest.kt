@@ -5,6 +5,7 @@ import by.overpas.mauth.core.google.account.GoogleAccount
 import by.overpas.mauth.core.google.error.GoogleException
 import by.overpas.mauth.core.strings.Res
 import by.overpas.mauth.core.strings.sync_delete_error
+import by.overpas.mauth.core.strings.sync_error_backup_damaged
 import by.overpas.mauth.core.strings.sync_error_failed
 import by.overpas.mauth.core.strings.sync_notice_sign_in_failed
 import by.overpas.mauth.core.strings.sync_status_last_good_sync
@@ -87,6 +88,38 @@ class GoogleDriveSyncFailureUiTest : ComposeUiTestBase() {
 
                 assertNoticeEquals(getString(Res.string.sync_notice_sign_in_failed))
                 assertSwitchIsOff()
+            }
+        }
+
+    @Test
+    fun aDamagedBackupShowsTheErrorAndCanBeDeleted() =
+        runUltronUiTest {
+            val sync = FakeSync(
+                account = account,
+                status = SyncStatus(lastSync = null, error = SyncError.BackupDamaged),
+            )
+            val driveBackupEraser = FakeDriveBackupEraser()
+            val graph = createGraphFactory<GoogleDriveSyncGraph.Factory>()
+                .create(
+                    dependencies = FakeGoogleDriveSyncAppDependencies(
+                        sync = sync,
+                        driveBackupEraser = driveBackupEraser,
+                    ),
+                    rootDependencies = FakeGoogleDriveSyncRootDependencies(),
+                )
+            val screen = GoogleDriveSyncScreenFactory(graph).create(componentContext)
+
+            with(GoogleDriveSyncPage) {
+                setContent(screen)
+
+                assertErrorEquals(getString(Res.string.sync_error_backup_damaged))
+                clickSwitch()
+                GoogleDriveSyncTurnOffPage.clickDeleteButton()
+                GoogleDriveSyncDeletePage.clickConfirmButton()
+                waitUntil { driveBackupEraser.deleteCount == 1 && sync.turnOffCount == 1 }
+
+                assertSwitchIsOff()
+                assertErrorDoesNotExist()
             }
         }
 

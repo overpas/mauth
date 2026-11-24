@@ -28,11 +28,11 @@ internal class DriveBackupCodec(
         )
 
     fun decode(text: String): Result<SyncSnapshot> =
-        jsonCodec.decode<DriveBackupHeader>(text).flatMap { header ->
+        jsonCodec.decode<DriveBackupHeader>(text).orDamaged().flatMap { header ->
             if (header.formatVersion > FORMAT_VERSION) {
                 Result.failure(SyncException(SyncError.NewerVersion))
             } else {
-                jsonCodec.decode<DriveBackupContent>(text).flatMap { content ->
+                jsonCodec.decode<DriveBackupContent>(text).orDamaged().flatMap { content ->
                     entries(content.accounts).map { entries ->
                         SyncSnapshot(
                             entries = entries,
@@ -49,4 +49,7 @@ internal class DriveBackupCodec(
                 driveBackupMapper.mapToLocal(account).map { entries + it }
             }
         }
+
+    private fun <T> Result<T>.orDamaged(): Result<T> =
+        if (isFailure) Result.failure(SyncException(SyncError.BackupDamaged)) else this
 }

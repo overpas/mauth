@@ -45,7 +45,7 @@ between all devices of the user that turn the feature on, as the 2FAS app does.
    shows, under a divider, the e-mail of the Google account and "Not synced yet".
 5. After a successful sync the row shows "Last sync: just now" (later "Last sync: 5 minutes ago",
    "Last sync: today at 14:05", "Last sync: 3 Nov at 14:05") in place of "Not synced yet". Only a
-   failed sync shows a message (criteria 14-18 and 21).
+   failed sync shows a message (criteria 14-18, 21 and 22).
 6. On the first sync, mAuth merges the accounts of the device with the accounts of the copy. Each
    account shows once; two accounts with the same secret key become one. Nothing is removed.
 7. An account added on one device shows on another device after the next sync of both devices:
@@ -85,10 +85,14 @@ between all devices of the user that turn the feature on, as the 2FAS app does.
     and the row shows "The copy in Google Drive is from a newer mAuth. Update mAuth to sync."
 19. A failed sync never removes, changes or adds an account on the device.
 20. The screens and sheets follow the light or dark appearance of the system.
-21. When a sync fails for a reason that criteria 14-18 do not name, such as a server error, an
-    answer that mAuth cannot read or changes that go on during the whole sync, the row shows "Last
+21. When a sync fails for a reason that criteria 14-18 and 22 do not name, such as a server error,
+    an answer that mAuth cannot read or changes that go on during the whole sync, the row shows "Last
     sync failed. mAuth tries again at the next sync." and, after an earlier sync, "Last
     good sync: today at 14:05".
+22. When the copy is damaged, such as a file that is not a copy of mAuth or an account with a secret
+    key that mAuth cannot read, sync stops, the device and the copy stay as they are, and the row
+    shows "The copy in Google Drive is damaged. Delete it to sync again.". The user deletes the copy
+    as in criterion 13 and turns sync on again.
 
 ## Scope
 
@@ -113,9 +117,8 @@ between all devices of the user that turn the feature on, as the 2FAS app does.
 - The user removes the access of mAuth in the Google account settings: criterion 16.
 - Another device deletes the copy during a sync: criterion 14 when mAuth finds no copy to download.
   The user deletes a copy that is already gone: the same as criterion 13.
-- The copy has a damaged account, such as one with a secret key that mAuth cannot read: sync stops,
-  the device and the copy stay as they are, and criterion 21 applies. mAuth never removes an account
-  from the copy because it cannot read it.
+- The copy has a damaged account: criterion 22. mAuth never removes an account from the copy because
+  it cannot read it.
 - The user closes the browser of the sign-in on desktop: mAuth cannot see this. After five minutes
   the sign-in ends as not allowed (criterion 3).
 - The app closes during a sync: the next sync starts again; no account is lost or doubled.
@@ -165,8 +168,8 @@ Android, iOS and desktop. Accounts sync between any of them.
 - On: the switch is on (ink track, inverse thumb); under a divider the e-mail, "Not synced yet"
   before the first sync or "Last sync: just now" in the secondary ink. No button
   starts a sync, and no state shows a sync in progress.
-- Sync failed: the e-mail, an error-colored line with an alert icon (the message of criteria 15-18
-  and 21), "Last good sync: today at 14:05" for "no connection" and for criterion 21, and the text
+- Sync failed: the e-mail, an error-colored line with an alert icon (the message of criteria 15-18,
+  21 and 22), "Last good sync: today at 14:05" for "no connection" and for criterion 21, and the text
   button "Sign in again" only for "no access".
 - Turn-off sheet: the look of "Remove <Issuer> from mAuth?": a bottom sheet over a scrim with a
   handle, the title "Turn off Google Drive sync?", the text, then a dark filled "Keep the copy in

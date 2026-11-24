@@ -293,6 +293,7 @@
     <string name="sync_error_no_access">mAuth can't reach your Google Drive. Sign in again.</string>
     <string name="sync_error_storage_full">Your Google Drive is full. Free some space to keep syncing.</string>
     <string name="sync_error_newer_version">The copy in Google Drive is from a newer mAuth. Update mAuth to sync.</string>
+    <string name="sync_error_backup_damaged">The copy in Google Drive is damaged. Delete it to sync again.</string>
     <string name="sync_error_failed">Last sync failed. mAuth tries again at the next sync.</string>
     <string name="sync_sign_in_again_button">Sign in again</string>
     <string name="sync_turn_off_title">Turn off Google Drive sync?</string>

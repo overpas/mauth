@@ -10,6 +10,7 @@ import by.overpas.mauth.core.design.ui.FlatbirdText
 import by.overpas.mauth.core.design.ui.FlatbirdTone
 import by.overpas.mauth.core.design.ui.TextAction
 import by.overpas.mauth.core.strings.Res
+import by.overpas.mauth.core.strings.sync_error_backup_damaged
 import by.overpas.mauth.core.strings.sync_error_failed
 import by.overpas.mauth.core.strings.sync_error_newer_version
 import by.overpas.mauth.core.strings.sync_error_no_access
@@ -117,6 +118,7 @@ private fun SyncErrorMessage.text(): String =
         SyncErrorMessage.NoAccess -> stringResource(Res.string.sync_error_no_access)
         SyncErrorMessage.StorageFull -> stringResource(Res.string.sync_error_storage_full)
         SyncErrorMessage.NewerVersion -> stringResource(Res.string.sync_error_newer_version)
+        SyncErrorMessage.BackupDamaged -> stringResource(Res.string.sync_error_backup_damaged)
         SyncErrorMessage.Failed -> stringResource(Res.string.sync_error_failed)
     }
 

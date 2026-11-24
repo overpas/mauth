@@ -6,5 +6,6 @@ enum class SyncErrorMessage {
     NoAccess,
     StorageFull,
     NewerVersion,
+    BackupDamaged,
     Failed,
 }

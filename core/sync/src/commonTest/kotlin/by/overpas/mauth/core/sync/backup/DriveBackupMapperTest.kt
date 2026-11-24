@@ -119,7 +119,7 @@ internal class DriveBackupMapperTest {
     }
 
     @Test
-    fun `an account with a broken secret is an unknown failure`() {
+    fun `an account with a broken secret is a damaged backup`() {
         val account = DriveBackupAccount(
             id = "id",
             secret = "!!!",
@@ -128,7 +128,7 @@ internal class DriveBackupMapperTest {
             digits = 6,
             updatedAt = 1L,
         )
-        val expected = SyncError.Unknown
+        val expected = SyncError.BackupDamaged
 
         val actual = sut.mapToLocal(account).exceptionOrNull()?.toSyncError()
 
@@ -136,7 +136,7 @@ internal class DriveBackupMapperTest {
     }
 
     @Test
-    fun `an account with an empty secret is an unknown failure`() {
+    fun `an account with an empty secret is a damaged backup`() {
         val account = DriveBackupAccount(
             id = "id",
             secret = "",
@@ -145,7 +145,7 @@ internal class DriveBackupMapperTest {
             digits = 6,
             updatedAt = 1L,
         )
-        val expected = SyncError.Unknown
+        val expected = SyncError.BackupDamaged
 
         val actual = sut.mapToLocal(account).exceptionOrNull()?.toSyncError()
 
@@ -153,7 +153,7 @@ internal class DriveBackupMapperTest {
     }
 
     @Test
-    fun `an account with no digits is an unknown failure`() {
+    fun `an account with no digits is a damaged backup`() {
         val account = DriveBackupAccount(
             id = "id",
             secret = "AAAQE",
@@ -162,7 +162,7 @@ internal class DriveBackupMapperTest {
             digits = 0,
             updatedAt = 1L,
         )
-        val expected = SyncError.Unknown
+        val expected = SyncError.BackupDamaged
 
         val actual = sut.mapToLocal(account).exceptionOrNull()?.toSyncError()
 
@@ -170,7 +170,7 @@ internal class DriveBackupMapperTest {
     }
 
     @Test
-    fun `an account with too many digits is an unknown failure`() {
+    fun `an account with too many digits is a damaged backup`() {
         val account = DriveBackupAccount(
             id = "id",
             secret = "AAAQE",
@@ -179,7 +179,7 @@ internal class DriveBackupMapperTest {
             digits = 11,
             updatedAt = 1L,
         )
-        val expected = SyncError.Unknown
+        val expected = SyncError.BackupDamaged
 
         val actual = sut.mapToLocal(account).exceptionOrNull()?.toSyncError()
 
@@ -187,7 +187,7 @@ internal class DriveBackupMapperTest {
     }
 
     @Test
-    fun `an account with no period is an unknown failure`() {
+    fun `an account with no period is a damaged backup`() {
         val account = DriveBackupAccount(
             id = "id",
             secret = "AAAQE",
@@ -197,7 +197,7 @@ internal class DriveBackupMapperTest {
             period = 0L,
             updatedAt = 1L,
         )
-        val expected = SyncError.Unknown
+        val expected = SyncError.BackupDamaged
 
         val actual = sut.mapToLocal(account).exceptionOrNull()?.toSyncError()
 

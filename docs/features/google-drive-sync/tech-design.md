@@ -61,8 +61,10 @@ configs with a child builder in the app shell.
   digits, period, counter, note, `updatedAt`), `removed` (id, `removedAt`). No usage counts.
 - A backup with a higher `formatVersion` stops the sync with "newer mAuth".
 - The backup is read as a whole or not at all, so an upload never drops an account. An unknown type
-  or algorithm stops the sync with "newer mAuth". A secret that is empty or not Base32, digits
-  outside 1-10 or a period that is not positive stops it with "unknown". Nothing is written then.
+  or algorithm stops the sync with "newer mAuth". A file that is not JSON of the format, a secret
+  that is empty or not Base32, digits outside 1-10 or a period that is not positive stops it with
+  "damaged". Nothing is written then. The deletion of the backup does not read it, so it also works
+  for a damaged backup.
 - Merge per id: the later of `updatedAt` and `removedAt` wins; for an id on both sides the counter
   is the maximum. On the first sync of a device, a local account with the same secret as a backup
   account takes the backup id.

@@ -49,6 +49,18 @@ internal class SettingsSyncStatusStoreTest {
         }
 
     @Test
+    fun `a damaged backup is kept and read again`() =
+        runTest {
+            val sut = settingsSyncStatusStore(settings)
+            val expected = SyncStatus(lastSync = null, error = SyncError.BackupDamaged)
+
+            sut.recordError(SyncError.BackupDamaged)
+            val actual = settingsSyncStatusStore(settings).read()
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
     fun `a success clears the error`() =
         runTest {
             val sut = settingsSyncStatusStore(settings)

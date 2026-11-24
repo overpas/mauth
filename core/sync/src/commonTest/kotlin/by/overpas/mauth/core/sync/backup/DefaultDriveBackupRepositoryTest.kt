@@ -2,6 +2,8 @@ package by.overpas.mauth.core.sync.backup
 
 import by.overpas.mauth.core.google.drive.DriveFile
 import by.overpas.mauth.core.google.error.GoogleException
+import by.overpas.mauth.core.sync.error.SyncError
+import by.overpas.mauth.core.sync.error.toSyncError
 import by.overpas.mauth.core.test.TestJsonCodec
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -98,6 +100,26 @@ internal class DefaultDriveBackupRepositoryTest {
             val actual = sut.delete().exceptionOrNull()
 
             assertIs<GoogleException.Unknown>(actual)
+        }
+
+    @Test
+    fun `a damaged backup can be deleted`() =
+        runTest {
+            val driveApi = FakeDriveApi(
+                finds = List(2) { Result.success(listOf(oldest)) },
+                downloads = listOf(Result.success("{not json")),
+            )
+            val sut = DefaultDriveBackupRepository(
+                driveApi = driveApi,
+                driveBackupCodec = driveBackupCodec,
+            )
+            val expected = listOf(SyncError.BackupDamaged, Result.success(Unit), listOf("oldest"))
+
+            val error = sut.find().exceptionOrNull()?.toSyncError()
+            val deletion = sut.delete()
+            val actual = listOf(error, deletion, driveApi.deleted)
+
+            assertEquals(expected, actual)
         }
 
     @Test
