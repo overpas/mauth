@@ -28,6 +28,8 @@ kotlin {
             implementation(libs.multiplatform.settings)
         }
         commonTest.dependencies {
+            implementation(projects.core.test)
+
             implementation(libs.multiplatform.settings.test)
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)

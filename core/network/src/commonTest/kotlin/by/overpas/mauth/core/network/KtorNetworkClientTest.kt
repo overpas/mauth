@@ -26,7 +26,7 @@ internal class KtorNetworkClientTest {
             MockEngine { respond(content = "hello", status = HttpStatusCode.OK) }.use { engine ->
                 HttpClient(engine) { installDefaults() }.use { client ->
                     val sut = KtorNetworkClient(client)
-                    val expected = NetworkResponse(status = 200, body = "hello")
+                    val expected = NetworkResponse("hello")
 
                     val actual = sut.send(getRequest).getOrNull()
 

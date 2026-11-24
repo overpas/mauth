@@ -1,9 +1,9 @@
 package by.overpas.mauth.core.google.account
 
 import by.overpas.mauth.core.google.FakeNetworkClient
-import by.overpas.mauth.core.google.TestJsonCodec
 import by.overpas.mauth.core.google.error.GoogleException
 import by.overpas.mauth.core.network.NetworkResponse
+import by.overpas.mauth.core.test.TestJsonCodec
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -18,7 +18,7 @@ internal class NetworkGoogleUserInfoApiTest {
     fun `email is read from the user info with the access token`() =
         runTest {
             val network = FakeNetworkClient(
-                listOf(Result.success(NetworkResponse(200, """{"email":"info@example.com"}"""))),
+                listOf(Result.success(NetworkResponse("""{"email":"info@example.com"}"""))),
             )
             val sut = NetworkGoogleUserInfoApi(
                 networkClient = network,
@@ -38,7 +38,7 @@ internal class NetworkGoogleUserInfoApiTest {
         runTest {
             val sut = NetworkGoogleUserInfoApi(
                 networkClient = FakeNetworkClient(
-                    listOf(Result.success(NetworkResponse(200, "{not json"))),
+                    listOf(Result.success(NetworkResponse("{not json"))),
                 ),
                 jsonCodec = TestJsonCodec(),
                 googleUserInfoUrls = googleUserInfoUrls,
@@ -54,7 +54,7 @@ internal class NetworkGoogleUserInfoApiTest {
         runTest {
             val sut = NetworkGoogleUserInfoApi(
                 networkClient = FakeNetworkClient(
-                    listOf(Result.success(NetworkResponse(200, "{}"))),
+                    listOf(Result.success(NetworkResponse("{}"))),
                 ),
                 jsonCodec = TestJsonCodec(),
                 googleUserInfoUrls = googleUserInfoUrls,

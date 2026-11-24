@@ -1,11 +1,11 @@
-package by.overpas.mauth.core.google
+package by.overpas.mauth.core.test
 
 import by.overpas.mauth.core.serialization.JsonCodec
 import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.SerializationStrategy
 import kotlinx.serialization.json.Json
 
-internal class TestJsonCodec : JsonCodec {
+class TestJsonCodec : JsonCodec {
 
     private val json = Json { ignoreUnknownKeys = true }
 

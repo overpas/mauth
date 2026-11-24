@@ -2,6 +2,7 @@ package by.overpas.mauth.core.sync.backup
 
 import by.overpas.mauth.core.google.drive.DriveFile
 import by.overpas.mauth.core.google.error.GoogleException
+import by.overpas.mauth.core.test.TestJsonCodec
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals

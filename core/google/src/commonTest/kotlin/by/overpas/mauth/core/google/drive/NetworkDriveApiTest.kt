@@ -1,7 +1,6 @@
 package by.overpas.mauth.core.google.drive
 
 import by.overpas.mauth.core.google.FakeNetworkClient
-import by.overpas.mauth.core.google.TestJsonCodec
 import by.overpas.mauth.core.google.account.AccessToken
 import by.overpas.mauth.core.google.error.GoogleException
 import by.overpas.mauth.core.google.signin.FakeGoogleSession
@@ -10,6 +9,7 @@ import by.overpas.mauth.core.network.NetworkMethod
 import by.overpas.mauth.core.network.NetworkRequest
 import by.overpas.mauth.core.network.NetworkResponse
 import by.overpas.mauth.core.serialization.JsonCodec
+import by.overpas.mauth.core.test.TestJsonCodec
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -45,7 +45,6 @@ internal class NetworkDriveApiTest {
                 listOf(
                     Result.success(
                         NetworkResponse(
-                            200,
                             """{"files":[{"id":"f1","version":"7"},{"id":"f2","version":"1"}]}""",
                         ),
                     ),
@@ -77,7 +76,7 @@ internal class NetworkDriveApiTest {
     fun `find gives nothing when the folder has no such file`() =
         runTest {
             val network = FakeNetworkClient(
-                listOf(Result.success(NetworkResponse(200, """{"files":[]}"""))),
+                listOf(Result.success(NetworkResponse("""{"files":[]}"""))),
             )
             val sut = NetworkDriveApi(
                 networkClient = network,
@@ -96,7 +95,7 @@ internal class NetworkDriveApiTest {
     fun `download reads the media of the file`() =
         runTest {
             val network = FakeNetworkClient(
-                listOf(Result.success(NetworkResponse(200, "content"))),
+                listOf(Result.success(NetworkResponse("content"))),
             )
             val sut = NetworkDriveApi(
                 networkClient = network,
@@ -123,7 +122,7 @@ internal class NetworkDriveApiTest {
         runTest {
             val network = FakeNetworkClient(
                 listOf(
-                    Result.success(NetworkResponse(200, """{"id":"f2","version":"1"}""")),
+                    Result.success(NetworkResponse("""{"id":"f2","version":"1"}""")),
                 ),
             )
             val sut = NetworkDriveApi(
@@ -158,7 +157,7 @@ internal class NetworkDriveApiTest {
         runTest {
             val network = FakeNetworkClient(
                 listOf(
-                    Result.success(NetworkResponse(200, """{"id":"f1","version":"8"}""")),
+                    Result.success(NetworkResponse("""{"id":"f1","version":"8"}""")),
                 ),
             )
             val sut = NetworkDriveApi(
@@ -187,7 +186,7 @@ internal class NetworkDriveApiTest {
     fun `delete removes the file`() =
         runTest {
             val network = FakeNetworkClient(
-                listOf(Result.success(NetworkResponse(204, ""))),
+                listOf(Result.success(NetworkResponse(""))),
             )
             val sut = NetworkDriveApi(
                 networkClient = network,
@@ -214,7 +213,7 @@ internal class NetworkDriveApiTest {
         runTest {
             val network = FakeNetworkClient(
                 listOf(
-                    Result.success(NetworkResponse(200, """{"id":"f1","version":"9"}""")),
+                    Result.success(NetworkResponse("""{"id":"f1","version":"9"}""")),
                 ),
             )
             val sut = NetworkDriveApi(
@@ -387,7 +386,7 @@ internal class NetworkDriveApiTest {
     fun `an unreadable file list is an unknown failure`() =
         runTest {
             val network = FakeNetworkClient(
-                listOf(Result.success(NetworkResponse(200, "{not json"))),
+                listOf(Result.success(NetworkResponse("{not json"))),
             )
             val sut = NetworkDriveApi(
                 networkClient = network,
@@ -405,7 +404,7 @@ internal class NetworkDriveApiTest {
     fun `an unreadable file is an unknown failure`() =
         runTest {
             val network = FakeNetworkClient(
-                listOf(Result.success(NetworkResponse(200, "{not json"))),
+                listOf(Result.success(NetworkResponse("{not json"))),
             )
             val sut = NetworkDriveApi(
                 networkClient = network,

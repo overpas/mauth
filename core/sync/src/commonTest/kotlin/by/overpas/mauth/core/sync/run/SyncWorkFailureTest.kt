@@ -12,11 +12,11 @@ import by.overpas.mauth.core.sync.backup.DefaultDriveBackupRepository
 import by.overpas.mauth.core.sync.backup.DriveBackupCodec
 import by.overpas.mauth.core.sync.backup.DriveBackupMapper
 import by.overpas.mauth.core.sync.backup.FakeDriveApi
-import by.overpas.mauth.core.sync.backup.TestJsonCodec
 import by.overpas.mauth.core.sync.error.SyncError
 import by.overpas.mauth.core.sync.merge.SnapshotMerger
 import by.overpas.mauth.core.sync.status.SyncStatus
 import by.overpas.mauth.core.sync.status.settingsSyncStatusStore
+import by.overpas.mauth.core.test.TestJsonCodec
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals

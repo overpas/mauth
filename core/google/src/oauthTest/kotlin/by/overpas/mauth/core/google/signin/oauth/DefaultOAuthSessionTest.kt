@@ -1,13 +1,13 @@
 package by.overpas.mauth.core.google.signin.oauth
 
 import by.overpas.mauth.core.google.FakeNetworkClient
-import by.overpas.mauth.core.google.TestJsonCodec
 import by.overpas.mauth.core.google.account.AccessToken
 import by.overpas.mauth.core.google.account.GoogleAccount
 import by.overpas.mauth.core.google.error.GoogleException
 import by.overpas.mauth.core.google.url.queryParameters
 import by.overpas.mauth.core.network.NetworkException
 import by.overpas.mauth.core.network.NetworkResponse
+import by.overpas.mauth.core.test.TestJsonCodec
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -34,7 +34,7 @@ internal class DefaultOAuthSessionTest {
             val network = FakeNetworkClient(
                 listOf(
                     Result.success(
-                        NetworkResponse(200, """{"access_token":"fresh","expires_in":3600}"""),
+                        NetworkResponse("""{"access_token":"fresh","expires_in":3600}"""),
                     ),
                 ),
             )
@@ -63,7 +63,7 @@ internal class DefaultOAuthSessionTest {
             val network = FakeNetworkClient(
                 listOf(
                     Result.success(
-                        NetworkResponse(200, """{"access_token":"fresh","expires_in":3600}"""),
+                        NetworkResponse("""{"access_token":"fresh","expires_in":3600}"""),
                     ),
                 ),
             )
@@ -92,10 +92,10 @@ internal class DefaultOAuthSessionTest {
             val network = FakeNetworkClient(
                 listOf(
                     Result.success(
-                        NetworkResponse(200, """{"access_token":"first","expires_in":0}"""),
+                        NetworkResponse("""{"access_token":"first","expires_in":0}"""),
                     ),
                     Result.success(
-                        NetworkResponse(200, """{"access_token":"second","expires_in":0}"""),
+                        NetworkResponse("""{"access_token":"second","expires_in":0}"""),
                     ),
                 ),
             )
@@ -175,7 +175,7 @@ internal class DefaultOAuthSessionTest {
         runTest {
             val tokens = FakeRefreshTokenStore("r1")
             val network = FakeNetworkClient(
-                listOf(Result.success(NetworkResponse(200, "{not json"))),
+                listOf(Result.success(NetworkResponse("{not json"))),
             )
             val sut = DefaultOAuthSession(
                 googleTokenApi = GoogleTokenApi(

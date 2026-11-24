@@ -4,7 +4,6 @@ enum class NetworkMethod {
 
     GET,
     POST,
-    PUT,
     PATCH,
     DELETE,
 }

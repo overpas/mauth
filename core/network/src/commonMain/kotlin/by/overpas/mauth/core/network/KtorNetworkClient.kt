@@ -26,7 +26,7 @@ internal class KtorNetworkClient(private val httpClient: HttpClient) : NetworkCl
             }
             val body = response.bodyAsText()
             if (response.status.isSuccess()) {
-                NetworkResponse(status = response.status.value, body = body)
+                NetworkResponse(body)
             } else {
                 throw NetworkException.Http(status = response.status.value, body = body)
             }

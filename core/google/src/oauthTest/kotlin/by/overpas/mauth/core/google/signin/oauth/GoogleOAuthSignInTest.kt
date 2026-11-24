@@ -1,7 +1,6 @@
 package by.overpas.mauth.core.google.signin.oauth
 
 import by.overpas.mauth.core.google.FakeNetworkClient
-import by.overpas.mauth.core.google.TestJsonCodec
 import by.overpas.mauth.core.google.account.AccessToken
 import by.overpas.mauth.core.google.account.GoogleAccount
 import by.overpas.mauth.core.google.account.GoogleUserInfoUrls
@@ -11,6 +10,7 @@ import by.overpas.mauth.core.google.signin.SignInStep
 import by.overpas.mauth.core.google.url.queryParameters
 import by.overpas.mauth.core.network.NetworkException
 import by.overpas.mauth.core.network.NetworkResponse
+import by.overpas.mauth.core.test.TestJsonCodec
 import kotlinx.coroutines.test.runTest
 import kotlin.io.encoding.Base64
 import kotlin.test.Test
@@ -51,7 +51,6 @@ internal class GoogleOAuthSignInTest {
                 listOf(
                     Result.success(
                         NetworkResponse(
-                            200,
                             """{"access_token":"a","refresh_token":"r","id_token":"$idToken"}""",
                         ),
                     ),
@@ -123,7 +122,6 @@ internal class GoogleOAuthSignInTest {
                 listOf(
                     Result.success(
                         NetworkResponse(
-                            200,
                             """{"access_token":"a","refresh_token":"r","id_token":"$idToken"}""",
                         ),
                     ),
@@ -196,7 +194,6 @@ internal class GoogleOAuthSignInTest {
                 listOf(
                     Result.success(
                         NetworkResponse(
-                            200,
                             """{"access_token":"a","refresh_token":"r","id_token":"$idToken"}""",
                         ),
                     ),
@@ -250,9 +247,9 @@ internal class GoogleOAuthSignInTest {
             val network = FakeNetworkClient(
                 listOf(
                     Result.success(
-                        NetworkResponse(200, """{"access_token":"a","refresh_token":"r"}"""),
+                        NetworkResponse("""{"access_token":"a","refresh_token":"r"}"""),
                     ),
-                    Result.success(NetworkResponse(200, """{"email":"info@example.com"}""")),
+                    Result.success(NetworkResponse("""{"email":"info@example.com"}""")),
                 ),
             )
             val sut = GoogleOAuthSignIn(
@@ -521,7 +518,7 @@ internal class GoogleOAuthSignInTest {
             val network = FakeNetworkClient(
                 listOf(
                     Result.success(
-                        NetworkResponse(200, """{"access_token":"a","id_token":"$idToken"}"""),
+                        NetworkResponse("""{"access_token":"a","id_token":"$idToken"}"""),
                     ),
                 ),
             )
@@ -567,7 +564,7 @@ internal class GoogleOAuthSignInTest {
     fun `a given access token is completed with the account of the user info`() =
         runTest {
             val network = FakeNetworkClient(
-                listOf(Result.success(NetworkResponse(200, """{"email":"info@example.com"}"""))),
+                listOf(Result.success(NetworkResponse("""{"email":"info@example.com"}"""))),
             )
             val sut = GoogleOAuthSignIn(
                 googleTokenApi = GoogleTokenApi(
