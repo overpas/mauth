@@ -23,7 +23,7 @@ class CompleteSignInHandlerTest {
 
     private val testDispatcher = StandardTestDispatcher()
     private val now = Instant.fromEpochSeconds(1_800_000_000L)
-    private val sync = FakeSync()
+    private val sync = FakeSync(readAt = now)
     private val scope = TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
         stateFlow = MutableStateFlow(State()),
         context = testDispatcher,
@@ -37,7 +37,6 @@ class CompleteSignInHandlerTest {
                 syncSwitch = sync,
                 syncRequester = FakeSyncRequester(),
                 syncOverviewReader = sync,
-                currentTime = { now },
             )
             val expected =
                 listOf(Message.SignInFailureChanged(SignInFailure.AccessNotGiven)) to null
@@ -57,7 +56,6 @@ class CompleteSignInHandlerTest {
                 syncSwitch = sync,
                 syncRequester = FakeSyncRequester(),
                 syncOverviewReader = sync,
-                currentTime = { now },
             )
             val expected =
                 listOf(Message.SignInFailureChanged(SignInFailure.Unknown)) to null
@@ -79,7 +77,6 @@ class CompleteSignInHandlerTest {
                     sync = { accountsAtSync += sync.read().account },
                 ),
                 syncOverviewReader = sync,
-                currentTime = { now },
             )
             val expected = listOf<GoogleAccount?>(GoogleAccount("me@example.com"))
 
@@ -109,7 +106,6 @@ class CompleteSignInHandlerTest {
                     },
                 ),
                 syncOverviewReader = sync,
-                currentTime = { now },
             )
             val expected = listOf(
                 Message.SignInFailureChanged(null),
@@ -117,15 +113,15 @@ class CompleteSignInHandlerTest {
                     overview = SyncOverview(
                         account = GoogleAccount("me@example.com"),
                         status = SyncStatus(lastSync = null, error = null),
+                        readAt = now,
                     ),
-                    readAt = now,
                 ),
                 Message.OverviewLoaded(
                     overview = SyncOverview(
                         account = GoogleAccount("me@example.com"),
                         status = SyncStatus(lastSync = now, error = null),
+                        readAt = now,
                     ),
-                    readAt = now,
                 ),
             )
 

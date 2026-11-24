@@ -22,13 +22,14 @@ class OnKeepBackupClickHandlerTest {
 
     private val testDispatcher = StandardTestDispatcher()
     private val now = Instant.fromEpochSeconds(1_800_000_000L)
-    private val sync = FakeSync(account = GoogleAccount("me@example.com"))
+    private val sync = FakeSync(account = GoogleAccount("me@example.com"), readAt = now)
     private val scope = TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
         stateFlow = MutableStateFlow(
             State(
                 overview = SyncOverview(
                     account = GoogleAccount("me@example.com"),
                     status = SyncStatus(lastSync = null, error = null),
+                    readAt = now,
                 ),
             ),
         ),
@@ -37,7 +38,6 @@ class OnKeepBackupClickHandlerTest {
     private val sut = OnKeepBackupClickHandler(
         syncSwitch = sync,
         syncOverviewReader = sync,
-        currentTime = { now },
     )
 
     @Test
@@ -71,8 +71,8 @@ class OnKeepBackupClickHandlerTest {
                 overview = SyncOverview(
                     account = null,
                     status = SyncStatus(lastSync = null, error = null),
+                    readAt = now,
                 ),
-                readAt = now,
             )
 
             with(scope) { sut.runWith(Intent.OnKeepBackupClick) }

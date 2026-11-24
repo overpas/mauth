@@ -12,14 +12,12 @@ import by.overpas.mauth.feature.sync.settings.SyncSettingsStore.Message
 import by.overpas.mauth.feature.sync.settings.SyncSettingsStore.State
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.launch
-import kotlin.time.Instant
 
 @Inject
 internal class OnDeleteConfirmClickHandler(
     private val driveBackupEraser: DriveBackupEraser,
     private val syncSwitch: SyncSwitch,
     private val syncOverviewReader: SyncOverviewReader,
-    private val currentTime: () -> Instant,
 ) : IntentHandler<State, Message, Action, Label, Intent.OnDeleteConfirmClick> {
 
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
@@ -29,7 +27,7 @@ internal class OnDeleteConfirmClickHandler(
             safeDispatch(Message.DeletingChanged(isDeleting = true))
             val deletion = driveBackupEraser.delete().onSuccess {
                 syncSwitch.turnOff()
-                safeDispatch(Message.OverviewLoaded(syncOverviewReader.read(), currentTime()))
+                safeDispatch(Message.OverviewLoaded(syncOverviewReader.read()))
                 safeDispatch(Message.TurnOffStepChanged(null))
             }
             safeDispatch(Message.DeletingChanged(isDeleting = false))

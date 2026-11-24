@@ -36,16 +36,16 @@ class OnResumeHandlerTest {
                 syncOverviewReader = FakeSync(
                     account = GoogleAccount("me@example.com"),
                     status = status,
+                    readAt = now,
                 ),
-                currentTime = { now },
             )
             val expected = listOf(
                 Message.OverviewLoaded(
                     overview = SyncOverview(
                         account = GoogleAccount("me@example.com"),
                         status = status,
+                        readAt = now,
                     ),
-                    readAt = now,
                 ),
             )
 

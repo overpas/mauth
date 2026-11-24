@@ -12,7 +12,7 @@ internal fun SyncSettingsStore.State.toGoogleDriveSyncState(): GoogleDriveSyncSt
     return GoogleDriveSyncState(
         isOn = isOn,
         email = account?.email,
-        lastSync = readAt?.let { now -> status?.lastSync?.toLastSync(now) },
+        lastSync = overview?.let { it.status.lastSync?.toLastSync(it.readAt) },
         notice = when {
             isOn -> null
             signInFailure == SignInFailure.AccessNotGiven -> SyncNotice.AccessNotGiven

@@ -51,6 +51,7 @@ class GoogleDriveSyncStateMapperTest {
             overview = SyncOverview(
                 account = null,
                 status = SyncStatus(lastSync = null, error = SyncError.BackupDeleted),
+                readAt = now,
             ),
         )
         val expected = GoogleDriveSyncState(notice = SyncNotice.BackupDeleted)
@@ -66,8 +67,8 @@ class GoogleDriveSyncStateMapperTest {
             overview = SyncOverview(
                 account = GoogleAccount("me@example.com"),
                 status = SyncStatus(lastSync = now - 5.minutes, error = null),
+                readAt = now,
             ),
-            readAt = now,
         )
         val expected = GoogleDriveSyncState(
             isOn = true,
@@ -86,6 +87,7 @@ class GoogleDriveSyncStateMapperTest {
             overview = SyncOverview(
                 account = GoogleAccount("me@example.com"),
                 status = SyncStatus(lastSync = null, error = SyncError.StorageFull),
+                readAt = now,
             ),
         )
         val expected = SyncProblem.StorageFull
@@ -101,6 +103,7 @@ class GoogleDriveSyncStateMapperTest {
             overview = SyncOverview(
                 account = GoogleAccount("me@example.com"),
                 status = SyncStatus(lastSync = null, error = SyncError.NoConnection),
+                readAt = now,
             ),
         )
         val expected = SyncProblem.NoConnection
@@ -116,6 +119,7 @@ class GoogleDriveSyncStateMapperTest {
             overview = SyncOverview(
                 account = GoogleAccount("me@example.com"),
                 status = SyncStatus(lastSync = null, error = SyncError.NoAccess),
+                readAt = now,
             ),
         )
         val expected = SyncProblem.NoAccess
@@ -131,6 +135,7 @@ class GoogleDriveSyncStateMapperTest {
             overview = SyncOverview(
                 account = GoogleAccount("me@example.com"),
                 status = SyncStatus(lastSync = null, error = SyncError.NewerVersion),
+                readAt = now,
             ),
         )
         val expected = SyncProblem.NewerVersion
@@ -146,6 +151,7 @@ class GoogleDriveSyncStateMapperTest {
             overview = SyncOverview(
                 account = GoogleAccount("me@example.com"),
                 status = SyncStatus(lastSync = null, error = SyncError.BackupDamaged),
+                readAt = now,
             ),
         )
         val expected = SyncProblem.BackupDamaged
@@ -161,6 +167,7 @@ class GoogleDriveSyncStateMapperTest {
             overview = SyncOverview(
                 account = GoogleAccount("me@example.com"),
                 status = SyncStatus(lastSync = null, error = SyncError.Unknown),
+                readAt = now,
             ),
         )
         val expected = SyncProblem.Failed
@@ -176,6 +183,7 @@ class GoogleDriveSyncStateMapperTest {
             overview = SyncOverview(
                 account = GoogleAccount("me@example.com"),
                 status = SyncStatus(lastSync = null, error = SyncError.Conflict),
+                readAt = now,
             ),
         )
         val expected = SyncProblem.Failed

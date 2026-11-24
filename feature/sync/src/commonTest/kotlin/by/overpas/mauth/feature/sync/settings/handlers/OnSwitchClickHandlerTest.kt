@@ -15,10 +15,12 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.Instant
 
 class OnSwitchClickHandlerTest {
 
     private val testDispatcher = StandardTestDispatcher()
+    private val now = Instant.fromEpochSeconds(1_800_000_000L)
     private val sut = OnSwitchClickHandler()
 
     @Test
@@ -30,6 +32,7 @@ class OnSwitchClickHandlerTest {
                         overview = SyncOverview(
                             account = GoogleAccount("me@example.com"),
                             status = SyncStatus(lastSync = null, error = null),
+                            readAt = now,
                         ),
                     ),
                 ),

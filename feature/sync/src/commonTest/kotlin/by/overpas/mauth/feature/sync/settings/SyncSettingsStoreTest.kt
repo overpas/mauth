@@ -54,11 +54,11 @@ class SyncSettingsStoreTest {
         val overview = SyncOverview(
             account = GoogleAccount("me@example.com"),
             status = SyncStatus(lastSync = null, error = null),
+            readAt = now,
         )
-        val readAt = Instant.fromEpochSeconds(1_800_000_000L)
-        val expected = State(overview = overview, readAt = readAt)
+        val expected = State(overview = overview)
 
-        val actual = State().sut(Message.OverviewLoaded(overview = overview, readAt = readAt))
+        val actual = State().sut(Message.OverviewLoaded(overview))
 
         assertEquals(expected, actual)
     }
@@ -68,12 +68,13 @@ class SyncSettingsStoreTest {
         val off = SyncOverview(
             account = null,
             status = SyncStatus(lastSync = null, error = null),
+            readAt = now,
         )
         val expected = SignInFailure.AccessNotGiven
 
         val actual = State(overview = off)
             .sut(Message.SignInFailureChanged(SignInFailure.AccessNotGiven))
-            .sut(Message.OverviewLoaded(overview = off, readAt = now))
+            .sut(Message.OverviewLoaded(off))
             .signInFailure
 
         assertEquals(expected, actual)
@@ -84,16 +85,18 @@ class SyncSettingsStoreTest {
         val on = SyncOverview(
             account = GoogleAccount("me@example.com"),
             status = SyncStatus(lastSync = null, error = SyncError.NoAccess),
+            readAt = now,
         )
         val off = SyncOverview(
             account = null,
             status = SyncStatus(lastSync = null, error = null),
+            readAt = now,
         )
         val expected = null
 
         val actual = State(overview = on)
             .sut(Message.SignInFailureChanged(SignInFailure.AccessNotGiven))
-            .sut(Message.OverviewLoaded(overview = off, readAt = now))
+            .sut(Message.OverviewLoaded(off))
             .signInFailure
 
         assertEquals(expected, actual)
@@ -104,17 +107,19 @@ class SyncSettingsStoreTest {
         val on = SyncOverview(
             account = GoogleAccount("me@example.com"),
             status = SyncStatus(lastSync = null, error = null),
+            readAt = now,
         )
         val off = SyncOverview(
             account = null,
             status = SyncStatus(lastSync = null, error = null),
+            readAt = now,
         )
         val expected = null
 
         val actual = State(overview = off)
             .sut(Message.SignInFailureChanged(SignInFailure.Unknown))
-            .sut(Message.OverviewLoaded(overview = on, readAt = now))
-            .sut(Message.OverviewLoaded(overview = off, readAt = now))
+            .sut(Message.OverviewLoaded(on))
+            .sut(Message.OverviewLoaded(off))
             .signInFailure
 
         assertEquals(expected, actual)
@@ -125,16 +130,18 @@ class SyncSettingsStoreTest {
         val on = SyncOverview(
             account = GoogleAccount("me@example.com"),
             status = SyncStatus(lastSync = null, error = SyncError.NoAccess),
+            readAt = now,
         )
         val deleted = SyncOverview(
             account = null,
             status = SyncStatus(lastSync = null, error = SyncError.BackupDeleted),
+            readAt = now,
         )
         val expected = SyncNotice.BackupDeleted
 
         val actual = State(overview = on)
             .sut(Message.SignInFailureChanged(SignInFailure.AccessNotGiven))
-            .sut(Message.OverviewLoaded(overview = deleted, readAt = now))
+            .sut(Message.OverviewLoaded(deleted))
             .toGoogleDriveSyncState()
             .notice
 

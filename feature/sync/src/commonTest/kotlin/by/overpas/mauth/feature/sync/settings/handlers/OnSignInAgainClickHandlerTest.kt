@@ -14,16 +14,19 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.Instant
 
 class OnSignInAgainClickHandlerTest {
 
     private val testDispatcher = StandardTestDispatcher()
+    private val now = Instant.fromEpochSeconds(1_800_000_000L)
     private val scope = TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
         stateFlow = MutableStateFlow(
             State(
                 overview = SyncOverview(
                     account = GoogleAccount("me@example.com"),
                     status = SyncStatus(lastSync = null, error = null),
+                    readAt = now,
                 ),
             ),
         ),

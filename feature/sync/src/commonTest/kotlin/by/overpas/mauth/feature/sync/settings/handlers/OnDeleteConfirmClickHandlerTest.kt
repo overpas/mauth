@@ -24,13 +24,14 @@ class OnDeleteConfirmClickHandlerTest {
 
     private val testDispatcher = StandardTestDispatcher()
     private val now = Instant.fromEpochSeconds(1_800_000_000L)
-    private val sync = FakeSync(account = GoogleAccount("me@example.com"))
+    private val sync = FakeSync(account = GoogleAccount("me@example.com"), readAt = now)
     private val scope = TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
         stateFlow = MutableStateFlow(
             State(
                 overview = SyncOverview(
                     account = GoogleAccount("me@example.com"),
                     status = SyncStatus(lastSync = null, error = null),
+                    readAt = now,
                 ),
                 turnOffStep = TurnOffStep.ConfirmDeletion,
             ),
@@ -46,7 +47,6 @@ class OnDeleteConfirmClickHandlerTest {
                 driveBackupEraser = driveBackupEraser,
                 syncSwitch = sync,
                 syncOverviewReader = sync,
-                currentTime = { now },
             )
             val expected = 1 to 1
 
@@ -64,7 +64,6 @@ class OnDeleteConfirmClickHandlerTest {
                 driveBackupEraser = FakeDriveBackupEraser(),
                 syncSwitch = sync,
                 syncOverviewReader = sync,
-                currentTime = { now },
             )
             val expected = listOf(
                 Message.DeletingChanged(isDeleting = true),
@@ -72,8 +71,8 @@ class OnDeleteConfirmClickHandlerTest {
                     overview = SyncOverview(
                         account = null,
                         status = SyncStatus(lastSync = null, error = null),
+                        readAt = now,
                     ),
-                    readAt = now,
                 ),
                 Message.TurnOffStepChanged(null),
                 Message.DeletingChanged(isDeleting = false),
@@ -94,7 +93,6 @@ class OnDeleteConfirmClickHandlerTest {
                 driveBackupEraser = FakeDriveBackupEraser(Result.failure(failure)),
                 syncSwitch = sync,
                 syncOverviewReader = sync,
-                currentTime = { now },
             )
             val expected = listOf(
                 Message.DeletingChanged(isDeleting = true),

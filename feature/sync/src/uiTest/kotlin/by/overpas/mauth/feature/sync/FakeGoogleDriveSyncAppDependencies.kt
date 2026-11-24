@@ -11,7 +11,6 @@ import com.arkivanov.mvikotlin.main.store.DefaultStoreFactory
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import kotlin.time.Instant
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class FakeGoogleDriveSyncAppDependencies(
@@ -30,12 +29,4 @@ class FakeGoogleDriveSyncAppDependencies(
     override val syncSwitch: SyncSwitch = sync
 
     override val syncOverviewReader: SyncOverviewReader = sync
-
-    override val currentInstant: Instant
-        get() = Instant.fromEpochSeconds(NOW_SECONDS)
-
-    companion object {
-
-        const val NOW_SECONDS = 1_800_000_000L
-    }
 }

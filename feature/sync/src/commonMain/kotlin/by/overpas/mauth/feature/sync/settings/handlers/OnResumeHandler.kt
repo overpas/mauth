@@ -10,19 +10,16 @@ import by.overpas.mauth.feature.sync.settings.SyncSettingsStore.Message
 import by.overpas.mauth.feature.sync.settings.SyncSettingsStore.State
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.launch
-import kotlin.time.Instant
 
 @Inject
-internal class OnResumeHandler(
-    private val syncOverviewReader: SyncOverviewReader,
-    private val currentTime: () -> Instant,
-) : IntentHandler<State, Message, Action, Label, Intent.OnResume> {
+internal class OnResumeHandler(private val syncOverviewReader: SyncOverviewReader) :
+    IntentHandler<State, Message, Action, Label, Intent.OnResume> {
 
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Intent.OnResume,
     ) {
         launch {
-            safeDispatch(Message.OverviewLoaded(syncOverviewReader.read(), currentTime()))
+            safeDispatch(Message.OverviewLoaded(syncOverviewReader.read()))
         }
     }
 }

@@ -10,7 +10,6 @@ import com.arkivanov.mvikotlin.core.store.Store
 import com.arkivanov.mvikotlin.core.store.StoreFactory
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
-import kotlin.time.Instant
 
 internal object SyncSettingsStore {
 
@@ -18,7 +17,6 @@ internal object SyncSettingsStore {
         when (message) {
             is Message.OverviewLoaded -> copy(
                 overview = message.overview,
-                readAt = message.readAt,
                 signInFailure = signInFailure.takeIf { message.overview.account == null },
             )
 
@@ -72,10 +70,7 @@ internal object SyncSettingsStore {
 
     internal sealed interface Message {
 
-        data class OverviewLoaded(
-            val overview: SyncOverview,
-            val readAt: Instant,
-        ) : Message
+        data class OverviewLoaded(val overview: SyncOverview) : Message
 
         data class SignInFailureChanged(val failure: SignInFailure?) : Message
 
@@ -95,7 +90,6 @@ internal object SyncSettingsStore {
 
     internal data class State(
         val overview: SyncOverview? = null,
-        val readAt: Instant? = null,
         val signInFailure: SignInFailure? = null,
         val turnOffStep: TurnOffStep? = null,
         val isDeleting: Boolean = false,

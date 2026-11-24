@@ -13,14 +13,12 @@ import by.overpas.mauth.feature.sync.settings.SyncSettingsStore.Message
 import by.overpas.mauth.feature.sync.settings.SyncSettingsStore.State
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.launch
-import kotlin.time.Instant
 
 @Inject
 internal class CompleteSignInHandler(
     private val syncSwitch: SyncSwitch,
     private val syncRequester: SyncRequester,
     private val syncOverviewReader: SyncOverviewReader,
-    private val currentTime: () -> Instant,
 ) : ActionHandler<State, Message, Action, Label, Action.CompleteSignIn> {
 
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
@@ -35,9 +33,9 @@ internal class CompleteSignInHandler(
         event.result.onSuccess { account ->
             launch {
                 syncSwitch.turnOn(account)
-                safeDispatch(Message.OverviewLoaded(syncOverviewReader.read(), currentTime()))
+                safeDispatch(Message.OverviewLoaded(syncOverviewReader.read()))
                 syncRequester.runNow()
-                safeDispatch(Message.OverviewLoaded(syncOverviewReader.read(), currentTime()))
+                safeDispatch(Message.OverviewLoaded(syncOverviewReader.read()))
             }
         }
     }

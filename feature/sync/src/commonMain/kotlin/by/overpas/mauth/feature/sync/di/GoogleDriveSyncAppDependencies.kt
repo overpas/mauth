@@ -9,7 +9,6 @@ import by.overpas.mauth.core.sync.overview.SyncOverviewReader
 import by.overpas.mauth.core.sync.work.SyncRequester
 import com.arkivanov.mvikotlin.core.store.StoreFactory
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlin.time.Instant
 
 interface GoogleDriveSyncAppDependencies {
 
@@ -30,6 +29,4 @@ interface GoogleDriveSyncAppDependencies {
     val syncRequester: SyncRequester
 
     val driveBackupEraser: DriveBackupEraser
-
-    val currentInstant: Instant
 }

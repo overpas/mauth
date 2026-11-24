@@ -11,13 +11,11 @@ import by.overpas.mauth.feature.sync.settings.SyncSettingsStore.Message
 import by.overpas.mauth.feature.sync.settings.SyncSettingsStore.State
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.launch
-import kotlin.time.Instant
 
 @Inject
 internal class OnKeepBackupClickHandler(
     private val syncSwitch: SyncSwitch,
     private val syncOverviewReader: SyncOverviewReader,
-    private val currentTime: () -> Instant,
 ) : IntentHandler<State, Message, Action, Label, Intent.OnKeepBackupClick> {
 
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
@@ -25,7 +23,7 @@ internal class OnKeepBackupClickHandler(
     ) {
         launch {
             syncSwitch.turnOff()
-            safeDispatch(Message.OverviewLoaded(syncOverviewReader.read(), currentTime()))
+            safeDispatch(Message.OverviewLoaded(syncOverviewReader.read()))
             safeDispatch(Message.TurnOffStepChanged(null))
         }
     }
