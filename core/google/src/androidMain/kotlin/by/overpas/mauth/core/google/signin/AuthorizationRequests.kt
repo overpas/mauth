@@ -13,5 +13,11 @@ private val scopes = listOf(Scope(Scopes.DRIVE_APPFOLDER), Scope(Scopes.EMAIL))
 internal fun authorizationRequest(account: GoogleAccount?): AuthorizationRequest =
     AuthorizationRequest.builder()
         .setRequestedScopes(scopes)
-        .apply { account?.let { setAccount(Account(it.email, GOOGLE_ACCOUNT_TYPE)) } }
+        .apply {
+            if (account == null) {
+                setPrompt(AuthorizationRequest.Prompt.SELECT_ACCOUNT)
+            } else {
+                setAccount(Account(account.email, GOOGLE_ACCOUNT_TYPE))
+            }
+        }
         .build()

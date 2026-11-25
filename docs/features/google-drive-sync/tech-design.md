@@ -29,7 +29,9 @@ configs with a child builder in the app shell.
   gives the account of a consent token. The sign-in checks the scopes that Google granted; without
   the scope of the app data folder it is no access and keeps no token. The end of a session only
   forgets the account on this device and never revokes the access, because a revoke makes the tokens
-  of all clients of the project invalid. Errors map to: no connection (only a connection failure or a timeout), no access (401, `invalid_grant`,
+  of all clients of the project invalid. Because the access stays, the Android sign-in with no account
+  asks for the account picker; without it Play services signs in the last account silently. Errors
+  map to: no connection (only a connection failure or a timeout), no access (401, `invalid_grant`,
   403 without a limit reason), storage full (403 `storageQuotaExceeded`), not found (404), unknown
   (all other failures, such as 403 with the reason of a rate, daily or item creation limit, 5xx or
   an answer that is not the expected JSON). A Play services failure maps by its status code: a
