@@ -12,7 +12,7 @@ enum GoogleDriveSyncPage {
     }
 
     static func assertSwitchIsOff() {
-        switchRow.assertIsDisplayed()
+        switchRow.assertIsNotSelected()
     }
 
     static func clickBackButton() {
