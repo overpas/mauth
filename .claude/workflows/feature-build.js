@@ -5,7 +5,7 @@ export const meta = {
   phases: [
     { title: 'Implementation', detail: 'coder (sonnet, medium) implements the plan or fixes the last failure' },
     { title: 'Verification', detail: 'verifier runs the mandatory gates; a failure goes back to Implementation' },
-    { title: 'Code review', detail: 'code-reviewer (opus, medium); a blocking finding goes back to Implementation' },
+    { title: 'Code review', detail: 'code-reviewer and architecture-reviewer (opus, high); a high or medium finding or too many low ones go back to Implementation' },
     { title: 'Demo', detail: 'demo records the devices and writes the local HTML presentation; a defect goes back to Implementation' },
   ],
 }
@@ -13,7 +13,11 @@ export const meta = {
 const GATE_IDS = ['integrity', 'detekt', 'unit', 'coverage', 'e2e-desktop', 'e2e-android', 'e2e-ios']
 const UI_MODES = ['added', 'changed', 'none']
 const PLATFORMS = ['android', 'ios']
-const DEFAULT_LIMITS = { attempts: 5, rounds: 3, stall: 3, demos: 3 }
+const DEFAULT_LIMITS = { attempts: 5, stall: 3, demos: 3, lowsPerKloc: 0.5 }
+const REVIEWERS = [
+  { agentType: 'code-reviewer', prefix: 'C', label: 'review', standpoints: ['intent', 'conventions', 'bugs', 'cheating', 'redundancy', 'nitpicks'] },
+  { agentType: 'architecture-reviewer', prefix: 'A', label: 'architecture review', standpoints: ['placement', 'naming', 'clarity'] },
+]
 
 const IMPLEMENTATION = {
   type: 'object',
@@ -22,6 +26,14 @@ const IMPLEMENTATION = {
     summary: { type: 'string' },
     commits: { type: 'array', items: { type: 'string' } },
     blockers: { type: 'array', items: { type: 'string' } },
+    disputes: {
+      type: 'array',
+      items: {
+        type: 'object',
+        required: ['id', 'reason'],
+        properties: { id: { type: 'string' }, reason: { type: 'string' } },
+      },
+    },
   },
 }
 
@@ -33,6 +45,7 @@ const VERIFICATION = {
     run: { type: 'string' },
     base: { type: 'string' },
     head: { type: 'string' },
+    addedLines: { type: 'integer' },
     message: { type: 'string' },
     gates: {
       type: 'array',
@@ -53,26 +66,30 @@ const VERIFICATION = {
   },
 }
 
-const REVIEW = {
-  type: 'object',
-  required: ['findings'],
-  properties: {
-    findings: {
-      type: 'array',
-      items: {
-        type: 'object',
-        required: ['standpoint', 'severity', 'problem', 'change'],
-        properties: {
-          standpoint: { type: 'string', enum: ['intent', 'conventions', 'bugs', 'style', 'cheating'] },
-          severity: { type: 'string', enum: ['blocking', 'nit'] },
-          file: { type: 'string' },
-          line: { type: 'integer' },
-          problem: { type: 'string' },
-          change: { type: 'string' },
+function reviewSchema(standpoints) {
+  return {
+    type: 'object',
+    required: ['findings', 'notes'],
+    properties: {
+      findings: {
+        type: 'array',
+        items: {
+          type: 'object',
+          required: ['standpoint', 'severity', 'problem', 'change'],
+          properties: {
+            earlier: { type: 'string' },
+            standpoint: { type: 'string', enum: standpoints },
+            severity: { type: 'string', enum: ['high', 'medium', 'low'] },
+            file: { type: 'string' },
+            line: { type: 'integer' },
+            problem: { type: 'string' },
+            change: { type: 'string' },
+          },
         },
       },
+      notes: { type: 'array', items: { type: 'string' } },
     },
-  },
+  }
 }
 
 const DEMO = {
@@ -120,9 +137,10 @@ const unsafeAllow = allow.filter(pattern => typeof pattern !== 'string' || !/^[A
 if (unsafeAllow.length) problems.push(`allowProtected entries may hold only letters, digits and . _ * / -: ${unsafeAllow.join(', ')}`)
 if (input.feedback !== undefined && (typeof input.feedback !== 'string' || !input.feedback.trim())) problems.push('feedback must be a text when present')
 const limits = { ...DEFAULT_LIMITS, ...(input.limits ?? {}) }
-for (const key of Object.keys(DEFAULT_LIMITS)) {
+for (const key of ['attempts', 'stall', 'demos']) {
   if (!Number.isInteger(limits[key]) || limits[key] < 1) problems.push(`limits.${key} must be a positive integer`)
 }
+if (!Number.isFinite(limits.lowsPerKloc) || limits.lowsPerKloc < 0) problems.push('limits.lowsPerKloc must be a number from 0')
 if (problems.length) return { status: 'error', problems }
 
 const artifacts = input.artifacts ?? {}
@@ -140,12 +158,14 @@ const context = [
 ].join('\n')
 
 const history = []
-let nits = []
+const ledger = []
+let open = []
+let notes = []
 let demo = null
 
 function stop(reason, detail) {
   log(`stopped: ${reason}`)
-  return { status: 'failed', reason, detail, slug: input.slug, branch: input.branch, history, nits, demo }
+  return { status: 'failed', reason, detail, slug: input.slug, branch: input.branch, history, findings: open, notes, demo }
 }
 
 function startCommand(run) {
@@ -159,6 +179,7 @@ function evaluate(verification, run) {
   if (verification.run !== run || !String(verification.base ?? '').startsWith(input.baseSha)) {
     return { kind: 'environment', message: `the verifier returned a result for another run: ${verification.run} on ${verification.base}` }
   }
+  if (!Number.isInteger(verification.addedLines)) return { kind: 'environment', message: `the verifier of ${run} returned no number of added code lines` }
   const byId = Object.fromEntries((verification.gates ?? []).map(gate => [gate.id, gate]))
   const environment = gates.filter(id => byId[id]?.status === 'env-error')
   if (environment.length) return { kind: 'environment', message: environment.map(id => `${id}: ${byId[id].excerpt}`).join('\n') }
@@ -186,8 +207,28 @@ function defectFeedback(text) {
 function findingsText(findings) {
   return findings.map((finding, index) => {
     const place = finding.file ? `${finding.file}${finding.line ? `:${finding.line}` : ''}: ` : ''
-    return `${index + 1}. [${finding.standpoint}] ${place}${finding.problem}\n   Required change: ${finding.change}`
+    const head = finding.id ? `${finding.id} [${finding.severity}, ${finding.standpoint}]` : `${index + 1}. [${finding.standpoint}]`
+    return `${head} ${place}${finding.problem}\n   Required change: ${finding.change}`
   }).join('\n')
+}
+
+function ledgerText() {
+  return ledger.map(entry => {
+    const state = entry.lastRound === round - 1 ? 'open in the last review' : 'not reported in the last review'
+    const dispute = entry.dispute ? `\n   Dispute of the coder: ${entry.dispute}` : ''
+    return `${findingsText([entry])}\n   State: ${state}${dispute}`
+  }).join('\n')
+}
+
+function record(reviewer, findings) {
+  findings.forEach((finding, index) => {
+    const known = ledger.find(entry => entry.id === finding.earlier && entry.reviewer === reviewer.agentType)
+    const entry = known ?? { id: `${reviewer.prefix}${round}.${index + 1}`, reviewer: reviewer.agentType, reviews: 0, lastRound: 0 }
+    if (!known) ledger.push(entry)
+    if (entry.lastRound !== round) entry.reviews += 1
+    const { standpoint, severity, file, line, problem, change } = finding
+    Object.assign(entry, { standpoint, severity, file, line, problem, change, lastRound: round, dispute: null })
+  })
 }
 
 function gateSummary(verification) {
@@ -196,14 +237,13 @@ function gateSummary(verification) {
 
 let defects = input.feedback ?? null
 let feedback = defects && defectFeedback(defects)
-let earlier = defects
 let lastVerification = null
 let lastKey = null
 let repeats = 0
 let round = 0
 
 async function buildUntilReviewed() {
-  for (let left = limits.rounds; left > 0; left--) {
+  for (;;) {
     round += 1
     let verified = false
     for (let attempt = 1; attempt <= limits.attempts && !verified; attempt++) {
@@ -212,6 +252,10 @@ async function buildUntilReviewed() {
       const work = await agent(`${context}\n\n${task}`, { agentType: 'coder', phase: 'Implementation', label: `implement ${run}`, schema: IMPLEMENTATION })
       if (!work) return stop('agent-died', `the coder of ${run} returned no result`)
       history.push({ step: 'implementation', run, summary: work.summary, commits: work.commits })
+      for (const dispute of work.disputes ?? []) {
+        const entry = ledger.find(candidate => candidate.id === dispute.id)
+        if (entry) entry.dispute = dispute.reason
+      }
       if (work.blockers.length) return stop('blocked', work.blockers)
 
       const verification = await agent(`Start command:\n${startCommand(run)}`, { agentType: 'verifier', phase: 'Verification', label: `gates ${run}`, schema: VERIFICATION })
@@ -234,22 +278,30 @@ async function buildUntilReviewed() {
     }
     if (!verified) return stop('verification-exhausted', `the gates still fail after ${limits.attempts} attempts in round ${round}:\n${feedback}`)
 
-    const recheck = earlier ? `\n\n## Earlier blocking findings\n\n${earlier}` : ''
-    const reviewTask = `## Gate results of the last verification\n\n${gateSummary(lastVerification)}${recheck}\n\nReview git diff ${input.baseSha}..HEAD.`
-    const review = await agent(`${context}\n\n${reviewTask}`, { agentType: 'code-reviewer', phase: 'Code review', label: `review r${round}`, schema: REVIEW })
-    if (!review) return stop('agent-died', `the code reviewer of round ${round} returned no result`)
-    const blocking = review.findings.filter(finding => finding.severity === 'blocking')
-    nits = review.findings.filter(finding => finding.severity === 'nit')
-    history.push({ step: 'review', round, blocking: blocking.length, nits: nits.length })
-    if (!blocking.length) {
-      log(`review r${round}: passed`)
-      return null
-    }
-    log(`review r${round}: ${blocking.length} blocking findings`)
-    earlier = findingsText(blocking)
-    feedback = `The code review failed. Fix these blocking findings:\n\n${earlier}`
+    const sections = [
+      `## Gate results of the last verification\n\n${gateSummary(lastVerification)}`,
+      defects && `## Defects to check\n\n${defects}`,
+      ledger.length && `## Earlier findings\n\n${ledgerText()}`,
+      `Review git diff ${input.baseSha}..HEAD.`,
+    ].filter(Boolean)
+    const reviewTask = `${context}\n\n${sections.join('\n\n')}`
+    const reviews = await parallel(REVIEWERS.map(reviewer => () =>
+      agent(reviewTask, { agentType: reviewer.agentType, phase: 'Code review', label: `${reviewer.label} r${round}`, schema: reviewSchema(reviewer.standpoints) })))
+    const dead = REVIEWERS.filter((reviewer, index) => !reviews[index])
+    if (dead.length) return stop('agent-died', `the ${dead.map(reviewer => reviewer.agentType).join(' and the ')} of round ${round} returned no result`)
+    REVIEWERS.forEach((reviewer, index) => record(reviewer, reviews[index].findings))
+    open = ledger.filter(entry => entry.lastRound === round)
+    notes = reviews.flatMap(review => review.notes)
+    const count = severity => open.filter(finding => finding.severity === severity).length
+    const allowedLows = Math.max(1, Math.ceil(limits.lowsPerKloc * lastVerification.addedLines / 1000))
+    const counts = { high: count('high'), medium: count('medium'), low: count('low'), allowedLows }
+    history.push({ step: 'review', round, ...counts })
+    log(`review r${round}: ${counts.high} high, ${counts.medium} medium, ${counts.low} low (${allowedLows} allowed)`)
+    if (!counts.high && !counts.medium && counts.low <= allowedLows) return null
+    const stuck = open.filter(finding => finding.severity !== 'low' && finding.reviews >= limits.stall)
+    if (stuck.length) return stop('stalled', `these findings are still open after ${limits.stall} reviews:\n${findingsText(stuck)}`)
+    feedback = `The code review failed. Fix these findings:\n\n${findingsText(open)}`
   }
-  return stop('review-exhausted', earlier)
 }
 
 function demoTask() {
@@ -271,9 +323,13 @@ function demoTask() {
     '',
     defects ?? 'none',
     '',
-    '## Review nits',
+    '## Open low findings',
     '',
-    nits.length ? findingsText(nits) : 'none',
+    open.length ? findingsText(open) : 'none',
+    '',
+    '## Review notes',
+    '',
+    notes.length ? notes.map(note => `- ${note}`).join('\n') : 'none',
     '',
     '## Plan',
     '',
@@ -297,14 +353,14 @@ for (let left = limits.demos; left > 0; left--) {
       head: lastVerification.head,
       rounds: round,
       gates: lastVerification.gates.map(gate => ({ id: gate.id, status: gate.status })),
-      nits,
+      findings: open,
+      notes,
       history,
       demo: demo ?? { path: null, media: [], highlights: [], defects: [], problems: ['the demo agent returned no result'] },
     }
   }
   log(`demo r${round}: ${found.length} defects`)
   defects = defectsText(found)
-  earlier = defects
   feedback = defectFeedback(defects)
 }
 return stop('demo-exhausted', defects)

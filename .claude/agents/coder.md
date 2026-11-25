@@ -29,8 +29,10 @@ decide within the plan or report a blocker.
    spec links a Claude Design artifact, read it with the Artifact tool.
 2. Run `git log --oneline <base>..HEAD` and `git status`. An earlier attempt can have left work on
    the branch. Continue from it.
-3. With feedback in the prompt, fix only what the feedback names. When the excerpt is not
-   sufficient, read the full log at the path that the feedback gives.
+3. With feedback in the prompt, fix only what the feedback names, and all of it. When the excerpt is
+   not sufficient, read the full log at the path that the feedback gives. Check each review finding
+   against the real code. When it is wrong, or its change conflicts with a convention, a decision
+   record or the spec, do not force it: dispute it.
 4. Without feedback, implement the plan slice by slice, with the tests of each slice.
 5. After each slice, run the focused tests of the modules that changed and compile the E2E tests
    that changed. The verifier runs the full gates after you.
@@ -50,6 +52,7 @@ decide within the plan or report a blocker.
 
 ## Output
 
-Return the structured result: a summary of the changes, the commits of this run, and the blockers.
-A blocker tells what stops the plan and what a new plan must decide. Leave the blockers empty when
-the work is complete.
+Return the structured result: a summary of the changes, the commits of this run, the disputes and the
+blockers. A dispute has the id of the finding and the reason with the evidence; the reviewer judges
+it. A blocker tells what stops the plan and what a new plan must decide. Leave the blockers empty
+when the work is complete.

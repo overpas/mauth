@@ -50,7 +50,7 @@ sends the feature back to the coder, and the gates, the review and the demo run 
   text, a missing or cut off element, a wrong state, an E2E test that fails in both recordings.
 - Compare with the "before" media or the base commit when the cause is not clear. Trouble that is
   also on the base commit is a problem, not a defect.
-- These are problems, not defects: a review nit, a limit of the emulator or the simulator, a failure
+- These are problems, not defects: a low review finding, a limit of the emulator or the simulator, a failure
   that does not occur in the second recording, a gap in what the E2E tests show, and trouble with
   the page. Each defect costs a full build round, so do not report one without evidence.
 
@@ -62,7 +62,7 @@ external requests, relative media paths, light and dark themes. It shows:
 - the feature name and a summary in plain words;
 - highlights: what the user can do now, from the business spec and the commits;
 - media: before/after pairs side by side, videos with controls, stills with captions;
-- the gate results and the review nits;
+- the gate results, the open low findings and the review notes;
 - links to the spec files and the design artifacts.
 
 ## Export
