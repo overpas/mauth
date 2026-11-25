@@ -12,8 +12,9 @@ Sync is the first network access of mAuth. No HTTP library is in the project.
 
 `:core:network` uses the Ktor client: OkHttp engine on Android, Darwin on iOS, Java on desktop. Its
 interface has no Ktor types. `send` returns `kotlin.Result`: only a 2xx status succeeds; the failure
-holds `NetworkException.NoConnection`, `NetworkException.Timeout` or `NetworkException.Http(status,
-body)`.
+holds `NetworkException.NoConnection`, `NetworkException.Timeout`, `NetworkException.Http(status,
+body)` or `NetworkException.Unknown` for an answer that the client cannot handle. An unexpected
+exception is not a failure value.
 
 ## Alternatives
 
@@ -25,4 +26,7 @@ body)`.
 ## Consequences
 
 - Tests use Ktor's `MockEngine` once, in common code.
-- `:core:google` maps the failures to the sync errors of the spec.
+- `:core:google` maps the failures to Google failures, and `:core:sync` maps these to the sync errors
+  of the spec.
+- The text form of a request or a response holds no headers, no query and no body, so it shows no
+  token.

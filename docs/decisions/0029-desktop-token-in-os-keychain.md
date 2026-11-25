@@ -22,3 +22,5 @@ Manager or the Linux Secret Service.
 
 - A Linux desktop with no Secret Service cannot keep the token; sync then shows the "Sign in again"
   error.
+- java-keyring does not tell a missing token from a locked keychain, so both show the "Sign in again"
+  error. A locked keychain does not delete the token.

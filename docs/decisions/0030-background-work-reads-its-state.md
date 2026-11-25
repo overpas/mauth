@@ -16,16 +16,16 @@ main thread.
 
 The work module defines a background work (an id, a check whether it is enabled and a run) and a
 work scheduler with four calls: start with the Essenty app `Lifecycle`, run a work id now and wait
-for its result, schedule a work id periodically and cancel a work id. Modules contribute works to the app graph as a set.
+for its result, schedule a work id periodically and cancel a work id. Modules contribute works
+to the app graph as a set.
 
 - The switch schedules the sync work periodically when it turns on and cancels it when it turns
-  off. A run that
-  turns sync off goes through the switch too. The switch gets the scheduler lazily: a run uses the
-  switch, so switch, scheduler and works make a cycle.
+  off. A run that finds no backup turns the switch off with the error as the reason. The switch gets
+  the scheduler lazily: a run uses the switch, so switch, scheduler and works make a cycle.
 - Each platform entry point creates and owns one coroutine scope and launches the start in it once
   at launch: the process lifecycle on Android, the application lifecycle on iOS and the window
-  lifecycle on desktop. The schedulers create no scope. The scope uses the computation dispatcher
-  of the app graph. A scheduler goes to the main dispatcher only to observe the lifecycle, because
+  lifecycle on desktop. On iOS the scope is a Swift type. The schedulers create no scope. The scope
+  uses the computation dispatcher of the app graph. A scheduler goes to the main dispatcher only to observe the lifecycle, because
   the app lifecycles accept observers only on the main thread.
 - Start reads whether each work is enabled, schedules or cancels it, and then at each stop of the
   lifecycle runs the enabled works once in the background:

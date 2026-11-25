@@ -135,7 +135,7 @@ Ktor client (core, OkHttp, Darwin, Java), `androidx.work:work-runtime`,
 - [0028. Google sign-in per platform](../../decisions/0028-google-sign-in-per-platform.md)
 - [0029. Desktop keeps the Google token in the OS keychain](../../decisions/0029-desktop-token-in-os-keychain.md)
 - [0030. The switch schedules background work and the app lifecycle runs it](../../decisions/0030-background-work-reads-its-state.md)
-- [0031. JSON copy format and a serialization module](../../decisions/0031-json-codec-module.md)
+- [0031. JSON backup format and a serialization module](../../decisions/0031-json-codec-module.md)
 - [0032. Google client ids from local.properties](../../decisions/0032-google-client-ids-from-local-properties.md)
 - [0033. Change timestamps and removal records for sync](../../decisions/0033-account-change-timestamps.md)
 
