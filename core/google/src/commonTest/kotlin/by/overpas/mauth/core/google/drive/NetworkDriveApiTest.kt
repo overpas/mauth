@@ -17,7 +17,7 @@ import kotlin.test.assertIs
 
 internal class NetworkDriveApiTest {
 
-    private val googleSession = FakeGoogleSession(Result.success(AccessToken("token")))
+    private val googleSession = FakeGoogleSession(listOf(Result.success(AccessToken("token"))))
     private val jsonCodec: JsonCodec = TestJsonCodec()
     private val driveUrls = DriveUrls(
         files = "https://www.googleapis.com/drive/v3/files",
@@ -279,7 +279,7 @@ internal class NetworkDriveApiTest {
             val sut = NetworkDriveApi(
                 networkClient = network,
                 jsonCodec = jsonCodec,
-                googleSession = FakeGoogleSession(Result.failure(noAccess)),
+                googleSession = FakeGoogleSession(listOf(Result.failure(noAccess))),
                 driveUrls = driveUrls,
             )
 
@@ -292,7 +292,7 @@ internal class NetworkDriveApiTest {
     fun `unauthorized is no access`() =
         runTest {
             val network = FakeNetworkClient(
-                listOf(Result.failure(unauthorized)),
+                List(2) { Result.failure(unauthorized) },
             )
             val sut = NetworkDriveApi(
                 networkClient = network,
@@ -304,6 +304,43 @@ internal class NetworkDriveApiTest {
             val actual = sut.download("f1").exceptionOrNull()
 
             assertIs<GoogleException.NoAccess>(actual)
+        }
+
+    @Test
+    fun `a request with a rejected cached token is sent again with a new token`() =
+        runTest {
+            val network = FakeNetworkClient(
+                listOf(
+                    Result.failure(unauthorized),
+                    Result.success(NetworkResponse("content")),
+                ),
+            )
+            val session = FakeGoogleSession(
+                listOf(
+                    Result.success(AccessToken("cached")),
+                    Result.success(AccessToken("renewed")),
+                ),
+            )
+            val sut = NetworkDriveApi(
+                networkClient = network,
+                jsonCodec = jsonCodec,
+                googleSession = session,
+                driveUrls = driveUrls,
+            )
+            val expected = listOf(
+                Result.success("content"),
+                listOf(AccessToken("cached")),
+                listOf("Bearer cached", "Bearer renewed"),
+            )
+
+            val content = sut.download("f1")
+            val actual = listOf(
+                content,
+                session.invalidated,
+                network.requests.map { it.headers["Authorization"] },
+            )
+
+            assertEquals(expected, actual)
         }
 
     @Test

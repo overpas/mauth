@@ -38,6 +38,10 @@ internal class DefaultOAuthSession(
             }
         }
 
+    override suspend fun invalidate(accessToken: AccessToken) {
+        mutex.withLock { cached = cached?.takeIf { it.accessToken != accessToken } }
+    }
+
     override suspend fun end() {
         refreshTokenStore.clear()
         mutex.withLock { cached = null }

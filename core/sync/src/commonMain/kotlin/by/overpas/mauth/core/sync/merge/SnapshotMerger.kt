@@ -9,12 +9,16 @@ internal class SnapshotMerger {
     fun firstMerge(
         local: SyncSnapshot,
         remote: SyncSnapshot,
-    ): MergeResult =
-        merge(
+    ): MergeResult {
+        val adoption = adoptRemoteIds(local = local.entries, remote = remote.entries)
+        return merge(
             local = local,
             remote = remote,
-            adoption = adoptRemoteIds(local = local.entries, remote = remote.entries),
+            adoption = adoption.copy(
+                entries = keepRemoved(entries = adoption.entries, removals = remote.removals),
+            ),
         )
+    }
 
     fun merge(
         local: SyncSnapshot,
@@ -23,7 +27,7 @@ internal class SnapshotMerger {
         merge(
             local = local,
             remote = remote,
-            adoption = IdAdoption(entries = local.entries, renames = emptyMap()),
+            adoption = adoptRemoteIds(local = local.entries, remote = remote.entries),
         )
 
     private fun merge(

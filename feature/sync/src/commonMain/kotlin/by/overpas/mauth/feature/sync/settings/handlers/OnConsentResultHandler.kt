@@ -18,7 +18,6 @@ internal class OnConsentResultHandler(private val googleSignIn: GoogleSignIn) :
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Intent.OnConsentResult,
     ) {
-        dispatch(Message.SignInRequested(null))
         launch {
             val account = event.result.fold(
                 onSuccess = { accessToken -> googleSignIn.complete(accessToken) },

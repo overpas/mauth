@@ -2,7 +2,6 @@ package by.overpas.mauth.feature.sync.settings.handlers
 
 import by.overpas.mauth.core.arch.mvi.IntentHandler
 import by.overpas.mauth.core.arch.mvi.SafeCoroutineExecutorScope
-import by.overpas.mauth.core.sync.activation.SyncSwitch
 import by.overpas.mauth.core.sync.backup.DriveBackupEraser
 import by.overpas.mauth.core.sync.overview.SyncOverviewReader
 import by.overpas.mauth.feature.sync.settings.SyncSettingsStore.Action
@@ -16,7 +15,6 @@ import kotlinx.coroutines.launch
 @Inject
 internal class OnDeleteConfirmClickHandler(
     private val driveBackupEraser: DriveBackupEraser,
-    private val syncSwitch: SyncSwitch,
     private val syncOverviewReader: SyncOverviewReader,
 ) : IntentHandler<State, Message, Action, Label, Intent.OnDeleteConfirmClick> {
 
@@ -25,8 +23,7 @@ internal class OnDeleteConfirmClickHandler(
     ) {
         launch {
             safeDispatch(Message.DeletingChanged(isDeleting = true))
-            val deletion = driveBackupEraser.delete().onSuccess {
-                syncSwitch.turnOff()
+            val deletion = driveBackupEraser.deleteAndTurnOff().onSuccess {
                 safeDispatch(Message.OverviewLoaded(syncOverviewReader.read()))
                 safeDispatch(Message.TurnOffStepChanged(null))
             }

@@ -7,4 +7,4 @@ import by.overpas.mauth.core.google.account.GoogleAccount
 @Composable
 expect fun rememberGoogleConsentLauncher(
     onResult: (Result<AccessToken>) -> Unit,
-): (GoogleAccount?) -> Unit
+): suspend (GoogleAccount?) -> Unit

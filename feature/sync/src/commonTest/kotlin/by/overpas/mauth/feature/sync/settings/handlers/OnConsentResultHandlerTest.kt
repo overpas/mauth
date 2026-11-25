@@ -25,20 +25,6 @@ class OnConsentResultHandlerTest {
     )
 
     @Test
-    fun `the request is cleared`() =
-        runTest(testDispatcher) {
-            val sut = OnConsentResultHandler(FakeGoogleSignIn())
-            val expected = listOf(Message.SignInRequested(null))
-
-            with(
-                scope,
-            ) { sut.runWith(Intent.OnConsentResult(Result.success(AccessToken("token")))) }
-            val actual = scope.dispatchedMessages
-
-            assertEquals(expected, actual)
-        }
-
-    @Test
     fun `the account of a token is completed`() =
         runTest(testDispatcher) {
             val googleSignIn = FakeGoogleSignIn()

@@ -8,6 +8,7 @@ import by.overpas.mauth.core.otp.HashingAlgorithm
 import by.overpas.mauth.core.otp.OtpInfo
 import by.overpas.mauth.core.otp.Secret
 import by.overpas.mauth.core.otp.TotpConfig
+import by.overpas.mauth.core.sync.activation.SyncLock
 import by.overpas.mauth.core.sync.backup.DefaultDriveBackupRepository
 import by.overpas.mauth.core.sync.backup.DriveBackupCodec
 import by.overpas.mauth.core.sync.backup.DriveBackupMapper
@@ -83,6 +84,7 @@ internal class SyncWorkFailureTest {
                 ),
                 syncStatusStore = status,
                 syncSwitch = syncSwitch,
+                syncLock = SyncLock(),
                 currentTime = { now },
             )
             val expected = listOf<SyncError?>(SyncError.BackupDeleted)
@@ -117,6 +119,7 @@ internal class SyncWorkFailureTest {
                 ),
                 syncStatusStore = status,
                 syncSwitch = FakeSyncSwitch(isTurnedOn = true),
+                syncLock = SyncLock(),
                 currentTime = { now },
             )
             val expected = SyncStatus(lastSync = before, error = SyncError.Unknown)
@@ -153,6 +156,7 @@ internal class SyncWorkFailureTest {
                 ),
                 syncStatusStore = status,
                 syncSwitch = FakeSyncSwitch(isTurnedOn = true),
+                syncLock = SyncLock(),
                 currentTime = { now },
             )
             val expected = SyncError.BackupDamaged
@@ -189,6 +193,7 @@ internal class SyncWorkFailureTest {
                 ),
                 syncStatusStore = status,
                 syncSwitch = FakeSyncSwitch(isTurnedOn = true),
+                syncLock = SyncLock(),
                 currentTime = { now },
             )
             val expected = SyncError.BackupDamaged
@@ -229,6 +234,7 @@ internal class SyncWorkFailureTest {
                 ),
                 syncStatusStore = status,
                 syncSwitch = FakeSyncSwitch(isTurnedOn = true),
+                syncLock = SyncLock(),
                 currentTime = { now },
             )
             val expected = listOf(SyncStatus(lastSync = null, error = SyncError.NewerVersion), 0)
@@ -269,6 +275,7 @@ internal class SyncWorkFailureTest {
                 ),
                 syncStatusStore = status,
                 syncSwitch = FakeSyncSwitch(isTurnedOn = true),
+                syncLock = SyncLock(),
                 currentTime = { now },
             )
             val expected = listOf(SyncStatus(lastSync = null, error = SyncError.BackupDamaged), 0)

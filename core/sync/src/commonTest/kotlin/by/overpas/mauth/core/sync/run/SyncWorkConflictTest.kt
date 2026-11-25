@@ -8,6 +8,7 @@ import by.overpas.mauth.core.otp.HashingAlgorithm
 import by.overpas.mauth.core.otp.OtpInfo
 import by.overpas.mauth.core.otp.Secret
 import by.overpas.mauth.core.otp.TotpConfig
+import by.overpas.mauth.core.sync.activation.SyncLock
 import by.overpas.mauth.core.sync.backup.DefaultDriveBackupRepository
 import by.overpas.mauth.core.sync.backup.DriveBackupCodec
 import by.overpas.mauth.core.sync.backup.DriveBackupMapper
@@ -80,12 +81,64 @@ internal class SyncWorkConflictTest {
                 ),
                 syncStatusStore = status,
                 syncSwitch = FakeSyncSwitch(isTurnedOn = true),
+                syncLock = SyncLock(),
                 currentTime = { now },
             )
             val expected = listOf(3, true, SyncStatus(before, SyncError.Conflict))
 
             val result = sut.run()
             val actual = listOf(drive.downloadCount, result.isFailure, status.read())
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `another writer before the upload makes the run merge again without an upload`() =
+        runTest {
+            val staleBackup = """{"formatVersion":1,"accounts":[],"removed":[]}"""
+            val status = settingsSyncStatusStore()
+            val drive = FakeDriveApi(
+                finds = listOf(Result.success(listOf(file)), Result.success(listOf(newer))),
+                downloads = listOf(Result.success(staleBackup), Result.success(remoteBackup)),
+                saves = listOf(Result.success(saved)),
+                revisions = listOf(
+                    Result.success(newer),
+                    Result.success(newer),
+                    Result.success(saved),
+                ),
+            )
+            val sut = SyncWork(
+                syncAttempt = SyncAttempt(
+                    otpSyncDb = FakeOtpSyncDb(
+                        SyncSnapshot(listOf(local.copy(updatedAt = 9L)), emptyList()),
+                    ),
+                    driveBackupRepository = DefaultDriveBackupRepository(
+                        driveApi = drive,
+                        driveBackupCodec = DriveBackupCodec(
+                            jsonCodec = TestJsonCodec(),
+                            driveBackupMapper = DriveBackupMapper(),
+                        ),
+                    ),
+                    syncPlanner = SyncPlanner(SnapshotMerger()),
+                    syncStatusStore = status,
+                ),
+                syncFailureRecorder = SyncFailureRecorder(
+                    syncStatusStore = status,
+                    syncSwitch = FakeSyncSwitch(isTurnedOn = true),
+                ),
+                syncStatusStore = status,
+                syncSwitch = FakeSyncSwitch(isTurnedOn = true),
+                syncLock = SyncLock(),
+                currentTime = { now },
+            )
+            val expected = listOf(1, true, now)
+
+            sut.run()
+            val actual = listOf(
+                drive.updated.size,
+                """"id":"remote"""" in drive.updated.single(),
+                status.read().lastSync,
+            )
 
             assertEquals(expected, actual)
         }
@@ -105,7 +158,9 @@ internal class SyncWorkConflictTest {
                             finds = List(3) { Result.success(listOf(file)) },
                             downloads = List(3) { Result.success(remoteBackup) },
                             saves = List(3) { Result.success(saved) },
-                            revisions = List(3) { Result.success(newer) },
+                            revisions = List(3) { listOf(file, newer) }
+                                .flatten()
+                                .map { Result.success(it) },
                         ),
                         driveBackupCodec = DriveBackupCodec(
                             jsonCodec = TestJsonCodec(),
@@ -121,6 +176,7 @@ internal class SyncWorkConflictTest {
                 ),
                 syncStatusStore = status,
                 syncSwitch = FakeSyncSwitch(isTurnedOn = true),
+                syncLock = SyncLock(),
                 currentTime = { now },
             )
             val expected = emptyList<SyncChanges>()
@@ -159,6 +215,7 @@ internal class SyncWorkConflictTest {
                 ),
                 syncStatusStore = status,
                 syncSwitch = FakeSyncSwitch(isTurnedOn = true),
+                syncLock = SyncLock(),
                 currentTime = { now },
             )
             val expected = listOf(1, 1, SyncStatus(lastSync = now, error = null))
@@ -199,6 +256,7 @@ internal class SyncWorkConflictTest {
                 ),
                 syncStatusStore = status,
                 syncSwitch = FakeSyncSwitch(isTurnedOn = true),
+                syncLock = SyncLock(),
                 currentTime = { now },
             )
             val expected = listOf(null, mapOf("local" to "remote"), now)

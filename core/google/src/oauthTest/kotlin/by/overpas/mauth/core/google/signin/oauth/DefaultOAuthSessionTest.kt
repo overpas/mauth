@@ -26,6 +26,10 @@ internal class DefaultOAuthSessionTest {
         status = 400,
         body = """{"error":"invalid_grant"}""",
     )
+    private val badRequest = NetworkException.Http(
+        status = 400,
+        body = """{"error":"invalid_request"}""",
+    )
     private val lost = NetworkException.NoConnection(null)
 
     @Test
@@ -141,6 +145,92 @@ internal class DefaultOAuthSessionTest {
 
             val failure = sut.accessToken().exceptionOrNull()
             val actual = (failure is GoogleException.NoAccess) to tokens.read().getOrNull()
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `a bad request that is not a revoked token keeps the refresh token`() =
+        runTest {
+            val tokens = FakeRefreshTokenStore("r1")
+            val network = FakeNetworkClient(listOf(Result.failure(badRequest)))
+            val sut = DefaultOAuthSession(
+                googleTokenApi = GoogleTokenApi(
+                    networkClient = network,
+                    jsonCodec = TestJsonCodec(),
+                    oAuthClientCredentials = OAuthClientCredentials(id = "client", secret = null),
+                    googleOAuthConfig = googleOAuthConfig,
+                ),
+                refreshTokenStore = tokens,
+                currentTime = { now },
+            )
+            val expected = true to "r1"
+
+            val failure = sut.accessToken().exceptionOrNull()
+            val actual = (failure is GoogleException.Unknown) to tokens.read().getOrNull()
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `an invalidated access token is refreshed again`() =
+        runTest {
+            val tokens = FakeRefreshTokenStore("r1")
+            val network = FakeNetworkClient(
+                listOf(
+                    Result.success(
+                        NetworkResponse("""{"access_token":"rejected","expires_in":3600}"""),
+                    ),
+                    Result.success(
+                        NetworkResponse("""{"access_token":"fresh","expires_in":3600}"""),
+                    ),
+                ),
+            )
+            val sut = DefaultOAuthSession(
+                googleTokenApi = GoogleTokenApi(
+                    networkClient = network,
+                    jsonCodec = TestJsonCodec(),
+                    oAuthClientCredentials = OAuthClientCredentials(id = "client", secret = null),
+                    googleOAuthConfig = googleOAuthConfig,
+                ),
+                refreshTokenStore = tokens,
+                currentTime = { now },
+            )
+            val expected = Result.success(AccessToken("fresh"))
+
+            sut.accessToken()
+            sut.invalidate(AccessToken("rejected"))
+            val actual = sut.accessToken()
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `an older invalidated access token does not drop the current one`() =
+        runTest {
+            val tokens = FakeRefreshTokenStore("r1")
+            val network = FakeNetworkClient(
+                listOf(
+                    Result.success(
+                        NetworkResponse("""{"access_token":"current","expires_in":3600}"""),
+                    ),
+                ),
+            )
+            val sut = DefaultOAuthSession(
+                googleTokenApi = GoogleTokenApi(
+                    networkClient = network,
+                    jsonCodec = TestJsonCodec(),
+                    oAuthClientCredentials = OAuthClientCredentials(id = "client", secret = null),
+                    googleOAuthConfig = googleOAuthConfig,
+                ),
+                refreshTokenStore = tokens,
+                currentTime = { now },
+            )
+            val expected = Result.success(AccessToken("current"))
+
+            sut.accessToken()
+            sut.invalidate(AccessToken("older"))
+            val actual = sut.accessToken()
 
             assertEquals(expected, actual)
         }

@@ -1,5 +1,6 @@
 package by.overpas.mauth.core.google.drive
 
+import by.overpas.mauth.core.google.account.AccessToken
 import by.overpas.mauth.core.google.drive.request.DriveFileMetadata
 import by.overpas.mauth.core.google.drive.response.DriveFileInfo
 import by.overpas.mauth.core.google.drive.response.DriveFileList
@@ -8,6 +9,7 @@ import by.overpas.mauth.core.google.signin.GoogleSession
 import by.overpas.mauth.core.kotlinx.result.flatMap
 import by.overpas.mauth.core.kotlinx.text.percentEncoded
 import by.overpas.mauth.core.network.NetworkClient
+import by.overpas.mauth.core.network.NetworkException
 import by.overpas.mauth.core.network.NetworkMethod
 import by.overpas.mauth.core.network.NetworkRequest
 import by.overpas.mauth.core.network.NetworkResponse
@@ -21,6 +23,7 @@ import dev.zacsweers.metro.SingleIn
 private const val APP_DATA_FOLDER = "appDataFolder"
 private const val BOUNDARY = "mauth-sync-boundary"
 private const val JSON_TYPE = "application/json; charset=UTF-8"
+private const val UNAUTHORIZED = 401
 private const val CRLF = "\r\n"
 
 @Inject
@@ -96,15 +99,30 @@ internal class NetworkDriveApi(
         ).toDriveFile()
 
     private suspend fun send(request: NetworkRequest): Result<NetworkResponse> =
-        googleSession.accessToken().flatMap { token ->
-            networkClient
-                .send(
-                    request.copy(
-                        headers = request.headers + ("Authorization" to "Bearer ${token.value}"),
-                    ),
-                )
-                .mapRequestFailure()
-        }
+        googleSession.accessToken()
+            .flatMap { token ->
+                val response = send(request, token)
+                if (response.isUnauthorized()) {
+                    googleSession.invalidate(token)
+                    googleSession.accessToken().flatMap { renewed -> send(request, renewed) }
+                } else {
+                    response
+                }
+            }
+            .mapRequestFailure()
+
+    private suspend fun send(
+        request: NetworkRequest,
+        accessToken: AccessToken,
+    ): Result<NetworkResponse> =
+        networkClient.send(
+            request.copy(
+                headers = request.headers + ("Authorization" to "Bearer ${accessToken.value}"),
+            ),
+        )
+
+    private fun Result<NetworkResponse>.isUnauthorized(): Boolean =
+        (exceptionOrNull() as? NetworkException.Http)?.status == UNAUTHORIZED
 
     private fun Result<NetworkResponse>.toDriveFile(): Result<DriveFile> =
         flatMap { response -> jsonCodec.decode<DriveFileInfo>(response.body) }

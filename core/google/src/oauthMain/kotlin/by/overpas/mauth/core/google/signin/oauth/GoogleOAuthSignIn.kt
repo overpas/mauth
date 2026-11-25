@@ -60,6 +60,13 @@ internal class GoogleOAuthSignIn(
                             accessToken = AccessToken(token.accessToken),
                             idToken = token.idToken,
                         )
+                        .flatMap { account ->
+                            if (loginHint == null || loginHint == account) {
+                                Result.success(account)
+                            } else {
+                                Result.failure(GoogleException.Unknown())
+                            }
+                        }
                         .onSuccess { oAuthSession.start(token) }
                 }
                 .map { account -> SignInStep.SignedIn(account) }

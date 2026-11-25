@@ -12,6 +12,7 @@ import by.overpas.mauth.feature.sync.settings.SyncSettingsStore.State
 import by.overpas.mauth.feature.sync.settings.handlers.CompleteSignInHandler
 import by.overpas.mauth.feature.sync.settings.handlers.OnBackClickHandler
 import by.overpas.mauth.feature.sync.settings.handlers.OnConsentResultHandler
+import by.overpas.mauth.feature.sync.settings.handlers.OnConsentShownHandler
 import by.overpas.mauth.feature.sync.settings.handlers.OnDeleteBackupClickHandler
 import by.overpas.mauth.feature.sync.settings.handlers.OnDeleteConfirmClickHandler
 import by.overpas.mauth.feature.sync.settings.handlers.OnDismissHandler
@@ -49,6 +50,11 @@ internal interface GoogleDriveSyncBindings {
     @IntoMap
     @ClassKey(Intent.OnSignInAgainClick::class)
     val OnSignInAgainClickHandler.bind: SettingsIntentHandler
+
+    @Binds
+    @IntoMap
+    @ClassKey(Intent.OnConsentShown::class)
+    val OnConsentShownHandler.bind: SettingsIntentHandler
 
     @Binds
     @IntoMap

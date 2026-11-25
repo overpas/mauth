@@ -13,6 +13,8 @@ interface OtpSyncDb {
         base: SyncSnapshot,
         changes: SyncChanges,
     ): Boolean
+
+    suspend fun forgetRemovals()
 }
 
 internal class SqliteOtpSyncDb(
@@ -44,6 +46,10 @@ internal class SqliteOtpSyncDb(
                 isUnchanged
             }
         }
+
+    override suspend fun forgetRemovals() {
+        withContext(ioDispatcher) { otpEntriesQueries().forgetAllRemovedOtpEntries() }
+    }
 
     private fun OtpEntriesQueries.readSnapshot(): SyncSnapshot =
         SyncSnapshot(

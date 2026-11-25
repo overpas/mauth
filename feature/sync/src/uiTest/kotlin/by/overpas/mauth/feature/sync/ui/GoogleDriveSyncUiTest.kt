@@ -562,7 +562,7 @@ class GoogleDriveSyncUiTest : ComposeUiTestBase() {
     fun keepingTheBackupTurnsSyncOffWithoutDeletingTheBackup() =
         runUltronUiTest {
             val sync = FakeSync(account = account)
-            val driveBackupEraser = FakeDriveBackupEraser()
+            val driveBackupEraser = FakeDriveBackupEraser(sync)
             val dependencies = FakeGoogleDriveSyncAppDependencies(
                 sync = sync,
                 driveBackupEraser = driveBackupEraser,
@@ -623,7 +623,7 @@ class GoogleDriveSyncUiTest : ComposeUiTestBase() {
     fun cancellingTheDeleteSheetChangesNothing() =
         runUltronUiTest {
             val sync = FakeSync(account = account)
-            val driveBackupEraser = FakeDriveBackupEraser()
+            val driveBackupEraser = FakeDriveBackupEraser(sync)
             val dependencies = FakeGoogleDriveSyncAppDependencies(
                 sync = sync,
                 driveBackupEraser = driveBackupEraser,
@@ -653,7 +653,7 @@ class GoogleDriveSyncUiTest : ComposeUiTestBase() {
     fun confirmingTheDeleteSheetDeletesTheBackupAndTurnsSyncOff() =
         runUltronUiTest {
             val sync = FakeSync(account = account)
-            val driveBackupEraser = FakeDriveBackupEraser()
+            val driveBackupEraser = FakeDriveBackupEraser(sync)
             val dependencies = FakeGoogleDriveSyncAppDependencies(
                 sync = sync,
                 driveBackupEraser = driveBackupEraser,
@@ -684,7 +684,7 @@ class GoogleDriveSyncUiTest : ComposeUiTestBase() {
         runUltronUiTest {
             val sync = FakeSync(account = account)
             val noConnection = GoogleException.NoConnection()
-            val driveBackupEraser = FakeDriveBackupEraser(Result.failure(noConnection))
+            val driveBackupEraser = FakeDriveBackupEraser(sync, Result.failure(noConnection))
             val graph = createGraphFactory<GoogleDriveSyncGraph.Factory>()
                 .create(
                     dependencies = FakeGoogleDriveSyncAppDependencies(

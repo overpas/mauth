@@ -73,6 +73,34 @@ class SqliteOtpSyncDbTest {
         }
 
     @Test
+    fun `forgotten removals leave the entries`() =
+        runTest(testDispatcher) {
+            val kept = OtpInfo(
+                id = "kept",
+                config = TotpConfig(
+                    hashingAlgorithm = HashingAlgorithm.SHA1,
+                    digits = 6,
+                    secret = Secret(byteArrayOf(1)),
+                    period = 30.seconds,
+                ),
+                name = "kept",
+                issuer = "issuer",
+            )
+            val expected = SyncSnapshot(
+                entries = listOf(SyncEntry(kept, 1_000L)),
+                removals = emptyList(),
+            )
+            otpDb.insert(kept)
+            otpDb.insert(kept.copy(id = "removed"))
+            otpDb.delete("removed")
+
+            sut.forgetRemovals()
+            val actual = sut.snapshot()
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
     fun `apply inserts and updates entries with the given timestamps`() =
         runTest(testDispatcher) {
             val local = OtpInfo(

@@ -22,6 +22,9 @@ internal class FakeGoogleDriveSyncComponent(private val navigator: GoogleDriveSy
     override fun onSignInAgainClick() =
         Unit
 
+    override fun onConsentShown() =
+        Unit
+
     override fun onConsentResult(result: Result<AccessToken>) =
         Unit
 

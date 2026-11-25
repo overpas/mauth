@@ -10,7 +10,7 @@ import by.overpas.mauth.core.google.error.GoogleException
 @Composable
 actual fun rememberGoogleConsentLauncher(
     onResult: (Result<AccessToken>) -> Unit,
-): (GoogleAccount?) -> Unit {
+): suspend (GoogleAccount?) -> Unit {
     val currentOnResult by rememberUpdatedState(onResult)
     return { currentOnResult(Result.failure(GoogleException.NoAccess())) }
 }

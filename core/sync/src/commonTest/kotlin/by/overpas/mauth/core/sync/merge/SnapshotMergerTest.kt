@@ -98,14 +98,65 @@ internal class SnapshotMergerTest {
     }
 
     @Test
-    fun `a later sync keeps both accounts with the same secret`() {
+    fun `a first sync keeps an account that the backup removed`() {
+        val local = SyncSnapshot(listOf(first), emptyList())
+        val remote = SyncSnapshot(emptyList(), listOf(SyncRemoval("first", 8L)))
+        val kept = first.copy(updatedAt = 8L)
+        val expected = listOf(listOf(kept), emptyList<SyncRemoval>(), emptyList<String>())
+
+        val result = sut.firstMerge(local = local, remote = remote)
+        val actual = listOf(
+            result.merged.entries,
+            result.merged.removals,
+            result.changes.deleteIds,
+        )
+
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a later sync takes the backup id for a new account with the same secret`() {
         val duplicate = first.copy(info = first.info.copy(id = "backup-id"))
         val local = SyncSnapshot(listOf(first), emptyList())
         val remote = SyncSnapshot(listOf(duplicate), emptyList())
-        val expected = setOf("first", "backup-id")
+        val expected = listOf("backup-id") to mapOf("first" to "backup-id")
 
         val result = sut.merge(local = local, remote = remote)
-        val actual = result.merged.entries.map { it.info.id }.toSet()
+        val actual = result.merged.entries.map { it.info.id } to result.changes.renames
+
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `two accounts with the same secret in the backup stay two accounts`() {
+        val duplicate = first.copy(info = first.info.copy(id = "backup-id"))
+        val local = SyncSnapshot(listOf(first), emptyList())
+        val remote = SyncSnapshot(listOf(first, duplicate), emptyList())
+        val expected = listOf(
+            listOf("first", "backup-id"),
+            emptyMap<String, String>(),
+            listOf(duplicate),
+        )
+
+        val result = sut.merge(local = local, remote = remote)
+        val actual = listOf(
+            result.merged.entries.map { it.info.id },
+            result.changes.renames,
+            result.changes.upsert,
+        )
+
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the backup wins when both changes have the same time`() {
+        val changed = first.copy(info = first.info.copy(name = "changed"))
+        val local = SyncSnapshot(listOf(first), emptyList())
+        val remote = SyncSnapshot(listOf(changed), emptyList())
+        val expected = listOf(listOf(changed), listOf(changed), false)
+
+        val result = sut.merge(local = local, remote = remote)
+        val actual = listOf(result.merged.entries, result.changes.upsert, result.isUploadNeeded)
 
         assertEquals(expected, actual)
     }

@@ -196,7 +196,7 @@ class GoogleDriveSyncFailureUiTest : ComposeUiTestBase() {
                 account = account,
                 status = SyncStatus(lastSync = null, error = SyncError.BackupDamaged),
             )
-            val driveBackupEraser = FakeDriveBackupEraser()
+            val driveBackupEraser = FakeDriveBackupEraser(sync)
             val graph = createGraphFactory<GoogleDriveSyncGraph.Factory>()
                 .create(
                     dependencies = FakeGoogleDriveSyncAppDependencies(
@@ -225,11 +225,12 @@ class GoogleDriveSyncFailureUiTest : ComposeUiTestBase() {
     fun aFailedDeletionShowsTheErrorInTheSheetAndKeepsSyncOn() =
         runUltronUiTest {
             val failure = GoogleException.Unknown()
-            val driveBackupEraser = FakeDriveBackupEraser(Result.failure(failure))
+            val sync = FakeSync(account = account)
+            val driveBackupEraser = FakeDriveBackupEraser(sync, Result.failure(failure))
             val graph = createGraphFactory<GoogleDriveSyncGraph.Factory>()
                 .create(
                     dependencies = FakeGoogleDriveSyncAppDependencies(
-                        sync = FakeSync(account = account),
+                        sync = sync,
                         driveBackupEraser = driveBackupEraser,
                     ),
                     rootDependencies = FakeGoogleDriveSyncRootDependencies(),
@@ -257,11 +258,12 @@ class GoogleDriveSyncFailureUiTest : ComposeUiTestBase() {
     fun aClosedDeleteSheetForgetsTheFailedDeletion() =
         runUltronUiTest {
             val failure = GoogleException.Unknown()
-            val driveBackupEraser = FakeDriveBackupEraser(Result.failure(failure))
+            val sync = FakeSync(account = account)
+            val driveBackupEraser = FakeDriveBackupEraser(sync, Result.failure(failure))
             val graph = createGraphFactory<GoogleDriveSyncGraph.Factory>()
                 .create(
                     dependencies = FakeGoogleDriveSyncAppDependencies(
-                        sync = FakeSync(account = account),
+                        sync = sync,
                         driveBackupEraser = driveBackupEraser,
                     ),
                     rootDependencies = FakeGoogleDriveSyncRootDependencies(),
