@@ -83,6 +83,15 @@ compose.desktop {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "by.overpas.mauth"
             packageVersion = "1.0.0"
+            modules(
+                "java.instrument",
+                "java.management",
+                "java.net.http",
+                "java.prefs",
+                "java.sql",
+                "jdk.security.auth",
+                "jdk.unsupported",
+            )
         }
     }
 }
