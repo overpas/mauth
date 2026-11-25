@@ -7,7 +7,10 @@ import by.overpas.mauth.core.strings.Res
 import by.overpas.mauth.core.strings.sync_delete_error
 import by.overpas.mauth.core.strings.sync_error_backup_damaged
 import by.overpas.mauth.core.strings.sync_error_failed
+import by.overpas.mauth.core.strings.sync_error_no_access
+import by.overpas.mauth.core.strings.sync_notice_access_not_given
 import by.overpas.mauth.core.strings.sync_notice_sign_in_failed
+import by.overpas.mauth.core.strings.sync_sign_in_again_button
 import by.overpas.mauth.core.strings.sync_status_last_good_sync
 import by.overpas.mauth.core.sync.error.SyncError
 import by.overpas.mauth.core.sync.status.SyncStatus
@@ -92,6 +95,36 @@ class GoogleDriveSyncFailureUiTest : ComposeUiTestBase() {
         }
 
     @Test
+    fun aFailedSignInAgainShowsTheNoticeAndKeepsTheButton() =
+        runUltronUiTest {
+            val noAccess = GoogleException.NoAccess()
+            val sync = FakeSync(
+                account = account,
+                status = SyncStatus(lastSync = null, error = SyncError.NoAccess),
+            )
+            val graph = createGraphFactory<GoogleDriveSyncGraph.Factory>()
+                .create(
+                    dependencies = FakeGoogleDriveSyncAppDependencies(
+                        googleSignIn = FakeGoogleSignIn(step = Result.failure(noAccess)),
+                        sync = sync,
+                    ),
+                    rootDependencies = FakeGoogleDriveSyncRootDependencies(),
+                )
+            val screen = GoogleDriveSyncScreenFactory(graph).create(componentContext)
+
+            with(GoogleDriveSyncPage) {
+                setContent(screen)
+
+                clickSignInAgainButton()
+
+                assertNoticeEquals(getString(Res.string.sync_notice_access_not_given))
+                assertErrorEquals(getString(Res.string.sync_error_no_access))
+                assertSignInAgainButtonTextEquals(getString(Res.string.sync_sign_in_again_button))
+                assertSwitchIsOn()
+            }
+        }
+
+    @Test
     fun aFailedSignInAgainShowsNoNoticeAfterKeepingTheBackup() =
         runUltronUiTest {
             val noConnection = GoogleException.NoConnection()
@@ -114,7 +147,7 @@ class GoogleDriveSyncFailureUiTest : ComposeUiTestBase() {
                 setContent(screen)
 
                 clickSignInAgainButton()
-                waitUntil { googleSignIn.hints.isNotEmpty() }
+                assertNoticeEquals(getString(Res.string.sync_notice_sign_in_failed))
                 clickSwitch()
                 GoogleDriveSyncTurnOffPage.clickKeepButton()
 
@@ -146,7 +179,7 @@ class GoogleDriveSyncFailureUiTest : ComposeUiTestBase() {
                 setContent(screen)
 
                 clickSignInAgainButton()
-                waitUntil { googleSignIn.hints.isNotEmpty() }
+                assertNoticeEquals(getString(Res.string.sync_notice_sign_in_failed))
                 clickSwitch()
                 GoogleDriveSyncTurnOffPage.clickDeleteButton()
                 GoogleDriveSyncDeletePage.clickConfirmButton()

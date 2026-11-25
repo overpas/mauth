@@ -70,19 +70,20 @@ private fun CardDetails(
                 tone = FlatbirdTone.Secondary,
             )
         }
-        when {
-            state.notice != null -> SyncAlertLine(
+        if (state.notice != null) {
+            SyncAlertLine(
                 text = state.notice.text(),
                 tag = GoogleDriveSyncTags.NOTICE,
             )
-
-            state.problem != null -> CardProblem(
+        }
+        if (state.problem != null) {
+            CardProblem(
                 problem = state.problem,
                 lastSync = state.lastSync,
                 onSignInAgainClick = onSignInAgainClick,
             )
-
-            else -> CardStatus(lastSync = state.lastSync)
+        } else if (state.notice == null) {
+            CardStatus(lastSync = state.lastSync)
         }
     }
 }

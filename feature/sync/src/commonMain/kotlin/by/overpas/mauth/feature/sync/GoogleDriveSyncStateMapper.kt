@@ -14,10 +14,9 @@ internal fun SyncSettingsStore.State.toGoogleDriveSyncState(): GoogleDriveSyncSt
         email = account?.email,
         lastSync = overview?.let { it.status.lastSync?.toLastSync(it.readAt) },
         notice = when {
-            isOn -> null
             signInFailure == SignInFailure.AccessNotGiven -> SyncNotice.AccessNotGiven
             signInFailure == SignInFailure.Unknown -> SyncNotice.SignInFailed
-            error == SyncError.BackupDeleted -> SyncNotice.BackupDeleted
+            !isOn && error == SyncError.BackupDeleted -> SyncNotice.BackupDeleted
             else -> null
         },
         problem = if (isOn) error?.toProblem() else null,

@@ -17,11 +17,14 @@ internal object SyncSettingsStore {
         when (message) {
             is Message.OverviewLoaded -> copy(
                 overview = message.overview,
-                signInFailure = signInFailure.takeIf { message.overview.account == null },
+                signInFailure = signInFailure.takeIf {
+                    overview?.account == message.overview.account &&
+                        message.overview.isSignInOffered()
+                },
             )
 
             is Message.SignInFailureChanged -> copy(
-                signInFailure = message.failure.takeIf { overview?.account == null },
+                signInFailure = message.failure.takeIf { overview?.isSignInOffered() != false },
             )
 
             is Message.TurnOffStepChanged -> copy(

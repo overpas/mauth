@@ -34,9 +34,9 @@ between all devices of the user that turn the feature on, as the 2FAS app does.
    off.
 3. Turning the switch on opens the Google sign-in of the platform, which asks only for access to
    the data of mAuth in Google Drive. When the user cancels it, does not allow the access or signs
-   in without the permission for Google Drive, the switch goes back to off and the row shows "Access to Google Drive was not given.". When the
-   sign-in fails for another reason, such as no network, the switch goes back to off and the row
-   shows "The sign-in failed. Try again.".
+   in without the permission for Google Drive, the switch goes back to off and the row shows "Access
+   to Google Drive was not given.". When the sign-in fails for another reason, such as no network,
+   the switch goes back to off and the row shows "The sign-in failed. Try again.".
 4. Sync runs in the background and shows no progress. On Android and iOS mAuth syncs right after
    the switch is turned on, each time mAuth goes to the background, and about once a day when the
    system allows. On desktop mAuth syncs when it starts and right after the switch is turned on.
@@ -78,8 +78,9 @@ between all devices of the user that turn the feature on, as the 2FAS app does.
 16. When mAuth loses access to Google Drive (access removed in the Google account, password
     change), the row shows "mAuth can't reach your Google Drive. Sign in again." with the button
     "Sign in again", which runs the sign-in of criterion 3 with the same account. After it the time
-    of the last sync stays, and criterion 14 applies when the copy is gone. A sign-in that fails
-    while sync is on shows no message of criterion 3, then or after sync goes off.
+    of the last sync stays, and criterion 14 applies when the copy is gone. When that
+    sign-in fails, the switch stays on and the row also shows the message of criterion 3, until the
+    next sign-in, a sync with no lost access or the end of sync.
 17. When Google Drive is full, the row shows "Your Google Drive is full. Free some space to keep
     syncing."
 18. When the copy was made by a newer version of mAuth, or has an account of a type or with an
@@ -172,7 +173,8 @@ Android, iOS and desktop. Accounts sync between any of them.
   starts a sync, and no state shows a sync in progress.
 - Sync failed: the e-mail, an error-colored line with an alert icon (the message of criteria 15-18,
   21 and 22), "Last good sync: today at 14:05" for "no connection" and for criterion 21, and the text
-  button "Sign in again" only for "no access".
+  button "Sign in again" only for "no access". After a failed "Sign in again", the message of
+  criterion 3 is an error-colored line with an alert icon above the message of criterion 16.
 - Turn-off sheet: the look of "Remove <Issuer> from mAuth?": a bottom sheet over a scrim with a
   handle, the title "Turn off Google Drive sync?", the text, then a dark filled "Keep the copy in
   Drive", an outlined red "Delete the copy from Drive" with a trash icon, and a text "Cancel".

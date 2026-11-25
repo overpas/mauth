@@ -81,6 +81,61 @@ class SyncSettingsStoreTest {
     }
 
     @Test
+    fun `a failed sign in again is kept while the access is lost`() {
+        val on = SyncOverview(
+            account = GoogleAccount("me@example.com"),
+            status = SyncStatus(lastSync = null, error = SyncError.NoAccess),
+            readAt = now,
+        )
+        val expected = SignInFailure.AccessNotGiven
+
+        val actual = State(overview = on)
+            .sut(Message.SignInFailureChanged(SignInFailure.AccessNotGiven))
+            .sut(Message.OverviewLoaded(on))
+            .signInFailure
+
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a failed sign in again is forgotten when the access is back`() {
+        val lost = SyncOverview(
+            account = GoogleAccount("me@example.com"),
+            status = SyncStatus(lastSync = null, error = SyncError.NoAccess),
+            readAt = now,
+        )
+        val synced = SyncOverview(
+            account = GoogleAccount("me@example.com"),
+            status = SyncStatus(lastSync = now, error = null),
+            readAt = now,
+        )
+        val expected = null
+
+        val actual = State(overview = lost)
+            .sut(Message.SignInFailureChanged(SignInFailure.AccessNotGiven))
+            .sut(Message.OverviewLoaded(synced))
+            .signInFailure
+
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a late failure is not kept while sync works`() {
+        val on = SyncOverview(
+            account = GoogleAccount("me@example.com"),
+            status = SyncStatus(lastSync = now, error = null),
+            readAt = now,
+        )
+        val expected = null
+
+        val actual = State(overview = on)
+            .sut(Message.SignInFailureChanged(SignInFailure.AccessNotGiven))
+            .signInFailure
+
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a sign in that fails while sync is on leaves nothing when sync turns off`() {
         val on = SyncOverview(
             account = GoogleAccount("me@example.com"),

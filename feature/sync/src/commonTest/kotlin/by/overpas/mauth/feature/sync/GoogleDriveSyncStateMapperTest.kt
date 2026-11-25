@@ -46,6 +46,28 @@ class GoogleDriveSyncStateMapperTest {
     }
 
     @Test
+    fun `a failed sign in again is on with the notice and the access problem`() {
+        val sut = SyncSettingsStore.State(
+            overview = SyncOverview(
+                account = GoogleAccount("me@example.com"),
+                status = SyncStatus(lastSync = null, error = SyncError.NoAccess),
+                readAt = now,
+            ),
+            signInFailure = SignInFailure.AccessNotGiven,
+        )
+        val expected = GoogleDriveSyncState(
+            isOn = true,
+            email = "me@example.com",
+            notice = SyncNotice.AccessNotGiven,
+            problem = SyncProblem.NoAccess,
+        )
+
+        val actual = sut.toGoogleDriveSyncState()
+
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a deleted backup is off with the notice`() {
         val sut = SyncSettingsStore.State(
             overview = SyncOverview(
