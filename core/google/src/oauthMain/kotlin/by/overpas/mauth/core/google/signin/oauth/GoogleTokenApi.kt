@@ -14,7 +14,7 @@ import dev.zacsweers.metro.Inject
 
 private const val FORM_TYPE = "application/x-www-form-urlencoded"
 private const val BAD_REQUEST = 400
-private const val UNAUTHORIZED = 401
+private const val INVALID_GRANT = "invalid_grant"
 
 @Inject
 internal class GoogleTokenApi(
@@ -66,7 +66,7 @@ internal class GoogleTokenApi(
     }
 
     private fun Throwable.mapTokenFailure(): GoogleException =
-        if (this is NetworkException.Http && (status == BAD_REQUEST || status == UNAUTHORIZED)) {
+        if (this is NetworkException.Http && status == BAD_REQUEST && INVALID_GRANT in body) {
             GoogleException.NoAccess()
         } else {
             mapRequestFailure()

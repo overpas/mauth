@@ -6,5 +6,7 @@ interface GoogleSession {
 
     suspend fun accessToken(): Result<AccessToken>
 
+    suspend fun invalidate(accessToken: AccessToken)
+
     suspend fun end()
 }

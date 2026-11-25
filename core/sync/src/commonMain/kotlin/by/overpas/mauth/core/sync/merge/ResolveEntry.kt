@@ -7,7 +7,7 @@ internal fun resolveEntry(
     local: SyncEntry,
     remote: SyncEntry,
 ): SyncEntry {
-    val isRemoteLatest = remote.updatedAt > local.updatedAt
+    val isRemoteLatest = remote.updatedAt >= local.updatedAt
     val latest = if (isRemoteLatest) remote else local
     val config = latest.info.config
     val earlierConfig = if (isRemoteLatest) local.info.config else remote.info.config

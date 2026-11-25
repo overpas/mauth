@@ -40,7 +40,10 @@ fun GoogleDriveSyncUi(
     val state by component.state.collectAsStateWithLifecycle()
     val launchConsent = rememberGoogleConsentLauncher(onResult = component::onConsentResult)
     LaunchedEffect(state.signInRequest) {
-        state.signInRequest?.let { request -> launchConsent(request.loginHint) }
+        state.signInRequest?.let { request ->
+            launchConsent(request.loginHint)
+            component.onConsentShown()
+        }
     }
     val actions = remember(component) {
         GoogleDriveSyncActions(

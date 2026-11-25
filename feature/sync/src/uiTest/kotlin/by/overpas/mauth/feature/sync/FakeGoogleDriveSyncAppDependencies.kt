@@ -16,7 +16,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 class FakeGoogleDriveSyncAppDependencies(
     override val googleSignIn: GoogleSignIn = FakeGoogleSignIn(),
     sync: FakeSync = FakeSync(),
-    override val driveBackupEraser: DriveBackupEraser = FakeDriveBackupEraser(),
+    override val driveBackupEraser: DriveBackupEraser = FakeDriveBackupEraser(sync),
     override val syncRequester: SyncRequester = FakeSyncRequester(),
 ) : GoogleDriveSyncAppDependencies {
 

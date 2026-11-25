@@ -86,6 +86,12 @@ struct Node {
     }
 
     @discardableResult
+    func assertIsNotSelected() -> Node {
+        awaitMatching(NSPredicate(format: "selected == false"), "never became unselected")
+        return self
+    }
+
+    @discardableResult
     func assertTextIsNotEmpty() -> Node {
         awaitMatching(NSPredicate(format: "label.length > 0"), "never showed a non-empty text")
         return self

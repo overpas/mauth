@@ -34,6 +34,8 @@ interface GoogleDriveSyncComponent {
 
     fun onSignInAgainClick()
 
+    fun onConsentShown()
+
     fun onConsentResult(result: Result<AccessToken>)
 
     fun onKeepBackupClick()
@@ -106,6 +108,10 @@ internal class DefaultGoogleDriveSyncComponent(
 
     override fun onSignInAgainClick() {
         store.accept(SyncSettingsStore.Intent.OnSignInAgainClick)
+    }
+
+    override fun onConsentShown() {
+        store.accept(SyncSettingsStore.Intent.OnConsentShown)
     }
 
     override fun onConsentResult(result: Result<AccessToken>) {

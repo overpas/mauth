@@ -38,7 +38,7 @@ internal class AndroidWorkEnqueuer(private val workManager: WorkManager) {
     fun runOnce(id: String) {
         workManager.enqueueUniqueWork(
             uniqueWorkName = "$id$BACKGROUND_SUFFIX",
-            existingWorkPolicy = ExistingWorkPolicy.KEEP,
+            existingWorkPolicy = ExistingWorkPolicy.REPLACE,
             request = OneTimeWorkRequestBuilder<BackgroundWorker>()
                 .setConstraints(constraints)
                 .setInputData(workDataOf(WORK_ID_KEY to id))

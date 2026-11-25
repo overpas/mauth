@@ -1,5 +1,6 @@
 package by.overpas.mauth.core.sync.backup
 
+import by.overpas.mauth.core.db.sync.SyncSnapshot
 import by.overpas.mauth.core.google.drive.DriveFile
 import by.overpas.mauth.core.google.error.GoogleException
 import by.overpas.mauth.core.sync.error.SyncError
@@ -134,6 +135,51 @@ internal class DefaultDriveBackupRepositoryTest {
 
             sut.delete()
             val actual = driveApi.deleted
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `a backup that another device created first replaces the new one`() =
+        runTest {
+            val driveApi = FakeDriveApi(
+                finds = listOf(Result.success(listOf(oldest, newest))),
+                saves = listOf(Result.success(newest)),
+            )
+            val sut = DefaultDriveBackupRepository(
+                driveApi = driveApi,
+                driveBackupCodec = driveBackupCodec,
+            )
+            val expected = Result.success(SaveOutcome.ChangedElsewhere) to listOf("newest")
+
+            val result = sut.save(
+                file = null,
+                snapshot = SyncSnapshot(entries = emptyList(), removals = emptyList()),
+            )
+            val actual = result to driveApi.deleted
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `a new backup that is the oldest one stays`() =
+        runTest {
+            val driveApi = FakeDriveApi(
+                finds = listOf(Result.success(listOf(oldest, newest))),
+                saves = listOf(Result.success(oldest)),
+                revisions = listOf(Result.success(oldest)),
+            )
+            val sut = DefaultDriveBackupRepository(
+                driveApi = driveApi,
+                driveBackupCodec = driveBackupCodec,
+            )
+            val expected = Result.success(SaveOutcome.Saved) to emptyList<String>()
+
+            val result = sut.save(
+                file = null,
+                snapshot = SyncSnapshot(entries = emptyList(), removals = emptyList()),
+            )
+            val actual = result to driveApi.deleted
 
             assertEquals(expected, actual)
         }

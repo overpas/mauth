@@ -1,5 +1,6 @@
 package by.overpas.mauth.core.sync.di
 
+import by.overpas.mauth.core.sync.activation.DefaultDriveBackupEraser
 import by.overpas.mauth.core.sync.activation.DefaultSyncSwitch
 import by.overpas.mauth.core.sync.activation.SyncSwitch
 import by.overpas.mauth.core.sync.backup.DefaultDriveBackupRepository
@@ -49,9 +50,9 @@ object SyncProviders {
 
     @Provides
     internal fun driveBackupEraser(
-        driveBackupRepository: DriveBackupRepository,
+        defaultDriveBackupEraser: DefaultDriveBackupEraser,
     ): DriveBackupEraser =
-        driveBackupRepository
+        defaultDriveBackupEraser
 
     @Provides
     @IntoSet

@@ -3,7 +3,6 @@ package by.overpas.mauth.core.sync.backup
 import by.overpas.mauth.core.db.sync.SyncSnapshot
 import by.overpas.mauth.core.google.drive.DriveApi
 import by.overpas.mauth.core.google.drive.DriveFile
-import by.overpas.mauth.core.google.error.GoogleException
 import by.overpas.mauth.core.kotlinx.result.flatMap
 import dev.zacsweers.metro.Inject
 
@@ -31,20 +30,10 @@ internal class DefaultDriveBackupRepository(
     override suspend fun save(
         file: DriveFile?,
         snapshot: SyncSnapshot,
-    ): Result<DriveFile> {
+    ): Result<SaveOutcome> {
         val text = driveBackupCodec.encode(snapshot)
-        return if (file == null) {
-            driveApi.create(
-                FILE_NAME,
-                text,
-            )
-        } else {
-            driveApi.update(file.id, text)
-        }
+        return if (file == null) create(text) else replace(file, text)
     }
-
-    override suspend fun refresh(file: DriveFile): Result<DriveFile> =
-        driveApi.get(file.id)
 
     override suspend fun delete(): Result<Unit> =
         driveApi.find(FILE_NAME).flatMap { files ->
@@ -53,6 +42,37 @@ internal class DefaultDriveBackupRepository(
             }
         }
 
-    private fun <T> Result<T>.orIfNotFound(value: T): Result<T> =
-        if (exceptionOrNull() is GoogleException.NotFound) Result.success(value) else this
+    private suspend fun create(text: String): Result<SaveOutcome> =
+        driveApi.create(FILE_NAME, text).flatMap { created ->
+            driveApi.find(FILE_NAME).flatMap { files ->
+                val oldest = files.firstOrNull()
+                if (oldest == null || oldest.id == created.id) {
+                    verify(created)
+                } else {
+                    driveApi.delete(created.id)
+                        .orIfNotFound(Unit)
+                        .map { SaveOutcome.ChangedElsewhere }
+                }
+            }
+        }
+
+    private suspend fun replace(
+        file: DriveFile,
+        text: String,
+    ): Result<SaveOutcome> =
+        verify(file).flatMap { outcome ->
+            when (outcome) {
+                SaveOutcome.Saved -> driveApi.update(file.id, text).flatMap { verify(it) }
+                SaveOutcome.ChangedElsewhere -> Result.success(outcome)
+            }
+        }
+
+    private suspend fun verify(file: DriveFile): Result<SaveOutcome> =
+        driveApi.get(file.id).map { current ->
+            if (file.revision != null && file.revision == current.revision) {
+                SaveOutcome.Saved
+            } else {
+                SaveOutcome.ChangedElsewhere
+            }
+        }
 }

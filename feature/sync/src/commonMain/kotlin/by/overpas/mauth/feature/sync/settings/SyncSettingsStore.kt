@@ -51,6 +51,8 @@ internal object SyncSettingsStore {
 
         data object OnSignInAgainClick : Intent
 
+        data object OnConsentShown : Intent
+
         data class OnConsentResult(val result: Result<AccessToken>) : Intent
 
         data object OnKeepBackupClick : Intent

@@ -119,3 +119,6 @@ VALUES (?, ?);
 forgetRemovedOtpEntry:
 DELETE FROM RemovedOtpEntry
 WHERE id = ?;
+
+forgetAllRemovedOtpEntries:
+DELETE FROM RemovedOtpEntry;

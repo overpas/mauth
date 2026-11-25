@@ -10,6 +10,7 @@ import by.overpas.mauth.core.otp.HashingAlgorithm
 import by.overpas.mauth.core.otp.OtpInfo
 import by.overpas.mauth.core.otp.Secret
 import by.overpas.mauth.core.otp.TotpConfig
+import by.overpas.mauth.core.sync.activation.SyncLock
 import by.overpas.mauth.core.sync.backup.DefaultDriveBackupRepository
 import by.overpas.mauth.core.sync.backup.DriveBackupCodec
 import by.overpas.mauth.core.sync.backup.DriveBackupMapper
@@ -88,6 +89,7 @@ internal class SyncWorkTest {
                 ),
                 syncStatusStore = status,
                 syncSwitch = FakeSyncSwitch(isTurnedOn = true),
+                syncLock = SyncLock(),
                 currentTime = { now },
             )
             val expected = listOf(1, true, now)
@@ -126,6 +128,9 @@ internal class SyncWorkTest {
                             changes: SyncChanges,
                         ) =
                             true
+
+                        override suspend fun forgetRemovals() =
+                            Unit
                     },
                     driveBackupRepository = DefaultDriveBackupRepository(
                         driveApi = drive,
@@ -143,6 +148,7 @@ internal class SyncWorkTest {
                 ),
                 syncStatusStore = status,
                 syncSwitch = syncSwitch,
+                syncLock = SyncLock(),
                 currentTime = { now },
             )
             val expected = listOf(1, 0, null)
@@ -183,6 +189,7 @@ internal class SyncWorkTest {
                 ),
                 syncStatusStore = status,
                 syncSwitch = FakeSyncSwitch(isTurnedOn = true),
+                syncLock = SyncLock(),
                 currentTime = { now },
             )
             val expected = listOf(emptyBackup)
@@ -219,6 +226,7 @@ internal class SyncWorkTest {
                 ),
                 syncStatusStore = status,
                 syncSwitch = syncSwitch,
+                syncLock = SyncLock(),
                 currentTime = { now },
             )
             val expected = listOf<SyncError?>(SyncError.BackupDeleted) to emptyList<SyncChanges>()
@@ -257,6 +265,7 @@ internal class SyncWorkTest {
                 ),
                 syncStatusStore = status,
                 syncSwitch = FakeSyncSwitch(isTurnedOn = true),
+                syncLock = SyncLock(),
                 currentTime = { now },
             )
             val expected = listOf<Any?>(SyncError.NewerVersion, null, 0)
@@ -295,6 +304,7 @@ internal class SyncWorkTest {
                 ),
                 syncStatusStore = status,
                 syncSwitch = FakeSyncSwitch(isTurnedOn = true),
+                syncLock = SyncLock(),
                 currentTime = { now },
             )
             val expected = SyncStatus(lastSync = before, error = SyncError.NoConnection)
@@ -328,6 +338,7 @@ internal class SyncWorkTest {
                 ),
                 syncStatusStore = status,
                 syncSwitch = FakeSyncSwitch(isTurnedOn = true),
+                syncLock = SyncLock(),
                 currentTime = { now },
             )
             val expected = SyncError.NoAccess
@@ -346,6 +357,7 @@ internal class SyncWorkTest {
                 finds = listOf(Result.success(listOf(file))),
                 downloads = listOf(Result.success(emptyBackup)),
                 saves = listOf(Result.failure(storageFull)),
+                revisions = listOf(Result.success(file)),
             )
             val sut = SyncWork(
                 syncAttempt = SyncAttempt(
@@ -366,6 +378,7 @@ internal class SyncWorkTest {
                 ),
                 syncStatusStore = status,
                 syncSwitch = FakeSyncSwitch(isTurnedOn = true),
+                syncLock = SyncLock(),
                 currentTime = { now },
             )
             val expected = SyncError.StorageFull
@@ -385,6 +398,7 @@ internal class SyncWorkTest {
                 finds = listOf(Result.success(listOf(file))),
                 downloads = listOf(Result.success(remoteBackup)),
                 saves = listOf(Result.failure(noConnection)),
+                revisions = listOf(Result.success(file)),
             )
             val sut = SyncWork(
                 syncAttempt = SyncAttempt(
@@ -405,6 +419,7 @@ internal class SyncWorkTest {
                 ),
                 syncStatusStore = status,
                 syncSwitch = FakeSyncSwitch(isTurnedOn = true),
+                syncLock = SyncLock(),
                 currentTime = { now },
             )
             val expected = emptyList<SyncChanges>()
@@ -424,7 +439,7 @@ internal class SyncWorkTest {
                 finds = listOf(Result.success(listOf(file))),
                 downloads = listOf(Result.success(remoteBackup)),
                 saves = listOf(Result.success(saved)),
-                revisions = listOf(Result.success(saved)),
+                revisions = listOf(Result.success(file), Result.success(saved)),
             )
             val sut = SyncWork(
                 syncAttempt = SyncAttempt(
@@ -445,6 +460,7 @@ internal class SyncWorkTest {
                 ),
                 syncStatusStore = status,
                 syncSwitch = FakeSyncSwitch(isTurnedOn = true),
+                syncLock = SyncLock(),
                 currentTime = { now },
             )
             val expected = listOf(listOf("remote"), 1)
@@ -486,6 +502,7 @@ internal class SyncWorkTest {
                 ),
                 syncStatusStore = status,
                 syncSwitch = FakeSyncSwitch(isTurnedOn = true),
+                syncLock = SyncLock(),
                 currentTime = { now },
             )
             val expected = listOf(0, now)
@@ -505,7 +522,12 @@ internal class SyncWorkTest {
                 finds = listOf(Result.success(listOf(file)), Result.success(listOf(newer))),
                 downloads = listOf(Result.success(emptyBackup), Result.success(emptyBackup)),
                 saves = listOf(Result.success(saved), Result.success(saved)),
-                revisions = listOf(Result.success(newer), Result.success(saved)),
+                revisions = listOf(
+                    Result.success(file),
+                    Result.success(newer),
+                    Result.success(newer),
+                    Result.success(saved),
+                ),
             )
             val sut = SyncWork(
                 syncAttempt = SyncAttempt(
@@ -526,6 +548,7 @@ internal class SyncWorkTest {
                 ),
                 syncStatusStore = status,
                 syncSwitch = FakeSyncSwitch(isTurnedOn = true),
+                syncLock = SyncLock(),
                 currentTime = { now },
             )
             val expected = listOf(2, now)
@@ -545,7 +568,7 @@ internal class SyncWorkTest {
                 finds = List(3) { Result.success(listOf(file)) },
                 downloads = List(3) { Result.success(emptyBackup) },
                 saves = List(3) { Result.success(saved) },
-                revisions = List(3) { Result.success(newer) },
+                revisions = List(3) { listOf(file, newer) }.flatten().map { Result.success(it) },
             )
             val sut = SyncWork(
                 syncAttempt = SyncAttempt(
@@ -566,6 +589,7 @@ internal class SyncWorkTest {
                 ),
                 syncStatusStore = status,
                 syncSwitch = FakeSyncSwitch(isTurnedOn = true),
+                syncLock = SyncLock(),
                 currentTime = { now },
             )
             val expected = listOf(3, null, SyncError.Conflict)
@@ -610,6 +634,7 @@ internal class SyncWorkTest {
                 ),
                 syncStatusStore = status,
                 syncSwitch = FakeSyncSwitch(isTurnedOn = true),
+                syncLock = SyncLock(),
                 currentTime = { now },
             )
             val expected = 3
@@ -644,6 +669,7 @@ internal class SyncWorkTest {
                 ),
                 syncStatusStore = status,
                 syncSwitch = syncSwitch,
+                syncLock = SyncLock(),
                 currentTime = { now },
             )
 
@@ -676,6 +702,7 @@ internal class SyncWorkTest {
                 ),
                 syncStatusStore = status,
                 syncSwitch = FakeSyncSwitch(isTurnedOn = false),
+                syncLock = SyncLock(),
                 currentTime = { now },
             )
             val expected = SyncStatus(lastSync = null, error = null)

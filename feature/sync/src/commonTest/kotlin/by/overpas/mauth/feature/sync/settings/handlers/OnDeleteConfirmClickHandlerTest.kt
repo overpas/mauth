@@ -42,10 +42,9 @@ class OnDeleteConfirmClickHandlerTest {
     @Test
     fun `the backup is deleted and sync turns off`() =
         runTest(testDispatcher) {
-            val driveBackupEraser = FakeDriveBackupEraser()
+            val driveBackupEraser = FakeDriveBackupEraser(sync)
             val sut = OnDeleteConfirmClickHandler(
                 driveBackupEraser = driveBackupEraser,
-                syncSwitch = sync,
                 syncOverviewReader = sync,
             )
             val expected = 1 to 1
@@ -61,8 +60,7 @@ class OnDeleteConfirmClickHandlerTest {
     fun `the turn off step closes after the backup is deleted`() =
         runTest(testDispatcher) {
             val sut = OnDeleteConfirmClickHandler(
-                driveBackupEraser = FakeDriveBackupEraser(),
-                syncSwitch = sync,
+                driveBackupEraser = FakeDriveBackupEraser(sync),
                 syncOverviewReader = sync,
             )
             val expected = listOf(
@@ -90,8 +88,7 @@ class OnDeleteConfirmClickHandlerTest {
         runTest(testDispatcher) {
             val failure = GoogleException.NoConnection()
             val sut = OnDeleteConfirmClickHandler(
-                driveBackupEraser = FakeDriveBackupEraser(Result.failure(failure)),
-                syncSwitch = sync,
+                driveBackupEraser = FakeDriveBackupEraser(sync, Result.failure(failure)),
                 syncOverviewReader = sync,
             )
             val expected = listOf(
