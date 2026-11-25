@@ -43,9 +43,9 @@ between all devices of the user that turn the feature on, as the 2FAS app does.
    mAuth does not sync after each change of an account and does not sync on a short schedule.
    There is no button to start a sync. After the sign-in the switch is on at once, and the row
    shows, under a divider, the e-mail of the Google account and "Not synced yet".
-5. After a successful sync the row shows "Last sync: just now" (later "Last sync: 5 minutes ago",
-   "Last sync: today at 14:05", "Last sync: 3 Nov at 14:05") in place of "Not synced yet". Only a
-   failed sync shows a message (criteria 14-18, 21 and 22).
+5. After a successful sync the row shows "Last sync: now" (later "Last sync: 20 seconds ago", "Last
+   sync: 5 minutes ago", "Last sync: today at 14:05", "Last sync: 3 Nov at 14:05") in place of "Not
+   synced yet". Only a failed sync shows a message (criteria 14-18, 21 and 22).
 6. On the first sync, mAuth merges the accounts of the device with the accounts of the copy. Each
    account shows once; two accounts with the same secret key become one. Nothing is removed.
 7. An account added on one device shows on another device after the next sync of both devices:
@@ -169,7 +169,7 @@ Android, iOS and desktop. Accounts sync between any of them.
   "Access to Google Drive was not given.", "The sign-in failed. Try again." or "The copy in Google
   Drive was deleted. Google Drive sync is off on this device."
 - On: the switch is on (ink track, inverse thumb); under a divider the e-mail, "Not synced yet"
-  before the first sync or "Last sync: just now" in the secondary ink. No button
+  before the first sync or "Last sync: now" in the secondary ink. No button
   starts a sync, and no state shows a sync in progress.
 - Sync failed: the e-mail, an error-colored line with an alert icon (the message of criteria 15-18,
   21 and 22), "Last good sync: today at 14:05" for "no connection" and for criterion 21, and the text
