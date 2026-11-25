@@ -37,7 +37,22 @@ that the screenshots match their descriptions.
   with `git worktree remove --force`. Use the E2E test that drove the flow on the base commit. When
   there is none, show "after" only and tell why.
 - `ui: none`: record nothing.
-- When a recording fails, continue and show the failure on the page.
+- When a recording fails, record it again one time, then continue and show the failure on the page.
+- When the prompt gives earlier defects, record the "after" media again, keep the "before" media that
+  exist, and check each earlier defect first.
+
+## Defects
+
+A defect is wrong behavior or a wrong look that the branch causes and that the recordings show. It
+sends the feature back to the coder, and the gates, the review and the demo run again.
+
+- A defect contradicts the business spec, the design or the plan, or a user sees it as broken: wrong
+  text, a missing or cut off element, a wrong state, an E2E test that fails in both recordings.
+- Compare with the "before" media or the base commit when the cause is not clear. Trouble that is
+  also on the base commit is a problem, not a defect.
+- These are problems, not defects: a review nit, a limit of the emulator or the simulator, a failure
+  that does not occur in the second recording, a gap in what the E2E tests show, and trouble with
+  the page. Each defect costs a full build round, so do not report one without evidence.
 
 ## Page
 
@@ -59,4 +74,6 @@ deletes its ignored files.
 
 ## Output
 
-Return the structured result: the exported path, the media files, the highlights and the problems.
+Return the structured result: the exported path, the media files, the highlights, the defects and the
+problems. A defect has the evidence (the media file and what it shows), the problem, the required
+change, and the file and line when you know them. Return an empty defect list when there is none.

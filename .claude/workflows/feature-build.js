@@ -6,14 +6,14 @@ export const meta = {
     { title: 'Implementation', detail: 'coder (sonnet, medium) implements the plan or fixes the last failure' },
     { title: 'Verification', detail: 'verifier runs the mandatory gates; a failure goes back to Implementation' },
     { title: 'Code review', detail: 'code-reviewer (opus, medium); a blocking finding goes back to Implementation' },
-    { title: 'Demo', detail: 'demo records the devices and writes the local HTML presentation' },
+    { title: 'Demo', detail: 'demo records the devices and writes the local HTML presentation; a defect goes back to Implementation' },
   ],
 }
 
 const GATE_IDS = ['integrity', 'detekt', 'unit', 'coverage', 'e2e-desktop', 'e2e-android', 'e2e-ios']
 const UI_MODES = ['added', 'changed', 'none']
 const PLATFORMS = ['android', 'ios']
-const DEFAULT_LIMITS = { attempts: 5, rounds: 3, stall: 3 }
+const DEFAULT_LIMITS = { attempts: 5, rounds: 3, stall: 3, demos: 3 }
 
 const IMPLEMENTATION = {
   type: 'object',
@@ -77,11 +77,25 @@ const REVIEW = {
 
 const DEMO = {
   type: 'object',
-  required: ['path', 'media', 'highlights', 'problems'],
+  required: ['path', 'media', 'highlights', 'defects', 'problems'],
   properties: {
     path: { type: ['string', 'null'] },
     media: { type: 'array', items: { type: 'string' } },
     highlights: { type: 'array', items: { type: 'string' } },
+    defects: {
+      type: 'array',
+      items: {
+        type: 'object',
+        required: ['evidence', 'problem', 'change'],
+        properties: {
+          evidence: { type: 'string' },
+          file: { type: 'string' },
+          line: { type: 'integer' },
+          problem: { type: 'string' },
+          change: { type: 'string' },
+        },
+      },
+    },
     problems: { type: 'array', items: { type: 'string' } },
   },
 }
@@ -104,6 +118,7 @@ if (unknownPlatforms.length) problems.push(`unknown demo platforms: ${unknownPla
 const allow = Array.isArray(input.allowProtected) ? input.allowProtected : []
 const unsafeAllow = allow.filter(pattern => typeof pattern !== 'string' || !/^[A-Za-z0-9._*\/-]+$/.test(pattern))
 if (unsafeAllow.length) problems.push(`allowProtected entries may hold only letters, digits and . _ * / -: ${unsafeAllow.join(', ')}`)
+if (input.feedback !== undefined && (typeof input.feedback !== 'string' || !input.feedback.trim())) problems.push('feedback must be a text when present')
 const limits = { ...DEFAULT_LIMITS, ...(input.limits ?? {}) }
 for (const key of Object.keys(DEFAULT_LIMITS)) {
   if (!Number.isInteger(limits[key]) || limits[key] < 1) problems.push(`limits.${key} must be a positive integer`)
@@ -126,10 +141,11 @@ const context = [
 
 const history = []
 let nits = []
+let demo = null
 
 function stop(reason, detail) {
   log(`stopped: ${reason}`)
-  return { status: 'failed', reason, detail, slug: input.slug, branch: input.branch, history, nits }
+  return { status: 'failed', reason, detail, slug: input.slug, branch: input.branch, history, nits, demo }
 }
 
 function startCommand(run) {
@@ -159,6 +175,14 @@ function gateFeedback(verdict) {
   }).join('\n\n')
 }
 
+function defectsText(defects) {
+  return findingsText(defects.map(defect => ({ ...defect, standpoint: 'demo', problem: `${defect.problem} Evidence: ${defect.evidence}` })))
+}
+
+function defectFeedback(text) {
+  return `The finished feature has defects that the gates and the review missed. Fix them, and add or correct a test that fails on each one where the test conventions permit it:\n\n${text}`
+}
+
 function findingsText(findings) {
   return findings.map((finding, index) => {
     const place = finding.file ? `${finding.file}${finding.line ? `:${finding.line}` : ''}: ` : ''
@@ -170,94 +194,117 @@ function gateSummary(verification) {
   return [`head ${verification.head}`, ...(verification.gates ?? []).map(gate => `- ${gate.id}: ${gate.status}`)].join('\n')
 }
 
-let feedback = null
+let defects = input.feedback ?? null
+let feedback = defects && defectFeedback(defects)
+let earlier = defects
 let lastVerification = null
-let earlierBlocking = []
 let lastKey = null
 let repeats = 0
-let reviewed = false
-let rounds = 0
+let round = 0
 
-for (let round = 1; round <= limits.rounds && !reviewed; round++) {
-  rounds = round
-  let verified = false
-  for (let attempt = 1; attempt <= limits.attempts && !verified; attempt++) {
-    const run = `r${round}a${attempt}`
-    const task = feedback ? `## Feedback to fix\n\n${feedback}` : 'Implement the plan.'
-    const work = await agent(`${context}\n\n${task}`, { agentType: 'coder', phase: 'Implementation', label: `implement ${run}`, schema: IMPLEMENTATION })
-    if (!work) return stop('agent-died', `the coder of ${run} returned no result`)
-    history.push({ step: 'implementation', run, summary: work.summary, commits: work.commits })
-    if (work.blockers.length) return stop('blocked', work.blockers)
+async function buildUntilReviewed() {
+  for (let left = limits.rounds; left > 0; left--) {
+    round += 1
+    let verified = false
+    for (let attempt = 1; attempt <= limits.attempts && !verified; attempt++) {
+      const run = `r${round}a${attempt}`
+      const task = feedback ? `## Feedback to fix\n\n${feedback}` : 'Implement the plan.'
+      const work = await agent(`${context}\n\n${task}`, { agentType: 'coder', phase: 'Implementation', label: `implement ${run}`, schema: IMPLEMENTATION })
+      if (!work) return stop('agent-died', `the coder of ${run} returned no result`)
+      history.push({ step: 'implementation', run, summary: work.summary, commits: work.commits })
+      if (work.blockers.length) return stop('blocked', work.blockers)
 
-    const verification = await agent(`Start command:\n${startCommand(run)}`, { agentType: 'verifier', phase: 'Verification', label: `gates ${run}`, schema: VERIFICATION })
-    const verdict = evaluate(verification, run)
-    history.push({ step: 'verification', run, verdict: verdict.kind, failing: verdict.failing ?? [] })
-    if (verdict.kind === 'environment') return stop('environment', verdict.message)
-    lastVerification = verification
-    if (verdict.kind === 'pass') {
-      verified = true
-      log(`${run}: all mandatory gates passed`)
-      break
+      const verification = await agent(`Start command:\n${startCommand(run)}`, { agentType: 'verifier', phase: 'Verification', label: `gates ${run}`, schema: VERIFICATION })
+      const verdict = evaluate(verification, run)
+      history.push({ step: 'verification', run, verdict: verdict.kind, failing: verdict.failing ?? [] })
+      if (verdict.kind === 'environment') return stop('environment', verdict.message)
+      lastVerification = verification
+      if (verdict.kind === 'pass') {
+        verified = true
+        lastKey = null
+        log(`${run}: all mandatory gates passed`)
+        break
+      }
+      log(`${run}: failing gates ${verdict.failing.join(', ')}`)
+      const key = verdict.failing.map(id => `${id}:${verdict.byId[id]?.fingerprint || verdict.byId[id]?.status || 'missing'}`).join('|')
+      repeats = key === lastKey ? repeats + 1 : 1
+      lastKey = key
+      if (repeats >= limits.stall) return stop('stalled', `the same gate failure repeated ${repeats} times:\n${gateFeedback(verdict)}`)
+      feedback = gateFeedback(verdict)
     }
-    log(`${run}: failing gates ${verdict.failing.join(', ')}`)
-    const key = verdict.failing.map(id => `${id}:${verdict.byId[id]?.fingerprint || verdict.byId[id]?.status || 'missing'}`).join('|')
-    repeats = key === lastKey ? repeats + 1 : 1
-    lastKey = key
-    if (repeats >= limits.stall) return stop('stalled', `the same gate failure repeated ${repeats} times:\n${gateFeedback(verdict)}`)
-    feedback = gateFeedback(verdict)
+    if (!verified) return stop('verification-exhausted', `the gates still fail after ${limits.attempts} attempts in round ${round}:\n${feedback}`)
+
+    const recheck = earlier ? `\n\n## Earlier blocking findings\n\n${earlier}` : ''
+    const reviewTask = `## Gate results of the last verification\n\n${gateSummary(lastVerification)}${recheck}\n\nReview git diff ${input.baseSha}..HEAD.`
+    const review = await agent(`${context}\n\n${reviewTask}`, { agentType: 'code-reviewer', phase: 'Code review', label: `review r${round}`, schema: REVIEW })
+    if (!review) return stop('agent-died', `the code reviewer of round ${round} returned no result`)
+    const blocking = review.findings.filter(finding => finding.severity === 'blocking')
+    nits = review.findings.filter(finding => finding.severity === 'nit')
+    history.push({ step: 'review', round, blocking: blocking.length, nits: nits.length })
+    if (!blocking.length) {
+      log(`review r${round}: passed`)
+      return null
+    }
+    log(`review r${round}: ${blocking.length} blocking findings`)
+    earlier = findingsText(blocking)
+    feedback = `The code review failed. Fix these blocking findings:\n\n${earlier}`
   }
-  if (!verified) return stop('verification-exhausted', `the gates still fail after ${limits.attempts} attempts in round ${round}:\n${feedback}`)
+  return stop('review-exhausted', earlier)
+}
 
-  const earlier = earlierBlocking.length ? `\n\n## Earlier blocking findings\n\n${findingsText(earlierBlocking)}` : ''
-  const reviewTask = `## Gate results of the last verification\n\n${gateSummary(lastVerification)}${earlier}\n\nReview git diff ${input.baseSha}..HEAD.`
-  const review = await agent(`${context}\n\n${reviewTask}`, { agentType: 'code-reviewer', phase: 'Code review', label: `review r${round}`, schema: REVIEW })
-  if (!review) return stop('agent-died', `the code reviewer of round ${round} returned no result`)
-  const blocking = review.findings.filter(finding => finding.severity === 'blocking')
-  nits = review.findings.filter(finding => finding.severity === 'nit')
-  history.push({ step: 'review', round, blocking: blocking.length, nits: nits.length })
-  if (!blocking.length) {
-    reviewed = true
-    log(`review r${round}: passed`)
-    break
+function demoTask() {
+  return [
+    `Feature: ${input.slug}. Base commit: ${input.baseSha}. ui: ${input.ui}. Platforms: ${platforms.join(', ') || 'none'}.`,
+    `Business spec: ${artifacts.businessSpec ?? `${input.featureDir}/business-spec.md`}`,
+    `Technical design: ${artifacts.techDesign ?? 'none'}`,
+    `Design artifacts: ${(artifacts.design ?? []).join(', ') || 'none'}`,
+    '',
+    '## Demo spec',
+    '',
+    input.demo?.spec ?? 'No demo spec: show the highlights only.',
+    '',
+    '## Gate results',
+    '',
+    gateSummary(lastVerification),
+    '',
+    '## Earlier defects',
+    '',
+    defects ?? 'none',
+    '',
+    '## Review nits',
+    '',
+    nits.length ? findingsText(nits) : 'none',
+    '',
+    '## Plan',
+    '',
+    input.plan,
+  ].join('\n')
+}
+
+for (let left = limits.demos; left > 0; left--) {
+  const failure = await buildUntilReviewed()
+  if (failure) return failure
+
+  demo = await agent(demoTask(), { agentType: 'demo', phase: 'Demo', label: `demo r${round}`, schema: DEMO })
+  if (!demo && defects) return stop('agent-died', `the demo of round ${round} returned no result, so these defects are not checked:\n${defects}`)
+  const found = demo?.defects ?? []
+  history.push({ step: 'demo', round, defects: found.length })
+  if (!found.length) {
+    return {
+      status: 'passed',
+      slug: input.slug,
+      branch: input.branch,
+      head: lastVerification.head,
+      rounds: round,
+      gates: lastVerification.gates.map(gate => ({ id: gate.id, status: gate.status })),
+      nits,
+      history,
+      demo: demo ?? { path: null, media: [], highlights: [], defects: [], problems: ['the demo agent returned no result'] },
+    }
   }
-  log(`review r${round}: ${blocking.length} blocking findings`)
-  earlierBlocking = blocking
-  feedback = `The code review failed. Fix these blocking findings:\n\n${findingsText(blocking)}`
+  log(`demo r${round}: ${found.length} defects`)
+  defects = defectsText(found)
+  earlier = defects
+  feedback = defectFeedback(defects)
 }
-if (!reviewed) return stop('review-exhausted', findingsText(earlierBlocking))
-
-const demoTask = [
-  `Feature: ${input.slug}. Base commit: ${input.baseSha}. ui: ${input.ui}. Platforms: ${platforms.join(', ') || 'none'}.`,
-  `Business spec: ${artifacts.businessSpec ?? `${input.featureDir}/business-spec.md`}`,
-  `Technical design: ${artifacts.techDesign ?? 'none'}`,
-  `Design artifacts: ${(artifacts.design ?? []).join(', ') || 'none'}`,
-  '',
-  '## Demo spec',
-  '',
-  input.demo?.spec ?? 'No demo spec: show the highlights only.',
-  '',
-  '## Gate results',
-  '',
-  gateSummary(lastVerification),
-  '',
-  '## Review nits',
-  '',
-  nits.length ? findingsText(nits) : 'none',
-  '',
-  '## Plan',
-  '',
-  input.plan,
-].join('\n')
-const demo = await agent(demoTask, { agentType: 'demo', phase: 'Demo', label: 'demo', schema: DEMO })
-
-return {
-  status: 'passed',
-  slug: input.slug,
-  branch: input.branch,
-  head: lastVerification.head,
-  rounds,
-  gates: lastVerification.gates.map(gate => ({ id: gate.id, status: gate.status })),
-  nits,
-  history,
-  demo: demo ?? { path: null, media: [], highlights: [], problems: ['the demo agent returned no result'] },
-}
+return stop('demo-exhausted', defects)
