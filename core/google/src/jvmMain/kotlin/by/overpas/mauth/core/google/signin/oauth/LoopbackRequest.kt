@@ -6,14 +6,19 @@ import java.net.Socket
 
 private const val READ_TIMEOUT_MILLIS = 1_000
 
-internal fun Socket.readRequestPath(): Result<String> =
-    try {
-        soTimeout = READ_TIMEOUT_MILLIS
-        val requestLine = getInputStream().bufferedReader().readLine().orEmpty()
-        Result.success(requestLine.split(' ').getOrElse(1) { "/" })
-    } catch (e: IOException) {
-        Result.failure(e)
-    }
+internal class LoopbackRequest private constructor(val path: String) {
 
-internal fun String.isCallback(): Boolean =
-    queryParameters().keys.any { it == "code" || it == "error" }
+    val isCallback: Boolean = path.queryParameters().keys.any { it == "code" || it == "error" }
+
+    companion object {
+
+        fun readFrom(socket: Socket): Result<LoopbackRequest> =
+            try {
+                socket.soTimeout = READ_TIMEOUT_MILLIS
+                val requestLine = socket.getInputStream().bufferedReader().readLine().orEmpty()
+                Result.success(LoopbackRequest(requestLine.split(' ').getOrElse(1) { "/" }))
+            } catch (e: IOException) {
+                Result.failure(e)
+            }
+    }
+}

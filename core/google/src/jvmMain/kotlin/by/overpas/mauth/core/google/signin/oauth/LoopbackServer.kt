@@ -43,12 +43,9 @@ internal class LoopbackServer {
                     null,
                 ).toString()
                 openBrowser(URI(urlFor(redirectUri)))
-                val path = generateSequence {
-                    server.acceptPath(
-                        deadline,
-                    )
-                }.first { it.isCallback() }
-                Result.success(BrowserResponse(redirectUri, redirectUri + path))
+                val callback = generateSequence { server.acceptRequest(deadline) }
+                    .firstNotNullOf { it.getOrNull()?.takeIf(LoopbackRequest::isCallback) }
+                Result.success(BrowserResponse(redirectUri, redirectUri + callback.path))
             }
         } catch (_: SocketTimeoutException) {
             Result.failure(GoogleException.NoAccess())
@@ -58,14 +55,15 @@ internal class LoopbackServer {
             Result.failure(e)
         }
 
-    private fun ServerSocket.acceptPath(deadline: TimeMark): String {
+    private fun ServerSocket.acceptRequest(deadline: TimeMark): Result<LoopbackRequest> {
         soTimeout = (-deadline.elapsedNow()).inWholeMilliseconds.coerceAtLeast(1L).toInt()
         return accept().use { socket ->
-            val path = socket.readRequestPath().getOrDefault("/")
-            if (path.isCallback()) {
-                socket.getOutputStream().write((RESPONSE_HEAD + RESPONSE_PAGE).encodeToByteArray())
+            LoopbackRequest.readFrom(socket).onSuccess { request ->
+                if (request.isCallback) {
+                    socket.getOutputStream()
+                        .write((RESPONSE_HEAD + RESPONSE_PAGE).encodeToByteArray())
+                }
             }
-            path
         }
     }
 }
