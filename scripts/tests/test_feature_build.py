@@ -15,14 +15,15 @@ const source = readFileSync(scriptPath, 'utf8').replace('export const meta', 'co
 const scenario = JSON.parse(readFileSync(scenarioPath, 'utf8'))
 const calls = []
 const agent = async (prompt, options) => {
-  calls.push({ agentType: options.agentType, label: options.label, phase: options.phase, prompt })
+  calls.push({ agentType: options.agentType, schema: options.schema, label: options.label, phase: options.phase, prompt })
   const queue = scenario.responses[options.agentType] ?? []
   if (!queue.length) throw new Error(`no response left for ${options.agentType}`)
   return queue.shift()
 }
 const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor
-const run = new AsyncFunction('args', 'agent', 'log', 'phase', source)
-const result = await run(scenario.args, agent, () => {}, () => {})
+const parallel = thunks => Promise.all(thunks.map(thunk => thunk().catch(() => null)))
+const run = new AsyncFunction('args', 'agent', 'parallel', 'log', 'phase', source)
+const result = await run(scenario.args, agent, parallel, () => {}, () => {})
 console.log(JSON.stringify({ result, calls }))
 """
 
@@ -44,11 +45,16 @@ def _args(**overrides):
     return value
 
 
-def _work(blockers=()):
-    return {"summary": "Added the search field.", "commits": ["abc1234 Add the search field"], "blockers": list(blockers)}
+def _work(blockers=(), disputes=None):
+    return {
+        "summary": "Added the search field.",
+        "commits": ["abc1234 Add the search field"],
+        "blockers": list(blockers),
+        "disputes": [{"id": key, "reason": reason} for key, reason in (disputes or {}).items()],
+    }
 
 
-def _verification(run, failing=None, missing=(), environment=None):
+def _verification(run, failing=None, missing=(), environment=None, added_lines=400):
     failing = failing or {}
     gates = []
     for gate in ("integrity", "detekt", "unit"):
@@ -60,16 +66,31 @@ def _verification(run, failing=None, missing=(), environment=None):
             gates.append({"id": gate, "status": "fail", "exitCode": 1, "log": f"build/{gate}.log", "fingerprint": failing[gate], "excerpt": f"{gate} broke"})
         else:
             gates.append({"id": gate, "status": "pass", "exitCode": 0, "log": f"build/{gate}.log", "fingerprint": "", "excerpt": ""})
-    return {"status": "done", "run": run, "base": _BASE + "0" * 32, "head": "feedface", "gates": gates}
+    return {"status": "done", "run": run, "base": _BASE + "0" * 32, "head": "feedface", "addedLines": added_lines, "gates": gates}
 
 
-def _review(*severities):
+def _review(*severities, standpoint="intent", earlier=None, notes=()):
+    findings = [
+        {"standpoint": standpoint, "severity": severity, "file": "Search.kt", "line": 3, "problem": f"{severity} problem", "change": "fix it"}
+        for severity in severities
+    ]
+    if earlier is not None:
+        findings[0]["earlier"] = earlier
+    return {"findings": findings, "notes": list(notes)}
+
+
+def _build(rounds, code=None, architecture=None, work=None, **verification):
     return {
-        "findings": [
-            {"standpoint": "intent", "severity": severity, "file": "Search.kt", "line": 3, "problem": f"{severity} problem", "change": "fix it"}
-            for severity in severities
-        ]
+        "coder": work or [_work() for _ in range(rounds)],
+        "verifier": [_verification(f"r{index + 1}a1", **verification) for index in range(rounds)],
+        "code-reviewer": code or [_review() for _ in range(rounds)],
+        "architecture-reviewer": architecture or [_review() for _ in range(rounds)],
+        "demo": [_demo()],
     }
+
+
+def _prompts(calls, agent_type):
+    return [call["prompt"] for call in calls if call["agentType"] == agent_type]
 
 
 def _demo(*defects):
@@ -100,16 +121,16 @@ class FeatureBuildTests(unittest.TestCase):
 
     def test_clean_run_implements_verifies_reviews_and_demos(self):
 
-        result, calls = _run(_args(), {"coder": [_work()], "verifier": [_verification("r1a1")], "code-reviewer": [_review()], "demo": [_demo()]})
+        result, calls = _run(_args(), {"coder": [_work()], "verifier": [_verification("r1a1")], "code-reviewer": [_review()], "architecture-reviewer": [_review()], "demo": [_demo()]})
 
         self.assertEqual("passed", result["status"])
-        self.assertEqual(["implement r1a1", "gates r1a1", "review r1", "demo r1"], [call["label"] for call in calls])
+        self.assertEqual(["implement r1a1", "gates r1a1", "review r1", "architecture review r1", "demo r1"], [call["label"] for call in calls])
 
     def test_start_command_runs_the_base_gate_runner_with_ordered_gates(self):
 
         result, calls = _run(
             _args(allowProtected=["config/detekt/**"]),
-            {"coder": [_work()], "verifier": [_verification("r1a1")], "code-reviewer": [_review()], "demo": [_demo()]},
+            {"coder": [_work()], "verifier": [_verification("r1a1")], "code-reviewer": [_review()], "architecture-reviewer": [_review()], "demo": [_demo()]},
         )
 
         self.assertEqual(
@@ -127,6 +148,7 @@ class FeatureBuildTests(unittest.TestCase):
                 "coder": [_work(), _work()],
                 "verifier": [_verification("r1a1", failing={"detekt": "f1"}), _verification("r1a2")],
                 "code-reviewer": [_review()],
+                "architecture-reviewer": [_review()],
                 "demo": [_demo()],
             },
         )
@@ -137,7 +159,7 @@ class FeatureBuildTests(unittest.TestCase):
     def test_missing_gate_result_counts_as_failure(self):
 
         result, calls = _run(
-            _args(limits={"attempts": 1, "rounds": 1, "stall": 3}),
+            _args(limits={"attempts": 1}),
             {"coder": [_work()], "verifier": [_verification("r1a1", missing=("unit",))]},
         )
 
@@ -160,7 +182,7 @@ class FeatureBuildTests(unittest.TestCase):
     def test_changing_failures_stop_after_the_attempt_limit(self):
 
         result, calls = _run(
-            _args(limits={"attempts": 2, "rounds": 3, "stall": 3}),
+            _args(limits={"attempts": 2}),
             {
                 "coder": [_work(), _work()],
                 "verifier": [_verification("r1a1", failing={"unit": "one"}), _verification("r1a2", failing={"unit": "two"})],
@@ -189,35 +211,161 @@ class FeatureBuildTests(unittest.TestCase):
         self.assertEqual(("failed", "blocked", ["The plan needs a new library."]), (result["status"], result["reason"], result["detail"]))
         self.assertEqual(["implement r1a1"], [call["label"] for call in calls])
 
-    def test_blocking_review_finding_goes_back_to_the_coder(self):
+    def test_high_or_medium_finding_goes_back_to_the_coder_with_all_findings(self):
+        for severity in ("high", "medium"):
+            with self.subTest(severity=severity):
+
+                result, calls = _run(_args(), _build(2, code=[_review(severity, "low"), _review()]))
+
+                self.assertEqual(("passed", 2, []), (result["status"], result["rounds"], result["findings"]))
+                feedback = _prompts(calls, "coder")[1]
+                self.assertIn(f"C1.1 [{severity}, intent] Search.kt:3: {severity} problem\n   Required change: fix it", feedback)
+                self.assertIn("C1.2 [low, intent] Search.kt:3: low problem", feedback)
+
+    def test_architecture_finding_goes_back_to_the_coder(self):
+
+        result, calls = _run(_args(), _build(2, architecture=[_review("medium", standpoint="placement"), _review()]))
+
+        self.assertEqual(("passed", 2), (result["status"], result["rounds"]))
+        self.assertIn("A1.1 [medium, placement] Search.kt:3: medium problem", _prompts(calls, "coder")[1])
+
+    def test_each_reviewer_has_its_own_standpoints(self):
+
+        result, calls = _run(_args(), _build(1))
+
+        standpoints = {
+            call["agentType"]: call["schema"]["properties"]["findings"]["items"]["properties"]["standpoint"]["enum"]
+            for call in calls
+            if call["phase"] == "Code review"
+        }
+        self.assertEqual(
+            {
+                "code-reviewer": ["intent", "conventions", "bugs", "cheating", "redundancy", "nitpicks", "other"],
+                "architecture-reviewer": ["placement", "naming", "clarity", "unused", "other"],
+            },
+            standpoints,
+        )
+
+    def test_earlier_findings_go_to_both_reviewers(self):
+
+        result, calls = _run(_args(), _build(3, code=[_review("high"), _review(), _review()], architecture=[_review(), _review("medium", standpoint="naming"), _review()]))
+
+        self.assertEqual("passed", result["status"])
+        for agent_type in ("code-reviewer", "architecture-reviewer"):
+            first, second, third = _prompts(calls, agent_type)
+            self.assertNotIn("## Earlier findings", first)
+            self.assertIn("C1.1 [high, intent] Search.kt:3: high problem\n   Required change: fix it\n   State: open in the last review", second)
+            self.assertIn("C1.1 [high, intent] Search.kt:3: high problem\n   Required change: fix it\n   State: not reported in the last review", third)
+            self.assertIn("A2.1 [medium, naming] Search.kt:3: medium problem\n   Required change: fix it\n   State: open in the last review", third)
+
+    def test_lows_at_the_threshold_pass_and_are_reported(self):
 
         result, calls = _run(
             _args(),
-            {
-                "coder": [_work(), _work()],
-                "verifier": [_verification("r1a1"), _verification("r2a1")],
-                "code-reviewer": [_review("blocking", "nit"), _review("nit")],
-                "demo": [_demo()],
-            },
+            _build(1, code=[_review("low")], architecture=[_review("low", standpoint="clarity")], added_lines=2500),
+        )
+
+        self.assertEqual(("passed", 1), (result["status"], result["rounds"]))
+        self.assertEqual(["C1.1", "A1.1"], [finding["id"] for finding in result["findings"]])
+        self.assertIn("## Open low findings\n\nC1.1 [low, intent]", _prompts(calls, "demo")[0])
+
+    def test_lows_above_the_threshold_go_back_to_the_coder(self):
+
+        result, calls = _run(
+            _args(),
+            _build(2, code=[_review("low", "low"), _review("low")], architecture=[_review("low", standpoint="clarity"), _review()], added_lines=2500),
+        )
+
+        reviews = [entry for entry in result["history"] if entry["step"] == "review"]
+        self.assertEqual(("passed", 2), (result["status"], result["rounds"]))
+        self.assertEqual([(3, 2), (1, 2)], [(entry["low"], entry["allowedLows"]) for entry in reviews])
+
+    def test_one_low_passes_without_code_and_the_threshold_is_a_limit(self):
+
+        without_code, _ = _run(_args(), _build(1, code=[_review("low")], added_lines=0))
+        raised, _ = _run(_args(limits={"lowsPerKloc": 8}), _build(1, code=[_review("low", "low", "low", "low")]))
+
+        self.assertEqual(("passed", "passed"), (without_code["status"], raised["status"]))
+
+    def test_new_findings_continue_without_a_round_limit(self):
+
+        result, calls = _run(_args(), _build(9, code=[_review("high") for _ in range(8)] + [_review()]))
+
+        self.assertEqual(("passed", 9), (result["status"], result["rounds"]))
+
+    def test_same_finding_in_three_reviews_stops_as_stalled(self):
+
+        result, calls = _run(
+            _args(),
+            _build(3, code=[_review("medium"), _review("medium", earlier="C1.1"), _review("medium", earlier="C1.1")]),
+        )
+
+        self.assertEqual(("failed", "stalled"), (result["status"], result["reason"]))
+        self.assertIn("C1.1 [medium, intent] Search.kt:3: medium problem", result["detail"])
+        self.assertEqual(["C1.1"], [finding["id"] for finding in result["findings"]])
+
+    def test_finding_that_becomes_low_does_not_stall(self):
+
+        result, calls = _run(
+            _args(),
+            _build(4, code=[_review("high"), _review("high", earlier="C1.1"), _review("low", "medium", earlier="C1.1"), _review()]),
+        )
+
+        self.assertEqual(("passed", 4), (result["status"], result["rounds"]))
+
+    def test_reviewer_cannot_repeat_a_finding_of_the_other_reviewer(self):
+
+        result, calls = _run(
+            _args(),
+            _build(
+                4,
+                code=[_review("high"), _review("high", earlier="C1.1"), _review(), _review()],
+                architecture=[_review(), _review(), _review("medium", standpoint="naming", earlier="C1.1"), _review()],
+            ),
+        )
+
+        self.assertEqual(("passed", 4), (result["status"], result["rounds"]))
+        self.assertIn("A3.1 [medium, naming]", _prompts(calls, "coder")[3])
+
+    def test_dispute_goes_to_both_reviewers_once(self):
+
+        result, calls = _run(
+            _args(),
+            _build(
+                3,
+                work=[_work(), _work(disputes={"C1.1": "ADR 0030 says so.", "C9.9": "Unknown."}), _work()],
+                code=[_review("high"), _review("high", earlier="C1.1"), _review()],
+            ),
         )
 
         self.assertEqual("passed", result["status"])
-        self.assertEqual(["nit problem"], [nit["problem"] for nit in result["nits"]])
-        self.assertIn("1. [intent] Search.kt:3: blocking problem\n   Required change: fix it", calls[3]["prompt"])
-        self.assertIn("## Earlier blocking findings", calls[5]["prompt"])
+        for agent_type in ("code-reviewer", "architecture-reviewer"):
+            first, second, third = _prompts(calls, agent_type)
+            self.assertIn("Dispute of the coder: ADR 0030 says so.", second)
+            self.assertNotIn("Dispute of the coder", third)
 
-    def test_blocking_findings_in_every_round_stop_the_run(self):
+    def test_review_notes_go_to_the_demo_and_the_result(self):
 
         result, calls = _run(
-            _args(limits={"attempts": 5, "rounds": 2, "stall": 3}),
-            {
-                "coder": [_work(), _work()],
-                "verifier": [_verification("r1a1"), _verification("r2a1")],
-                "code-reviewer": [_review("blocking"), _review("blocking")],
-            },
+            _args(),
+            _build(1, code=[_review(notes=["Test a real account."])], architecture=[_review(notes=["Update the ADR."])]),
         )
 
-        self.assertEqual(("failed", "review-exhausted"), (result["status"], result["reason"]))
+        self.assertEqual(("passed", ["Test a real account.", "Update the ADR."]), (result["status"], result["notes"]))
+        self.assertIn("## Review notes\n\n- Test a real account.\n- Update the ADR.", _prompts(calls, "demo")[0])
+
+    def test_dead_reviewer_stops_the_run(self):
+
+        result, calls = _run(_args(), _build(1, architecture=[None]))
+
+        self.assertEqual(("failed", "agent-died"), (result["status"], result["reason"]))
+        self.assertIn("architecture-reviewer", result["detail"])
+
+    def test_missing_number_of_added_lines_is_an_environment_error(self):
+
+        result, calls = _run(_args(), _build(1, added_lines=None))
+
+        self.assertEqual(("failed", "environment"), (result["status"], result["reason"]))
 
     def test_demo_defect_goes_back_through_implementation_verification_review_and_demo(self):
 
@@ -227,6 +375,7 @@ class FeatureBuildTests(unittest.TestCase):
                 "coder": [_work(), _work()],
                 "verifier": [_verification("r1a1"), _verification("r2a1")],
                 "code-reviewer": [_review(), _review()],
+                "architecture-reviewer": [_review(), _review()],
                 "demo": [_demo("A backslash shows."), _demo()],
             },
         )
@@ -234,27 +383,23 @@ class FeatureBuildTests(unittest.TestCase):
         defect = "1. [demo] strings.xml:7: A backslash shows. Evidence: after-search.mp4 shows it\n   Required change: fix it"
         self.assertEqual(("passed", 2, []), (result["status"], result["rounds"], result["demo"]["defects"]))
         self.assertEqual(
-            ["implement r1a1", "gates r1a1", "review r1", "demo r1", "implement r2a1", "gates r2a1", "review r2", "demo r2"],
+            [
+                "implement r1a1",
+                "gates r1a1",
+                "review r1",
+                "architecture review r1",
+                "demo r1",
+                "implement r2a1",
+                "gates r2a1",
+                "review r2",
+                "architecture review r2",
+                "demo r2",
+            ],
             [call["label"] for call in calls],
         )
-        self.assertIn(defect, calls[4]["prompt"])
-        self.assertIn(f"## Earlier blocking findings\n\n{defect}", calls[6]["prompt"])
-        self.assertIn(f"## Earlier defects\n\n{defect}", calls[7]["prompt"])
-
-    def test_demo_defect_starts_new_review_rounds(self):
-
-        result, calls = _run(
-            _args(limits={"rounds": 1}),
-            {
-                "coder": [_work(), _work()],
-                "verifier": [_verification("r1a1"), _verification("r2a1")],
-                "code-reviewer": [_review(), _review("blocking")],
-                "demo": [_demo("A backslash shows.")],
-            },
-        )
-
-        self.assertEqual(("failed", "review-exhausted"), (result["status"], result["reason"]))
-        self.assertEqual("A backslash shows.", result["demo"]["defects"][0]["problem"])
+        self.assertIn(defect, _prompts(calls, "coder")[1])
+        self.assertIn(f"## Defects to check\n\n{defect}", _prompts(calls, "code-reviewer")[1])
+        self.assertIn(f"## Earlier defects\n\n{defect}", _prompts(calls, "demo")[1])
 
     def test_defects_in_every_demo_stop_the_run_with_the_last_demo(self):
 
@@ -264,6 +409,7 @@ class FeatureBuildTests(unittest.TestCase):
                 "coder": [_work(), _work()],
                 "verifier": [_verification("r1a1"), _verification("r2a1")],
                 "code-reviewer": [_review(), _review()],
+                "architecture-reviewer": [_review(), _review()],
                 "demo": [_demo("First defect."), _demo("Second defect.")],
             },
         )
@@ -274,13 +420,14 @@ class FeatureBuildTests(unittest.TestCase):
 
     def test_dead_demo_passes_only_without_earlier_defects(self):
 
-        first, _ = _run(_args(), {"coder": [_work()], "verifier": [_verification("r1a1")], "code-reviewer": [_review()], "demo": [None]})
+        first, _ = _run(_args(), {"coder": [_work()], "verifier": [_verification("r1a1")], "code-reviewer": [_review()], "architecture-reviewer": [_review()], "demo": [None]})
         second, _ = _run(
             _args(),
             {
                 "coder": [_work(), _work()],
                 "verifier": [_verification("r1a1"), _verification("r2a1")],
                 "code-reviewer": [_review(), _review()],
+                "architecture-reviewer": [_review(), _review()],
                 "demo": [_demo("A backslash shows."), None],
             },
         )
@@ -301,6 +448,7 @@ class FeatureBuildTests(unittest.TestCase):
                     _verification("r2a2"),
                 ],
                 "code-reviewer": [_review(), _review()],
+                "architecture-reviewer": [_review(), _review()],
                 "demo": [_demo("A backslash shows."), _demo()],
             },
         )
@@ -311,12 +459,12 @@ class FeatureBuildTests(unittest.TestCase):
 
         result, calls = _run(
             _args(feedback="The sheet shows a backslash."),
-            {"coder": [_work()], "verifier": [_verification("r1a1")], "code-reviewer": [_review()], "demo": [_demo()]},
+            {"coder": [_work()], "verifier": [_verification("r1a1")], "code-reviewer": [_review()], "architecture-reviewer": [_review()], "demo": [_demo()]},
         )
 
         self.assertEqual("passed", result["status"])
         self.assertNotIn("Implement the plan.", calls[0]["prompt"])
-        for index in (0, 2, 3):
+        for index in (0, 2, 3, 4):
             self.assertIn("The sheet shows a backslash.", calls[index]["prompt"])
 
     def test_empty_feedback_is_reported_before_any_agent(self):
@@ -327,7 +475,7 @@ class FeatureBuildTests(unittest.TestCase):
 
     def test_invalid_args_are_reported_before_any_agent(self):
 
-        result, calls = _run(_args(gates=["detekt", "lint"], ui="maybe", baseSha="develop"), {})
+        result, calls = _run(_args(gates=["detekt", "lint"], ui="maybe", baseSha="develop", limits={"stall": 0, "lowsPerKloc": -1}), {})
 
         self.assertEqual("error", result["status"])
         self.assertEqual(
@@ -336,6 +484,8 @@ class FeatureBuildTests(unittest.TestCase):
                 "unknown gates: lint",
                 "gates must include integrity",
                 "ui must be one of added, changed, none",
+                "limits.stall must be a positive integer",
+                "limits.lowsPerKloc must be a number from 0",
             ],
             result["problems"],
         )

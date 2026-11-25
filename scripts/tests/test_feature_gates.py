@@ -291,6 +291,30 @@ class IntegrityTests(unittest.TestCase):
             self.assertIn("protected path changed: scripts/feature-factory/gates.py", _by_id(result)["integrity"]["excerpt"])
 
 
+class AddedLinesTests(unittest.TestCase):
+
+    def test_result_counts_the_added_lines_of_code_files_only(self):
+        with _project() as (root, base_sha, env):
+            _write(root, "module/src/commonMain/kotlin/Feature.kt", "class Feature(val name: String)\n\nclass Other\n")
+            _write(root, "module/src/commonTest/kotlin/OtherTest.kt", "class OtherTest\n")
+            _write(root, "iosApp/App.swift", "struct App {}\n")
+            _write(root, "docs/notes.md", "one\ntwo\n")
+            _commit(root, "Change the feature")
+
+            result = _gates(root, base_sha, env, "integrity")
+
+            self.assertEqual(5, result["addedLines"])
+
+    def test_result_counts_no_lines_for_a_text_change(self):
+        with _project() as (root, base_sha, env):
+            _write(root, "docs/notes.md", "one\n")
+            _commit(root, "Add notes")
+
+            result = _gates(root, base_sha, env, "integrity")
+
+            self.assertEqual(0, result["addedLines"])
+
+
 class GradleGateTests(unittest.TestCase):
 
     def test_failure_reports_excerpt_and_exit_code(self):
