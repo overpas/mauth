@@ -15,7 +15,7 @@ const source = readFileSync(scriptPath, 'utf8').replace('export const meta', 'co
 const scenario = JSON.parse(readFileSync(scenarioPath, 'utf8'))
 const calls = []
 const agent = async (prompt, options) => {
-  calls.push({ agentType: options.agentType, label: options.label, phase: options.phase, prompt })
+  calls.push({ agentType: options.agentType, schema: options.schema, label: options.label, phase: options.phase, prompt })
   const queue = scenario.responses[options.agentType] ?? []
   if (!queue.length) throw new Error(`no response left for ${options.agentType}`)
   return queue.shift()
@@ -228,6 +228,23 @@ class FeatureBuildTests(unittest.TestCase):
 
         self.assertEqual(("passed", 2), (result["status"], result["rounds"]))
         self.assertIn("A1.1 [medium, placement] Search.kt:3: medium problem", _prompts(calls, "coder")[1])
+
+    def test_each_reviewer_has_its_own_standpoints(self):
+
+        result, calls = _run(_args(), _build(1))
+
+        standpoints = {
+            call["agentType"]: call["schema"]["properties"]["findings"]["items"]["properties"]["standpoint"]["enum"]
+            for call in calls
+            if call["phase"] == "Code review"
+        }
+        self.assertEqual(
+            {
+                "code-reviewer": ["intent", "conventions", "bugs", "cheating", "redundancy", "nitpicks"],
+                "architecture-reviewer": ["placement", "naming", "clarity", "unused"],
+            },
+            standpoints,
+        )
 
     def test_earlier_findings_go_to_both_reviewers(self):
 

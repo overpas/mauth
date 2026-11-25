@@ -16,7 +16,7 @@ const PLATFORMS = ['android', 'ios']
 const DEFAULT_LIMITS = { attempts: 5, stall: 3, demos: 3, lowsPerKloc: 0.5 }
 const REVIEWERS = [
   { agentType: 'code-reviewer', prefix: 'C', label: 'review', standpoints: ['intent', 'conventions', 'bugs', 'cheating', 'redundancy', 'nitpicks'] },
-  { agentType: 'architecture-reviewer', prefix: 'A', label: 'architecture review', standpoints: ['placement', 'naming', 'clarity'] },
+  { agentType: 'architecture-reviewer', prefix: 'A', label: 'architecture review', standpoints: ['placement', 'naming', 'clarity', 'unused'] },
 ]
 
 const IMPLEMENTATION = {
