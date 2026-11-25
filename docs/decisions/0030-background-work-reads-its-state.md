@@ -25,8 +25,8 @@ to the app graph as a set.
 - Each platform entry point creates and owns one coroutine scope and launches the start in it once
   at launch: the process lifecycle on Android, the application lifecycle on iOS and the window
   lifecycle on desktop. On iOS the scope is a Swift type. The schedulers create no scope. The scope
-  uses the computation dispatcher of the app graph. A scheduler goes to the main dispatcher only to observe the lifecycle, because
-  the app lifecycles accept observers only on the main thread.
+  uses the computation dispatcher of the app graph. A scheduler goes to the main dispatcher only to
+  observe the lifecycle, because the app lifecycles accept observers only on the main thread.
 - Start reads whether each work is enabled, schedules or cancels it, and then at each stop of the
   lifecycle runs the enabled works once in the background:
   - Android: WorkManager keeps a daily run with a network constraint that first runs one day after
