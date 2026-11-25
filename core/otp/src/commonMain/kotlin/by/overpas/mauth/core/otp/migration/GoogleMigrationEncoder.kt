@@ -1,5 +1,6 @@
 package by.overpas.mauth.core.otp.migration
 
+import by.overpas.mauth.core.kotlinx.text.percentEncoded
 import by.overpas.mauth.core.otp.OtpConfig
 import by.overpas.mauth.core.otp.TotpConfig
 import kotlinx.serialization.ExperimentalSerializationApi
@@ -46,7 +47,4 @@ class GoogleMigrationEncoder(private val batchIdSource: () -> Int) {
             )
         }
     }
-
-    private fun String.percentEncoded(): String =
-        replace("+", "%2B").replace("/", "%2F").replace("=", "%3D")
 }

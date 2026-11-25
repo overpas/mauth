@@ -9,7 +9,13 @@ CREATE TABLE OtpEntry (
     hashingAlgorithm TEXT NOT NULL,
     counter INTEGER,
     period INTEGER,
-    usageCount INTEGER NOT NULL
+    usageCount INTEGER NOT NULL,
+    updatedAt INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE RemovedOtpEntry (
+    id TEXT NOT NULL PRIMARY KEY,
+    removedAt INTEGER NOT NULL
 );
 
 getAllOtpEntries:
@@ -73,4 +79,43 @@ WHERE id = ?;
 
 deleteOtpEntryById:
 DELETE FROM OtpEntry
+WHERE id = ?;
+
+setOtpEntryUpdatedAt:
+UPDATE OtpEntry
+SET updatedAt = ?
+WHERE id = ?;
+
+insertOtpEntryIfMissing:
+INSERT OR IGNORE INTO OtpEntry(
+    id,
+    otpType,
+    name,
+    issuer,
+    note,
+    secret,
+    digits,
+    hashingAlgorithm,
+    counter,
+    period,
+    usageCount,
+    updatedAt
+)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?);
+
+renameOtpEntry:
+UPDATE OtpEntry
+SET id = ?
+WHERE id = ?;
+
+getAllRemovedOtpEntries:
+SELECT *
+FROM RemovedOtpEntry;
+
+recordRemovedOtpEntry:
+INSERT OR REPLACE INTO RemovedOtpEntry(id, removedAt)
+VALUES (?, ?);
+
+forgetRemovedOtpEntry:
+DELETE FROM RemovedOtpEntry
 WHERE id = ?;

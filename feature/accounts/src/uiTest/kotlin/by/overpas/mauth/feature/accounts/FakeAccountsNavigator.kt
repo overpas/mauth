@@ -12,6 +12,8 @@ class FakeAccountsNavigator : AccountsNavigator {
 
     private val navigatedToExport = MutableStateFlow(false)
 
+    private val navigatedToGoogleDriveSync = MutableStateFlow(false)
+
     val isNavigateToAddManuallyCalled: Boolean
         get() = navigatedToAddManually.value
 
@@ -23,6 +25,9 @@ class FakeAccountsNavigator : AccountsNavigator {
 
     val isNavigateToExportCalled: Boolean
         get() = navigatedToExport.value
+
+    val isNavigateToGoogleDriveSyncCalled: Boolean
+        get() = navigatedToGoogleDriveSync.value
 
     override fun navigateToAddManually() {
         navigatedToAddManually.value = true
@@ -38,5 +43,9 @@ class FakeAccountsNavigator : AccountsNavigator {
 
     override fun navigateToExport() {
         navigatedToExport.value = true
+    }
+
+    override fun navigateToGoogleDriveSync() {
+        navigatedToGoogleDriveSync.value = true
     }
 }

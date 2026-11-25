@@ -21,3 +21,5 @@ node_modules/
 .allure
 .claude/worktrees/
 .demos/
+desktopApp/saved_state.dat
+iosApp/Configuration/Local.xcconfig

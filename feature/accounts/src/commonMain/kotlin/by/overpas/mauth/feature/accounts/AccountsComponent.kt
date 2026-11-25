@@ -143,6 +143,10 @@ internal class DefaultAccountsComponent(
             MoreMenuStore.Label.NavigateToExport -> {
                 navigator.navigateToExport()
             }
+
+            MoreMenuStore.Label.NavigateToGoogleDriveSync -> {
+                navigator.navigateToGoogleDriveSync()
+            }
         }
     }
 
@@ -188,6 +192,10 @@ internal class DefaultAccountsComponent(
 
     override fun onExportClick() {
         moreStore.accept(MoreMenuStore.Intent.OnExportClick)
+    }
+
+    override fun onSyncClick() {
+        moreStore.accept(MoreMenuStore.Intent.OnSyncClick)
     }
 
     override fun onQueryChange(query: String) {

@@ -519,7 +519,7 @@ intellij-kotlin-redundant-constructs:
     active: true
   UnnecessaryVariable:
     active: true
-    excludes: ['**/test/**', '**/androidTest/**', '**/e2eTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/uiTest/**', '**/ui-test/**']
+    excludes: ['**/test/**', '**/androidTest/**', '**/e2eTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/oauthTest/**', '**/uiTest/**', '**/ui-test/**']
   UnusedContextParameterCall:
     active: true
   UnusedReceiverParameter:
@@ -698,19 +698,19 @@ overpas-architecture:
     severity: 'error'
   ConcreteCollaborator:
     active: true
-    excludes: ['**/test/**', '**/androidTest/**', '**/e2eTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/uiTest/**', '**/ui-test/**']
+    excludes: ['**/test/**', '**/androidTest/**', '**/e2eTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/oauthTest/**', '**/uiTest/**', '**/ui-test/**']
     rootPackageDepth: 3
     areDataClassesIgnored: true
   ConstructedCollaborator:
     active: true
-    excludes: ['**/test/**', '**/androidTest/**', '**/e2eTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/uiTest/**', '**/ui-test/**']
+    excludes: ['**/test/**', '**/androidTest/**', '**/e2eTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/oauthTest/**', '**/uiTest/**', '**/ui-test/**']
     excludedPackages: ['kotlin', 'kotlinx', 'java', 'javax', 'android', 'androidx']
   HiddenAbstraction:
     active: true
   LowCohesion:
     active: true
     severity: 'error'
-    excludes: ['**/test/**', '**/androidTest/**', '**/e2eTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/uiTest/**', '**/ui-test/**']
+    excludes: ['**/test/**', '**/androidTest/**', '**/e2eTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/oauthTest/**', '**/uiTest/**', '**/ui-test/**']
   ProvidesInsteadOfInject:
     active: true
     providerAnnotations: ['Provides']
@@ -738,7 +738,7 @@ overpas-coroutines:
 overpas-style:
   CollaboratorNameMismatch:
     active: true
-    excludes: ['**/test/**', '**/androidTest/**', '**/e2eTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/uiTest/**', '**/ui-test/**']
+    excludes: ['**/test/**', '**/androidTest/**', '**/e2eTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/oauthTest/**', '**/uiTest/**', '**/ui-test/**']
     excludedPackages: ['kotlin', 'kotlinx', 'java', 'javax', 'dagger']
     areDataClassesIgnored: true
 

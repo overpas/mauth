@@ -26,7 +26,7 @@ fun ChoiceRow(
     description: String?,
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
-    trailing: @Composable () -> Unit,
+    content: @Composable () -> Unit,
 ) {
     Row(
         modifier = modifier
@@ -63,6 +63,6 @@ fun ChoiceRow(
                 )
             }
         }
-        trailing()
+        content()
     }
 }

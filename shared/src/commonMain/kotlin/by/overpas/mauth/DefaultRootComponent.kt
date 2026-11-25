@@ -10,6 +10,7 @@ import by.overpas.mauth.feature.add.importing.ImportScannerComponent
 import by.overpas.mauth.feature.add.manual.AddManualComponent
 import by.overpas.mauth.feature.add.scan.ScanComponent
 import by.overpas.mauth.feature.export.ExportComponent
+import by.overpas.mauth.feature.sync.GoogleDriveSyncComponent
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.router.stack.ChildStack
 import com.arkivanov.decompose.value.Value
@@ -42,6 +43,8 @@ interface RootComponent {
         ) : Child
 
         class Export(val component: ExportComponent) : Child
+
+        class GoogleDriveSync(val component: GoogleDriveSyncComponent) : Child
     }
 }
 
@@ -73,5 +76,8 @@ internal class DefaultRootComponent(
 
         @Serializable
         data object Export : Config
+
+        @Serializable
+        data object GoogleDriveSync : Config
     }
 }

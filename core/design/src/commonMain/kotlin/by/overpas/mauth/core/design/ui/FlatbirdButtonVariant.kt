@@ -5,4 +5,5 @@ enum class FlatbirdButtonVariant {
     Primary,
     Secondary,
     Danger,
+    DangerOutline,
 }

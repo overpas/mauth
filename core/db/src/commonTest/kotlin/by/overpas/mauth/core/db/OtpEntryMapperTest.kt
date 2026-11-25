@@ -33,6 +33,7 @@ class OtpEntryMapperTest {
                 counter = null,
                 period = 30,
                 usageCount = 0,
+                updatedAt = 0,
             ) to OtpInfo(
                 id = "id",
                 name = "test",
@@ -58,6 +59,7 @@ class OtpEntryMapperTest {
                 counter = null,
                 period = null,
                 usageCount = 0,
+                updatedAt = 0,
             ) to OtpInfo(
                 id = "id",
                 name = "test",
@@ -83,6 +85,7 @@ class OtpEntryMapperTest {
                 counter = null,
                 period = 60,
                 usageCount = 0,
+                updatedAt = 0,
             ) to OtpInfo(
                 id = "id",
                 name = "test",
@@ -108,6 +111,7 @@ class OtpEntryMapperTest {
                 counter = 7,
                 period = 30,
                 usageCount = 0,
+                updatedAt = 0,
             ) to OtpInfo(
                 id = "id",
                 name = "test",
@@ -133,6 +137,7 @@ class OtpEntryMapperTest {
                 counter = null,
                 period = 30,
                 usageCount = 0,
+                updatedAt = 0,
             ) to OtpInfo(
                 id = "id",
                 name = "test",
@@ -158,6 +163,7 @@ class OtpEntryMapperTest {
                 counter = null,
                 period = 30,
                 usageCount = 0,
+                updatedAt = 0,
             ) to OtpInfo(
                 id = "id",
                 name = "test",
@@ -183,6 +189,7 @@ class OtpEntryMapperTest {
                 counter = null,
                 period = 30,
                 usageCount = 0,
+                updatedAt = 0,
             ) to OtpInfo(
                 id = "id",
                 name = "test",
@@ -208,6 +215,7 @@ class OtpEntryMapperTest {
                 counter = null,
                 period = 30,
                 usageCount = 0,
+                updatedAt = 0,
             ) to OtpInfo(
                 id = "id",
                 name = "test",
@@ -233,6 +241,7 @@ class OtpEntryMapperTest {
                 counter = null,
                 period = 30,
                 usageCount = 0,
+                updatedAt = 0,
             ) to OtpInfo(
                 id = "id",
                 name = "test",
@@ -258,6 +267,7 @@ class OtpEntryMapperTest {
                 counter = null,
                 period = 30,
                 usageCount = 0,
+                updatedAt = 0,
             ) to OtpInfo(
                 id = "id",
                 name = null,
@@ -283,6 +293,7 @@ class OtpEntryMapperTest {
                 counter = null,
                 period = 30,
                 usageCount = 42,
+                updatedAt = 0,
             ) to OtpInfo(
                 id = "id",
                 name = "test",
@@ -318,6 +329,7 @@ class OtpEntryMapperTest {
                 counter = 0,
                 period = null,
                 usageCount = 0,
+                updatedAt = 0,
             ) to OtpInfo(
                 id = "id",
                 name = "test",
@@ -343,6 +355,7 @@ class OtpEntryMapperTest {
                 counter = 15,
                 period = null,
                 usageCount = 0,
+                updatedAt = 0,
             ) to OtpInfo(
                 id = "id",
                 name = "test",
@@ -368,6 +381,7 @@ class OtpEntryMapperTest {
                 counter = null,
                 period = null,
                 usageCount = 0,
+                updatedAt = 0,
             ) to OtpInfo(
                 id = "id",
                 name = "test",
@@ -393,6 +407,7 @@ class OtpEntryMapperTest {
                 counter = Long.MAX_VALUE,
                 period = null,
                 usageCount = 0,
+                updatedAt = 0,
             ) to OtpInfo(
                 id = "id",
                 name = "test",
@@ -418,6 +433,7 @@ class OtpEntryMapperTest {
                 counter = 1,
                 period = 30,
                 usageCount = 0,
+                updatedAt = 0,
             ) to OtpInfo(
                 id = "id",
                 name = "test",
@@ -443,6 +459,7 @@ class OtpEntryMapperTest {
                 counter = 1,
                 period = null,
                 usageCount = 0,
+                updatedAt = 0,
             ) to OtpInfo(
                 id = "id",
                 name = "test",
@@ -468,6 +485,7 @@ class OtpEntryMapperTest {
                 counter = 1,
                 period = null,
                 usageCount = 0,
+                updatedAt = 0,
             ) to OtpInfo(
                 id = "id",
                 name = "test",
@@ -493,6 +511,7 @@ class OtpEntryMapperTest {
                 counter = 1,
                 period = null,
                 usageCount = 0,
+                updatedAt = 0,
             ) to OtpInfo(
                 id = "id",
                 name = "test",
@@ -518,6 +537,7 @@ class OtpEntryMapperTest {
                 counter = 1,
                 period = null,
                 usageCount = 0,
+                updatedAt = 0,
             ) to OtpInfo(
                 id = "id",
                 name = "test",
@@ -543,6 +563,7 @@ class OtpEntryMapperTest {
                 counter = 1,
                 period = null,
                 usageCount = 0,
+                updatedAt = 0,
             ) to OtpInfo(
                 id = "id",
                 name = null,
@@ -568,6 +589,7 @@ class OtpEntryMapperTest {
                 counter = 1,
                 period = null,
                 usageCount = 42,
+                updatedAt = 0,
             ) to OtpInfo(
                 id = "id",
                 name = "test",
@@ -603,6 +625,7 @@ class OtpEntryMapperTest {
                 counter = null,
                 period = 30,
                 usageCount = 0,
+                updatedAt = 0,
             ),
             OtpEntry(
                 id = "id",
@@ -616,6 +639,7 @@ class OtpEntryMapperTest {
                 counter = null,
                 period = 30,
                 usageCount = 0,
+                updatedAt = 0,
             ),
             OtpEntry(
                 id = "id",
@@ -629,6 +653,7 @@ class OtpEntryMapperTest {
                 counter = 0,
                 period = null,
                 usageCount = 0,
+                updatedAt = 0,
             ),
             OtpEntry(
                 id = "id",
@@ -642,6 +667,7 @@ class OtpEntryMapperTest {
                 counter = null,
                 period = 30,
                 usageCount = 0,
+                updatedAt = 0,
             ),
             OtpEntry(
                 id = "id",
@@ -655,6 +681,7 @@ class OtpEntryMapperTest {
                 counter = null,
                 period = 30,
                 usageCount = 0,
+                updatedAt = 0,
             ),
             OtpEntry(
                 id = "id",
@@ -668,6 +695,7 @@ class OtpEntryMapperTest {
                 counter = null,
                 period = 30,
                 usageCount = 0,
+                updatedAt = 0,
             ),
         ).forEach { entry ->
             val actual = sut.map(entry)
@@ -691,6 +719,7 @@ class OtpEntryMapperTest {
                 counter = null,
                 period = 30,
                 usageCount = 0,
+                updatedAt = 0,
             ),
             OtpEntry(
                 id = "id",
@@ -704,6 +733,7 @@ class OtpEntryMapperTest {
                 counter = null,
                 period = 30,
                 usageCount = 0,
+                updatedAt = 0,
             ),
             OtpEntry(
                 id = "id",
@@ -717,6 +747,7 @@ class OtpEntryMapperTest {
                 counter = null,
                 period = 30,
                 usageCount = 0,
+                updatedAt = 0,
             ),
             OtpEntry(
                 id = "id",
@@ -730,12 +761,35 @@ class OtpEntryMapperTest {
                 counter = 0,
                 period = null,
                 usageCount = 0,
+                updatedAt = 0,
             ),
         ).forEach { entry ->
             val actual = sut.map(entry)
 
             assertNull(actual)
         }
+    }
+
+    @Test
+    fun `a negative counter yields no otp info`() {
+        val entry = OtpEntry(
+            id = "id",
+            otpType = "HOTP",
+            name = "test",
+            issuer = "test",
+            note = "test",
+            secret = byteArrayOf(0),
+            digits = 6,
+            hashingAlgorithm = "SHA1",
+            counter = -1,
+            period = null,
+            usageCount = 0,
+            updatedAt = 0,
+        )
+
+        val actual = sut.map(entry)
+
+        assertNull(actual)
     }
 
     @Test
@@ -765,6 +819,7 @@ class OtpEntryMapperTest {
                 counter = null,
                 period = 30,
                 usageCount = 0,
+                updatedAt = 0,
             ),
             OtpInfo(
                 id = "id",
@@ -790,6 +845,7 @@ class OtpEntryMapperTest {
                 counter = null,
                 period = 60,
                 usageCount = 0,
+                updatedAt = 0,
             ),
             OtpInfo(
                 id = "id",
@@ -815,6 +871,7 @@ class OtpEntryMapperTest {
                 counter = null,
                 period = 120,
                 usageCount = 0,
+                updatedAt = 0,
             ),
             OtpInfo(
                 id = "id",
@@ -840,6 +897,7 @@ class OtpEntryMapperTest {
                 counter = null,
                 period = 30,
                 usageCount = 0,
+                updatedAt = 0,
             ),
             OtpInfo(
                 id = "id",
@@ -865,6 +923,7 @@ class OtpEntryMapperTest {
                 counter = null,
                 period = 30,
                 usageCount = 0,
+                updatedAt = 0,
             ),
             OtpInfo(
                 id = "id",
@@ -890,6 +949,7 @@ class OtpEntryMapperTest {
                 counter = null,
                 period = 30,
                 usageCount = 0,
+                updatedAt = 0,
             ),
             OtpInfo(
                 id = "id",
@@ -915,6 +975,7 @@ class OtpEntryMapperTest {
                 counter = null,
                 period = 30,
                 usageCount = 0,
+                updatedAt = 0,
             ),
             OtpInfo(
                 id = "id",
@@ -940,6 +1001,7 @@ class OtpEntryMapperTest {
                 counter = null,
                 period = 30,
                 usageCount = 0,
+                updatedAt = 0,
             ),
             OtpInfo(
                 id = "id",
@@ -965,6 +1027,7 @@ class OtpEntryMapperTest {
                 counter = null,
                 period = 30,
                 usageCount = 0,
+                updatedAt = 0,
             ),
             OtpInfo(
                 id = "id",
@@ -990,6 +1053,7 @@ class OtpEntryMapperTest {
                 counter = null,
                 period = 30,
                 usageCount = 0,
+                updatedAt = 0,
             ),
             OtpInfo(
                 id = "id",
@@ -1015,6 +1079,7 @@ class OtpEntryMapperTest {
                 counter = null,
                 period = 30,
                 usageCount = 42,
+                updatedAt = 0,
             ),
         ).forEach { (info, expected) ->
             val actual = sut.map(info)
@@ -1054,6 +1119,7 @@ class OtpEntryMapperTest {
                 counter = 0,
                 period = null,
                 usageCount = 0,
+                updatedAt = 0,
             ),
             OtpInfo(
                 id = "id",
@@ -1079,6 +1145,7 @@ class OtpEntryMapperTest {
                 counter = 15,
                 period = null,
                 usageCount = 0,
+                updatedAt = 0,
             ),
             OtpInfo(
                 id = "id",
@@ -1104,6 +1171,7 @@ class OtpEntryMapperTest {
                 counter = Long.MAX_VALUE,
                 period = null,
                 usageCount = 0,
+                updatedAt = 0,
             ),
             OtpInfo(
                 id = "id",
@@ -1129,6 +1197,7 @@ class OtpEntryMapperTest {
                 counter = 0,
                 period = null,
                 usageCount = 0,
+                updatedAt = 0,
             ),
             OtpInfo(
                 id = "id",
@@ -1154,6 +1223,7 @@ class OtpEntryMapperTest {
                 counter = 0,
                 period = null,
                 usageCount = 0,
+                updatedAt = 0,
             ),
             OtpInfo(
                 id = "id",
@@ -1179,6 +1249,7 @@ class OtpEntryMapperTest {
                 counter = 0,
                 period = null,
                 usageCount = 0,
+                updatedAt = 0,
             ),
             OtpInfo(
                 id = "id",
@@ -1204,6 +1275,7 @@ class OtpEntryMapperTest {
                 counter = 0,
                 period = null,
                 usageCount = 0,
+                updatedAt = 0,
             ),
             OtpInfo(
                 id = "id",
@@ -1229,6 +1301,7 @@ class OtpEntryMapperTest {
                 counter = 0,
                 period = null,
                 usageCount = 0,
+                updatedAt = 0,
             ),
             OtpInfo(
                 id = "id",
@@ -1254,6 +1327,7 @@ class OtpEntryMapperTest {
                 counter = 0,
                 period = null,
                 usageCount = 42,
+                updatedAt = 0,
             ),
         ).forEach { (info, expected) ->
             val actual = sut.map(info)

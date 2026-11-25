@@ -11,6 +11,7 @@ import by.overpas.mauth.feature.add.manual.di.AddManualGraph
 import by.overpas.mauth.feature.add.scan.di.ScanAppDependencies
 import by.overpas.mauth.feature.add.scan.di.ScanGraph
 import by.overpas.mauth.feature.export.di.ExportAppDependencies
+import by.overpas.mauth.feature.sync.di.GoogleDriveSyncAppDependencies
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Binds
 import dev.zacsweers.metro.ClassKey
@@ -25,7 +26,8 @@ internal interface AppGraphProviders :
     AddManualAppDependencies,
     ScanAppDependencies,
     ImportAppDependencies,
-    ExportAppDependencies {
+    ExportAppDependencies,
+    GoogleDriveSyncAppDependencies {
 
     @Binds
     val DefaultRootChildFactory.bind: RootChildFactory<DefaultRootComponent.Config>
@@ -84,6 +86,13 @@ internal interface AppGraphProviders :
     @SingleIn(AppScope::class)
     fun exportChildBuilder(): RootChildBuilder =
         ExportChildBuilder(dependencies = this)
+
+    @Provides
+    @IntoMap
+    @ClassKey(DefaultRootComponent.Config.GoogleDriveSync::class)
+    @SingleIn(AppScope::class)
+    fun googleDriveSyncChildBuilder(): RootChildBuilder =
+        GoogleDriveSyncChildBuilder(dependencies = this)
 
     @Provides
     @SingleIn(AppScope::class)

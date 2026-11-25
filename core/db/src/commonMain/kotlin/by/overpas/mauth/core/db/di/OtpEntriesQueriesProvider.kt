@@ -2,9 +2,9 @@ package by.overpas.mauth.core.db.di
 
 import app.cash.sqldelight.db.SqlDriver
 import by.overpas.mauth.core.arch.di.IoDispatcher
-import by.overpas.mauth.core.db.DriverFactory
 import by.overpas.mauth.core.db.OtpEntriesDatabase
 import by.overpas.mauth.core.db.OtpEntriesQueries
+import by.overpas.mauth.core.db.driver.DriverFactory
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn

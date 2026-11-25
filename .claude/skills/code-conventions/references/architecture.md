@@ -10,9 +10,11 @@ mauth/
 │   ├── arch/                    # UDF primitives: handler types, executor, main-thread state scope
 │   ├── db/                      # DB: SQLite schema, drivers, entry store
 │   ├── design/                  # design system: themes, typography, icons, reusable UI components
+│   ├── kotlinx/                 # shared Kotlin extensions, no DI
 │   ├── otp/                     # HOTP and TOTP generation, Secret, Base32 decoding
 │   ├── platform/                # current platform and per-target services
 │   ├── qr-image/                # system image picker and QR reader for a still image
+│   ├── storage/                 # secure storage of the platform for small secrets
 │   ├── strings/                 # all user-visible strings as Compose resources
 │   ├── system/                  # current time provider, replaceable in tests
 │   ├── test/                    # unit-test helpers: assertions, flow collection

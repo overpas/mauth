@@ -1,19 +1,20 @@
 package by.overpas.mauth
 
-import by.overpas.mauth.core.platform.PlatformApi
-import by.overpas.mauth.di.createAppEntryPoint
+import by.overpas.mauth.di.AppEntryPoint
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.backhandler.BackHandler
 import com.arkivanov.essenty.lifecycle.Lifecycle
+import com.arkivanov.essenty.statekeeper.StateKeeper
 
-fun PlatformApi.createRootComponent(
+fun AppEntryPoint.createRootComponent(
     lifecycle: Lifecycle,
+    stateKeeper: StateKeeper,
     backHandler: BackHandler,
 ): RootComponent {
     val componentContext = DefaultComponentContext(
         lifecycle = lifecycle,
-        stateKeeper = stateSaver,
+        stateKeeper = stateKeeper,
         backHandler = backHandler,
     )
-    return createAppEntryPoint().rootEntryPointFactory.create(componentContext).rootComponent
+    return rootEntryPointFactory.create(componentContext).rootComponent
 }

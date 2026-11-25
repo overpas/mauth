@@ -7,4 +7,6 @@ interface AccountsMoreComponent {
     fun onMenuDismiss()
 
     fun onExportClick()
+
+    fun onSyncClick()
 }

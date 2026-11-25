@@ -10,6 +10,7 @@ import by.overpas.mauth.core.otp.TotpConfig
 import by.overpas.mauth.core.strings.Res
 import by.overpas.mauth.core.strings.accounts_more_button_description
 import by.overpas.mauth.core.strings.accounts_more_export_label
+import by.overpas.mauth.core.strings.accounts_more_sync_label
 import by.overpas.mauth.core.ui.test.ComposeUiTestBase
 import by.overpas.mauth.feature.accounts.di.AccountsGraph
 import by.overpas.mauth.feature.accounts.ui.AccountsPage
@@ -100,7 +101,7 @@ class AccountsMoreUiTest : ComposeUiTestBase() {
         }
 
     @Test
-    fun moreButtonDoesNotExistWithoutAccounts() =
+    fun moreButtonIsDisplayedWithoutAccounts() =
         runUltronUiTest {
             val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
@@ -115,7 +116,32 @@ class AccountsMoreUiTest : ComposeUiTestBase() {
                 setContent(screen)
                 assertEmptyStateIsDisplayed()
 
-                assertMoreButtonDoesNotExist()
+                assertMoreButtonIsDisplayed()
+            }
+        }
+
+    @Test
+    fun moreMenuOffersOnlyTheSyncItemWithoutAccounts() =
+        runUltronUiTest {
+            val graph = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        otpGenerator = otpGenerator,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+            val screen = AccountsScreenFactory(graph).create(componentContext)
+
+            with(AccountsPage) {
+                setContent(screen)
+                assertEmptyStateIsDisplayed()
+
+                clickMoreButton()
+
+                assertMoreMenuSyncItemTextEquals(
+                    getString(Res.string.accounts_more_sync_label),
+                )
+                assertMoreMenuExportItemDoesNotExist()
             }
         }
 
@@ -210,6 +236,78 @@ class AccountsMoreUiTest : ComposeUiTestBase() {
                 clickMoreMenuExportItem()
 
                 assertMoreMenuExportItemDoesNotExist()
+            }
+        }
+
+    @Test
+    fun moreMenuOffersTheSyncItemWithAccounts() =
+        runUltronUiTest {
+            val graph = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        otpDb = FakeOtpDb(listOf(totpEntry)),
+                        otpGenerator = otpGenerator,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+            val screen = AccountsScreenFactory(graph).create(componentContext)
+
+            with(AccountsPage) {
+                setContent(screen)
+
+                clickMoreButton()
+
+                assertMoreMenuSyncItemTextEquals(
+                    getString(Res.string.accounts_more_sync_label),
+                )
+            }
+        }
+
+    @Test
+    fun syncItemNavigatesToTheSyncScreen() =
+        runUltronUiTest {
+            val navigator = FakeAccountsNavigator()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        otpGenerator = otpGenerator,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(navigator = navigator),
+                )
+            val screen = AccountsScreenFactory(graph).create(componentContext)
+
+            with(AccountsPage) {
+                setContent(screen)
+                assertEmptyStateIsDisplayed()
+
+                clickMoreButton()
+                clickMoreMenuSyncItem()
+                waitUntil { navigator.isNavigateToGoogleDriveSyncCalled }
+
+                assertTrue(navigator.isNavigateToGoogleDriveSyncCalled)
+            }
+        }
+
+    @Test
+    fun syncItemClosesTheMenu() =
+        runUltronUiTest {
+            val graph = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        otpGenerator = otpGenerator,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(),
+                )
+            val screen = AccountsScreenFactory(graph).create(componentContext)
+
+            with(AccountsPage) {
+                setContent(screen)
+                assertEmptyStateIsDisplayed()
+
+                clickMoreButton()
+                clickMoreMenuSyncItem()
+
+                assertMoreMenuSyncItemDoesNotExist()
             }
         }
 }

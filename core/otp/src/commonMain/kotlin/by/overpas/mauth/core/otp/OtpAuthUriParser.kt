@@ -1,5 +1,6 @@
 package by.overpas.mauth.core.otp
 
+import by.overpas.mauth.core.kotlinx.text.percentDecoded
 import dev.zacsweers.metro.Inject
 
 @Inject

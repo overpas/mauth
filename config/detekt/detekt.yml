@@ -69,12 +69,12 @@ Compose:
 intellij-android-kotlin:
   IllegalIdentifier:
     active: true
-    excludes: ['**/test/**', '**/androidTest/**', '**/e2eTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/uiTest/**', '**/ui-test/**']
+    excludes: ['**/test/**', '**/androidTest/**', '**/e2eTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/oauthTest/**', '**/uiTest/**', '**/ui-test/**']
 
 overpas-architecture:
   HardcodedUrl:
     active: true
-    excludes: ['**/test/**', '**/androidTest/**', '**/e2eTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/uiTest/**', '**/ui-test/**', '**/*.gradle.kts']
+    excludes: ['**/test/**', '**/androidTest/**', '**/e2eTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/oauthTest/**', '**/uiTest/**', '**/ui-test/**', '**/*.gradle.kts']
     allowedPackageSegments: ['di']
     allowedUrlPrefixes: ['http://schemas.android.com/', 'http://www.w3.org/']
   NonInjectedDependency:
@@ -86,7 +86,7 @@ overpas-architecture:
     testSourcePatterns: ['**/src/*Test/**', '**/src/test/**', '**/ui-test/**', '**/core/test/**']
   StoreTypeLeak:
     active: true
-    excludes: ['**/test/**', '**/androidTest/**', '**/e2eTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/uiTest/**', '**/ui-test/**', '**/di/**']
+    excludes: ['**/test/**', '**/androidTest/**', '**/e2eTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/oauthTest/**', '**/uiTest/**', '**/ui-test/**', '**/di/**']
     storeSuffix: 'Store'
     storeTypes: ['Intent', 'Action', 'Message', 'State', 'Label']
     allowedSubpackages: ['handlers']
@@ -159,7 +159,7 @@ overpas-coroutines:
     allowedFunctions: ['main']
   SharingInFunction:
     active: true
-    excludes: ['**/test/**', '**/androidTest/**', '**/e2eTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/uiTest/**', '**/ui-test/**']
+    excludes: ['**/test/**', '**/androidTest/**', '**/e2eTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/oauthTest/**', '**/uiTest/**', '**/ui-test/**']
     sharingCalls: ['stateIn', 'shareIn']
   StoredCoroutineScope:
     active: true
@@ -201,7 +201,7 @@ overpas-style:
   RedundantFunctionName:
     active: true
     ignoredWords: ['And', 'At', 'By', 'For', 'From', 'In', 'Of', 'On', 'Or', 'To', 'With']
-    excludes: ['**/test/**', '**/androidTest/**', '**/e2eTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/uiTest/**', '**/ui-test/**']
+    excludes: ['**/test/**', '**/androidTest/**', '**/e2eTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/oauthTest/**', '**/uiTest/**', '**/ui-test/**']
   RepeatedLazyValue:
     active: true
   SetupWithoutApply:
@@ -285,7 +285,7 @@ complexity:
   LabeledExpression:
     active: true
   LargeClass:
-    excludes: ['**/test/**', '**/androidTest/**', '**/e2eTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/uiTest/**', '**/ui-test/**']
+    excludes: ['**/test/**', '**/androidTest/**', '**/e2eTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/oauthTest/**', '**/uiTest/**', '**/ui-test/**']
   LongMethod:
     allowedLines: 100
     ignoreAnnotated: ['Test']
@@ -293,9 +293,9 @@ complexity:
     active: true
   StringLiteralDuplication:
     active: true
-    excludes: ['**/test/**', '**/androidTest/**', '**/e2eTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/uiTest/**', '**/ui-test/**']
+    excludes: ['**/test/**', '**/androidTest/**', '**/e2eTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/oauthTest/**', '**/uiTest/**', '**/ui-test/**']
   TooManyFunctions:
-    excludes: ['**/test/**', '**/androidTest/**', '**/e2eTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/uiTest/**', '**/ui-test/**']
+    excludes: ['**/test/**', '**/androidTest/**', '**/e2eTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/oauthTest/**', '**/uiTest/**', '**/ui-test/**']
     allowedFunctionsPerFile: 15
     allowedFunctionsPerClass: 15
     allowedFunctionsPerInterface: 15
@@ -318,11 +318,12 @@ naming:
     active: true
   FunctionNameMaxLength:
     active: true
-    excludes: ['**/test/**', '**/androidTest/**', '**/e2eTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/uiTest/**', '**/ui-test/**']
+    excludes: ['**/test/**', '**/androidTest/**', '**/e2eTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/oauthTest/**', '**/uiTest/**', '**/ui-test/**']
   FunctionNameMinLength:
     active: true
   FunctionNaming:
     ignoreAnnotated: ['Composable']
+    excludes: ['**/test/**', '**/androidTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/jsTest/**', '**/iosTest/**', '**/oauthTest/**']
   LambdaParameterNaming:
     active: true
   VariableMaxLength:

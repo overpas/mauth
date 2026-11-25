@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import by.overpas.mauth.core.design.ic_cloud_upload
 import by.overpas.mauth.core.design.ic_external
 import by.overpas.mauth.core.design.ic_more
 import by.overpas.mauth.core.design.ui.FlatbirdIconButton
@@ -13,12 +14,14 @@ import by.overpas.mauth.core.design.ui.FlatbirdMenuItem
 import by.overpas.mauth.core.strings.Res
 import by.overpas.mauth.core.strings.accounts_more_button_description
 import by.overpas.mauth.core.strings.accounts_more_export_label
+import by.overpas.mauth.core.strings.accounts_more_sync_label
 import org.jetbrains.compose.resources.stringResource
 import by.overpas.mauth.core.design.Res as DesignRes
 
 @Composable
 internal fun MoreAction(
     isMenuExpanded: Boolean,
+    hasAccounts: Boolean,
     actions: AccountsMoreActions,
     buttonTag: String,
     modifier: Modifier = Modifier,
@@ -34,11 +37,19 @@ internal fun MoreAction(
             isExpanded = isMenuExpanded,
             onDismissRequest = actions.onDismiss,
         ) {
+            if (hasAccounts) {
+                FlatbirdMenuItem(
+                    text = stringResource(Res.string.accounts_more_export_label),
+                    icon = DesignRes.drawable.ic_external,
+                    onClick = actions.onExportClick,
+                    modifier = Modifier.testTag(AccountsTags.MORE_MENU_EXPORT_ITEM),
+                )
+            }
             FlatbirdMenuItem(
-                text = stringResource(Res.string.accounts_more_export_label),
-                icon = DesignRes.drawable.ic_external,
-                onClick = actions.onExportClick,
-                modifier = Modifier.testTag(AccountsTags.MORE_MENU_EXPORT_ITEM),
+                text = stringResource(Res.string.accounts_more_sync_label),
+                icon = DesignRes.drawable.ic_cloud_upload,
+                onClick = actions.onSyncClick,
+                modifier = Modifier.testTag(AccountsTags.MORE_MENU_SYNC_ITEM),
             )
         }
     }
@@ -57,6 +68,7 @@ internal fun AccountsBarActions(
             SearchBarAction(onClick = onSearchClick)
             MoreAction(
                 isMenuExpanded = isMoreMenuOpen,
+                hasAccounts = true,
                 actions = moreActions,
                 buttonTag = AccountsTags.BAR_MORE_BUTTON,
             )
@@ -66,18 +78,17 @@ internal fun AccountsBarActions(
 
 @Composable
 internal fun AccountsTitleAction(
-    isVisible: Boolean,
+    hasAccounts: Boolean,
     isMoreMenuOpen: Boolean,
     isCollapsed: Boolean,
     moreActions: AccountsMoreActions,
     modifier: Modifier = Modifier,
 ) {
-    if (isVisible) {
-        MoreAction(
-            isMenuExpanded = isMoreMenuOpen && !isCollapsed,
-            actions = moreActions,
-            buttonTag = AccountsTags.MORE_BUTTON,
-            modifier = modifier,
-        )
-    }
+    MoreAction(
+        isMenuExpanded = isMoreMenuOpen && !isCollapsed,
+        hasAccounts = hasAccounts,
+        actions = moreActions,
+        buttonTag = AccountsTags.MORE_BUTTON,
+        modifier = modifier,
+    )
 }

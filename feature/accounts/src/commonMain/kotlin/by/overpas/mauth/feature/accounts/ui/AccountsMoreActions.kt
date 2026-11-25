@@ -7,4 +7,5 @@ internal data class AccountsMoreActions(
     val onMoreClick: () -> Unit,
     val onDismiss: () -> Unit,
     val onExportClick: () -> Unit,
+    val onSyncClick: () -> Unit,
 )

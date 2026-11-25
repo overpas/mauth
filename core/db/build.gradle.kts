@@ -12,9 +12,6 @@ kotlin {
 
     sourceSets {
         androidMain.dependencies {
-            implementation(libs.androidx.datastore.preferences.core)
-            implementation(libs.androidx.datastore.tink)
-            implementation(libs.multiplatform.settings.datastore)
             implementation(libs.sqlcipher.android)
             implementation(libs.sqldelight.driver.android)
         }
@@ -22,18 +19,17 @@ kotlin {
             implementation(projects.core.arch)
             implementation(projects.core.otp)
             implementation(projects.core.platform)
+            implementation(projects.core.storage)
+            implementation(projects.core.system)
 
             implementation(libs.cryptography.core)
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.serialization.json)
-            implementation(libs.multiplatform.settings)
-            implementation(libs.multiplatform.settings.coroutines)
             implementation(libs.sqldelight.coroutines.extensions)
         }
         commonTest.dependencies {
             implementation(projects.core.test)
 
-            implementation(libs.multiplatform.settings.test)
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
         }

@@ -1,0 +1,33 @@
+package by.overpas.mauth.core.work.di
+
+import android.content.Context
+import androidx.work.WorkManager
+import by.overpas.mauth.core.work.AndroidWorkScheduler
+import by.overpas.mauth.core.work.WorkConfigurationFactory
+import by.overpas.mauth.core.work.WorkScheduler
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.BindingContainer
+import dev.zacsweers.metro.ContributesTo
+import dev.zacsweers.metro.GraphPrivate
+import dev.zacsweers.metro.Provides
+import dev.zacsweers.metro.SingleIn
+
+@BindingContainer
+@ContributesTo(AppScope::class)
+object AndroidWorkProviders {
+
+    @Provides
+    @GraphPrivate
+    @SingleIn(AppScope::class)
+    internal fun manager(
+        context: Context,
+        workConfigurationFactory: WorkConfigurationFactory,
+    ): WorkManager {
+        WorkManager.initialize(context, workConfigurationFactory.create())
+        return WorkManager.getInstance(context)
+    }
+
+    @Provides
+    internal fun scheduler(androidWorkScheduler: AndroidWorkScheduler): WorkScheduler =
+        androidWorkScheduler
+}

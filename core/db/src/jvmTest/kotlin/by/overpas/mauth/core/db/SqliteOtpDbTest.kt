@@ -16,12 +16,14 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import java.io.File
 import java.util.Properties
+import java.util.concurrent.atomic.AtomicLong
 import kotlin.test.AfterTest
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 class SqliteOtpDbTest {
@@ -35,12 +37,14 @@ class SqliteOtpDbTest {
     private val queries = OtpEntriesQueries(sqlDriver)
     private val mapper = OtpEntryMapper()
     private val testDispatcher = UnconfinedTestDispatcher()
+    private val currentMillis = AtomicLong(1_000L)
 
     private val sut = SqliteOtpDb(
         otpEntriesQueries = { queries },
         mapper = mapper,
         ioDispatcher = testDispatcher,
         computationDispatcher = testDispatcher,
+        currentTime = { Instant.fromEpochMilliseconds(currentMillis.get()) },
     )
 
     @Test
@@ -403,6 +407,147 @@ class SqliteOtpDbTest {
                 .launch { sut.insertAll(listOf(first, second)) }
                 .join()
             val actual = sut.getAll()
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `insert sets updated at from the time provider`() =
+        runTest(testDispatcher) {
+            val entry = OtpInfo(
+                id = "inserted",
+                config = TotpConfig(
+                    hashingAlgorithm = HashingAlgorithm.SHA1,
+                    digits = 6,
+                    secret = Secret(byteArrayOf(1)),
+                    period = 30.seconds,
+                ),
+                name = "name",
+                issuer = "issuer",
+            )
+            val expected = listOf("inserted" to 1_000L)
+
+            sut.insert(entry)
+            val actual = queries.getAllOtpEntries().executeAsList().map { it.id to it.updatedAt }
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `update sets updated at from the time provider`() =
+        runTest(testDispatcher) {
+            val entry = OtpInfo(
+                id = "updated",
+                config = TotpConfig(
+                    hashingAlgorithm = HashingAlgorithm.SHA1,
+                    digits = 6,
+                    secret = Secret(byteArrayOf(1)),
+                    period = 30.seconds,
+                ),
+                name = "name",
+                issuer = "issuer",
+            )
+            val expected = listOf("updated" to 2_000L)
+            sut.insert(entry)
+
+            currentMillis.set(2_000L)
+            sut.update(entry.copy(name = "changed"))
+            val actual = queries.getAllOtpEntries().executeAsList().map { it.id to it.updatedAt }
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `insert if new secret sets updated at from the time provider`() =
+        runTest(testDispatcher) {
+            val entry = OtpInfo(
+                id = "new",
+                config = TotpConfig(
+                    hashingAlgorithm = HashingAlgorithm.SHA1,
+                    digits = 6,
+                    secret = Secret(byteArrayOf(1)),
+                    period = 30.seconds,
+                ),
+                name = "name",
+                issuer = "issuer",
+            )
+            val expected = listOf("new" to 1_000L)
+
+            sut.insertIfNewSecret(entry)
+            val actual = queries.getAllOtpEntries().executeAsList().map { it.id to it.updatedAt }
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `insert all sets updated at from the time provider`() =
+        runTest(testDispatcher) {
+            val first = OtpInfo(
+                id = "first",
+                config = TotpConfig(
+                    hashingAlgorithm = HashingAlgorithm.SHA1,
+                    digits = 6,
+                    secret = Secret(byteArrayOf(1)),
+                    period = 30.seconds,
+                ),
+                name = "first",
+                issuer = "issuer",
+            )
+            val expected = listOf("first" to 1_000L, "second" to 1_000L)
+
+            sut.insertAll(listOf(first, first.copy(id = "second")))
+            val actual = queries.getAllOtpEntries().executeAsList().map { it.id to it.updatedAt }
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `usage count increment keeps updated at`() =
+        runTest(testDispatcher) {
+            val entry = OtpInfo(
+                id = "used",
+                config = TotpConfig(
+                    hashingAlgorithm = HashingAlgorithm.SHA1,
+                    digits = 6,
+                    secret = Secret(byteArrayOf(1)),
+                    period = 30.seconds,
+                ),
+                name = "name",
+                issuer = "issuer",
+            )
+            val expected = 1L to 1_000L
+            sut.insert(entry)
+            currentMillis.set(2_000L)
+
+            queries.incrementOtpUsageCountById("used", "used")
+            val actual = sut.getAll().single().usageCount to
+                queries.getAllOtpEntries().executeAsList().single().updatedAt
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `delete records the removal in the same transaction`() =
+        runTest(testDispatcher) {
+            val entry = OtpInfo(
+                id = "removed",
+                config = TotpConfig(
+                    hashingAlgorithm = HashingAlgorithm.SHA1,
+                    digits = 6,
+                    secret = Secret(byteArrayOf(1)),
+                    period = 30.seconds,
+                ),
+                name = "name",
+                issuer = "issuer",
+            )
+            val expected = listOf("removed" to 3_000L)
+            sut.insert(entry)
+
+            currentMillis.set(3_000L)
+            sut.delete("removed")
+            val actual = queries.getAllRemovedOtpEntries().executeAsList().map {
+                it.id to it.removedAt
+            }
 
             assertEquals(expected, actual)
         }

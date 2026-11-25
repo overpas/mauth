@@ -22,6 +22,8 @@ internal object MoreMenuStore {
         data object OnMoreDismiss : Intent
 
         data object OnExportClick : Intent
+
+        data object OnSyncClick : Intent
     }
 
     internal sealed interface Message {
@@ -34,6 +36,8 @@ internal object MoreMenuStore {
     internal sealed interface Label {
 
         data object NavigateToExport : Label
+
+        data object NavigateToGoogleDriveSync : Label
     }
 
     internal data class State(val isMenuOpen: Boolean = false)
