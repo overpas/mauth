@@ -115,6 +115,32 @@ class AndroidWorkSchedulerTest {
         }
 
     @Test
+    fun aSecondStopReplacesTheBackgroundRunThatDidNotEnd() =
+        runTest {
+            val sut = AndroidWorkScheduler(
+                mainDispatcher = StandardTestDispatcher(testScheduler),
+                androidWorkEnqueuer = AndroidWorkEnqueuer(workManager),
+                backgroundWorks = setOf(FakeBackgroundWork("work", isTurnedOn = true)),
+                workRequestServer = WorkRequestServer(emptySet()),
+            )
+            val expected = false to 1
+
+            backgroundScope.launch { sut.runWith(lifecycle) }
+            runCurrent()
+            lifecycle.resume()
+            lifecycle.stop()
+            runCurrent()
+            val firstId = workManager.getWorkInfosForUniqueWork("work.background").get().single().id
+            lifecycle.resume()
+            lifecycle.stop()
+            runCurrent()
+            val infos = workManager.getWorkInfosForUniqueWork("work.background").get()
+            val actual = infos.any { it.id == firstId } to infos.size
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
     fun schedulePeriodicEnqueuesUniquePeriodicWork() =
         runTest {
             val sut = AndroidWorkScheduler(
