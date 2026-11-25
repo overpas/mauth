@@ -106,14 +106,15 @@ After the hand-off in step 5, no step asks the user anything.
 
 When the workflow notification arrives:
 
-- `passed`: report the branch, the head commit, the gate results, the review nits, the `Assumed:`
-  decisions of the plan, the demo path and the demo problems. Judge each demo problem first: when one
-  is a defect that the branch causes, restart the build as below without a question, one time at most.
+- `passed`: report the branch, the head commit, the gate results, the open low findings, the review
+  notes, the `Assumed:` decisions of the plan, the demo path and the demo problems. Judge each demo
+  problem first: when one is a defect that the branch causes, restart the build as below without a
+  question, one time at most.
 - `failed`: report the reason and the detail, and how to continue. Fix the environment for
-  `environment`. Make a new plan for `blocked` or `stalled`. For `demo-exhausted`, report the defects
-  and restart the build only when the user agrees. For the other reasons, run
-  `/feature-build` again with the same `args`, or relaunch the run with `resumeFromRunId` in the same
-  session.
+  `environment`. Make a new plan for `blocked` or `stalled`; when a review finding stalled, let the
+  user decide on the finding first. For `demo-exhausted`, report the defects and restart the build
+  only when the user agrees. For the other reasons, run `/feature-build` again with the same `args`,
+  or relaunch the run with `resumeFromRunId` in the same session.
 - `error`: the `args` are invalid. Correct them and start the workflow again.
 - To restart the build for a defect, also one that the user finds in the demo, start `feature-build`
   with the same `args` and `feedback` that names each defect, its evidence and the required change.

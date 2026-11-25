@@ -118,6 +118,10 @@ def added_lines(root, base):
             yield path, line[1:]
 
 
+def added_code_lines(root, base):
+    return sum(path.endswith(CODE_SUFFIXES) for path, _ in added_lines(root, base))
+
+
 def integrity(root, base, slug, allow):
     problems = []
     status = git(root, "status", "--porcelain", "--untracked-files=all").rstrip()
@@ -488,7 +492,14 @@ def work(run_dir):
             results[gate] = run_gate(gate, request, run_dir, env)
     write_json(
         run_dir / "result.json",
-        {"status": "done", "run": request["run"], "base": request["base"], "head": request["head"], "gates": list(results.values())},
+        {
+            "status": "done",
+            "run": request["run"],
+            "base": request["base"],
+            "head": request["head"],
+            "addedLines": added_code_lines(root, request["base"]),
+            "gates": list(results.values()),
+        },
     )
 
 

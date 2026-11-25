@@ -175,15 +175,16 @@ Path: `docs/decisions/NNNN-<title>.md`.
   "allowProtected": [],
   "ui": "added",
   "demo": {"platforms": ["android", "ios"], "spec": "<the Demo section of the plan>"},
-  "limits": {"attempts": 5, "rounds": 3, "stall": 3, "demos": 3}
+  "limits": {"attempts": 5, "stall": 3, "demos": 3, "lowsPerKloc": 0.5}
 }
 ```
 
 - `techDesign` is `null` and `decisions` is empty when the step did not happen. `design` holds at
   least the decision board.
 - `allowProtected` holds glob patterns from the protected-path exceptions of the plan.
-- `limits` is optional: verification attempts per review round, review rounds per demo, the number of
-  identical gate failures in a row that stops the run, and demos. Each demo with a defect starts new
-  review rounds.
+- `limits` is optional: verification attempts per review round, the number of identical gate failures
+  in a row or of reviews with the same high or medium finding that stops the run, demos, and the open
+  low findings per 1000 added code lines that the review accepts (rounded up, at least 1). The number
+  of review rounds has no limit.
 - `feedback` is optional: the defects of a finished build to fix. The build starts with them instead
   of with the plan.
