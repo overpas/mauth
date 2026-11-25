@@ -15,8 +15,8 @@ const UI_MODES = ['added', 'changed', 'none']
 const PLATFORMS = ['android', 'ios']
 const DEFAULT_LIMITS = { attempts: 5, stall: 3, demos: 3, lowsPerKloc: 0.5 }
 const REVIEWERS = [
-  { agentType: 'code-reviewer', prefix: 'C', label: 'review', standpoints: ['intent', 'conventions', 'bugs', 'cheating', 'redundancy', 'nitpicks'] },
-  { agentType: 'architecture-reviewer', prefix: 'A', label: 'architecture review', standpoints: ['placement', 'naming', 'clarity', 'unused'] },
+  { agentType: 'code-reviewer', prefix: 'C', label: 'review', standpoints: ['intent', 'conventions', 'bugs', 'cheating', 'redundancy', 'nitpicks', 'other'] },
+  { agentType: 'architecture-reviewer', prefix: 'A', label: 'architecture review', standpoints: ['placement', 'naming', 'clarity', 'unused', 'other'] },
 ]
 
 const IMPLEMENTATION = {

@@ -29,10 +29,12 @@ decide within the plan or report a blocker.
    spec links a Claude Design artifact, read it with the Artifact tool.
 2. Run `git log --oneline <base>..HEAD` and `git status`. An earlier attempt can have left work on
    the branch. Continue from it.
-3. With feedback in the prompt, fix only what the feedback names, and all of it. When the excerpt is
-   not sufficient, read the full log at the path that the feedback gives. Check each review finding
-   against the real code. When it is wrong, or its change conflicts with a convention, a decision
-   record or the spec, do not force it: dispute it.
+3. With feedback in the prompt, fix only what the feedback names, and all of it. Fix the cause, also
+   in other places of the change. A different solution with the same result is permitted. When the
+   excerpt is not sufficient, read the full log at the path that the feedback gives. Check each
+   review finding against the real code. When it is wrong, its change conflicts with a convention, a
+   decision record or the spec, or a low one costs more than the problem, do not force it: dispute
+   it.
 4. Without feedback, implement the plan slice by slice, with the tests of each slice.
 5. After each slice, run the focused tests of the modules that changed and compile the E2E tests
    that changed. The verifier runs the full gates after you.

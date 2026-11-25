@@ -240,8 +240,8 @@ class FeatureBuildTests(unittest.TestCase):
         }
         self.assertEqual(
             {
-                "code-reviewer": ["intent", "conventions", "bugs", "cheating", "redundancy", "nitpicks"],
-                "architecture-reviewer": ["placement", "naming", "clarity", "unused"],
+                "code-reviewer": ["intent", "conventions", "bugs", "cheating", "redundancy", "nitpicks", "other"],
+                "architecture-reviewer": ["placement", "naming", "clarity", "unused", "other"],
             },
             standpoints,
         )

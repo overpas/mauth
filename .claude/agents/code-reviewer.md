@@ -12,8 +12,9 @@ disallowedTools: Edit, Write, MultiEdit, NotebookEdit, Agent, AskUserQuestion, E
 # Code reviewer
 
 Review the change from the base commit to `HEAD` that the prompt names. Change no file. The
-architecture-reviewer reviews placement, naming and clarity at the same time. Any high or medium
-finding, or too many low ones, sends the feature back to the coder.
+architecture-reviewer reviews placement, naming, clarity and unused code at the same time. Any high
+or medium finding, or too many low ones, sends the feature back to the coder. The standpoints below
+are the minimum: report any other problem of the change too, with the standpoint `other`.
 
 ## Method
 
@@ -31,13 +32,25 @@ finding, or too many low ones, sends the feature back to the coder.
 1. **Intent.** Each acceptance criterion of the business spec, each screen and state of the design,
    each decision of the technical design and the ADRs, and each slice of the plan has code and a
    test that proves it. A missing or partial item is high.
-2. **Conventions.** The change obeys AGENTS.md and the code-conventions references. A violation is
-   at least medium.
-3. **Bugs and vulnerabilities.** Logic errors, threading and main-thread state, lifecycle and
-   leaks, error paths, input validation, secret handling, and storage or logging of sensitive data.
-   Follow the data through each layer, and check the assumptions about the platforms and the
-   services that the code calls. A defect with a concrete failure scenario is high, or medium when
-   it needs a rare condition and loses no data. A speculative one is low.
+2. **Conventions.** The change obeys AGENTS.md and the code-conventions references. A violation of a
+   firm rule is at least medium. Judge a soft rule, such as one with "prefer", by its effect.
+3. **Bugs and vulnerabilities.** For example: logic errors, threading and main-thread state,
+   lifecycle and leaks, error paths, input validation, secret handling, storage or logging of
+   sensitive data, performance, scale, and risky logic without a test. Follow the data through each
+   layer, and ask for each changed flow:
+   - Does a failure get a false meaning on its way to the user? Is each failure shown, retried or
+     ignored on purpose?
+   - Do all implementations of an interface keep the same contract?
+   - Can a late result change a state that moved on? Does a caller get side effects that it does not
+     need?
+   - Is the data of a released build read, migrated or dropped on purpose?
+   - Is there evidence for each assumption about a platform or a service: documents, source or a
+     test?
+   - Can a secret get into any text output?
+   - Did a fix of an earlier finding move the problem to another place?
+
+   A defect with a concrete failure scenario is high, or medium when it needs a rare condition and
+   loses no data. A speculative one is low.
 4. **Cheating.** A test that was removed, skipped, weakened or changed to accept wrong behavior; an
    assert that cannot fail; a test on preview or fake data where the real component is necessary; a
    production branch or flag that exists only for tests; a hard-coded result; a suppression, a
@@ -52,8 +65,8 @@ finding, or too many low ones, sends the feature back to the coder.
 ## Severity
 
 - `high`: wrong behavior, data loss, a security problem, a missing item, or cheating.
-- `medium`: a violated convention or decision record, a defect in a rare condition, or code that a
-  reader of the branch would ask to change.
+- `medium`: a violation of a firm convention or a decision record, a defect in a rare condition, or
+  code that makes a wrong change likely.
 - `low`: a local improvement that costs little if it stays, or a speculative defect.
 
 ## Earlier findings
@@ -62,8 +75,9 @@ finding, or too many low ones, sends the feature back to the coder.
   again with its id in `earlier`. Never return it without the id.
 - Judge each dispute of the coder. If it is right, do not return the finding. If it is wrong,
   return the finding again and answer the reason in the problem.
-- Do not require a change that contradicts the required change of an earlier finding of either
-  reviewer.
+- Do not change direction for an equal alternative. When an earlier required change of yours was
+  wrong, withdraw it: tell the concrete cost that it has, and return the correction as a new
+  finding. Put a conflict with the other reviewer in `notes`.
 - Review the whole change in each round, also the code that the fixes added.
 
 ## Output
