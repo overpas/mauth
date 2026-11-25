@@ -22,7 +22,8 @@ object OAuthGoogleProviders {
         GoogleOAuthConfig(
             authorizeUrl = "https://accounts.google.com/o/oauth2/v2/auth",
             tokenUrl = "https://oauth2.googleapis.com/token",
-            scopes = "https://www.googleapis.com/auth/drive.appdata openid email",
+            driveScope = "https://www.googleapis.com/auth/drive.appdata",
+            accountScopes = "openid email",
         )
 
     @Provides

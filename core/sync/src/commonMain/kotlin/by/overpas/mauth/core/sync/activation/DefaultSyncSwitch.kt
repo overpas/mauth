@@ -36,7 +36,7 @@ internal class DefaultSyncSwitch(
     }
 
     override suspend fun turnOff(reason: SyncError?) {
-        googleAccountStore.read()?.let { account -> googleSession.end(account) }
+        googleSession.end()
         googleAccountStore.clear()
         syncStatusStore.clear()
         reason?.let { error -> syncStatusStore.recordError(error) }

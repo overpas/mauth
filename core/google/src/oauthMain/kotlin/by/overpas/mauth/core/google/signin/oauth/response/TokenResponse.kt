@@ -9,6 +9,7 @@ internal data class TokenResponse(
     @SerialName("refresh_token") val refreshToken: String? = null,
     @SerialName("id_token") val idToken: String? = null,
     @SerialName("expires_in") val expiresIn: Long = 0L,
+    val scope: String? = null,
 ) {
 
     override fun toString(): String =

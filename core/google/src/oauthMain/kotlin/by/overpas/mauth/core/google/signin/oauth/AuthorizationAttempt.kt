@@ -18,7 +18,7 @@ internal class AuthorizationAttempt(
             put("response_type", "code")
             put("client_id", clientId)
             put("redirect_uri", redirectUri)
-            put("scope", googleOAuthConfig.scopes)
+            put("scope", "${googleOAuthConfig.driveScope} ${googleOAuthConfig.accountScopes}")
             put("code_challenge", challenge)
             put("code_challenge_method", "S256")
             put("state", state)

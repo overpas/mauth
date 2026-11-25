@@ -6,6 +6,7 @@ import by.overpas.mauth.core.google.error.GoogleException
 import by.overpas.mauth.core.google.error.mapRequestFailure
 import by.overpas.mauth.core.google.signin.GoogleSignIn
 import by.overpas.mauth.core.google.signin.SignInStep
+import by.overpas.mauth.core.google.signin.oauth.response.TokenResponse
 import by.overpas.mauth.core.google.url.queryParameters
 import by.overpas.mauth.core.kotlinx.result.flatMap
 import dev.zacsweers.metro.Inject
@@ -47,11 +48,11 @@ internal class GoogleOAuthSignIn(
                     )
                 }
                 .flatMap { token ->
-                    token.refreshToken?.let {
-                        Result.success(
-                            token,
-                        )
-                    } ?: Result.failure(GoogleException.NoAccess())
+                    if (token.refreshToken != null && token.isDriveGranted()) {
+                        Result.success(token)
+                    } else {
+                        Result.failure(GoogleException.NoAccess())
+                    }
                 }
                 .flatMap { token ->
                     googleAccountResolver
@@ -66,6 +67,9 @@ internal class GoogleOAuthSignIn(
 
     override suspend fun complete(accessToken: AccessToken): Result<GoogleAccount> =
         googleAccountResolver.resolve(accessToken = accessToken, idToken = null)
+
+    private fun TokenResponse.isDriveGranted(): Boolean =
+        scope == null || googleOAuthConfig.driveScope in scope.split(' ')
 
     private fun codeOf(
         response: BrowserResponse,

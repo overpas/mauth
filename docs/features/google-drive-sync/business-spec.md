@@ -33,8 +33,8 @@ between all devices of the user that turn the feature on, as the 2FAS app does.
    all your devices that turn this on." and a raised row "Google Drive sync" with a switch that is
    off.
 3. Turning the switch on opens the Google sign-in of the platform, which asks only for access to
-   the data of mAuth in Google Drive. When the user cancels it or does not allow the access, the
-   switch goes back to off and the row shows "Access to Google Drive was not given.". When the
+   the data of mAuth in Google Drive. When the user cancels it, does not allow the access or signs
+   in without the permission for Google Drive, the switch goes back to off and the row shows "Access to Google Drive was not given.". When the
    sign-in fails for another reason, such as no network, the switch goes back to off and the row
    shows "The sign-in failed. Try again.".
 4. Sync runs in the background and shows no progress. On Android and iOS mAuth syncs right after
@@ -62,7 +62,8 @@ between all devices of the user that turn the feature on, as the 2FAS app does.
     the copy from Drive" and "Cancel". "Cancel", a tap outside and back close the sheet and leave
     the switch on.
 12. "Keep the copy in Drive" turns sync off on this device; the copy stays in Drive and the accounts
-    stay on the device.
+    stay on the device. To turn sync off never removes the access of mAuth to Google Drive, so the
+    other devices go on syncing.
 13. "Delete the copy from Drive" opens the sheet "Delete the copy from Drive?" with "Your other
     devices stop syncing. Accounts stay on all devices. You can't undo this.", the red button
     "Delete" and "Cancel". "Delete" removes the copy from Drive and turns sync off on this device.

@@ -2,7 +2,6 @@ package by.overpas.mauth.core.google.signin
 
 import android.content.Context
 import by.overpas.mauth.core.google.account.AccessToken
-import by.overpas.mauth.core.google.account.GoogleAccount
 import by.overpas.mauth.core.google.account.GoogleAccountStore
 import com.google.android.gms.auth.api.identity.Identity
 import dev.zacsweers.metro.Inject
@@ -19,9 +18,6 @@ internal class AndroidGoogleSession(
             .await()
             .accessToken()
 
-    override suspend fun end(account: GoogleAccount) {
-        Identity.getAuthorizationClient(context)
-            .revokeAccess(revokeAccessRequest(account))
-            .await()
-    }
+    override suspend fun end() =
+        Unit
 }

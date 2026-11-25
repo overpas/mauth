@@ -107,12 +107,12 @@ internal class DefaultSyncSwitchTest {
                 syncStatusStore = syncStatusStore,
                 workScheduler = lazyOf(FakeWorkScheduler()),
             )
-            val expected = listOf(null, listOf(account), SyncStatus(null, null), false)
+            val expected = listOf(null, true, SyncStatus(null, null), false)
 
             sut.turnOff()
             val actual = listOf(
                 googleAccountStore.read(),
-                googleSession.ended.toList(),
+                googleSession.isEnded,
                 syncStatusStore.read(),
                 sut.isOn(),
             )

@@ -1,7 +1,6 @@
 package by.overpas.mauth.core.google.signin.oauth
 
 import by.overpas.mauth.core.google.account.AccessToken
-import by.overpas.mauth.core.google.account.GoogleAccount
 import by.overpas.mauth.core.google.error.GoogleException
 import by.overpas.mauth.core.google.signin.oauth.response.TokenResponse
 import dev.zacsweers.metro.AppScope
@@ -39,7 +38,7 @@ internal class DefaultOAuthSession(
             }
         }
 
-    override suspend fun end(account: GoogleAccount) {
+    override suspend fun end() {
         refreshTokenStore.clear()
         mutex.withLock { cached = null }
     }

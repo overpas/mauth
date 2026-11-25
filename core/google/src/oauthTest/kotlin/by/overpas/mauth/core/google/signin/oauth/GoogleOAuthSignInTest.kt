@@ -23,10 +23,12 @@ internal class GoogleOAuthSignInTest {
     private val googleUserInfoUrls =
         GoogleUserInfoUrls(userInfo = "https://openidconnect.googleapis.com/v1/userinfo")
     private val now = Instant.fromEpochSeconds(1_000_000L)
+    private val driveScope = "https://www.googleapis.com/auth/drive.appdata"
     private val googleOAuthConfig = GoogleOAuthConfig(
         authorizeUrl = "https://accounts.google.com/o/oauth2/v2/auth",
         tokenUrl = "https://oauth2.googleapis.com/token",
-        scopes = "https://www.googleapis.com/auth/drive.appdata openid email",
+        driveScope = driveScope,
+        accountScopes = "openid email",
     )
     private val base64Url = Base64.UrlSafe.withPadding(Base64.PaddingOption.ABSENT)
     private val idToken = "e30." +
@@ -646,6 +648,114 @@ internal class GoogleOAuthSignInTest {
             val actual = sut.begin(null).exceptionOrNull()
 
             assertIs<GoogleException.NoAccess>(actual)
+        }
+
+    @Test
+    fun `sign in without the Drive permission is no access and keeps no token`() =
+        runTest {
+            val tokens = FakeRefreshTokenStore()
+            val network = FakeNetworkClient(
+                listOf(
+                    Result.success(
+                        NetworkResponse(
+                            """{"access_token":"a","refresh_token":"r","id_token":"$idToken",""" +
+                                """"scope":"openid email"}""",
+                        ),
+                    ),
+                ),
+            )
+            val sut = GoogleOAuthSignIn(
+                googleTokenApi = GoogleTokenApi(
+                    networkClient = network,
+                    jsonCodec = TestJsonCodec(),
+                    oAuthClientCredentials = OAuthClientCredentials(id = "client", secret = null),
+                    googleOAuthConfig = googleOAuthConfig,
+                ),
+                browserAuthorizer = FakeBrowserAuthorizer(redirectUri, approve),
+                oAuthClientCredentials = OAuthClientCredentials(id = "client", secret = null),
+                googleOAuthConfig = googleOAuthConfig,
+                oAuthSession = DefaultOAuthSession(
+                    googleTokenApi = GoogleTokenApi(
+                        networkClient = network,
+                        jsonCodec = TestJsonCodec(),
+                        oAuthClientCredentials = OAuthClientCredentials(
+                            id = "client",
+                            secret = null,
+                        ),
+                        googleOAuthConfig = googleOAuthConfig,
+                    ),
+                    refreshTokenStore = tokens,
+                    currentTime = { now },
+                ),
+                googleAccountResolver = GoogleAccountResolver(
+                    jsonCodec = TestJsonCodec(),
+                    googleUserInfoApi = NetworkGoogleUserInfoApi(
+                        networkClient = network,
+                        jsonCodec = TestJsonCodec(),
+                        googleUserInfoUrls = googleUserInfoUrls,
+                    ),
+                ),
+            )
+            val expected = true to null
+
+            val failure = sut.begin(null).exceptionOrNull()
+            val actual = (failure is GoogleException.NoAccess) to tokens.read().getOrNull()
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `sign in with the Drive permission signs the account in`() =
+        runTest {
+            val network = FakeNetworkClient(
+                listOf(
+                    Result.success(
+                        NetworkResponse(
+                            """{"access_token":"a","refresh_token":"r","id_token":"$idToken",""" +
+                                """"scope":"openid $driveScope"}""",
+                        ),
+                    ),
+                ),
+            )
+            val sut = GoogleOAuthSignIn(
+                googleTokenApi = GoogleTokenApi(
+                    networkClient = network,
+                    jsonCodec = TestJsonCodec(),
+                    oAuthClientCredentials = OAuthClientCredentials(id = "client", secret = null),
+                    googleOAuthConfig = googleOAuthConfig,
+                ),
+                browserAuthorizer = FakeBrowserAuthorizer(redirectUri, approve),
+                oAuthClientCredentials = OAuthClientCredentials(id = "client", secret = null),
+                googleOAuthConfig = googleOAuthConfig,
+                oAuthSession = DefaultOAuthSession(
+                    googleTokenApi = GoogleTokenApi(
+                        networkClient = network,
+                        jsonCodec = TestJsonCodec(),
+                        oAuthClientCredentials = OAuthClientCredentials(
+                            id = "client",
+                            secret = null,
+                        ),
+                        googleOAuthConfig = googleOAuthConfig,
+                    ),
+                    refreshTokenStore = FakeRefreshTokenStore(),
+                    currentTime = { now },
+                ),
+                googleAccountResolver = GoogleAccountResolver(
+                    jsonCodec = TestJsonCodec(),
+                    googleUserInfoApi = NetworkGoogleUserInfoApi(
+                        networkClient = network,
+                        jsonCodec = TestJsonCodec(),
+                        googleUserInfoUrls = googleUserInfoUrls,
+                    ),
+                ),
+            )
+            val expected = Result.success(
+                SignInStep.SignedIn(GoogleAccount("user@example.com")),
+            )
+
+            val actual = sut.begin(null)
+
+            assertEquals(expected, actual)
         }
 
     @Test

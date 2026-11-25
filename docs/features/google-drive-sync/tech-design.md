@@ -26,8 +26,10 @@ configs with a child builder in the app shell.
   platform needs the consent of the user on the screen, or the account is signed in. A token and an
   account have their own types. A sign-in that the user cancels or does not allow is no access; a
   browser that fails or an answer of Google that the sign-in did not ask for is unknown. The sign-in
-  gives the account of a consent token. The end of a session takes the account that it ends. Errors
-  map to: no connection (only a connection failure or a timeout), no access (401, `invalid_grant`,
+  gives the account of a consent token. The sign-in checks the scopes that Google granted; without
+  the scope of the app data folder it is no access and keeps no token. The end of a session only
+  forgets the account on this device and never revokes the access, because a revoke makes the tokens
+  of all clients of the project invalid. Errors map to: no connection (only a connection failure or a timeout), no access (401, `invalid_grant`,
   403 without a limit reason), storage full (403 `storageQuotaExceeded`), not found (404), unknown
   (all other failures, such as 403 with the reason of a rate, daily or item creation limit, 5xx or
   an answer that is not the expected JSON). A Play services failure maps by its status code: a

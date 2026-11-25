@@ -2,7 +2,6 @@ package by.overpas.mauth.core.google.signin.oauth
 
 import by.overpas.mauth.core.google.FakeNetworkClient
 import by.overpas.mauth.core.google.account.AccessToken
-import by.overpas.mauth.core.google.account.GoogleAccount
 import by.overpas.mauth.core.google.error.GoogleException
 import by.overpas.mauth.core.google.url.queryParameters
 import by.overpas.mauth.core.network.NetworkException
@@ -20,7 +19,8 @@ internal class DefaultOAuthSessionTest {
     private val googleOAuthConfig = GoogleOAuthConfig(
         authorizeUrl = "https://accounts.google.com/o/oauth2/v2/auth",
         tokenUrl = "https://oauth2.googleapis.com/token",
-        scopes = "https://www.googleapis.com/auth/drive.appdata openid email",
+        driveScope = "https://www.googleapis.com/auth/drive.appdata",
+        accountScopes = "openid email",
     )
     private val revoked = NetworkException.Http(
         status = 400,
@@ -255,7 +255,7 @@ internal class DefaultOAuthSessionTest {
             )
             val expected = null
 
-            sut.end(GoogleAccount("user@example.com"))
+            sut.end()
             val actual = tokens.read().getOrNull()
 
             assertEquals(expected, actual)
