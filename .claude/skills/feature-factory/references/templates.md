@@ -104,12 +104,8 @@ The gate runner is `scripts/feature-factory/gates.py`. It runs the requested gat
 
 `integrity` fails when the tree is not clean, when no commit follows the base, when a test file is
 deleted or renamed, when a baseline file is added, when a code line adds a suppression, `@Ignore` or
-`XCTSkip`, or when one of these paths changes without a protected-path exception:
-
-- `.claude/`, `AGENTS.md`, `CLAUDE.md`, each `.gitignore`, each `gradle.properties`
-- `config/detekt/`, `config/git-hooks/`, `scripts/`, `docs/decisions/`
-- the coverage, coverage aggregation and static analysis convention plugins
-- `docs/features/<slug>/business-spec.md` and `docs/features/<slug>/tech-design.md`
+`XCTSkip`, or when a protected path changes without a protected-path exception. The gate runner
+holds the list of protected paths; read it there.
 
 A failed gate skips the gates that depend on it: all gates after `integrity`, `coverage` after
 `unit`, and the E2E gates after any other gate.
@@ -124,6 +120,7 @@ Path: `docs/features/<slug>/tech-design.md`.
 ## Constraints and invariants
 
 - <What must stay true>. Why: <what breaks>. Source: <user | external: <what> | measured: <date>>.
+  Enforced by: <test, type, detekt rule or hook, or "none">.
 
 ## Approach
 
@@ -160,7 +157,7 @@ Path: `docs/decisions/NNNN-<title>.md`.
 
 ## Invariants
 
-- <What must stay true>. Why: <...>. Source: <...>.
+- <What must stay true>. Why: <...>. Source: <...>. Enforced by: <check, or "none">.
 
 ## Left to code
 

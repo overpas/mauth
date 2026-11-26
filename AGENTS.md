@@ -39,10 +39,16 @@ text, templates, specs, designs, decisions, investigations and memory.
 - A rule states its purpose first, then the means, and its scope or exit condition when it is not
   permanent. The case that caused it is an example, not the scope; session history, quotes and
   dates go to the commit message.
-- When reading, rank the user's current words first, then code and tests, then invariants with a
-  reason, and treat the rest as a hint to verify. Apply a rule by its purpose; when the letter and
-  the purpose disagree, ask. Outside the rules, decide.
+- When reading, rank the user's current words first, then code and tests, then invariants enforced
+  by a check, then invariants with a reason; the rest is a hint, never a requirement. When a doc
+  and the code disagree, the code is the truth for "what": flag the mismatch, do not change the
+  code to match the doc. Apply a rule by its purpose; when the letter and the purpose disagree,
+  ask, and outside the rules, decide.
+- When an invariant matters, enforce it in a test, a type, a detekt rule or a hook, and name that
+  check in the doc. Unenforced prose is softer and reads as such.
 - Cite another doc; do not copy its text, because copies drift and gain authority.
+- Create or expand a doc only when the user or a workflow step asks for it. Prefer deleting a stale
+  sentence to adding one.
 - A lesson from one session goes to memory first, with the purpose first and the case as an
   example. It becomes a guideline only when it recurs and the user confirms the distilled text;
   merge it into a rule with the same purpose where one exists.
