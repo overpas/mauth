@@ -16,4 +16,13 @@ run_detekt() {
   rm $OUTPUT
 }
 
+run_docs_lint() {
+  [ -f scripts/docs-lint.py ] || return 0
+  WARNINGS=$(python3 scripts/docs-lint.py)
+  [ -z "$WARNINGS" ] && return 0
+  echo "$WARNINGS"
+  echo "docs-lint: each line above is a candidate incidental or a rule without a reason. Not blocking."
+}
+
+run_docs_lint
 run_detekt .
