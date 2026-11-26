@@ -34,6 +34,10 @@ are the minimum: report any other problem of the change too, with the standpoint
    test that proves it. A missing or partial item is high.
 2. **Conventions.** The change obeys AGENTS.md and the code-conventions references. A violation of a
    firm rule is at least medium. Judge a soft rule, such as one with "prefer", by its effect.
+   For each added or changed markdown line, apply the "Docs" rules of AGENTS.md: a restatement of
+   the code, an invariant with no reason or source, an assumption shown as a decision, a rule that
+   names its triggering case as its scope, and transcript residue are findings. Use the output of
+   `python3 scripts/docs-lint.py <files>` as candidates.
 3. **Bugs and vulnerabilities.** For example: logic errors, threading and main-thread state,
    lifecycle and leaks, error paths, input validation, secret handling, storage or logging of
    sensitive data, performance, scale, and risky logic without a test. Follow the data through each

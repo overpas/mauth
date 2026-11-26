@@ -25,6 +25,30 @@
 - Describe or reference the concrete modules, files, classes, functions currently present in this
   project in docs. Refer to them as generic abstractions.
 
+## Docs
+
+Applies to every markdown file that agents read: guidelines, skills, agents, hook and workflow
+text, templates, specs, designs, decisions, investigations and memory.
+
+- Write each claim as an invariant, as current state or as an assumption. An invariant says what
+  must stay true, why, and its source: a user decision, an external constraint or a dated
+  measurement; current state is not restated but left to the code. An assumption is an agent
+  inference and binds nothing until the user confirms it.
+- Before each sentence, ask: if a harmless refactor changed this, is the doc wrong or the code? If
+  the doc, delete the sentence.
+- A rule states its purpose first, then the means, and its scope or exit condition when it is not
+  permanent. The case that caused it is an example, not the scope; session history, quotes and
+  dates go to the commit message.
+- When reading, rank the user's current words first, then code and tests, then invariants with a
+  reason, and treat the rest as a hint to verify. Apply a rule by its purpose; when the letter and
+  the purpose disagree, ask. Outside the rules, decide.
+- Cite another doc; do not copy its text, because copies drift and gain authority.
+- A lesson from one session goes to memory first, with the purpose first and the case as an
+  example. It becomes a guideline only when it recurs and the user confirms the distilled text;
+  merge it into a rule with the same purpose where one exists.
+- `scripts/docs-lint.py` flags candidates: code names, counts, versions, "currently", transcript
+  residue and rules with no reason. Treat each flag as a question, not an error.
+
 ## Setup
 
 - The external skills are plugins from `.claude-plugin/marketplace.json`, pinned to commits. On a

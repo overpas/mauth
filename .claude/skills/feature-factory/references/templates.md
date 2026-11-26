@@ -32,6 +32,10 @@ Path: `docs/features/<slug>/business-spec.md`.
 
 - <The data that the feature touches and how to protect it, or "none".>
 
+## Assumptions
+
+- <An inference that the user did not confirm, or "none".>
+
 ## Platforms
 
 <Android, iOS, desktop.>
@@ -117,13 +121,18 @@ Path: `docs/features/<slug>/tech-design.md`.
 ```markdown
 # <Feature name>: technical design
 
-## Context
+## Constraints and invariants
 
-<What the feature needs from the code base.>
+- <What must stay true>. Why: <what breaks>. Source: <user | external: <what> | measured: <date>>.
 
-## Design
+## Approach
 
-<Modules, data, state, navigation, DI, libraries.>
+<Pointer to the decisions and to the code areas, as generic abstractions. No module, class or
+method lists: they go in the plan.>
+
+## Left to code
+
+<Choices that the code may change without a new decision.>
 
 ## Decisions
 
@@ -148,6 +157,14 @@ Path: `docs/decisions/NNNN-<title>.md`.
 ## Context
 
 ## Decision
+
+## Invariants
+
+- <What must stay true>. Why: <...>. Source: <...>.
+
+## Left to code
+
+<Detail that this decision does not fix.>
 
 ## Alternatives
 
