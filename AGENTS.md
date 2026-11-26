@@ -15,45 +15,49 @@
 - Don't leave any files unstaged and uncommitted. Either stage and commit or add to `.gitignore` if
   it makes sense.
 - Before planning a change, read the decision records in `docs/decisions/` that concern it. Write
-  records there only in the technical design step of the feature factory.
+  records there only in the technical design step of the feature factory, or when the user asks
+  for a change to a record. A change to an accepted record keeps each decision and each rejected
+  alternative.
 
 ### Don't
 
 - Write any comments in the code
 - Suppress any static analysis findings with `@Suppress` and don't baseline them
 - Weaken detekt rules configuration without explicit user request
-- Describe or reference the concrete modules, files, classes, functions currently present in this
-  project in docs. Refer to them as generic abstractions.
 
 ## Docs
 
-Applies to every markdown file that agents read: guidelines, skills, agents, hook and workflow
-text, templates, specs, designs, decisions, investigations and memory.
+Applies to every markdown file in the repo that agents read: guidelines, skills, agents, hook and
+workflow text, templates, specs, designs, decisions and investigations. Memory follows the same
+writing rules, but it may keep names, versions and dated facts when they are the lesson.
 
 - Write each claim as an invariant, as current state or as an assumption. An invariant says what
   must stay true, why, and its source: a user decision, an external constraint or a dated
-  measurement; current state is not restated but left to the code. An assumption is an agent
-  inference and binds nothing until the user confirms it.
-- Before each sentence, ask: if a harmless refactor changed this, is the doc wrong or the code? If
-  the doc, delete the sentence.
+  measurement. Current state is left to the code, which a doc names only in general terms, except
+  the check in "Enforced by"; an assumption binds nothing until the user confirms it.
+- Before each sentence, ask: if the code changed this detail and each test and each behavior that
+  the user sees stayed the same, would the doc be wrong? If yes, delete the sentence.
 - A rule states its purpose first, then the means, and its scope or exit condition when it is not
   permanent. The case that caused it is an example, not the scope; session history, quotes and
   dates go to the commit message.
-- When reading, rank the user's current words first, then code and tests, then invariants enforced
-  by a check, then invariants with a reason; the rest is a hint, never a requirement. When a doc
-  and the code disagree, the code is the truth for "what": flag the mismatch, do not change the
-  code to match the doc. Apply a rule by its purpose; when the letter and the purpose disagree,
-  ask, and outside the rules, decide.
+- When reading, rank the user's current words first, then recorded user decisions and the checks
+  that enforce them, then code, then invariants with a reason; the rest is a hint, never a
+  requirement. A spec, a design or a decision that comes before the code is the target, and the
+  code follows it; a doc that describes existing code and disagrees with it is wrong, so flag the
+  mismatch and do not change the code to match the description.
+- Apply a rule by its purpose. When the letter and the purpose disagree, ask; an agent that cannot
+  ask follows the letter and reports the conflict in its result. Where no rule applies, decide.
 - When an invariant matters, enforce it in a test, a type, a detekt rule or a hook, and name that
   check in the doc. Unenforced prose is softer and reads as such.
 - Cite another doc; do not copy its text, because copies drift and gain authority.
-- Create or expand a doc only when the user or a workflow step asks for it. Prefer deleting a stale
-  sentence to adding one.
+- Create or expand a doc only when the user or a workflow step asks for it; memory follows its own
+  rules. Prefer deleting a stale sentence to adding one.
 - A lesson from one session goes to memory first, with the purpose first and the case as an
   example. It becomes a guideline only when it recurs and the user confirms the distilled text;
   merge it into a rule with the same purpose where one exists.
 - `scripts/docs-lint.py` flags candidates: code names, counts, versions, "currently", transcript
-  residue and rules with no reason. Treat each flag as a question, not an error.
+  residue and rules with no reason; treat each one as a question. Its reference checks (a missing
+  "Enforced by" test, a source that is not permitted, a broken link) are exact: fix each one.
 
 ## Setup
 

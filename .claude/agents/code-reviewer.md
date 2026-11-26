@@ -38,6 +38,8 @@ are the minimum: report any other problem of the change too, with the standpoint
    the code, an invariant with no reason or source, an assumption shown as a decision, a rule that
    names its triggering case as its scope, and transcript residue are findings. Use the output of
    `python3 scripts/docs-lint.py <files>` as candidates.
+   For each removed doc sentence, find where its content went: a test, another doc, or a drop
+   that the plan or the user names. A silent loss of an invariant is a high finding.
 3. **Bugs and vulnerabilities.** For example: logic errors, threading and main-thread state,
    lifecycle and leaks, error paths, input validation, secret handling, storage or logging of
    sensitive data, performance, scale, and risky logic without a test. Follow the data through each

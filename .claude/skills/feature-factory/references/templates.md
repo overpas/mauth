@@ -121,6 +121,7 @@ Path: `docs/features/<slug>/tech-design.md`.
 
 - <What must stay true>. Why: <what breaks>. Source: <user | external: <what> | measured: <date>>.
   Enforced by: <test, type, detekt rule or hook, or "none">.
+  Source is one of user, external or measured. Put an inference with no source under "Assumptions".
 
 ## Approach
 
@@ -130,6 +131,10 @@ method lists: they go in the plan.>
 ## Left to code
 
 <Choices that the code may change without a new decision.>
+
+## Assumptions
+
+- <An inference that the user did not confirm, or "none".>
 
 ## Decisions
 
@@ -158,6 +163,7 @@ Path: `docs/decisions/NNNN-<title>.md`.
 ## Invariants
 
 - <What must stay true>. Why: <...>. Source: <...>. Enforced by: <check, or "none">.
+  Source is one of user, external or measured. Put an inference with no source under "Assumptions".
 
 ## Left to code
 

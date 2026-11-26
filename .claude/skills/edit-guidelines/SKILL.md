@@ -16,7 +16,10 @@ next user message. The change to make: $ARGUMENTS
   edit.
 - Use 1-3 sentences per entry: the purpose, then the rule, then its scope or exit condition when it
   is not permanent. The case that caused it is at most an example.
-- Before the edit, show the essence in one or two sentences and get the user's yes on it.
+- Before the edit, show the essence in one or two sentences and get the user's yes with
+  AskUserQuestion, because a new message ends the turn that unlocks the files.
+- Before the edit, compare the change with AGENTS.md, the skills and the memory rules, and name
+  each conflict to the user in the same question.
 - Before adding an entry, merge it into an entry with the same purpose or replace a narrower one.
 - No session history, dates or quotes of the conversation.
 - Never write in the first person. Use "the user", "the workspace" or the imperative.
