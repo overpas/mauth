@@ -7,12 +7,12 @@
 ## Context
 
 - Sync runs on turn-on, when the app goes to the background and once a day; on desktop at start
-  and on turn-on. (user)
-- Only the switch changes whether sync is on. (user)
-- The app lifecycles accept observers only on the main thread. (external: Android, iOS, Compose
-  desktop)
-- iOS accepts refresh task handlers only before launch ends. (external: BGTaskScheduler)
-- iOS runs a daily task only when the system allows. (external)
+  and on turn-on. Source: user (criterion 4).
+- Only the switch changes whether sync is on. Source: user.
+- The app lifecycles accept observers only on the main thread. Source: external: Android, iOS and
+  Compose desktop lifecycles.
+- iOS accepts refresh task handlers only before launch ends. Source: external: BGTaskScheduler.
+- iOS runs a daily task only when the system allows. Source: external: BGTaskScheduler.
 
 ## Decision
 
@@ -23,14 +23,17 @@ exposes a flow.
 ## Invariants
 
 - No storage access on the main thread; the scheduler goes to main only to observe the lifecycle.
-  Why: the main thread is the UI thread on all platforms. Check: coding reference, IO dispatcher
-  rule.
+  Why: the main thread is the UI thread on all platforms. Source: user (coding reference).
+  Enforced by: none.
 - The first sync after turn-on outlives the screen: leaving the screen does not cancel it. Why:
-  the user expects "on" to mean "synced", also when the screen closes. (user)
+  the user expects "on" to mean "synced", also when the screen closes. Source: user. Enforced by:
+  none.
 - The schedule is not persisted on its own; it is derived again from the stored state at each
-  start. Why: one source of truth, so the schedule cannot disagree with the switch.
+  start. Why: one source of truth, so the schedule cannot disagree with the switch. Source: user.
+  Enforced by: none.
 - A run that finds no backup after an earlier sync turns sync off with the reason. Why: another
-  device deleted the backup on purpose. (user)
+  device deleted the backup on purpose. Source: user (criterion 14). Enforced by:
+  `DefaultSyncSwitchTest` "turn off with a reason keeps the reason as the error".
 
 ## Left to code
 
@@ -45,6 +48,8 @@ BGTaskScheduler setup, and how the switch gets the scheduler.
 - The screen runs the first sync in its own scope: leaving the screen cancels it.
 - A one-time WorkManager work for "run now" on Android: it survives the process, but the screen
   cannot wait for its result.
+- A platform observer per scheduler (process lifecycle, notification center): each scheduler then
+  owns a scope, and the three schedulers share no code for the background event.
 
 ## Consequences
 

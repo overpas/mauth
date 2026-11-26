@@ -8,7 +8,10 @@ from pathlib import Path
 
 
 SOURCE_SUFFIXES = (".kt", ".swift")
-REASON = re.compile(r"\b(?:because|so that|since|otherwise|to avoid|or else|which|unless|until)\b|\bso\b|:|—", re.IGNORECASE)
+SOURCES = ("user", "external", "measured")
+REASON = re.compile(
+    r"\b(?:why|because|so that|since|otherwise|to avoid|or else|unless|until|so)\b", re.IGNORECASE
+)
 CHECKS = (
     ("version", re.compile(r"\b\d+\.\d+\.\d+\b")),
     ("count", re.compile(
@@ -18,12 +21,18 @@ CHECKS = (
     )),
     ("now", re.compile(r"\b(?:currently|today|at the moment|for now|right now|as of now)\b", re.IGNORECASE)),
     ("transcript", re.compile(
-        r"\bthe user (?:said|asked|wanted|objected|found|told)\b|\bin the [\w -]{1,40} session\b",
+        r"\bthe user (?:said|objected|found|told)\b|\bin the [\w -]{1,40} session\b",
         re.IGNORECASE,
     )),
 )
 RULE = re.compile(r"\b(?:never|always|must|do not|don't)\b", re.IGNORECASE)
-BACKTICK = re.compile(r"`([^`\s]+)`")
+BACKTICK = re.compile(r"`([^`]+)`")
+QUOTED = re.compile(r"\"[^\"]*\"")
+IDENTIFIER = re.compile(r"\b[A-Z][a-z0-9]+(?:[A-Z][A-Za-z0-9]*)+\b|\b[A-Z][a-z0-9]{2,}\b")
+MODULE = re.compile(r"^:[a-z][\w-]*(?::[\w-]+)+$")
+LINK = re.compile(r"\]\(([^)\s]+)\)")
+SOURCE = re.compile(r"\bSource:\s*(\w+)")
+ENFORCED = "Enforced by:"
 
 
 def git(root, *arguments):
@@ -43,7 +52,7 @@ def items(text):
             continue
         if fenced:
             continue
-        starts = re.match(r"\s*(?:[-*]|\d+\.)\s", line) or not line.strip() or line.startswith("#")
+        starts = re.match(r"\s*(?:[-*|]|\d+\.)\s", line) or not line.strip() or line.startswith("#")
         if starts and item:
             yield item
             item = []
@@ -53,20 +62,47 @@ def items(text):
         yield item
 
 
-def lint(text, names):
+def code_findings(number, text, names):
+    for code in BACKTICK.findall(text):
+        if MODULE.match(code):
+            yield number, "code-name", code
+        for word in IDENTIFIER.findall(code):
+            if word in names:
+                yield number, "code-name", word
+
+
+def reference_findings(number, text, base):
+    for target in LINK.findall(text):
+        path = target.split("#", 1)[0]
+        if path and not re.match(r"[a-z]+:", path) and base is not None and not (base / path).exists():
+            yield number, "link", target
+    for source in SOURCE.findall(text):
+        if source not in SOURCES:
+            yield number, "source", source
+
+
+def lint(text, names, base=None):
     findings = []
     for item in items(text):
         joined = " ".join(line for _, line in item)
+        enforced = False
         for number, line in item:
-            for token in BACKTICK.findall(line):
-                if token in names:
-                    findings.append((number, "code-name", token))
+            plain = QUOTED.sub('""', line)
+            before, marker, after = line.partition(ENFORCED)
+            if marker or enforced:
+                for code in BACKTICK.findall(after if marker else line):
+                    if IDENTIFIER.fullmatch(code) and code not in names:
+                        findings.append((number, "enforced-by", code))
+            findings.extend(code_findings(number, "" if enforced else before, names))
+            enforced = enforced or bool(marker)
+            findings.extend(reference_findings(number, line, base))
             for check, pattern in CHECKS:
-                for match in pattern.finditer(line):
-                    findings.append((number, check, match.group(0)))
-        if RULE.search(joined) and not REASON.search(joined) and not item[0][1].startswith("#"):
-            findings.append((item[0][0], "no-reason", item[0][1].strip()))
-    return sorted(findings)
+                findings.extend((number, check, match.group(0)) for match in pattern.finditer(plain))
+        first_number, first_line = item[0]
+        is_rule = RULE.search(QUOTED.sub('""', joined)) and not REASON.search(joined)
+        if is_rule and not first_line.startswith(("#", "|")):
+            findings.append((first_number, "no-reason", first_line.strip()))
+    return sorted(set(findings))
 
 
 def staged_markdown(root):
@@ -76,11 +112,13 @@ def staged_markdown(root):
 
 def main(argv):
     root = Path(git(Path.cwd(), "rev-parse", "--show-toplevel").strip())
-    paths = argv or staged_markdown(root)
     names = code_names(root)
-    for path in paths:
-        text = (Path(path) if argv else root / path).read_text(encoding="utf-8")
-        for number, check, detail in lint(text, names):
+    if argv:
+        documents = [(path, Path(path).read_text(encoding="utf-8"), Path(path).resolve().parent) for path in argv]
+    else:
+        documents = [(path, git(root, "show", f":{path}"), (root / path).parent) for path in staged_markdown(root)]
+    for path, text, base in documents:
+        for number, check, detail in lint(text, names, base):
             print(f"{path}:{number}: [{check}] {detail}")
     return 0
 

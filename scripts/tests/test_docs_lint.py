@@ -14,9 +14,10 @@ def _repo():
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory).resolve()
         subprocess.run(["git", "init", "-q", str(root)], check=True)
-        source = root / "src/AccountStore.kt"
-        source.parent.mkdir()
-        source.write_text("class AccountStore\n", encoding="utf-8")
+        sources = root / "src"
+        sources.mkdir()
+        for name in ("AccountStore.kt", "AccountStoreTest.kt", "main.kt"):
+            (sources / name).write_text("\n", encoding="utf-8")
         subprocess.run(["git", "-C", str(root), "add", "."], check=True)
         yield root
 
@@ -66,6 +67,44 @@ class DocsLintTest(unittest.TestCase):
     def test_lints_staged_markdown_without_arguments(self):
         with _repo() as root:
             self.assertIn("doc.md:1: [now] today", _lint(root, "It works today.\n", staged=True))
+
+    def test_lints_the_staged_text_not_the_working_tree(self):
+        with _repo() as root:
+            _lint(root, "It works today.\n", staged=True)
+            (root / "doc.md").write_text("It works.\n", encoding="utf-8")
+            output = subprocess.run([sys.executable, str(_LINT)], cwd=root, capture_output=True, text=True, check=True).stdout
+            self.assertIn("[now] today", output)
+
+    def test_flags_module_paths_and_names_inside_code_with_spaces(self):
+        with _repo() as root:
+            output = _lint(root, "The `:core:sync` module has `AccountStore.load(id): Result<Unit>`.\n")
+            self.assertIn("[code-name] :core:sync", output)
+            self.assertIn("[code-name] AccountStore", output)
+
+    def test_lower_case_words_and_quoted_words_are_not_flagged(self):
+        with _repo() as root:
+            self.assertEqual("", _lint(root, 'The `main` entry flags the word "currently".\n'))
+
+    def test_a_colon_is_not_a_reason(self):
+        with _repo() as root:
+            self.assertIn("[no-reason]", _lint(root, "- Never do this: run two emulators.\n"))
+
+    def test_an_existing_check_is_not_a_code_name(self):
+        with _repo() as root:
+            self.assertEqual("", _lint(root, "- A rule. Source: user.\n  Enforced by: `AccountStoreTest`.\n"))
+
+    def test_flags_a_check_that_does_not_exist(self):
+        with _repo() as root:
+            self.assertIn("[enforced-by] MissingTest", _lint(root, "- A rule. Source: user. Enforced by: `MissingTest`.\n"))
+
+    def test_flags_a_source_that_is_not_permitted(self):
+        with _repo() as root:
+            self.assertIn("[source] assumed", _lint(root, "- A rule. Source: assumed.\n"))
+
+    def test_flags_a_broken_relative_link(self):
+        with _repo() as root:
+            output = _lint(root, "See [this](missing.md), [that](src/main.kt) and [web](https://example.com).\n")
+            self.assertEqual("doc.md:1: [link] missing.md", output.strip().split(str(root) + "/")[-1])
 
 
 if __name__ == "__main__":
