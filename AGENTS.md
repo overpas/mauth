@@ -33,8 +33,10 @@ writing rules, but it may keep names, versions and dated facts when they are the
 
 - Write each claim as an invariant, as current state or as an assumption. An invariant says what
   must stay true, why, and its source: a user decision, an external constraint or a dated
-  measurement. Current state is left to the code, which a doc names only in general terms, except
-  the check in "Enforced by"; an assumption binds nothing until the user confirms it.
+  measurement; a reason that no record supports is marked "Why (inferred):". Current state is left
+  to the code: specs, designs, decisions and investigations name code only in general terms, except
+  the check in "Enforced by", and a guideline may name the code that its rule requires. An
+  assumption binds nothing until the user confirms it.
 - Before each sentence, ask: if the code changed this detail and each test and each behavior that
   the user sees stayed the same, would the doc be wrong? If yes, delete the sentence.
 - A rule states its purpose first, then the means, and its scope or exit condition when it is not
