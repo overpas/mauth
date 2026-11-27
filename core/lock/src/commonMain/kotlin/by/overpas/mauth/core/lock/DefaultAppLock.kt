@@ -24,7 +24,9 @@ internal class DefaultAppLock(
     @MainDispatcher private val mainDispatcher: CoroutineDispatcher,
 ) : AppLock {
 
-    private val mutableState = MutableStateFlow(AppLockState.Checking)
+    private val mutableState = MutableStateFlow(
+        if (screenLock.isSupported) AppLockState.Checking else AppLockState.Unlocked,
+    )
 
     private val enabled = MutableStateFlow(true)
 
@@ -66,7 +68,7 @@ internal class DefaultAppLock(
         enabled.value = isEnabled
     }
 
-    private fun relockIfAwayLong() {
+    internal fun relockIfAwayLong() {
         val stopped = stoppedAt.value ?: return
         stoppedAt.value = null
         val now = currentTime()

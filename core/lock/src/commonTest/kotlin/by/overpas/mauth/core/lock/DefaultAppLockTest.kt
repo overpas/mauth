@@ -36,6 +36,22 @@ internal class DefaultAppLockTest {
         }
 
     @Test
+    fun `the state is unlocked at once on a platform with no lock`() =
+        runTest {
+            val sut = DefaultAppLock(
+                lockSettings = FakeLockSettings(Result.success(true)),
+                screenLock = FakeScreenLock(isSupported = false),
+                currentTime = { start },
+                mainDispatcher = StandardTestDispatcher(testScheduler),
+            )
+            val expected = AppLockState.Unlocked
+
+            val actual = sut.state.value
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
     fun `the lock is locked at start when the flag is on`() =
         runTest {
             val sut = DefaultAppLock(

@@ -67,6 +67,10 @@ object LockScreenPage {
         unlockButton.assertTextEquals(text)
     }
 
+    fun assertUnlockButtonIsDisplayed() {
+        unlockButton.assertIsDisplayed()
+    }
+
     fun assertUnlockButtonDoesNotExist() {
         unlockButton.assertDoesNotExist()
     }

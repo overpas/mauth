@@ -2,6 +2,7 @@ package by.overpas.mauth.feature.sync
 
 import by.overpas.mauth.core.google.signin.GoogleSignIn
 import by.overpas.mauth.core.lock.LockSettings
+import by.overpas.mauth.core.lock.ScreenLock
 import by.overpas.mauth.core.sync.activation.SyncSwitch
 import by.overpas.mauth.core.sync.backup.DriveBackupEraser
 import by.overpas.mauth.core.sync.overview.SyncOverviewReader
@@ -27,6 +28,8 @@ class FakeGoogleDriveSyncAppDependencies(
     override val computationDispatcher: CoroutineDispatcher = UnconfinedTestDispatcher()
 
     override val storeFactory: StoreFactory = DefaultStoreFactory()
+
+    override val screenLock: ScreenLock = FakeScreenLock()
 
     override val syncSwitch: SyncSwitch = sync
 
