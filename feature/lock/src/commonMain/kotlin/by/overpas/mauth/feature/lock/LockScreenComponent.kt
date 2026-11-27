@@ -3,7 +3,7 @@ package by.overpas.mauth.feature.lock
 import by.overpas.mauth.core.arch.componentSharing
 import by.overpas.mauth.core.arch.di.ComputationDispatcher
 import by.overpas.mauth.core.arch.instanceScope
-import by.overpas.mauth.core.lock.DeviceAuthResult
+import by.overpas.mauth.core.lock.prompt.DeviceAuthResult
 import by.overpas.mauth.feature.lock.unlock.LockScreenStore
 import by.overpas.mauth.feature.lock.unlock.LockScreenStoreFactory
 import com.arkivanov.decompose.ComponentContext
@@ -48,18 +48,12 @@ internal class DefaultLockScreenComponent(
 
     override val state: StateFlow<LockScreenState> =
         store.stateFlow
-            .map { storeState ->
-                LockScreenState(
-                    isChecking = storeState.isChecking,
-                    hasScreenLock = storeState.hasScreenLock,
-                    isPromptRequested = storeState.isPromptRequested,
-                )
-            }
+            .map { storeState -> storeState.toState() }
             .flowOn(computationDispatcher)
             .stateIn(
                 scope = instanceScope,
                 started = componentSharing,
-                initialValue = LockScreenState(),
+                initialValue = store.state.toState(),
             )
 
     init {
@@ -68,6 +62,13 @@ internal class DefaultLockScreenComponent(
             store.accept(LockScreenStore.Intent.OnStart)
         }
     }
+
+    private fun LockScreenStore.State.toState(): LockScreenState =
+        LockScreenState(
+            isChecking = isChecking,
+            hasScreenLock = hasScreenLock,
+            isPromptRequested = isPromptRequested,
+        )
 
     override fun onUnlockClick() {
         store.accept(LockScreenStore.Intent.OnUnlockClick)

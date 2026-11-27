@@ -3,9 +3,9 @@ package by.overpas.mauth.core.lock.confirmation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import by.overpas.mauth.core.lock.DefaultRememberDeviceAuthPrompt
-import by.overpas.mauth.core.lock.DeviceAuthPromptEffect
-import by.overpas.mauth.core.lock.RememberDeviceAuthPrompt
+import by.overpas.mauth.core.lock.prompt.DefaultRememberDeviceAuthPrompt
+import by.overpas.mauth.core.lock.prompt.DeviceAuthPromptEffect
+import by.overpas.mauth.core.lock.prompt.RememberDeviceAuthPrompt
 import by.overpas.mauth.core.strings.Res
 import by.overpas.mauth.core.strings.lock_prompt_confirm_title
 import org.jetbrains.compose.resources.stringResource

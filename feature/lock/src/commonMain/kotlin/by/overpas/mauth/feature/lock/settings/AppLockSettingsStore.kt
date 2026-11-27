@@ -1,6 +1,6 @@
 package by.overpas.mauth.feature.lock.settings
 
-import by.overpas.mauth.core.lock.DeviceAuthResult
+import by.overpas.mauth.core.lock.prompt.DeviceAuthResult
 import by.overpas.mauth.feature.lock.di.LockScope
 import com.arkivanov.mvikotlin.core.store.Store
 import com.arkivanov.mvikotlin.core.store.StoreFactory
@@ -32,7 +32,7 @@ internal object AppLockSettingsStore {
 
         data class OnPromptResult(val result: DeviceAuthResult) : Intent
 
-        data object OnOpenSettingsClick : Intent
+        data object OnSetUpScreenLockClick : Intent
 
         data object OnBackClick : Intent
     }

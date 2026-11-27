@@ -100,7 +100,7 @@ internal interface AppGraphProviders :
     @IntoMap
     @ClassKey(DefaultRootComponent.Config.AppLockSettings::class)
     @SingleIn(AppScope::class)
-    fun appLockChildBuilder(): RootChildBuilder =
+    fun appLockSettingsChildBuilder(): RootChildBuilder =
         AppLockSettingsChildBuilder(dependencies = this)
 
     @Provides

@@ -3,7 +3,7 @@ package by.overpas.mauth.feature.lock
 import by.overpas.mauth.core.arch.componentSharing
 import by.overpas.mauth.core.arch.di.ComputationDispatcher
 import by.overpas.mauth.core.arch.instanceScope
-import by.overpas.mauth.core.lock.DeviceAuthResult
+import by.overpas.mauth.core.lock.prompt.DeviceAuthResult
 import by.overpas.mauth.feature.lock.settings.AppLockSettingsStore
 import by.overpas.mauth.feature.lock.settings.AppLockSettingsStoreFactory
 import com.arkivanov.decompose.ComponentContext
@@ -54,18 +54,12 @@ internal class DefaultAppLockSettingsComponent(
 
     override val state: StateFlow<AppLockSettingsState> =
         store.stateFlow
-            .map { storeState ->
-                AppLockSettingsState(
-                    isEnabled = storeState.isEnabled,
-                    hasScreenLock = storeState.hasScreenLock,
-                    isPromptRequested = storeState.isPromptRequested,
-                )
-            }
+            .map { storeState -> storeState.toState() }
             .flowOn(computationDispatcher)
             .stateIn(
                 scope = instanceScope,
                 started = componentSharing,
-                initialValue = AppLockSettingsState(),
+                initialValue = store.state.toState(),
             )
 
     init {
@@ -78,6 +72,13 @@ internal class DefaultAppLockSettingsComponent(
                 .launchIn(instanceScope)
         }
     }
+
+    private fun AppLockSettingsStore.State.toState(): AppLockSettingsState =
+        AppLockSettingsState(
+            isEnabled = isEnabled,
+            hasScreenLock = hasScreenLock,
+            isPromptRequested = isPromptRequested,
+        )
 
     private fun handleLabel(label: AppLockSettingsStore.Label) {
         when (label) {
@@ -98,7 +99,7 @@ internal class DefaultAppLockSettingsComponent(
     }
 
     override fun onSetUpScreenLockClick() {
-        store.accept(AppLockSettingsStore.Intent.OnOpenSettingsClick)
+        store.accept(AppLockSettingsStore.Intent.OnSetUpScreenLockClick)
     }
 
     @AssistedFactory

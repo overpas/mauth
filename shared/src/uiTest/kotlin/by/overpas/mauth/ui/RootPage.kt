@@ -6,7 +6,7 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasTestTag
 import by.overpas.mauth.RootComponent
-import by.overpas.mauth.core.lock.RememberDeviceAuthPrompt
+import by.overpas.mauth.core.lock.prompt.RememberDeviceAuthPrompt
 import com.atiurin.ultron.extensions.assertDoesNotExist
 import com.atiurin.ultron.extensions.assertIsDisplayed
 

@@ -1,11 +1,11 @@
 package by.overpas.mauth.core.lock.confirmation.handlers
 
 import by.overpas.mauth.core.arch.mvi.TestSafeCoroutineExecutorScope
-import by.overpas.mauth.core.lock.DeviceAuthResult
 import by.overpas.mauth.core.lock.confirmation.ConfirmationStore.Intent
 import by.overpas.mauth.core.lock.confirmation.ConfirmationStore.Label
 import by.overpas.mauth.core.lock.confirmation.ConfirmationStore.Message
 import by.overpas.mauth.core.lock.confirmation.ConfirmationStore.State
+import by.overpas.mauth.core.lock.prompt.DeviceAuthResult
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlin.test.Test

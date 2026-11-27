@@ -1,4 +1,4 @@
-package by.overpas.mauth.core.lock
+package by.overpas.mauth.core.lock.prompt
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -14,7 +14,9 @@ import platform.darwin.dispatch_get_main_queue
 private val CANCEL_CODES = setOf(LAErrorUserCancel, LAErrorSystemCancel, LAErrorAppCancel)
 
 @Composable
-actual fun rememberDeviceAuthPrompt(onResult: (DeviceAuthResult) -> Unit): (title: String) -> Unit {
+internal actual fun rememberDeviceAuthPrompt(
+    onResult: (DeviceAuthResult) -> Unit,
+): (title: String) -> Unit {
     val currentOnResult by rememberUpdatedState(onResult)
     return { title ->
         LAContext().evaluatePolicy(

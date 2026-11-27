@@ -18,6 +18,6 @@ internal class FakeAppLock(private val isOn: Boolean = false) : AppLock {
     override suspend fun isOn(): Boolean =
         isOn
 
-    override suspend fun setEnabled(isEnabled: Boolean): Result<Unit> =
+    override suspend fun setOn(isOn: Boolean): Result<Unit> =
         Result.success(Unit)
 }

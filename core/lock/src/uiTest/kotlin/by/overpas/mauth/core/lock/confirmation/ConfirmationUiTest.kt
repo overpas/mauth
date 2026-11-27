@@ -1,9 +1,9 @@
 package by.overpas.mauth.core.lock.confirmation
 
 import androidx.compose.ui.test.ExperimentalTestApi
-import by.overpas.mauth.core.lock.DeviceAuthResult
 import by.overpas.mauth.core.lock.FakeDeviceAuthPrompt
 import by.overpas.mauth.core.lock.confirmation.ConfirmationPage.setContent
+import by.overpas.mauth.core.lock.prompt.DeviceAuthResult
 import by.overpas.mauth.core.strings.Res
 import by.overpas.mauth.core.strings.lock_prompt_confirm_title
 import by.overpas.mauth.core.ui.test.ComposeUiTestBase

@@ -6,9 +6,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import by.overpas.mauth.RootComponent
-import by.overpas.mauth.core.lock.DefaultRememberDeviceAuthPrompt
-import by.overpas.mauth.core.lock.RememberDeviceAuthPrompt
 import by.overpas.mauth.core.lock.confirmation.ConfirmationUi
+import by.overpas.mauth.core.lock.prompt.DefaultRememberDeviceAuthPrompt
+import by.overpas.mauth.core.lock.prompt.RememberDeviceAuthPrompt
 import by.overpas.mauth.core.qrimage.PickedImage
 import by.overpas.mauth.core.qrimage.rememberQrImagePicker
 import by.overpas.mauth.feature.accounts.ui.AccountsUi

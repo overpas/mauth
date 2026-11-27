@@ -3,7 +3,7 @@ package by.overpas.mauth.core.lock
 import com.arkivanov.essenty.lifecycle.Lifecycle
 import kotlinx.coroutines.flow.StateFlow
 
-interface AppLock {
+interface AppLock : AppLockStatus {
 
     val state: StateFlow<AppLockState>
 
@@ -11,7 +11,5 @@ interface AppLock {
 
     fun unlock()
 
-    suspend fun isOn(): Boolean
-
-    suspend fun setEnabled(isEnabled: Boolean): Result<Unit>
+    suspend fun setOn(isOn: Boolean): Result<Unit>
 }

@@ -29,11 +29,11 @@ class FakeAppLock(
     override suspend fun isOn(): Boolean =
         isEnabled
 
-    override suspend fun setEnabled(isEnabled: Boolean): Result<Unit> =
+    override suspend fun setOn(isOn: Boolean): Result<Unit> =
         writeFailure?.let { failure -> Result.failure(failure) }
             ?: Result.success(Unit).also {
-                enabledChanges.add(isEnabled)
-                this.isEnabled = isEnabled
+                enabledChanges.add(isOn)
+                isEnabled = isOn
             }
 
     fun lock() {

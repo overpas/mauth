@@ -1,7 +1,7 @@
 package by.overpas.mauth.feature.lock.unlock
 
 import by.overpas.mauth.core.arch.di.MainDispatcher
-import by.overpas.mauth.core.lock.DeviceAuthResult
+import by.overpas.mauth.core.lock.prompt.DeviceAuthResult
 import by.overpas.mauth.feature.lock.di.LockScope
 import com.arkivanov.mvikotlin.core.store.Store
 import com.arkivanov.mvikotlin.core.store.StoreFactory

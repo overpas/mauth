@@ -1,4 +1,4 @@
-package by.overpas.mauth.core.lock
+package by.overpas.mauth.core.lock.prompt
 
 enum class DeviceAuthResult {
 

@@ -3,7 +3,7 @@ package by.overpas.mauth.core.lock.confirmation
 import by.overpas.mauth.core.arch.componentSharing
 import by.overpas.mauth.core.arch.di.ComputationDispatcher
 import by.overpas.mauth.core.arch.instanceScope
-import by.overpas.mauth.core.lock.DeviceAuthResult
+import by.overpas.mauth.core.lock.prompt.DeviceAuthResult
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.mvikotlin.core.store.Store
 import com.arkivanov.mvikotlin.extensions.coroutines.stateFlow
@@ -50,19 +50,20 @@ internal class DefaultConfirmationComponent(
 
     override val state: StateFlow<ConfirmationState> =
         store.stateFlow
-            .map { storeState ->
-                ConfirmationState(isPromptRequested = storeState.requestKey != null)
-            }
+            .map { storeState -> storeState.toState() }
             .flowOn(computationDispatcher)
             .stateIn(
                 scope = instanceScope,
                 started = componentSharing,
-                initialValue = ConfirmationState(),
+                initialValue = store.state.toState(),
             )
 
     override fun onResult(result: DeviceAuthResult) {
         store.accept(ConfirmationStore.Intent.OnPromptResult(result))
     }
+
+    private fun ConfirmationStore.State.toState(): ConfirmationState =
+        ConfirmationState(isPromptRequested = requestKey != null)
 
     @AssistedFactory
     internal abstract class Factory : ConfirmationComponent.Factory {

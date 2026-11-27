@@ -11,9 +11,9 @@ import by.overpas.mauth.core.design.theme.Dimens
 import by.overpas.mauth.core.design.theme.FlatbirdTheme
 import by.overpas.mauth.core.design.ui.FlatbirdScreen
 import by.overpas.mauth.core.design.ui.FlatbirdText
-import by.overpas.mauth.core.lock.DefaultRememberDeviceAuthPrompt
-import by.overpas.mauth.core.lock.DeviceAuthPromptEffect
-import by.overpas.mauth.core.lock.RememberDeviceAuthPrompt
+import by.overpas.mauth.core.lock.prompt.DefaultRememberDeviceAuthPrompt
+import by.overpas.mauth.core.lock.prompt.DeviceAuthPromptEffect
+import by.overpas.mauth.core.lock.prompt.RememberDeviceAuthPrompt
 import by.overpas.mauth.core.strings.Res
 import by.overpas.mauth.core.strings.app_name
 import by.overpas.mauth.core.strings.lock_prompt_unlock_title

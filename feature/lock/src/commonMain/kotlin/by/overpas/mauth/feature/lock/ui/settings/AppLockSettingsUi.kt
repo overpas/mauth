@@ -16,9 +16,9 @@ import by.overpas.mauth.core.design.ui.FlatbirdScreen
 import by.overpas.mauth.core.design.ui.FlatbirdText
 import by.overpas.mauth.core.design.ui.FlatbirdTone
 import by.overpas.mauth.core.design.ui.FlatbirdTopBar
-import by.overpas.mauth.core.lock.DefaultRememberDeviceAuthPrompt
-import by.overpas.mauth.core.lock.DeviceAuthPromptEffect
-import by.overpas.mauth.core.lock.RememberDeviceAuthPrompt
+import by.overpas.mauth.core.lock.prompt.DefaultRememberDeviceAuthPrompt
+import by.overpas.mauth.core.lock.prompt.DeviceAuthPromptEffect
+import by.overpas.mauth.core.lock.prompt.RememberDeviceAuthPrompt
 import by.overpas.mauth.core.strings.Res
 import by.overpas.mauth.core.strings.lock_prompt_confirm_title
 import by.overpas.mauth.core.strings.lock_settings_back_description
@@ -46,7 +46,7 @@ fun AppLockSettingsUi(
         AppLockSettingsActions(
             onBackClick = component::onBackClick,
             onSwitchClick = component::onSwitchClick,
-            onOpenSettingsClick = component::onSetUpScreenLockClick,
+            onSetUpScreenLockClick = component::onSetUpScreenLockClick,
         )
     }
     AppLockSettingsContent(

@@ -250,7 +250,7 @@ internal class DefaultAppLockTest {
             backgroundScope.launch { sut.runWith(lifecycle) }
             runCurrent()
             sut.unlock()
-            sut.setEnabled(isEnabled = false)
+            sut.setOn(isOn = false)
             lifecycle.pause()
             lifecycle.stop()
             now.value = start + 1.seconds * 600
@@ -318,7 +318,7 @@ internal class DefaultAppLockTest {
             )
             val expected = Result.success(true)
 
-            sut.setEnabled(isEnabled = true)
+            sut.setOn(isOn = true)
             val actual = lockSettings.enabled
 
             assertEquals(expected, actual)

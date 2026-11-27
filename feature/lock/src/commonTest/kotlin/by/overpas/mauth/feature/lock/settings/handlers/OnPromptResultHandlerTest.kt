@@ -1,7 +1,7 @@
 package by.overpas.mauth.feature.lock.settings.handlers
 
 import by.overpas.mauth.core.arch.mvi.TestSafeCoroutineExecutorScope
-import by.overpas.mauth.core.lock.DeviceAuthResult
+import by.overpas.mauth.core.lock.prompt.DeviceAuthResult
 import by.overpas.mauth.feature.lock.FakeAppLock
 import by.overpas.mauth.feature.lock.settings.AppLockSettingsStore.Intent
 import by.overpas.mauth.feature.lock.settings.AppLockSettingsStore.Label

@@ -1,6 +1,6 @@
 package by.overpas.mauth.core.lock.confirmation
 
-import by.overpas.mauth.core.lock.DeviceAuthResult
+import by.overpas.mauth.core.lock.prompt.DeviceAuthResult
 import com.arkivanov.mvikotlin.core.store.Store
 import com.arkivanov.mvikotlin.core.store.StoreFactory
 import dev.zacsweers.metro.Inject

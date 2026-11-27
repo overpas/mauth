@@ -2,7 +2,7 @@ package by.overpas.mauth.feature.lock.ui
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import by.overpas.mauth.core.lock.AppLockState
-import by.overpas.mauth.core.lock.DeviceAuthResult
+import by.overpas.mauth.core.lock.prompt.DeviceAuthResult
 import by.overpas.mauth.core.strings.Res
 import by.overpas.mauth.core.strings.app_name
 import by.overpas.mauth.core.strings.lock_open_settings_button

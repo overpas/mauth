@@ -2,11 +2,11 @@ package by.overpas.mauth.core.lock.confirmation.handlers
 
 import by.overpas.mauth.core.arch.mvi.IntentHandler
 import by.overpas.mauth.core.arch.mvi.SafeCoroutineExecutorScope
-import by.overpas.mauth.core.lock.DeviceAuthResult
 import by.overpas.mauth.core.lock.confirmation.ConfirmationStore.Intent
 import by.overpas.mauth.core.lock.confirmation.ConfirmationStore.Label
 import by.overpas.mauth.core.lock.confirmation.ConfirmationStore.Message
 import by.overpas.mauth.core.lock.confirmation.ConfirmationStore.State
+import by.overpas.mauth.core.lock.prompt.DeviceAuthResult
 import dev.zacsweers.metro.Inject
 
 @Inject

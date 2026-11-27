@@ -3,6 +3,7 @@ package by.overpas.mauth.core.lock
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
+import by.overpas.mauth.core.lock.prompt.DeviceAuthResult
 
 class FakeDeviceAuthPrompt(private val result: DeviceAuthResult? = null) {
 

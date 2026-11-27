@@ -1,4 +1,4 @@
-package by.overpas.mauth.core.lock
+package by.overpas.mauth.core.lock.prompt
 
 import androidx.biometric.AuthenticationRequest
 import androidx.biometric.AuthenticationRequest.Biometric
@@ -9,7 +9,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 
 @Composable
-actual fun rememberDeviceAuthPrompt(onResult: (DeviceAuthResult) -> Unit): (title: String) -> Unit {
+internal actual fun rememberDeviceAuthPrompt(
+    onResult: (DeviceAuthResult) -> Unit,
+): (title: String) -> Unit {
     val launcher = rememberAuthenticationLauncher { result ->
         onResult(result.toDeviceAuthResult())
     }

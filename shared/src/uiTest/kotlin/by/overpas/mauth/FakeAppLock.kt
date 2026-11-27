@@ -23,7 +23,7 @@ internal class FakeAppLock(initialState: AppLockState = AppLockState.Unlocked) :
     override suspend fun isOn(): Boolean =
         false
 
-    override suspend fun setEnabled(isEnabled: Boolean): Result<Unit> =
+    override suspend fun setOn(isOn: Boolean): Result<Unit> =
         Result.success(Unit)
 
     fun lock() {

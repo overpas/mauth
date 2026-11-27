@@ -8,7 +8,7 @@ import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isNotEnabled
 import androidx.compose.ui.test.isOff
 import androidx.compose.ui.test.isOn
-import by.overpas.mauth.core.lock.RememberDeviceAuthPrompt
+import by.overpas.mauth.core.lock.prompt.RememberDeviceAuthPrompt
 import by.overpas.mauth.feature.lock.AppLockSettingsComponent
 import by.overpas.mauth.feature.lock.ui.settings.AppLockSettingsUi
 import com.atiurin.ultron.extensions.assertContentDescriptionEquals

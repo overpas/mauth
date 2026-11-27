@@ -1,6 +1,7 @@
 package by.overpas.mauth.core.lock.di
 
 import by.overpas.mauth.core.lock.AppLock
+import by.overpas.mauth.core.lock.AppLockStatus
 import by.overpas.mauth.core.lock.DefaultAppLock
 import by.overpas.mauth.core.lock.LockSettings
 import by.overpas.mauth.core.lock.SecureLockSettings
@@ -15,6 +16,10 @@ object LockProviders {
 
     @Provides
     internal fun app(defaultAppLock: DefaultAppLock): AppLock =
+        defaultAppLock
+
+    @Provides
+    internal fun status(defaultAppLock: DefaultAppLock): AppLockStatus =
         defaultAppLock
 
     @Provides

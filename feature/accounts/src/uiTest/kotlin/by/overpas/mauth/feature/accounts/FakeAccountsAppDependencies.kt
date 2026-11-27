@@ -2,7 +2,7 @@ package by.overpas.mauth.feature.accounts
 
 import by.overpas.mauth.core.db.IdGenerator
 import by.overpas.mauth.core.db.OtpDb
-import by.overpas.mauth.core.lock.AppLock
+import by.overpas.mauth.core.lock.AppLockStatus
 import by.overpas.mauth.core.lock.ScreenLock
 import by.overpas.mauth.core.otp.RefreshingOtpGenerator
 import by.overpas.mauth.core.platform.CameraAccess
@@ -24,7 +24,7 @@ class FakeAccountsAppDependencies(
 
     override val storeFactory: StoreFactory = DefaultStoreFactory()
 
-    override val appLock: AppLock = FakeAppLock()
+    override val appLockStatus: AppLockStatus = FakeAppLockStatus()
 
     override val screenLock: ScreenLock = FakeScreenLock()
 

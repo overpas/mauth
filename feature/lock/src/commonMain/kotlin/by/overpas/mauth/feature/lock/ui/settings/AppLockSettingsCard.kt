@@ -45,14 +45,14 @@ internal fun AppLockSettingsCard(
                 isEnabled = state.hasScreenLock,
             )
 
-            CardRow.Notice -> CardNotice(onOpenSettingsClick = actions.onOpenSettingsClick)
+            CardRow.Notice -> CardNotice(onSetUpScreenLockClick = actions.onSetUpScreenLockClick)
         }
     }
 }
 
 @Composable
 private fun CardNotice(
-    onOpenSettingsClick: () -> Unit,
+    onSetUpScreenLockClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -65,7 +65,7 @@ private fun CardNotice(
         )
         TextAction(
             text = stringResource(Res.string.lock_open_settings_button),
-            onClick = onOpenSettingsClick,
+            onClick = onSetUpScreenLockClick,
             modifier = Modifier.testTag(LockTags.SETTINGS_OPEN_SETTINGS_BUTTON),
         )
     }

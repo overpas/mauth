@@ -9,6 +9,7 @@ import by.overpas.mauth.feature.lock.LockScreenComponent
 import by.overpas.mauth.feature.lock.settings.AppLockSettingsStore
 import by.overpas.mauth.feature.lock.settings.handlers.OnBackClickHandler
 import by.overpas.mauth.feature.lock.settings.handlers.OnResumeHandler
+import by.overpas.mauth.feature.lock.settings.handlers.OnSetUpScreenLockClickHandler
 import by.overpas.mauth.feature.lock.settings.handlers.OnSwitchClickHandler
 import by.overpas.mauth.feature.lock.unlock.LockScreenStore
 import by.overpas.mauth.feature.lock.unlock.handlers.ObserveHandler
@@ -19,7 +20,6 @@ import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Binds
 import dev.zacsweers.metro.ClassKey
 import dev.zacsweers.metro.IntoMap
-import by.overpas.mauth.feature.lock.settings.handlers.OnOpenSettingsClickHandler as SettingsOnOpenSettingsClickHandler
 import by.overpas.mauth.feature.lock.settings.handlers.OnPromptResultHandler as SettingsOnPromptResultHandler
 import by.overpas.mauth.feature.lock.unlock.handlers.OnOpenSettingsClickHandler as UnlockOnOpenSettingsClickHandler
 import by.overpas.mauth.feature.lock.unlock.handlers.OnPromptResultHandler as UnlockOnPromptResultHandler
@@ -74,8 +74,8 @@ internal interface LockBindings {
 
     @Binds
     @IntoMap
-    @ClassKey(AppLockSettingsStore.Intent.OnOpenSettingsClick::class)
-    val SettingsOnOpenSettingsClickHandler.bind: SettingsIntentHandler
+    @ClassKey(AppLockSettingsStore.Intent.OnSetUpScreenLockClick::class)
+    val OnSetUpScreenLockClickHandler.bind: SettingsIntentHandler
 
     @Binds
     @IntoMap

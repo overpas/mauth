@@ -2,7 +2,7 @@ package by.overpas.mauth.feature.lock.unlock.handlers
 
 import by.overpas.mauth.core.arch.mvi.TestSafeCoroutineExecutorScope
 import by.overpas.mauth.core.lock.AppLockState
-import by.overpas.mauth.core.lock.DeviceAuthResult
+import by.overpas.mauth.core.lock.prompt.DeviceAuthResult
 import by.overpas.mauth.feature.lock.FakeAppLock
 import by.overpas.mauth.feature.lock.unlock.LockScreenStore.Action
 import by.overpas.mauth.feature.lock.unlock.LockScreenStore.Intent

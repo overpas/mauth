@@ -6,5 +6,5 @@ import androidx.compose.runtime.Stable
 internal data class AppLockSettingsActions(
     val onBackClick: () -> Unit,
     val onSwitchClick: () -> Unit,
-    val onOpenSettingsClick: () -> Unit,
+    val onSetUpScreenLockClick: () -> Unit,
 )

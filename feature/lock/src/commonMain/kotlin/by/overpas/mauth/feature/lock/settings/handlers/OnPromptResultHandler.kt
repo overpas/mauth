@@ -3,7 +3,7 @@ package by.overpas.mauth.feature.lock.settings.handlers
 import by.overpas.mauth.core.arch.mvi.IntentHandler
 import by.overpas.mauth.core.arch.mvi.SafeCoroutineExecutorScope
 import by.overpas.mauth.core.lock.AppLock
-import by.overpas.mauth.core.lock.DeviceAuthResult
+import by.overpas.mauth.core.lock.prompt.DeviceAuthResult
 import by.overpas.mauth.feature.lock.settings.AppLockSettingsStore.Intent
 import by.overpas.mauth.feature.lock.settings.AppLockSettingsStore.Label
 import by.overpas.mauth.feature.lock.settings.AppLockSettingsStore.Message
@@ -22,7 +22,7 @@ internal class OnPromptResultHandler(private val appLock: AppLock) :
         if (event.result == DeviceAuthResult.Confirmed) {
             val isEnabled = !state.isEnabled
             launch {
-                appLock.setEnabled(isEnabled).onSuccess {
+                appLock.setOn(isEnabled).onSuccess {
                     safeDispatch(Message.EnabledChanged(isEnabled))
                 }
             }

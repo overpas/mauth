@@ -10,11 +10,11 @@ import by.overpas.mauth.feature.lock.settings.AppLockSettingsStore.State
 import dev.zacsweers.metro.Inject
 
 @Inject
-internal class OnOpenSettingsClickHandler(private val screenLock: ScreenLock) :
-    IntentHandler<State, Message, Nothing, Label, Intent.OnOpenSettingsClick> {
+internal class OnSetUpScreenLockClickHandler(private val screenLock: ScreenLock) :
+    IntentHandler<State, Message, Nothing, Label, Intent.OnSetUpScreenLockClick> {
 
     override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(
-        event: Intent.OnOpenSettingsClick,
+        event: Intent.OnSetUpScreenLockClick,
     ) {
         screenLock.openSettings()
     }

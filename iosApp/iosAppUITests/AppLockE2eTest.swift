@@ -12,13 +12,13 @@ final class AppLockE2eTest: XCTestCase {
 
         step("Click App lock") {
             AccountsPage.clickMoreMenuAppLockItem()
-            AppLockPage.assertIsDisplayed()
-            AppLockPage.assertSwitchIsOff()
+            AppLockSettingsPage.assertIsDisplayed()
+            AppLockSettingsPage.assertSwitchIsOff()
         }
 
         step("Check the intro and the switch") {
-            AppLockPage.assertIntroIsNotEmpty()
-            AppLockPage.assertSwitchIsEnabled()
+            AppLockSettingsPage.assertIntroIsNotEmpty()
+            AppLockSettingsPage.assertSwitchIsEnabled()
         }
     }
 }

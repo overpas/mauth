@@ -4,7 +4,7 @@ import by.overpas.mauth.core.arch.di.ComputationDispatcher
 import by.overpas.mauth.core.arch.di.MainDispatcher
 import by.overpas.mauth.core.db.IdGenerator
 import by.overpas.mauth.core.db.OtpDb
-import by.overpas.mauth.core.lock.AppLock
+import by.overpas.mauth.core.lock.AppLockStatus
 import by.overpas.mauth.core.lock.ScreenLock
 import by.overpas.mauth.core.otp.RefreshingOtpGenerator
 import by.overpas.mauth.core.platform.CameraAccess
@@ -29,7 +29,7 @@ interface AccountsAppDependencies {
 
     val cameraAccess: CameraAccess
 
-    val appLock: AppLock
+    val appLockStatus: AppLockStatus
 
     val screenLock: ScreenLock
 

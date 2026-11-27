@@ -1,6 +1,6 @@
 package by.overpas.mauth
 
-import by.overpas.mauth.core.lock.DeviceAuthResult
+import by.overpas.mauth.core.lock.prompt.DeviceAuthResult
 import by.overpas.mauth.feature.lock.LockScreenComponent
 import by.overpas.mauth.feature.lock.LockScreenState
 import kotlinx.coroutines.flow.MutableStateFlow
