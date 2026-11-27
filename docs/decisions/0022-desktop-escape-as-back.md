@@ -6,18 +6,32 @@
 
 ## Context
 
-Desktop now opens the add menu, which must close on the Escape key. Key handling does not belong in
-the design system. The desktop root component context has no back dispatcher, so the back callbacks
-of the components never fire on desktop.
+- Desktop opens the add menu, which closes on the Escape key. Source: user (criterion 2).
+- On desktop the Escape key acts as back on all screens. Source: user (criterion 2).
+- The back callbacks of the components fire only through the back dispatcher of the root component
+  context. Source: external: Decompose and Essenty.
 
 ## Decision
 
-`desktopApp` gives the root component context a `BackDispatcher` and calls `back()` on Escape from a
-key handler around `App`. The app entry point and the desktop E2E host use the same handler.
+The desktop app shell gives the root component context a back dispatcher and calls back on Escape
+from a key handler around the app content. The app entry point and the desktop E2E host use the
+same handler.
+
+## Invariants
+
+- On desktop Escape is back on all screens: it closes the add menu, closes sheets and leaves the
+  manual screen, also after a focused field is left. Why: the components close by their back
+  callbacks, as with back on Android. Source: user (criterion 2). Enforced by: `AddMenuE2eTest`
+  "addMenuClosesOnEscape", "addMenuClosesOnEscapeAfterAFocusedFieldIsLeft",
+  "manualScreenClosesOnEscape".
+
+## Left to code
+
+How the key handler keeps the focus, its test tags and the key event phase that it uses.
 
 ## Alternatives
 
-- Escape in `FabMenu`: key handling in the design system.
+- Escape in the menu component of the design system: key handling in the design system.
 - Escape only in the accounts UI while the menu is open: other screens keep no Escape.
 
 ## Consequences

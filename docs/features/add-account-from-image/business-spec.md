@@ -20,9 +20,9 @@ chooses the image in mAuth, and mAuth saves the account at once, with no camera 
   with a turning ring shows at the top of the accounts screen.
 - Good code: the image holds an account QR code. mAuth saves the account, the accounts screen
   scrolls to the new account, marks it and shows "Account added", as after a scan.
-- Problem: a sheet shows on the accounts screen for no QR code, a code
-  that is not for an account, an account that is already in mAuth and a file that cannot be opened. "Choose another image" opens the picker again; "Cancel" or
-  "Done" closes the sheet and shows the accounts screen.
+- Problem: a sheet shows on the accounts screen for no QR code, a code that is not for an account,
+  an account that is already in mAuth and a file that cannot be opened. "Choose another image"
+  opens the picker again; "Cancel" or "Done" closes the sheet and shows the accounts screen.
 
 ## Acceptance criteria
 
@@ -69,9 +69,9 @@ chooses the image in mAuth, and mAuth saves the account at once, with no camera 
 - In: "Choose QR image" in the add menu on Android, iOS and desktop; the add menu on desktop; the
   system picker; the "Reading the image…" message; the four problem sheets; the save at once with
   "Account added" and the marked row.
-- Out: drag and drop of an image on the desktop window, Google Authenticator transfer codes and other
-  imports from images ("Choose screenshots"), "Import from another app" on desktop, more than one
-  image at a time, an edit of the values before the save, and a share of an image to mAuth from
+- Out: drag and drop of an image on the desktop window, Google Authenticator transfer codes and
+  other imports from images ("Choose screenshots"), "Import from another app" on desktop, more than
+  one image at a time, an edit of the values before the save, and a share of an image to mAuth from
   another app.
 
 ## Edge cases and errors
@@ -109,8 +109,8 @@ Android, iOS and desktop.
   on any sheet goes back to the picker.
 - Phone add menu (QrFabMenu): the existing pill menu above the add button; "Choose QR image" is a
   new item above "Scan QR code", with an image icon at the end.
-- Reading (FileReading): the accounts list at rest with a pill message at the top, 44 px high, on the
-  raised ground with a strong border and a float shadow, a 20 px turning ring and "Reading the
+- Reading (FileReading): the accounts list at rest with a pill message at the top, 44 px high, on
+  the raised ground with a strong border and a float shadow, a 20 px turning ring and "Reading the
   image…" in 15 px semibold. It shows only when the reading takes more than 300 ms.
 - No QR code (FileNoCode): a bottom sheet over the scrim, 24 px top radius, grab handle, a 32 px
   warning icon in the warning color, the 22 px semibold title, the body in secondary ink, then
@@ -125,5 +125,5 @@ Android, iOS and desktop.
   scrim; on desktop it has "Enter manually" and "Choose QR image" ("Import from another app" is not
   in this feature).
 - Desktop problem (DesktopNoCode): the phone sheet content. Adjusted: a bottom sheet, as the other
-  desktop sheets today, not a centred dialog.
+  desktop sheets, not a centred dialog.
 - Desktop account added (DesktopAdded): the marked row and the "Account added" pill.

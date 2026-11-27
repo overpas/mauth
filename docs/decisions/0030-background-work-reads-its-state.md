@@ -8,7 +8,6 @@
 
 - Sync runs on turn-on, when the app goes to the background and once a day; on desktop at start
   and on turn-on. Source: user (criterion 4).
-- Only the switch changes whether sync is on. Source: user.
 - The app lifecycles accept observers only on the main thread. Source: external: Android, iOS and
   Compose desktop lifecycles.
 - iOS accepts refresh task handlers only before launch ends. Source: external: BGTaskScheduler.
@@ -25,20 +24,27 @@ exposes a flow.
 - No storage access on the main thread; the scheduler goes to main only to observe the lifecycle.
   Why: the main thread is the UI thread on all platforms. Source: user (coding reference).
   Enforced by: none.
-- The first sync after turn-on outlives the screen: leaving the screen does not cancel it. Why:
-  the user expects "on" to mean "synced", also when the screen closes. Source: user. Enforced by:
-  none.
+- The first sync after turn-on outlives the screen: leaving the screen does not cancel it.
+  Why (inferred): the user expects "on" to mean "synced", also when the screen closes. Source: user
+  (criterion 4). Enforced by: `JvmWorkSchedulerTest` "a work run now goes on when its caller is
+  cancelled".
 - The schedule is not persisted on its own; it is derived again from the stored state at each
-  start. Why: one source of truth, so the schedule cannot disagree with the switch. Source: user.
-  Enforced by: none.
+  start. Why: one source of truth, so the schedule cannot disagree with the switch. Source: user
+  (decision board, work scheduler). Enforced by: none.
 - A run that finds no backup after an earlier sync turns sync off with the reason. Why: another
-  device deleted the backup on purpose. Source: user (criterion 14). Enforced by:
-  `DefaultSyncSwitchTest` "turn off with a reason keeps the reason as the error".
+  device deleted the backup on purpose. Source: user (criterion 14). Enforced by: `SyncWorkTest` "a
+  backup that is gone after a sync turns sync off", `DefaultSyncSwitchTest` "turn off with a reason
+  keeps the reason as the error".
 
 ## Left to code
 
 The shape of the scheduler contract, the scope owner per platform, the WorkManager and
 BGTaskScheduler setup, and how the switch gets the scheduler.
+
+## Assumptions
+
+- Only the switch changes whether sync is on. No source: the spec, the decision board and the
+  history do not say it.
 
 ## Alternatives
 

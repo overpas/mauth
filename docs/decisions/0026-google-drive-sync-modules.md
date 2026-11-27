@@ -6,35 +6,48 @@
 
 ## Context
 
-Google Drive sync needs HTTP, Google sign-in and Drive calls, a backup format with a merge,
-background work on three platforms, and one screen. The sync module must stay small, and the
-accounts feature and the app shell must not know about the sync run.
+- Sync needs HTTP, Google sign-in and Drive calls, a backup format with a merge, background work on
+  Android, iOS and desktop, and one screen. Source: user (business spec).
+- Other clouds are out of scope. Source: user (business spec, scope).
+- The user fixed the split: a network module for the HTTP client and the transport errors only, a
+  Google module for the sign-in and the Drive calls, a sync module for the backup format, the merge
+  and the run, a work module for the scheduler, and a feature module for the screen. Source: user
+  (decision board, modules).
 
 ## Decision
 
-- `:core:network`: one HTTP client and the mapping of transport errors. It knows nothing about
-  Google.
-- `:core:google`: the Google sign-in per platform, the session of the signed-in account and the Drive
-  REST calls, on `:core:network`.
-- `:core:storage`: the secure storage of the platform for a small secret, behind one contract in
-  common code; `:core:db` and `:core:google` use it.
-- `:core:serialization`: the JSON codec of the app (ADR 0031).
-- `:core:work`: the background work interface and one scheduler per platform. It depends only on
-  `:core:arch`, for the dispatcher qualifiers (ADR 0030).
-- `:core:sync`: the backup format, the merge and the sync run. It depends on `:core:google` and
-  calls its Drive API directly, and on `:core:db` and `:core:work`.
-- `:feature:sync` with `tags` and `ui-test`: the "Google Drive sync" screen and its sheets. It depends
-  on `:core:google` only for the sign-in, and on `:core:sync` for a read-only overview, the switch,
-  the request to sync now and the deletion of the backup.
-- `:feature:accounts` gets one navigator method for the menu item; `:shared` adds one root
-  destination and starts the scheduler. Neither knows about the sync run.
+Sync uses general core modules for the network, Google, secure storage, serialization (ADR 0031)
+and background work (ADR 0030), a sync module for the backup format, the merge and the run, and a
+feature module for the screen and its sheets. The sync module depends on the Google module and calls
+its Drive API directly, with no remote backup interface between them.
+
+## Invariants
+
+- The network module knows nothing about Google. Why (inferred): the HTTP client and its error
+  mapping stay usable for other services and testable alone. Source: user (decision board,
+  modules). Enforced by: none.
+- The accounts feature gets only a way to open the sync screen, and the app shell only a root
+  destination and the start of the scheduler. Neither knows about the sync run. Why (inferred): a
+  change of the sync run must not change the accounts feature or the shell. Source: user (decision
+  board, modules). Enforced by: none.
+- The work module knows no sync or feature module; it uses only the dispatcher qualifiers of the
+  project (ADR 0030). Why: the scheduler serves any background work, not only sync. Source: user
+  (decision board, modules). Enforced by: none.
+
+## Left to code
+
+The module names and paths, the package layout, the test-tag and UI-test companion modules of the
+feature, which modules use the secure storage, and the exact members of each module contract. The
+feature takes the sign-in from the Google module, and a read-only overview, the switch, the request
+to sync now and the deletion of the backup from the sync module.
 
 ## Alternatives
 
-- `:core:sync` declares a remote backup interface that `:core:google` implements: an interface with
-  one implementation, for other clouds that are out of scope.
+- The sync module declares a remote backup interface that the Google module implements: an
+  interface with one implementation, for other clouds that are out of scope, and the Google module
+  then depends on sync types.
 
 ## Consequences
 
-- A second cloud later needs a refactor of `:core:sync`.
+- A second cloud later needs a refactor of the sync module.
 - Each module has one reason to change and can be tested alone.

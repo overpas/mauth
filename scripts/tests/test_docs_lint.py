@@ -48,6 +48,10 @@ class DocsLintTest(unittest.TestCase):
             self.assertIn("[now] currently", output)
             self.assertIn("[version] 2.6.5", output)
 
+    def test_an_ip_address_is_not_a_version(self):
+        with _repo() as root:
+            self.assertEqual("", _lint(root, "The host is 127.0.0.1 and the guest 10.0.2.2.\n"))
+
     def test_flags_transcript_residue(self):
         with _repo() as root:
             self.assertIn("[transcript] the user objected", _lint(root, "In 2026 the user objected to it.\n"))

@@ -25,9 +25,6 @@ The criteria numbers refer to the business spec.
   Enforced by: `SyncWorkFailureTest` "a backup with a damaged account is not changed".
 - A failed run changes nothing on the device. Source: user (criterion 19). Enforced by:
   `SyncWorkTest` "a failed upload leaves the accounts of the device unchanged".
-- The limits of a code (secret, digits, period, counter) are the same for a backup, a stored code
-  and an imported code. Why: a code that one path accepts must not be damaged on another. Source:
-  user (criterion 22). Enforced by: `DriveBackupMapperTest`.
 - A run and the delete-and-turn-off never interleave, so a run cannot upload a deleted backup
   again. Source: user (criterion 13). Enforced by: `DefaultDriveBackupEraserTest` "the deletion
   waits for the run in progress and removes its upload".
@@ -62,18 +59,15 @@ The criteria numbers refer to the business spec.
 - Per account, the later change wins; for a counter on both sides, the higher counter wins.
   Source: user (criterion 9). Enforced by: `SnapshotMergerTest` "the later change wins", "the
   counter is the higher one".
-- On equal times the backup wins, so the devices converge; an account and a removal of the same
-  time keep the account. Why: when in doubt, keep data. Source: user (spec edge cases).
-  Enforced by: `SnapshotMergerTest` "the backup wins when both changes have the same time".
 - The first sync of a device keeps each of its accounts, also against a removal in the backup, and
   gives it a time that is not before that removal. Why: without that time, the next sync removes
   the account again. Source: user (criterion 6). Enforced by: `SnapshotMergerTest` "a first sync
   keeps an account that the backup removed".
 - A local account with the same secret as a backup account takes the backup id, unless one of the
-  two ids is already on the other side. Why: two accounts with the same secret become one, but
-  two accounts that are both in the backup stay two. Source: user (criterion 6). Enforced by:
-  `SnapshotMergerTest` "a first sync takes the backup id for an account with the same secret",
-  "two accounts with the same secret in the backup stay two accounts".
+  two ids is already on the other side. Why (inferred): two accounts with the same secret become
+  one, but two accounts that are both in the backup stay two. Source: user (criterion 6).
+  Enforced by: `SnapshotMergerTest` "a first sync takes the backup id for an account with the same
+  secret", "two accounts with the same secret in the backup stay two accounts".
 
 ### Conflicts
 
@@ -85,9 +79,9 @@ The criteria numbers refer to the business spec.
   the head revision; the version also moves on changes that the server makes itself. Source:
   external: Google Drive API. Enforced by: `NetworkDriveApiTest` "get reads the head revision".
 - Two first uploads can both create a file. The oldest file is the backup, and a device that
-  created a newer one deletes it. Source: external: Google Drive app data folder. Enforced by:
-  `DefaultDriveBackupRepositoryTest` "a backup that another device created first replaces the new
-  one".
+  created a newer one deletes it. Source: user (spec edge case, two devices at the same time),
+  external: Google Drive app data folder. Enforced by: `DefaultDriveBackupRepositoryTest` "a backup
+  that another device created first replaces the new one".
 
 ### Google access
 
@@ -98,14 +92,18 @@ The criteria numbers refer to the business spec.
   project, so other devices stop syncing. Source: user (criterion 12), external: Google OAuth.
   Enforced by: none.
 - Because access stays, the Android sign-in with no account shows the account picker. Why: without
-  it Play services signs in the last account silently. Source: external: Play services.
-  Enforced by: none.
+  it Play services signs in the last account silently. Source: user (ADR 0028), external: Play
+  services. Enforced by: `AuthorizationRequestsTest` "aRequestWithNoAccountAsksToPickOne".
 - A new sign-in for a known account accepts only that account. Source: user (criterion 16).
   Enforced by: `GoogleOAuthSignInAgainTest` "sign in again with another account is an unknown
   failure and keeps no token".
 - The desktop sign-in waits for the browser answer until one deadline. A connection that is not the
   answer of Google does not end the wait. Source: user (spec edge case, five minutes). Enforced by:
   `LoopbackServerTest`.
+- A rejected access token is dropped, also from the platform cache, before the one retry. Why: a
+  cached rejected token fails each later call. Source: user, external: Play services token cache.
+  Enforced by: `NetworkDriveApiTest` "a request with a rejected cached token is sent again with a
+  new token", `AndroidGoogleSignInTest`.
 - Tokens live only in the secure storage of the platform, never in the database or in logs. Why:
   the tokens give access to the Drive of the user. Source: user (security section of the spec).
   Enforced by: `AccessTokenTest`, `CachedTokenTest`.
@@ -125,17 +123,6 @@ The criteria numbers refer to the business spec.
 
 See ADR 0030.
 
-### Assumptions
-
-These came from the earlier text of this design with no recorded source. They bind nothing until
-the user confirms them.
-
-- A turn-off that started always ends, also when its caller is cancelled.
-  Enforced by: `DefaultSyncSwitchTest` "a cancelled turn off still keeps the reason".
-- A rejected access token is dropped, also from the platform cache, before the one retry.
-  Enforced by: `NetworkDriveApiTest` "a request with a rejected cached token is sent again with a
-  new token", `AndroidGoogleSignInTest`.
-
 ## Approach
 
 The modules, the network client, the sign-in, the token storage, the backup format, the client ids,
@@ -147,6 +134,17 @@ network, storage, work and serialization modules and of the sync feature shows t
 The module and package layout, the error mapping tables beyond the invariants above, the exact
 number of conflict tries, the store intents and state, the library coordinates and the
 per-platform scheduler setup.
+
+## Assumptions
+
+- The limits of a code (secret, digits, period, counter) are the same for a backup, a stored code
+  and an imported code. Why: a code that one path accepts must not be damaged on another. No
+  source: criterion 22 names a damaged backup, not limits shared with the other paths.
+  Enforced by: `DriveBackupMapperTest`.
+- On equal times the backup wins, so the devices converge; an account and a removal of the same
+  time keep the account. Why: when in doubt, keep data. No source: no criterion or edge case of the
+  spec covers equal times. Enforced by: `SnapshotMergerTest` "the backup wins when both changes
+  have the same time".
 
 ## Decisions
 

@@ -13,7 +13,7 @@ REASON = re.compile(
     r"\b(?:why|because|so that|since|otherwise|to avoid|or else|unless|until|so)\b", re.IGNORECASE
 )
 CHECKS = (
-    ("version", re.compile(r"\b\d+\.\d+\.\d+\b")),
+    ("version", re.compile(r"(?<![\d.])\d+\.\d+\.\d+(?![\d.]*\d)")),
     ("count", re.compile(
         r"\b(?:two|three|four|five|six|seven|eight|nine|ten|\d+) "
         r"(?:calls|methods|functions|classes|modules|screens|files|fields|properties|parameters|tables|columns)\b",
