@@ -1,20 +1,21 @@
 # Emulator camera image per test
 
-Investigation, 2026-10-24. Question: can each Android E2E test choose the image that the emulator back
-camera shows, without a reboot?
+Investigation, measured 2026-10-24. Question: can each Android E2E test choose the image that the
+emulator back camera shows, without a reboot?
 
-Setup: emulator 37.2.12, `system-images;android-36.1;google_apis_playstore;arm64-v8a`, the AVD that
-the Android e2e script creates, headless (`-no-window -gpu lavapipe`), port 5584,
-`-camera-back environment`, `environment.ini` written before boot.
+Setup of all measurements: emulator 37.2.12,
+`system-images;android-36.1;google_apis_playstore;arm64-v8a`, the AVD that the Android e2e script
+creates, headless (`-no-window -gpu lavapipe`), port 5584, `-camera-back environment`,
+`environment.ini` written before boot.
 
 ## Answer
 
 1. **Yes.** A gRPC call changes the image at run time, headless, in about 10 ms:
    `VirtualSceneService/reloadEnvironment` (re-reads `environment.ini`) or
    `EmulatorController/setEnvironment` (sends the keys). No reboot, no camera restart.
-2. **The host must make the call.** Instrumentation runs in the app process, and the app has no
-   `INTERNET` permission. The simplest reliable seam: the test writes a request to logcat, a host
-   relay makes the gRPC call and acknowledges with a debug system property.
+2. **The host must make the call,** because instrumentation runs in the app process, and the app
+   had no `INTERNET` permission. The simplest reliable seam: the test writes a request to logcat, a
+   host relay makes the gRPC call and acknowledges with a debug system property.
 3. **The switch is immediate.** The first CameraX analysis frame with the new image arrived 10–62 ms
    after the request, before the acknowledgement reached the test in 47 of 48 switches (2 ms after
    it in one). No old frame arrived after an acknowledgement. The crop rule still holds.
@@ -35,10 +36,11 @@ How to reach gRPC:
 - A default boot has **no gRPC endpoint**. `adb emu grpc <port>` starts it at run time on
   127.0.0.1 with token auth.
 - `-grpc <port>` alone binds to **all interfaces with no auth** (`[::]:8584, security: Insecure`).
-  Do not use it. `-grpc <port> -grpc-use-token` binds to 127.0.0.1.
+  Do not use it, because any host on the network can then control the emulator.
+  `-grpc <port> -grpc-use-token` binds to 127.0.0.1.
 - In both safe modes the token is random (88 characters, not the console token) and is only in the
-  discovery file, whose path `adb emu avd discoverypath` prints. In this session the emulator could
-  write that file; an earlier sandboxed shell could not.
+  discovery file, whose path `adb emu avd discoverypath` prints. An emulator started from a
+  sandboxed shell could not write that file; one started outside the sandbox could.
 - `curl --http2-prior-knowledge` with `authorization: Bearer <token>` and a 5-byte gRPC frame is
   enough. No `grpcurl` or `protoc` is necessary:
 
@@ -89,7 +91,9 @@ printf '\0\0\0\0\0' | curl -s --http2-prior-knowledge -X POST \
 
 ![Analysis frame of the grid image](emulator-camera-per-test/analysis-frame-grid.png)
 
-## Design, adopted
+## Recommended design
+
+The project adopted this design. The code is the current state; this section keeps the reasons.
 
 1. **A standalone test module:** a camera test module nested in the UI test module holds the
    whole mechanism: the rule and the switch call (its only public API), the relay script with its
@@ -112,9 +116,9 @@ printf '\0\0\0\0\0' | curl -s --http2-prior-knowledge -X POST \
    inside a test step, for example while the scanner is open. Because no old frame arrives after
    the acknowledgement, neither needs a wait.
 
-Test data: every QR image has its own secret. The duplicate check uses the secret, and the database
-survives between tests. The first mixed run failed because five E2E tests leave accounts with
-`JBSWY3DPEHPK3PXP`, which the first QR image of the new test also used.
+Test data: every QR image has its own secret, because the duplicate check uses the secret and the
+database survives between tests. The first mixed run failed because five E2E tests leave accounts
+with `JBSWY3DPEHPK3PXP`, which the first QR image of the new test also used.
 
 Tests: the relay's own Python tests drive it with a fake `adb` and `curl`; the e2e script's tests
 cover the wiring.

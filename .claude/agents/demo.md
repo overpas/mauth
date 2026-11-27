@@ -29,7 +29,8 @@ that the screenshots match their descriptions.
   step name; use these captions on the page. Without step screenshots, the stills are video frames.
 - The Android test is the fully qualified class of an Android E2E test, optionally with
   `#method`. The iOS test is `iosAppUITests/<Class>/<testMethod>`.
-- Do Android first, then iOS. Never run the emulator and the simulator at the same time.
+- Do Android first, then iOS. Never run the emulator and the simulator at the same time, because
+  the machine has not enough RAM for both.
 - `ui: added`: record the new flows on the branch, with labels `after-<flow>`.
 - `ui: changed`: record "after" the same way. For "before", run
   `git worktree add build/feature-factory/<slug>/before <base>`, copy `local.properties` into it,

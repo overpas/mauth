@@ -6,16 +6,35 @@
 
 ## Context
 
-The accounts screen needs the duplicate check and the save that the scan feature does in its
-`SaveAccountHandler`. Features must not depend on each other, and shared logic belongs to core
-modules.
+- The accounts screen needs the duplicate check and the save that the scan feature does. Source:
+  user (criterion 9).
+- Shared logic between features belongs to core modules, not to a feature that another feature
+  uses. Source: user (architecture reference).
+- The manual add stores a known secret again with no message, so stored accounts can already share
+  a secret. Source: user (add-account-manually spec Scope).
 
 ## Decision
 
-`OtpDb` gets `insertIfNewSecret(info): Boolean`. One `INSERT ... SELECT ... WHERE NOT EXISTS`
-statement inserts the entry only when no entry has its secret, and the method returns `false` when
-no row is inserted. Each feature maps the result and
-the errors to its own UI. The scan handler is left as it is.
+The database gets an insert that stores an account only when no stored account has its secret, in
+one statement, and reports whether it stored the account. Each feature maps the result and the
+errors to its own UI. The scan handler is left as it is.
+
+## Invariants
+
+- An insert with a new secret stores the account and reports it as new; an insert with a known
+  secret stores nothing and reports it as known. Why: the image flow shows the duplicate sheet on a
+  known secret. Source: user (criterion 9). Enforced by: `SqliteOtpDbTest` "new secret is inserted
+  and reported as new", "known secret is not inserted and reported as known".
+- The duplicate check adds no unique index on the secret, no schema change and no migration. Why:
+  stored accounts can already share a secret, so a migration to a unique index fails. Source: user
+  (this decision). Enforced by: none.
+- The manual add and the import keep an insert with no duplicate check. Why: with the check they
+  skip a known secret with no message. Source: user (this decision). Enforced by: none.
+
+## Left to code
+
+The name, the signature and the SQL form of the insert, and how the scan handler does its check
+until someone moves it to the new insert.
 
 ## Alternatives
 
@@ -32,5 +51,5 @@ the errors to its own UI. The scan handler is left as it is.
 
 ## Consequences
 
-- Every `FakeOtpDb` gets the new method.
-- The scan handler keeps its two calls until someone moves it to the new method.
+- Every fake of the database gets the new insert.
+- The scan handler keeps its separate check and insert until someone moves it to the new insert.
