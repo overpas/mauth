@@ -17,6 +17,11 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 
+internal interface RootLockNavigator {
+
+    val lock: Value<ChildSlot<*, RootComponent.LockChild>>
+}
+
 internal class RootLockSlotNavigator(
     componentContext: ComponentContext,
     rootGraphProviders: RootGraphProviders,
