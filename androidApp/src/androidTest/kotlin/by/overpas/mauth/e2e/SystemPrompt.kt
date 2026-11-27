@@ -23,29 +23,33 @@ object SystemPrompt {
         pin: String,
     ) {
         composeUiTest.waitForIdle()
-        val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
-        check(device.wait(Until.hasObject(pinField), PROMPT_TIMEOUT_MILLIS)) {
-            "The system prompt asks for no PIN"
-        }
+        val device = awaitPrompt()
         pin.forEach { digit -> device.pressKeyCode(KeyEvent.KEYCODE_0 + digit.digitToInt()) }
         device.pressEnter()
-        check(device.wait(Until.gone(pinField), PROMPT_TIMEOUT_MILLIS)) {
-            "The system prompt did not close"
-        }
+        awaitClosed(device)
     }
 
     @OptIn(ExperimentalTestApi::class)
     fun cancel(composeUiTest: ComposeUiTest) {
         composeUiTest.waitForIdle()
-        val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
-        check(device.wait(Until.hasObject(pinField), PROMPT_TIMEOUT_MILLIS)) {
-            "The system prompt asks for no PIN"
-        }
+        val device = awaitPrompt()
         repeat(MAX_CANCEL_PRESSES) {
             if (device.hasObject(pinField)) {
                 device.pressBack()
             }
         }
+        awaitClosed(device)
+    }
+
+    private fun awaitPrompt(): UiDevice {
+        val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+        check(device.wait(Until.hasObject(pinField), PROMPT_TIMEOUT_MILLIS)) {
+            "The system prompt asks for no PIN"
+        }
+        return device
+    }
+
+    private fun awaitClosed(device: UiDevice) {
         check(device.wait(Until.gone(pinField), PROMPT_TIMEOUT_MILLIS)) {
             "The system prompt did not close"
         }

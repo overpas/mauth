@@ -29,7 +29,7 @@ internal class DefaultAppLock(
         if (screenLock.isSupported) AppLockState.Checking else AppLockState.Unlocked,
     )
 
-    private var isOnSinceStart = true
+    private var isOnForRelock = true
 
     private var stoppedAt: Instant? = null
 
@@ -39,8 +39,8 @@ internal class DefaultAppLock(
     override suspend fun runWith(lifecycle: Lifecycle) {
         val isOnAtStart = isOn()
         withContext(mainDispatcher) {
-            isOnSinceStart = isOnAtStart
-            mutableState.value = if (isOnSinceStart) AppLockState.Locked else AppLockState.Unlocked
+            isOnForRelock = isOnAtStart
+            mutableState.value = if (isOnForRelock) AppLockState.Locked else AppLockState.Unlocked
             val callbacks = object : Lifecycle.Callbacks {
 
                 override fun onStop() {
@@ -51,7 +51,7 @@ internal class DefaultAppLock(
                     val stopped = stoppedAt ?: return
                     stoppedAt = null
                     val now = currentTime()
-                    if (isOnSinceStart && (now < stopped || now - stopped >= RELOCK_AFTER)) {
+                    if (isOnForRelock && (now < stopped || now - stopped >= RELOCK_AFTER)) {
                         mutableState.value = AppLockState.Locked
                     }
                 }
@@ -72,6 +72,6 @@ internal class DefaultAppLock(
 
     override suspend fun setOn(isOn: Boolean): Result<Unit> =
         lockSettings.setOn(isOn).onSuccess {
-            withContext(mainDispatcher) { isOnSinceStart = isOn }
+            withContext(mainDispatcher) { isOnForRelock = isOn }
         }
 }

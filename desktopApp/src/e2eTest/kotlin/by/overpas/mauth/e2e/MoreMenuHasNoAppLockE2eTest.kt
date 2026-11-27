@@ -9,7 +9,7 @@ import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Path
 
 @OptIn(ExperimentalTestApi::class)
-class AppLockE2eTest {
+class MoreMenuHasNoAppLockE2eTest {
 
     @Test
     fun moreMenuHasNoAppLock(@TempDir appDataDir: Path) =

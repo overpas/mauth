@@ -13,11 +13,15 @@ class DevicePinAndAppLockRule(private val pin: String) : ExternalResource() {
     }
 
     override fun after() {
-        val failures = mutableListOf<Throwable>()
-        runTest { App.appEntryPoint.appLock.setOn(false).onFailure(failures::add) }
-        runShellCommand("locksettings clear --old $pin")
-        failures.forEach { failure -> throw failure }
+        try {
+            turnLockOff()
+        } finally {
+            runShellCommand("locksettings clear --old $pin")
+        }
     }
+
+    private fun turnLockOff() =
+        runTest { App.appEntryPoint.appLock.setOn(false).getOrThrow() }
 
     private fun runShellCommand(command: String) {
         val output = InstrumentationRegistry.getInstrumentation()
