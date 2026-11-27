@@ -28,6 +28,7 @@ camera at it, and mAuth saves the account at once, with no typing and no typing 
 - Other ways out: "Enter manually" in the scanner or in the sheet opens the manual add screen;
   the close button or system back in the scanner returns to the accounts screen.
 - Desktop: there is no camera and no scan. "Add account" opens the manual add screen, as before.
+  Changed by [add account from an image, criterion 2](../add-account-from-image/business-spec.md).
 
 ## Acceptance criteria
 
@@ -74,6 +75,7 @@ camera at it, and mAuth saves the account at once, with no typing and no typing 
     outside 1 second to 1 hour, a counter that is not a whole number from 0 to 2147483647, or no
     name and no issuer counts as not an account code.
 19. On desktop, "Add account" opens the manual add screen, and no scan option shows anywhere.
+    Changed by [add account from an image, criterion 2](../add-account-from-image/business-spec.md).
 20. The menu, the sheets and the scanner follow the light or dark appearance of the system, except
     the scanner, which is always dark.
 

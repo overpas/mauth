@@ -8,6 +8,7 @@
 
 - Sync runs on turn-on, when the app goes to the background and once a day; on desktop at start
   and on turn-on. Source: user (criterion 4).
+- Only the switch changes whether sync is on. Source: user (doc review).
 - The app lifecycles accept observers only on the main thread. Source: external: Android, iOS and
   Compose desktop lifecycles.
 - iOS accepts refresh task handlers only before launch ends. Source: external: BGTaskScheduler.
@@ -40,11 +41,6 @@ exposes a flow.
 
 The shape of the scheduler contract, the scope owner per platform, the WorkManager and
 BGTaskScheduler setup, and how the switch gets the scheduler.
-
-## Assumptions
-
-- Only the switch changes whether sync is on. No source: the spec, the decision board and the
-  history do not say it.
 
 ## Alternatives
 

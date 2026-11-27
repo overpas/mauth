@@ -28,6 +28,9 @@ same client id from `GOOGLE_IOS_CLIENT_ID_PREFIX` in the local Xcode configurati
   given" and opens no browser. Why: tests, E2E runs and new machines build without the keys.
   Source: user (decision board, client ids). Enforced by: `GoogleOAuthSignInTest` "sign in with no
   client id is no access and opens no browser".
+- The key names in `local.properties` and the Xcode configuration stay the same across versions.
+  Why: a rename makes the files on existing machines give empty client ids, so the sign-in fails
+  until each machine is set up again. Source: user (doc review). Enforced by: none.
 
 ## Left to code
 

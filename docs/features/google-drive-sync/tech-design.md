@@ -39,6 +39,10 @@ The criteria numbers refer to the business spec.
   desktop users keep their database across versions. Source: user (ADR 0033). Enforced by:
   `DriverFactoryMigrationTest`.
 
+- The limits of a code (secret, digits, period, counter) are the same for a backup, a stored code
+  and an imported code. Why: a code that one path accepts must not be damaged on another. Source:
+  user (doc review). Enforced by: `DriveBackupMapperTest`.
+
 ### Accounts of the switch
 
 - To turn on with another account, or after a turn-off, clears the last sync time and forgets the
@@ -68,6 +72,10 @@ The criteria numbers refer to the business spec.
   one, but two accounts that are both in the backup stay two. Source: user (criterion 6).
   Enforced by: `SnapshotMergerTest` "a first sync takes the backup id for an account with the same
   secret", "two accounts with the same secret in the backup stay two accounts".
+
+- On equal times the backup wins, so the devices converge; an account and a removal of the same
+  time keep the account. Why: when in doubt, keep data. Source: user (doc review). Enforced by:
+  `SnapshotMergerTest` "the backup wins when both changes have the same time".
 
 ### Conflicts
 
@@ -134,17 +142,6 @@ network, storage, work and serialization modules and of the sync feature shows t
 The module and package layout, the error mapping tables beyond the invariants above, the exact
 number of conflict tries, the store intents and state, the library coordinates and the
 per-platform scheduler setup.
-
-## Assumptions
-
-- The limits of a code (secret, digits, period, counter) are the same for a backup, a stored code
-  and an imported code. Why: a code that one path accepts must not be damaged on another. No
-  source: criterion 22 names a damaged backup, not limits shared with the other paths.
-  Enforced by: `DriveBackupMapperTest`.
-- On equal times the backup wins, so the devices converge; an account and a removal of the same
-  time keep the account. Why: when in doubt, keep data. No source: no criterion or edge case of the
-  spec covers equal times. Enforced by: `SnapshotMergerTest` "the backup wins when both changes
-  have the same time".
 
 ## Decisions
 

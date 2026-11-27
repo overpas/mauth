@@ -46,6 +46,8 @@ main menu, and it gets the Flatbird look.
     Confirming removes the row. Cancelling keeps it.
 11. With no accounts, the screen shows "No accounts yet" and the "Add account" button.
 12. "Add account" opens the manual add screen, and back returns to the accounts screen.
+    Changed by [QR code scan, criterion 1](../qr-code-account-scanning/business-spec.md) and
+    [add account from an image, criterion 2](../add-account-from-image/business-spec.md).
 13. The held row stays marked while its menu is open.
 14. The accounts screen follows the light or dark appearance of the system.
 

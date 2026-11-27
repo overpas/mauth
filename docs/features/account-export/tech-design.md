@@ -25,6 +25,12 @@ The criteria numbers refer to the business spec.
   index and the total count. Source: user (criteria 7, 12). Enforced by:
   `GoogleMigrationEncoderTest` "24 accounts give 3 codes of 10 and 10 and 4 accounts", "24
   accounts give codes with one batch id".
+- The name field is the label of an otpauth URI, `issuer:name`. Why: other apps read it as that
+  label and drop the issuer prefix before the colon. Source: user (doc review). Enforced by: none.
+- The payload has format version 1. Why: other apps accept that version. Source: user (doc
+  review). Enforced by: none.
+- Each export gets a new random export id. Why: an app that groups the codes by that id keeps two
+  exports apart. Source: user (doc review). Enforced by: none.
 
 ### Accounts in the codes
 
@@ -81,14 +87,6 @@ current shape.
 The module and package layout, the DI wiring, the store intents and state, the order of the
 accounts across the codes, the way the accounts screen opens the export, the strings and the UI
 layout beyond the business spec.
-
-## Assumptions
-
-- Other apps read the name field as the label of an otpauth URI, `issuer:name`, and drop the issuer
-  prefix before the colon.
-- Other apps accept a payload of format version 1.
-- A new random export id for each export keeps two exports apart in an app that groups the codes
-  by that id.
 
 ## Decisions
 
