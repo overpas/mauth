@@ -5,8 +5,7 @@ enum AppLockPage {
 
     private static let title = Node(LockTags.shared.SETTINGS_TITLE)
     private static let switchRow = Node(LockTags.shared.SETTINGS_SWITCH)
-    private static let notice = Node(LockTags.shared.SETTINGS_NOTICE)
-    private static let openSettingsButton = Node(LockTags.shared.SETTINGS_OPEN_SETTINGS_BUTTON)
+    private static let intro = Node(LockTags.shared.SETTINGS_INTRO)
 
     static func assertIsDisplayed() {
         title.assertIsDisplayed()
@@ -16,11 +15,11 @@ enum AppLockPage {
         switchRow.assertIsNotSelected()
     }
 
-    static func assertNoticeIsNotEmpty() {
-        notice.assertTextIsNotEmpty()
+    static func assertSwitchIsEnabled() {
+        switchRow.assertIsEnabled()
     }
 
-    static func assertOpenSettingsButtonIsNotEmpty() {
-        openSettingsButton.assertTextIsNotEmpty()
+    static func assertIntroIsNotEmpty() {
+        intro.assertTextIsNotEmpty()
     }
 }

@@ -2,7 +2,7 @@ import XCTest
 
 final class AppLockE2eTest: XCTestCase {
 
-    func testAppLockNeedsScreenLock() {
+    func testAppLockScreenOpensWithSwitchOff() {
         XCUIApplication().launch()
 
         step("Click More button") {
@@ -16,9 +16,9 @@ final class AppLockE2eTest: XCTestCase {
             AppLockPage.assertSwitchIsOff()
         }
 
-        step("Check the screen lock notice") {
-            AppLockPage.assertNoticeIsNotEmpty()
-            AppLockPage.assertOpenSettingsButtonIsNotEmpty()
+        step("Check the intro and the switch") {
+            AppLockPage.assertIntroIsNotEmpty()
+            AppLockPage.assertSwitchIsEnabled()
         }
     }
 }

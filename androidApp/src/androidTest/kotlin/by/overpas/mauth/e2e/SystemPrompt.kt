@@ -1,6 +1,8 @@
 package by.overpas.mauth.e2e
 
 import android.view.KeyEvent
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
@@ -14,7 +16,12 @@ object SystemPrompt {
 
     private val pinField = By.res(SYSTEM_UI_PACKAGE, PIN_FIELD_ID)
 
-    fun enterPin(pin: String) {
+    @OptIn(ExperimentalTestApi::class)
+    fun enterPin(
+        composeUiTest: ComposeUiTest,
+        pin: String,
+    ) {
+        composeUiTest.waitForIdle()
         val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
         check(device.wait(Until.hasObject(pinField), PROMPT_TIMEOUT_MILLIS)) {
             "The system prompt asks for no PIN"
