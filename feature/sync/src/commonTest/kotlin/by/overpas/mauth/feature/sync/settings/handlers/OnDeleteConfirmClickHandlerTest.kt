@@ -20,7 +20,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Instant
 
-class OnDeleteConfirmedHandlerTest {
+class OnDeleteConfirmClickHandlerTest {
 
     private val testDispatcher = StandardTestDispatcher()
     private val now = Instant.fromEpochSeconds(1_800_000_000L)
@@ -43,13 +43,13 @@ class OnDeleteConfirmedHandlerTest {
     fun `the backup is deleted and sync turns off`() =
         runTest(testDispatcher) {
             val driveBackupEraser = FakeDriveBackupEraser(sync)
-            val sut = OnDeleteConfirmedHandler(
+            val sut = OnDeleteConfirmClickHandler(
                 driveBackupEraser = driveBackupEraser,
                 syncOverviewReader = sync,
             )
             val expected = 1 to 1
 
-            with(scope) { sut.runWith(Intent.OnDeleteConfirmed) }
+            with(scope) { sut.runWith(Intent.OnDeleteConfirmClick) }
             testScheduler.advanceUntilIdle()
             val actual = driveBackupEraser.deleteCount to sync.turnOffCount
 
@@ -59,7 +59,7 @@ class OnDeleteConfirmedHandlerTest {
     @Test
     fun `the turn off step closes after the backup is deleted`() =
         runTest(testDispatcher) {
-            val sut = OnDeleteConfirmedHandler(
+            val sut = OnDeleteConfirmClickHandler(
                 driveBackupEraser = FakeDriveBackupEraser(sync),
                 syncOverviewReader = sync,
             )
@@ -76,7 +76,7 @@ class OnDeleteConfirmedHandlerTest {
                 Message.DeletingChanged(isDeleting = false),
             )
 
-            with(scope) { sut.runWith(Intent.OnDeleteConfirmed) }
+            with(scope) { sut.runWith(Intent.OnDeleteConfirmClick) }
             testScheduler.advanceUntilIdle()
             val actual = scope.dispatchedMessages
 
@@ -87,7 +87,7 @@ class OnDeleteConfirmedHandlerTest {
     fun `a failed delete keeps sync on and the step open with an error`() =
         runTest(testDispatcher) {
             val failure = GoogleException.NoConnection()
-            val sut = OnDeleteConfirmedHandler(
+            val sut = OnDeleteConfirmClickHandler(
                 driveBackupEraser = FakeDriveBackupEraser(sync, Result.failure(failure)),
                 syncOverviewReader = sync,
             )
@@ -97,7 +97,7 @@ class OnDeleteConfirmedHandlerTest {
                 Message.DeletionFailed,
             ) to 0
 
-            with(scope) { sut.runWith(Intent.OnDeleteConfirmed) }
+            with(scope) { sut.runWith(Intent.OnDeleteConfirmClick) }
             testScheduler.advanceUntilIdle()
             val actual = scope.dispatchedMessages to sync.turnOffCount
 

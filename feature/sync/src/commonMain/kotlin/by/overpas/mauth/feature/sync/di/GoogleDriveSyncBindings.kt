@@ -14,7 +14,7 @@ import by.overpas.mauth.feature.sync.settings.handlers.OnBackClickHandler
 import by.overpas.mauth.feature.sync.settings.handlers.OnConsentResultHandler
 import by.overpas.mauth.feature.sync.settings.handlers.OnConsentShownHandler
 import by.overpas.mauth.feature.sync.settings.handlers.OnDeleteBackupClickHandler
-import by.overpas.mauth.feature.sync.settings.handlers.OnDeleteConfirmedHandler
+import by.overpas.mauth.feature.sync.settings.handlers.OnDeleteConfirmClickHandler
 import by.overpas.mauth.feature.sync.settings.handlers.OnDismissHandler
 import by.overpas.mauth.feature.sync.settings.handlers.OnKeepBackupClickHandler
 import by.overpas.mauth.feature.sync.settings.handlers.OnResumeHandler
@@ -79,8 +79,8 @@ internal interface GoogleDriveSyncBindings {
 
     @Binds
     @IntoMap
-    @ClassKey(Intent.OnDeleteConfirmed::class)
-    val OnDeleteConfirmedHandler.bind: SettingsIntentHandler
+    @ClassKey(Intent.OnDeleteConfirmClick::class)
+    val OnDeleteConfirmClickHandler.bind: SettingsIntentHandler
 
     @Binds
     @IntoMap
