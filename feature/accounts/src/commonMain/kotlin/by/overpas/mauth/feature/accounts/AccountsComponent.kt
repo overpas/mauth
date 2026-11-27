@@ -3,6 +3,7 @@ package by.overpas.mauth.feature.accounts
 import by.overpas.mauth.core.arch.componentSharing
 import by.overpas.mauth.core.arch.di.ComputationDispatcher
 import by.overpas.mauth.core.arch.instanceScope
+import by.overpas.mauth.core.lock.confirmation.ConfirmationRequests
 import by.overpas.mauth.feature.accounts.list.AccountListStore
 import by.overpas.mauth.feature.accounts.menu.AccountMenuStore
 import by.overpas.mauth.feature.accounts.more.MoreMenuStore
@@ -25,6 +26,9 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 
+private const val EXPORT_REQUEST_KEY = "export"
+private const val REMOVE_REQUEST_KEY = "remove"
+
 interface AccountsComponent :
     AccountsListComponent,
     AccountsSearchComponent,
@@ -46,6 +50,7 @@ interface AccountsComponent :
                 AccountNotificationStore.State,
                 Nothing,
                 >,
+            confirmationRequests: ConfirmationRequests,
         ): AccountsComponent
     }
 }
@@ -59,6 +64,8 @@ internal class DefaultAccountsComponent(
         AccountNotificationStore.State,
         Nothing,
         >,
+    @Assisted
+    private val confirmationRequests: ConfirmationRequests,
     storeFactories: AccountsStoreFactories,
     private val navigator: AccountsNavigator,
     @ComputationDispatcher computationDispatcher: CoroutineDispatcher,
@@ -99,6 +106,7 @@ internal class DefaultAccountsComponent(
                 notification = notification,
                 markedAccountId = (notification as? AccountsNotification.AccountAdded)?.accountId,
                 isMoreMenuOpen = moreState.isMenuOpen,
+                isAppLockAvailable = moreState.isAppLockAvailable,
             )
         }
             .flowOn(computationDispatcher)
@@ -118,6 +126,9 @@ internal class DefaultAccountsComponent(
                 .launchIn(instanceScope)
             moreStore.labels
                 .onEach(::handleMoreLabel)
+                .launchIn(instanceScope)
+            confirmationRequests.outcomes
+                .onEach(::handleConfirmed)
                 .launchIn(instanceScope)
         }
     }
@@ -141,12 +152,23 @@ internal class DefaultAccountsComponent(
     private fun handleMoreLabel(label: MoreMenuStore.Label) {
         when (label) {
             MoreMenuStore.Label.NavigateToExport -> {
-                navigator.navigateToExport()
+                confirmationRequests.request(EXPORT_REQUEST_KEY)
             }
 
             MoreMenuStore.Label.NavigateToGoogleDriveSync -> {
                 navigator.navigateToGoogleDriveSync()
             }
+
+            MoreMenuStore.Label.NavigateToAppLock -> {
+                navigator.navigateToAppLock()
+            }
+        }
+    }
+
+    private fun handleConfirmed(requestKey: String) {
+        when (requestKey) {
+            EXPORT_REQUEST_KEY -> navigator.navigateToExport()
+            REMOVE_REQUEST_KEY -> menuStore.accept(AccountMenuStore.Intent.OnRemoveConfirm)
         }
     }
 
@@ -175,7 +197,7 @@ internal class DefaultAccountsComponent(
     }
 
     override fun onRemoveConfirm() {
-        menuStore.accept(AccountMenuStore.Intent.OnRemoveConfirm)
+        confirmationRequests.request(REMOVE_REQUEST_KEY)
     }
 
     override fun onRemoveCancel() {
@@ -196,6 +218,10 @@ internal class DefaultAccountsComponent(
 
     override fun onSyncClick() {
         moreStore.accept(MoreMenuStore.Intent.OnSyncClick)
+    }
+
+    override fun onAppLockClick() {
+        moreStore.accept(MoreMenuStore.Intent.OnAppLockClick)
     }
 
     override fun onQueryChange(query: String) {
@@ -228,6 +254,7 @@ internal class DefaultAccountsComponent(
                 AccountNotificationStore.State,
                 Nothing,
                 >,
+            confirmationRequests: ConfirmationRequests,
         ): DefaultAccountsComponent
     }
 }

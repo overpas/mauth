@@ -20,6 +20,7 @@ import by.overpas.mauth.feature.sync.settings.handlers.OnKeepBackupClickHandler
 import by.overpas.mauth.feature.sync.settings.handlers.OnResumeHandler
 import by.overpas.mauth.feature.sync.settings.handlers.OnSignInAgainClickHandler
 import by.overpas.mauth.feature.sync.settings.handlers.OnSwitchClickHandler
+import by.overpas.mauth.feature.sync.settings.handlers.OnTurnOnConfirmedHandler
 import by.overpas.mauth.feature.sync.settings.handlers.StartSignInHandler
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Binds
@@ -45,6 +46,11 @@ internal interface GoogleDriveSyncBindings {
     @IntoMap
     @ClassKey(Intent.OnSwitchClick::class)
     val OnSwitchClickHandler.bind: SettingsIntentHandler
+
+    @Binds
+    @IntoMap
+    @ClassKey(Intent.OnTurnOnConfirmed::class)
+    val OnTurnOnConfirmedHandler.bind: SettingsIntentHandler
 
     @Binds
     @IntoMap

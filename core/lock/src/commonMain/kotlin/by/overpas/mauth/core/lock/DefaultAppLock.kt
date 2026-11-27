@@ -3,7 +3,6 @@ package by.overpas.mauth.core.lock
 import by.overpas.mauth.core.arch.di.MainDispatcher
 import com.arkivanov.essenty.lifecycle.Lifecycle
 import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CoroutineDispatcher
@@ -18,7 +17,6 @@ private val RELOCK_AFTER = 30.seconds
 
 @Inject
 @SingleIn(AppScope::class)
-@ContributesBinding(AppScope::class)
 internal class DefaultAppLock(
     private val lockSettings: LockSettings,
     private val screenLock: ScreenLock,

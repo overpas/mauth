@@ -18,6 +18,7 @@ kotlin {
 }
 
 dependencies {
+    implementation(projects.core.lock)
     implementation(projects.core.platform)
     implementation(projects.core.work)
     implementation(projects.shared)

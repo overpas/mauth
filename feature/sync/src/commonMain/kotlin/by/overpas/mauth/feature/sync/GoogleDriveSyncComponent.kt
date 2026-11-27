@@ -4,6 +4,7 @@ import by.overpas.mauth.core.arch.componentSharing
 import by.overpas.mauth.core.arch.di.ComputationDispatcher
 import by.overpas.mauth.core.arch.instanceScope
 import by.overpas.mauth.core.google.account.AccessToken
+import by.overpas.mauth.core.lock.confirmation.ConfirmationRequests
 import by.overpas.mauth.feature.sync.settings.SyncSettingsStore
 import by.overpas.mauth.feature.sync.settings.SyncSettingsStoreFactory
 import com.arkivanov.decompose.ComponentContext
@@ -23,6 +24,9 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
+
+private const val TURN_ON_REQUEST_KEY = "sync-on"
+private const val DELETE_REQUEST_KEY = "sync-delete"
 
 interface GoogleDriveSyncComponent {
 
@@ -48,13 +52,17 @@ interface GoogleDriveSyncComponent {
 
     fun interface Factory {
 
-        fun create(componentContext: ComponentContext): GoogleDriveSyncComponent
+        fun create(
+            componentContext: ComponentContext,
+            confirmationRequests: ConfirmationRequests,
+        ): GoogleDriveSyncComponent
     }
 }
 
 @AssistedInject
 internal class DefaultGoogleDriveSyncComponent(
     @Assisted componentContext: ComponentContext,
+    @Assisted private val confirmationRequests: ConfirmationRequests,
     storeFactory: SyncSettingsStoreFactory,
     private val navigator: GoogleDriveSyncNavigator,
     @ComputationDispatcher computationDispatcher: CoroutineDispatcher,
@@ -86,6 +94,9 @@ internal class DefaultGoogleDriveSyncComponent(
             store.labels
                 .onEach(::handleLabel)
                 .launchIn(instanceScope)
+            confirmationRequests.outcomes
+                .onEach(::handleConfirmed)
+                .launchIn(instanceScope)
             store.stateFlow
                 .onEach { storeState -> backCallback.isEnabled = storeState.turnOffStep != null }
                 .launchIn(instanceScope)
@@ -94,7 +105,20 @@ internal class DefaultGoogleDriveSyncComponent(
 
     private fun handleLabel(label: SyncSettingsStore.Label) {
         when (label) {
-            SyncSettingsStore.Label.Close -> navigator.close()
+            SyncSettingsStore.Label.Close -> {
+                navigator.close()
+            }
+
+            SyncSettingsStore.Label.RequestTurnOnConfirmation -> {
+                confirmationRequests.request(TURN_ON_REQUEST_KEY)
+            }
+        }
+    }
+
+    private fun handleConfirmed(requestKey: String) {
+        when (requestKey) {
+            TURN_ON_REQUEST_KEY -> store.accept(SyncSettingsStore.Intent.OnTurnOnConfirmed)
+            DELETE_REQUEST_KEY -> store.accept(SyncSettingsStore.Intent.OnDeleteConfirmClick)
         }
     }
 
@@ -127,7 +151,7 @@ internal class DefaultGoogleDriveSyncComponent(
     }
 
     override fun onDeleteConfirmClick() {
-        store.accept(SyncSettingsStore.Intent.OnDeleteConfirmClick)
+        confirmationRequests.request(DELETE_REQUEST_KEY)
     }
 
     override fun onDismiss() {
@@ -139,6 +163,7 @@ internal class DefaultGoogleDriveSyncComponent(
 
         abstract override fun create(
             componentContext: ComponentContext,
+            confirmationRequests: ConfirmationRequests,
         ): DefaultGoogleDriveSyncComponent
     }
 }

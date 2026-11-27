@@ -4,6 +4,8 @@ import by.overpas.mauth.core.arch.di.ComputationDispatcher
 import by.overpas.mauth.core.arch.di.MainDispatcher
 import by.overpas.mauth.core.db.IdGenerator
 import by.overpas.mauth.core.db.OtpDb
+import by.overpas.mauth.core.lock.LockSettings
+import by.overpas.mauth.core.lock.ScreenLock
 import by.overpas.mauth.core.otp.RefreshingOtpGenerator
 import by.overpas.mauth.core.platform.CameraAccess
 import by.overpas.mauth.core.platform.SecureClipboard
@@ -26,6 +28,10 @@ interface AccountsAppDependencies {
     val secureClipboard: SecureClipboard
 
     val cameraAccess: CameraAccess
+
+    val lockSettings: LockSettings
+
+    val screenLock: ScreenLock
 
     @MainDispatcher
     val mainDispatcher: CoroutineDispatcher

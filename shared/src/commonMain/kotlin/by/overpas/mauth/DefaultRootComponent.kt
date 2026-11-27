@@ -1,6 +1,7 @@
 package by.overpas.mauth
 
 import by.overpas.mauth.core.camera.access.CameraAccessComponent
+import by.overpas.mauth.core.lock.confirmation.ConfirmationComponent
 import by.overpas.mauth.di.RootScope
 import by.overpas.mauth.feature.accounts.AccountsAddComponent
 import by.overpas.mauth.feature.accounts.AccountsComponent
@@ -10,8 +11,11 @@ import by.overpas.mauth.feature.add.importing.ImportScannerComponent
 import by.overpas.mauth.feature.add.manual.AddManualComponent
 import by.overpas.mauth.feature.add.scan.ScanComponent
 import by.overpas.mauth.feature.export.ExportComponent
+import by.overpas.mauth.feature.lock.AppLockSettingsComponent
+import by.overpas.mauth.feature.lock.LockScreenComponent
 import by.overpas.mauth.feature.sync.GoogleDriveSyncComponent
 import com.arkivanov.decompose.ComponentContext
+import com.arkivanov.decompose.router.slot.ChildSlot
 import com.arkivanov.decompose.router.stack.ChildStack
 import com.arkivanov.decompose.value.Value
 import dev.zacsweers.metro.ContributesBinding
@@ -23,6 +27,8 @@ interface RootComponent {
 
     val stack: Value<ChildStack<*, Child>>
 
+    val lock: Value<ChildSlot<*, LockChild>>
+
     sealed interface Child {
 
         class Accounts(
@@ -30,6 +36,7 @@ interface RootComponent {
             val accountsAddComponent: AccountsAddComponent,
             val accountsImageComponent: AccountsImageComponent,
             val cameraAccessComponent: CameraAccessComponent,
+            val confirmationComponent: ConfirmationComponent,
         ) : Child
 
         class AddManual(val component: AddManualComponent) : Child
@@ -44,8 +51,15 @@ interface RootComponent {
 
         class Export(val component: ExportComponent) : Child
 
-        class GoogleDriveSync(val component: GoogleDriveSyncComponent) : Child
+        class GoogleDriveSync(
+            val component: GoogleDriveSyncComponent,
+            val confirmationComponent: ConfirmationComponent,
+        ) : Child
+
+        class AppLock(val component: AppLockSettingsComponent) : Child
     }
+
+    data class LockChild(val component: LockScreenComponent)
 }
 
 @Inject
@@ -53,11 +67,15 @@ interface RootComponent {
 internal class DefaultRootComponent(
     context: ComponentContext,
     rootNavigator: RootNavigator,
+    rootLockNavigator: RootLockNavigator,
 ) : RootComponent,
     ComponentContext by context {
 
     override val stack: Value<ChildStack<*, RootComponent.Child>> =
         rootNavigator.stack
+
+    override val lock: Value<ChildSlot<*, RootComponent.LockChild>> =
+        rootLockNavigator.lock
 
     @Serializable
     internal sealed interface Config {
@@ -79,5 +97,10 @@ internal class DefaultRootComponent(
 
         @Serializable
         data object GoogleDriveSync : Config
+
+        @Serializable
+        data object AppLock : Config
     }
+
+    internal data object LockConfig
 }

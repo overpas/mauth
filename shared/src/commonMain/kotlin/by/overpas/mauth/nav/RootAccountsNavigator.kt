@@ -32,4 +32,8 @@ internal class RootAccountsNavigator(private val stackNavigation: StackNavigatio
     override fun navigateToGoogleDriveSync() {
         stackNavigation.bringToFront(Config.GoogleDriveSync)
     }
+
+    override fun navigateToAppLock() {
+        stackNavigation.bringToFront(Config.AppLock)
+    }
 }

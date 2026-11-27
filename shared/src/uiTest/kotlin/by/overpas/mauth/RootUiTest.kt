@@ -1,9 +1,11 @@
 package by.overpas.mauth
 
 import androidx.compose.ui.test.ExperimentalTestApi
+import by.overpas.mauth.core.lock.AppLockState
 import by.overpas.mauth.core.ui.test.ComposeUiTestBase
 import by.overpas.mauth.di.RootGraph
 import by.overpas.mauth.feature.add.scan.ui.ScanPage
+import by.overpas.mauth.feature.lock.ui.LockScreenPage
 import by.overpas.mauth.ui.RootPage
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.lifecycle.Lifecycle
@@ -44,6 +46,71 @@ class RootUiTest : ComposeUiTestBase() {
                 setContent(component)
 
                 ScanPage.assertRootContainerIsDisplayed()
+            }
+        }
+
+    @Test
+    fun testLockScreenIsDisplayedInPlaceOfTheStackWhileLocked() =
+        runUltronUiTest {
+            val lockedGraph = createGraphFactory<RootGraph.Factory>()
+                .create(
+                    componentContext = DefaultComponentContext(
+                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                    ),
+                    rootDependencies = FakeRootDependencies(
+                        appLock = FakeAppLock(AppLockState.Locked),
+                    ),
+                )
+
+            with(RootPage) {
+                setContent(lockedGraph.rootComponent)
+
+                LockScreenPage.assertIsDisplayed()
+                assertChildrenDoNotExist()
+            }
+        }
+
+    @Test
+    fun testStackReturnsAfterTheUnlock() =
+        runUltronUiTest {
+            val appLock = FakeAppLock(AppLockState.Locked)
+            val lockedGraph = createGraphFactory<RootGraph.Factory>()
+                .create(
+                    componentContext = DefaultComponentContext(
+                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                    ),
+                    rootDependencies = FakeRootDependencies(appLock = appLock),
+                )
+
+            with(RootPage) {
+                setContent(lockedGraph.rootComponent)
+                LockScreenPage.assertIsDisplayed()
+
+                appLock.unlock()
+
+                assertChildrenDisplayed()
+            }
+        }
+
+    @Test
+    fun testLockScreenReturnsAfterTheAppLocksAgain() =
+        runUltronUiTest {
+            val appLock = FakeAppLock(AppLockState.Unlocked)
+            val unlockedGraph = createGraphFactory<RootGraph.Factory>()
+                .create(
+                    componentContext = DefaultComponentContext(
+                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                    ),
+                    rootDependencies = FakeRootDependencies(appLock = appLock),
+                )
+
+            with(RootPage) {
+                setContent(unlockedGraph.rootComponent)
+                assertChildrenDisplayed()
+
+                appLock.lock()
+
+                LockScreenPage.assertIsDisplayed()
             }
         }
 }

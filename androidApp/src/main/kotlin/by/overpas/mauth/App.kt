@@ -19,8 +19,10 @@ class App : Application() {
             .createAppEntryPoint()
         val lifecycle = ProcessLifecycleOwner.get().lifecycle.asEssentyLifecycle()
         val workScheduler = appEntryPoint.workScheduler
-        val workScope = CoroutineScope(appEntryPoint.computationDispatcher)
-        workScope.launch { workScheduler.runWith(lifecycle) }
+        CoroutineScope(appEntryPoint.computationDispatcher).apply {
+            launch { workScheduler.runWith(lifecycle) }
+            launch { appEntryPoint.appLock.runWith(lifecycle) }
+        }
     }
 
     companion object {

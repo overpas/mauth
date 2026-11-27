@@ -17,6 +17,7 @@ kotlin {
             export(projects.feature.add.manual.tags)
             export(projects.feature.add.scan.tags)
             export(projects.feature.export.tags)
+            export(projects.feature.lock.tags)
             export(projects.feature.sync.tags)
             export(libs.decompose)
             export(libs.essenty.lifecycle)
@@ -40,6 +41,7 @@ kotlin {
             implementation(projects.core.db)
             implementation(projects.core.design)
             implementation(projects.core.google)
+            implementation(projects.core.lock)
             implementation(projects.core.network)
             implementation(projects.core.otp)
             implementation(projects.core.platform)
@@ -54,6 +56,7 @@ kotlin {
             implementation(projects.feature.add.manual)
             implementation(projects.feature.add.scan)
             implementation(projects.feature.export)
+            implementation(projects.feature.lock)
             implementation(projects.feature.sync)
 
             implementation(libs.androidx.lifecycle.runtime.compose)
@@ -74,6 +77,7 @@ kotlin {
             api(projects.feature.add.manual.tags)
             api(projects.feature.add.scan.tags)
             api(projects.feature.export.tags)
+            api(projects.feature.lock.tags)
             api(projects.feature.sync.tags)
 
             api(libs.decompose)
@@ -81,6 +85,7 @@ kotlin {
         commonTest.dependencies {
             implementation(projects.core.uiTest)
             implementation(projects.feature.add.scan.uiTest)
+            implementation(projects.feature.lock.uiTest)
 
             implementation(libs.mvikotlin.main)
 

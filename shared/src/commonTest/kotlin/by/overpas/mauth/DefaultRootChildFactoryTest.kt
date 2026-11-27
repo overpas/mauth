@@ -23,6 +23,7 @@ internal class DefaultRootChildFactoryTest {
         accountsAddComponent = FakeAccountsAddComponent(),
         accountsImageComponent = FakeAccountsImageComponent(),
         cameraAccessComponent = FakeCameraAccessComponent(),
+        confirmationComponent = FakeConfirmationComponent(),
     )
     private val addManualChild = RootComponent.Child.AddManual(
         component = FakeAddManualComponent(),

@@ -23,5 +23,7 @@
 	</array>
 	<key>NSCameraUsageDescription</key>
 	<string>mAuth uses the camera only to read the QR code that a site shows when you turn on two-factor sign-in.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>mAuth uses Face ID to unlock the app and to confirm actions that show secret keys or remove data.</string>
 </dict>
 </plist>

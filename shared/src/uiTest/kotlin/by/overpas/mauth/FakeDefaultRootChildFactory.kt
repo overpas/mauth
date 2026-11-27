@@ -24,6 +24,7 @@ internal class FakeDefaultRootChildFactory(
                 accountsAddComponent = FakeAccountsAddComponent(),
                 accountsImageComponent = FakeAccountsImageComponent(),
                 cameraAccessComponent = FakeCameraAccessComponent(),
+                confirmationComponent = FakeConfirmationComponent(),
             )
 
             is Config.Scan -> RootComponent.Child.Scan(
@@ -43,6 +44,13 @@ internal class FakeDefaultRootChildFactory(
             is Config.GoogleDriveSync -> RootComponent.Child.GoogleDriveSync(
                 component = FakeGoogleDriveSyncComponent(
                     navigator = rootGraphProviders.googleDriveSyncNavigator,
+                ),
+                confirmationComponent = FakeConfirmationComponent(),
+            )
+
+            is Config.AppLock -> RootComponent.Child.AppLock(
+                component = FakeAppLockSettingsComponent(
+                    navigator = rootGraphProviders.appLockSettingsNavigator,
                 ),
             )
         }

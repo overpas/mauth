@@ -57,6 +57,11 @@ class AppDelegate: NSObject, UIApplicationDelegate {
             workScheduler: appEntryPoint.workScheduler,
             lifecycle: lifecycle
         )
+        AppLockStartKt.startAppLock(
+            lockScope: workScope,
+            appLock: appEntryPoint.appLock,
+            lifecycle: lifecycle
+        )
         return true
     }
 

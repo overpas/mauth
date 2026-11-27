@@ -60,6 +60,7 @@ fun AccountsUi(
                 onDismiss = component::onMenuDismiss,
                 onExportClick = component::onExportClick,
                 onSyncClick = component::onSyncClick,
+                onAppLockClick = component::onAppLockClick,
             ),
         )
     }
@@ -98,6 +99,7 @@ private fun AccountsContent(
                         AccountsBarActions(
                             isVisible = state.hasAccounts,
                             isMoreMenuOpen = state.isMoreMenuOpen,
+                            isAppLockAvailable = state.isAppLockAvailable,
                             moreActions = actions.moreActions,
                             onSearchClick = {
                                 coroutineScope.launch {
@@ -111,6 +113,7 @@ private fun AccountsContent(
                         AccountsTitleAction(
                             hasAccounts = state.hasAccounts,
                             isMoreMenuOpen = state.isMoreMenuOpen,
+                            isAppLockAvailable = state.isAppLockAvailable,
                             isCollapsed = isCollapsed,
                             moreActions = actions.moreActions,
                         )

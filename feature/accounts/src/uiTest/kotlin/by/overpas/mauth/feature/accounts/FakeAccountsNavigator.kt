@@ -14,6 +14,8 @@ class FakeAccountsNavigator : AccountsNavigator {
 
     private val navigatedToGoogleDriveSync = MutableStateFlow(false)
 
+    private val navigatedToAppLock = MutableStateFlow(false)
+
     val isNavigateToAddManuallyCalled: Boolean
         get() = navigatedToAddManually.value
 
@@ -28,6 +30,9 @@ class FakeAccountsNavigator : AccountsNavigator {
 
     val isNavigateToGoogleDriveSyncCalled: Boolean
         get() = navigatedToGoogleDriveSync.value
+
+    val isNavigateToAppLockCalled: Boolean
+        get() = navigatedToAppLock.value
 
     override fun navigateToAddManually() {
         navigatedToAddManually.value = true
@@ -47,5 +52,9 @@ class FakeAccountsNavigator : AccountsNavigator {
 
     override fun navigateToGoogleDriveSync() {
         navigatedToGoogleDriveSync.value = true
+    }
+
+    override fun navigateToAppLock() {
+        navigatedToAppLock.value = true
     }
 }

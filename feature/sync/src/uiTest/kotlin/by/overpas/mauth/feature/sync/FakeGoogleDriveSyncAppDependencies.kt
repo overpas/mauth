@@ -1,6 +1,7 @@
 package by.overpas.mauth.feature.sync
 
 import by.overpas.mauth.core.google.signin.GoogleSignIn
+import by.overpas.mauth.core.lock.LockSettings
 import by.overpas.mauth.core.sync.activation.SyncSwitch
 import by.overpas.mauth.core.sync.backup.DriveBackupEraser
 import by.overpas.mauth.core.sync.overview.SyncOverviewReader
@@ -15,6 +16,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 @OptIn(ExperimentalCoroutinesApi::class)
 class FakeGoogleDriveSyncAppDependencies(
     override val googleSignIn: GoogleSignIn = FakeGoogleSignIn(),
+    override val lockSettings: LockSettings = FakeLockSettings(),
     sync: FakeSync = FakeSync(),
     override val driveBackupEraser: DriveBackupEraser = FakeDriveBackupEraser(sync),
     override val syncRequester: SyncRequester = FakeSyncRequester(),

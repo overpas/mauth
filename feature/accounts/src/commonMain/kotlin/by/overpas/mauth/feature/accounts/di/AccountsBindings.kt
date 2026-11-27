@@ -40,6 +40,7 @@ import by.overpas.mauth.feature.accounts.menu.handlers.OnRemoveCancelHandler
 import by.overpas.mauth.feature.accounts.menu.handlers.OnRemoveClickHandler
 import by.overpas.mauth.feature.accounts.menu.handlers.OnRemoveConfirmHandler
 import by.overpas.mauth.feature.accounts.more.MoreMenuStore
+import by.overpas.mauth.feature.accounts.more.handlers.OnAppLockClickHandler
 import by.overpas.mauth.feature.accounts.more.handlers.OnExportClickHandler
 import by.overpas.mauth.feature.accounts.more.handlers.OnMoreClickHandler
 import by.overpas.mauth.feature.accounts.more.handlers.OnMoreDismissHandler
@@ -210,6 +211,11 @@ internal interface AccountsBindings {
     @IntoMap
     @ClassKey(MoreMenuStore.Intent.OnSyncClick::class)
     val OnSyncClickHandler.bind: MoreIntentHandler
+
+    @Binds
+    @IntoMap
+    @ClassKey(MoreMenuStore.Intent.OnAppLockClick::class)
+    val OnAppLockClickHandler.bind: MoreIntentHandler
 
     @Binds
     @IntoMap

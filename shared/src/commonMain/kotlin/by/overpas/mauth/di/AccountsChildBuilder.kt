@@ -25,6 +25,11 @@ internal class AccountsChildBuilder(private val dependencies: AccountsAppDepende
         }
         val cameraAccessRequests =
             graph.cameraAccessRequestsFactory.create(store = cameraAccessStore)
+        val confirmationStore = componentContext.instanceKeeper.getStore {
+            graph.confirmationStoreFactory.create(autoInit = true)
+        }
+        val confirmationRequests =
+            graph.confirmationRequestsFactory.create(store = confirmationStore)
         val imageStore = componentContext.instanceKeeper.getStore {
             graph.imageStoreFactory.create(autoInit = true)
         }
@@ -35,6 +40,7 @@ internal class AccountsChildBuilder(private val dependencies: AccountsAppDepende
             component = graph.componentFactory.create(
                 componentContext = componentContext,
                 notificationStore = notificationStore,
+                confirmationRequests = confirmationRequests,
             ),
             accountsAddComponent = graph.addFactory.create(
                 componentContext = componentContext.childContext(key = "add"),
@@ -49,6 +55,10 @@ internal class AccountsChildBuilder(private val dependencies: AccountsAppDepende
             cameraAccessComponent = graph.cameraAccessFactory.create(
                 componentContext = componentContext.childContext(key = "cameraAccess"),
                 store = cameraAccessStore,
+            ),
+            confirmationComponent = graph.confirmationFactory.create(
+                componentContext = componentContext.childContext(key = "confirmation"),
+                store = confirmationStore,
             ),
         )
     }

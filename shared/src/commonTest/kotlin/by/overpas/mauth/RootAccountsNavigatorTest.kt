@@ -78,4 +78,14 @@ internal class RootAccountsNavigatorTest {
 
         assertIs<RootComponent.Child.GoogleDriveSync>(actual)
     }
+
+    @Test
+    fun `navigateToAppLock brings AppLock to front in RootNavigator`() {
+        sut.navigateToAppLock()
+        val actual = rootNavigator.stack.value
+            .active
+            .instance
+
+        assertIs<RootComponent.Child.AppLock>(actual)
+    }
 }

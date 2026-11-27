@@ -15,6 +15,7 @@ kotlin {
             implementation(projects.core.camera)
             implementation(projects.core.db)
             implementation(projects.core.design)
+            implementation(projects.core.lock)
             implementation(projects.core.otp)
             implementation(projects.core.platform)
             implementation(projects.core.qrImage)
