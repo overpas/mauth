@@ -1,6 +1,6 @@
 package by.overpas.mauth.core.lock
 
-interface AppLockStatus {
+interface AppLockSwitch {
 
     suspend fun isOn(): Boolean
 }

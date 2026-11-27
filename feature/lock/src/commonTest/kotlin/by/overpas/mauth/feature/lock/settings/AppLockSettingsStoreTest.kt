@@ -12,19 +12,19 @@ class AppLockSettingsStoreTest {
     @Test
     fun `status loads`() {
         val state = State()
-        val expected = State(isEnabled = true, hasScreenLock = false)
+        val expected = State(isOn = true, hasScreenLock = false)
 
-        val actual = sut(state, Message.StatusLoaded(isEnabled = true, hasScreenLock = false))
+        val actual = sut(state, Message.StatusLoaded(isOn = true, hasScreenLock = false))
 
         assertEquals(expected, actual)
     }
 
     @Test
     fun `enabled changes`() {
-        val state = State(isEnabled = false)
-        val expected = State(isEnabled = true)
+        val state = State(isOn = false)
+        val expected = State(isOn = true)
 
-        val actual = sut(state, Message.EnabledChanged(true))
+        val actual = sut(state, Message.IsOnChanged(true))
 
         assertEquals(expected, actual)
     }

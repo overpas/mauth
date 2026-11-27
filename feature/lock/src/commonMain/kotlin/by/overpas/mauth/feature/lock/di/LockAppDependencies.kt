@@ -3,7 +3,7 @@ package by.overpas.mauth.feature.lock.di
 import by.overpas.mauth.core.arch.di.ComputationDispatcher
 import by.overpas.mauth.core.arch.di.MainDispatcher
 import by.overpas.mauth.core.lock.AppLock
-import by.overpas.mauth.core.lock.ScreenLock
+import by.overpas.mauth.core.lock.screen.ScreenLock
 import com.arkivanov.mvikotlin.core.store.StoreFactory
 import kotlinx.coroutines.CoroutineDispatcher
 

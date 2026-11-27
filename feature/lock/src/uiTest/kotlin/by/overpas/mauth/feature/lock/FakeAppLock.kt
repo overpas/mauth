@@ -8,13 +8,13 @@ import kotlinx.coroutines.flow.StateFlow
 
 class FakeAppLock(
     initialState: AppLockState = AppLockState.Locked,
-    var isEnabled: Boolean = false,
+    var isOn: Boolean = false,
     private val writeFailure: Throwable? = null,
 ) : AppLock {
 
     private val mutableState = MutableStateFlow(initialState)
 
-    val enabledChanges = mutableListOf<Boolean>()
+    val writtenValues = mutableListOf<Boolean>()
 
     override val state: StateFlow<AppLockState> =
         mutableState
@@ -27,13 +27,13 @@ class FakeAppLock(
     }
 
     override suspend fun isOn(): Boolean =
-        isEnabled
+        isOn
 
     override suspend fun setOn(isOn: Boolean): Result<Unit> =
         writeFailure?.let { failure -> Result.failure(failure) }
             ?: Result.success(Unit).also {
-                enabledChanges.add(isOn)
-                isEnabled = isOn
+                writtenValues.add(isOn)
+                this.isOn = isOn
             }
 
     fun lock() {

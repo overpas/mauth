@@ -1,6 +1,6 @@
 package by.overpas.mauth.feature.accounts.more
 
-import by.overpas.mauth.core.lock.ScreenLock
+import by.overpas.mauth.core.lock.screen.ScreenLock
 import by.overpas.mauth.feature.accounts.di.AccountsScope
 import com.arkivanov.mvikotlin.core.store.Store
 import com.arkivanov.mvikotlin.core.store.StoreFactory

@@ -319,7 +319,7 @@ internal class DefaultAppLockTest {
             val expected = Result.success(true)
 
             sut.setOn(isOn = true)
-            val actual = lockSettings.enabled
+            val actual = lockSettings.storedValue
 
             assertEquals(expected, actual)
         }

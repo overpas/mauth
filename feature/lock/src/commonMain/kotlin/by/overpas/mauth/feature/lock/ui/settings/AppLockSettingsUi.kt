@@ -46,7 +46,7 @@ fun AppLockSettingsUi(
         AppLockSettingsActions(
             onBackClick = component::onBackClick,
             onSwitchClick = component::onSwitchClick,
-            onSetUpScreenLockClick = component::onSetUpScreenLockClick,
+            onOpenSettingsClick = component::onOpenClick,
         )
     }
     AppLockSettingsContent(

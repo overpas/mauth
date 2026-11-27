@@ -64,6 +64,10 @@ object AppLockSettingsPage {
         intro.assertTextEquals(text)
     }
 
+    fun assertIntroIsNotEmpty() {
+        (intro and textIsNotEmpty()).assertExists()
+    }
+
     fun clickSwitch() {
         switch.click()
     }

@@ -108,7 +108,7 @@ class AppLockSettingsUiTest : ComposeUiTestBase() {
             val prompt = FakeDeviceAuthPrompt()
             val component = createGraphFactory<LockGraph.Factory>()
                 .create(
-                    FakeLockAppDependencies(appLock = FakeAppLock(isEnabled = true)),
+                    FakeLockAppDependencies(appLock = FakeAppLock(isOn = true)),
                     FakeLockRootDependencies(),
                 )
                 .settingsComponentFactory
@@ -161,7 +161,7 @@ class AppLockSettingsUiTest : ComposeUiTestBase() {
 
                 clickSwitch()
                 assertSwitchIsOn()
-                val actual = appLock.isEnabled to appLock.enabledChanges.toList()
+                val actual = appLock.isOn to appLock.writtenValues.toList()
 
                 assertEquals(expected, actual)
             }
@@ -186,7 +186,7 @@ class AppLockSettingsUiTest : ComposeUiTestBase() {
 
                 clickSwitch()
                 assertSwitchIsOff()
-                val actual = appLock.enabledChanges.size
+                val actual = appLock.writtenValues.size
 
                 assertEquals(expected, actual)
             }
@@ -211,7 +211,7 @@ class AppLockSettingsUiTest : ComposeUiTestBase() {
 
                 clickSwitch()
                 assertSwitchIsOff()
-                val actual = appLock.enabledChanges.size
+                val actual = appLock.writtenValues.size
 
                 assertEquals(expected, actual)
             }
@@ -221,7 +221,7 @@ class AppLockSettingsUiTest : ComposeUiTestBase() {
     fun confirmedPromptTurnsTheLockOff() =
         runUltronUiTest {
             val prompt = FakeDeviceAuthPrompt(DeviceAuthResult.Confirmed)
-            val appLock = FakeAppLock(isEnabled = true)
+            val appLock = FakeAppLock(isOn = true)
             val component = createGraphFactory<LockGraph.Factory>()
                 .create(
                     FakeLockAppDependencies(appLock = appLock),
@@ -236,7 +236,7 @@ class AppLockSettingsUiTest : ComposeUiTestBase() {
 
                 clickSwitch()
                 assertSwitchIsOff()
-                val actual = appLock.isEnabled to appLock.enabledChanges.toList()
+                val actual = appLock.isOn to appLock.writtenValues.toList()
 
                 assertEquals(expected, actual)
             }

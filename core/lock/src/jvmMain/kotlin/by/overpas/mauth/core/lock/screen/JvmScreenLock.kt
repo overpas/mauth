@@ -1,4 +1,4 @@
-package by.overpas.mauth.core.lock
+package by.overpas.mauth.core.lock.screen
 
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject

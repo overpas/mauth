@@ -1,7 +1,7 @@
 package by.overpas.mauth.core.lock.di
 
-import by.overpas.mauth.core.lock.AndroidScreenLock
-import by.overpas.mauth.core.lock.ScreenLock
+import by.overpas.mauth.core.lock.screen.AndroidScreenLock
+import by.overpas.mauth.core.lock.screen.ScreenLock
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo

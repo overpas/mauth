@@ -34,9 +34,9 @@ internal object LockScreenStore {
 
     internal sealed interface Action {
 
-        data object Observe : Action
+        data object ObserveAppLock : Action
 
-        data object Refresh : Action
+        data object CheckScreenLock : Action
     }
 
     internal sealed interface Message {
@@ -69,7 +69,7 @@ internal object LockScreenStore {
                 name = LockScreenStore::class.qualifiedName,
                 initialState = State(),
                 bootstrapper = coroutineBootstrapper(mainDispatcher) {
-                    dispatch(Action.Observe)
+                    dispatch(Action.ObserveAppLock)
                 },
                 executorFactory = executorFactory,
                 reducer = reducer,

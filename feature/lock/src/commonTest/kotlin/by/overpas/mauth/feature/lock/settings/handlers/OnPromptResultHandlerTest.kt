@@ -20,23 +20,23 @@ class OnPromptResultHandlerTest {
     @Test
     fun `a confirmed prompt turns the lock on when it is off`() =
         runTest(testDispatcher) {
-            val appLock = FakeAppLock(isEnabled = false)
+            val appLock = FakeAppLock(isOn = false)
             val sut = OnPromptResultHandler(appLock)
             val scope = TestSafeCoroutineExecutorScope<State, Message, Nothing, Label>(
-                stateFlow = MutableStateFlow(State(isEnabled = false, isPromptRequested = true)),
+                stateFlow = MutableStateFlow(State(isOn = false, isPromptRequested = true)),
                 context = testDispatcher,
             )
             val expected = Triple(
                 first = true,
                 second = listOf(true),
-                third = listOf(Message.PromptAnswered, Message.EnabledChanged(true)),
+                third = listOf(Message.PromptAnswered, Message.IsOnChanged(true)),
             )
 
             with(scope) { sut.runWith(Intent.OnPromptResult(DeviceAuthResult.Confirmed)) }
             testScheduler.advanceUntilIdle()
             val actual = Triple(
-                first = appLock.isEnabled,
-                second = appLock.enabledChanges.toList(),
+                first = appLock.isOn,
+                second = appLock.writtenValues.toList(),
                 third = scope.dispatchedMessages,
             )
 
@@ -46,23 +46,23 @@ class OnPromptResultHandlerTest {
     @Test
     fun `a confirmed prompt turns the lock off when it is on`() =
         runTest(testDispatcher) {
-            val appLock = FakeAppLock(isEnabled = true)
+            val appLock = FakeAppLock(isOn = true)
             val sut = OnPromptResultHandler(appLock)
             val scope = TestSafeCoroutineExecutorScope<State, Message, Nothing, Label>(
-                stateFlow = MutableStateFlow(State(isEnabled = true, isPromptRequested = true)),
+                stateFlow = MutableStateFlow(State(isOn = true, isPromptRequested = true)),
                 context = testDispatcher,
             )
             val expected = Triple(
                 first = false,
                 second = listOf(false),
-                third = listOf(Message.PromptAnswered, Message.EnabledChanged(false)),
+                third = listOf(Message.PromptAnswered, Message.IsOnChanged(false)),
             )
 
             with(scope) { sut.runWith(Intent.OnPromptResult(DeviceAuthResult.Confirmed)) }
             testScheduler.advanceUntilIdle()
             val actual = Triple(
-                first = appLock.isEnabled,
-                second = appLock.enabledChanges.toList(),
+                first = appLock.isOn,
+                second = appLock.writtenValues.toList(),
                 third = scope.dispatchedMessages,
             )
 
@@ -72,10 +72,10 @@ class OnPromptResultHandlerTest {
     @Test
     fun `a cancelled prompt changes nothing`() =
         runTest(testDispatcher) {
-            val appLock = FakeAppLock(isEnabled = false)
+            val appLock = FakeAppLock(isOn = false)
             val sut = OnPromptResultHandler(appLock)
             val scope = TestSafeCoroutineExecutorScope<State, Message, Nothing, Label>(
-                stateFlow = MutableStateFlow(State(isEnabled = false, isPromptRequested = true)),
+                stateFlow = MutableStateFlow(State(isOn = false, isPromptRequested = true)),
                 context = testDispatcher,
             )
             val expected = Triple(
@@ -87,8 +87,8 @@ class OnPromptResultHandlerTest {
             with(scope) { sut.runWith(Intent.OnPromptResult(DeviceAuthResult.Cancelled)) }
             testScheduler.advanceUntilIdle()
             val actual = Triple(
-                first = appLock.enabledChanges.size,
-                second = appLock.enabledChanges.toList(),
+                first = appLock.writtenValues.size,
+                second = appLock.writtenValues.toList(),
                 third = scope.dispatchedMessages,
             )
 
@@ -98,10 +98,10 @@ class OnPromptResultHandlerTest {
     @Test
     fun `a failed prompt changes nothing`() =
         runTest(testDispatcher) {
-            val appLock = FakeAppLock(isEnabled = false)
+            val appLock = FakeAppLock(isOn = false)
             val sut = OnPromptResultHandler(appLock)
             val scope = TestSafeCoroutineExecutorScope<State, Message, Nothing, Label>(
-                stateFlow = MutableStateFlow(State(isEnabled = false, isPromptRequested = true)),
+                stateFlow = MutableStateFlow(State(isOn = false, isPromptRequested = true)),
                 context = testDispatcher,
             )
             val expected = Triple(
@@ -113,8 +113,8 @@ class OnPromptResultHandlerTest {
             with(scope) { sut.runWith(Intent.OnPromptResult(DeviceAuthResult.Failed)) }
             testScheduler.advanceUntilIdle()
             val actual = Triple(
-                first = appLock.enabledChanges.size,
-                second = appLock.enabledChanges.toList(),
+                first = appLock.writtenValues.size,
+                second = appLock.writtenValues.toList(),
                 third = scope.dispatchedMessages,
             )
 
@@ -125,17 +125,17 @@ class OnPromptResultHandlerTest {
     fun `a flag that cannot be written keeps the lock as it was`() =
         runTest(testDispatcher) {
             val failure = IllegalStateException("failed")
-            val appLock = FakeAppLock(isEnabled = false, writeFailure = failure)
+            val appLock = FakeAppLock(isOn = false, writeFailure = failure)
             val sut = OnPromptResultHandler(appLock)
             val scope = TestSafeCoroutineExecutorScope<State, Message, Nothing, Label>(
-                stateFlow = MutableStateFlow(State(isEnabled = false, isPromptRequested = true)),
+                stateFlow = MutableStateFlow(State(isOn = false, isPromptRequested = true)),
                 context = testDispatcher,
             )
             val expected = emptyList<Boolean>() to listOf(Message.PromptAnswered)
 
             with(scope) { sut.runWith(Intent.OnPromptResult(DeviceAuthResult.Confirmed)) }
             testScheduler.advanceUntilIdle()
-            val actual = appLock.enabledChanges.toList() to scope.dispatchedMessages
+            val actual = appLock.writtenValues.toList() to scope.dispatchedMessages
 
             assertEquals(expected, actual)
         }

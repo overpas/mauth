@@ -39,7 +39,8 @@ a composable launcher (ADR 0016, ADR 0019).
   the lock; desktop shows neither.
 - Tests (ADR 0039): handler tests in `:core:lock` and in the features with a fake confirmation;
   Compose UI tests of both screens with a fake prompt launcher; E2E on Android with the real PIN
-  prompt, on iOS for the state with no screen lock, on desktop for the absent item.
+  prompt and for the state with no screen lock, on iOS and on Android for the screen on a device
+  that has a screen lock, on desktop for the absent item.
 
 ## Decisions
 
@@ -52,8 +53,9 @@ a composable launcher (ADR 0016, ADR 0019).
 
 ## Risks
 
-- The E2E database and secure storage survive between tests: an Android E2E test that fails
-  between turning the lock on and off leaves the lock on for the next tests; the device PIN goes
-  away after each lock test, so the next start shows the state with no screen lock.
+- The E2E database and secure storage survive between tests: a test rule turns the lock flag off
+  and removes the device PIN after each Android lock test, also after a failure. When the flag
+  write fails, the rule fails the test, so the next tests do not start on a lock screen that
+  cannot unlock.
 - androidx.biometric 1.4.0 is a release candidate.
 - The rotation of `MainActivity` while the Android prompt shows must keep the result for the store.

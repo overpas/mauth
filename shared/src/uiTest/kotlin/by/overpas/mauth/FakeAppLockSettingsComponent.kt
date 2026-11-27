@@ -22,6 +22,6 @@ internal class FakeAppLockSettingsComponent(private val navigator: AppLockSettin
     override fun onPromptResult(result: DeviceAuthResult) =
         Unit
 
-    override fun onSetUpScreenLockClick() =
+    override fun onOpenClick() =
         Unit
 }

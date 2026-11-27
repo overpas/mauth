@@ -12,7 +12,7 @@ internal class LockSettingsTest {
             val sut = SecureLockSettings { FakeSecureStorage(mutableMapOf("enabled" to "true")) }
             val expected = Result.success(true)
 
-            val actual = sut.isEnabled()
+            val actual = sut.isOn()
 
             assertEquals(expected, actual)
         }
@@ -23,7 +23,7 @@ internal class LockSettingsTest {
             val sut = SecureLockSettings { FakeSecureStorage() }
             val expected = Result.success(false)
 
-            val actual = sut.isEnabled()
+            val actual = sut.isOn()
 
             assertEquals(expected, actual)
         }
@@ -35,7 +35,7 @@ internal class LockSettingsTest {
             val sut = SecureLockSettings { FakeSecureStorage(readFailure = failure) }
             val expected = Result.failure<Boolean>(failure)
 
-            val actual = sut.isEnabled()
+            val actual = sut.isOn()
 
             assertEquals(expected, actual)
         }
@@ -52,7 +52,7 @@ internal class LockSettingsTest {
             val expected = mapOf("other" to "kept", "enabled" to "true") to
                 listOf("by.overpas.mauth.lock")
 
-            sut.setEnabled(true)
+            sut.setOn(true)
             val actual = values.toMap() to serviceNames
 
             assertEquals(expected, actual)

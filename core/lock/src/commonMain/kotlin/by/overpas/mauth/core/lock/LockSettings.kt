@@ -2,7 +2,7 @@ package by.overpas.mauth.core.lock
 
 internal interface LockSettings {
 
-    suspend fun isEnabled(): Result<Boolean>
+    suspend fun isOn(): Result<Boolean>
 
-    suspend fun setEnabled(isEnabled: Boolean): Result<Unit>
+    suspend fun setOn(isOn: Boolean): Result<Unit>
 }

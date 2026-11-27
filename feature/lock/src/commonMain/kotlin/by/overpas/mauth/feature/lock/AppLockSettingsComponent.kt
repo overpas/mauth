@@ -33,7 +33,7 @@ interface AppLockSettingsComponent {
 
     fun onPromptResult(result: DeviceAuthResult)
 
-    fun onSetUpScreenLockClick()
+    fun onOpenClick()
 
     fun interface Factory {
 
@@ -75,7 +75,7 @@ internal class DefaultAppLockSettingsComponent(
 
     private fun AppLockSettingsStore.State.toState(): AppLockSettingsState =
         AppLockSettingsState(
-            isEnabled = isEnabled,
+            isOn = isOn,
             hasScreenLock = hasScreenLock,
             isPromptRequested = isPromptRequested,
         )
@@ -98,8 +98,8 @@ internal class DefaultAppLockSettingsComponent(
         store.accept(AppLockSettingsStore.Intent.OnPromptResult(result))
     }
 
-    override fun onSetUpScreenLockClick() {
-        store.accept(AppLockSettingsStore.Intent.OnSetUpScreenLockClick)
+    override fun onOpenClick() {
+        store.accept(AppLockSettingsStore.Intent.OnOpenSettingsClick)
     }
 
     @AssistedFactory

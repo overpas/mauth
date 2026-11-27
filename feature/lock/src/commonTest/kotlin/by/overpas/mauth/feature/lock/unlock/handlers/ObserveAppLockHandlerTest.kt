@@ -12,7 +12,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-class ObserveHandlerTest {
+class ObserveAppLockHandlerTest {
 
     private val testDispatcher = StandardTestDispatcher()
     private val scope = TestSafeCoroutineExecutorScope<State, Message, Action, Nothing>(
@@ -23,11 +23,11 @@ class ObserveHandlerTest {
     @Test
     fun `a locked app stops the checking and refreshes the screen`() =
         runTest(testDispatcher) {
-            val sut = ObserveHandler(FakeAppLock(AppLockState.Locked))
+            val sut = ObserveAppLockHandler(FakeAppLock(AppLockState.Locked))
             val expected = listOf(Message.CheckingChanged(isChecking = false)) to
-                listOf(Action.Refresh)
+                listOf(Action.CheckScreenLock)
 
-            with(scope) { sut.runWith(Action.Observe) }
+            with(scope) { sut.runWith(Action.ObserveAppLock) }
             testScheduler.advanceUntilIdle()
             val actual = scope.dispatchedMessages to scope.forwardedActions
 
@@ -37,11 +37,11 @@ class ObserveHandlerTest {
     @Test
     fun `a checking app keeps the screen checking and refreshes nothing`() =
         runTest(testDispatcher) {
-            val sut = ObserveHandler(FakeAppLock(AppLockState.Checking))
+            val sut = ObserveAppLockHandler(FakeAppLock(AppLockState.Checking))
             val expected = listOf(Message.CheckingChanged(isChecking = true)) to
                 emptyList<Action>()
 
-            with(scope) { sut.runWith(Action.Observe) }
+            with(scope) { sut.runWith(Action.ObserveAppLock) }
             testScheduler.advanceUntilIdle()
             val actual = scope.dispatchedMessages to scope.forwardedActions
 

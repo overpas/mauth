@@ -25,10 +25,10 @@ class OnResumeHandlerTest {
     fun `the stored flag and the screen lock are loaded`() =
         runTest(testDispatcher) {
             val sut = OnResumeHandler(
-                appLock = FakeAppLock(isEnabled = true),
+                appLock = FakeAppLock(isOn = true),
                 screenLock = FakeScreenLock(isScreenLockSet = true),
             )
-            val expected = listOf(Message.StatusLoaded(isEnabled = true, hasScreenLock = true))
+            val expected = listOf(Message.StatusLoaded(isOn = true, hasScreenLock = true))
 
             with(scope) { sut.runWith(Intent.OnResume) }
             testScheduler.advanceUntilIdle()
@@ -41,10 +41,10 @@ class OnResumeHandlerTest {
     fun `a device with no screen lock is loaded as such`() =
         runTest(testDispatcher) {
             val sut = OnResumeHandler(
-                appLock = FakeAppLock(isEnabled = false),
+                appLock = FakeAppLock(isOn = false),
                 screenLock = FakeScreenLock(isScreenLockSet = false),
             )
-            val expected = listOf(Message.StatusLoaded(isEnabled = false, hasScreenLock = false))
+            val expected = listOf(Message.StatusLoaded(isOn = false, hasScreenLock = false))
 
             with(scope) { sut.runWith(Intent.OnResume) }
             testScheduler.advanceUntilIdle()
@@ -56,19 +56,19 @@ class OnResumeHandlerTest {
     @Test
     fun `a read that ends after a change of the flag keeps the changed flag`() =
         runTest(testDispatcher) {
-            val stateFlow = MutableStateFlow(State(isEnabled = false))
+            val stateFlow = MutableStateFlow(State(isOn = false))
             val changingScope = TestSafeCoroutineExecutorScope<State, Message, Nothing, Label>(
                 stateFlow = stateFlow,
                 context = testDispatcher,
             )
             val sut = OnResumeHandler(
-                appLock = FakeAppLock(isEnabled = false),
+                appLock = FakeAppLock(isOn = false),
                 screenLock = FakeScreenLock(isScreenLockSet = true),
             )
-            val expected = listOf(Message.StatusLoaded(isEnabled = true, hasScreenLock = true))
+            val expected = listOf(Message.StatusLoaded(isOn = true, hasScreenLock = true))
 
             with(changingScope) { sut.runWith(Intent.OnResume) }
-            stateFlow.value = State(isEnabled = true)
+            stateFlow.value = State(isOn = true)
             testScheduler.advanceUntilIdle()
             val actual = changingScope.dispatchedMessages
 

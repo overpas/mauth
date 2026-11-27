@@ -1,8 +1,8 @@
 import XCTest
 
-final class AppLockE2eTest: XCTestCase {
+final class AppLockScreenOpensE2eTest: XCTestCase {
 
-    func testAppLockScreenOpensWithSwitchOff() {
+    func testAppLockScreenOpens() {
         XCUIApplication().launch()
 
         step("Click More button") {

@@ -1,6 +1,7 @@
 package by.overpas.mauth.core.lock
 
 import by.overpas.mauth.core.arch.di.MainDispatcher
+import by.overpas.mauth.core.lock.screen.ScreenLock
 import com.arkivanov.essenty.lifecycle.Lifecycle
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
@@ -28,7 +29,7 @@ internal class DefaultAppLock(
         if (screenLock.isSupported) AppLockState.Checking else AppLockState.Unlocked,
     )
 
-    private var isOn = true
+    private var isOnSinceStart = true
 
     private var stoppedAt: Instant? = null
 
@@ -38,8 +39,8 @@ internal class DefaultAppLock(
     override suspend fun runWith(lifecycle: Lifecycle) {
         val isOnAtStart = isOn()
         withContext(mainDispatcher) {
-            isOn = isOnAtStart
-            mutableState.value = if (isOn) AppLockState.Locked else AppLockState.Unlocked
+            isOnSinceStart = isOnAtStart
+            mutableState.value = if (isOnSinceStart) AppLockState.Locked else AppLockState.Unlocked
             val callbacks = object : Lifecycle.Callbacks {
 
                 override fun onStop() {
@@ -50,7 +51,7 @@ internal class DefaultAppLock(
                     val stopped = stoppedAt ?: return
                     stoppedAt = null
                     val now = currentTime()
-                    if (isOn && (now < stopped || now - stopped >= RELOCK_AFTER)) {
+                    if (isOnSinceStart && (now < stopped || now - stopped >= RELOCK_AFTER)) {
                         mutableState.value = AppLockState.Locked
                     }
                 }
@@ -67,10 +68,10 @@ internal class DefaultAppLock(
     }
 
     override suspend fun isOn(): Boolean =
-        screenLock.isSupported && lockSettings.isEnabled().getOrDefault(true)
+        screenLock.isSupported && lockSettings.isOn().getOrDefault(true)
 
     override suspend fun setOn(isOn: Boolean): Result<Unit> =
-        lockSettings.setEnabled(isOn).onSuccess {
-            withContext(mainDispatcher) { this@DefaultAppLock.isOn = isOn }
+        lockSettings.setOn(isOn).onSuccess {
+            withContext(mainDispatcher) { isOnSinceStart = isOn }
         }
 }

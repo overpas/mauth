@@ -39,20 +39,20 @@ internal fun AppLockSettingsCard(
         when (row) {
             CardRow.Switch -> FlatbirdSwitchRow(
                 title = stringResource(Res.string.lock_settings_switch_label),
-                isChecked = state.isEnabled,
+                isChecked = state.isOn,
                 onCheckedChange = { actions.onSwitchClick() },
                 switchTag = LockTags.SETTINGS_SWITCH,
                 isEnabled = state.hasScreenLock,
             )
 
-            CardRow.Notice -> CardNotice(onSetUpScreenLockClick = actions.onSetUpScreenLockClick)
+            CardRow.Notice -> CardNotice(onOpenSettingsClick = actions.onOpenSettingsClick)
         }
     }
 }
 
 @Composable
 private fun CardNotice(
-    onSetUpScreenLockClick: () -> Unit,
+    onOpenSettingsClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -65,7 +65,7 @@ private fun CardNotice(
         )
         TextAction(
             text = stringResource(Res.string.lock_open_settings_button),
-            onClick = onSetUpScreenLockClick,
+            onClick = onOpenSettingsClick,
             modifier = Modifier.testTag(LockTags.SETTINGS_OPEN_SETTINGS_BUTTON),
         )
     }

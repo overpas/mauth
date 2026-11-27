@@ -20,7 +20,7 @@ class OnStartHandlerTest {
             stateFlow = MutableStateFlow(State(isChecking = false)),
             context = StandardTestDispatcher(),
         )
-        val expected = listOf(Action.Refresh)
+        val expected = listOf(Action.CheckScreenLock)
 
         with(scope) { sut.runWith(Intent.OnStart) }
         val actual = scope.forwardedActions

@@ -1,6 +1,6 @@
 package by.overpas.mauth.feature.accounts
 
-import by.overpas.mauth.core.lock.ScreenLock
+import by.overpas.mauth.core.lock.screen.ScreenLock
 
 class FakeScreenLock(override val isSupported: Boolean = false) : ScreenLock {
 

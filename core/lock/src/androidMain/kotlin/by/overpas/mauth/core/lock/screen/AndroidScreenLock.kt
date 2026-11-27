@@ -1,4 +1,4 @@
-package by.overpas.mauth.core.lock
+package by.overpas.mauth.core.lock.screen
 
 import android.content.Context
 import android.content.Intent

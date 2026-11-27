@@ -11,17 +11,17 @@ import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.launch
 
 @Inject
-internal class ObserveHandler(private val appLock: AppLock) :
-    ActionHandler<State, Message, Action, Nothing, Action.Observe> {
+internal class ObserveAppLockHandler(private val appLock: AppLock) :
+    ActionHandler<State, Message, Action, Nothing, Action.ObserveAppLock> {
 
     override fun SafeCoroutineExecutorScope<State, Message, Action, Nothing>.handle(
-        event: Action.Observe,
+        event: Action.ObserveAppLock,
     ) {
         launch {
             appLock.state.collect { lockState ->
                 safeDispatch(Message.CheckingChanged(lockState == AppLockState.Checking))
                 if (lockState == AppLockState.Locked) {
-                    safeForward(Action.Refresh)
+                    safeForward(Action.CheckScreenLock)
                 }
             }
         }

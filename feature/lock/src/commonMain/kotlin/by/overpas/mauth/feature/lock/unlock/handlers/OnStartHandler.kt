@@ -15,7 +15,7 @@ internal class OnStartHandler : IntentHandler<State, Message, Action, Nothing, I
         event: Intent.OnStart,
     ) {
         if (!state.isChecking) {
-            forward(Action.Refresh)
+            forward(Action.CheckScreenLock)
         }
     }
 }

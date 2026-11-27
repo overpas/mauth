@@ -10,11 +10,11 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-class RefreshHandlerTest {
+class CheckScreenLockHandlerTest {
 
     @Test
     fun `a screen lock requests the prompt`() {
-        val sut = RefreshHandler(FakeScreenLock(isScreenLockSet = true))
+        val sut = CheckScreenLockHandler(FakeScreenLock(isScreenLockSet = true))
         val scope = TestSafeCoroutineExecutorScope<State, Message, Action, Nothing>(
             stateFlow = MutableStateFlow(State(isChecking = false)),
             context = StandardTestDispatcher(),
@@ -24,7 +24,7 @@ class RefreshHandlerTest {
             Message.PromptRequested,
         )
 
-        with(scope) { sut.runWith(Action.Refresh) }
+        with(scope) { sut.runWith(Action.CheckScreenLock) }
         val actual = scope.dispatchedMessages
 
         assertEquals(expected, actual)
@@ -32,14 +32,14 @@ class RefreshHandlerTest {
 
     @Test
     fun `no screen lock requests no prompt`() {
-        val sut = RefreshHandler(FakeScreenLock(isScreenLockSet = false))
+        val sut = CheckScreenLockHandler(FakeScreenLock(isScreenLockSet = false))
         val scope = TestSafeCoroutineExecutorScope<State, Message, Action, Nothing>(
             stateFlow = MutableStateFlow(State(isChecking = false)),
             context = StandardTestDispatcher(),
         )
         val expected = listOf(Message.ScreenLockChanged(hasScreenLock = false))
 
-        with(scope) { sut.runWith(Action.Refresh) }
+        with(scope) { sut.runWith(Action.CheckScreenLock) }
         val actual = scope.dispatchedMessages
 
         assertEquals(expected, actual)
@@ -47,14 +47,14 @@ class RefreshHandlerTest {
 
     @Test
     fun `a prompt that shows is not requested again`() {
-        val sut = RefreshHandler(FakeScreenLock(isScreenLockSet = true))
+        val sut = CheckScreenLockHandler(FakeScreenLock(isScreenLockSet = true))
         val scope = TestSafeCoroutineExecutorScope<State, Message, Action, Nothing>(
             stateFlow = MutableStateFlow(State(isChecking = false, isPromptRequested = true)),
             context = StandardTestDispatcher(),
         )
         val expected = listOf(Message.ScreenLockChanged(hasScreenLock = true))
 
-        with(scope) { sut.runWith(Action.Refresh) }
+        with(scope) { sut.runWith(Action.CheckScreenLock) }
         val actual = scope.dispatchedMessages
 
         assertEquals(expected, actual)

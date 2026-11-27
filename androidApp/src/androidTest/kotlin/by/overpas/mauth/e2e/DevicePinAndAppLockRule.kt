@@ -6,17 +6,17 @@ import by.overpas.mauth.App
 import kotlinx.coroutines.test.runTest
 import org.junit.rules.ExternalResource
 
-class DevicePinRule(private val pin: String) : ExternalResource() {
+class DevicePinAndAppLockRule(private val pin: String) : ExternalResource() {
 
     override fun before() {
         runShellCommand("locksettings set-pin $pin")
     }
 
     override fun after() {
-        val appLock = App.appEntryPoint.appLock
-        runTest { appLock.setOn(false) }
-        appLock.unlock()
+        val failures = mutableListOf<Throwable>()
+        runTest { App.appEntryPoint.appLock.setOn(false).onFailure(failures::add) }
         runShellCommand("locksettings clear --old $pin")
+        failures.forEach { failure -> throw failure }
     }
 
     private fun runShellCommand(command: String) {

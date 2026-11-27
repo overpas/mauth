@@ -2,7 +2,7 @@ package by.overpas.mauth.feature.lock.unlock.handlers
 
 import by.overpas.mauth.core.arch.mvi.IntentHandler
 import by.overpas.mauth.core.arch.mvi.SafeCoroutineExecutorScope
-import by.overpas.mauth.core.lock.ScreenLock
+import by.overpas.mauth.core.lock.screen.ScreenLock
 import by.overpas.mauth.feature.lock.unlock.LockScreenStore.Action
 import by.overpas.mauth.feature.lock.unlock.LockScreenStore.Intent
 import by.overpas.mauth.feature.lock.unlock.LockScreenStore.Message

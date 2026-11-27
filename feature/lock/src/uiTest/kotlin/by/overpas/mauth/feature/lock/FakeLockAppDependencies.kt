@@ -1,7 +1,7 @@
 package by.overpas.mauth.feature.lock
 
 import by.overpas.mauth.core.lock.AppLock
-import by.overpas.mauth.core.lock.ScreenLock
+import by.overpas.mauth.core.lock.screen.ScreenLock
 import by.overpas.mauth.feature.lock.di.LockAppDependencies
 import com.arkivanov.mvikotlin.core.store.StoreFactory
 import com.arkivanov.mvikotlin.main.store.DefaultStoreFactory

@@ -19,7 +19,7 @@ private const val PIN = "1111"
 class AppLockE2eTest {
 
     @get:Rule
-    val devicePinRule = DevicePinRule(PIN)
+    val devicePinAndAppLockRule = DevicePinAndAppLockRule(PIN)
 
     @Test
     fun lockAsksForTheDeviceScreenLockUntilTheUserTurnsItOff() =

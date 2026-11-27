@@ -11,9 +11,9 @@ internal class SecureLockSettings(secureStorageFactory: SecureStorageFactory) : 
 
     private val secureStorage = secureStorageFactory.create(SERVICE_NAME)
 
-    override suspend fun isEnabled(): Result<Boolean> =
+    override suspend fun isOn(): Result<Boolean> =
         secureStorage.read(ENABLED_KEY).map { value -> value.toBoolean() }
 
-    override suspend fun setEnabled(isEnabled: Boolean): Result<Unit> =
-        secureStorage.write(key = ENABLED_KEY, value = isEnabled.toString())
+    override suspend fun setOn(isOn: Boolean): Result<Unit> =
+        secureStorage.write(key = ENABLED_KEY, value = isOn.toString())
 }

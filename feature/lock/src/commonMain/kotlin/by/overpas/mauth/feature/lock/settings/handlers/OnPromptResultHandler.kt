@@ -20,10 +20,10 @@ internal class OnPromptResultHandler(private val appLock: AppLock) :
     ) {
         dispatch(Message.PromptAnswered)
         if (event.result == DeviceAuthResult.Confirmed) {
-            val isEnabled = !state.isEnabled
+            val isOn = !state.isOn
             launch {
-                appLock.setOn(isEnabled).onSuccess {
-                    safeDispatch(Message.EnabledChanged(isEnabled))
+                appLock.setOn(isOn).onSuccess {
+                    safeDispatch(Message.IsOnChanged(isOn))
                 }
             }
         }

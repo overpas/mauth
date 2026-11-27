@@ -3,7 +3,7 @@ package by.overpas.mauth.feature.sync.di
 import by.overpas.mauth.core.arch.di.ComputationDispatcher
 import by.overpas.mauth.core.arch.di.MainDispatcher
 import by.overpas.mauth.core.google.signin.GoogleSignIn
-import by.overpas.mauth.core.lock.AppLockStatus
+import by.overpas.mauth.core.lock.AppLockSwitch
 import by.overpas.mauth.core.sync.activation.SyncSwitch
 import by.overpas.mauth.core.sync.backup.DriveBackupEraser
 import by.overpas.mauth.core.sync.overview.SyncOverviewReader
@@ -23,7 +23,7 @@ interface GoogleDriveSyncAppDependencies {
 
     val googleSignIn: GoogleSignIn
 
-    val appLockStatus: AppLockStatus
+    val appLockSwitch: AppLockSwitch
 
     val syncSwitch: SyncSwitch
 

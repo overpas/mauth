@@ -12,11 +12,11 @@ internal object AppLockSettingsStore {
     internal val reducer: State.(Message) -> State = { message ->
         when (message) {
             is Message.StatusLoaded -> copy(
-                isEnabled = message.isEnabled,
+                isOn = message.isOn,
                 hasScreenLock = message.hasScreenLock,
             )
 
-            is Message.EnabledChanged -> copy(isEnabled = message.isEnabled)
+            is Message.IsOnChanged -> copy(isOn = message.isOn)
 
             Message.PromptRequested -> copy(isPromptRequested = true)
 
@@ -32,7 +32,7 @@ internal object AppLockSettingsStore {
 
         data class OnPromptResult(val result: DeviceAuthResult) : Intent
 
-        data object OnSetUpScreenLockClick : Intent
+        data object OnOpenSettingsClick : Intent
 
         data object OnBackClick : Intent
     }
@@ -40,11 +40,11 @@ internal object AppLockSettingsStore {
     internal sealed interface Message {
 
         data class StatusLoaded(
-            val isEnabled: Boolean,
+            val isOn: Boolean,
             val hasScreenLock: Boolean,
         ) : Message
 
-        data class EnabledChanged(val isEnabled: Boolean) : Message
+        data class IsOnChanged(val isOn: Boolean) : Message
 
         data object PromptRequested : Message
 
@@ -57,7 +57,7 @@ internal object AppLockSettingsStore {
     }
 
     internal data class State(
-        val isEnabled: Boolean = false,
+        val isOn: Boolean = false,
         val hasScreenLock: Boolean = true,
         val isPromptRequested: Boolean = false,
     )
