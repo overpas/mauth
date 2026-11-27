@@ -11,12 +11,14 @@ fun FlatbirdSwitch(
     isChecked: Boolean,
     onCheckedChange: ((Boolean) -> Unit)?,
     modifier: Modifier = Modifier,
+    isEnabled: Boolean = true,
 ) {
     val colors = FlatbirdTheme.colors
     Switch(
         checked = isChecked,
         onCheckedChange = onCheckedChange,
         modifier = modifier,
+        enabled = isEnabled,
         colors = SwitchDefaults.colors(
             checkedThumbColor = colors.inkInverse,
             checkedTrackColor = colors.ink,

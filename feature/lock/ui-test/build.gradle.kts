@@ -11,6 +11,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(projects.core.design)
+            implementation(projects.core.lock)
             implementation(projects.core.uiTest)
             implementation(projects.feature.lock)
             implementation(projects.feature.lock.tags)

@@ -22,8 +22,9 @@ fun ConfirmationUi(
     val state by component.state.collectAsStateWithLifecycle()
     val title = stringResource(Res.string.lock_prompt_confirm_title)
     val showPrompt = rememberPrompt(component::onResult)
-    LaunchedEffect(state.isPromptRequested) {
-        if (state.isPromptRequested) {
+    val isPromptRequested = state.isPromptRequested
+    LaunchedEffect(isPromptRequested) {
+        if (isPromptRequested) {
             showPrompt(title)
         }
     }
