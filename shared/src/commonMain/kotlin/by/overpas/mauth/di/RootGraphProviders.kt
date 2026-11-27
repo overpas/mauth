@@ -7,6 +7,7 @@ import by.overpas.mauth.RootLockNavigator
 import by.overpas.mauth.RootLockSlotNavigator
 import by.overpas.mauth.RootNavigator
 import by.overpas.mauth.RootStackNavigator
+import by.overpas.mauth.core.arch.di.MainDispatcher
 import by.overpas.mauth.core.lock.AppLock
 import by.overpas.mauth.feature.accounts.di.AccountsRootDependencies
 import by.overpas.mauth.feature.add.importing.di.ImportRootDependencies
@@ -20,6 +21,7 @@ import com.arkivanov.decompose.router.slot.SlotNavigation
 import com.arkivanov.decompose.router.stack.StackNavigation
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
+import kotlinx.coroutines.CoroutineDispatcher
 
 internal interface RootGraphProviders :
     AccountsRootDependencies,
@@ -51,6 +53,7 @@ internal interface RootGraphProviders :
         appLock: AppLock,
         lockChildBuilder: LockChildBuilder,
         slotNavigation: SlotNavigation<LockConfig>,
+        @MainDispatcher mainDispatcher: CoroutineDispatcher,
     ): RootLockNavigator =
         RootLockSlotNavigator(
             componentContext = componentContext,
@@ -58,5 +61,6 @@ internal interface RootGraphProviders :
             appLock = appLock,
             lockChildBuilder = lockChildBuilder,
             slotNavigation = slotNavigation,
+            mainDispatcher = mainDispatcher,
         )
 }

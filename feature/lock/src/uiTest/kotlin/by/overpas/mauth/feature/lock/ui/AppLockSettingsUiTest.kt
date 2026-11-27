@@ -14,7 +14,6 @@ import by.overpas.mauth.feature.lock.FakeAppLock
 import by.overpas.mauth.feature.lock.FakeDeviceAuthPrompt
 import by.overpas.mauth.feature.lock.FakeLockAppDependencies
 import by.overpas.mauth.feature.lock.FakeLockRootDependencies
-import by.overpas.mauth.feature.lock.FakeLockSettings
 import by.overpas.mauth.feature.lock.FakeScreenLock
 import by.overpas.mauth.feature.lock.di.LockGraph
 import by.overpas.mauth.feature.lock.ui.AppLockSettingsPage.setContent
@@ -109,9 +108,7 @@ class AppLockSettingsUiTest : ComposeUiTestBase() {
             val prompt = FakeDeviceAuthPrompt()
             val component = createGraphFactory<LockGraph.Factory>()
                 .create(
-                    FakeLockAppDependencies(
-                        lockSettings = FakeLockSettings(Result.success(true)),
-                    ),
+                    FakeLockAppDependencies(appLock = FakeAppLock(isEnabled = true)),
                     FakeLockRootDependencies(),
                 )
                 .settingsComponentFactory
@@ -150,10 +147,9 @@ class AppLockSettingsUiTest : ComposeUiTestBase() {
         runUltronUiTest {
             val prompt = FakeDeviceAuthPrompt(DeviceAuthResult.Confirmed)
             val appLock = FakeAppLock()
-            val lockSettings = FakeLockSettings()
             val component = createGraphFactory<LockGraph.Factory>()
                 .create(
-                    FakeLockAppDependencies(appLock = appLock, lockSettings = lockSettings),
+                    FakeLockAppDependencies(appLock = appLock),
                     FakeLockRootDependencies(),
                 )
                 .settingsComponentFactory
@@ -161,11 +157,11 @@ class AppLockSettingsUiTest : ComposeUiTestBase() {
 
             with(AppLockSettingsPage) {
                 setContent(component) { onResult -> prompt.remember(onResult) }
-                val expected = Result.success(true) to listOf(true)
+                val expected = true to listOf(true)
 
                 clickSwitch()
                 assertSwitchIsOn()
-                val actual = lockSettings.enabled to appLock.enabledChanges.toList()
+                val actual = appLock.isEnabled to appLock.enabledChanges.toList()
 
                 assertEquals(expected, actual)
             }
@@ -175,10 +171,10 @@ class AppLockSettingsUiTest : ComposeUiTestBase() {
     fun cancelledPromptKeepsTheSwitchOff() =
         runUltronUiTest {
             val prompt = FakeDeviceAuthPrompt(DeviceAuthResult.Cancelled)
-            val lockSettings = FakeLockSettings()
+            val appLock = FakeAppLock()
             val component = createGraphFactory<LockGraph.Factory>()
                 .create(
-                    FakeLockAppDependencies(lockSettings = lockSettings),
+                    FakeLockAppDependencies(appLock = appLock),
                     FakeLockRootDependencies(),
                 )
                 .settingsComponentFactory
@@ -190,7 +186,7 @@ class AppLockSettingsUiTest : ComposeUiTestBase() {
 
                 clickSwitch()
                 assertSwitchIsOff()
-                val actual = lockSettings.writeCount
+                val actual = appLock.enabledChanges.size
 
                 assertEquals(expected, actual)
             }
@@ -200,10 +196,10 @@ class AppLockSettingsUiTest : ComposeUiTestBase() {
     fun failedPromptKeepsTheSwitchOff() =
         runUltronUiTest {
             val prompt = FakeDeviceAuthPrompt(DeviceAuthResult.Failed)
-            val lockSettings = FakeLockSettings()
+            val appLock = FakeAppLock()
             val component = createGraphFactory<LockGraph.Factory>()
                 .create(
-                    FakeLockAppDependencies(lockSettings = lockSettings),
+                    FakeLockAppDependencies(appLock = appLock),
                     FakeLockRootDependencies(),
                 )
                 .settingsComponentFactory
@@ -215,7 +211,7 @@ class AppLockSettingsUiTest : ComposeUiTestBase() {
 
                 clickSwitch()
                 assertSwitchIsOff()
-                val actual = lockSettings.writeCount
+                val actual = appLock.enabledChanges.size
 
                 assertEquals(expected, actual)
             }
@@ -225,11 +221,10 @@ class AppLockSettingsUiTest : ComposeUiTestBase() {
     fun confirmedPromptTurnsTheLockOff() =
         runUltronUiTest {
             val prompt = FakeDeviceAuthPrompt(DeviceAuthResult.Confirmed)
-            val appLock = FakeAppLock()
-            val lockSettings = FakeLockSettings(Result.success(true))
+            val appLock = FakeAppLock(isEnabled = true)
             val component = createGraphFactory<LockGraph.Factory>()
                 .create(
-                    FakeLockAppDependencies(appLock = appLock, lockSettings = lockSettings),
+                    FakeLockAppDependencies(appLock = appLock),
                     FakeLockRootDependencies(),
                 )
                 .settingsComponentFactory
@@ -237,11 +232,11 @@ class AppLockSettingsUiTest : ComposeUiTestBase() {
 
             with(AppLockSettingsPage) {
                 setContent(component) { onResult -> prompt.remember(onResult) }
-                val expected = Result.success(false) to listOf(false)
+                val expected = false to listOf(false)
 
                 clickSwitch()
                 assertSwitchIsOff()
-                val actual = lockSettings.enabled to appLock.enabledChanges.toList()
+                val actual = appLock.isEnabled to appLock.enabledChanges.toList()
 
                 assertEquals(expected, actual)
             }

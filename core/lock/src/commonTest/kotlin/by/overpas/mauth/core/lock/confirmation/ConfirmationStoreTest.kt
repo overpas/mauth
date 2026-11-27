@@ -12,7 +12,7 @@ class ConfirmationStoreTest {
     @Test
     fun `prompt is requested with the key`() {
         val state = State()
-        val expected = State(requestKey = "export", isPromptRequested = true)
+        val expected = State(requestKey = "export")
 
         val actual = sut(state, Message.PromptRequested("export"))
 
@@ -21,7 +21,7 @@ class ConfirmationStoreTest {
 
     @Test
     fun `request is cleared`() {
-        val state = State(requestKey = "export", isPromptRequested = true)
+        val state = State(requestKey = "export")
         val expected = State()
 
         val actual = sut(state, Message.RequestCleared)

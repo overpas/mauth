@@ -2,8 +2,7 @@ package by.overpas.mauth.feature.lock.unlock.handlers
 
 import by.overpas.mauth.core.arch.mvi.IntentHandler
 import by.overpas.mauth.core.arch.mvi.SafeCoroutineExecutorScope
-import by.overpas.mauth.core.lock.AppLock
-import by.overpas.mauth.core.lock.DeviceAuthResult
+import by.overpas.mauth.core.lock.ScreenLock
 import by.overpas.mauth.feature.lock.unlock.LockScreenStore.Action
 import by.overpas.mauth.feature.lock.unlock.LockScreenStore.Intent
 import by.overpas.mauth.feature.lock.unlock.LockScreenStore.Message
@@ -11,15 +10,12 @@ import by.overpas.mauth.feature.lock.unlock.LockScreenStore.State
 import dev.zacsweers.metro.Inject
 
 @Inject
-internal class OnUnlockPromptResultHandler(private val appLock: AppLock) :
-    IntentHandler<State, Message, Action, Nothing, Intent.OnPromptResult> {
+internal class OnOpenSettingsClickHandler(private val screenLock: ScreenLock) :
+    IntentHandler<State, Message, Action, Nothing, Intent.OnOpenSettingsClick> {
 
     override fun SafeCoroutineExecutorScope<State, Message, Action, Nothing>.handle(
-        event: Intent.OnPromptResult,
+        event: Intent.OnOpenSettingsClick,
     ) {
-        dispatch(Message.PromptAnswered)
-        if (event.result == DeviceAuthResult.Confirmed) {
-            appLock.unlock()
-        }
+        screenLock.openSettings()
     }
 }

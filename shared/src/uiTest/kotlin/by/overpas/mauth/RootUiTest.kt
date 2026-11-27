@@ -113,4 +113,30 @@ class RootUiTest : ComposeUiTestBase() {
                 LockScreenPage.assertIsDisplayed()
             }
         }
+
+    @Test
+    fun testSameScreenReturnsAfterTheLockAndTheUnlock() =
+        runUltronUiTest {
+            val appLock = FakeAppLock(AppLockState.Unlocked)
+            val graph = createGraphFactory<RootGraph.Factory>()
+                .create(
+                    componentContext = DefaultComponentContext(
+                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                    ),
+                    rootDependencies = FakeRootDependencies(appLock = appLock),
+                )
+            val rootComponent = graph.rootComponent
+            graph.navigator.navigateToScan()
+
+            with(RootPage) {
+                setContent(rootComponent)
+                ScanPage.assertRootContainerIsDisplayed()
+
+                appLock.lock()
+                LockScreenPage.assertIsDisplayed()
+                appLock.unlock()
+
+                ScanPage.assertRootContainerIsDisplayed()
+            }
+        }
 }

@@ -22,6 +22,7 @@ kotlin {
             implementation(libs.androidx.lifecycle.runtime.compose)
             implementation(libs.compose.components.resources)
             implementation(libs.compose.runtime)
+            implementation(libs.compose.runtime.saveable)
             implementation(libs.decompose)
             implementation(libs.essenty.lifecycle)
             implementation(libs.kotlinx.coroutines.core)

@@ -16,6 +16,6 @@ internal class OnExportClickHandler :
         event: Intent.OnExportClick,
     ) {
         dispatch(Message.MenuClosed)
-        publish(Label.NavigateToExport)
+        publish(Label.RequestExportConfirmation)
     }
 }

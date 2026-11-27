@@ -13,14 +13,14 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-class OnUnlockPromptResultHandlerTest {
+class OnPromptResultHandlerTest {
 
     private val appLock = FakeAppLock(AppLockState.Locked)
     private val scope = TestSafeCoroutineExecutorScope<State, Message, Action, Nothing>(
         stateFlow = MutableStateFlow(State(isChecking = false, isPromptRequested = true)),
         context = StandardTestDispatcher(),
     )
-    private val sut = OnUnlockPromptResultHandler(appLock)
+    private val sut = OnPromptResultHandler(appLock)
 
     @Test
     fun `a confirmed prompt unlocks the app`() {

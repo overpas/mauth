@@ -48,7 +48,7 @@ internal class FakeDefaultRootChildFactory(
                 confirmationComponent = FakeConfirmationComponent(),
             )
 
-            is Config.AppLock -> RootComponent.Child.AppLock(
+            is Config.AppLockSettings -> RootComponent.Child.AppLockSettings(
                 component = FakeAppLockSettingsComponent(
                     navigator = rootGraphProviders.appLockSettingsNavigator,
                 ),

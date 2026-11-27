@@ -8,21 +8,21 @@ import by.overpas.mauth.feature.lock.DefaultLockScreenComponent
 import by.overpas.mauth.feature.lock.LockScreenComponent
 import by.overpas.mauth.feature.lock.settings.AppLockSettingsStore
 import by.overpas.mauth.feature.lock.settings.handlers.OnBackClickHandler
-import by.overpas.mauth.feature.lock.settings.handlers.OnOpenSettingsClickHandler
-import by.overpas.mauth.feature.lock.settings.handlers.OnPromptResultHandler
 import by.overpas.mauth.feature.lock.settings.handlers.OnResumeHandler
 import by.overpas.mauth.feature.lock.settings.handlers.OnSwitchClickHandler
 import by.overpas.mauth.feature.lock.unlock.LockScreenStore
 import by.overpas.mauth.feature.lock.unlock.handlers.ObserveHandler
 import by.overpas.mauth.feature.lock.unlock.handlers.OnStartHandler
 import by.overpas.mauth.feature.lock.unlock.handlers.OnUnlockClickHandler
-import by.overpas.mauth.feature.lock.unlock.handlers.OnUnlockOpenSettingsClickHandler
-import by.overpas.mauth.feature.lock.unlock.handlers.OnUnlockPromptResultHandler
 import by.overpas.mauth.feature.lock.unlock.handlers.RefreshHandler
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Binds
 import dev.zacsweers.metro.ClassKey
 import dev.zacsweers.metro.IntoMap
+import by.overpas.mauth.feature.lock.settings.handlers.OnOpenSettingsClickHandler as SettingsOnOpenSettingsClickHandler
+import by.overpas.mauth.feature.lock.settings.handlers.OnPromptResultHandler as SettingsOnPromptResultHandler
+import by.overpas.mauth.feature.lock.unlock.handlers.OnOpenSettingsClickHandler as UnlockOnOpenSettingsClickHandler
+import by.overpas.mauth.feature.lock.unlock.handlers.OnPromptResultHandler as UnlockOnPromptResultHandler
 
 private typealias SettingsIntentHandler = IntentHandler<
     AppLockSettingsStore.State,
@@ -70,12 +70,12 @@ internal interface LockBindings {
     @Binds
     @IntoMap
     @ClassKey(AppLockSettingsStore.Intent.OnPromptResult::class)
-    val OnPromptResultHandler.bind: SettingsIntentHandler
+    val SettingsOnPromptResultHandler.bind: SettingsIntentHandler
 
     @Binds
     @IntoMap
     @ClassKey(AppLockSettingsStore.Intent.OnOpenSettingsClick::class)
-    val OnOpenSettingsClickHandler.bind: SettingsIntentHandler
+    val SettingsOnOpenSettingsClickHandler.bind: SettingsIntentHandler
 
     @Binds
     @IntoMap
@@ -95,12 +95,12 @@ internal interface LockBindings {
     @Binds
     @IntoMap
     @ClassKey(LockScreenStore.Intent.OnPromptResult::class)
-    val OnUnlockPromptResultHandler.bind: UnlockIntentHandler
+    val UnlockOnPromptResultHandler.bind: UnlockIntentHandler
 
     @Binds
     @IntoMap
     @ClassKey(LockScreenStore.Intent.OnOpenSettingsClick::class)
-    val OnUnlockOpenSettingsClickHandler.bind: UnlockIntentHandler
+    val UnlockOnOpenSettingsClickHandler.bind: UnlockIntentHandler
 
     @Binds
     @IntoMap

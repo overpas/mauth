@@ -61,7 +61,7 @@ internal object SyncSettingsStore {
 
         data object OnTurnOnConfirmed : Intent
 
-        data object OnDeleteConfirmClick : Intent
+        data object OnDeleteConfirmed : Intent
 
         data object OnDismiss : Intent
 

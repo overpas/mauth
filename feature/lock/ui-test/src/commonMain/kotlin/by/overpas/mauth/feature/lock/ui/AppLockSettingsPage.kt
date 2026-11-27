@@ -1,6 +1,5 @@
 package by.overpas.mauth.feature.lock.ui
 
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -9,7 +8,7 @@ import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isNotEnabled
 import androidx.compose.ui.test.isOff
 import androidx.compose.ui.test.isOn
-import by.overpas.mauth.core.lock.DeviceAuthResult
+import by.overpas.mauth.core.lock.RememberDeviceAuthPrompt
 import by.overpas.mauth.feature.lock.AppLockSettingsComponent
 import by.overpas.mauth.feature.lock.ui.settings.AppLockSettingsUi
 import com.atiurin.ultron.extensions.assertContentDescriptionEquals
@@ -31,9 +30,7 @@ object AppLockSettingsPage {
     @OptIn(ExperimentalTestApi::class)
     fun ComposeUiTest.setContent(
         component: AppLockSettingsComponent,
-        rememberPrompt: @Composable (
-            onResult: (DeviceAuthResult) -> Unit,
-        ) -> (title: String) -> Unit,
+        rememberPrompt: RememberDeviceAuthPrompt,
     ) {
         setContent {
             AppLockSettingsUi(

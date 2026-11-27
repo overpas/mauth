@@ -9,9 +9,9 @@ import dev.zacsweers.metro.Provides
 
 @BindingContainer
 @ContributesTo(AppScope::class)
-object JvmAccessProviders {
+object JvmLockProviders {
 
     @Provides
-    internal fun screenLock(jvmScreenLock: JvmScreenLock): ScreenLock =
+    internal fun screen(jvmScreenLock: JvmScreenLock): ScreenLock =
         jvmScreenLock
 }

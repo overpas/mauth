@@ -11,11 +11,11 @@ import dev.zacsweers.metro.Includes
 import dev.zacsweers.metro.Provides
 
 @DependencyGraph(RootScope::class, bindingContainers = [RootProviders::class])
-internal interface TestRootAppLockNavigatorGraph :
+internal interface TestRootAppLockSettingsNavigatorGraph :
     RootEntryPoint,
     RootGraphProviders {
 
-    fun inject(test: RootAppLockNavigatorTest)
+    fun inject(test: RootAppLockSettingsNavigatorTest)
 
     @DependencyGraph.Factory
     interface Factory {
@@ -23,6 +23,6 @@ internal interface TestRootAppLockNavigatorGraph :
         fun create(
             @Provides componentContext: ComponentContext,
             @Includes rootDependencies: RootDependencies,
-        ): TestRootAppLockNavigatorGraph
+        ): TestRootAppLockSettingsNavigatorGraph
     }
 }

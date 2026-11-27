@@ -13,13 +13,13 @@ import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.launch
 
 @Inject
-internal class OnDeleteConfirmClickHandler(
+internal class OnDeleteConfirmedHandler(
     private val driveBackupEraser: DriveBackupEraser,
     private val syncOverviewReader: SyncOverviewReader,
-) : IntentHandler<State, Message, Action, Label, Intent.OnDeleteConfirmClick> {
+) : IntentHandler<State, Message, Action, Label, Intent.OnDeleteConfirmed> {
 
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
-        event: Intent.OnDeleteConfirmClick,
+        event: Intent.OnDeleteConfirmed,
     ) {
         launch {
             safeDispatch(Message.DeletingChanged(isDeleting = true))

@@ -12,6 +12,8 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
@@ -248,12 +250,76 @@ internal class DefaultAppLockTest {
             backgroundScope.launch { sut.runWith(lifecycle) }
             runCurrent()
             sut.unlock()
-            sut.onEnabledChanged(isEnabled = false)
+            sut.setEnabled(isEnabled = false)
             lifecycle.pause()
             lifecycle.stop()
             now.value = start + 1.seconds * 600
             lifecycle.start()
             val actual = sut.state.value
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `the lock is on when the flag cannot be read`() =
+        runTest {
+            val failure = IllegalStateException("failed")
+            val sut = DefaultAppLock(
+                lockSettings = FakeLockSettings(Result.failure(failure)),
+                screenLock = FakeScreenLock(),
+                currentTime = { start },
+                mainDispatcher = StandardTestDispatcher(testScheduler),
+            )
+
+            val isOn = sut.isOn()
+
+            assertTrue(isOn)
+        }
+
+    @Test
+    fun `the lock is off on a platform with no lock`() =
+        runTest {
+            val sut = DefaultAppLock(
+                lockSettings = FakeLockSettings(Result.success(true)),
+                screenLock = FakeScreenLock(isSupported = false),
+                currentTime = { start },
+                mainDispatcher = StandardTestDispatcher(testScheduler),
+            )
+
+            val isOn = sut.isOn()
+
+            assertFalse(isOn)
+        }
+
+    @Test
+    fun `a stored flag that is off turns the lock off`() =
+        runTest {
+            val sut = DefaultAppLock(
+                lockSettings = FakeLockSettings(Result.success(false)),
+                screenLock = FakeScreenLock(),
+                currentTime = { start },
+                mainDispatcher = StandardTestDispatcher(testScheduler),
+            )
+
+            val isOn = sut.isOn()
+
+            assertFalse(isOn)
+        }
+
+    @Test
+    fun `a flag that is set is stored`() =
+        runTest {
+            val lockSettings = FakeLockSettings(Result.success(false))
+            val sut = DefaultAppLock(
+                lockSettings = lockSettings,
+                screenLock = FakeScreenLock(),
+                currentTime = { start },
+                mainDispatcher = StandardTestDispatcher(testScheduler),
+            )
+            val expected = Result.success(true)
+
+            sut.setEnabled(isEnabled = true)
+            val actual = lockSettings.enabled
 
             assertEquals(expected, actual)
         }

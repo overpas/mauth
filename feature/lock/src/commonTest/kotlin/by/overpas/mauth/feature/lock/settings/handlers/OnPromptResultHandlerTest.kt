@@ -3,7 +3,6 @@ package by.overpas.mauth.feature.lock.settings.handlers
 import by.overpas.mauth.core.arch.mvi.TestSafeCoroutineExecutorScope
 import by.overpas.mauth.core.lock.DeviceAuthResult
 import by.overpas.mauth.feature.lock.FakeAppLock
-import by.overpas.mauth.feature.lock.FakeLockSettings
 import by.overpas.mauth.feature.lock.settings.AppLockSettingsStore.Intent
 import by.overpas.mauth.feature.lock.settings.AppLockSettingsStore.Label
 import by.overpas.mauth.feature.lock.settings.AppLockSettingsStore.Message
@@ -21,15 +20,14 @@ class OnPromptResultHandlerTest {
     @Test
     fun `a confirmed prompt turns the lock on when it is off`() =
         runTest(testDispatcher) {
-            val lockSettings = FakeLockSettings(Result.success(false))
-            val appLock = FakeAppLock()
-            val sut = OnPromptResultHandler(lockSettings, appLock)
+            val appLock = FakeAppLock(isEnabled = false)
+            val sut = OnPromptResultHandler(appLock)
             val scope = TestSafeCoroutineExecutorScope<State, Message, Nothing, Label>(
                 stateFlow = MutableStateFlow(State(isEnabled = false, isPromptRequested = true)),
                 context = testDispatcher,
             )
             val expected = Triple(
-                first = Result.success(true),
+                first = true,
                 second = listOf(true),
                 third = listOf(Message.PromptAnswered, Message.EnabledChanged(true)),
             )
@@ -37,7 +35,7 @@ class OnPromptResultHandlerTest {
             with(scope) { sut.runWith(Intent.OnPromptResult(DeviceAuthResult.Confirmed)) }
             testScheduler.advanceUntilIdle()
             val actual = Triple(
-                first = lockSettings.enabled,
+                first = appLock.isEnabled,
                 second = appLock.enabledChanges.toList(),
                 third = scope.dispatchedMessages,
             )
@@ -48,15 +46,14 @@ class OnPromptResultHandlerTest {
     @Test
     fun `a confirmed prompt turns the lock off when it is on`() =
         runTest(testDispatcher) {
-            val lockSettings = FakeLockSettings(Result.success(true))
-            val appLock = FakeAppLock()
-            val sut = OnPromptResultHandler(lockSettings, appLock)
+            val appLock = FakeAppLock(isEnabled = true)
+            val sut = OnPromptResultHandler(appLock)
             val scope = TestSafeCoroutineExecutorScope<State, Message, Nothing, Label>(
                 stateFlow = MutableStateFlow(State(isEnabled = true, isPromptRequested = true)),
                 context = testDispatcher,
             )
             val expected = Triple(
-                first = Result.success(false),
+                first = false,
                 second = listOf(false),
                 third = listOf(Message.PromptAnswered, Message.EnabledChanged(false)),
             )
@@ -64,7 +61,7 @@ class OnPromptResultHandlerTest {
             with(scope) { sut.runWith(Intent.OnPromptResult(DeviceAuthResult.Confirmed)) }
             testScheduler.advanceUntilIdle()
             val actual = Triple(
-                first = lockSettings.enabled,
+                first = appLock.isEnabled,
                 second = appLock.enabledChanges.toList(),
                 third = scope.dispatchedMessages,
             )
@@ -75,9 +72,8 @@ class OnPromptResultHandlerTest {
     @Test
     fun `a cancelled prompt changes nothing`() =
         runTest(testDispatcher) {
-            val lockSettings = FakeLockSettings(Result.success(false))
-            val appLock = FakeAppLock()
-            val sut = OnPromptResultHandler(lockSettings, appLock)
+            val appLock = FakeAppLock(isEnabled = false)
+            val sut = OnPromptResultHandler(appLock)
             val scope = TestSafeCoroutineExecutorScope<State, Message, Nothing, Label>(
                 stateFlow = MutableStateFlow(State(isEnabled = false, isPromptRequested = true)),
                 context = testDispatcher,
@@ -91,7 +87,7 @@ class OnPromptResultHandlerTest {
             with(scope) { sut.runWith(Intent.OnPromptResult(DeviceAuthResult.Cancelled)) }
             testScheduler.advanceUntilIdle()
             val actual = Triple(
-                first = lockSettings.writeCount,
+                first = appLock.enabledChanges.size,
                 second = appLock.enabledChanges.toList(),
                 third = scope.dispatchedMessages,
             )
@@ -102,9 +98,8 @@ class OnPromptResultHandlerTest {
     @Test
     fun `a failed prompt changes nothing`() =
         runTest(testDispatcher) {
-            val lockSettings = FakeLockSettings(Result.success(false))
-            val appLock = FakeAppLock()
-            val sut = OnPromptResultHandler(lockSettings, appLock)
+            val appLock = FakeAppLock(isEnabled = false)
+            val sut = OnPromptResultHandler(appLock)
             val scope = TestSafeCoroutineExecutorScope<State, Message, Nothing, Label>(
                 stateFlow = MutableStateFlow(State(isEnabled = false, isPromptRequested = true)),
                 context = testDispatcher,
@@ -118,7 +113,7 @@ class OnPromptResultHandlerTest {
             with(scope) { sut.runWith(Intent.OnPromptResult(DeviceAuthResult.Failed)) }
             testScheduler.advanceUntilIdle()
             val actual = Triple(
-                first = lockSettings.writeCount,
+                first = appLock.enabledChanges.size,
                 second = appLock.enabledChanges.toList(),
                 third = scope.dispatchedMessages,
             )
@@ -130,9 +125,8 @@ class OnPromptResultHandlerTest {
     fun `a flag that cannot be written keeps the lock as it was`() =
         runTest(testDispatcher) {
             val failure = IllegalStateException("failed")
-            val lockSettings = FakeLockSettings(Result.success(false), writeFailure = failure)
-            val appLock = FakeAppLock()
-            val sut = OnPromptResultHandler(lockSettings, appLock)
+            val appLock = FakeAppLock(isEnabled = false, writeFailure = failure)
+            val sut = OnPromptResultHandler(appLock)
             val scope = TestSafeCoroutineExecutorScope<State, Message, Nothing, Label>(
                 stateFlow = MutableStateFlow(State(isEnabled = false, isPromptRequested = true)),
                 context = testDispatcher,

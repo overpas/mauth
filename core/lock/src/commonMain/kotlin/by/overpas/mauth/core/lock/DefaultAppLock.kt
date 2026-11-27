@@ -28,29 +28,30 @@ internal class DefaultAppLock(
         if (screenLock.isSupported) AppLockState.Checking else AppLockState.Unlocked,
     )
 
-    private val enabled = MutableStateFlow(true)
+    private var isLockEnabled = true
 
-    private val stoppedAt = MutableStateFlow<Instant?>(null)
+    private var stoppedAt: Instant? = null
 
     override val state: StateFlow<AppLockState> =
         mutableState
 
     override suspend fun runWith(lifecycle: Lifecycle) {
-        if (!screenLock.isSupported) {
-            mutableState.value = AppLockState.Unlocked
-            return
-        }
-        enabled.value = lockSettings.isEnabled().getOrDefault(true)
-        mutableState.value = if (enabled.value) AppLockState.Locked else AppLockState.Unlocked
+        isLockEnabled = isOn()
+        mutableState.value = if (isLockEnabled) AppLockState.Locked else AppLockState.Unlocked
         withContext(mainDispatcher) {
             val callbacks = object : Lifecycle.Callbacks {
 
                 override fun onStop() {
-                    stoppedAt.value = currentTime()
+                    stoppedAt = currentTime()
                 }
 
                 override fun onStart() {
-                    relockIfAwayLong()
+                    val stopped = stoppedAt ?: return
+                    stoppedAt = null
+                    val now = currentTime()
+                    if (isLockEnabled && (now < stopped || now - stopped >= RELOCK_AFTER)) {
+                        mutableState.value = AppLockState.Locked
+                    }
                 }
             }
             suspendCancellableCoroutine<Unit> { continuation ->
@@ -64,16 +65,9 @@ internal class DefaultAppLock(
         mutableState.value = AppLockState.Unlocked
     }
 
-    override fun onEnabledChanged(isEnabled: Boolean) {
-        enabled.value = isEnabled
-    }
+    override suspend fun isOn(): Boolean =
+        screenLock.isSupported && lockSettings.isEnabled().getOrDefault(true)
 
-    internal fun relockIfAwayLong() {
-        val stopped = stoppedAt.value ?: return
-        stoppedAt.value = null
-        val now = currentTime()
-        if (enabled.value && (now < stopped || now - stopped >= RELOCK_AFTER)) {
-            mutableState.value = AppLockState.Locked
-        }
-    }
+    override suspend fun setEnabled(isEnabled: Boolean): Result<Unit> =
+        lockSettings.setEnabled(isEnabled).onSuccess { isLockEnabled = isEnabled }
 }

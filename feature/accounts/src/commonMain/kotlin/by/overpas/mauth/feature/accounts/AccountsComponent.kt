@@ -151,7 +151,7 @@ internal class DefaultAccountsComponent(
 
     private fun handleMoreLabel(label: MoreMenuStore.Label) {
         when (label) {
-            MoreMenuStore.Label.NavigateToExport -> {
+            MoreMenuStore.Label.RequestExportConfirmation -> {
                 confirmationRequests.request(EXPORT_REQUEST_KEY)
             }
 

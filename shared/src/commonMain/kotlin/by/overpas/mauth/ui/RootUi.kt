@@ -6,9 +6,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import by.overpas.mauth.RootComponent
-import by.overpas.mauth.core.lock.DeviceAuthResult
+import by.overpas.mauth.core.lock.DefaultRememberDeviceAuthPrompt
+import by.overpas.mauth.core.lock.RememberDeviceAuthPrompt
 import by.overpas.mauth.core.lock.confirmation.ConfirmationUi
-import by.overpas.mauth.core.lock.rememberDeviceAuthPrompt
 import by.overpas.mauth.core.qrimage.PickedImage
 import by.overpas.mauth.core.qrimage.rememberQrImagePicker
 import by.overpas.mauth.feature.accounts.ui.AccountsUi
@@ -36,15 +36,11 @@ import com.arkivanov.decompose.value.Value
 fun RootUi(
     component: RootComponent,
     modifier: Modifier = Modifier,
+    rememberPrompt: RememberDeviceAuthPrompt = DefaultRememberDeviceAuthPrompt,
     rememberImagePicker: @Composable (
         onResult: (PickedImage?) -> Unit,
     ) -> () -> Unit = { onResult ->
         rememberQrImagePicker(onResult)
-    },
-    rememberPrompt: @Composable (
-        onResult: (DeviceAuthResult) -> Unit,
-    ) -> (title: String) -> Unit = { onResult ->
-        rememberDeviceAuthPrompt(onResult)
     },
 ) {
     val lockSlot by component.lock.subscribeAsState()
@@ -68,13 +64,11 @@ fun RootUi(
 @Composable
 private fun RootChildren(
     stack: Value<ChildStack<*, RootComponent.Child>>,
+    rememberPrompt: RememberDeviceAuthPrompt,
+    modifier: Modifier = Modifier,
     rememberImagePicker: @Composable (
         onResult: (PickedImage?) -> Unit,
     ) -> () -> Unit,
-    rememberPrompt: @Composable (
-        onResult: (DeviceAuthResult) -> Unit,
-    ) -> (title: String) -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     Children(
         stack = stack,
@@ -168,7 +162,7 @@ private fun RootChildren(
                 )
             }
 
-            is RootComponent.Child.AppLock -> {
+            is RootComponent.Child.AppLockSettings -> {
                 AppLockSettingsUi(
                     component = child.component,
                     modifier = Modifier.fillMaxSize(),

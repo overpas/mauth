@@ -11,5 +11,7 @@ interface AppLock {
 
     fun unlock()
 
-    fun onEnabledChanged(isEnabled: Boolean)
+    suspend fun isOn(): Boolean
+
+    suspend fun setEnabled(isEnabled: Boolean): Result<Unit>
 }

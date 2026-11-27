@@ -10,7 +10,7 @@ import dev.zacsweers.metro.Inject
 
 @Inject
 @ContributesBinding(RootScope::class)
-internal class RootAppLockNavigator(private val stackNavigation: StackNavigation<Config>) :
+internal class RootAppLockSettingsNavigator(private val stackNavigation: StackNavigation<Config>) :
     AppLockSettingsNavigator {
 
     override fun close() {

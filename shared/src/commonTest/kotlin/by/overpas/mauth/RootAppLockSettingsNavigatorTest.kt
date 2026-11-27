@@ -10,11 +10,11 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertIs
 
-internal class RootAppLockNavigatorTest {
+internal class RootAppLockSettingsNavigatorTest {
 
     private val context = DefaultComponentContext(LifecycleRegistry())
-    private val testRootAppLockNavigatorGraph =
-        createGraphFactory<TestRootAppLockNavigatorGraph.Factory>().create(
+    private val testRootAppLockSettingsNavigatorGraph =
+        createGraphFactory<TestRootAppLockSettingsNavigatorGraph.Factory>().create(
             componentContext = context,
             rootDependencies = FakeRootDependencies(),
         )
@@ -30,7 +30,7 @@ internal class RootAppLockNavigatorTest {
 
     @BeforeTest
     fun setup() {
-        testRootAppLockNavigatorGraph.inject(this)
+        testRootAppLockSettingsNavigatorGraph.inject(this)
     }
 
     @Test

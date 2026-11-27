@@ -51,7 +51,7 @@ internal class DefaultConfirmationComponent(
     override val state: StateFlow<ConfirmationState> =
         store.stateFlow
             .map { storeState ->
-                ConfirmationState(isPromptRequested = storeState.isPromptRequested)
+                ConfirmationState(isPromptRequested = storeState.requestKey != null)
             }
             .flowOn(computationDispatcher)
             .stateIn(

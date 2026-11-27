@@ -34,6 +34,6 @@ internal class RootAccountsNavigator(private val stackNavigation: StackNavigatio
     }
 
     override fun navigateToAppLock() {
-        stackNavigation.bringToFront(Config.AppLock)
+        stackNavigation.bringToFront(Config.AppLockSettings)
     }
 }

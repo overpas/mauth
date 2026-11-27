@@ -1,11 +1,10 @@
 package by.overpas.mauth.feature.lock.ui
 
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasTestTag
-import by.overpas.mauth.core.lock.DeviceAuthResult
+import by.overpas.mauth.core.lock.RememberDeviceAuthPrompt
 import by.overpas.mauth.feature.lock.LockScreenComponent
 import by.overpas.mauth.feature.lock.ui.unlock.LockScreenUi
 import com.atiurin.ultron.extensions.assertDoesNotExist
@@ -25,9 +24,7 @@ object LockScreenPage {
     @OptIn(ExperimentalTestApi::class)
     fun ComposeUiTest.setContent(
         component: LockScreenComponent,
-        rememberPrompt: @Composable (
-            onResult: (DeviceAuthResult) -> Unit,
-        ) -> (title: String) -> Unit,
+        rememberPrompt: RememberDeviceAuthPrompt,
     ) {
         setContent {
             LockScreenUi(

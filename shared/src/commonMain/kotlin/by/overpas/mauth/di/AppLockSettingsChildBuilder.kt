@@ -6,14 +6,14 @@ import by.overpas.mauth.feature.lock.di.LockGraph
 import com.arkivanov.decompose.ComponentContext
 import dev.zacsweers.metro.createGraphFactory
 
-internal class AppLockChildBuilder(private val dependencies: LockAppDependencies) :
+internal class AppLockSettingsChildBuilder(private val dependencies: LockAppDependencies) :
     RootChildBuilder {
 
     override fun build(
         componentContext: ComponentContext,
         rootGraphProviders: RootGraphProviders,
     ): RootComponent.Child =
-        RootComponent.Child.AppLock(
+        RootComponent.Child.AppLockSettings(
             component = createGraphFactory<LockGraph.Factory>()
                 .create(
                     dependencies = dependencies,

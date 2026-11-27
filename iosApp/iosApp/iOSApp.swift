@@ -52,13 +52,9 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
-        WorkSchedulerStartKt.startWorkScheduler(
-            workScope: workScope,
+        AppServicesStartKt.startAppServices(
+            scope: workScope,
             workScheduler: appEntryPoint.workScheduler,
-            lifecycle: lifecycle
-        )
-        AppLockStartKt.startAppLock(
-            lockScope: workScope,
             appLock: appEntryPoint.appLock,
             lifecycle: lifecycle
         )

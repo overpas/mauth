@@ -1,7 +1,7 @@
 package by.overpas.mauth.feature.lock.settings.handlers
 
 import by.overpas.mauth.core.arch.mvi.TestSafeCoroutineExecutorScope
-import by.overpas.mauth.feature.lock.FakeLockSettings
+import by.overpas.mauth.feature.lock.FakeAppLock
 import by.overpas.mauth.feature.lock.FakeScreenLock
 import by.overpas.mauth.feature.lock.settings.AppLockSettingsStore.Intent
 import by.overpas.mauth.feature.lock.settings.AppLockSettingsStore.Label
@@ -25,7 +25,7 @@ class OnResumeHandlerTest {
     fun `the stored flag and the screen lock are loaded`() =
         runTest(testDispatcher) {
             val sut = OnResumeHandler(
-                lockSettings = FakeLockSettings(Result.success(true)),
+                appLock = FakeAppLock(isEnabled = true),
                 screenLock = FakeScreenLock(isScreenLockSet = true),
             )
             val expected = listOf(Message.StatusLoaded(isEnabled = true, hasScreenLock = true))
@@ -41,7 +41,7 @@ class OnResumeHandlerTest {
     fun `a device with no screen lock is loaded as such`() =
         runTest(testDispatcher) {
             val sut = OnResumeHandler(
-                lockSettings = FakeLockSettings(Result.success(false)),
+                appLock = FakeAppLock(isEnabled = false),
                 screenLock = FakeScreenLock(isScreenLockSet = false),
             )
             val expected = listOf(Message.StatusLoaded(isEnabled = false, hasScreenLock = false))
@@ -54,18 +54,23 @@ class OnResumeHandlerTest {
         }
 
     @Test
-    fun `a flag that cannot be read is loaded as on`() =
+    fun `a read that ends after a change of the flag keeps the changed flag`() =
         runTest(testDispatcher) {
-            val failure = IllegalStateException("failed")
+            val stateFlow = MutableStateFlow(State(isEnabled = false))
+            val changingScope = TestSafeCoroutineExecutorScope<State, Message, Nothing, Label>(
+                stateFlow = stateFlow,
+                context = testDispatcher,
+            )
             val sut = OnResumeHandler(
-                lockSettings = FakeLockSettings(Result.failure(failure)),
+                appLock = FakeAppLock(isEnabled = false),
                 screenLock = FakeScreenLock(isScreenLockSet = true),
             )
             val expected = listOf(Message.StatusLoaded(isEnabled = true, hasScreenLock = true))
 
-            with(scope) { sut.runWith(Intent.OnResume) }
+            with(changingScope) { sut.runWith(Intent.OnResume) }
+            stateFlow.value = State(isEnabled = true)
             testScheduler.advanceUntilIdle()
-            val actual = scope.dispatchedMessages
+            val actual = changingScope.dispatchedMessages
 
             assertEquals(expected, actual)
         }

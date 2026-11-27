@@ -9,9 +9,9 @@ import dev.zacsweers.metro.Provides
 
 @BindingContainer
 @ContributesTo(AppScope::class)
-object AndroidAccessProviders {
+object AndroidLockProviders {
 
     @Provides
-    internal fun screenLock(androidScreenLock: AndroidScreenLock): ScreenLock =
+    internal fun screen(androidScreenLock: AndroidScreenLock): ScreenLock =
         androidScreenLock
 }

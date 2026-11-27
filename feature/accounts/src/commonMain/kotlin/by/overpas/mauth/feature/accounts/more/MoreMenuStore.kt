@@ -38,7 +38,7 @@ internal object MoreMenuStore {
 
     internal sealed interface Label {
 
-        data object NavigateToExport : Label
+        data object RequestExportConfirmation : Label
 
         data object NavigateToGoogleDriveSync : Label
 

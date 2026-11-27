@@ -14,7 +14,7 @@ import kotlin.test.assertEquals
 class OnPromptResultHandlerTest {
 
     private val scope = TestSafeCoroutineExecutorScope<State, Message, Nothing, Label>(
-        stateFlow = MutableStateFlow(State(requestKey = "export", isPromptRequested = true)),
+        stateFlow = MutableStateFlow(State(requestKey = "export")),
         context = StandardTestDispatcher(),
     )
     private val sut = OnPromptResultHandler()

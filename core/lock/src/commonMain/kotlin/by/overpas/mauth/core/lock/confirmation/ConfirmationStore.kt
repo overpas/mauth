@@ -9,12 +9,8 @@ object ConfirmationStore {
 
     internal val reducer: State.(Message) -> State = { message ->
         when (message) {
-            is Message.PromptRequested -> copy(
-                requestKey = message.requestKey,
-                isPromptRequested = true,
-            )
-
-            Message.RequestCleared -> copy(requestKey = null, isPromptRequested = false)
+            is Message.PromptRequested -> copy(requestKey = message.requestKey)
+            Message.RequestCleared -> copy(requestKey = null)
         }
     }
 
@@ -37,10 +33,7 @@ object ConfirmationStore {
         data class Confirmed(val requestKey: String) : Label
     }
 
-    data class State(
-        val requestKey: String? = null,
-        val isPromptRequested: Boolean = false,
-    )
+    data class State(val requestKey: String? = null)
 
     @Inject
     internal class Factory(

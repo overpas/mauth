@@ -6,7 +6,11 @@ import com.arkivanov.essenty.lifecycle.Lifecycle
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
-class FakeAppLock(initialState: AppLockState = AppLockState.Locked) : AppLock {
+class FakeAppLock(
+    initialState: AppLockState = AppLockState.Locked,
+    var isEnabled: Boolean = false,
+    private val writeFailure: Throwable? = null,
+) : AppLock {
 
     private val mutableState = MutableStateFlow(initialState)
 
@@ -22,9 +26,15 @@ class FakeAppLock(initialState: AppLockState = AppLockState.Locked) : AppLock {
         mutableState.value = AppLockState.Unlocked
     }
 
-    override fun onEnabledChanged(isEnabled: Boolean) {
-        enabledChanges.add(isEnabled)
-    }
+    override suspend fun isOn(): Boolean =
+        isEnabled
+
+    override suspend fun setEnabled(isEnabled: Boolean): Result<Unit> =
+        writeFailure?.let { failure -> Result.failure(failure) }
+            ?: Result.success(Unit).also {
+                enabledChanges.add(isEnabled)
+                this.isEnabled = isEnabled
+            }
 
     fun lock() {
         mutableState.value = AppLockState.Locked

@@ -11,13 +11,13 @@ import dev.zacsweers.metro.Provides
 
 @BindingContainer
 @ContributesTo(AppScope::class)
-object AccessProviders {
+object LockProviders {
 
     @Provides
-    internal fun appLock(defaultAppLock: DefaultAppLock): AppLock =
+    internal fun app(defaultAppLock: DefaultAppLock): AppLock =
         defaultAppLock
 
     @Provides
-    internal fun lockSettings(secureLockSettings: SecureLockSettings): LockSettings =
+    internal fun settings(secureLockSettings: SecureLockSettings): LockSettings =
         secureLockSettings
 }

@@ -86,6 +86,6 @@ internal class RootAccountsNavigatorTest {
             .active
             .instance
 
-        assertIs<RootComponent.Child.AppLock>(actual)
+        assertIs<RootComponent.Child.AppLockSettings>(actual)
     }
 }

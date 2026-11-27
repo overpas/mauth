@@ -9,9 +9,9 @@ import dev.zacsweers.metro.Provides
 
 @BindingContainer
 @ContributesTo(AppScope::class)
-object IosAccessProviders {
+object IosLockProviders {
 
     @Provides
-    internal fun screenLock(iosScreenLock: IosScreenLock): ScreenLock =
+    internal fun screen(iosScreenLock: IosScreenLock): ScreenLock =
         iosScreenLock
 }

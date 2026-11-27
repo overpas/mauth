@@ -118,7 +118,7 @@ internal class DefaultGoogleDriveSyncComponent(
     private fun handleConfirmed(requestKey: String) {
         when (requestKey) {
             TURN_ON_REQUEST_KEY -> store.accept(SyncSettingsStore.Intent.OnTurnOnConfirmed)
-            DELETE_REQUEST_KEY -> store.accept(SyncSettingsStore.Intent.OnDeleteConfirmClick)
+            DELETE_REQUEST_KEY -> store.accept(SyncSettingsStore.Intent.OnDeleteConfirmed)
         }
     }
 

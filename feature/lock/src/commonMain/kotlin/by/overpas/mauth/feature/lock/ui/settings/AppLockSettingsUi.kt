@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -17,8 +16,9 @@ import by.overpas.mauth.core.design.ui.FlatbirdScreen
 import by.overpas.mauth.core.design.ui.FlatbirdText
 import by.overpas.mauth.core.design.ui.FlatbirdTone
 import by.overpas.mauth.core.design.ui.FlatbirdTopBar
-import by.overpas.mauth.core.lock.DeviceAuthResult
-import by.overpas.mauth.core.lock.rememberDeviceAuthPrompt
+import by.overpas.mauth.core.lock.DefaultRememberDeviceAuthPrompt
+import by.overpas.mauth.core.lock.DeviceAuthPromptEffect
+import by.overpas.mauth.core.lock.RememberDeviceAuthPrompt
 import by.overpas.mauth.core.strings.Res
 import by.overpas.mauth.core.strings.lock_prompt_confirm_title
 import by.overpas.mauth.core.strings.lock_settings_back_description
@@ -33,21 +33,15 @@ import org.jetbrains.compose.resources.stringResource
 fun AppLockSettingsUi(
     component: AppLockSettingsComponent,
     modifier: Modifier = Modifier,
-    rememberPrompt: @Composable (
-        onResult: (DeviceAuthResult) -> Unit,
-    ) -> (title: String) -> Unit = { onResult ->
-        rememberDeviceAuthPrompt(onResult)
-    },
+    rememberPrompt: RememberDeviceAuthPrompt = DefaultRememberDeviceAuthPrompt,
 ) {
     val state by component.state.collectAsStateWithLifecycle()
-    val promptTitle = stringResource(Res.string.lock_prompt_confirm_title)
-    val showPrompt = rememberPrompt(component::onPromptResult)
-    val isPromptRequested = state.isPromptRequested
-    LaunchedEffect(isPromptRequested) {
-        if (isPromptRequested) {
-            showPrompt(promptTitle)
-        }
-    }
+    DeviceAuthPromptEffect(
+        isRequested = state.isPromptRequested,
+        title = stringResource(Res.string.lock_prompt_confirm_title),
+        onResult = component::onPromptResult,
+        rememberPrompt = rememberPrompt,
+    )
     val actions = remember(component) {
         AppLockSettingsActions(
             onBackClick = component::onBackClick,

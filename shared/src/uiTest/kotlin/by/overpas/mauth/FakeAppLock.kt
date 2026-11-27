@@ -20,8 +20,11 @@ internal class FakeAppLock(initialState: AppLockState = AppLockState.Unlocked) :
         mutableState.value = AppLockState.Unlocked
     }
 
-    override fun onEnabledChanged(isEnabled: Boolean) =
-        Unit
+    override suspend fun isOn(): Boolean =
+        false
+
+    override suspend fun setEnabled(isEnabled: Boolean): Result<Unit> =
+        Result.success(Unit)
 
     fun lock() {
         mutableState.value = AppLockState.Locked

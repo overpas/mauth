@@ -1,6 +1,7 @@
 package by.overpas.mauth
 
 import by.overpas.mauth.core.camera.access.CameraAccessComponent
+import by.overpas.mauth.core.lock.AppLockState
 import by.overpas.mauth.core.lock.confirmation.ConfirmationComponent
 import by.overpas.mauth.di.RootScope
 import by.overpas.mauth.feature.accounts.AccountsAddComponent
@@ -56,7 +57,7 @@ interface RootComponent {
             val confirmationComponent: ConfirmationComponent,
         ) : Child
 
-        class AppLock(val component: AppLockSettingsComponent) : Child
+        class AppLockSettings(val component: AppLockSettingsComponent) : Child
     }
 
     data class LockChild(val component: LockScreenComponent)
@@ -99,8 +100,12 @@ internal class DefaultRootComponent(
         data object GoogleDriveSync : Config
 
         @Serializable
-        data object AppLock : Config
+        data object AppLockSettings : Config
     }
 
-    internal data object LockConfig
+    internal data object LockConfig {
+
+        fun forState(state: AppLockState): LockConfig? =
+            takeIf { state != AppLockState.Unlocked }
+    }
 }

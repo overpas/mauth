@@ -1,6 +1,6 @@
 package by.overpas.mauth.core.lock
 
-interface LockSettings {
+internal interface LockSettings {
 
     suspend fun isEnabled(): Result<Boolean>
 

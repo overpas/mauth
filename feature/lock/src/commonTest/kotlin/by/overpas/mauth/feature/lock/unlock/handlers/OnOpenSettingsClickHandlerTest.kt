@@ -11,12 +11,12 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-class OnUnlockOpenSettingsClickHandlerTest {
+class OnOpenSettingsClickHandlerTest {
 
     @Test
     fun `the system settings open`() {
         val screenLock = FakeScreenLock(isScreenLockSet = false)
-        val sut = OnUnlockOpenSettingsClickHandler(screenLock)
+        val sut = OnOpenSettingsClickHandler(screenLock)
         val scope = TestSafeCoroutineExecutorScope<State, Message, Action, Nothing>(
             stateFlow = MutableStateFlow(State()),
             context = StandardTestDispatcher(),
