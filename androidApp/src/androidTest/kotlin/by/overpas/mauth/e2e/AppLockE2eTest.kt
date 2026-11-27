@@ -1,10 +1,6 @@
 package by.overpas.mauth.e2e
 
-import android.content.Intent
-import android.provider.Settings
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.test.platform.app.InstrumentationRegistry
-import androidx.test.uiautomator.UiDevice
 import by.overpas.mauth.MainActivity
 import by.overpas.mauth.core.ui.test.runE2eTest
 import by.overpas.mauth.core.ui.test.step
@@ -89,18 +85,18 @@ class AppLockE2eTest {
                 AccountsPage.assertRootContainerIsDisplayed()
             }
 
-            step("Leave mAuth for 30 seconds and come back") {
-                val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
-                val context = InstrumentationRegistry.getInstrumentation().targetContext
-                context.startActivity(
-                    Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                )
-                Thread.sleep(31.seconds.inWholeMilliseconds)
-                device.pressBack()
+            step("Leave mAuth for 30 seconds and open it again") {
+                SystemNavigation.leaveAndOpenAgain(31.seconds)
                 LockScreenPage.assertIsDisplayed()
             }
 
-            step("Unlock mAuth") {
+            step("Cancel the prompt that shows at once") {
+                SystemPrompt.cancel(composeUiTest)
+                LockScreenPage.assertIsDisplayed()
+            }
+
+            step("Click Unlock and unlock mAuth") {
+                LockScreenPage.clickUnlockButton()
                 SystemPrompt.enterPin(composeUiTest, PIN)
                 AccountsPage.assertRootContainerIsDisplayed()
             }

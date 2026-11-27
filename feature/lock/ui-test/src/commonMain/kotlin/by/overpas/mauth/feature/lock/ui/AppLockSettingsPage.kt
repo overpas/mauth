@@ -9,10 +9,12 @@ import androidx.compose.ui.test.isNotEnabled
 import androidx.compose.ui.test.isOff
 import androidx.compose.ui.test.isOn
 import by.overpas.mauth.core.lock.prompt.RememberDeviceAuthPrompt
+import by.overpas.mauth.core.ui.test.textIsNotEmpty
 import by.overpas.mauth.feature.lock.AppLockSettingsComponent
 import by.overpas.mauth.feature.lock.ui.settings.AppLockSettingsUi
 import com.atiurin.ultron.extensions.assertContentDescriptionEquals
 import com.atiurin.ultron.extensions.assertDoesNotExist
+import com.atiurin.ultron.extensions.assertExists
 import com.atiurin.ultron.extensions.assertIsDisplayed
 import com.atiurin.ultron.extensions.assertMatches
 import com.atiurin.ultron.extensions.assertTextEquals
@@ -84,6 +86,14 @@ object AppLockSettingsPage {
 
     fun assertNoticeEquals(text: String) {
         notice.assertTextEquals(text)
+    }
+
+    fun assertNoticeIsNotEmpty() {
+        (notice and textIsNotEmpty()).assertExists()
+    }
+
+    fun assertOpenSettingsButtonIsNotEmpty() {
+        (openSettingsButton and textIsNotEmpty()).assertExists()
     }
 
     fun assertNoticeDoesNotExist() {
