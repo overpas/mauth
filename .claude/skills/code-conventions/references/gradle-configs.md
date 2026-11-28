@@ -16,6 +16,11 @@ into each target's default source set.
 Each convention plugin should be responsible for one thing, e.g. static analysis, code coverage,
 etc.
 
+## Read credentials from local.properties
+
+Credentials come from `local.properties` through a convention plugin that generates a build config.
+Never write them in source, build files, plists or xcconfig files other than `Local.xcconfig`.
+
 ## Sorting
 
 Applied plugins: `id()` plugins first, then `alias()` plugins, each group sorted alphabetically.

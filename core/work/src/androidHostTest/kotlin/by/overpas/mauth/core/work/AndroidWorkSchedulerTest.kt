@@ -16,6 +16,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -25,11 +26,12 @@ class AndroidWorkSchedulerTest {
 
     private val context: Context = RuntimeEnvironment.getApplication()
     private val workManager: WorkManager
+        get() = WorkManager.getInstance(context)
     private val lifecycle = LifecycleRegistry()
 
-    init {
+    @BeforeTest
+    fun setUp() {
         WorkManagerTestInitHelper.initializeTestWorkManager(context)
-        workManager = WorkManager.getInstance(context)
     }
 
     @Test

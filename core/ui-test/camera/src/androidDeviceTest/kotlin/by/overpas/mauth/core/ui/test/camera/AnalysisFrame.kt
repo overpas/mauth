@@ -13,6 +13,7 @@ internal class AnalysisFrame(
     val rotationDegrees: Int,
     val luminance: ByteArray,
 ) {
+
     val meanLuma: Int =
         luminance.indices.step(LUMA_SAMPLE_STEP).sumOf { luminance[it].toInt() and 0xFF } /
             (luminance.size / LUMA_SAMPLE_STEP)

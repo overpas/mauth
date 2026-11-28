@@ -140,7 +140,8 @@ class ImportUiTest : ComposeUiTestBase() {
                 clickPickGoogleItem()
 
                 assertStepsNoteEquals(
-                    getString(Res.string.import_steps_note_title) + " " +
+                    getString(Res.string.import_steps_note_title) +
+                        " " +
                         getString(Res.string.import_steps_note_message),
                 )
             }
@@ -219,7 +220,8 @@ class ImportUiTest : ComposeUiTestBase() {
                 clickStepsScanButton()
 
                 assertScannerNoticeEquals(
-                    getString(Res.string.import_scanner_notice_camera_error_title) + " " +
+                    getString(Res.string.import_scanner_notice_camera_error_title) +
+                        " " +
                         getString(Res.string.import_scanner_notice_camera_error_message),
                 )
                 screen.scanner.onCodeRead(firstOfTwoText)
@@ -231,7 +233,8 @@ class ImportUiTest : ComposeUiTestBase() {
                         1,
                         2,
                         2,
-                    ) + " " +
+                    ) +
+                        " " +
                         getString(Res.string.import_scanner_notice_code_read_message),
                 )
             }
@@ -278,13 +281,15 @@ class ImportUiTest : ComposeUiTestBase() {
                 clickStepsScanButton()
 
                 assertScannerNoticeEquals(
-                    getString(Res.string.import_scanner_notice_camera_error_title) + " " +
+                    getString(Res.string.import_scanner_notice_camera_error_title) +
+                        " " +
                         getString(Res.string.import_scanner_notice_camera_error_message),
                 )
                 screen.scanner.onCodeRead("hello")
 
                 assertScannerNoticeEquals(
-                    getString(Res.string.import_scanner_notice_not_transfer_title) + " " +
+                    getString(Res.string.import_scanner_notice_not_transfer_title) +
+                        " " +
                         getString(Res.string.import_scanner_notice_not_transfer_message),
                 )
             }
@@ -556,7 +561,8 @@ class ImportUiTest : ComposeUiTestBase() {
                 clickReviewImportButton()
 
                 assertReviewErrorEquals(
-                    getString(Res.string.import_review_error_title) + " " +
+                    getString(Res.string.import_review_error_title) +
+                        " " +
                         getString(Res.string.import_review_error_message),
                 )
             }

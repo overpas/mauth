@@ -1,5 +1,3 @@
-@file:Suppress("UnusedImport")
-
 package by.overpas.mauth.core.arch.di
 
 import dev.zacsweers.metro.AppScope

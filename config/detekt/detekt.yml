@@ -71,6 +71,14 @@ intellij-android-kotlin:
     active: true
     excludes: ['**/test/**', '**/androidTest/**', '**/e2eTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/iosTest/**', '**/oauthTest/**', '**/uiTest/**', '**/ui-test/**']
 
+intellij-gradle-best-practices:
+  AvoidRepositoriesInBuildGradle:
+    active: true
+
+intellij-kotlin-redundant-constructs:
+  WhenWithOnlyElse:
+    active: true
+
 overpas-architecture:
   HardcodedUrl:
     active: true
@@ -370,6 +378,7 @@ style:
     active: true
   ExpressionBodySyntax:
     active: true
+    includeLineWrapping: true
   ForbiddenImport:
     active: true
   ForbiddenSuppress:
@@ -414,6 +423,8 @@ ktlint:
     maxLineLength: 100
   BinaryExpressionWrapping:
     maxLineLength: 100
+  BlankLineBeforeDeclaration:
+    active: true
   ClassSignature:
     forceMultilineWhenParameterCountGreaterOrEqualThan: '2'
     maxLineLength: 100
@@ -421,9 +432,16 @@ ktlint:
     maxLineLength: 100
   ContextReceiverMapping:
     maxLineLength: 100
+  EnumEntryNameCase:
+    active: false
+  ExpressionOperandWrapping:
+    active: true
   Filename:
     active: false
+  FinalNewline:
+    active: false
   FunctionExpressionBody:
+    active: false
     maxLineLength: 100
   FunctionLiteral:
     maxLineLength: 100
@@ -434,9 +452,35 @@ ktlint:
     forceMultilineWhenParameterCountGreaterOrEqualThan: 2
     functionBodyExpressionWrapping: 'always'
     maxLineLength: 100
+  IfElseWrapping:
+    active: true
   Indentation:
     excludes: ['**/SafeCoroutineExecutorScope.kt']
   MaximumLineLength:
+    active: false
+  ModifierOrdering:
+    active: false
+  MultiLineIfElse:
+    active: false
+  MultilineLoop:
+    active: false
+  NoBlankLineInList:
+    active: true
+  NoConsecutiveComments:
+    active: true
+  NoEmptyClassBody:
+    active: false
+  NoEmptyFile:
+    active: false
+  NoEmptyFirstLineInClassBody:
+    active: false
+  NoSingleLineBlockComment:
+    active: true
+  NoTrailingSpaces:
+    active: false
+  NoWildcardImports:
+    active: false
+  PackageName:
     active: false
   ParameterListSpacing:
     maxLineLength: 100
@@ -444,8 +488,12 @@ ktlint:
     maxLineLength: 100
   ParameterWrapping:
     maxLineLength: 100
+  PropertyName:
+    active: false
   PropertyWrapping:
     maxLineLength: 100
+  TryCatchFinallySpacing:
+    active: true
   TypeParameterListSpacing:
     excludes: ['**/SafeCoroutineExecutorScope.kt']
   Wrapping:

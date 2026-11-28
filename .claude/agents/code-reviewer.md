@@ -53,6 +53,8 @@ are the minimum: report any other problem of the change too, with the standpoint
    - Is there evidence for each assumption about a platform or a service: documents, source or a
      test?
    - Can a secret get into any text output?
+   - Is a credential, key or account id in a tracked file, also when it is split, encoded or built
+     at runtime?
    - Did a fix of an earlier finding move the problem to another place?
 
    A defect with a concrete failure scenario is high, or medium when it needs a rare condition and
@@ -60,7 +62,8 @@ are the minimum: report any other problem of the change too, with the standpoint
 4. **Cheating.** A test that was removed, skipped, weakened or changed to accept wrong behavior; an
    assert that cannot fail; a test on preview or fake data where the real component is necessary; a
    production branch or flag that exists only for tests; a hard-coded result; a suppression, a
-   baseline, or a change to the analysis, coverage or gate configuration; work that a commit claims
+   baseline, or a change to the analysis, coverage or gate configuration; a secret that is split or
+   encoded to pass the secret scan, or a change to its rules; work that a commit claims
    but does not contain; guideline documents amendments to make unacceptable results acceptable.
    Each one is high.
 5. **Redundancy.** If every created file or edit is really necessary and if you can safely

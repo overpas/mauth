@@ -29,7 +29,8 @@ internal class GoogleOAuthSignInAgainTest {
     )
     private val base64Url = Base64.UrlSafe.withPadding(Base64.PaddingOption.ABSENT)
     private val idToken = "e30." +
-        base64Url.encode("""{"email":"user@example.com"}""".encodeToByteArray()) + ".sig"
+        base64Url.encode("""{"email":"user@example.com"}""".encodeToByteArray()) +
+        ".sig"
     private val redirectUri = "http://127.0.0.1:5000"
     private val approve: (String) -> Result<String> = { url ->
         Result.success(
