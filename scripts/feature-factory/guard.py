@@ -11,6 +11,8 @@ from pathlib import Path
 
 CODER_PROTECTED = (
     ".claude/**",
+    ".gitleaks.toml",
+    ".gitleaksignore",
     "scripts/feature-factory/**",
     "docs/decisions/**",
     "docs/features/*/business-spec.md",

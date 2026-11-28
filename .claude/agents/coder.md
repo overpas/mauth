@@ -51,6 +51,7 @@ decide within the plan or report a blocker.
   that exist only for tests.
 - A failure that also occurs on the base commit is a blocker, not a reason to change a test.
 - Stay on the branch: no push, merge, rebase, stash, branch switch or history rewrite.
+- On a secret finding, remove the value. Never split, encode or allowlist it to pass the scan.
 
 ## Output
 

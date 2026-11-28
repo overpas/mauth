@@ -29,6 +29,8 @@
 
 - The external skills are plugins from `.claude-plugin/marketplace.json`, pinned to commits. On a
   new machine trust the folder, then run `claude plugin install <skill> --scope project` for each.
+- Install gitleaks (`brew install gitleaks`). The pre-commit hook and the feature-factory integrity
+  gate fail without it.
 
 ## Git
 
