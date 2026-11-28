@@ -13,6 +13,7 @@ private const val IMAGE_TYPE = "public.image"
 internal class ImagePickerDelegate(private val onResult: (PickedImage?) -> Unit) :
     NSObject(),
     PHPickerViewControllerDelegateProtocol {
+
     override fun picker(
         picker: PHPickerViewController,
         didFinishPicking: List<*>,

@@ -11,6 +11,7 @@ import java.nio.file.Path
 
 @OptIn(ExperimentalTestApi::class)
 class AddMenuE2eTest {
+
     @Test
     fun addMenuClosesOnEscape(@TempDir appDataDir: Path) =
         runE2eTest(content = { DesktopApp(appDataDir) }) {

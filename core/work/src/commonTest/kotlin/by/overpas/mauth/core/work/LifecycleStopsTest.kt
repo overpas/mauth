@@ -12,6 +12,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 internal class LifecycleStopsTest {
+
     @Test
     fun `each stop is told until the lifecycle is destroyed`() =
         runTest {

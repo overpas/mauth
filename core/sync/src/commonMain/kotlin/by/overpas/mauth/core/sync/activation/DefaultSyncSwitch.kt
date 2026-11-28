@@ -23,6 +23,7 @@ internal class DefaultSyncSwitch(
     private val otpSyncDb: OtpSyncDb,
     workScheduler: Lazy<WorkScheduler>,
 ) : SyncSwitch {
+
     private val workScheduler: WorkScheduler by workScheduler
 
     override suspend fun isOn(): Boolean =

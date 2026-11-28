@@ -20,6 +20,7 @@ internal class SaveAccountHandler(
     private val otpDb: OtpDb,
     private val idGenerator: IdGenerator,
 ) : ActionHandler<State, Message, Action, Label, Action.Save> {
+
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Action.Save,
     ) {

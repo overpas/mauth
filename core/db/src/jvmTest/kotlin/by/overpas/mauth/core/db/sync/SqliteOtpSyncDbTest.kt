@@ -21,6 +21,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 class SqliteOtpSyncDbTest {
+
     private val testDbFileName = "sync-test.db"
     private val sqlDriver = JdbcSqliteDriver(
         url = "jdbc:sqlite:$testDbFileName",

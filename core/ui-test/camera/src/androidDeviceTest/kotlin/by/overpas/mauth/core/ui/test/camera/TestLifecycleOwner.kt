@@ -5,6 +5,7 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
 
 internal class TestLifecycleOwner : LifecycleOwner {
+
     override val lifecycle: Lifecycle
         field = LifecycleRegistry(this)
 

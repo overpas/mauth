@@ -18,6 +18,7 @@ import kotlin.test.assertEquals
 
 @OptIn(ExperimentalTestApi::class)
 class FlatbirdSelectTest : ComposeUiTestBase() {
+
     @Test
     fun selectedValueIsDisplayed() =
         runUltronUiTest {

@@ -15,6 +15,7 @@ import dev.zacsweers.metro.Includes
     bindingContainers = [ImportBindings::class, CameraAccessBindings::class],
 )
 interface ImportGraph {
+
     val componentFactory: ImportComponent.Factory
 
     val scannerFactory: ImportScannerComponent.Factory
@@ -29,6 +30,7 @@ interface ImportGraph {
 
     @DependencyGraph.Factory
     fun interface Factory {
+
         fun create(
             @Includes dependencies: ImportAppDependencies,
             @Includes rootDependencies: ImportRootDependencies,

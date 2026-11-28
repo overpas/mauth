@@ -12,6 +12,7 @@ import dev.zacsweers.metro.Inject
 @Inject
 internal class OnUseCameraClickHandler(private val cameraAccess: CameraAccess) :
     IntentHandler<State, Message, Nothing, Label, Intent.OnUseCameraClick> {
+
     override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(
         event: Intent.OnUseCameraClick,
     ) {

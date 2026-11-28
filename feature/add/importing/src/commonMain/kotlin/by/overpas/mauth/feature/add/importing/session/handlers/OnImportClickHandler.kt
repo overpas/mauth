@@ -20,6 +20,7 @@ internal class OnImportClickHandler(
     private val otpDb: OtpDb,
     private val idGenerator: IdGenerator,
 ) : IntentHandler<State, Message, Action, Label, Intent.OnImportClick> {
+
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Intent.OnImportClick,
     ) {

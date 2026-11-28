@@ -10,6 +10,7 @@ import kotlin.test.Test
 
 @OptIn(ExperimentalTestApi::class)
 class ListGroupTest : ComposeUiTestBase() {
+
     @Test
     fun everyItemIsDisplayed() =
         runUltronUiTest {

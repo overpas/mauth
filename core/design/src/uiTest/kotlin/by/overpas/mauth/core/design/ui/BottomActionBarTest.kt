@@ -10,6 +10,7 @@ import kotlin.test.Test
 
 @OptIn(ExperimentalTestApi::class)
 class BottomActionBarTest : ComposeUiTestBase() {
+
     @Test
     fun contentIsDisplayed() =
         runUltronUiTest {

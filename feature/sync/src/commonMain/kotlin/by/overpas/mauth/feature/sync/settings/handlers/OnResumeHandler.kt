@@ -14,6 +14,7 @@ import kotlinx.coroutines.launch
 @Inject
 internal class OnResumeHandler(private val syncOverviewReader: SyncOverviewReader) :
     IntentHandler<State, Message, Action, Label, Intent.OnResume> {
+
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Intent.OnResume,
     ) {

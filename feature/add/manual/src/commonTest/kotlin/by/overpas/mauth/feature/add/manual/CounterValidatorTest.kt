@@ -5,6 +5,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class CounterValidatorTest {
+
     private val sut = CounterValidator
 
     @Test

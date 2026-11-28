@@ -15,6 +15,7 @@ import dev.zacsweers.metro.Inject
 @Inject
 internal class OnConfirmWarningClickHandler(private val encoder: GoogleMigrationEncoder) :
     IntentHandler<State, Message, Action, Label, Intent.OnConfirmWarningClick> {
+
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Intent.OnConfirmWarningClick,
     ) {

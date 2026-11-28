@@ -12,6 +12,7 @@ import dev.zacsweers.metro.Inject
 @Inject
 internal class OnSearchQueryChangeHandler :
     IntentHandler<State, Message, Action, Label, Intent.OnSearchQueryChange> {
+
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Intent.OnSearchQueryChange,
     ) {

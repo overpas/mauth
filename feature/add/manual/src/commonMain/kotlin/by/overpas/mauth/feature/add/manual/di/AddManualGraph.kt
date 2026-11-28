@@ -6,10 +6,12 @@ import dev.zacsweers.metro.Includes
 
 @DependencyGraph(scope = AddManualScope::class, bindingContainers = [AddManualBindings::class])
 interface AddManualGraph {
+
     val componentFactory: AddManualComponent.Factory
 
     @DependencyGraph.Factory
     fun interface Factory {
+
         fun create(
             @Includes dependencies: AddManualAppDependencies,
             @Includes rootDependencies: AddManualRootDependencies,

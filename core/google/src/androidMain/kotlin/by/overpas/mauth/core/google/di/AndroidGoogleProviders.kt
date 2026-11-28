@@ -13,6 +13,7 @@ import dev.zacsweers.metro.SingleIn
 @BindingContainer
 @ContributesTo(AppScope::class)
 object AndroidGoogleProviders {
+
     @Provides
     @SingleIn(AppScope::class)
     internal fun signIn(androidGoogleSignIn: AndroidGoogleSignIn): GoogleSignIn =

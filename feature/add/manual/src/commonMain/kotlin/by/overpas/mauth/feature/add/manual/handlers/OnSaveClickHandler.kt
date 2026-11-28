@@ -26,6 +26,7 @@ internal class OnSaveClickHandler(
     private val otpDb: OtpDb,
     private val idGenerator: IdGenerator,
 ) : IntentHandler<State, Message, Action, Label, Intent.OnSaveClick> {
+
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Intent.OnSaveClick,
     ) {

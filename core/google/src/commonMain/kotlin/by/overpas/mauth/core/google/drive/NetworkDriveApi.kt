@@ -34,6 +34,7 @@ internal class NetworkDriveApi(
     private val googleSession: GoogleSession,
     private val driveUrls: DriveUrls,
 ) : DriveApi {
+
     override suspend fun find(name: String): Result<List<DriveFile>> {
         val query = "name = '$name'".percentEncoded()
         val url = "${driveUrls.files}?spaces=$APP_DATA_FOLDER&q=$query" +

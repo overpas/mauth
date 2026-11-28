@@ -5,6 +5,7 @@ import by.overpas.mauth.core.google.account.GoogleAccountStore
 
 internal class FakeGoogleAccountStore(private var saved: GoogleAccount? = null) :
     GoogleAccountStore {
+
     override suspend fun read(): GoogleAccount? =
         saved
 

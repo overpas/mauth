@@ -11,6 +11,7 @@ import dev.zacsweers.metro.Inject
 @Inject
 internal class OnImportClickHandler :
     IntentHandler<State, Message, Nothing, Label, Intent.OnImportClick> {
+
     override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(
         event: Intent.OnImportClick,
     ) {

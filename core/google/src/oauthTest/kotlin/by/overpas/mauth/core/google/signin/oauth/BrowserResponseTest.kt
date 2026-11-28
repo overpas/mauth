@@ -4,6 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 internal class BrowserResponseTest {
+
     @Test
     fun `the text form of a browser response does not hold the code`() {
         val sut = BrowserResponse(

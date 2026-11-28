@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 
 interface ScanComponent {
+
     val state: StateFlow<ScanState>
 
     fun onCodeRead(text: String)
@@ -35,6 +36,7 @@ interface ScanComponent {
     fun onCloseClick()
 
     interface Factory {
+
         fun create(componentContext: ComponentContext): ScanComponent
     }
 }
@@ -46,6 +48,7 @@ internal class DefaultScanComponent(
     private val navigator: ScanNavigator,
 ) : ScanComponent,
     ComponentContext by componentContext {
+
     private val store = instanceKeeper.getStore {
         storeFactory.create()
     }
@@ -113,6 +116,7 @@ internal class DefaultScanComponent(
 
     @AssistedFactory
     internal abstract class Factory : ScanComponent.Factory {
+
         abstract override fun create(componentContext: ComponentContext): DefaultScanComponent
     }
 }

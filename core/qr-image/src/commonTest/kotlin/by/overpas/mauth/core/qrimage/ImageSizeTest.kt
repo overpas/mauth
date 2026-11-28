@@ -4,6 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class ImageSizeTest {
+
     @Test
     fun `wide image gets the longest side of the limit and keeps the ratio`() {
         val sut = ImageSize(width = 6000, height = 3000)

@@ -20,6 +20,7 @@ import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.seconds
 
 class PrepareReviewHandlerTest {
+
     private val alice = GoogleMigrationAccount.Supported(
         name = "alice",
         issuer = "Alpha",

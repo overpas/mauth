@@ -14,6 +14,7 @@ import kotlin.test.assertEquals
 
 @OptIn(ExperimentalTestApi::class)
 class SearchFieldTest : ComposeUiTestBase() {
+
     @Test
     fun typedTextIsReported() =
         runUltronUiTest {

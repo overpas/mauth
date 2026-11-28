@@ -14,6 +14,7 @@ import kotlinx.coroutines.launch
 @Inject
 internal class CheckInputHandler(private val validator: AddManualValidator) :
     ActionHandler<State, Message, Action, Label, Action.CheckInput> {
+
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Action.CheckInput,
     ) {

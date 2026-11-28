@@ -4,6 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 internal class FormBodyTest {
+
     @Test
     fun `a form body joins encoded pairs`() {
         val sut = linkedMapOf("a" to "1 2", "b" to "&")

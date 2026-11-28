@@ -7,6 +7,7 @@ import dev.zacsweers.metro.Inject
 internal class WorkConfigurationFactory(
     private val backgroundWorkerFactory: BackgroundWorkerFactory,
 ) {
+
     fun create(): Configuration =
         Configuration.Builder()
             .setWorkerFactory(backgroundWorkerFactory)

@@ -1,6 +1,7 @@
 package by.overpas.mauth.feature.add.importing
 
 class FakeImportNavigator : ImportNavigator {
+
     val importedCounts: List<Int>
         field = mutableListOf()
 

@@ -12,6 +12,7 @@ import kotlin.test.Test
 
 @OptIn(ExperimentalTestApi::class)
 class EmptyStateTest : ComposeUiTestBase() {
+
     @Test
     fun titleIsDisplayed() =
         runUltronUiTest {

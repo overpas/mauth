@@ -10,6 +10,7 @@ import com.atiurin.ultron.extensions.getNode
 private const val DESCRIPTION = "Transfer code"
 
 object FlatbirdQrCodePage {
+
     private val code = hasContentDescription(DESCRIPTION)
 
     @OptIn(ExperimentalTestApi::class)

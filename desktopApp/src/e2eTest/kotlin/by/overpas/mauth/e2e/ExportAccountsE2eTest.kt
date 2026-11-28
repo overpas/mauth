@@ -15,6 +15,7 @@ import java.nio.file.Path
 
 @OptIn(ExperimentalTestApi::class)
 class ExportAccountsE2eTest {
+
     @Test
     fun transferCodeShowsAfterWarning(@TempDir appDataDir: Path) =
         runE2eTest(content = { DesktopApp(appDataDir) }) {

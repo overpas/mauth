@@ -13,6 +13,7 @@ import kotlin.test.Test
 import kotlin.test.assertContains
 
 class PostNotificationHandlerTest {
+
     private val testDispatcher = StandardTestDispatcher()
     private val stateFlow = MutableStateFlow(State(lastNotificationId = 4L))
     private val testSafeCoroutineExecutorScope =

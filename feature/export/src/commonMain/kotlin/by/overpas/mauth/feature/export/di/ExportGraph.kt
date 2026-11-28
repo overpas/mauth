@@ -10,12 +10,14 @@ import dev.zacsweers.metro.Includes
     bindingContainers = [ExportBindings::class],
 )
 interface ExportGraph {
+
     val componentFactory: ExportComponent.Factory
 
     val sessionStoreFactory: ExportSessionStoreFactory
 
     @DependencyGraph.Factory
     fun interface Factory {
+
         fun create(
             @Includes dependencies: ExportAppDependencies,
             @Includes rootDependencies: ExportRootDependencies,

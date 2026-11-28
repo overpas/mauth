@@ -7,6 +7,7 @@ import com.arkivanov.decompose.childContext
 import com.arkivanov.mvikotlin.core.instancekeeper.getStore
 
 class ImportScreenFactory(private val graph: ImportGraph) {
+
     fun create(componentContext: ComponentContext): ImportScreen {
         val sessionStore = componentContext.instanceKeeper.getStore {
             graph.sessionStoreFactory.create()

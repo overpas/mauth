@@ -11,6 +11,7 @@ import java.nio.file.Path
 
 @OptIn(ExperimentalTestApi::class)
 class GoogleDriveSyncE2eTest {
+
     @Test
     fun syncScreenOpensFromMoreMenu(@TempDir appDataDir: Path) =
         runE2eTest(content = { DesktopApp(appDataDir) }) {

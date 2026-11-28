@@ -17,6 +17,7 @@ internal class RootScanNavigator(
     private val stackNavigation: StackNavigation<Config>,
     private val rootNavigator: Lazy<RootNavigator>,
 ) : ScanNavigator {
+
     override fun onAccountAdded(accountId: String) {
         stackNavigation.pop {
             val child = rootNavigator.value.stack.value

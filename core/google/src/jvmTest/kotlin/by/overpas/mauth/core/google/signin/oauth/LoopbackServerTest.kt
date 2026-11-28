@@ -7,6 +7,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class LoopbackServerTest {
+
     private val sut = LoopbackServer()
 
     @Test

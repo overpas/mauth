@@ -11,6 +11,7 @@ import dev.zacsweers.metro.Inject
 @Inject
 internal class OnEnterManuallyClickHandler :
     IntentHandler<State, Message, Nothing, Label, Intent.OnEnterManuallyClick> {
+
     override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(
         event: Intent.OnEnterManuallyClick,
     ) {

@@ -10,5 +10,6 @@ internal class FakeCameraAccessDependencies(
     override val mainDispatcher: CoroutineDispatcher,
     override val computationDispatcher: CoroutineDispatcher,
 ) : TestCameraAccessDependencies {
+
     override val storeFactory: StoreFactory = DefaultStoreFactory()
 }

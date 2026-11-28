@@ -10,6 +10,7 @@ private const val FRAME_TIMEOUT_SECONDS = 10L
 private const val FRAME_LIMIT = 90
 
 internal class AnalysisFrames : ImageAnalysis.Analyzer {
+
     private val frames = LinkedBlockingQueue<AnalysisFrame>()
 
     override fun analyze(image: ImageProxy) {

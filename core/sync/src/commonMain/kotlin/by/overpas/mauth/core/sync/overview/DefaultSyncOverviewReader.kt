@@ -11,6 +11,7 @@ internal class DefaultSyncOverviewReader(
     private val syncStatusStore: SyncStatusStore,
     private val currentTime: () -> Instant,
 ) : SyncOverviewReader {
+
     override suspend fun read(): SyncOverview =
         SyncOverview(
             account = googleAccountStore.read(),

@@ -14,6 +14,7 @@ import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.seconds
 
 internal class SnapshotMergerTest {
+
     private val sut = SnapshotMerger()
     private val first = SyncEntry(
         info = OtpInfo(

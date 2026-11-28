@@ -4,6 +4,7 @@ import by.overpas.mauth.core.google.account.AccessToken
 
 internal class FakeGoogleSession(private val tokens: List<Result<AccessToken>>) :
     GoogleSession {
+
     val invalidated = mutableListOf<AccessToken>()
 
     override suspend fun accessToken(): Result<AccessToken> =

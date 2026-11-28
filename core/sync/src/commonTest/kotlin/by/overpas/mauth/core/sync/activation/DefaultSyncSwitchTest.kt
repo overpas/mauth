@@ -17,6 +17,7 @@ import kotlin.test.assertTrue
 import kotlin.time.Instant
 
 internal class DefaultSyncSwitchTest {
+
     private val account = GoogleAccount("user@example.com")
 
     @Test

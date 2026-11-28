@@ -8,6 +8,7 @@ import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 
 internal object AccountMenuStore {
+
     internal val reducer: State.(Message) -> State = { message ->
         when (message) {
             is Message.MenuOpened -> {
@@ -29,6 +30,7 @@ internal object AccountMenuStore {
     }
 
     internal sealed interface Intent {
+
         data class OnAccountLongClick(val accountId: String) : Intent
 
         data object OnMenuDismiss : Intent
@@ -45,6 +47,7 @@ internal object AccountMenuStore {
     }
 
     internal sealed interface Message {
+
         data class MenuOpened(val accountId: String) : Message
 
         data object MenuClosed : Message
@@ -55,6 +58,7 @@ internal object AccountMenuStore {
     }
 
     internal sealed interface Label {
+
         data class Notify(val notification: AccountsNotification) : Label
     }
 
@@ -69,6 +73,7 @@ internal object AccountMenuStore {
         private val storeFactory: StoreFactory,
         private val executorFactory: AccountMenuExecutorFactory,
     ) : AccountMenuStoreFactory {
+
         override fun create(autoInit: Boolean): Store<Intent, State, Label> =
             storeFactory.create(
                 name = AccountMenuStore::class.qualifiedName,

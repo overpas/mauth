@@ -26,6 +26,7 @@ import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class DefaultAccountsAddComponentTest {
+
     private val testDispatcher = StandardTestDispatcher()
     private val fakeAccountsNavigator = FakeAccountsNavigator()
     private val graph = createGraphFactory<AccountsGraph.Factory>()

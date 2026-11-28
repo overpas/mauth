@@ -20,6 +20,7 @@ import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.seconds
 
 class OnCodeReadHandlerTest {
+
     private val stateFlow = MutableStateFlow(State())
     private val testSafeCoroutineExecutorScope =
         TestSafeCoroutineExecutorScope<State, Message, Action, Label>(

@@ -33,6 +33,7 @@ import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class DefaultImportComponentTest {
+
     private val firstOfTwoText = "otpauth-migration://offline?data=" +
         "CiAKCkFBQUFBQUFBQUESBWFsaWNlGgVBbHBoYSABKAEwAgodCgpCQkJCQkJCQkJCEgNib2IaBEJldGEgASgBMAIQ" +
         "ARgCKIkG"

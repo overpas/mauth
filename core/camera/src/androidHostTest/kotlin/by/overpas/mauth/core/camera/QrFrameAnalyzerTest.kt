@@ -4,6 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class QrFrameAnalyzerTest {
+
     private val readCodes = mutableListOf<String>()
     private val sut = QrFrameAnalyzer(QrFrameDecoder()) { text -> readCodes += text }
 
@@ -38,6 +39,7 @@ class QrFrameAnalyzerTest {
     }
 
     private companion object {
+
         const val SIDE = 200
         const val STRIDE = 224
         const val WHITE: Byte = -1

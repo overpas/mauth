@@ -12,6 +12,7 @@ import kotlin.test.assertContains
 import kotlin.test.assertEquals
 
 class OnRemoveClickHandlerTest {
+
     private val testDispatcher = StandardTestDispatcher()
     private val stateFlow = MutableStateFlow(State(menuAccountId = "id"))
     private val testSafeCoroutineExecutorScope =

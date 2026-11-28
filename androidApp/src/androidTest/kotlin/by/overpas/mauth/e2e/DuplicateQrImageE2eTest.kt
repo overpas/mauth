@@ -12,6 +12,7 @@ import org.junit.Test
 
 @OptIn(ExperimentalTestApi::class)
 class DuplicateQrImageE2eTest {
+
     @get:Rule
     val emptyDatabaseRule = EmptyDatabaseRule()
 

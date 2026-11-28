@@ -4,6 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 
 internal class LongAsByteArrayTest {
+
     @Test
     fun `long as byte array`() {
         listOf(

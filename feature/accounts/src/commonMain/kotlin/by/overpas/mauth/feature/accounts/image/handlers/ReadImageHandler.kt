@@ -15,6 +15,7 @@ import kotlinx.coroutines.launch
 @Inject
 internal class ReadImageHandler(private val qrImageReader: QrImageReader) :
     ActionHandler<State, Message, Action, Label, Action.Read> {
+
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Action.Read,
     ) {

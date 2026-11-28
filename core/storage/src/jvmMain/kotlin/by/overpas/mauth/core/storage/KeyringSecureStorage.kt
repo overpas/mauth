@@ -10,6 +10,7 @@ internal class KeyringSecureStorage(
     private val serviceName: String,
     private val ioDispatcher: CoroutineDispatcher,
 ) : SecureStorage {
+
     private val keyring: Result<Keyring> by lazy {
         try {
             Result.success(Keyring.create())

@@ -20,6 +20,7 @@ internal class IosWorkScheduler(
     private val backgroundWorks: Set<BackgroundWork>,
     private val workRequestServer: WorkRequestServer,
 ) : WorkScheduler {
+
     override suspend fun runWith(lifecycle: Lifecycle) {
         val application = UIApplication.sharedApplication
         coroutineScope {

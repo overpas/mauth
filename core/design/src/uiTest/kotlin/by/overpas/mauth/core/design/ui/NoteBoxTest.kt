@@ -9,6 +9,7 @@ import kotlin.test.Test
 
 @OptIn(ExperimentalTestApi::class)
 class NoteBoxTest : ComposeUiTestBase() {
+
     @Test
     fun textIsDisplayed() =
         runUltronUiTest {

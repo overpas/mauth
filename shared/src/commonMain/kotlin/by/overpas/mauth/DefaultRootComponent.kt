@@ -20,9 +20,11 @@ import dev.zacsweers.metro.binding
 import kotlinx.serialization.Serializable
 
 interface RootComponent {
+
     val stack: Value<ChildStack<*, Child>>
 
     sealed interface Child {
+
         class Accounts(
             val component: AccountsComponent,
             val accountsAddComponent: AccountsAddComponent,
@@ -53,11 +55,13 @@ internal class DefaultRootComponent(
     rootNavigator: RootNavigator,
 ) : RootComponent,
     ComponentContext by context {
+
     override val stack: Value<ChildStack<*, RootComponent.Child>> =
         rootNavigator.stack
 
     @Serializable
     internal sealed interface Config {
+
         @Serializable
         data object Accounts : Config
 

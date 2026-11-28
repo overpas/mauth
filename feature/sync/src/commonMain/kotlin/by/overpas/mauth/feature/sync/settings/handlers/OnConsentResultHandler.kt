@@ -14,6 +14,7 @@ import kotlinx.coroutines.launch
 @Inject
 internal class OnConsentResultHandler(private val googleSignIn: GoogleSignIn) :
     IntentHandler<State, Message, Action, Label, Intent.OnConsentResult> {
+
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Intent.OnConsentResult,
     ) {

@@ -12,6 +12,7 @@ import dev.zacsweers.metro.Provides
 @BindingContainer
 @ContributesTo(AppScope::class)
 object JvmGoogleProviders {
+
     @Provides
     internal fun clientCredentials(): OAuthClientCredentials =
         OAuthClientCredentials(

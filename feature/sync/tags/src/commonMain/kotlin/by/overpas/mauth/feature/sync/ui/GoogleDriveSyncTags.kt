@@ -1,6 +1,7 @@
 package by.overpas.mauth.feature.sync.ui
 
 object GoogleDriveSyncTags {
+
     private const val TAG_PREFIX = "sync"
 
     const val ROOT_CONTAINER = "$TAG_PREFIX-root-container"

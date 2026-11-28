@@ -6,6 +6,7 @@ import kotlin.test.assertIs
 import kotlin.time.Duration.Companion.seconds
 
 internal class AsOtpGeneratorTest {
+
     @Test
     fun `a matching config reaches the typed generator`() {
         val sut = OtpGenerator<HotpConfig> { config -> "code-${config.counter}" }.asOtpGenerator()

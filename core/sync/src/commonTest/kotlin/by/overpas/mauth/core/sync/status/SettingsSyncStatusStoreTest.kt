@@ -8,6 +8,7 @@ import kotlin.test.assertEquals
 import kotlin.time.Instant
 
 internal class SettingsSyncStatusStoreTest {
+
     private val time = Instant.fromEpochMilliseconds(5_000L)
     private val settings = MapSettings()
 

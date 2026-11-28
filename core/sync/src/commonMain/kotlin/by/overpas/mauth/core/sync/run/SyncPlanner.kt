@@ -9,6 +9,7 @@ private val EMPTY_SNAPSHOT = SyncSnapshot(entries = emptyList(), removals = empt
 
 @Inject
 internal class SyncPlanner(private val snapshotMerger: SnapshotMerger) {
+
     fun plan(
         local: SyncSnapshot,
         backup: DriveBackup?,

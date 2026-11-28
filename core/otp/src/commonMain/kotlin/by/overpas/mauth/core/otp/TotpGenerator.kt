@@ -12,6 +12,7 @@ internal class TotpGenerator(
     @Hotp private val hotpGenerator: OtpGenerator<HotpConfig>,
     private val currentTimeProvider: () -> Instant,
 ) : OtpGenerator<TotpConfig> {
+
     override fun generate(config: TotpConfig): String =
         hotpGenerator.generate(
             HotpConfig(

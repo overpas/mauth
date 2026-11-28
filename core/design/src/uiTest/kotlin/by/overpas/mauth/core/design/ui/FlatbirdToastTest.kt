@@ -16,6 +16,7 @@ import kotlin.test.Test
 
 @OptIn(ExperimentalTestApi::class)
 class FlatbirdToastTest : ComposeUiTestBase() {
+
     @Test
     fun textIsDisplayed() =
         runUltronUiTest {

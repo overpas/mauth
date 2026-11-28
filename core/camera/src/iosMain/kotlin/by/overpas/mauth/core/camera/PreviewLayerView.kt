@@ -9,6 +9,7 @@ import platform.UIKit.UIView
 @OptIn(ExperimentalForeignApi::class)
 internal class PreviewLayerView(private val previewLayer: AVCaptureVideoPreviewLayer) :
     UIView(frame = CGRectZero.readValue()) {
+
     init {
         layer.addSublayer(previewLayer)
     }

@@ -4,6 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 internal class QueryParametersTest {
+
     @Test
     fun `query parameters are read from a callback url`() {
         val sut = "http://127.0.0.1:5000/?code=4%2Fabc&state=xyz#fragment"

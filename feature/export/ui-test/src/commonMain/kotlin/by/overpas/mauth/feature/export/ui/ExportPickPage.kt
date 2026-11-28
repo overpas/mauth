@@ -8,6 +8,7 @@ import com.atiurin.ultron.extensions.assertTextEquals
 import com.atiurin.ultron.extensions.click
 
 object ExportPickPage {
+
     private val rootContainer = hasTestTag(ExportTags.PICK_ROOT_CONTAINER)
     private val closeButton = hasTestTag(ExportTags.PICK_CLOSE_BUTTON)
     private val title = hasTestTag(ExportTags.PICK_TITLE)

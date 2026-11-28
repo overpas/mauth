@@ -17,6 +17,7 @@ private val INCOMPLETE_SECRET_PAUSE = 1.seconds
 @Inject
 internal class CheckSecretLengthHandler :
     ActionHandler<State, Message, Action, Label, Action.CheckSecretLength> {
+
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Action.CheckSecretLength,
     ) {

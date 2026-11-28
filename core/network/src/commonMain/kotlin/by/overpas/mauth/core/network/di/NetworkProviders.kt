@@ -12,6 +12,7 @@ import dev.zacsweers.metro.SingleIn
 @BindingContainer
 @ContributesTo(AppScope::class)
 object NetworkProviders {
+
     @Provides
     @SingleIn(AppScope::class)
     internal fun client(): NetworkClient =

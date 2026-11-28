@@ -9,6 +9,7 @@ import com.atiurin.ultron.extensions.click
 import com.atiurin.ultron.extensions.clickTopCenter
 
 object GoogleDriveSyncTurnOffPage {
+
     private val title = hasTestTag(GoogleDriveSyncTags.TURN_OFF_TITLE)
     private val message = hasTestTag(GoogleDriveSyncTags.TURN_OFF_MESSAGE)
     private val keepButton = hasTestTag(GoogleDriveSyncTags.TURN_OFF_KEEP_BUTTON)

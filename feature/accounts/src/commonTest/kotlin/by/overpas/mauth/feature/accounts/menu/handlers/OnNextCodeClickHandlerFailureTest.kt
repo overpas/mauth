@@ -17,6 +17,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class OnNextCodeClickHandlerFailureTest {
+
     private val hotpEntry = OtpInfo(
         id = "hotp-id",
         name = "ana",

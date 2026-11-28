@@ -17,7 +17,9 @@ class FakeExportAppDependencies(
         batchIdSource = { BATCH_ID },
     ),
 ) : ExportAppDependencies {
+
     private companion object {
+
         const val BATCH_ID = 4242
     }
 }

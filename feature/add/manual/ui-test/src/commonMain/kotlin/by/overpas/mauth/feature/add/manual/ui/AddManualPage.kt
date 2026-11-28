@@ -34,6 +34,7 @@ import com.atiurin.ultron.extensions.typeText
 import kotlin.time.Duration.Companion.seconds
 
 object AddManualPage {
+
     private val rootContainer = hasTestTag(AddManualTags.ROOT_CONTAINER)
     private val backButton = hasTestTag(AddManualTags.BACK_BUTTON)
     private val banner = hasTestTag(AddManualTags.BANNER)

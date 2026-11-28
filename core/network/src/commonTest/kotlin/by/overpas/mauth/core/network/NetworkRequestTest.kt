@@ -4,6 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 internal class NetworkRequestTest {
+
     @Test
     fun `the text form of a request holds only its method host and path`() {
         val sut = NetworkRequest(

@@ -14,6 +14,7 @@ import com.atiurin.ultron.extensions.assertTextEquals
 import com.atiurin.ultron.extensions.click
 
 object ExportChoosePage {
+
     private val rootContainer = hasTestTag(ExportTags.CHOOSE_ROOT_CONTAINER)
     private val backButton = hasTestTag(ExportTags.CHOOSE_BACK_BUTTON)
     private val title = hasTestTag(ExportTags.CHOOSE_TITLE)

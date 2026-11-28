@@ -10,6 +10,7 @@ import org.junit.Test
 
 @OptIn(ExperimentalTestApi::class)
 class AddAccountE2eTest {
+
     @Test
     fun accountCodeIsDisplayedAfterAccountIsAddedManually() =
         runE2eTest<MainActivity> {

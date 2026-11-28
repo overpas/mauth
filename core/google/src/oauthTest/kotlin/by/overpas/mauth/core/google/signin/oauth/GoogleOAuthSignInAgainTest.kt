@@ -16,6 +16,7 @@ import kotlin.test.assertEquals
 import kotlin.time.Instant
 
 internal class GoogleOAuthSignInAgainTest {
+
     private val googleUserInfoUrls =
         GoogleUserInfoUrls(userInfo = "https://openidconnect.googleapis.com/v1/userinfo")
     private val now = Instant.fromEpochSeconds(1_000_000L)

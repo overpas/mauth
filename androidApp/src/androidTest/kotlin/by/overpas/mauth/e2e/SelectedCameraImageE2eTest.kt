@@ -14,6 +14,7 @@ import org.junit.Test
 
 @OptIn(ExperimentalTestApi::class)
 class SelectedCameraImageE2eTest {
+
     @get:Rule
     val cameraPermissionRule: GrantPermissionRule = GrantPermissionRule.grant(
         Manifest.permission.CAMERA,

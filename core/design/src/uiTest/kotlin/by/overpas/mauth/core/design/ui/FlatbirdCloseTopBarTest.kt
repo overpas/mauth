@@ -14,6 +14,7 @@ import kotlin.test.assertEquals
 
 @OptIn(ExperimentalTestApi::class)
 class FlatbirdCloseTopBarTest : ComposeUiTestBase() {
+
     @Test
     fun titleIsDisplayed() =
         runUltronUiTest {

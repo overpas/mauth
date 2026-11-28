@@ -10,6 +10,7 @@ class FakeOtpGenerator(
     private val otps: Map<OtpConfig, GeneratedOtp> = emptyMap(),
     private val fallback: GeneratedOtp = GeneratedOtp(code = "123456", secondsLeft = null),
 ) : RefreshingOtpGenerator {
+
     override fun generate(config: OtpConfig): Flow<GeneratedOtp> =
         flowOf(otps[config] ?: fallback)
 }

@@ -7,6 +7,7 @@ import kotlin.test.Test
 
 @OptIn(ExperimentalTestApi::class)
 class FlatbirdSpinnerTest : ComposeUiTestBase() {
+
     @Test
     fun spinnerStaysStillWithReducedMotion() =
         runUltronUiTest {

@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 
 interface AccountsImageComponent {
+
     val state: StateFlow<AccountsImageState>
 
     fun onLaunch()
@@ -35,6 +36,7 @@ interface AccountsImageComponent {
     fun onChooseAnotherClick()
 
     fun interface Factory {
+
         fun create(
             componentContext: ComponentContext,
             store: Store<
@@ -69,6 +71,7 @@ internal class DefaultAccountsImageComponent(
     @ComputationDispatcher computationDispatcher: CoroutineDispatcher,
 ) : AccountsImageComponent,
     ComponentContext by componentContext {
+
     override val state: StateFlow<AccountsImageState> =
         store.stateFlow
             .map { storeState ->
@@ -124,6 +127,7 @@ internal class DefaultAccountsImageComponent(
 
     @AssistedFactory
     internal abstract class Factory : AccountsImageComponent.Factory {
+
         abstract override fun create(
             componentContext: ComponentContext,
             store: Store<

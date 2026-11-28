@@ -9,6 +9,7 @@ import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 
 internal object ScanStore {
+
     internal val reducer: State.(Message) -> State = { message ->
         when (message) {
             is Message.CodeRead -> copy(lastReadText = message.text)
@@ -33,6 +34,7 @@ internal object ScanStore {
     }
 
     internal sealed interface Intent {
+
         data class OnCodeRead(val text: String) : Intent
 
         data object OnTorchClick : Intent
@@ -49,10 +51,12 @@ internal object ScanStore {
     }
 
     internal sealed interface Action {
+
         data class Save(val account: OtpAuthUriResult.Account) : Action
     }
 
     internal sealed interface Message {
+
         data class CodeRead(val text: String) : Message
 
         data object SavingStarted : Message
@@ -67,6 +71,7 @@ internal object ScanStore {
     }
 
     internal sealed interface Label {
+
         data class AccountAdded(val accountId: String) : Label
 
         data object NavigateToAddManually : Label
@@ -88,6 +93,7 @@ internal object ScanStore {
         private val storeFactory: StoreFactory,
         private val executorFactory: ScanExecutorFactory,
     ) : ScanStoreFactory {
+
         override fun create(): Store<Intent, State, Label> =
             storeFactory.create(
                 name = ScanStore::class.qualifiedName,

@@ -9,6 +9,7 @@ import org.junit.Test
 private const val SWITCHES = 12
 
 internal class BackCameraTest {
+
     @get:Rule(order = 0)
     val cameraPermissionRule: GrantPermissionRule = GrantPermissionRule.grant(
         Manifest.permission.CAMERA,

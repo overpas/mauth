@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 
 interface GoogleDriveSyncComponent {
+
     val state: StateFlow<GoogleDriveSyncState>
 
     fun onBackClick()
@@ -46,6 +47,7 @@ interface GoogleDriveSyncComponent {
     fun onDismiss()
 
     fun interface Factory {
+
         fun create(componentContext: ComponentContext): GoogleDriveSyncComponent
     }
 }
@@ -58,6 +60,7 @@ internal class DefaultGoogleDriveSyncComponent(
     @ComputationDispatcher computationDispatcher: CoroutineDispatcher,
 ) : GoogleDriveSyncComponent,
     ComponentContext by componentContext {
+
     private val store = instanceKeeper.getStore { storeFactory.create() }
 
     private val backCallback = BackCallback(isEnabled = false) {
@@ -133,6 +136,7 @@ internal class DefaultGoogleDriveSyncComponent(
 
     @AssistedFactory
     internal abstract class Factory : GoogleDriveSyncComponent.Factory {
+
         abstract override fun create(
             componentContext: ComponentContext,
         ): DefaultGoogleDriveSyncComponent

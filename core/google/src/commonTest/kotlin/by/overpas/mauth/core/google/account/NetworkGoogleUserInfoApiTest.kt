@@ -10,6 +10,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 
 internal class NetworkGoogleUserInfoApiTest {
+
     private val googleUserInfoUrls =
         GoogleUserInfoUrls(userInfo = "https://openidconnect.googleapis.com/v1/userinfo")
 

@@ -6,6 +6,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 
 object FlatbirdTheme {
+
     val colors: FlatbirdColors
         @Composable
         @ReadOnlyComposable

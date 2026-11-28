@@ -4,6 +4,7 @@ import android.net.Uri
 import org.junit.rules.ExternalResource
 
 class GalleryImage(private val image: String) : ExternalResource() {
+
     internal lateinit var uri: Uri
         private set
 

@@ -12,6 +12,7 @@ internal class DefaultDriveBackupEraser(
     private val syncSwitch: SyncSwitch,
     private val syncLock: SyncLock,
 ) : DriveBackupEraser {
+
     override suspend fun deleteAndTurnOff(): Result<Unit> =
         syncLock.withLock {
             withContext(NonCancellable) {

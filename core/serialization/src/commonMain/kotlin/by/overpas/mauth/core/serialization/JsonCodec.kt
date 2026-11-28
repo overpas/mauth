@@ -5,6 +5,7 @@ import kotlinx.serialization.SerializationStrategy
 import kotlinx.serialization.serializer
 
 interface JsonCodec {
+
     fun <T> encode(
         serializer: SerializationStrategy<T>,
         value: T,

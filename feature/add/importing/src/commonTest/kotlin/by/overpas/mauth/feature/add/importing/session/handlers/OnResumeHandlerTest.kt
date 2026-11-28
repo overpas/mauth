@@ -15,6 +15,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class OnResumeHandlerTest {
+
     private val cameraAccess = FakeCameraAccess()
     private val scannerScope =
         TestSafeCoroutineExecutorScope<State, Message, Action, Label>(

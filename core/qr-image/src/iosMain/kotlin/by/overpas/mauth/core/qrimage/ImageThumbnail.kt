@@ -27,6 +27,7 @@ import platform.ImageIO.kCGImageSourceThumbnailMaxPixelSize
 
 @OptIn(ExperimentalForeignApi::class)
 internal object ImageThumbnail {
+
     fun create(data: NSData): CGImageRef? {
         val cfData = CFBridgingRetain(data) as CFDataRef?
         val source = CGImageSourceCreateWithData(cfData, null)

@@ -10,6 +10,7 @@ class TestSafeCoroutineExecutorScope<State : Any, Message : Any, Action : Any, L
     private val context: CoroutineContext,
 ) : SafeCoroutineExecutorScope<State, Message, Action, Label>,
     CoroutineExecutorScope<State, Message, Action, Label> {
+
     private val store = RecordingStore<State, Message, Action, Label>(stateFlow)
 
     val dispatchedMessages: List<Message>

@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
 internal class FakeAccountsImageComponent : AccountsImageComponent {
+
     override val state: StateFlow<AccountsImageState> = MutableStateFlow(AccountsImageState())
 
     override fun onLaunch() =

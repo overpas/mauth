@@ -13,6 +13,7 @@ import java.util.concurrent.TimeUnit
 
 @Inject
 internal class AndroidWorkEnqueuer(private val workManager: WorkManager) {
+
     private val constraints = Constraints.Builder()
         .setRequiredNetworkType(NetworkType.CONNECTED)
         .build()
@@ -46,6 +47,7 @@ internal class AndroidWorkEnqueuer(private val workManager: WorkManager) {
     }
 
     private companion object {
+
         const val BACKGROUND_SUFFIX = ".background"
     }
 }

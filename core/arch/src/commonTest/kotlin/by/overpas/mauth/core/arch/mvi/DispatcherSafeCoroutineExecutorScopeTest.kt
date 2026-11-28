@@ -8,8 +8,10 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class DispatcherSafeCoroutineExecutorScopeTest {
+
     private val testDispatcher = StandardTestDispatcher()
     private val delegate = object : CoroutineExecutorScope<Unit, Unit, Unit, Unit> {
+
         val methodCalls = mutableMapOf<String, Int>()
 
         override val coroutineContext: CoroutineContext =

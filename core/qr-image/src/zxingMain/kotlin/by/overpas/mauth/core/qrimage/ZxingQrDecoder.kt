@@ -9,6 +9,7 @@ import dev.zacsweers.metro.Inject
 
 @Inject
 internal class ZxingQrDecoder {
+
     private val reader = QRCodeMultiReader()
     private val hints = mapOf(DecodeHintType.TRY_HARDER to true)
 

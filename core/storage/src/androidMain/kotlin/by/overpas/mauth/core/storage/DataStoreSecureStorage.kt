@@ -25,6 +25,7 @@ internal class DataStoreSecureStorage(
     private val serviceName: String,
     private val ioDispatcher: CoroutineDispatcher,
 ) : SecureStorage {
+
     private val dataStore by lazy {
         DataStoreFactory.create(
             serializer = AeadSerializer(aead(), PreferencesFileSerializer),

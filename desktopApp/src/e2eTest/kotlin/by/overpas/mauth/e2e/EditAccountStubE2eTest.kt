@@ -11,6 +11,7 @@ import java.nio.file.Path
 
 @OptIn(ExperimentalTestApi::class)
 class EditAccountStubE2eTest {
+
     @Test
     fun comingSoonMessageIsDisplayedAfterEditIsPicked(@TempDir appDataDir: Path) =
         runE2eTest(content = { DesktopApp(appDataDir) }) {

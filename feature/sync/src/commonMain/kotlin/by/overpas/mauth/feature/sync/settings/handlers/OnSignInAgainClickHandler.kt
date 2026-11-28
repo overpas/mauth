@@ -12,6 +12,7 @@ import dev.zacsweers.metro.Inject
 @Inject
 internal class OnSignInAgainClickHandler :
     IntentHandler<State, Message, Action, Label, Intent.OnSignInAgainClick> {
+
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Intent.OnSignInAgainClick,
     ) {

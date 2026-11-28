@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.update
 import kotlin.time.Duration
 
 interface AddManualComponent : AddManualFieldEditing {
+
     val state: StateFlow<AddManualState>
 
     fun onAdditionalPropertiesClick()
@@ -36,6 +37,7 @@ interface AddManualComponent : AddManualFieldEditing {
     fun onBackClick()
 
     interface Factory {
+
         fun create(componentContext: ComponentContext): AddManualComponent
     }
 }
@@ -48,6 +50,7 @@ internal class DefaultAddManualComponent(
     private val navigator: AddManualNavigator,
 ) : AddManualComponent,
     ComponentContext by componentContext {
+
     private val savedInput = stateKeeper.consume(SAVED_INPUT_KEY, AddManualSavedInput.serializer())
 
     private val store = instanceKeeper.getStore {
@@ -140,20 +143,24 @@ internal class DefaultAddManualComponent(
     }
 
     private companion object {
+
         const val SAVED_INPUT_KEY = "AddManualSavedInput"
     }
 
     private class SecretReveal : InstanceKeeper.Instance {
+
         val revealed = MutableStateFlow(false)
     }
 
     @AssistedFactory
     internal abstract class Factory : AddManualComponent.Factory {
+
         abstract override fun create(componentContext: ComponentContext): DefaultAddManualComponent
     }
 }
 
 class PreviewAddManualComponent : AddManualComponent {
+
     override val state: StateFlow<AddManualState> = MutableStateFlow(AddManualState())
 
     override fun onNameChanged(name: String) =

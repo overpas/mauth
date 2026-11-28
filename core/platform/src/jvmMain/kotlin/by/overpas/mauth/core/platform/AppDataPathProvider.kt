@@ -7,6 +7,7 @@ private const val DATA_DIR_PROPERTY = "mauth.data.dir"
 
 @Inject
 class AppDataPathProvider(private val properties: Properties) : () -> String {
+
     override fun invoke(): String {
         val osName = properties.getProperty("os.name").lowercase()
         val home = properties.getProperty("user.home")

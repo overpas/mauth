@@ -41,6 +41,7 @@ import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
 class ScanUiTest : ComposeUiTestBase() {
+
     private val componentContext = DefaultComponentContext(
         LifecycleRegistry(initialState = Lifecycle.State.CREATED),
     )

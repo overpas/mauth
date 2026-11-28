@@ -29,6 +29,7 @@ internal class AccountNotificationExecutorFactory(
     private val actionHandlers:
     Map<KClass<*>, ActionHandler<State, Message, Action, Nothing, Action>>,
 ) : () -> Executor<Intent, Action, State, Message, Nothing> {
+
     override fun invoke(): Executor<Intent, Action, State, Message, Nothing> =
         DispatchingHandlerExecutor(
             executionScope = CoroutineScope(computationDispatcher),

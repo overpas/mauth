@@ -14,6 +14,7 @@ import dev.zacsweers.metro.Inject
 @Inject
 internal class OnAccountClickHandler(private val secureClipboard: SecureClipboard) :
     IntentHandler<State, Message, Action, Label, Intent.OnAccountClick> {
+
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Intent.OnAccountClick,
     ) {

@@ -14,6 +14,7 @@ import kotlin.test.Test
 
 @OptIn(ExperimentalTestApi::class)
 class IconAvatarTest : ComposeUiTestBase() {
+
     @Test
     fun avatarIsDisplayed() =
         runUltronUiTest {

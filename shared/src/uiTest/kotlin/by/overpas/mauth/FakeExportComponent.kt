@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
 internal class FakeExportComponent(private val navigator: ExportNavigator) : ExportComponent {
+
     override val state: StateFlow<ExportState> = MutableStateFlow(ExportState())
 
     override fun onCloseClick() {

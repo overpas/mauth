@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 
 class FakeOtpDb(entries: List<OtpInfo> = emptyList()) : OtpDb {
+
     val otpInfos: List<OtpInfo>
         field = entries.toMutableList()
 

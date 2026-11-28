@@ -15,6 +15,7 @@ import dev.zacsweers.metro.SingleIn
 @BindingContainer
 @ContributesTo(AppScope::class)
 object AndroidWorkProviders {
+
     @Provides
     @GraphPrivate
     @SingleIn(AppScope::class)

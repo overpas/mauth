@@ -7,6 +7,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class ScanStoreTest {
+
     private val sut = ScanStore.reducer
 
     @Test

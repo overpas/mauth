@@ -12,6 +12,7 @@ import io.ktor.http.content.TextContent
 import io.ktor.http.isSuccess
 
 internal class KtorNetworkClient(private val httpClient: HttpClient) : NetworkClient {
+
     override suspend fun send(request: NetworkRequest): Result<NetworkResponse> =
         catchingNetworkErrors {
             val response = httpClient.request(request.url) {

@@ -13,6 +13,7 @@ internal const val EXTRA_IS_SENSITIVE = "android.content.extra.IS_SENSITIVE"
 @Inject
 @SingleIn(AppScope::class)
 internal class AndroidSecureClipboard(private val context: Context) : SecureClipboard {
+
     override val hasSystemConfirmation: Boolean = true
 
     override fun copy(text: String) {

@@ -4,6 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 internal class ResultFlatMapTest {
+
     private val failure = IllegalStateException("first")
 
     @Test

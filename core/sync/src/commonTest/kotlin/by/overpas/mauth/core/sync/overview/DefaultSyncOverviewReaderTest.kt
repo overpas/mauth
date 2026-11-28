@@ -10,6 +10,7 @@ import kotlin.test.assertEquals
 import kotlin.time.Instant
 
 internal class DefaultSyncOverviewReaderTest {
+
     @Test
     fun `the saved account and the status are read with the time of the reading`() =
         runTest {

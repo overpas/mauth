@@ -7,6 +7,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 
 class JvmSecureClipboardTest {
+
     private val clipboard = Clipboard("test")
     private val sut = JvmSecureClipboard { clipboard }
 

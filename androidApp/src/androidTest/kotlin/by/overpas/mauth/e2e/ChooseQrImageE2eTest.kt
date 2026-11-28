@@ -12,6 +12,7 @@ import org.junit.Test
 
 @OptIn(ExperimentalTestApi::class)
 class ChooseQrImageE2eTest {
+
     @get:Rule
     val emptyDatabaseRule = EmptyDatabaseRule()
 

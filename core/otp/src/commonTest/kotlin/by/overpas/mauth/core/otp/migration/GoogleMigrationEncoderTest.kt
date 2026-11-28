@@ -10,6 +10,7 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
 class GoogleMigrationEncoderTest {
+
     private val parser = GoogleMigrationParser()
     private val sut = GoogleMigrationEncoder(batchIdSource = { 777 })
 

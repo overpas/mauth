@@ -11,6 +11,7 @@ import dev.zacsweers.metro.Inject
 @Inject
 internal class OnMoreDismissHandler :
     IntentHandler<State, Message, Nothing, Label, Intent.OnMoreDismiss> {
+
     override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(
         event: Intent.OnMoreDismiss,
     ) {

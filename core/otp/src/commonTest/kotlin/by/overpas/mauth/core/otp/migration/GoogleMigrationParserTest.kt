@@ -9,6 +9,7 @@ import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.seconds
 
 class GoogleMigrationParserTest {
+
     private val secret = Secret("Hello!".encodeToByteArray() + byteArrayOf(-34, -83, -66, -17))
     private val sut = GoogleMigrationParser()
 

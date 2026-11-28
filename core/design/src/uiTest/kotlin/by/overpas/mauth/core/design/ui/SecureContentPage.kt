@@ -14,6 +14,7 @@ private const val CONTENT_TEXT = "Secret content"
 private const val COVER_TEXT = "Cover"
 
 object SecureContentPage {
+
     private val content = hasText(CONTENT_TEXT)
     private val cover = hasText(COVER_TEXT)
 

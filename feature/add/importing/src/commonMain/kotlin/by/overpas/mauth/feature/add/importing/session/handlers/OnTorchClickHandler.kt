@@ -12,6 +12,7 @@ import dev.zacsweers.metro.Inject
 @Inject
 internal class OnTorchClickHandler :
     IntentHandler<State, Message, Action, Label, Intent.OnTorchClick> {
+
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Intent.OnTorchClick,
     ) {

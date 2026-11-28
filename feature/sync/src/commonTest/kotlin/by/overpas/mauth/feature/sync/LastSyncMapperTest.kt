@@ -9,6 +9,7 @@ import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 
 class LastSyncMapperTest {
+
     private val now = Instant.parse("2026-11-19T14:05:00Z")
 
     @Test

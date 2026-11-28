@@ -6,6 +6,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class AccountImageStoreTest {
+
     private val sut = AccountImageStore.reducer
 
     @Test

@@ -10,6 +10,7 @@ import dev.zacsweers.metro.SingleIn
 import kotlin.reflect.KClass
 
 internal fun interface RootChildFactory<Config> {
+
     fun create(
         config: Config,
         componentContext: ComponentContext,
@@ -22,6 +23,7 @@ internal fun interface RootChildFactory<Config> {
 internal class DefaultRootChildFactory(
     private val childBuilders: Map<KClass<*>, RootChildBuilder>,
 ) : RootChildFactory<Config> {
+
     override fun create(
         config: Config,
         componentContext: ComponentContext,

@@ -7,6 +7,7 @@ import dev.zacsweers.metro.Multibinds
 
 @ContributesTo(AppScope::class)
 interface WorkBindings {
+
     @Multibinds(allowEmpty = true)
     val works: Set<BackgroundWork>
 }

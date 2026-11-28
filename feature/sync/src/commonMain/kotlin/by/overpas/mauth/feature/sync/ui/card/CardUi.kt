@@ -20,6 +20,7 @@ import by.overpas.mauth.feature.sync.ui.SyncAlertLine
 import org.jetbrains.compose.resources.stringResource
 
 private enum class CardRow {
+
     Switch,
     Details,
 }

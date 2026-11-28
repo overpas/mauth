@@ -28,6 +28,7 @@ import org.jetbrains.compose.resources.stringResource
 import by.overpas.mauth.core.design.Res as DesignRes
 
 private enum class ExportWay {
+
     TransferCodes,
     SingleCodes,
     File,

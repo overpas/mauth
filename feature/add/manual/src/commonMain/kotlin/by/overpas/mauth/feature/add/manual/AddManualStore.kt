@@ -12,6 +12,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 internal object AddManualStore {
+
     internal val reducer = Reducer<State, Message> { msg ->
         when (msg) {
             is Message.NameChanged -> copy(name = msg.name)
@@ -50,6 +51,7 @@ internal object AddManualStore {
     }
 
     sealed interface Intent {
+
         data class OnNameChange(val name: String) : Intent
 
         data class OnIssuerChange(val issuer: String) : Intent
@@ -76,18 +78,21 @@ internal object AddManualStore {
     }
 
     internal sealed interface Action {
+
         data object CheckInput : Action
 
         data class CheckSecretLength(val secret: String) : Action
     }
 
     sealed interface Label {
+
         data object OnSaved : Label
 
         data object NavigateBack : Label
     }
 
     internal sealed interface Message {
+
         data class NameChanged(val name: String) : Message
 
         data class NameErrorChanged(val error: NameError?) : Message
@@ -144,6 +149,7 @@ internal object AddManualStore {
         private val storeFactory: StoreFactory,
         private val executorFactory: AddManualExecutorFactory,
     ) : AddManualStoreFactory {
+
         override fun create(savedInput: AddManualSavedInput?): Store<Intent, State, Label> =
             storeFactory.create(
                 name = "AddManualStore",

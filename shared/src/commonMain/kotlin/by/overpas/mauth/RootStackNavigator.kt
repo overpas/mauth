@@ -9,6 +9,7 @@ import com.arkivanov.decompose.router.stack.childStack
 import com.arkivanov.decompose.value.Value
 
 internal interface RootNavigator {
+
     val stack: Value<ChildStack<*, RootComponent.Child>>
 }
 
@@ -18,6 +19,7 @@ internal class RootStackNavigator(
     private val childFactory: RootChildFactory<Config>,
     stackNavigation: StackNavigation<Config>,
 ) : RootNavigator {
+
     override val stack: Value<ChildStack<*, RootComponent.Child>> =
         componentContext.childStack(
             source = stackNavigation,

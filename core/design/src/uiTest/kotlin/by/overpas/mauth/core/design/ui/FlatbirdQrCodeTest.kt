@@ -10,6 +10,7 @@ import kotlin.test.assertTrue
 
 @OptIn(ExperimentalTestApi::class)
 class FlatbirdQrCodeTest : ComposeUiTestBase() {
+
     @Test
     fun codeIsDisplayedWithItsDescription() =
         runUltronUiTest {

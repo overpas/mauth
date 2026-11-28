@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
 interface ImportScannerComponent {
+
     val state: StateFlow<ImportScannerState>
 
     fun onCodeRead(text: String)
@@ -36,6 +37,7 @@ interface ImportScannerComponent {
     fun onCancelClick()
 
     fun interface Factory {
+
         fun create(
             componentContext: ComponentContext,
             sessionStore: Store<
@@ -59,6 +61,7 @@ internal class DefaultImportScannerComponent(
     @ComputationDispatcher computationDispatcher: CoroutineDispatcher,
 ) : ImportScannerComponent,
     ComponentContext by componentContext {
+
     override val state: StateFlow<ImportScannerState> =
         sessionStore.stateFlow
             .map { sessionState -> sessionState.toScannerState() }
@@ -103,6 +106,7 @@ internal class DefaultImportScannerComponent(
 
     @AssistedFactory
     internal abstract class Factory : ImportScannerComponent.Factory {
+
         abstract override fun create(
             componentContext: ComponentContext,
             sessionStore: Store<

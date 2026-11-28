@@ -25,6 +25,7 @@ internal class SyncWork(
     private val syncLock: SyncLock,
     private val currentTime: () -> Instant,
 ) : BackgroundWork {
+
     override val id: String = SYNC_WORK_ID
 
     override suspend fun isEnabled(): Boolean =

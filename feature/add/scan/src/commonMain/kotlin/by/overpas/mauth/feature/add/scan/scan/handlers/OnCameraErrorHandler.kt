@@ -13,6 +13,7 @@ import dev.zacsweers.metro.Inject
 @Inject
 internal class OnCameraErrorHandler :
     IntentHandler<State, Message, Action, Label, Intent.OnCameraError> {
+
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Intent.OnCameraError,
     ) {

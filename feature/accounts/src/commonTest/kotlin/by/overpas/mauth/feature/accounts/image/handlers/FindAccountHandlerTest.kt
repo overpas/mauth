@@ -19,6 +19,7 @@ import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.seconds
 
 class FindAccountHandlerTest {
+
     private val testDispatcher = StandardTestDispatcher()
     private val testSafeCoroutineExecutorScope =
         TestSafeCoroutineExecutorScope<State, Message, Action, Label>(

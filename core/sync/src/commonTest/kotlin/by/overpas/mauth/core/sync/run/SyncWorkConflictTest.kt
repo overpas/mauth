@@ -25,6 +25,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 internal class SyncWorkConflictTest {
+
     private val before = Instant.fromEpochSeconds(1_000L)
     private val now = Instant.fromEpochSeconds(2_000L)
     private val file = DriveFile(id = "file", revision = "1")

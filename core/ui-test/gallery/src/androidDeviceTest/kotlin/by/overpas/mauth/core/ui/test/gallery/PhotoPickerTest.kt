@@ -12,6 +12,7 @@ import java.util.concurrent.TimeUnit
 private const val PICK_TIMEOUT_SECONDS = 10L
 
 internal class PhotoPickerTest {
+
     @get:Rule
     val galleryImage = GalleryImage("grid.png")
 

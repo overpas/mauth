@@ -13,6 +13,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class OnChooseAnotherClickHandlerTest {
+
     private val testSafeCoroutineExecutorScope =
         TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
             stateFlow = MutableStateFlow(State(problem = ImageProblem.Unreadable)),

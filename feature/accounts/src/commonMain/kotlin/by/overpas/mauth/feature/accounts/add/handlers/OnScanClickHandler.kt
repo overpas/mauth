@@ -11,6 +11,7 @@ import dev.zacsweers.metro.Inject
 @Inject
 internal class OnScanClickHandler :
     IntentHandler<State, Message, Nothing, Label, Intent.OnScanClick> {
+
     override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(
         event: Intent.OnScanClick,
     ) {

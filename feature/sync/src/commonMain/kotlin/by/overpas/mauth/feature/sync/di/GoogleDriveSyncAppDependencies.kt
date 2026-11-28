@@ -11,6 +11,7 @@ import com.arkivanov.mvikotlin.core.store.StoreFactory
 import kotlinx.coroutines.CoroutineDispatcher
 
 interface GoogleDriveSyncAppDependencies {
+
     val storeFactory: StoreFactory
 
     @MainDispatcher

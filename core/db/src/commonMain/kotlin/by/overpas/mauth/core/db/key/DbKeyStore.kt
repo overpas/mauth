@@ -7,6 +7,7 @@ private const val DB_KEY = "db_key"
 private const val DB_KEY_SIZE_BYTES = 32
 
 internal class DbKeyStore(private val secureStorage: SecureStorage) {
+
     suspend fun load(): String =
         secureStorage.read(DB_KEY).getOrThrow()
             ?: CryptographyRandom.nextBytes(DB_KEY_SIZE_BYTES)

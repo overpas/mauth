@@ -38,6 +38,7 @@ import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
 class ExportChooseSummaryUiTest : ComposeUiTestBase() {
+
     private val githubEntry = OtpInfo(
         id = "github",
         name = "octocat@example.com",

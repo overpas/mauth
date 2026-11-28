@@ -6,10 +6,12 @@ import dev.zacsweers.metro.Includes
 
 @DependencyGraph(scope = ScanScope::class, bindingContainers = [ScanBindings::class])
 interface ScanGraph {
+
     val componentFactory: ScanComponent.Factory
 
     @DependencyGraph.Factory
     fun interface Factory {
+
         fun create(
             @Includes dependencies: ScanAppDependencies,
             @Includes rootDependencies: ScanRootDependencies,

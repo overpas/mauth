@@ -5,6 +5,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 class QrFrameDecoderTest {
+
     private val sut = QrFrameDecoder()
 
     @Test
@@ -32,6 +33,7 @@ class QrFrameDecoderTest {
     }
 
     private companion object {
+
         const val SIDE = 200
         const val WHITE: Byte = -1
     }

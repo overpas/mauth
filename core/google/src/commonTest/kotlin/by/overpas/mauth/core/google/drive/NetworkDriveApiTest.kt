@@ -16,6 +16,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 
 internal class NetworkDriveApiTest {
+
     private val googleSession = FakeGoogleSession(listOf(Result.success(AccessToken("token"))))
     private val jsonCodec: JsonCodec = TestJsonCodec()
     private val driveUrls = DriveUrls(
@@ -599,6 +600,7 @@ internal class NetworkDriveApiTest {
         }
 
     private companion object {
+
         const val UPLOAD_URL = "https://www.googleapis.com/upload/drive/v3/files"
 
         const val QUOTA_BODY = """{"error":{"errors":[{"reason":"storageQuotaExceeded"}]}}"""

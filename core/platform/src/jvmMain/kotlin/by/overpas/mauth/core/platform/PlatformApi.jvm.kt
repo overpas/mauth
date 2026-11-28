@@ -5,6 +5,7 @@ import com.russhwolf.settings.Settings
 import java.util.Properties
 
 actual interface PlatformApi {
+
     val properties: Properties
 
     val stateSaver: StateSaver

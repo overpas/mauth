@@ -13,10 +13,12 @@ import kotlin.time.Instant
 
 @DependencyGraph(AppScope::class)
 internal interface CurrentTimeProviderTestGraph {
+
     fun inject(test: CurrentTimeProviderTest)
 }
 
 internal class CurrentTimeProviderTest {
+
     @Inject
     private lateinit var sut: () -> Instant
 

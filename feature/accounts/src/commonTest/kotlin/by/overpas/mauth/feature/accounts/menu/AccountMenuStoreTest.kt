@@ -6,6 +6,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class AccountMenuStoreTest {
+
     private val sut = AccountMenuStore.reducer
 
     @Test

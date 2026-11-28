@@ -13,6 +13,7 @@ private const val DIGITS_EIGHT = 2
 private const val EIGHT_DIGITS = 8
 
 internal class MigrationParametersMapper {
+
     fun map(account: GoogleMigrationAccount.Supported): MigrationOtpParameters {
         val config = account.config
         return MigrationOtpParameters().apply {

@@ -8,6 +8,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 
 internal class AuthorizationAccessTokenTest {
+
     @Test
     fun aResultWithTheDrivePermissionGivesTheToken() {
         val sut = Result.success(

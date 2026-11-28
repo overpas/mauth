@@ -17,6 +17,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class StartSignInHandlerTest {
+
     private val testDispatcher = StandardTestDispatcher()
     private val scope = TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
         stateFlow = MutableStateFlow(State()),

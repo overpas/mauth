@@ -16,6 +16,7 @@ import dev.zacsweers.metro.SingleIn
 @BindingContainer
 @ContributesTo(AppScope::class)
 abstract class AndroidServiceProviders {
+
     @Binds
     internal abstract val AndroidSecureClipboard.bind: SecureClipboard
 
@@ -23,6 +24,7 @@ abstract class AndroidServiceProviders {
     internal abstract val AndroidCameraAccess.bind: CameraAccess
 
     companion object {
+
         @Provides
         @SingleIn(AppScope::class)
         internal fun settings(factory: AndroidSettingsFactory): Settings =

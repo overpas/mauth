@@ -14,6 +14,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 @BindingContainer
 @ContributesTo(AppScope::class)
 object JvmStorageProviders {
+
     @Provides
     @SingleIn(AppScope::class)
     internal fun factory(@IoDispatcher ioDispatcher: CoroutineDispatcher): SecureStorageFactory =

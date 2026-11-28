@@ -7,6 +7,7 @@ import com.google.zxing.common.HybridBinarizer
 import com.google.zxing.qrcode.QRCodeReader
 
 internal class QrFrameDecoder {
+
     private val reader = QRCodeReader()
 
     fun decode(

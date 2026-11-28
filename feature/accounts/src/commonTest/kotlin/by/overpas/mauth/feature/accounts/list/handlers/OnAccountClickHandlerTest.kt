@@ -16,6 +16,7 @@ import kotlin.test.assertContains
 import kotlin.test.assertEquals
 
 class OnAccountClickHandlerTest {
+
     private val account = AccountItem(
         id = "id",
         issuer = "GitHub",

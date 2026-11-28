@@ -5,6 +5,7 @@ import dev.zacsweers.metro.Inject
 
 @Inject
 class OtpAuthUriParser {
+
     private val totpPrefix = "otpauth://totp/"
     private val hotpPrefix = "otpauth://hotp/"
 

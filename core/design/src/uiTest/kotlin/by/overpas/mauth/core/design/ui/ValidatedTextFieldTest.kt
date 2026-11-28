@@ -13,6 +13,7 @@ import kotlin.test.assertEquals
 
 @OptIn(ExperimentalTestApi::class)
 class ValidatedTextFieldTest : ComposeUiTestBase() {
+
     @Test
     fun testValueIsDisplayed() =
         runUltronUiTest {

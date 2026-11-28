@@ -12,6 +12,7 @@ import dev.zacsweers.metro.Inject
 @Inject
 internal class OnScanMissingClickHandler :
     IntentHandler<State, Message, Action, Label, Intent.OnScanMissingClick> {
+
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Intent.OnScanMissingClick,
     ) {

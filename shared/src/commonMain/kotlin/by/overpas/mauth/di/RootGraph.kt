@@ -9,8 +9,10 @@ import dev.zacsweers.metro.Provides
 internal interface RootGraph :
     RootEntryPoint,
     RootGraphProviders {
+
     @DependencyGraph.Factory
     interface Factory {
+
         fun create(
             @Provides componentContext: ComponentContext,
             @Includes rootDependencies: RootDependencies,

@@ -18,6 +18,7 @@ internal class AndroidWorkScheduler(
     private val backgroundWorks: Set<BackgroundWork>,
     private val workRequestServer: WorkRequestServer,
 ) : WorkScheduler {
+
     override suspend fun runWith(lifecycle: Lifecycle) {
         coroutineScope {
             launch { workRequestServer.serve() }

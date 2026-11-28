@@ -7,6 +7,7 @@ class FakeCameraAccess(
     var currentStatus: CameraAccessStatus = CameraAccessStatus.Granted,
     override var isSupported: Boolean = false,
 ) : CameraAccess {
+
     var askedCount: Int = 0
         private set
 

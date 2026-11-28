@@ -10,6 +10,7 @@ import dev.zacsweers.metro.Provides
 @BindingContainer
 @ContributesTo(AppScope::class)
 object IosWorkProviders {
+
     @Provides
     internal fun scheduler(iosWorkScheduler: IosWorkScheduler): WorkScheduler =
         iosWorkScheduler

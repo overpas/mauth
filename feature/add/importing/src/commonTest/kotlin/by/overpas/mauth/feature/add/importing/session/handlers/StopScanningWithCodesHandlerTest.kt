@@ -12,6 +12,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class StopScanningWithCodesHandlerTest {
+
     private val account = GoogleMigrationAccount.Unsupported(name = "alice", issuer = "Alpha")
     private val readState = State(batchId = 1, batchSize = 3, batches = mapOf(0 to listOf(account)))
     private val shownState = readState.copy(isMissingCodesShown = true)

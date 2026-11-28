@@ -4,6 +4,7 @@ import java.awt.image.BufferedImage
 import javax.imageio.ImageIO
 
 internal class FixtureImage(name: String) {
+
     private val image: BufferedImage =
         requireNotNull(FixtureImage::class.java.getResourceAsStream("/$name")).use(ImageIO::read)
 

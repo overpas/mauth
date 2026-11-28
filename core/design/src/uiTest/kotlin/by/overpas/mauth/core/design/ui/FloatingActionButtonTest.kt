@@ -18,6 +18,7 @@ import kotlin.test.assertEquals
 
 @OptIn(ExperimentalTestApi::class)
 class FloatingActionButtonTest : ComposeUiTestBase() {
+
     @Test
     fun labelIsDisplayedWhenExtended() =
         runUltronUiTest {

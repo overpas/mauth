@@ -1,6 +1,7 @@
 package by.overpas.mauth.core.storage
 
 internal class StubSecureStorage : SecureStorage {
+
     override suspend fun read(key: String): Result<String?> =
         Result.success(null)
 

@@ -15,6 +15,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class ReadImageHandlerTest {
+
     private val qrImageReader = FakeQrImageReader()
     private val testDispatcher = StandardTestDispatcher()
     private val testSafeCoroutineExecutorScope =

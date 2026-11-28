@@ -12,6 +12,7 @@ import dev.zacsweers.metro.Inject
 @Inject
 internal class OnConsentShownHandler :
     IntentHandler<State, Message, Action, Label, Intent.OnConsentShown> {
+
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Intent.OnConsentShown,
     ) {

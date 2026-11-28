@@ -18,6 +18,7 @@ import kotlin.test.assertContains
 import kotlin.test.assertEquals
 
 class OnRemoveConfirmHandlerTest {
+
     private val removedEntry = OtpInfo(
         id = "removed-id",
         name = "removed-name",

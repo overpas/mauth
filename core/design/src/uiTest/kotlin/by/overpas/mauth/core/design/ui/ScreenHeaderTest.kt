@@ -10,6 +10,7 @@ import kotlin.test.Test
 
 @OptIn(ExperimentalTestApi::class)
 class ScreenHeaderTest : ComposeUiTestBase() {
+
     @Test
     fun hintIsDisplayed() =
         runUltronUiTest {

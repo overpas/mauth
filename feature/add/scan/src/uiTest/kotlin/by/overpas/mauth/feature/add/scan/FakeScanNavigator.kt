@@ -1,6 +1,7 @@
 package by.overpas.mauth.feature.add.scan
 
 class FakeScanNavigator : ScanNavigator {
+
     val addedAccountIds: List<String>
         field = mutableListOf()
 

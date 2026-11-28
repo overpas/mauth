@@ -8,6 +8,7 @@ import dev.zacsweers.metro.SingleIn
 
 @BindingContainer
 internal object RootProviders {
+
     @Provides
     @SingleIn(RootScope::class)
     fun stackNavigation(): StackNavigation<Config> =

@@ -17,6 +17,7 @@ internal class LoadAccountsHandler(
     private val otpDb: OtpDb,
     private val encoder: GoogleMigrationEncoder,
 ) : ActionHandler<State, Message, Action, Label, Action.Load> {
+
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Action.Load,
     ) {

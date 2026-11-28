@@ -9,6 +9,7 @@ import dev.zacsweers.metro.Inject
 @Inject
 internal class BackgroundWorkerFactory(private val backgroundWorks: Set<BackgroundWork>) :
     WorkerFactory() {
+
     override fun createWorker(
         appContext: Context,
         workerClassName: String,

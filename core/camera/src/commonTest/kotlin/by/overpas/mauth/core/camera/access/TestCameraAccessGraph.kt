@@ -5,12 +5,14 @@ import dev.zacsweers.metro.Includes
 
 @DependencyGraph(bindingContainers = [CameraAccessBindings::class])
 internal interface TestCameraAccessGraph {
+
     val componentFactory: CameraAccessComponent.Factory
 
     val storeFactory: CameraAccessStoreFactory
 
     @DependencyGraph.Factory
     fun interface Factory {
+
         fun create(@Includes dependencies: TestCameraAccessDependencies): TestCameraAccessGraph
     }
 }

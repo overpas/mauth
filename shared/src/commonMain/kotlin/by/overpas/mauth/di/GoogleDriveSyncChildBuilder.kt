@@ -9,6 +9,7 @@ import dev.zacsweers.metro.createGraphFactory
 internal class GoogleDriveSyncChildBuilder(
     private val dependencies: GoogleDriveSyncAppDependencies,
 ) : RootChildBuilder {
+
     override fun build(
         componentContext: ComponentContext,
         rootGraphProviders: RootGraphProviders,

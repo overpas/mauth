@@ -26,6 +26,7 @@ internal class AccountAddExecutorFactory(
     private val intentHandlers:
     Map<KClass<*>, IntentHandler<State, Message, Nothing, Label, Intent>>,
 ) : () -> Executor<Intent, Nothing, State, Message, Label> {
+
     override fun invoke(): Executor<Intent, Nothing, State, Message, Label> =
         DispatchingHandlerExecutor(
             executionScope = CoroutineScope(computationDispatcher),

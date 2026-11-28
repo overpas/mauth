@@ -22,6 +22,7 @@ import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class DefaultCameraAccessComponentTest {
+
     private val testDispatcher = StandardTestDispatcher()
 
     @BeforeTest

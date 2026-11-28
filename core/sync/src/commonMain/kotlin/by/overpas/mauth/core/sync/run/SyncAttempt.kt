@@ -18,6 +18,7 @@ internal class SyncAttempt(
     private val syncPlanner: SyncPlanner,
     private val syncStatusStore: SyncStatusStore,
 ) {
+
     suspend fun perform(): Result<AttemptOutcome> =
         driveBackupRepository.find().flatMap { backup ->
             val plan = syncPlanner.plan(

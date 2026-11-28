@@ -11,6 +11,7 @@ import java.nio.file.Path
 
 @OptIn(ExperimentalTestApi::class)
 class HotpNextCodeE2eTest {
+
     @Test
     fun menuClosesAfterNextCodeIsGenerated(@TempDir appDataDir: Path) =
         runE2eTest(content = { DesktopApp(appDataDir) }) {

@@ -15,6 +15,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 @BindingContainer
 @ContributesTo(AppScope::class)
 object AndroidStorageProviders {
+
     @Provides
     @SingleIn(AppScope::class)
     internal fun factory(

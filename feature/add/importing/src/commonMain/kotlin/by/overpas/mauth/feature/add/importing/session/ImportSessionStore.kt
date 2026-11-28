@@ -10,6 +10,7 @@ import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 
 object ImportSessionStore {
+
     internal val reducer: State.(Message) -> State = { message ->
         when (message) {
             is Message.CodeRead -> copy(lastReadText = message.text)
@@ -70,6 +71,7 @@ object ImportSessionStore {
     }
 
     sealed interface Intent {
+
         data object OnGoogleClick : Intent
 
         data object OnCameraAccessGranted : Intent
@@ -102,12 +104,14 @@ object ImportSessionStore {
     }
 
     internal sealed interface Action {
+
         data object PrepareReview : Action
 
         data object StopScanning : Action
     }
 
     internal sealed interface Message {
+
         data class CodeRead(val text: String) : Message
 
         data class NoticeShown(val notice: ImportNotice) : Message
@@ -143,6 +147,7 @@ object ImportSessionStore {
     }
 
     sealed interface Label {
+
         data object Close : Label
 
         data class Imported(val count: Int) : Label
@@ -165,6 +170,7 @@ object ImportSessionStore {
     )
 
     enum class Step {
+
         Pick,
         GoogleSteps,
         TransferScanner,
@@ -177,6 +183,7 @@ object ImportSessionStore {
         private val storeFactory: StoreFactory,
         private val executorFactory: ImportSessionExecutorFactory,
     ) : ImportSessionStoreFactory {
+
         override fun create(): Store<Intent, State, Label> =
             storeFactory.create(
                 name = ImportSessionStore::class.qualifiedName,

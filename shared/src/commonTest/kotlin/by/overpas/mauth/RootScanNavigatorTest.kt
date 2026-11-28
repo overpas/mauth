@@ -13,6 +13,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 
 internal class RootScanNavigatorTest {
+
     private val context = DefaultComponentContext(LifecycleRegistry())
     private val accountsComponent = FakeAccountsComponent()
     private val testRootScanNavigatorGraph =

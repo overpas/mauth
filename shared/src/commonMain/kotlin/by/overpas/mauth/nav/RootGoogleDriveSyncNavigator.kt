@@ -12,6 +12,7 @@ import dev.zacsweers.metro.Inject
 @ContributesBinding(RootScope::class)
 internal class RootGoogleDriveSyncNavigator(private val stackNavigation: StackNavigation<Config>) :
     GoogleDriveSyncNavigator {
+
     override fun close() {
         stackNavigation.pop()
     }

@@ -30,6 +30,7 @@ interface AccountsComponent :
     AccountsSearchComponent,
     AccountsMenuComponent,
     AccountsMoreComponent {
+
     val state: StateFlow<AccountsState>
 
     fun onAccountAdded(accountId: String)
@@ -37,6 +38,7 @@ interface AccountsComponent :
     fun onImported(count: Int)
 
     fun interface Factory {
+
         fun create(
             componentContext: ComponentContext,
             notificationStore: Store<
@@ -62,6 +64,7 @@ internal class DefaultAccountsComponent(
     @ComputationDispatcher computationDispatcher: CoroutineDispatcher,
 ) : AccountsComponent,
     ComponentContext by componentContext {
+
     private val listStore = instanceKeeper.getStore {
         storeFactories.list.create(autoInit = true)
     }
@@ -217,6 +220,7 @@ internal class DefaultAccountsComponent(
 
     @AssistedFactory
     internal abstract class Factory : AccountsComponent.Factory {
+
         abstract override fun create(
             componentContext: ComponentContext,
             notificationStore: Store<

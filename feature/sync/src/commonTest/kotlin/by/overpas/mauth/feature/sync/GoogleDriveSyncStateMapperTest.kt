@@ -12,6 +12,7 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 class GoogleDriveSyncStateMapperTest {
+
     private val now = Instant.fromEpochSeconds(1_800_000_000L)
 
     @Test

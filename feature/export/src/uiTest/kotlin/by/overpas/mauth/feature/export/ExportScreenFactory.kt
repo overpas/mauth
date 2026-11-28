@@ -6,6 +6,7 @@ import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.mvikotlin.core.instancekeeper.getStore
 
 class ExportScreenFactory(private val graph: ExportGraph) {
+
     fun create(componentContext: ComponentContext): ExportScreen {
         val sessionStore = componentContext.instanceKeeper.getStore {
             graph.sessionStoreFactory.create()

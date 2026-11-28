@@ -14,6 +14,7 @@ class FakeSync(
     readAt: Instant = Instant.fromEpochSeconds(NOW_SECONDS),
 ) : SyncSwitch,
     SyncOverviewReader {
+
     var overview = SyncOverview(account = account, status = status, readAt = readAt)
 
     var turnOffCount = 0
@@ -44,6 +45,7 @@ class FakeSync(
         overview
 
     companion object {
+
         const val NOW_SECONDS = 1_800_000_000L
     }
 }

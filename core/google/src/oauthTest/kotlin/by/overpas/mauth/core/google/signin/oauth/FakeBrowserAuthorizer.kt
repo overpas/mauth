@@ -4,6 +4,7 @@ internal class FakeBrowserAuthorizer(
     private val redirectUri: String,
     private val outcome: (authorizationUrl: String) -> Result<String>,
 ) : BrowserAuthorizer {
+
     val urls = mutableListOf<String>()
 
     override suspend fun authorize(

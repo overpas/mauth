@@ -8,6 +8,7 @@ import kotlin.test.assertEquals
 
 @OptIn(ExperimentalTestApi::class)
 class TickBoxRowTest : ComposeUiTestBase() {
+
     @Test
     fun checkedRowIsExposedAsOn() =
         runUltronUiTest {

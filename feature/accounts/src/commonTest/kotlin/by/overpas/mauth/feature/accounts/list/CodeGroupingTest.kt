@@ -4,6 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class CodeGroupingTest {
+
     private val sut: (String) -> String = ::groupCode
 
     @Test

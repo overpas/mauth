@@ -7,6 +7,7 @@ import kotlin.test.Test
 import kotlin.test.assertIs
 
 internal class PlayServicesFailureMapperTest {
+
     @Test
     fun aNetworkErrorIsNoConnection() {
         val sut = ApiException(Status(CommonStatusCodes.NETWORK_ERROR))

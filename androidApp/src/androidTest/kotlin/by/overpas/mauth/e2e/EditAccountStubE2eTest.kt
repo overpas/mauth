@@ -10,6 +10,7 @@ import org.junit.Test
 
 @OptIn(ExperimentalTestApi::class)
 class EditAccountStubE2eTest {
+
     @Test
     fun comingSoonMessageIsDisplayedAfterEditIsPicked() =
         runE2eTest<MainActivity> {

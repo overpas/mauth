@@ -10,6 +10,7 @@ import kotlinx.serialization.json.encodeToStream
 import java.io.File
 
 internal interface SavedStateFileSerializer {
+
     fun serialize(
         container: SerializableContainer,
         file: File,
@@ -21,6 +22,7 @@ internal interface SavedStateFileSerializer {
 @ContributesBinding(AppScope::class)
 @OptIn(ExperimentalSerializationApi::class)
 internal class JsonSavedStateFileSerializer(private val json: Json) : SavedStateFileSerializer {
+
     override fun deserialize(file: File): SerializableContainer? =
         file.takeIf(File::exists)
             ?.run {

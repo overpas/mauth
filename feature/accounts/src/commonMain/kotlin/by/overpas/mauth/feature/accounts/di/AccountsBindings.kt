@@ -126,6 +126,7 @@ private typealias MoreIntentHandler = IntentHandler<
 
 @BindingContainer
 internal interface AccountsBindings {
+
     @Binds
     val DefaultAccountsComponent.Factory.bind: AccountsComponent.Factory
 

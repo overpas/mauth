@@ -14,10 +14,12 @@ import dev.zacsweers.metro.Provides
 internal interface TestRootImportNavigatorGraph :
     RootEntryPoint,
     RootGraphProviders {
+
     fun inject(test: RootImportNavigatorTest)
 
     @DependencyGraph.Factory
     interface Factory {
+
         fun create(
             @Provides componentContext: ComponentContext,
             @Includes rootDependencies: RootDependencies,

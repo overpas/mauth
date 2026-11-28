@@ -5,6 +5,7 @@ import kotlinx.datetime.LocalTime
 import kotlin.time.Instant
 
 sealed interface LastSync {
+
     data class Recent(
         val time: Instant,
         val now: Instant,

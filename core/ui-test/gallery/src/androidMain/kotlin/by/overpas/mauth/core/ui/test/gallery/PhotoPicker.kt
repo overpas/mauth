@@ -10,6 +10,7 @@ private const val DONE_TEXT = "Done"
 private const val PICKER_TIMEOUT_MILLIS = 10_000L
 
 object PhotoPicker {
+
     fun pickNewestImage() {
         val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
         val photo = By.descStartsWith(PHOTO_DESCRIPTION)

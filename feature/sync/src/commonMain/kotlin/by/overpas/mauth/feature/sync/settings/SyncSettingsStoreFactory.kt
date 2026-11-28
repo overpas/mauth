@@ -6,5 +6,6 @@ import by.overpas.mauth.feature.sync.settings.SyncSettingsStore.State
 import com.arkivanov.mvikotlin.core.store.Store
 
 internal fun interface SyncSettingsStoreFactory {
+
     fun create(): Store<Intent, State, Label>
 }

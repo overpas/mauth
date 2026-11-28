@@ -14,6 +14,7 @@ import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.seconds
 
 class ImportSessionStoreTest {
+
     private val alice = GoogleMigrationAccount.Supported(
         name = "alice",
         issuer = "Alpha",

@@ -21,6 +21,7 @@ import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.seconds
 
 class OnConfirmWarningClickHandlerTest {
+
     private val accounts = List(12) { index ->
         ExportAccount(
             id = "id-$index",

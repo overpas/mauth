@@ -9,6 +9,7 @@ import kotlin.test.assertEquals
 
 @OptIn(ExperimentalTestApi::class)
 class FlatbirdThemeTest : ComposeUiTestBase() {
+
     @Test
     fun darkThemeProvidesTheNightInkColor() =
         runUltronUiTest {

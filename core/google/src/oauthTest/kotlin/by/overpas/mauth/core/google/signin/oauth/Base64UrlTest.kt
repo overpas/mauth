@@ -4,6 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 internal class Base64UrlTest {
+
     @Test
     fun `bytes are encoded with the url alphabet and without padding`() {
         val sut = byteArrayOf(-5, -1, -2, 1)

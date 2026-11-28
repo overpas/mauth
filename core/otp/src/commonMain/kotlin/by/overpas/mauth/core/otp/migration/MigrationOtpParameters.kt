@@ -14,6 +14,7 @@ private val DEFAULT_DIGITS_CODES = 0..1
 
 @Serializable
 internal class MigrationOtpParameters {
+
     @ProtoNumber(1)
     var secret: ByteArray = byteArrayOf()
 

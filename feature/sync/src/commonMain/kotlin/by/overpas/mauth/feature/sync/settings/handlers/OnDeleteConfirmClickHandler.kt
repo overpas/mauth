@@ -17,6 +17,7 @@ internal class OnDeleteConfirmClickHandler(
     private val driveBackupEraser: DriveBackupEraser,
     private val syncOverviewReader: SyncOverviewReader,
 ) : IntentHandler<State, Message, Action, Label, Intent.OnDeleteConfirmClick> {
+
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Intent.OnDeleteConfirmClick,
     ) {

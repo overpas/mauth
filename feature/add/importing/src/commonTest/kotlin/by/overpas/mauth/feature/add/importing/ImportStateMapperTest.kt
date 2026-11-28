@@ -6,6 +6,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class ImportStateMapperTest {
+
     @Test
     fun `app choice step becomes the import step`() {
         val sut = State(step = Step.Pick)

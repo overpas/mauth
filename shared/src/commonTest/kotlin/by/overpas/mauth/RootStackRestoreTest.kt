@@ -10,6 +10,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 internal class RootStackRestoreTest {
+
     private val stateKeeper = StateKeeperDispatcher()
     private val previousGraph = createGraphFactory<RootGraph.Factory>()
         .create(

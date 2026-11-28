@@ -13,6 +13,7 @@ import dev.zacsweers.metro.Inject
 @Inject
 internal class OnDeleteBackupClickHandler :
     IntentHandler<State, Message, Action, Label, Intent.OnDeleteBackupClick> {
+
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Intent.OnDeleteBackupClick,
     ) {

@@ -22,6 +22,7 @@ import kotlin.test.assertEquals
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class DefaultScanComponentTest {
+
     private val testDispatcher = StandardTestDispatcher()
     private val lifecycle = LifecycleRegistry()
     private val otpDb = FakeOtpDb()

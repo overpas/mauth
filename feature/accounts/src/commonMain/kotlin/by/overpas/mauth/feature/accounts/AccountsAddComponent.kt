@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.stateIn
 private const val SCAN_REQUEST_KEY = "scan"
 
 interface AccountsAddComponent {
+
     val state: StateFlow<AccountsAddState>
 
     fun onNewAccountClick()
@@ -44,6 +45,7 @@ interface AccountsAddComponent {
     fun onChooseImageClick()
 
     fun interface Factory {
+
         fun create(
             componentContext: ComponentContext,
             cameraAccessRequests: CameraAccessRequests,
@@ -72,6 +74,7 @@ internal class DefaultAccountsAddComponent(
     @ComputationDispatcher computationDispatcher: CoroutineDispatcher,
 ) : AccountsAddComponent,
     ComponentContext by componentContext {
+
     private val store = instanceKeeper.getStore {
         storeFactory.create(autoInit = true)
     }
@@ -171,6 +174,7 @@ internal class DefaultAccountsAddComponent(
 
     @AssistedFactory
     internal abstract class Factory : AccountsAddComponent.Factory {
+
         abstract override fun create(
             componentContext: ComponentContext,
             cameraAccessRequests: CameraAccessRequests,

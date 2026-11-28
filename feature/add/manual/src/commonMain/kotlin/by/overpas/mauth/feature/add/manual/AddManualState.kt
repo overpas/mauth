@@ -25,6 +25,7 @@ data class AddManualState(
     val isSaveEnabled: Boolean = false,
     val isSaveHintShown: Boolean = true,
 ) {
+
     internal constructor(state: AddManualStore.State) : this(
         name = state.name,
         nameError = state.nameError,

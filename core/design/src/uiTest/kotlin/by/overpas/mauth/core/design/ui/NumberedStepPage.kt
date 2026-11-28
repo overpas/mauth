@@ -7,6 +7,7 @@ import by.overpas.mauth.core.design.theme.FlatbirdTheme
 import com.atiurin.ultron.extensions.assertIsDisplayed
 
 object NumberedStepPage {
+
     @OptIn(ExperimentalTestApi::class)
     fun ComposeUiTest.setContent(
         number: Int,

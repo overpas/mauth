@@ -12,6 +12,7 @@ import dev.zacsweers.metro.Inject
 @Inject
 internal class OnTorchAvailabilityChangeHandler :
     IntentHandler<State, Message, Action, Label, Intent.OnTorchAvailabilityChange> {
+
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Intent.OnTorchAvailabilityChange,
     ) {

@@ -10,6 +10,7 @@ internal class FakeDriveApi(
     revisions: List<Result<DriveFile>> = emptyList(),
     deletions: List<Result<Unit>> = emptyList(),
 ) : DriveApi {
+
     private val findQueue = ArrayDeque(finds)
     private val downloadQueue = ArrayDeque(downloads)
     private val saveQueue = ArrayDeque(saves)

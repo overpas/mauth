@@ -12,6 +12,7 @@ import dev.zacsweers.metro.Inject
 @Inject
 internal class OnAccessResultHandler :
     IntentHandler<State, Message, Nothing, Label, Intent.OnAccessResult> {
+
     override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(
         event: Intent.OnAccessResult,
     ) {

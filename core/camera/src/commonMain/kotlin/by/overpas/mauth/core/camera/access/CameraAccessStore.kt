@@ -5,6 +5,7 @@ import com.arkivanov.mvikotlin.core.store.StoreFactory
 import dev.zacsweers.metro.Inject
 
 object CameraAccessStore {
+
     internal val reducer: State.(Message) -> State = { message ->
         when (message) {
             is Message.StepShown -> copy(step = message.step)
@@ -16,6 +17,7 @@ object CameraAccessStore {
     }
 
     sealed interface Intent {
+
         data class OnScanClick(val requestKey: String) : Intent
 
         data object OnStepDismiss : Intent
@@ -30,6 +32,7 @@ object CameraAccessStore {
     }
 
     internal sealed interface Message {
+
         data class StepShown(val step: CameraAccessStep) : Message
 
         data object StepClosed : Message
@@ -42,6 +45,7 @@ object CameraAccessStore {
     }
 
     sealed interface Label {
+
         data class AccessGranted(val requestKey: String) : Label
 
         data object NavigateToAddManually : Label
@@ -58,6 +62,7 @@ object CameraAccessStore {
         private val storeFactory: StoreFactory,
         private val executorFactory: CameraAccessExecutorFactory,
     ) : CameraAccessStoreFactory {
+
         override fun create(autoInit: Boolean): Store<Intent, State, Label> =
             storeFactory.create(
                 name = CameraAccessStore::class.qualifiedName,

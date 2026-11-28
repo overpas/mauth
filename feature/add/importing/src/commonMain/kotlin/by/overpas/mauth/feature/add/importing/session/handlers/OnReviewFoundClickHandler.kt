@@ -12,6 +12,7 @@ import dev.zacsweers.metro.Inject
 @Inject
 internal class OnReviewFoundClickHandler :
     IntentHandler<State, Message, Action, Label, Intent.OnReviewFoundClick> {
+
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Intent.OnReviewFoundClick,
     ) {

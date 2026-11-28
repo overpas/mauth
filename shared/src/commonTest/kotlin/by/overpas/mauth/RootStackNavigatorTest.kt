@@ -13,6 +13,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 
 internal class RootStackNavigatorTest {
+
     private val graphContext = DefaultComponentContext(LifecycleRegistry())
     private val graph = createGraphFactory<TestRootNavigationGraph.Factory>()
         .create(

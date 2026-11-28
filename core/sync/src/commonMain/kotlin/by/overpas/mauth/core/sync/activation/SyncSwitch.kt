@@ -4,6 +4,7 @@ import by.overpas.mauth.core.google.account.GoogleAccount
 import by.overpas.mauth.core.sync.error.SyncError
 
 interface SyncSwitch {
+
     suspend fun isOn(): Boolean
 
     suspend fun turnOn(account: GoogleAccount)

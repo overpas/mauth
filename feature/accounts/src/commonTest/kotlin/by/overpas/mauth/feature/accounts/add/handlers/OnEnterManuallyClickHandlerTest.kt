@@ -12,6 +12,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class OnEnterManuallyClickHandlerTest {
+
     private val cameraAccess = FakeCameraAccess(isSupported = true)
     private val testSafeCoroutineExecutorScope =
         TestSafeCoroutineExecutorScope<State, Message, Nothing, Label>(

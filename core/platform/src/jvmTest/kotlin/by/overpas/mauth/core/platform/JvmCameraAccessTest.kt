@@ -4,6 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertFalse
 
 class JvmCameraAccessTest {
+
     private val sut = JvmCameraAccess()
 
     @Test

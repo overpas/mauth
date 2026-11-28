@@ -6,6 +6,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class CameraAccessStoreTest {
+
     private val sut = CameraAccessStore.reducer
 
     @Test

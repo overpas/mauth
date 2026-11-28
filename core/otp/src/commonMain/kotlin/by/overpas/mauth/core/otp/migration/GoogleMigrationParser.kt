@@ -9,6 +9,7 @@ import kotlin.io.encoding.Base64
 
 @Inject
 class GoogleMigrationParser {
+
     private val prefix = "otpauth-migration://offline"
     private val dataKey = "data"
     private val base64 = Base64.withPadding(Base64.PaddingOption.PRESENT_OPTIONAL)

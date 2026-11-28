@@ -5,6 +5,7 @@ import dev.zacsweers.metro.Inject
 
 @Inject
 internal class SnapshotMerger {
+
     fun firstMerge(
         local: SyncSnapshot,
         remote: SyncSnapshot,

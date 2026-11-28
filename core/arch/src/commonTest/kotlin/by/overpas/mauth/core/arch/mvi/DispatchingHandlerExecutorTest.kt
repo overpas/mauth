@@ -11,6 +11,7 @@ import kotlin.test.assertFalse
 private typealias TestScope = SafeCoroutineExecutorScope<String, String, TestAction, String>
 
 class DispatchingHandlerExecutorTest {
+
     @Test
     fun `an intent goes to the handler registered for its own class`() =
         runTest {

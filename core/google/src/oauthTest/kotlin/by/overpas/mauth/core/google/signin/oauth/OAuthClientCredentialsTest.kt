@@ -4,6 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 internal class OAuthClientCredentialsTest {
+
     @Test
     fun `the text form of client credentials does not hold the secret`() {
         val sut = OAuthClientCredentials(id = "client", secret = "hidden")

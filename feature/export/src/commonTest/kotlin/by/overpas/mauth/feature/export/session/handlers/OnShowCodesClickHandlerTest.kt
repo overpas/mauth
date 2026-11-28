@@ -12,6 +12,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class OnShowCodesClickHandlerTest {
+
     private val stateFlow = MutableStateFlow(State(tickedIds = setOf("a")))
     private val testSafeCoroutineExecutorScope =
         TestSafeCoroutineExecutorScope<State, Message, Action, Label>(

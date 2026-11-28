@@ -9,11 +9,13 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 interface CameraAccessRequests {
+
     val outcomes: Flow<CameraAccessOutcome>
 
     fun request(requestKey: String)
 
     fun interface Factory {
+
         fun create(
             store: Store<
                 CameraAccessStore.Intent,
@@ -33,6 +35,7 @@ internal class DefaultCameraAccessRequests(
         CameraAccessStore.Label,
         >,
 ) : CameraAccessRequests {
+
     override val outcomes: Flow<CameraAccessOutcome> =
         store.labels.map { label ->
             when (label) {
@@ -52,6 +55,7 @@ internal class DefaultCameraAccessRequests(
 
     @AssistedFactory
     internal abstract class Factory : CameraAccessRequests.Factory {
+
         abstract override fun create(
             store: Store<
                 CameraAccessStore.Intent,

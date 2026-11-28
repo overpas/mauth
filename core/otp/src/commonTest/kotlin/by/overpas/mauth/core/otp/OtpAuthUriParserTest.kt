@@ -5,6 +5,7 @@ import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.seconds
 
 class OtpAuthUriParserTest {
+
     private val secretText = "JBSWY3DPEHPK3PXP"
     private val secret = Secret(secretText.base32DecodeNoPadding())
     private val sut = OtpAuthUriParser()

@@ -14,6 +14,7 @@ import kotlin.test.Test
 import kotlin.test.assertContains
 
 class CheckInputHandlerTest {
+
     private val stateFlow = MutableStateFlow(State())
     private val testDispatcher = StandardTestDispatcher()
     private val testSafeCoroutineExecutorScope =

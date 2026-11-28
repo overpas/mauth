@@ -11,6 +11,7 @@ import kotlin.time.Instant
 
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class PeriodicRefreshingOtpGeneratorTest {
+
     private val secret = Secret("Hello, world!".encodeToByteArray())
 
     @Test

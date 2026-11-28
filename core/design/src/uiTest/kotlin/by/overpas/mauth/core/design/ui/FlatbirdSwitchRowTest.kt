@@ -18,6 +18,7 @@ import kotlin.test.Test
 
 @OptIn(ExperimentalTestApi::class)
 class FlatbirdSwitchRowTest : ComposeUiTestBase() {
+
     @Test
     fun titleIsDisplayed() =
         runUltronUiTest {

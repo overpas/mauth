@@ -7,6 +7,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class AccountNotificationStoreTest {
+
     private val sut = AccountNotificationStore.reducer
 
     @Test

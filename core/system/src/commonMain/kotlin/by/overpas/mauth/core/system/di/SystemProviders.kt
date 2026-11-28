@@ -10,6 +10,7 @@ import kotlin.time.Instant
 @BindingContainer
 @ContributesTo(AppScope::class)
 object SystemProviders {
+
     @Provides
     fun currentTimeInstant(): Instant =
         Clock.System.now()

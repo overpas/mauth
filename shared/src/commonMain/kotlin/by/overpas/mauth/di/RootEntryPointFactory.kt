@@ -10,6 +10,7 @@ import dev.zacsweers.metro.createGraphFactory
 @ContributesBinding(AppScope::class)
 internal class RootEntryPointFactory(private val rootDependencies: RootDependencies) :
     RootEntryPoint.Factory {
+
     override fun create(componentContext: ComponentContext): RootEntryPoint =
         createGraphFactory<RootGraph.Factory>()
             .create(

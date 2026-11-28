@@ -10,6 +10,7 @@ import org.junit.Test
 
 @OptIn(ExperimentalTestApi::class)
 class GoogleDriveSyncE2eTest {
+
     @Test
     fun syncScreenOpensFromMoreMenu() =
         runE2eTest<MainActivity> {

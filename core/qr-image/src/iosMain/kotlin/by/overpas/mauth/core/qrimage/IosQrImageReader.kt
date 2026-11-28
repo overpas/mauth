@@ -18,6 +18,7 @@ import platform.Vision.VNImageRequestHandler
 
 @OptIn(ExperimentalForeignApi::class)
 internal class IosQrImageReader(private val dispatcher: CoroutineDispatcher) : QrImageReader {
+
     override suspend fun read(image: PickedImage): QrImageReadResult =
         withContext(dispatcher) {
             val data = (image as? IosPickedImage)?.data

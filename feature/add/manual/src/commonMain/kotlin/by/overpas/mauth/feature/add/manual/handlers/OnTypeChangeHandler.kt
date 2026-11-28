@@ -13,6 +13,7 @@ import kotlinx.coroutines.launch
 @Inject
 internal class OnTypeChangeHandler :
     IntentHandler<State, Message, Action, Label, Intent.OnTypeChange> {
+
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Intent.OnTypeChange,
     ) {

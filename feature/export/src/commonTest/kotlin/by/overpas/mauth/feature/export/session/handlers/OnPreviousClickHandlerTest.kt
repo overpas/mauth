@@ -14,6 +14,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class OnPreviousClickHandlerTest {
+
     private val stateFlow = MutableStateFlow(
         State(
             codes = listOf(

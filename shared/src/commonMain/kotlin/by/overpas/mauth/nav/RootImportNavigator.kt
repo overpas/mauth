@@ -17,6 +17,7 @@ internal class RootImportNavigator(
     private val stackNavigation: StackNavigation<Config>,
     private val rootNavigator: Lazy<RootNavigator>,
 ) : ImportNavigator {
+
     override fun close() {
         stackNavigation.pop()
     }

@@ -13,6 +13,7 @@ import dev.zacsweers.metro.Inject
 @Inject
 internal class OnTransferCodesClickHandler :
     IntentHandler<State, Message, Action, Label, Intent.OnTransferCodesClick> {
+
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Intent.OnTransferCodesClick,
     ) {

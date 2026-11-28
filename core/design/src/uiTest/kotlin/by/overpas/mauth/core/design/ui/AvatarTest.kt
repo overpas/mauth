@@ -10,6 +10,7 @@ import kotlin.test.Test
 
 @OptIn(ExperimentalTestApi::class)
 class AvatarTest : ComposeUiTestBase() {
+
     @Test
     fun initialIsDisplayed() =
         runUltronUiTest {

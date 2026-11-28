@@ -11,6 +11,7 @@ internal data class TokenResponse(
     @SerialName("expires_in") val expiresIn: Long = 0L,
     val scope: String? = null,
 ) {
+
     override fun toString(): String =
         "TokenResponse(redacted)"
 }

@@ -12,6 +12,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 internal class GoogleAccountResolverTest {
+
     private val googleUserInfoUrls = GoogleUserInfoUrls(userInfo = "https://example.com/userinfo")
     private val userInfo = Result.success(NetworkResponse("""{"email":"info@example.com"}"""))
 

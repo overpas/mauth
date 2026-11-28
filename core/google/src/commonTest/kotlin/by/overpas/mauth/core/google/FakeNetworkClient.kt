@@ -6,6 +6,7 @@ import by.overpas.mauth.core.network.NetworkResponse
 
 internal class FakeNetworkClient(results: List<Result<NetworkResponse>> = emptyList()) :
     NetworkClient {
+
     private val queue = ArrayDeque(results)
 
     val requests = mutableListOf<NetworkRequest>()

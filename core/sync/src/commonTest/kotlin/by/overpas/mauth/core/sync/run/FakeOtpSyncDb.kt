@@ -8,6 +8,7 @@ internal class FakeOtpSyncDb(
     private val snapshot: SyncSnapshot = SyncSnapshot(emptyList(), emptyList()),
     var isUnchanged: Boolean = true,
 ) : OtpSyncDb {
+
     val applied = mutableListOf<SyncChanges>()
 
     var isForgetRemovalsCalled = false

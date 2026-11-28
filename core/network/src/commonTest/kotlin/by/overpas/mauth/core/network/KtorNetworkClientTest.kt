@@ -17,6 +17,7 @@ import kotlin.test.assertFails
 import kotlin.test.assertIs
 
 internal class KtorNetworkClientTest {
+
     private val getRequest = NetworkRequest(NetworkMethod.GET, "https://example.com/a")
 
     @Test

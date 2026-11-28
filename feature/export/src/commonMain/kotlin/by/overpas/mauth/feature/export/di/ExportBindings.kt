@@ -32,6 +32,7 @@ private typealias SessionActionHandler = ActionHandler<State, Message, Action, L
 
 @BindingContainer
 internal interface ExportBindings {
+
     @Binds
     val DefaultExportComponent.Factory.bind: ExportComponent.Factory
 

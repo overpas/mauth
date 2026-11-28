@@ -3,6 +3,7 @@ package by.overpas.mauth.feature.accounts
 import kotlinx.coroutines.flow.MutableStateFlow
 
 class FakeAccountsNavigator : AccountsNavigator {
+
     private val navigatedToAddManually = MutableStateFlow(false)
 
     private val navigatedToScan = MutableStateFlow(false)

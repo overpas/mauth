@@ -30,6 +30,7 @@ import dev.zacsweers.metro.IntoMap
 
 @BindingContainer
 internal interface AddManualBindings {
+
     @Binds
     val DefaultAddManualComponent.Factory.bind: AddManualComponent.Factory
 

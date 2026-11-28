@@ -10,6 +10,7 @@ import dev.zacsweers.metro.createGraphFactory
 
 internal class ImportChildBuilder(private val dependencies: ImportAppDependencies) :
     RootChildBuilder {
+
     override fun build(
         componentContext: ComponentContext,
         rootGraphProviders: RootGraphProviders,

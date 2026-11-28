@@ -24,6 +24,7 @@ import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AddManualComponentRestoreTest {
+
     private val testDispatcher = StandardTestDispatcher()
     private val graph = createGraphFactory<AddManualGraph.Factory>()
         .create(

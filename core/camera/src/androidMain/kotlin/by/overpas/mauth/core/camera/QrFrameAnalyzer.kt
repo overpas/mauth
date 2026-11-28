@@ -7,6 +7,7 @@ internal class QrFrameAnalyzer(
     private val decoder: QrFrameDecoder,
     private val onCodeRead: (String) -> Unit,
 ) : ImageAnalysis.Analyzer {
+
     override fun analyze(image: ImageProxy) {
         image.use { frame ->
             val plane = frame.planes[0]

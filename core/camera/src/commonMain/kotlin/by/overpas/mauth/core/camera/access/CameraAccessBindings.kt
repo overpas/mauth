@@ -18,6 +18,7 @@ import dev.zacsweers.metro.IntoMap
 
 @BindingContainer
 abstract class CameraAccessBindings {
+
     @Binds
     internal abstract val DefaultCameraAccessComponent.Factory.bind: CameraAccessComponent.Factory
 

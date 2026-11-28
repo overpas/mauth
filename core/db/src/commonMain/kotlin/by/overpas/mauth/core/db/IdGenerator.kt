@@ -6,12 +6,14 @@ import dev.zacsweers.metro.SingleIn
 import kotlin.uuid.Uuid
 
 fun interface IdGenerator {
+
     fun generate(): String
 }
 
 @Inject
 @SingleIn(AppScope::class)
 internal class UuidIdGenerator : IdGenerator {
+
     override fun generate(): String =
         Uuid.random().toHexString()
 }

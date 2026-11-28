@@ -8,6 +8,7 @@ import kotlin.test.assertEquals
 
 @OptIn(ExperimentalTestApi::class)
 class TextActionTest : ComposeUiTestBase() {
+
     @Test
     fun clickIsReported() =
         runUltronUiTest {

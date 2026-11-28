@@ -5,6 +5,7 @@ import by.overpas.mauth.core.otp.OtpType
 import kotlin.time.Duration
 
 interface AddManualFieldEditing {
+
     fun onNameChanged(name: String)
 
     fun onIssuerChanged(issuer: String)

@@ -44,6 +44,7 @@ import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class DefaultAccountsComponentStateTest {
+
     private val testDispatcher = StandardTestDispatcher()
     private val storeFactory = DefaultStoreFactory()
     private val componentContext = DefaultComponentContext(LifecycleRegistry())
@@ -749,6 +750,7 @@ internal class DefaultAccountsComponentStateTest {
         private val notificationState: AccountNotificationStore.State =
             AccountNotificationStore.State(),
     ) {
+
         @Provides
         fun testAccountImageStoreFactory(): AccountImageStoreFactory =
             AccountImageStoreFactory {
@@ -815,6 +817,7 @@ internal class DefaultAccountsComponentStateTest {
         private val storeFactory: StoreFactory,
         private val notification: AccountsNotification,
     ) {
+
         @Provides
         fun testAccountImageStoreFactory(): AccountImageStoreFactory =
             AccountImageStoreFactory {
@@ -894,6 +897,7 @@ internal class DefaultAccountsComponentStateTest {
 
     @BindingContainer
     class SearchingListBindings(private val storeFactory: StoreFactory) {
+
         @Provides
         fun testAccountImageStoreFactory(): AccountImageStoreFactory =
             AccountImageStoreFactory {

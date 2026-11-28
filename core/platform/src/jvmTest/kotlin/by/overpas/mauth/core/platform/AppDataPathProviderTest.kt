@@ -5,6 +5,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class AppDataPathProviderTest {
+
     @Test
     fun `windows app data path`() {
         val properties = Properties().apply {

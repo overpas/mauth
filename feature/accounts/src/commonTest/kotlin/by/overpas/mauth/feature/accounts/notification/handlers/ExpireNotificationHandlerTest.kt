@@ -12,6 +12,7 @@ import kotlin.test.assertContains
 import kotlin.test.assertEquals
 
 class ExpireNotificationHandlerTest {
+
     private val testDispatcher = StandardTestDispatcher()
     private val stateFlow = MutableStateFlow(State())
     private val testSafeCoroutineExecutorScope =

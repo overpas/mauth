@@ -473,7 +473,7 @@ ktlint:
   NoEmptyFile:
     active: false
   NoEmptyFirstLineInClassBody:
-    active: true
+    active: false
   NoSingleLineBlockComment:
     active: true
   NoTrailingSpaces:

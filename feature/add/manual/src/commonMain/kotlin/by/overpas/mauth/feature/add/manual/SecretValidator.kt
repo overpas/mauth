@@ -5,6 +5,7 @@ import dev.zacsweers.metro.Inject
 
 @Inject
 internal class SecretValidator {
+
     fun validate(secret: String): SecretError? {
         val normalized = secret.normalizeSecret()
         return if (normalized.isEmpty()) {
@@ -19,6 +20,7 @@ internal class SecretValidator {
     }
 
     private companion object {
+
         val BASE32_LETTERS = 'A'..'Z'
         val BASE32_DIGITS = '2'..'7'
     }

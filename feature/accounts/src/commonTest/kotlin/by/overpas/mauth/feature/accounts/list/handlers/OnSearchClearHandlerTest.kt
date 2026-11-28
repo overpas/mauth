@@ -12,6 +12,7 @@ import kotlin.test.Test
 import kotlin.test.assertContains
 
 class OnSearchClearHandlerTest {
+
     private val testDispatcher = StandardTestDispatcher()
     private val stateFlow = MutableStateFlow(State(query = "git"))
     private val testSafeCoroutineExecutorScope =

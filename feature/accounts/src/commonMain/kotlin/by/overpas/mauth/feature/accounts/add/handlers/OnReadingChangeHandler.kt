@@ -11,6 +11,7 @@ import dev.zacsweers.metro.Inject
 @Inject
 internal class OnReadingChangeHandler :
     IntentHandler<State, Message, Nothing, Label, Intent.OnReadingChange> {
+
     override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(
         event: Intent.OnReadingChange,
     ) {

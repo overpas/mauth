@@ -4,6 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class SqlCipherRawKeyTest {
+
     private val sut = byteArrayOf(0x00, 0x1F, 0x7A, -0x01)
 
     @Test

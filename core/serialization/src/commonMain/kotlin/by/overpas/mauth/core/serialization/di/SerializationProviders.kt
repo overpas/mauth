@@ -10,6 +10,7 @@ import dev.zacsweers.metro.Provides
 @BindingContainer
 @ContributesTo(AppScope::class)
 object SerializationProviders {
+
     @Provides
     internal fun jsonCodec(kotlinxJsonCodec: KotlinxJsonCodec): JsonCodec =
         kotlinxJsonCodec

@@ -5,6 +5,7 @@ import by.overpas.mauth.core.google.error.GoogleException
 import by.overpas.mauth.core.google.signin.GoogleSession
 
 internal class FakeGoogleSession(private val onEnd: suspend () -> Unit = {}) : GoogleSession {
+
     var isEnded = false
         private set
 

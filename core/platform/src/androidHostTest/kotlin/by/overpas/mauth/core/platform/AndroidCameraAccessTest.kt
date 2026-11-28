@@ -16,6 +16,7 @@ import kotlin.test.assertTrue
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class AndroidCameraAccessTest {
+
     private val application: Application = RuntimeEnvironment.getApplication()
     private val sut = AndroidCameraAccess(application)
 

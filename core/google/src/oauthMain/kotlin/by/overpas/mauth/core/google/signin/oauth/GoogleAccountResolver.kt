@@ -16,6 +16,7 @@ internal class GoogleAccountResolver(
     private val jsonCodec: JsonCodec,
     private val googleUserInfoApi: GoogleUserInfoApi,
 ) {
+
     suspend fun resolve(
         accessToken: AccessToken,
         idToken: String?,

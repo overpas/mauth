@@ -22,6 +22,7 @@ internal interface RootGraphProviders :
     ImportRootDependencies,
     ExportRootDependencies,
     GoogleDriveSyncRootDependencies {
+
     @Provides
     @SingleIn(RootScope::class)
     fun rootNavigator(

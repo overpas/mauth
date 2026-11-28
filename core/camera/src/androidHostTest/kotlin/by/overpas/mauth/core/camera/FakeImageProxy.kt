@@ -13,6 +13,7 @@ internal class FakeImageProxy(
     private val stride: Int,
     data: ByteArray,
 ) : ImageProxy {
+
     private val plane = object : ImageProxy.PlaneProxy {
         private val buffer = ByteBuffer.wrap(data)
 

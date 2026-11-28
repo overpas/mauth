@@ -21,6 +21,7 @@ import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class InstanceScopeTest {
+
     @BeforeTest
     fun setUpMainDispatcher() {
         Dispatchers.setMain(StandardTestDispatcher())

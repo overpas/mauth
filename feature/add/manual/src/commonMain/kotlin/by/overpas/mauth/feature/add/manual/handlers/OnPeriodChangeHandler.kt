@@ -13,6 +13,7 @@ import kotlinx.coroutines.launch
 @Inject
 internal class OnPeriodChangeHandler :
     IntentHandler<State, Message, Action, Label, Intent.OnPeriodChange> {
+
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Intent.OnPeriodChange,
     ) {

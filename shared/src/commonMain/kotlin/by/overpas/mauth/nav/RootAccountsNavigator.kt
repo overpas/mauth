@@ -12,6 +12,7 @@ import dev.zacsweers.metro.Inject
 @ContributesBinding(RootScope::class)
 internal class RootAccountsNavigator(private val stackNavigation: StackNavigation<Config>) :
     AccountsNavigator {
+
     override fun navigateToAddManually() {
         stackNavigation.bringToFront(Config.AddManual)
     }

@@ -10,6 +10,7 @@ import com.atiurin.ultron.extensions.assertIsDisplayed
 private const val MARK_TAG = "code-progress-mark"
 
 object CodeProgressPage {
+
     @OptIn(ExperimentalTestApi::class)
     fun ComposeUiTest.setContent(
         marks: List<Boolean>,

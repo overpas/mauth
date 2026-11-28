@@ -13,6 +13,7 @@ import kotlin.time.Duration.Companion.seconds
 
 @Inject
 class OtpEntryMapper {
+
     fun map(otpEntry: OtpEntry): OtpInfo? =
         with(otpEntry) {
             val type = OtpType.entries.find { it.name == otpType }

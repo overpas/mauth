@@ -15,6 +15,7 @@ import dev.zacsweers.metro.SingleIn
 @BindingContainer
 @ContributesTo(AppScope::class)
 object IosServiceProviders {
+
     @Provides
     @SingleIn(AppScope::class)
     internal fun secureClipboard(): SecureClipboard =

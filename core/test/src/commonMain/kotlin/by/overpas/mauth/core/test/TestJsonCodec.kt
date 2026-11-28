@@ -6,6 +6,7 @@ import kotlinx.serialization.SerializationStrategy
 import kotlinx.serialization.json.Json
 
 class TestJsonCodec : JsonCodec {
+
     private val json = Json { ignoreUnknownKeys = true }
 
     override fun <T> encode(

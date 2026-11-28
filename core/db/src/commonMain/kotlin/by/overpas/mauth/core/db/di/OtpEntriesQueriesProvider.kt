@@ -20,6 +20,7 @@ internal class OtpEntriesQueriesProvider(
     private val driverFactory: DriverFactory,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) {
+
     private val mutex = Mutex()
     private val queries = CompletableDeferred<OtpEntriesQueries>()
 

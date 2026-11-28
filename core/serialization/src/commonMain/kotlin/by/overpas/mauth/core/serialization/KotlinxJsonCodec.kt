@@ -11,6 +11,7 @@ import kotlinx.serialization.json.Json
 @Inject
 @SingleIn(AppScope::class)
 internal class KotlinxJsonCodec : JsonCodec {
+
     private val json = Json { ignoreUnknownKeys = true }
 
     override fun <T> encode(

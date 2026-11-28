@@ -6,6 +6,7 @@ import kotlin.test.assertIs
 import kotlin.time.Duration.Companion.seconds
 
 internal class CommonOtpGeneratorTest {
+
     @Test
     fun `a counter based config reaches the counter based generator`() {
         val sut = DispatchingCommonOtpGenerator(

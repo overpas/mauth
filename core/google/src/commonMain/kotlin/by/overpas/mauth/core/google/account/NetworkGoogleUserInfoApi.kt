@@ -17,6 +17,7 @@ internal class NetworkGoogleUserInfoApi(
     private val jsonCodec: JsonCodec,
     private val googleUserInfoUrls: GoogleUserInfoUrls,
 ) : GoogleUserInfoApi {
+
     override suspend fun accountOf(accessToken: AccessToken): Result<GoogleAccount> =
         networkClient
             .send(

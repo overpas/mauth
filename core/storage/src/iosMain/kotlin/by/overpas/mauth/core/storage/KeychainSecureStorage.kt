@@ -20,6 +20,7 @@ internal class KeychainSecureStorage(
     serviceName: String,
     private val ioDispatcher: CoroutineDispatcher,
 ) : SecureStorage {
+
     private val settings by lazy {
         KeychainSettings(
             kSecAttrService to CFBridgingRetain(serviceName),

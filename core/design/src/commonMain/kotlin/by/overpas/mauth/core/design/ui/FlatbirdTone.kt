@@ -6,6 +6,7 @@ import androidx.compose.ui.graphics.Color
 import by.overpas.mauth.core.design.theme.FlatbirdTheme
 
 enum class FlatbirdTone {
+
     Default,
     Secondary,
     Muted,

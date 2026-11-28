@@ -20,6 +20,7 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 class OnResumeHandlerTest {
+
     private val testDispatcher = StandardTestDispatcher()
     private val now = Instant.fromEpochSeconds(1_800_000_000L)
     private val scope = TestSafeCoroutineExecutorScope<State, Message, Action, Label>(

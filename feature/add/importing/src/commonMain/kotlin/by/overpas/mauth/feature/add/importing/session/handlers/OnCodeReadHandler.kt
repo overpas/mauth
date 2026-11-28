@@ -15,6 +15,7 @@ import dev.zacsweers.metro.Inject
 @Inject
 internal class OnCodeReadHandler(private val parser: GoogleMigrationParser) :
     IntentHandler<State, Message, Action, Label, Intent.OnCodeRead> {
+
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Intent.OnCodeRead,
     ) {

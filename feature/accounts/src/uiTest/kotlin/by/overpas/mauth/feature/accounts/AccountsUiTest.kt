@@ -30,6 +30,7 @@ import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalTestApi::class)
 class AccountsUiTest : ComposeUiTestBase() {
+
     private val totpConfig = TotpConfig(
         hashingAlgorithm = HashingAlgorithm.SHA1,
         digits = 6,

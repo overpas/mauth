@@ -15,6 +15,7 @@ import com.atiurin.ultron.extensions.click
 private const val ROW_TAG = "tick-box-row"
 
 object TickBoxRowPage {
+
     private val row = hasTestTag(ROW_TAG)
 
     @OptIn(ExperimentalTestApi::class)

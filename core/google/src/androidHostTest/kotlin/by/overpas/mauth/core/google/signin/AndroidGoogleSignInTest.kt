@@ -9,6 +9,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 internal class AndroidGoogleSignInTest {
+
     private val accessToken = AccessToken("token")
     private val noAccess = GoogleException.NoAccess()
     private val noConnection = GoogleException.NoConnection()
@@ -47,6 +48,7 @@ internal class AndroidGoogleSignInTest {
 
     private class FakeGoogleUserInfoApi(private val account: Result<GoogleAccount>) :
         GoogleUserInfoApi {
+
         override suspend fun accountOf(accessToken: AccessToken): Result<GoogleAccount> =
             account
     }

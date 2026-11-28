@@ -16,6 +16,7 @@ private val SUPPORTED_DIGITS = setOf(6, 8)
 private val SUPPORTED_PERIOD = 30.seconds
 
 class GoogleMigrationEncoder(private val batchIdSource: () -> Int) {
+
     private val base64 = Base64.Default
     private val mapper = MigrationParametersMapper()
 

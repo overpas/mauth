@@ -8,6 +8,7 @@ import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
 import java.util.concurrent.CompletableFuture
 
 internal class PickImageActivity : ComponentActivity() {
+
     val pickedImage = CompletableFuture<Uri?>()
 
     override fun onCreate(savedInstanceState: Bundle?) {

@@ -11,6 +11,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class OnAddButtonClickHandlerTest {
+
     private val stateFlow = MutableStateFlow(State(isCameraAvailable = false))
     private val testSafeCoroutineExecutorScope =
         TestSafeCoroutineExecutorScope<State, Message, Nothing, Label>(

@@ -11,6 +11,7 @@ import kotlin.test.assertEquals
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 internal class AuthorizationRequestsTest {
+
     @Test
     fun aRequestWithNoAccountAsksToPickOne() {
         val sut = authorizationRequest(null)

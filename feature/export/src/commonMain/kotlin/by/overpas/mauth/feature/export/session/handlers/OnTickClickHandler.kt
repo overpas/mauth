@@ -12,6 +12,7 @@ import dev.zacsweers.metro.Inject
 @Inject
 internal class OnTickClickHandler :
     IntentHandler<State, Message, Action, Label, Intent.OnTickClick> {
+
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Intent.OnTickClick,
     ) {

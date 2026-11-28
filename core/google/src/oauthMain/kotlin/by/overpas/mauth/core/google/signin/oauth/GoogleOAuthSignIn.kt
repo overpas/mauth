@@ -22,6 +22,7 @@ internal class GoogleOAuthSignIn(
     private val oAuthClientCredentials: OAuthClientCredentials,
     private val googleOAuthConfig: GoogleOAuthConfig,
 ) : GoogleSignIn {
+
     override suspend fun begin(loginHint: GoogleAccount?): Result<SignInStep> =
         if (oAuthClientCredentials.id.isEmpty()) {
             Result.failure(GoogleException.NoAccess())

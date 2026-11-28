@@ -15,6 +15,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 @BindingContainer
 @ContributesTo(AppScope::class)
 object AndroidQrImageProviders {
+
     @Provides
     @SingleIn(AppScope::class)
     internal fun reader(

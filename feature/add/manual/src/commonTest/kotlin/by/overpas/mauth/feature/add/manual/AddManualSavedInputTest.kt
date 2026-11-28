@@ -5,6 +5,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class AddManualSavedInputTest {
+
     private val sut = Json
 
     @Test

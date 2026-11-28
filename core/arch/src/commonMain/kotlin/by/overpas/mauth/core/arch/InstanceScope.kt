@@ -12,6 +12,7 @@ import kotlin.coroutines.CoroutineContext
 internal class InstanceScope(override val coroutineContext: CoroutineContext) :
     CoroutineScope,
     InstanceKeeper.Instance {
+
     override fun onDestroy() {
         cancel("Instance is destroyed")
     }

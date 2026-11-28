@@ -14,10 +14,12 @@ import dev.zacsweers.metro.Provides
 internal interface TestRootGoogleDriveSyncNavigatorGraph :
     RootEntryPoint,
     RootGraphProviders {
+
     fun inject(test: RootGoogleDriveSyncNavigatorTest)
 
     @DependencyGraph.Factory
     interface Factory {
+
         fun create(
             @Provides componentContext: ComponentContext,
             @Includes rootDependencies: RootDependencies,
