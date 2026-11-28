@@ -118,6 +118,7 @@ object ExportSessionStore {
     )
 
     enum class Step {
+
         Pick,
         Choose,
         Codes,

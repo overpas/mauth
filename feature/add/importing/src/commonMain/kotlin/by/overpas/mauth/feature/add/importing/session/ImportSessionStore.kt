@@ -170,6 +170,7 @@ object ImportSessionStore {
     )
 
     enum class Step {
+
         Pick,
         GoogleSteps,
         TransferScanner,
