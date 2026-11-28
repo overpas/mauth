@@ -54,7 +54,7 @@ class Recording:
 
     def end(self):
         with self.lock:
-            if self.process is not None and self.finished is None:
+            if self.process is not None:
                 self.finished = time.monotonic()
 
     def duration(self):
@@ -203,8 +203,13 @@ def log_error(message):
     print(message, file=sys.stderr)
 
 
+def android_test_name(test):
+    test_class, _, method = test.partition("#")
+    return f"{method}({test_class})"
+
+
 def capture_android(root, test, out, label, env):
-    remote = f"/sdcard/ff-{label}.mp4"
+    raw = out / f"{label}-raw.webm"
     recording = Recording()
     try:
         serial = gates.android_up(EMULATOR_SCRIPT, env, log_error)
@@ -212,9 +217,13 @@ def capture_android(root, test, out, label, env):
         subprocess.run([*adb, "logcat", "-c"], env=env, check=False)
         logcat = subprocess.Popen([*adb, "logcat", "-v", "brief", "TestRunner:I", "*:S"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, env=env)
 
+        name = android_test_name(test)
+
         def on_logcat(line):
+            if name not in line:
+                return
             if "started:" in line:
-                recording.begin([*adb, "shell", "screenrecord", "--bit-rate", "6000000", remote], env)
+                recording.begin([*adb, "emu", "screenrecord", "start", "--time-limit", "180", "--bit-rate", "6000000", str(raw)], env)
             elif "finished:" in line:
                 recording.end()
 
@@ -222,15 +231,12 @@ def capture_android(root, test, out, label, env):
         reader.start()
         command = [str(root / "scripts/android-e2e-test.sh"), f"-Pandroid.testInstrumentationRunnerArguments.class={test}", ANDROID_STEP_SCREENSHOTS]
         code = gates.run_command(command, root, out / f"{label}-e2e.log", gates.GATE_TIMEOUTS["e2e-android"], dict(env, E2E_DEVICE_LOCK_HELD="1", ANDROID_SERIAL=serial))
-        subprocess.run([*adb, "shell", "pkill", "-INT", "screenrecord"], env=env, check=False)
+        subprocess.run([*adb, "emu", "screenrecord", "stop"], env=env, check=False)
         time.sleep(3)
         logcat.terminate()
         if recording.process is None:
             return code, None, [], {}
         recording.process.wait(timeout=30)
-        raw = out / f"{label}-raw.mp4"
-        subprocess.run([*adb, "pull", remote, str(raw)], env=env, check=True, capture_output=True)
-        subprocess.run([*adb, "shell", "rm", "-f", remote], env=env, check=False)
         video, stills = finish_media(raw, out, label, recording.duration())
         stills, captions = use_step_shots(stills, allure_step_shots(root / ".allure/android/results", out, label))
         if captions:
