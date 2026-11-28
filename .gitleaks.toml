@@ -1,6 +1,10 @@
 [extend]
 useDefault = true
 
+[[allowlists]]
+description = "Fake secrets of the secret scan tests"
+paths = ['''^scripts/tests/''']
+
 [[rules]]
 id = "generic-api-key"
 [[rules.allowlists]]
@@ -20,8 +24,16 @@ keywords = [".apps.googleusercontent.com"]
 
 [[rules]]
 id = "signing-password"
-description = "Keystore or key password in a build or properties file"
-regex = '''(?i)(?:store|key)[_.]?password["']?\s*[:=]\s*["']?([^\s"'$(){}]{4,})(?:["']|\r?\n|$)'''
+description = "Keystore or key password written as a quoted literal"
+regex = '''(?i)(?:store|key)[_.]?password["']?\s*[:=]\s*["']([^"'$]{4,})["']'''
+secretGroup = 1
+keywords = ["password"]
+
+[[rules]]
+id = "signing-password-properties"
+description = "Keystore or key password in a properties file"
+path = '''\.properties$'''
+regex = '''(?i)(?:store|key)[_.]?password\s*[:=]\s*([^\s$]{4,})'''
 secretGroup = 1
 keywords = ["password"]
 

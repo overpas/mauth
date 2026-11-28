@@ -30,6 +30,7 @@ PROTECTED = (
     ".claude/**",
     ".gitignore",
     ".gitleaks.toml",
+    ".gitleaksignore",
     "AGENTS.md",
     "CLAUDE.md",
     "gradle.properties",
@@ -128,7 +129,7 @@ def leaked_secrets(root, base):
     if shutil.which("gitleaks") is None:
         return ["gitleaks is missing: install it with brew install gitleaks"]
     command = [
-        "gitleaks", "git", "--no-banner", "--redact", "--report-format", "json", "--report-path", "-",
+        "gitleaks", "git", "--no-banner", "--redact", "--ignore-gitleaks-allow", "--report-format", "json", "--report-path", "-",
         "--config", str(root / ".gitleaks.toml"), f"--log-opts={base}..HEAD", str(root),
     ]
     completed = subprocess.run(command, capture_output=True, text=True)
