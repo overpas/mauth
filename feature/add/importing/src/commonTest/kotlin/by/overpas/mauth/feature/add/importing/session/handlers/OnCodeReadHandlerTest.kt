@@ -20,7 +20,6 @@ import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.seconds
 
 class OnCodeReadHandlerTest {
-
     private val firstOfTwoText = "otpauth-migration://offline?data=" +
         "CiAKCkFBQUFBQUFBQUESBWFsaWNlGgVBbHBoYSABKAEwAgodCgpCQkJCQkJCQkJCEgNib2IaBEJldGEgASgBMAIQ" +
         "ARgCKIkG"

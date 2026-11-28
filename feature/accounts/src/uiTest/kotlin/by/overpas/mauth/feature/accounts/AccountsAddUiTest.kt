@@ -38,7 +38,6 @@ import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalTestApi::class)
 class AccountsAddUiTest : ComposeUiTestBase() {
-
     private val componentContext = DefaultComponentContext(
         LifecycleRegistry(initialState = Lifecycle.State.CREATED),
     )

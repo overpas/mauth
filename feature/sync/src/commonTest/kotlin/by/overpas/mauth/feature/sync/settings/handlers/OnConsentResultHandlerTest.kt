@@ -17,7 +17,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class OnConsentResultHandlerTest {
-
     private val testDispatcher = StandardTestDispatcher()
     private val scope = TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
         stateFlow = MutableStateFlow(State()),

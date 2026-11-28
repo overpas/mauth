@@ -16,7 +16,6 @@ import dev.zacsweers.metro.Provides
 @BindingContainer
 @ContributesTo(AppScope::class)
 object GoogleProviders {
-
     @Provides
     internal fun accountStore(
         settingsGoogleAccountStore: SettingsGoogleAccountStore,

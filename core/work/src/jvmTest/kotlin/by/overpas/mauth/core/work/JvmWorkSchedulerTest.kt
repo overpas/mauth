@@ -9,7 +9,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 internal class JvmWorkSchedulerTest {
-
     private val lifecycle = LifecycleRegistry()
 
     @Test

@@ -5,7 +5,6 @@ import by.overpas.mauth.core.sync.activation.SyncSwitch
 import by.overpas.mauth.core.sync.error.SyncError
 
 internal class FakeSyncSwitch(private val isTurnedOn: Boolean) : SyncSwitch {
-
     val turnOffReasons = mutableListOf<SyncError?>()
 
     override suspend fun isOn(): Boolean =

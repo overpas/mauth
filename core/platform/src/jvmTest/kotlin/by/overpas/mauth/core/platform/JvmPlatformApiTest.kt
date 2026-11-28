@@ -10,7 +10,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 
 class JvmPlatformApiTest {
-
     private val props = Properties()
     private val savedStateFile = File("test_saved_state.dat")
 

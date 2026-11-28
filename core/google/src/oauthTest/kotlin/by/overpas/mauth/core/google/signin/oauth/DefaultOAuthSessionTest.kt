@@ -14,7 +14,6 @@ import kotlin.test.assertIs
 import kotlin.time.Instant
 
 internal class DefaultOAuthSessionTest {
-
     private val now = Instant.fromEpochSeconds(1_000_000L)
     private val googleOAuthConfig = GoogleOAuthConfig(
         authorizeUrl = "https://accounts.google.com/o/oauth2/v2/auth",

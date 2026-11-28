@@ -7,11 +7,9 @@ import java.net.Socket
 private const val READ_TIMEOUT_MILLIS = 1_000
 
 internal class LoopbackRequest private constructor(val path: String) {
-
     val isCallback: Boolean = path.queryParameters().keys.any { it == "code" || it == "error" }
 
     companion object {
-
         fun readFrom(socket: Socket): Result<LoopbackRequest> =
             try {
                 socket.soTimeout = READ_TIMEOUT_MILLIS

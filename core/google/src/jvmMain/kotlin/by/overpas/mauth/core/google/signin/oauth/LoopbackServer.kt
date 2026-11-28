@@ -25,7 +25,6 @@ private val RESPONSE_HEAD = listOf(
 
 @Inject
 internal class LoopbackServer {
-
     fun awaitCallback(
         urlFor: (redirectUri: String) -> String,
         openBrowser: (URI) -> Unit,

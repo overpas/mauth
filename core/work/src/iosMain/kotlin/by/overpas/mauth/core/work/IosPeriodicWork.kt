@@ -12,7 +12,6 @@ private const val REFRESH_INTERVAL_SECONDS = 24.0 * 60.0 * 60.0
 
 @Inject
 internal class IosPeriodicWork {
-
     fun register(
         identifier: String,
         handler: (BGAppRefreshTask) -> Unit,

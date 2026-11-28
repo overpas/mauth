@@ -7,7 +7,6 @@ internal class FakeBackgroundWork(
     var isTurnedOn: Boolean,
     private val gate: CompletableDeferred<Unit> = CompletableDeferred(Unit),
 ) : BackgroundWork {
-
     var runCount = 0
         private set
 

@@ -1,7 +1,6 @@
 package by.overpas.mauth.feature.accounts
 
 interface AccountsMenuComponent {
-
     fun onAccountLongClick(accountId: String)
 
     fun onDismiss()

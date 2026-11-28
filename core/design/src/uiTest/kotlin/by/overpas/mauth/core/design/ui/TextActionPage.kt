@@ -11,7 +11,6 @@ import com.atiurin.ultron.extensions.click
 private const val ACTION_TAG = "text-action"
 
 object TextActionPage {
-
     private val action = hasTestTag(ACTION_TAG)
 
     @OptIn(ExperimentalTestApi::class)

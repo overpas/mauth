@@ -8,7 +8,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flow
 
 class FakeOtpDb(entries: List<OtpInfo> = emptyList()) : OtpDb {
-
     private val insertsRejected = MutableStateFlow(false)
     private val lookupsRejected = MutableStateFlow(false)
 

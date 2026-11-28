@@ -12,7 +12,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class OnImageRequestHandlerTest {
-
     private val stateFlow = MutableStateFlow(State())
     private val testSafeCoroutineExecutorScope =
         TestSafeCoroutineExecutorScope<State, Message, Action, Label>(

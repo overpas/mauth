@@ -12,7 +12,6 @@ import dev.zacsweers.metro.Inject
 @Inject
 internal class OnStopScanningHandler :
     IntentHandler<State, Message, Action, Label, Intent.OnStopScanning> {
-
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Intent.OnStopScanning,
     ) {

@@ -13,7 +13,6 @@ import kotlinx.coroutines.launch
 @Inject
 internal class OnCounterChangeHandler :
     IntentHandler<State, Message, Action, Label, Intent.OnCounterChange> {
-
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Intent.OnCounterChange,
     ) {

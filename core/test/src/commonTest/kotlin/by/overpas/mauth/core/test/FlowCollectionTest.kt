@@ -8,7 +8,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class FlowCollectionTest {
-
     @Test
     fun `current values are collected`() =
         runTest {

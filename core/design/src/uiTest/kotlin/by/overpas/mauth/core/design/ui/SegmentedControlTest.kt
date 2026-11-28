@@ -18,7 +18,6 @@ import kotlin.test.assertEquals
 
 @OptIn(ExperimentalTestApi::class)
 class SegmentedControlTest : ComposeUiTestBase() {
-
     @Test
     fun optionsAndHintAreDisplayed() =
         runUltronUiTest {

@@ -30,7 +30,6 @@ import kotlin.test.assertEquals
 
 @OptIn(ExperimentalTestApi::class)
 class FlatbirdTextFieldTest : ComposeUiTestBase() {
-
     @Test
     fun hintIsDisplayed() =
         runUltronUiTest {

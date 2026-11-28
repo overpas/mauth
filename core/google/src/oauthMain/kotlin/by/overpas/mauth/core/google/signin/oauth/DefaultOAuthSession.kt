@@ -20,7 +20,6 @@ internal class DefaultOAuthSession(
     private val refreshTokenStore: RefreshTokenStore,
     private val currentTime: () -> Instant,
 ) : OAuthSession {
-
     private val mutex = Mutex()
     private var cached: CachedToken? = null
 

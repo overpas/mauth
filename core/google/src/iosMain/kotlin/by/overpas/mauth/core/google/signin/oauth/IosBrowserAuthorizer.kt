@@ -25,7 +25,6 @@ internal class IosBrowserAuthorizer(
     private val oAuthClientCredentials: OAuthClientCredentials,
     @MainDispatcher private val mainDispatcher: CoroutineDispatcher,
 ) : BrowserAuthorizer {
-
     private val anchorProvider = AnchorProvider()
 
     override suspend fun authorize(
@@ -70,7 +69,6 @@ internal class IosBrowserAuthorizer(
     private class AnchorProvider :
         NSObject(),
         ASWebAuthenticationPresentationContextProvidingProtocol {
-
         override fun presentationAnchorForWebAuthenticationSession(
             session: ASWebAuthenticationSession,
         ): ASPresentationAnchor =

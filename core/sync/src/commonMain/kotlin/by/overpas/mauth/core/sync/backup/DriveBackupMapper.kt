@@ -18,7 +18,6 @@ import kotlin.time.Duration.Companion.seconds
 
 @Inject
 internal class DriveBackupMapper {
-
     fun mapToRemote(entry: SyncEntry): DriveBackupAccount {
         val info = entry.info
         val config = info.config

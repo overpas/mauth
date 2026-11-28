@@ -23,7 +23,6 @@ import dev.zacsweers.metro.Provides
 @BindingContainer
 @ContributesTo(AppScope::class)
 object SyncProviders {
-
     @Provides
     internal fun statusStore(settingsSyncStatusStore: SettingsSyncStatusStore): SyncStatusStore =
         settingsSyncStatusStore

@@ -11,7 +11,6 @@ import com.atiurin.ultron.extensions.assertTextEquals
 import com.atiurin.ultron.extensions.click
 
 object ExportCodesPage {
-
     private val rootContainer = hasTestTag(ExportTags.CODES_ROOT_CONTAINER)
     private val closeButton = hasTestTag(ExportTags.CODES_CLOSE_BUTTON)
     private val title = hasTestTag(ExportTags.CODES_TITLE)

@@ -12,7 +12,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 
 internal class RootAddManualNavigatorTest {
-
     private val context = DefaultComponentContext(LifecycleRegistry())
     private val testRootNavigationGraph = createGraphFactory<TestRootNavigationGraph.Factory>()
         .create(

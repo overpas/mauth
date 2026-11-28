@@ -9,7 +9,6 @@ import by.overpas.mauth.RootComponent
 import com.atiurin.ultron.extensions.assertIsDisplayed
 
 object RootPage {
-
     private val children = hasTestTag(RootTags.CHILDREN)
 
     @OptIn(ExperimentalTestApi::class)

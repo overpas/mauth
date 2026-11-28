@@ -10,7 +10,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class JsonSavedStateFileSerializerTest {
-
     private val file = File("test_saved_state.dat")
     private val json = Json
 

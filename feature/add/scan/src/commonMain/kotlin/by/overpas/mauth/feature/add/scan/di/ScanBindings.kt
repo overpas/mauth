@@ -24,7 +24,6 @@ import dev.zacsweers.metro.IntoMap
 
 @BindingContainer
 internal interface ScanBindings {
-
     @Binds
     val DefaultScanComponent.Factory.bind: ScanComponent.Factory
 

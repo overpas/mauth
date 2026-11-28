@@ -12,7 +12,6 @@ import com.arkivanov.mvikotlin.core.store.StoreFactory
 import kotlinx.coroutines.CoroutineDispatcher
 
 interface AccountsAppDependencies {
-
     val storeFactory: StoreFactory
 
     val otpDb: OtpDb

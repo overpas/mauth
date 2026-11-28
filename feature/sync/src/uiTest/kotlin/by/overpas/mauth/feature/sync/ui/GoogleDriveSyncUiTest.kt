@@ -54,7 +54,6 @@ import kotlin.time.Instant
 
 @OptIn(ExperimentalTestApi::class)
 class GoogleDriveSyncUiTest : ComposeUiTestBase() {
-
     private val now = Instant.fromEpochSeconds(FakeSync.NOW_SECONDS)
     private val account = GoogleAccount("me@example.com")
     private val componentContext = DefaultComponentContext(

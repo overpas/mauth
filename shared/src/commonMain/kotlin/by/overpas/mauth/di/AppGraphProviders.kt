@@ -28,7 +28,6 @@ internal interface AppGraphProviders :
     ImportAppDependencies,
     ExportAppDependencies,
     GoogleDriveSyncAppDependencies {
-
     @Binds
     val DefaultRootChildFactory.bind: RootChildFactory<DefaultRootComponent.Config>
 

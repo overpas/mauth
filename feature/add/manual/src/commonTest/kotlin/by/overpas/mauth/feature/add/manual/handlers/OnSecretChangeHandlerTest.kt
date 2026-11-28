@@ -15,7 +15,6 @@ import kotlin.test.assertContains
 import kotlin.test.assertEquals
 
 internal class OnSecretChangeHandlerTest {
-
     private val stateFlow = MutableStateFlow(State())
     private val testDispatcher = StandardTestDispatcher()
     private val testSafeCoroutineExecutorScope =

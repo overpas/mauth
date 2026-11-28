@@ -13,7 +13,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class OnProblemDismissHandlerTest {
-
     private val testSafeCoroutineExecutorScope =
         TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
             stateFlow = MutableStateFlow(State(problem = ImageProblem.NoCode)),

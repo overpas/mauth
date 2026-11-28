@@ -12,7 +12,6 @@ import dev.zacsweers.metro.Inject
 @Inject
 internal class OnCancelWarningClickHandler :
     IntentHandler<State, Message, Action, Label, Intent.OnCancelWarningClick> {
-
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Intent.OnCancelWarningClick,
     ) {

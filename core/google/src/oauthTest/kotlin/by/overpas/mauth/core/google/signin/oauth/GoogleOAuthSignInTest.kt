@@ -19,7 +19,6 @@ import kotlin.test.assertIs
 import kotlin.time.Instant
 
 internal class GoogleOAuthSignInTest {
-
     private val googleUserInfoUrls =
         GoogleUserInfoUrls(userInfo = "https://openidconnect.googleapis.com/v1/userinfo")
     private val now = Instant.fromEpochSeconds(1_000_000L)
@@ -32,7 +31,8 @@ internal class GoogleOAuthSignInTest {
     )
     private val base64Url = Base64.UrlSafe.withPadding(Base64.PaddingOption.ABSENT)
     private val idToken = "e30." +
-        base64Url.encode("""{"email":"user@example.com"}""".encodeToByteArray()) + ".sig"
+        base64Url.encode("""{"email":"user@example.com"}""".encodeToByteArray()) +
+        ".sig"
     private val redirectUri = "http://127.0.0.1:5000"
     private val cancellation = GoogleException.NoAccess()
     private val browserFailure = IllegalStateException("broken")

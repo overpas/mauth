@@ -10,7 +10,6 @@ import platform.UIKit.UIApplication
 import platform.UIKit.UIApplicationOpenSettingsURLString
 
 internal class IosCameraAccess : CameraAccess {
-
     override val isSupported: Boolean = true
 
     override fun status(): CameraAccessStatus =

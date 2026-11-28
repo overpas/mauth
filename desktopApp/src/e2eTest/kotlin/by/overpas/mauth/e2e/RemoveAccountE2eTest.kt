@@ -11,7 +11,6 @@ import java.nio.file.Path
 
 @OptIn(ExperimentalTestApi::class)
 class RemoveAccountE2eTest {
-
     @Test
     fun removeConfirmationClosesAfterAccountIsRemoved(@TempDir appDataDir: Path) =
         runE2eTest(content = { DesktopApp(appDataDir) }) {

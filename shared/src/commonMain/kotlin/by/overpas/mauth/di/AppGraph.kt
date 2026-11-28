@@ -9,10 +9,8 @@ import dev.zacsweers.metro.Includes
 internal interface AppGraph :
     AppEntryPoint,
     AppGraphProviders {
-
     @DependencyGraph.Factory
     interface Factory {
-
         fun create(@Includes platformApi: PlatformApi): AppGraph
     }
 }

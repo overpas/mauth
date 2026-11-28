@@ -17,7 +17,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class DefaultDriveBackupEraserTest {
-
     private val file = DriveFile(id = "file", revision = "1")
     private val driveBackupCodec = DriveBackupCodec(
         jsonCodec = TestJsonCodec(),

@@ -30,7 +30,6 @@ internal class ImportSessionExecutorFactory(
     private val actionHandlers:
     Map<KClass<*>, ActionHandler<State, Message, Action, Label, Action>>,
 ) : () -> Executor<Intent, Action, State, Message, Label> {
-
     override fun invoke(): Executor<Intent, Action, State, Message, Label> =
         DispatchingHandlerExecutor(
             executionScope = CoroutineScope(computationDispatcher),

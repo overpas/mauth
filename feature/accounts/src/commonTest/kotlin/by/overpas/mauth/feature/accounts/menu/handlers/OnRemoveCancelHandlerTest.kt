@@ -11,7 +11,6 @@ import kotlin.test.Test
 import kotlin.test.assertContains
 
 class OnRemoveCancelHandlerTest {
-
     private val testDispatcher = StandardTestDispatcher()
     private val stateFlow = MutableStateFlow(State(confirmationAccountId = "id"))
     private val testSafeCoroutineExecutorScope =

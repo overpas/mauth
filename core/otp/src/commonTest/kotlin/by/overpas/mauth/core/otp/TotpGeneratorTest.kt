@@ -18,13 +18,11 @@ private val SHA512_SEED =
 
 @DependencyGraph(AppScope::class)
 internal interface TotpGeneratorTestGraph {
-
     @Totp
     val generator: OtpGenerator<TotpConfig>
 
     @BindingContainer
     class FakeBindings(private val currentTimeInstant: Instant) {
-
         @Provides
         fun currentTimeInstant(): Instant =
             currentTimeInstant
@@ -32,7 +30,6 @@ internal interface TotpGeneratorTestGraph {
 }
 
 internal class TotpGeneratorTest {
-
     @Test
     fun `totp generated`() {
         listOf(

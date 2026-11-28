@@ -7,7 +7,6 @@ private const val BLUE_MASK = 0xFF
 private const val WHITE: Byte = -1
 
 internal class FixtureImage(name: String) {
-
     private val image: BufferedImage =
         requireNotNull(FixtureImage::class.java.getResourceAsStream("/$name")).use(ImageIO::read)
 

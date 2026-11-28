@@ -16,7 +16,6 @@ import com.atiurin.ultron.extensions.assertTextEquals
 
 @OptIn(ExperimentalTestApi::class)
 object FlatbirdSpinnerPage {
-
     private const val TURN = "turn"
     private const val START_TURN = "0.0"
     private const val TURN_PART_MILLIS = 300L

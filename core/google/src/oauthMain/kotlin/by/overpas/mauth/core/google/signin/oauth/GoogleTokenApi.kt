@@ -23,7 +23,6 @@ internal class GoogleTokenApi(
     private val oAuthClientCredentials: OAuthClientCredentials,
     private val googleOAuthConfig: GoogleOAuthConfig,
 ) {
-
     suspend fun exchange(
         code: String,
         verifier: String,

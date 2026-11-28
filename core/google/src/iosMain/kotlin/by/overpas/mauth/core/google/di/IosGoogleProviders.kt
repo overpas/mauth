@@ -12,7 +12,6 @@ import dev.zacsweers.metro.Provides
 @BindingContainer
 @ContributesTo(AppScope::class)
 object IosGoogleProviders {
-
     @Provides
     internal fun clientCredentials(): OAuthClientCredentials =
         OAuthClientCredentials(id = GoogleClientConfig.IOS_CLIENT_ID, secret = null)

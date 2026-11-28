@@ -18,7 +18,6 @@ import kotlin.test.assertEquals
 
 @OptIn(ExperimentalTestApi::class)
 class DisclosureTest : ComposeUiTestBase() {
-
     @Test
     fun titleAndSummaryAreDisplayed() =
         runUltronUiTest {

@@ -5,7 +5,6 @@ import kotlin.test.assertNotSame
 import kotlin.test.assertSame
 
 internal class CachingSecureStorageFactoryTest {
-
     @Test
     fun `the same name gives the same storage`() {
         val sut = CachingSecureStorageFactory { StubSecureStorage() }

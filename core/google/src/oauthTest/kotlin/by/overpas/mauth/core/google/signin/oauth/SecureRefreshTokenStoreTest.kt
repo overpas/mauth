@@ -5,7 +5,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 internal class SecureRefreshTokenStoreTest {
-
     private val values = mutableMapOf("other" to "kept")
 
     private val sut = SecureRefreshTokenStore(

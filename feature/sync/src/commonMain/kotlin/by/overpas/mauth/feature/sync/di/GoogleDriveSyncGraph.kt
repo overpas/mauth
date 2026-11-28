@@ -9,12 +9,10 @@ import dev.zacsweers.metro.Includes
     bindingContainers = [GoogleDriveSyncBindings::class],
 )
 interface GoogleDriveSyncGraph {
-
     val componentFactory: GoogleDriveSyncComponent.Factory
 
     @DependencyGraph.Factory
     fun interface Factory {
-
         fun create(
             @Includes dependencies: GoogleDriveSyncAppDependencies,
             @Includes rootDependencies: GoogleDriveSyncRootDependencies,

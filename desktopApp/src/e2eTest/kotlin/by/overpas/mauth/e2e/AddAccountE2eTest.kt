@@ -11,7 +11,6 @@ import java.nio.file.Path
 
 @OptIn(ExperimentalTestApi::class)
 class AddAccountE2eTest {
-
     @Test
     fun accountCodeIsDisplayedAfterAccountIsAddedManually(@TempDir appDataDir: Path) =
         runE2eTest(content = { DesktopApp(appDataDir) }) {

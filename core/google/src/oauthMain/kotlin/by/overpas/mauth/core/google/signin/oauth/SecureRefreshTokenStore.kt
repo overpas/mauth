@@ -9,7 +9,6 @@ private const val REFRESH_TOKEN_KEY = "refresh_token"
 @Inject
 internal class SecureRefreshTokenStore(secureStorageFactory: SecureStorageFactory) :
     RefreshTokenStore {
-
     private val secureStorage = secureStorageFactory.create(SERVICE_NAME)
 
     override suspend fun read(): Result<String?> =

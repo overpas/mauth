@@ -3,7 +3,6 @@ package by.overpas.mauth.core.otp.migration
 import by.overpas.mauth.core.otp.OtpConfig
 
 sealed interface GoogleMigrationAccount {
-
     val name: String?
 
     val issuer: String?

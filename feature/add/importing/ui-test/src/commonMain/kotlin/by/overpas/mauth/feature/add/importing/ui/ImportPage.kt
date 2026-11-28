@@ -21,7 +21,6 @@ import com.atiurin.ultron.extensions.click
 import com.atiurin.ultron.extensions.withTimeout
 
 object ImportPage {
-
     private val pickRootContainer = hasTestTag(ImportTags.PICK_ROOT_CONTAINER)
     private val pickCloseButton = hasTestTag(ImportTags.PICK_CLOSE_BUTTON)
     private val pickTitle = hasTestTag(ImportTags.PICK_TITLE)

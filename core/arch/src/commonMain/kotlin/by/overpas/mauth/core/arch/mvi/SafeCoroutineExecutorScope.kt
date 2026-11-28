@@ -6,7 +6,6 @@ import kotlinx.coroutines.withContext
 
 interface SafeCoroutineExecutorScope<State : Any, Message : Any, Action : Any, Label : Any> :
     CoroutineExecutorScope<State, Message, Action, Label> {
-
     val state: State
 
     suspend fun safeDispatch(message: Message)
@@ -26,7 +25,6 @@ internal class DispatcherSafeCoroutineExecutorScope<
     private val delegate: CoroutineExecutorScope<State, Message, Action, Label>,
 ) : SafeCoroutineExecutorScope<State, Message, Action, Label>,
     CoroutineExecutorScope<State, Message, Action, Label> by delegate {
-
     override val state: State
         get() =
             delegate.state()

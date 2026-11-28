@@ -10,7 +10,6 @@ private const val SETTINGS_FILE_NAME = "settings.properties"
 
 @Inject
 internal class JvmSettingsFactory(private val appDataPathProvider: AppDataPathProvider) {
-
     fun create(): Settings {
         val directory = File(appDataPathProvider())
         directory.mkdirs()

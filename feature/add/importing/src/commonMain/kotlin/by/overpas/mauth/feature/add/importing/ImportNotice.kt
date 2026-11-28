@@ -1,7 +1,6 @@
 package by.overpas.mauth.feature.add.importing
 
 sealed interface ImportNotice {
-
     data class CodeRead(
         val number: Int,
         val total: Int,

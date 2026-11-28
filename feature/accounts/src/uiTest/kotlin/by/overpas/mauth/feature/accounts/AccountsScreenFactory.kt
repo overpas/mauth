@@ -7,7 +7,6 @@ import com.arkivanov.decompose.childContext
 import com.arkivanov.mvikotlin.core.instancekeeper.getStore
 
 class AccountsScreenFactory(private val graph: AccountsGraph) {
-
     fun create(componentContext: ComponentContext): AccountsScreen {
         val cameraAccessStore = componentContext.instanceKeeper.getStore {
             graph.cameraAccessStoreFactory.create(autoInit = true)

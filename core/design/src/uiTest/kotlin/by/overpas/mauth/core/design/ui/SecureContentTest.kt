@@ -9,7 +9,6 @@ import kotlin.test.Test
 
 @OptIn(ExperimentalTestApi::class)
 class SecureContentTest : ComposeUiTestBase() {
-
     @Test
     fun contentIsDisplayedWhenResumed() =
         runUltronUiTest {

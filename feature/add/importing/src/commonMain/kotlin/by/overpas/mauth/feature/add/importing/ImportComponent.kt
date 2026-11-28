@@ -31,11 +31,9 @@ interface ImportComponent :
     ImportPickComponent,
     ImportStepsComponent,
     ImportReviewComponent {
-
     val state: StateFlow<ImportState>
 
     fun interface Factory {
-
         fun create(
             componentContext: ComponentContext,
             sessionStore: Store<
@@ -63,7 +61,6 @@ internal class DefaultImportComponent(
     @ComputationDispatcher computationDispatcher: CoroutineDispatcher,
 ) : ImportComponent,
     ComponentContext by componentContext {
-
     private val backCallback = BackCallback {
         sessionStore.accept(ImportSessionStore.Intent.OnBackClick)
     }
@@ -161,7 +158,6 @@ internal class DefaultImportComponent(
 
     @AssistedFactory
     internal abstract class Factory : ImportComponent.Factory {
-
         abstract override fun create(
             componentContext: ComponentContext,
             sessionStore: Store<

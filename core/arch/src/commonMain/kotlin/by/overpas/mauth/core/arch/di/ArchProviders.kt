@@ -9,7 +9,6 @@ import dev.zacsweers.metro.SingleIn
 
 @ContributesTo(AppScope::class)
 interface ArchProviders {
-
     @Provides
     @SingleIn(AppScope::class)
     fun defaultStoreFactory(): StoreFactory =

@@ -6,6 +6,5 @@ import by.overpas.mauth.feature.add.importing.session.ImportSessionStore.State
 import com.arkivanov.mvikotlin.core.store.Store
 
 fun interface ImportSessionStoreFactory {
-
     fun create(): Store<Intent, State, Label>
 }

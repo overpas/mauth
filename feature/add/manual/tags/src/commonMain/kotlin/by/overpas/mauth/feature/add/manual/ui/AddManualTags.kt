@@ -5,7 +5,6 @@ import by.overpas.mauth.core.otp.OtpType
 import kotlin.time.Duration
 
 object AddManualTags {
-
     private const val TAG_PREFIX = "add-manual"
 
     const val ROOT_CONTAINER = "$TAG_PREFIX-root-container"

@@ -1,7 +1,6 @@
 package by.overpas.mauth.feature.accounts.ui
 
 object AccountsTags {
-
     private const val TAG_PREFIX = "accounts"
 
     const val ACCOUNT_PREFIX = "$TAG_PREFIX-account-"

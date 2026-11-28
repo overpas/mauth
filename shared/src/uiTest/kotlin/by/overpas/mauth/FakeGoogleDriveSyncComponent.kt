@@ -9,7 +9,6 @@ import kotlinx.coroutines.flow.StateFlow
 
 internal class FakeGoogleDriveSyncComponent(private val navigator: GoogleDriveSyncNavigator) :
     GoogleDriveSyncComponent {
-
     override val state: StateFlow<GoogleDriveSyncState> = MutableStateFlow(GoogleDriveSyncState())
 
     override fun onBackClick() {

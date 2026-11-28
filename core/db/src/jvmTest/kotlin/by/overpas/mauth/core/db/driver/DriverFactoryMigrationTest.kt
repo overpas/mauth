@@ -13,7 +13,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 internal class DriverFactoryMigrationTest {
-
     private val dataDir = createTempDirectory("mauth-db-test").toFile()
 
     private val dbUrl = "jdbc:sqlite:${dataDir.path}/otp_entries.db"
@@ -120,7 +119,6 @@ internal class DriverFactoryMigrationTest {
     }
 
     private companion object {
-
         const val FIRST_VERSION_TABLE = "CREATE TABLE OtpEntry (id TEXT NOT NULL PRIMARY KEY, " +
             "otpType TEXT NOT NULL, name TEXT, issuer TEXT, note TEXT, secret BLOB NOT NULL, " +
             "digits INTEGER NOT NULL, hashingAlgorithm TEXT NOT NULL, counter INTEGER, " +

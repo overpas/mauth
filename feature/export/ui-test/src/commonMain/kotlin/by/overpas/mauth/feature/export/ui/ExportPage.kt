@@ -7,7 +7,6 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import by.overpas.mauth.core.design.theme.FlatbirdTheme
 
 object ExportPage {
-
     @OptIn(ExperimentalTestApi::class)
     fun ComposeUiTest.setContent(screen: ExportScreen) {
         setContent {

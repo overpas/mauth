@@ -9,7 +9,6 @@ import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 
 object AccountImageStore {
-
     internal val reducer: State.(Message) -> State = { message ->
         when (message) {
             Message.PickerRequested -> copy(isPickerRequested = true)
@@ -40,7 +39,6 @@ object AccountImageStore {
     }
 
     sealed interface Intent {
-
         data object OnImageRequest : Intent
 
         data object OnPickerLaunch : Intent
@@ -53,7 +51,6 @@ object AccountImageStore {
     }
 
     internal sealed interface Action {
-
         data class Read(val image: PickedImage) : Action
 
         data class FindAccount(val texts: List<String>) : Action
@@ -64,7 +61,6 @@ object AccountImageStore {
     }
 
     internal sealed interface Message {
-
         data object PickerRequested : Message
 
         data object PickerLaunched : Message
@@ -83,7 +79,6 @@ object AccountImageStore {
     }
 
     sealed interface Label {
-
         data class AccountAdded(val accountId: String) : Label
     }
 
@@ -102,7 +97,6 @@ object AccountImageStore {
         private val storeFactory: StoreFactory,
         private val executorFactory: AccountImageExecutorFactory,
     ) : AccountImageStoreFactory {
-
         override fun create(autoInit: Boolean): Store<Intent, State, Label> =
             storeFactory.create(
                 name = AccountImageStore::class.qualifiedName,

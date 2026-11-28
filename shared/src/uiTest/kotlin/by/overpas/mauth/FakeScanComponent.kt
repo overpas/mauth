@@ -7,7 +7,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
 internal class FakeScanComponent(private val navigator: ScanNavigator) : ScanComponent {
-
     override val state: StateFlow<ScanState> = MutableStateFlow(ScanState())
 
     override fun onCodeRead(text: String) =

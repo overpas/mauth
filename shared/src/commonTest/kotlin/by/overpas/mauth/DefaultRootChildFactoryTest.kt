@@ -10,7 +10,6 @@ import kotlin.test.assertIs
 import kotlin.test.assertSame
 
 internal class DefaultRootChildFactoryTest {
-
     private val graphContext = DefaultComponentContext(LifecycleRegistry())
     private val rootGraphProviders = createGraphFactory<TestRootNavigationGraph.Factory>()
         .create(

@@ -5,7 +5,6 @@ import by.overpas.mauth.EscapeAsBackTags
 import com.atiurin.ultron.extensions.assertIsFocused
 
 object EscapeAsBackPage {
-
     private val root = hasTestTag(EscapeAsBackTags.ROOT)
 
     fun assertIsFocused() {

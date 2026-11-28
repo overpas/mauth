@@ -11,7 +11,6 @@ import dev.zacsweers.metro.Inject
 @Inject
 internal class OnSyncClickHandler :
     IntentHandler<State, Message, Nothing, Label, Intent.OnSyncClick> {
-
     override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(
         event: Intent.OnSyncClick,
     ) {

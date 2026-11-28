@@ -7,7 +7,6 @@ import com.arkivanov.mvikotlin.core.store.StoreFactory
 import kotlinx.coroutines.CoroutineDispatcher
 
 internal interface TestCameraAccessDependencies {
-
     val storeFactory: StoreFactory
 
     val cameraAccess: CameraAccess

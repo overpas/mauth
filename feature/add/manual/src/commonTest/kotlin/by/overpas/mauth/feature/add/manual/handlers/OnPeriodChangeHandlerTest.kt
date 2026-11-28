@@ -13,7 +13,6 @@ import kotlin.test.assertContains
 import kotlin.time.Duration.Companion.seconds
 
 internal class OnPeriodChangeHandlerTest {
-
     private val stateFlow = MutableStateFlow(State())
     private val testDispatcher = StandardTestDispatcher()
     private val testSafeCoroutineExecutorScope =

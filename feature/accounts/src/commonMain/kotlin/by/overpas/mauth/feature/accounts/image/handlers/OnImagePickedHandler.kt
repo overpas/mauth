@@ -12,7 +12,6 @@ import dev.zacsweers.metro.Inject
 @Inject
 internal class OnImagePickedHandler :
     IntentHandler<State, Message, Action, Label, Intent.OnImagePicked> {
-
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Intent.OnImagePicked,
     ) {

@@ -14,7 +14,6 @@ import org.junit.Test
 
 @OptIn(ExperimentalTestApi::class)
 class ExportAccountsE2eTest {
-
     @Test
     fun transferCodeShowsAfterWarning() =
         runE2eTest<MainActivity> {

@@ -14,7 +14,6 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
 class ExportSessionStoreTest {
-
     private val config = TotpConfig(
         hashingAlgorithm = HashingAlgorithm.SHA1,
         digits = 6,

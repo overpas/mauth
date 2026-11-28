@@ -15,7 +15,6 @@ import dev.zacsweers.metro.Inject
 @Inject
 internal class OnResumeHandler(private val cameraAccess: CameraAccess) :
     IntentHandler<State, Message, Action, Label, Intent.OnResume> {
-
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Intent.OnResume,
     ) {

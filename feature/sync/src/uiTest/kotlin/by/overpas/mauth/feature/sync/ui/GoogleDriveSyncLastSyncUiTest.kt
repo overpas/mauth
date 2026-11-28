@@ -26,7 +26,6 @@ import kotlin.test.Test
 
 @OptIn(ExperimentalTestApi::class)
 class GoogleDriveSyncLastSyncUiTest : ComposeUiTestBase() {
-
     private val lastSync = LocalDateTime.parse("2026-12-06T09:07")
     private val componentContext = DefaultComponentContext(
         LifecycleRegistry(initialState = Lifecycle.State.RESUMED),

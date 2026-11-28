@@ -12,7 +12,6 @@ import dev.zacsweers.metro.Inject
 @Inject
 internal class OnChooseAnotherClickHandler :
     IntentHandler<State, Message, Action, Label, Intent.OnChooseAnotherClick> {
-
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Intent.OnChooseAnotherClick,
     ) {

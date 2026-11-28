@@ -16,7 +16,6 @@ import kotlin.test.assertEquals
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CheckSecretLengthHandlerTest {
-
     private val testDispatcher = StandardTestDispatcher()
     private val stateFlow = MutableStateFlow(State(secret = "JBS"))
     private val testSafeCoroutineExecutorScope =

@@ -9,7 +9,6 @@ internal class AndroidQrImageReader(
     private val decoder: ZxingQrDecoder,
     private val dispatcher: CoroutineDispatcher,
 ) : QrImageReader {
-
     override suspend fun read(image: PickedImage): QrImageReadResult =
         withContext(dispatcher) {
             val bitmap = (image as? AndroidPickedImage)

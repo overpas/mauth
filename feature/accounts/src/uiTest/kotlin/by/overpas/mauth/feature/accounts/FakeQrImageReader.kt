@@ -6,7 +6,6 @@ import by.overpas.mauth.core.qrimage.QrImageReader
 import kotlinx.coroutines.CompletableDeferred
 
 class FakeQrImageReader(var result: QrImageReadResult = QrImageReadResult.NoCode) : QrImageReader {
-
     var gate: CompletableDeferred<Unit>? = null
 
     val readImages: List<PickedImage>

@@ -4,7 +4,6 @@ import kotlin.test.Test
 import kotlin.test.assertFalse
 
 class IosSecureClipboardTest {
-
     private val sut = IosSecureClipboard()
 
     @Test

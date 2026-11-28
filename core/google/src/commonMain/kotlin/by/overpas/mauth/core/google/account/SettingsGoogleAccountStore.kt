@@ -16,7 +16,6 @@ internal class SettingsGoogleAccountStore(
     settings: Lazy<Settings>,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : GoogleAccountStore {
-
     private val settings: Settings by settings
 
     override suspend fun read(): GoogleAccount? =

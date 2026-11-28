@@ -21,7 +21,6 @@ import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.seconds
 
 class SaveAccountHandlerTest {
-
     private val otpDb = FakeOtpDb()
     private val testDispatcher = StandardTestDispatcher()
     private val testSafeCoroutineExecutorScope =

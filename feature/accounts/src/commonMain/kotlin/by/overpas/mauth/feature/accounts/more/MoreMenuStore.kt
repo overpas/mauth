@@ -7,7 +7,6 @@ import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 
 internal object MoreMenuStore {
-
     internal val reducer: State.(Message) -> State = { message ->
         when (message) {
             Message.MenuOpened -> copy(isMenuOpen = true)
@@ -16,7 +15,6 @@ internal object MoreMenuStore {
     }
 
     internal sealed interface Intent {
-
         data object OnMoreClick : Intent
 
         data object OnMoreDismiss : Intent
@@ -27,14 +25,12 @@ internal object MoreMenuStore {
     }
 
     internal sealed interface Message {
-
         data object MenuOpened : Message
 
         data object MenuClosed : Message
     }
 
     internal sealed interface Label {
-
         data object NavigateToExport : Label
 
         data object NavigateToGoogleDriveSync : Label
@@ -48,7 +44,6 @@ internal object MoreMenuStore {
         private val storeFactory: StoreFactory,
         private val executorFactory: MoreMenuExecutorFactory,
     ) : MoreMenuStoreFactory {
-
         override fun create(autoInit: Boolean): Store<Intent, State, Label> =
             storeFactory.create(
                 name = MoreMenuStore::class.qualifiedName,

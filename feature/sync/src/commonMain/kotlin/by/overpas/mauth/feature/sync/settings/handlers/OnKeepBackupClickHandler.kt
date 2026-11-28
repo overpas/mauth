@@ -17,7 +17,6 @@ internal class OnKeepBackupClickHandler(
     private val syncSwitch: SyncSwitch,
     private val syncOverviewReader: SyncOverviewReader,
 ) : IntentHandler<State, Message, Action, Label, Intent.OnKeepBackupClick> {
-
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Intent.OnKeepBackupClick,
     ) {

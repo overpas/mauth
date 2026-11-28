@@ -26,7 +26,6 @@ import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AddManualComponentTest {
-
     private val componentContext = DefaultComponentContext(
         LifecycleRegistry(initialState = Lifecycle.State.CREATED),
     )

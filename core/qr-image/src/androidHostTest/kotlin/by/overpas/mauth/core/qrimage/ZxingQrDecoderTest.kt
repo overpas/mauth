@@ -5,7 +5,6 @@ import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 
 class ZxingQrDecoderTest {
-
     private val sut = ZxingQrDecoder()
 
     @Test
@@ -57,7 +56,6 @@ class ZxingQrDecoderTest {
     }
 
     private companion object {
-
         const val SIDE = 200
         const val WHITE = -1
         const val BLUE_MASK = 0xFF

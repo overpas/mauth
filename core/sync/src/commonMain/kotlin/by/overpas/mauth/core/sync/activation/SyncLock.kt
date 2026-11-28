@@ -9,7 +9,6 @@ import kotlinx.coroutines.sync.withLock
 @Inject
 @SingleIn(AppScope::class)
 internal class SyncLock {
-
     private val mutex = Mutex()
 
     suspend fun <T> withLock(action: suspend () -> T): T =

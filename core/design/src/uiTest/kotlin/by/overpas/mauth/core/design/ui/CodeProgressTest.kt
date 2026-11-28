@@ -7,7 +7,6 @@ import kotlin.test.Test
 
 @OptIn(ExperimentalTestApi::class)
 class CodeProgressTest : ComposeUiTestBase() {
-
     @Test
     fun descriptionIsExposed() =
         runUltronUiTest {

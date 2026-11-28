@@ -23,7 +23,6 @@ internal class FocusRingNode(
 ) : Modifier.Node(),
     FocusEventModifierNode,
     DrawModifierNode {
-
     private val color = mutableStateOf(color)
     private val shape = mutableStateOf(shape)
     private val focused = mutableStateOf(false)

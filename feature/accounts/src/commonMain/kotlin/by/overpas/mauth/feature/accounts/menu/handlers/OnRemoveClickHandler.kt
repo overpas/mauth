@@ -11,7 +11,6 @@ import dev.zacsweers.metro.Inject
 @Inject
 internal class OnRemoveClickHandler :
     IntentHandler<State, Message, Nothing, Label, Intent.OnRemoveClick> {
-
     override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(
         event: Intent.OnRemoveClick,
     ) {

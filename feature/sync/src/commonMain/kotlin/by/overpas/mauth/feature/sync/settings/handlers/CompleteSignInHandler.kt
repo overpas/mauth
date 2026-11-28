@@ -20,7 +20,6 @@ internal class CompleteSignInHandler(
     private val syncRequester: SyncRequester,
     private val syncOverviewReader: SyncOverviewReader,
 ) : ActionHandler<State, Message, Action, Label, Action.CompleteSignIn> {
-
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Action.CompleteSignIn,
     ) {

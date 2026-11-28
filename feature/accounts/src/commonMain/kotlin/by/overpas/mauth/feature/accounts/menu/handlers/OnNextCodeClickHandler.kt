@@ -16,7 +16,6 @@ import kotlinx.coroutines.launch
 @Inject
 internal class OnNextCodeClickHandler(private val otpDb: OtpDb) :
     IntentHandler<State, Message, Nothing, Label, Intent.OnNextCodeClick> {
-
     override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(
         event: Intent.OnNextCodeClick,
     ) {

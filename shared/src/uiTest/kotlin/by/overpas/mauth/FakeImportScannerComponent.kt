@@ -6,7 +6,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
 internal class FakeImportScannerComponent : ImportScannerComponent {
-
     override val state: StateFlow<ImportScannerState> = MutableStateFlow(ImportScannerState())
 
     override fun onCodeRead(text: String) =

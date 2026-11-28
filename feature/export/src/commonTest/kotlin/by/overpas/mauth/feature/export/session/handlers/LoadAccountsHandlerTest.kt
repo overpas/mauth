@@ -19,7 +19,6 @@ import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.seconds
 
 class LoadAccountsHandlerTest {
-
     private val thirtySecondConfig = TotpConfig(
         hashingAlgorithm = HashingAlgorithm.SHA1,
         digits = 6,

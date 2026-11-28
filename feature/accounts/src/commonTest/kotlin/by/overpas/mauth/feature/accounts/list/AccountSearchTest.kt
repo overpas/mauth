@@ -4,7 +4,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class AccountSearchTest {
-
     private val sut: (List<AccountItem>, String) -> List<AccountItem> = List<AccountItem>::search
     private val githubItem = AccountItem(
         id = "github-id",

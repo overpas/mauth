@@ -11,7 +11,6 @@ import dev.zacsweers.metro.Inject
 @Inject
 internal class OnMenuDismissHandler :
     IntentHandler<State, Message, Nothing, Label, Intent.OnMenuDismiss> {
-
     override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(
         event: Intent.OnMenuDismiss,
     ) {

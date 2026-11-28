@@ -10,7 +10,6 @@ import dev.zacsweers.metro.Provides
 @BindingContainer
 @ContributesTo(AppScope::class)
 object JvmWorkProviders {
-
     @Provides
     internal fun scheduler(jvmWorkScheduler: JvmWorkScheduler): WorkScheduler =
         jvmWorkScheduler

@@ -6,7 +6,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 internal class SettingsGoogleAccountStoreTest {
-
     private val account = GoogleAccount("user@example.com")
     private val settings = MapSettings()
 

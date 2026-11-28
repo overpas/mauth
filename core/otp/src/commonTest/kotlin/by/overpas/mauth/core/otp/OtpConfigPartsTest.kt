@@ -8,7 +8,6 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 class OtpConfigPartsTest {
-
     @Test
     fun `time based parts with no period change every thirty seconds`() {
         val sut = OtpConfigParts(

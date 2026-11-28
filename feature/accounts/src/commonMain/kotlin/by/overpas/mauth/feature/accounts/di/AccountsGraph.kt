@@ -17,7 +17,6 @@ import dev.zacsweers.metro.Includes
     bindingContainers = [AccountsBindings::class, CameraAccessBindings::class],
 )
 interface AccountsGraph {
-
     val componentFactory: AccountsComponent.Factory
 
     val addFactory: AccountsAddComponent.Factory
@@ -36,7 +35,6 @@ interface AccountsGraph {
 
     @DependencyGraph.Factory
     fun interface Factory {
-
         fun create(
             @Includes dependencies: AccountsAppDependencies,
             @Includes rootDependencies: AccountsRootDependencies,

@@ -11,7 +11,6 @@ import java.nio.file.Path
 
 @OptIn(ExperimentalTestApi::class)
 class SearchAccountE2eTest {
-
     @Test
     fun foundAccountIsDisplayedAfterSearch(@TempDir appDataDir: Path) =
         runE2eTest(content = { DesktopApp(appDataDir) }) {

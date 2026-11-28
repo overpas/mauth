@@ -11,7 +11,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class OnScanClickHandlerTest {
-
     private val testSafeCoroutineExecutorScope =
         TestSafeCoroutineExecutorScope<State, Message, Nothing, Label>(
             stateFlow = MutableStateFlow(State()),

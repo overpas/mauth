@@ -12,7 +12,6 @@ import dev.zacsweers.metro.Inject
 @ContributesBinding(RootScope::class)
 internal class RootAddManualNavigator(private val stackNavigation: StackNavigation<Config>) :
     AddManualNavigator {
-
     override fun navigateBack() {
         stackNavigation.pop()
     }

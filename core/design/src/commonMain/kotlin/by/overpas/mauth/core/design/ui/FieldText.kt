@@ -7,7 +7,6 @@ import androidx.compose.runtime.setValue
 
 @Stable
 internal class FieldText(initialText: String) {
-
     private var sentTexts by mutableStateOf(emptyList<String>())
 
     var text by mutableStateOf(initialText)

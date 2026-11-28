@@ -13,7 +13,6 @@ import kotlinx.coroutines.launch
 @Inject
 internal class OnNoteChangeHandler :
     IntentHandler<State, Message, Action, Label, Intent.OnNoteChange> {
-
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Intent.OnNoteChange,
     ) {

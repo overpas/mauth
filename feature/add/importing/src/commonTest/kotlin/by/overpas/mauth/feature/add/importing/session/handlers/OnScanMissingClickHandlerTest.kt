@@ -12,7 +12,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class OnScanMissingClickHandlerTest {
-
     private val testSafeCoroutineExecutorScope =
         TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
             stateFlow = MutableStateFlow(State(isMissingCodesShown = true)),

@@ -12,7 +12,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class OnAccessResultHandlerTest {
-
     private val testSafeCoroutineExecutorScope =
         TestSafeCoroutineExecutorScope<State, Message, Nothing, Label>(
             stateFlow = MutableStateFlow(State(isAccessRequested = true, requestKey = "scan")),

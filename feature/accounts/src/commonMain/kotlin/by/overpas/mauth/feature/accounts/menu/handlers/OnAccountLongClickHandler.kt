@@ -11,7 +11,6 @@ import dev.zacsweers.metro.Inject
 @Inject
 internal class OnAccountLongClickHandler :
     IntentHandler<State, Message, Nothing, Label, Intent.OnAccountLongClick> {
-
     override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(
         event: Intent.OnAccountLongClick,
     ) {

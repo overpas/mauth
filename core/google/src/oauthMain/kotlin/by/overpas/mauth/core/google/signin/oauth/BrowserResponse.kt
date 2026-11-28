@@ -4,7 +4,6 @@ internal data class BrowserResponse(
     val redirectUri: String,
     val callbackUrl: String,
 ) {
-
     override fun toString(): String =
         "BrowserResponse(redacted)"
 }

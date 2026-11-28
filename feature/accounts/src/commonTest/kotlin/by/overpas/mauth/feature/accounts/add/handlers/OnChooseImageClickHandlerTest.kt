@@ -11,7 +11,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class OnChooseImageClickHandlerTest {
-
     private val testSafeCoroutineExecutorScope =
         TestSafeCoroutineExecutorScope<State, Message, Nothing, Label>(
             stateFlow = MutableStateFlow(State(isMenuOpen = true)),

@@ -8,7 +8,6 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
 class SecretTest {
-
     @Test
     fun `secrets built from equal bytes are equal`() {
         val sut = Secret(byteArrayOf(1, 2, 3))

@@ -13,7 +13,6 @@ import kotlin.test.assertEquals
 
 @OptIn(ExperimentalTestApi::class)
 class EnumDropdownFieldTest : ComposeUiTestBase() {
-
     @Test
     fun testSelectedItemIsDisplayed() =
         runUltronUiTest {

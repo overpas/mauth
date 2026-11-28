@@ -16,7 +16,6 @@ internal const val CAMERA_ASKED_KEY = "asked"
 @Inject
 @SingleIn(AppScope::class)
 internal class AndroidCameraAccess(private val context: Context) : CameraAccess {
-
     private val preferences = context.getSharedPreferences(
         CAMERA_ACCESS_PREFERENCES,
         Context.MODE_PRIVATE,

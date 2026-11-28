@@ -16,7 +16,6 @@ import kotlin.test.assertIs
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class DefaultRootComponentTest {
-
     private val testDispatcher = StandardTestDispatcher()
     private val context = DefaultComponentContext(LifecycleRegistry())
     private val rootGraph = createGraphFactory<RootGraph.Factory>()

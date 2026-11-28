@@ -8,7 +8,6 @@ import com.arkivanov.mvikotlin.core.store.StoreFactory
 import kotlinx.coroutines.CoroutineDispatcher
 
 interface AddManualAppDependencies {
-
     val storeFactory: StoreFactory
 
     @MainDispatcher

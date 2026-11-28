@@ -11,7 +11,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 class App : Application() {
-
     override fun onCreate() {
         super.onCreate()
         appEntryPoint = createGraphFactory<AndroidPlatformGraph.Factory>()
@@ -24,7 +23,6 @@ class App : Application() {
     }
 
     companion object {
-
         lateinit var appEntryPoint: AppEntryPoint
     }
 }

@@ -12,7 +12,6 @@ class FakeOtpDb(
     private val isUpdateFailing: Boolean = false,
     private val isEmitting: Boolean = true,
 ) : OtpDb {
-
     private val entriesFlow = MutableStateFlow(entries)
 
     val currentEntries: List<OtpInfo>

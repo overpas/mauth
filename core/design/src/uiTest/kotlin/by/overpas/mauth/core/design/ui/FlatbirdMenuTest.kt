@@ -15,7 +15,6 @@ import kotlin.test.assertEquals
 
 @OptIn(ExperimentalTestApi::class)
 class FlatbirdMenuTest : ComposeUiTestBase() {
-
     @Test
     fun itemClickIsReported() =
         runUltronUiTest {

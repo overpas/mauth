@@ -13,7 +13,6 @@ import kotlin.test.assertTrue
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class AndroidSecureClipboardTest {
-
     private val context: Context = RuntimeEnvironment.getApplication()
     private val clipboardManager = context.getSystemService(ClipboardManager::class.java)
     private val sut = AndroidSecureClipboard(context)

@@ -5,7 +5,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 class AccountItemTest {
-
     @Test
     fun `title is the issuer`() {
         val sut = AccountItem(

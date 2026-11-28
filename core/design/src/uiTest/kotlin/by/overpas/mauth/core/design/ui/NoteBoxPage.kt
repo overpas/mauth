@@ -10,7 +10,6 @@ import org.jetbrains.compose.resources.DrawableResource
 private const val TEXT_TAG = "note-box-text"
 
 object NoteBoxPage {
-
     private val text = hasTestTag(TEXT_TAG)
 
     @OptIn(ExperimentalTestApi::class)

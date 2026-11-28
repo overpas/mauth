@@ -18,7 +18,6 @@ import com.atiurin.ultron.extensions.click
 import com.atiurin.ultron.extensions.withTimeout
 
 object ScanPage {
-
     private val rootContainer = hasTestTag(ScanTags.ROOT_CONTAINER)
     private val closeButton = hasTestTag(ScanTags.CLOSE_BUTTON)
     private val title = hasTestTag(ScanTags.TITLE)

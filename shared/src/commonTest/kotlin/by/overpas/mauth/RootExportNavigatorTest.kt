@@ -11,7 +11,6 @@ import kotlin.test.Test
 import kotlin.test.assertIs
 
 internal class RootExportNavigatorTest {
-
     private val context = DefaultComponentContext(LifecycleRegistry())
     private val testRootExportNavigatorGraph =
         createGraphFactory<TestRootExportNavigatorGraph.Factory>().create(

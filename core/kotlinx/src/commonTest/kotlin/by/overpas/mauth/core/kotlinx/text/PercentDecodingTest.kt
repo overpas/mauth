@@ -4,7 +4,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 internal class PercentDecodingTest {
-
     @Test
     fun `percent encoded text is decoded`() {
         val sut = "a%20b%2Bc%26d%3De%2Ff%C3%A9"

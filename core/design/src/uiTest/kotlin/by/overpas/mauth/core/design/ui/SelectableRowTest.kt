@@ -15,7 +15,6 @@ import kotlin.test.assertEquals
 
 @OptIn(ExperimentalTestApi::class)
 class SelectableRowTest : ComposeUiTestBase() {
-
     @Test
     fun longClickIsReported() =
         runUltronUiTest {

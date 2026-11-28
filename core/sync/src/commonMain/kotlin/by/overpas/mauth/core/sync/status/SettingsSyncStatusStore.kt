@@ -19,7 +19,6 @@ internal class SettingsSyncStatusStore(
     settings: Lazy<Settings>,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : SyncStatusStore {
-
     private val settings: Settings by settings
 
     override suspend fun read(): SyncStatus =

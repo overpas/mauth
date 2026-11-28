@@ -6,7 +6,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class ImagePixelsTest {
-
     private val sut = SkiaImageDecoder(ZxingQrDecoder())
 
     @Test
@@ -27,7 +26,6 @@ class ImagePixelsTest {
     }
 
     private companion object {
-
         const val RIGHT_SIDE_ROW = 50
         const val RIGHT_SIDE_COLUMN = 160
     }

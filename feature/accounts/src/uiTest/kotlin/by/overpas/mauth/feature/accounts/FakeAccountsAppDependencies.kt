@@ -19,7 +19,6 @@ class FakeAccountsAppDependencies(
     override val mainDispatcher: CoroutineDispatcher = Dispatchers.Main,
     override val computationDispatcher: CoroutineDispatcher = Dispatchers.Unconfined,
 ) : AccountsAppDependencies {
-
     override val storeFactory: StoreFactory = DefaultStoreFactory()
 
     override val idGenerator: IdGenerator = FakeIdGenerator()

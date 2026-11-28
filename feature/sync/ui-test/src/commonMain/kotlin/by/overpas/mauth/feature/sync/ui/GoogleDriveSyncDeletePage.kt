@@ -8,7 +8,6 @@ import com.atiurin.ultron.extensions.assertTextEquals
 import com.atiurin.ultron.extensions.click
 
 object GoogleDriveSyncDeletePage {
-
     private val title = hasTestTag(GoogleDriveSyncTags.DELETE_TITLE)
     private val message = hasTestTag(GoogleDriveSyncTags.DELETE_MESSAGE)
     private val error = hasTestTag(GoogleDriveSyncTags.DELETE_ERROR)

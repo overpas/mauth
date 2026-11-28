@@ -9,7 +9,6 @@ internal class FocusRingElement(
     private val color: Color,
     private val shape: Shape,
 ) : ModifierNodeElement<FocusRingNode>() {
-
     override fun create(): FocusRingNode =
         FocusRingNode(color = color, shape = shape)
 

@@ -4,7 +4,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 internal class AccessTokenTest {
-
     @Test
     fun `the text form of an access token does not hold it`() {
         val sut = AccessToken("hidden")

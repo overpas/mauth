@@ -9,7 +9,6 @@ class FakeGoogleSignIn(
     private val step: Result<SignInStep> =
         Result.success(SignInStep.SignedIn(GoogleAccount("me@example.com"))),
 ) : GoogleSignIn {
-
     val hints = mutableListOf<GoogleAccount?>()
 
     val completed = mutableListOf<AccessToken>()

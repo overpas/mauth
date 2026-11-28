@@ -6,7 +6,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
 internal class FakeCameraAccessComponent : CameraAccessComponent {
-
     override val state: StateFlow<CameraAccessState> = MutableStateFlow(CameraAccessState())
 
     override fun onStepDismiss() =

@@ -1,7 +1,6 @@
 package by.overpas.mauth.feature.add.manual
 
 internal object CounterInputSanitizer {
-
     fun sanitize(input: String): CounterInput =
         when {
             input.isEmpty() -> CounterInput.Accepted(0L)

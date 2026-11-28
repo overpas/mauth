@@ -13,7 +13,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class OnCameraAccessGrantedHandlerTest {
-
     private val stateFlow = MutableStateFlow(State(step = Step.GoogleSteps))
     private val testSafeCoroutineExecutorScope =
         TestSafeCoroutineExecutorScope<State, Message, Action, Label>(

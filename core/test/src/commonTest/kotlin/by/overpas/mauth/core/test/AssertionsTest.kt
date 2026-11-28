@@ -4,7 +4,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class AssertionsTest {
-
     @Test
     fun `block runs on the given value`() {
         val sut = { value: String, block: String.() -> Unit -> assertOn(value, block) }

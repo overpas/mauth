@@ -13,12 +13,10 @@ import kotlinx.serialization.json.Json
 
 @BindingContainer
 internal abstract class JvmPlatformProviders {
-
     @Binds
     internal abstract val FileStateSaver.bind: StateSaver
 
     companion object {
-
         @Provides
         @SingleIn(AppScope::class)
         fun json(): Json =

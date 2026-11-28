@@ -6,7 +6,6 @@ import kotlin.test.assertEquals
 import kotlin.time.Instant
 
 internal class CachedTokenTest {
-
     @Test
     fun `the text form of a cached token does not hold the access token`() {
         val sut = CachedToken(

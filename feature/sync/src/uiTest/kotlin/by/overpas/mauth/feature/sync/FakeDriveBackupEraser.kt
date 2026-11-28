@@ -6,7 +6,6 @@ class FakeDriveBackupEraser(
     private val sync: FakeSync,
     private val outcome: Result<Unit> = Result.success(Unit),
 ) : DriveBackupEraser {
-
     var deleteCount = 0
         private set
 

@@ -8,7 +8,6 @@ import com.arkivanov.decompose.ComponentContext
 internal class FakeDefaultRootChildFactory(
     private val accountsComponent: AccountsComponent = FakeAccountsComponent(),
 ) : RootChildFactory<Config> {
-
     override fun create(
         config: Config,
         componentContext: ComponentContext,
@@ -48,7 +47,6 @@ internal class FakeDefaultRootChildFactory(
         }
 
     companion object {
-
         fun create(): RootChildFactory<Config> =
             FakeDefaultRootChildFactory()
     }

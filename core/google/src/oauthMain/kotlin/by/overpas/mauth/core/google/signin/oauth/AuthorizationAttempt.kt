@@ -8,7 +8,6 @@ internal class AuthorizationAttempt(
     private val challenge: String,
     private val loginHint: String?,
 ) {
-
     fun url(
         googleOAuthConfig: GoogleOAuthConfig,
         clientId: String,
@@ -30,7 +29,6 @@ internal class AuthorizationAttempt(
     }
 
     companion object {
-
         suspend fun create(loginHint: String?): AuthorizationAttempt {
             val verifier = randomUrlSafeString()
             return AuthorizationAttempt(

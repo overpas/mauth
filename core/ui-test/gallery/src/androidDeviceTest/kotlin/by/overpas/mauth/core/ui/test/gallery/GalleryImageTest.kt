@@ -8,7 +8,6 @@ import org.junit.runner.Description
 import org.junit.runners.model.Statement
 
 internal class GalleryImageTest {
-
     @Test
     fun suppliedImageIsInTheGalleryDuringTheRule() {
         val sut = GalleryImage("grid.png")

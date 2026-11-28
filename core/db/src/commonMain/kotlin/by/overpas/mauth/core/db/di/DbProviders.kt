@@ -27,12 +27,10 @@ private const val DB_FILE_NAME = "otp_entries.db"
 @BindingContainer
 @ContributesTo(AppScope::class)
 abstract class DbProviders {
-
     @Binds
     internal abstract val UuidIdGenerator.bind: IdGenerator
 
     companion object {
-
         @Provides
         @GraphPrivate
         @SingleIn(AppScope::class)

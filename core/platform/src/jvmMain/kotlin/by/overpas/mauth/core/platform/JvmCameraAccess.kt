@@ -7,7 +7,6 @@ import dev.zacsweers.metro.SingleIn
 @Inject
 @SingleIn(AppScope::class)
 internal class JvmCameraAccess : CameraAccess {
-
     override val isSupported: Boolean = false
 
     override fun status(): CameraAccessStatus =

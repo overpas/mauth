@@ -4,7 +4,6 @@ internal class FakeRefreshTokenStore(
     var token: String? = null,
     private val readFailure: Throwable? = null,
 ) : RefreshTokenStore {
-
     override suspend fun read(): Result<String?> =
         readFailure?.let { failure -> Result.failure(failure) } ?: Result.success(token)
 

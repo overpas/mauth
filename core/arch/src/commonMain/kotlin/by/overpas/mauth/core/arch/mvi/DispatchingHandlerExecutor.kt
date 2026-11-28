@@ -30,7 +30,6 @@ class DispatchingHandlerExecutor<
     SafeCoroutineExecutorScope<State, Message, Action, Label>,
     CoroutineExecutorScope<State, Message, Action, Label>,
     CoroutineScope by executionScope {
-
     private val safeCoroutineExecutorScope = safeIn(mainDispatcher)
     private val callbacks = atomic<Executor.Callbacks<State, Message, Action, Label>>()
 

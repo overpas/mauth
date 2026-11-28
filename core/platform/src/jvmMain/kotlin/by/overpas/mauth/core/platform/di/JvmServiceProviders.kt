@@ -15,12 +15,10 @@ import java.awt.Toolkit
 @BindingContainer
 @ContributesTo(AppScope::class)
 abstract class JvmServiceProviders {
-
     @Binds
     internal abstract val JvmCameraAccess.bind: CameraAccess
 
     companion object {
-
         @Provides
         @SingleIn(AppScope::class)
         internal fun secureClipboard(): SecureClipboard =

@@ -4,7 +4,6 @@ import by.overpas.mauth.core.storage.SecureStorage
 
 internal class FakeSecureStorage(private val values: MutableMap<String, String> = mutableMapOf()) :
     SecureStorage {
-
     override suspend fun read(key: String): Result<String?> =
         Result.success(values[key])
 

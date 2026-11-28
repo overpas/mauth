@@ -8,7 +8,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class JvmQrImageReaderTest {
-
     private val testDispatcher = UnconfinedTestDispatcher()
     private val sut = JvmQrImageReader(
         decoder = SkiaImageDecoder(ZxingQrDecoder()),

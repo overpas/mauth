@@ -12,7 +12,6 @@ import kotlinx.coroutines.launch
 @Inject
 @SingleIn(AppScope::class)
 internal class WorkRequestServer(private val backgroundWorks: Set<BackgroundWork>) {
-
     private val requests = Channel<RunRequest>(Channel.UNLIMITED)
 
     suspend fun run(id: String): Result<Unit> {

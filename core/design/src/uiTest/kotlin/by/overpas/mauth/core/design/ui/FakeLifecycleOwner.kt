@@ -5,7 +5,6 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
 
 class FakeLifecycleOwner(initialState: Lifecycle.State) : LifecycleOwner {
-
     override val lifecycle: Lifecycle
         field = LifecycleRegistry.createUnsafe(this)
 

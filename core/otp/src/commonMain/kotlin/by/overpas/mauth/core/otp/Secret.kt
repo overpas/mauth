@@ -1,7 +1,6 @@
 package by.overpas.mauth.core.otp
 
 class Secret(value: ByteArray) {
-
     private val value = value.copyOf()
 
     fun bytes(): ByteArray =

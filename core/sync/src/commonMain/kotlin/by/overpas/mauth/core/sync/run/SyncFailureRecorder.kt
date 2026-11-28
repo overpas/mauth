@@ -11,7 +11,6 @@ internal class SyncFailureRecorder(
     private val syncStatusStore: SyncStatusStore,
     private val syncSwitch: SyncSwitch,
 ) {
-
     suspend fun record(failure: Throwable) {
         val error = failure.toSyncError()
         if (error == SyncError.BackupDeleted) {

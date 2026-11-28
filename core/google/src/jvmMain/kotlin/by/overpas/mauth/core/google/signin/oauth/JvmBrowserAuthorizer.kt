@@ -11,7 +11,6 @@ internal class JvmBrowserAuthorizer(
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
     private val loopbackServer: LoopbackServer,
 ) : BrowserAuthorizer {
-
     override suspend fun authorize(
         urlFor: (redirectUri: String) -> String,
     ): Result<BrowserResponse> =

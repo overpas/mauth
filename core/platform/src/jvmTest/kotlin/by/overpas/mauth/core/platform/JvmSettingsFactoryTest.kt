@@ -7,7 +7,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class JvmSettingsFactoryTest {
-
     private val dataDir = createTempDirectory("mauth-settings-test").toFile()
     private val appDataPathProvider = AppDataPathProvider(
         Properties().apply {

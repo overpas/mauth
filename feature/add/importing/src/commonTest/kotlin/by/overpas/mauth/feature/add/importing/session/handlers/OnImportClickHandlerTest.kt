@@ -22,7 +22,6 @@ import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.seconds
 
 class OnImportClickHandlerTest {
-
     private val alice = GoogleMigrationAccount.Supported(
         name = "alice",
         issuer = "Alpha",

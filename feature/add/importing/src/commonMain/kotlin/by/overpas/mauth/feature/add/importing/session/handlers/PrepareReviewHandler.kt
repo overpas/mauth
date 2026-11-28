@@ -15,7 +15,6 @@ import kotlinx.coroutines.launch
 @Inject
 internal class PrepareReviewHandler(private val reviewBuilder: ReviewBuilder) :
     ActionHandler<State, Message, Action, Label, Action.PrepareReview> {
-
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Action.PrepareReview,
     ) {

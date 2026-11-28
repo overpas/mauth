@@ -11,7 +11,6 @@ import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.CoroutineDispatcher
 
 internal object AccountListStore {
-
     internal val reducer: State.(Message) -> State = { message ->
         when (message) {
             is Message.AccountsUpdated -> {
@@ -36,7 +35,6 @@ internal object AccountListStore {
     }
 
     internal sealed interface Intent {
-
         data class OnAccountClick(val accountId: String) : Intent
 
         data class OnSearchQueryChange(val query: String) : Intent
@@ -45,19 +43,16 @@ internal object AccountListStore {
     }
 
     internal sealed interface Action {
-
         data object Load : Action
     }
 
     internal sealed interface Message {
-
         data class AccountsUpdated(val items: List<AccountItem>) : Message
 
         data class SearchQueryChanged(val query: String) : Message
     }
 
     internal sealed interface Label {
-
         data class Notify(val notification: AccountsNotification) : Label
     }
 
@@ -79,7 +74,6 @@ internal object AccountListStore {
         private val mainDispatcher: CoroutineDispatcher,
         private val executorFactory: AccountListExecutorFactory,
     ) : AccountListStoreFactory {
-
         override fun create(autoInit: Boolean): Store<Intent, State, Label> =
             storeFactory.create(
                 name = AccountListStore::class.qualifiedName,

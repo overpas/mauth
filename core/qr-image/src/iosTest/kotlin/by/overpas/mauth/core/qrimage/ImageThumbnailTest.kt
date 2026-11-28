@@ -7,7 +7,6 @@ import kotlin.test.assertEquals
 
 @OptIn(ExperimentalForeignApi::class)
 class ImageThumbnailTest {
-
     private val sut = ImageThumbnail
 
     @Test

@@ -12,7 +12,6 @@ import kotlin.test.Test
 import kotlin.test.assertContains
 
 class OnSearchQueryChangeHandlerTest {
-
     private val testDispatcher = StandardTestDispatcher()
     private val stateFlow = MutableStateFlow(State())
     private val testSafeCoroutineExecutorScope =

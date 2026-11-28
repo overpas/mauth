@@ -7,7 +7,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 
 private class AndroidWindowSecurity(private val window: Window) : WindowSecurity {
-
     override fun secure() {
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
     }

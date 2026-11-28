@@ -18,7 +18,6 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
 class ExportStateMapperTest {
-
     private val encoder = GoogleMigrationEncoder(batchIdSource = { 1 })
 
     private val totp = ExportAccount(

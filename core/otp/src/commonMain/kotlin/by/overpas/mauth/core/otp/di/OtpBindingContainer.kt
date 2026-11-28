@@ -25,7 +25,6 @@ import kotlin.random.Random
 @BindingContainer
 @ContributesTo(AppScope::class)
 abstract class OtpBindingContainer {
-
     @Hotp
     @Binds
     internal abstract val HotpGenerator.bind: OtpGenerator<HotpConfig>
@@ -41,7 +40,6 @@ abstract class OtpBindingContainer {
     internal abstract val PeriodicRefreshingOtpGenerator.bind: RefreshingOtpGenerator
 
     companion object {
-
         @Provides
         @IntoMap
         @ClassKey(HotpConfig::class)

@@ -18,7 +18,6 @@ import platform.darwin.dispatch_get_main_queue
 
 @OptIn(ExperimentalForeignApi::class)
 internal class QrCameraSession(onCodeRead: (String) -> Unit) {
-
     private val device = AVCaptureDevice.defaultDeviceWithMediaType(AVMediaTypeVideo)
     private val delegate = QrMetadataDelegate(onCodeRead)
 

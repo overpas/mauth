@@ -14,7 +14,6 @@ private const val SERVICE_NAME = "mauth_db"
 @BindingContainer
 @ContributesTo(AppScope::class)
 object AndroidDbKeyStoreProviders {
-
     @Provides
     @GraphPrivate
     @SingleIn(AppScope::class)

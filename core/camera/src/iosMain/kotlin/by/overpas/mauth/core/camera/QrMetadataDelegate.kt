@@ -9,7 +9,6 @@ import platform.darwin.NSObject
 internal class QrMetadataDelegate(private val onCodeRead: (String) -> Unit) :
     NSObject(),
     AVCaptureMetadataOutputObjectsDelegateProtocol {
-
     override fun captureOutput(
         output: AVCaptureOutput,
         didOutputMetadataObjects: List<*>,

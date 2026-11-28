@@ -9,7 +9,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlin.time.Duration
 
 internal class FakeAddManualComponent : AddManualComponent {
-
     override val state: StateFlow<AddManualState> = MutableStateFlow(AddManualState())
 
     override fun onNameChanged(name: String) =

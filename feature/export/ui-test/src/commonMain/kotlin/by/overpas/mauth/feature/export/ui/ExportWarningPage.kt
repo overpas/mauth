@@ -9,7 +9,6 @@ import com.atiurin.ultron.extensions.click
 import com.atiurin.ultron.extensions.clickTopCenter
 
 object ExportWarningPage {
-
     private val title = hasTestTag(ExportTags.WARNING_TITLE)
     private val message = hasTestTag(ExportTags.WARNING_MESSAGE)
     private val confirmButton = hasTestTag(ExportTags.WARNING_CONFIRM_BUTTON)

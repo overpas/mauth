@@ -15,7 +15,6 @@ import kotlinx.coroutines.launch
 @Inject
 internal class StartSignInHandler(private val googleSignIn: GoogleSignIn) :
     ActionHandler<State, Message, Action, Label, Action.StartSignIn> {
-
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Action.StartSignIn,
     ) {

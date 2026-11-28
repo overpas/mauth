@@ -8,10 +8,8 @@ import dev.zacsweers.metro.Provides
 
 @DependencyGraph(AppScope::class)
 interface AndroidPlatformGraph : PlatformApi {
-
     @DependencyGraph.Factory
     fun interface Factory {
-
         fun create(@Provides context: Context): AndroidPlatformGraph
     }
 }

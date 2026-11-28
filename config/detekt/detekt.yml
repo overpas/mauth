@@ -414,6 +414,8 @@ ktlint:
     maxLineLength: 100
   BinaryExpressionWrapping:
     maxLineLength: 100
+  BlankLineBeforeDeclaration:
+    active: true
   ClassSignature:
     forceMultilineWhenParameterCountGreaterOrEqualThan: '2'
     maxLineLength: 100
@@ -421,6 +423,8 @@ ktlint:
     maxLineLength: 100
   ContextReceiverMapping:
     maxLineLength: 100
+  ExpressionOperandWrapping:
+    active: true
   Filename:
     active: false
   FunctionExpressionBody:
@@ -434,10 +438,20 @@ ktlint:
     forceMultilineWhenParameterCountGreaterOrEqualThan: 2
     functionBodyExpressionWrapping: 'always'
     maxLineLength: 100
+  IfElseWrapping:
+    active: true
   Indentation:
     excludes: ['**/SafeCoroutineExecutorScope.kt']
   MaximumLineLength:
     active: false
+  NoBlankLineInList:
+    active: true
+  NoConsecutiveComments:
+    active: true
+  NoEmptyFirstLineInClassBody:
+    active: true
+  NoSingleLineBlockComment:
+    active: true
   ParameterListSpacing:
     maxLineLength: 100
   ParameterListWrapping:
@@ -446,6 +460,8 @@ ktlint:
     maxLineLength: 100
   PropertyWrapping:
     maxLineLength: 100
+  TryCatchFinallySpacing:
+    active: true
   TypeParameterListSpacing:
     excludes: ['**/SafeCoroutineExecutorScope.kt']
   Wrapping:

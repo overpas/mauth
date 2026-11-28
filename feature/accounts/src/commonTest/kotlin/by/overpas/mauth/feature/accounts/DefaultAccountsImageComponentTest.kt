@@ -30,7 +30,6 @@ import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class DefaultAccountsImageComponentTest {
-
     private val testDispatcher = StandardTestDispatcher()
     private val githubText = "otpauth://totp/GitHub:octocat?secret=JBSWY3DPEHPK3PXP&issuer=GitHub"
 

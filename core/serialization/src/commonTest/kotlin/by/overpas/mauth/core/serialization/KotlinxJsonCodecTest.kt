@@ -6,7 +6,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 internal class KotlinxJsonCodecTest {
-
     private val sut: JsonCodec = KotlinxJsonCodec()
 
     @Test

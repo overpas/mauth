@@ -8,7 +8,6 @@ import dev.zacsweers.metro.Inject
 
 @Inject
 internal class AccountItemMapper {
-
     fun map(
         otpInfo: OtpInfo,
         generated: GeneratedOtp,

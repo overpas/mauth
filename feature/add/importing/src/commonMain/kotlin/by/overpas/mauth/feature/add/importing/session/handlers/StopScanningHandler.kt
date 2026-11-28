@@ -12,7 +12,6 @@ import dev.zacsweers.metro.Inject
 @Inject
 internal class StopScanningHandler :
     ActionHandler<State, Message, Action, Label, Action.StopScanning> {
-
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Action.StopScanning,
     ) {

@@ -14,7 +14,6 @@ import kotlinx.coroutines.IO
 @BindingContainer
 @ContributesTo(AppScope::class)
 object DispatcherProviders {
-
     @MainDispatcher
     @Provides
     @SingleIn(AppScope::class)

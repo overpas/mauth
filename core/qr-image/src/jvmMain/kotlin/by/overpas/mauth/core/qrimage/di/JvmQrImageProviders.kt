@@ -10,7 +10,6 @@ import dev.zacsweers.metro.ContributesTo
 @BindingContainer
 @ContributesTo(AppScope::class)
 abstract class JvmQrImageProviders {
-
     @Binds
     internal abstract val JvmQrImageReader.bind: QrImageReader
 }

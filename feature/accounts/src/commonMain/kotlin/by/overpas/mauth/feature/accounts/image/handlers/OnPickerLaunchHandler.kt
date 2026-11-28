@@ -12,7 +12,6 @@ import dev.zacsweers.metro.Inject
 @Inject
 internal class OnPickerLaunchHandler :
     IntentHandler<State, Message, Action, Label, Intent.OnPickerLaunch> {
-
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Intent.OnPickerLaunch,
     ) {

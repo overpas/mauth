@@ -12,7 +12,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 
 internal class DefaultDriveBackupRepositoryTest {
-
     private val oldest = DriveFile(id = "oldest", revision = "1")
     private val newest = DriveFile(id = "newest", revision = "1")
     private val emptyBackup = """{"formatVersion":1,"accounts":[],"removed":[]}"""

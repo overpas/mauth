@@ -1,7 +1,6 @@
 package by.overpas.mauth.core.google.drive
 
 interface DriveApi {
-
     suspend fun find(name: String): Result<List<DriveFile>>
 
     suspend fun download(id: String): Result<String>

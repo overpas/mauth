@@ -27,11 +27,9 @@ interface ExportComponent :
     ExportChooseComponent,
     ExportWarningComponent,
     ExportCodesComponent {
-
     val state: StateFlow<ExportState>
 
     fun interface Factory {
-
         fun create(
             componentContext: ComponentContext,
             sessionStore: Store<
@@ -57,7 +55,6 @@ internal class DefaultExportComponent(
     @ComputationDispatcher computationDispatcher: CoroutineDispatcher,
 ) : ExportComponent,
     ComponentContext by componentContext {
-
     private val backCallback = BackCallback(isEnabled = false) {
         sessionStore.accept(ExportSessionStore.Intent.OnBackClick)
     }
@@ -140,7 +137,6 @@ internal class DefaultExportComponent(
 
     @AssistedFactory
     internal abstract class Factory : ExportComponent.Factory {
-
         abstract override fun create(
             componentContext: ComponentContext,
             sessionStore: Store<

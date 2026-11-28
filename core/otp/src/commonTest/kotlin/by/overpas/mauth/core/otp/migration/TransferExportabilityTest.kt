@@ -10,7 +10,6 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
 class TransferExportabilityTest {
-
     private val secret = Secret("Hello!".encodeToByteArray())
     private val sut = GoogleMigrationEncoder(batchIdSource = { 1 })
 

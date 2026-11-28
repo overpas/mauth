@@ -11,7 +11,6 @@ internal class AndroidGoogleSignIn(
     private val googleUserInfoApi: GoogleUserInfoApi,
     private val googleSession: GoogleSession,
 ) : GoogleSignIn {
-
     override suspend fun begin(loginHint: GoogleAccount?): Result<SignInStep> =
         Result.success(SignInStep.ConsentNeeded)
 

@@ -1,7 +1,6 @@
 package by.overpas.mauth.feature.add.scan.ui
 
 object ScanTags {
-
     private const val TAG_PREFIX = "scan"
 
     const val ROOT_CONTAINER = "$TAG_PREFIX-root-container"

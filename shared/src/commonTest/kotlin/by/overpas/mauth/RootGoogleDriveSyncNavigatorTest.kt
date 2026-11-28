@@ -11,7 +11,6 @@ import kotlin.test.Test
 import kotlin.test.assertIs
 
 internal class RootGoogleDriveSyncNavigatorTest {
-
     private val context = DefaultComponentContext(LifecycleRegistry())
     private val testRootGoogleDriveSyncNavigatorGraph =
         createGraphFactory<TestRootGoogleDriveSyncNavigatorGraph.Factory>().create(

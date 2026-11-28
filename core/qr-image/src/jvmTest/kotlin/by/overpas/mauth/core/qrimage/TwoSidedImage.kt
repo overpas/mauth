@@ -3,7 +3,6 @@ package by.overpas.mauth.core.qrimage
 import org.jetbrains.skia.ImageInfo
 
 internal object TwoSidedImage {
-
     private const val WIDTH = 400
     private const val HEIGHT = 200
     private const val BYTES_PER_PIXEL = 4

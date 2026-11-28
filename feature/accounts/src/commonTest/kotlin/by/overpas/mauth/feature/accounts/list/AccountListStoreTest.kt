@@ -8,7 +8,6 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class AccountListStoreTest {
-
     private val sut = AccountListStore.reducer
     private val githubItem = AccountItem(
         id = "github-id",

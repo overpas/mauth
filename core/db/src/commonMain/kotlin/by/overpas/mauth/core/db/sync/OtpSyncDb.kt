@@ -6,7 +6,6 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 
 interface OtpSyncDb {
-
     suspend fun snapshot(): SyncSnapshot
 
     suspend fun apply(
@@ -22,7 +21,6 @@ internal class SqliteOtpSyncDb(
     private val otpEntryMapper: OtpEntryMapper,
     private val ioDispatcher: CoroutineDispatcher,
 ) : OtpSyncDb {
-
     override suspend fun snapshot(): SyncSnapshot =
         withContext(ioDispatcher) {
             val queries = otpEntriesQueries()

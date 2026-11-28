@@ -11,7 +11,6 @@ import dev.zacsweers.metro.Inject
 @Inject
 internal class OnAddButtonClickHandler :
     IntentHandler<State, Message, Nothing, Label, Intent.OnAddButtonClick> {
-
     override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(
         event: Intent.OnAddButtonClick,
     ) {

@@ -12,7 +12,6 @@ import dev.zacsweers.metro.Inject
 @Inject
 internal class OnCancelImportClickHandler :
     IntentHandler<State, Message, Action, Label, Intent.OnCancelImportClick> {
-
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Intent.OnCancelImportClick,
     ) {

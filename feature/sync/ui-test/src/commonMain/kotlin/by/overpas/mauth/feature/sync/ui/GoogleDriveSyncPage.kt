@@ -14,7 +14,6 @@ import com.atiurin.ultron.extensions.assertTextEquals
 import com.atiurin.ultron.extensions.click
 
 object GoogleDriveSyncPage {
-
     private val backButton = hasTestTag(GoogleDriveSyncTags.BACK_BUTTON)
     private val title = hasTestTag(GoogleDriveSyncTags.TITLE)
     private val intro = hasTestTag(GoogleDriveSyncTags.INTRO)

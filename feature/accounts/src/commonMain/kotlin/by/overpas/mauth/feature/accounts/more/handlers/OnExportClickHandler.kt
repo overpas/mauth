@@ -11,7 +11,6 @@ import dev.zacsweers.metro.Inject
 @Inject
 internal class OnExportClickHandler :
     IntentHandler<State, Message, Nothing, Label, Intent.OnExportClick> {
-
     override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(
         event: Intent.OnExportClick,
     ) {

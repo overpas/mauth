@@ -7,7 +7,6 @@ class FakeCameraAccess(
     var currentStatus: CameraAccessStatus = CameraAccessStatus.Granted,
     override val isSupported: Boolean = true,
 ) : CameraAccess {
-
     var askedCount: Int = 0
         private set
 

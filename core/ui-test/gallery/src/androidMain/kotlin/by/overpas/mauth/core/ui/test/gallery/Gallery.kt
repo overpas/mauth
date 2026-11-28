@@ -11,7 +11,6 @@ private const val IMAGE_MIME_TYPE = "image/png"
 private const val UNSUPPORTED_ANDROID_MESSAGE = "The gallery needs Android 10 or later"
 
 object Gallery {
-
     val images: Uri
         get() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)

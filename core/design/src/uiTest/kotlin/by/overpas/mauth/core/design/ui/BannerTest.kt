@@ -12,7 +12,6 @@ import kotlin.test.Test
 
 @OptIn(ExperimentalTestApi::class)
 class BannerTest : ComposeUiTestBase() {
-
     @Test
     fun titleAndMessageAreDisplayedAsOneText() =
         runUltronUiTest {

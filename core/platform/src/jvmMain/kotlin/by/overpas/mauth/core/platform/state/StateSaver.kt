@@ -7,7 +7,6 @@ import dev.zacsweers.metro.SingleIn
 import java.io.File
 
 interface StateSaver : StateKeeperDispatcher {
-
     operator fun invoke()
 }
 
@@ -18,7 +17,6 @@ internal class FileStateSaver(
     private val savedStateFileSerializer: SavedStateFileSerializer,
 ) : StateSaver,
     StateKeeperDispatcher by StateKeeperDispatcher(savedStateFileSerializer.deserialize(file)) {
-
     override operator fun invoke() {
         savedStateFileSerializer.serialize(save(), file)
     }

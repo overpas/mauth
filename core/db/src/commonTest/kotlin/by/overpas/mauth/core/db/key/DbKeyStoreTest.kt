@@ -9,7 +9,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class DbKeyStoreTest {
-
     private val values = mutableMapOf<String, String>()
 
     private val sut = DbKeyStore(FakeSecureStorage(values))

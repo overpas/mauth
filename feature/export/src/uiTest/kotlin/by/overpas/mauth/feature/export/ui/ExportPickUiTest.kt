@@ -28,7 +28,6 @@ import kotlin.test.assertEquals
 
 @OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
 class ExportPickUiTest : ComposeUiTestBase() {
-
     private val navigator = FakeExportNavigator()
     private val testDispatcher = UnconfinedTestDispatcher(TestCoroutineScheduler())
 

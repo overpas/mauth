@@ -7,7 +7,6 @@ internal class AddManualValidator(
     private val nameValidator: NameValidator,
     private val secretValidator: SecretValidator,
 ) {
-
     fun isValid(
         name: String,
         secret: String,

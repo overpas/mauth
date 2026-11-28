@@ -11,7 +11,6 @@ import dev.zacsweers.metro.Inject
 @Inject
 internal class OnRemoveCancelHandler :
     IntentHandler<State, Message, Nothing, Label, Intent.OnRemoveCancel> {
-
     override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(
         event: Intent.OnRemoveCancel,
     ) {

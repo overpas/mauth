@@ -5,7 +5,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 class SecretValidatorTest {
-
     private val sut = SecretValidator()
 
     @Test

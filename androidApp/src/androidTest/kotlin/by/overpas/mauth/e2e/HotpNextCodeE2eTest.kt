@@ -10,7 +10,6 @@ import org.junit.Test
 
 @OptIn(ExperimentalTestApi::class)
 class HotpNextCodeE2eTest {
-
     @Test
     fun menuClosesAfterNextCodeIsGenerated() =
         runE2eTest<MainActivity> {

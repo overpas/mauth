@@ -15,7 +15,6 @@ private val NOTIFICATION_LIFETIME = 2.seconds
 @Inject
 internal class ExpireNotificationHandler :
     ActionHandler<State, Message, Action, Nothing, Action.Expire> {
-
     override fun SafeCoroutineExecutorScope<State, Message, Action, Nothing>.handle(
         event: Action.Expire,
     ) {

@@ -4,7 +4,6 @@ import by.overpas.mauth.core.db.sync.SyncSnapshot
 import by.overpas.mauth.core.google.drive.DriveFile
 
 internal interface DriveBackupRepository {
-
     suspend fun find(): Result<DriveBackup?>
 
     suspend fun save(

@@ -5,7 +5,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 internal class PkceTest {
-
     @Test
     fun `challenge of the verifier of RFC 7636 matches its example`() =
         runTest {

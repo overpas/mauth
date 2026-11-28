@@ -17,7 +17,6 @@ internal class DriveBackupCodec(
     private val jsonCodec: JsonCodec,
     private val driveBackupMapper: DriveBackupMapper,
 ) {
-
     fun encode(snapshot: SyncSnapshot): String =
         jsonCodec.encode(
             DriveBackupContent(

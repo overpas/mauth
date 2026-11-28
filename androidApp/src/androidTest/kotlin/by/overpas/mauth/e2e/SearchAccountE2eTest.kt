@@ -10,7 +10,6 @@ import org.junit.Test
 
 @OptIn(ExperimentalTestApi::class)
 class SearchAccountE2eTest {
-
     @Test
     fun foundAccountIsDisplayedAfterSearch() =
         runE2eTest<MainActivity> {

@@ -14,7 +14,6 @@ import platform.UIKit.UIGraphicsImageRendererFormat
 
 @OptIn(ExperimentalForeignApi::class)
 internal object WhitePng {
-
     fun data(
         width: Double,
         height: Double,

@@ -13,7 +13,6 @@ internal class DefaultDriveBackupRepository(
     private val driveApi: DriveApi,
     private val driveBackupCodec: DriveBackupCodec,
 ) : DriveBackupRepository {
-
     override suspend fun find(): Result<DriveBackup?> =
         driveApi.find(FILE_NAME).flatMap { files ->
             val file = files.firstOrNull()

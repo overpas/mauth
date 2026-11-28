@@ -12,7 +12,6 @@ import dev.zacsweers.metro.Inject
 @Inject
 internal class OnProblemDismissHandler :
     IntentHandler<State, Message, Action, Label, Intent.OnProblemDismiss> {
-
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Intent.OnProblemDismiss,
     ) {

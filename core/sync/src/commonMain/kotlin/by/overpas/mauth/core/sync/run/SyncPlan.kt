@@ -4,7 +4,6 @@ import by.overpas.mauth.core.google.drive.DriveFile
 import by.overpas.mauth.core.sync.merge.MergeResult
 
 internal sealed interface SyncPlan {
-
     data object BackupDeleted : SyncPlan
 
     data class FirstUpload(val result: MergeResult) : SyncPlan

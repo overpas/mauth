@@ -27,7 +27,6 @@ import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 class SqliteOtpDbTest {
-
     private val testDbFileName = "test.db"
     private val sqlDriver = JdbcSqliteDriver(
         url = "jdbc:sqlite:$testDbFileName",

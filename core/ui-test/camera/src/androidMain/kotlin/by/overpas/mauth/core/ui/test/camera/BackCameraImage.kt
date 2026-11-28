@@ -3,7 +3,6 @@ package by.overpas.mauth.core.ui.test.camera
 import org.junit.rules.ExternalResource
 
 class BackCameraImage(private val image: String) : ExternalResource() {
-
     override fun before() {
         BackCamera.show(image)
     }

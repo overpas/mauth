@@ -15,12 +15,10 @@ private const val SHA512_SECRET_TEXT =
 
 @DependencyGraph(AppScope::class)
 internal interface HotpGeneratorTestGraph {
-
     fun inject(test: HotpGeneratorTest)
 }
 
 internal class HotpGeneratorTest {
-
     @Hotp
     @Inject
     private lateinit var sut: OtpGenerator<HotpConfig>

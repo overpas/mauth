@@ -7,7 +7,6 @@ import platform.Foundation.NSUserDefaults
 
 @Inject
 internal class IosSettingsFactory {
-
     fun create(): Settings =
         NSUserDefaultsSettings(NSUserDefaults.standardUserDefaults)
 }

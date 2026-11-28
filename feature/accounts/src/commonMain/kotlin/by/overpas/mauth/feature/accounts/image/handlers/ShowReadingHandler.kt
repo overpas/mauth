@@ -16,7 +16,6 @@ private val READING_SHOWN_DELAY = 300.milliseconds
 @Inject
 internal class ShowReadingHandler :
     ActionHandler<State, Message, Action, Label, Action.ShowReading> {
-
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Action.ShowReading,
     ) {

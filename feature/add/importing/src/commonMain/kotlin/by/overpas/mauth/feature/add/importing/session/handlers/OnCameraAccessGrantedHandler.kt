@@ -13,7 +13,6 @@ import dev.zacsweers.metro.Inject
 @Inject
 internal class OnCameraAccessGrantedHandler :
     IntentHandler<State, Message, Action, Label, Intent.OnCameraAccessGranted> {
-
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Intent.OnCameraAccessGranted,
     ) {

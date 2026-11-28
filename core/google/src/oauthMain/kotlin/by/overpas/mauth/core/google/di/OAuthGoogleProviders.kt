@@ -16,7 +16,6 @@ import dev.zacsweers.metro.Provides
 @BindingContainer
 @ContributesTo(AppScope::class)
 object OAuthGoogleProviders {
-
     @Provides
     internal fun oAuthConfig(): GoogleOAuthConfig =
         GoogleOAuthConfig(

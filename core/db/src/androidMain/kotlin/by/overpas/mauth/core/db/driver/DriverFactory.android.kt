@@ -18,7 +18,6 @@ internal actual class DriverFactory(
     private val schema: SqlSchema<QueryResult.Value<Unit>>,
     private val dbFileName: String,
 ) {
-
     actual suspend fun create(): SqlDriver {
         System.loadLibrary(SQLCIPHER_LIBRARY)
         val passphrase = dbKeyStore.load().encodeToByteArray()

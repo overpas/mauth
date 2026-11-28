@@ -32,7 +32,6 @@ private typealias SettingsActionHandler = ActionHandler<State, Message, Action, 
 
 @BindingContainer
 internal interface GoogleDriveSyncBindings {
-
     @Binds
     val DefaultGoogleDriveSyncComponent.Factory.bind: GoogleDriveSyncComponent.Factory
 

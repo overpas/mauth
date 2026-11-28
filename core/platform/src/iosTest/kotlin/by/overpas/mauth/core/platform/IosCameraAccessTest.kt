@@ -4,7 +4,6 @@ import kotlin.test.Test
 import kotlin.test.assertTrue
 
 class IosCameraAccessTest {
-
     private val sut = IosCameraAccess()
 
     @Test

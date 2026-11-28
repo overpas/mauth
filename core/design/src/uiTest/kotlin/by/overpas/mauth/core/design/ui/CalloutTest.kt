@@ -14,7 +14,6 @@ import kotlin.test.Test
 
 @OptIn(ExperimentalTestApi::class)
 class CalloutTest : ComposeUiTestBase() {
-
     @Test
     fun titleIsDisplayed() =
         runUltronUiTest {
@@ -138,7 +137,6 @@ class CalloutTest : ComposeUiTestBase() {
         }
 
     private companion object {
-
         const val DURATION_BASE_MILLIS = 200L
     }
 }

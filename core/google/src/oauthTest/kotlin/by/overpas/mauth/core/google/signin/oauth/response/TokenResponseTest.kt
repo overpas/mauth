@@ -4,7 +4,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 internal class TokenResponseTest {
-
     @Test
     fun `the text form of a token response holds no token`() {
         val sut = TokenResponse(

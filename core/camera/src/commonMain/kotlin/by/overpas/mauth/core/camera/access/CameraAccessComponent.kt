@@ -16,7 +16,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
 interface CameraAccessComponent {
-
     val state: StateFlow<CameraAccessState>
 
     fun onStepDismiss()
@@ -30,7 +29,6 @@ interface CameraAccessComponent {
     fun onEnterManuallyClick()
 
     fun interface Factory {
-
         fun create(
             componentContext: ComponentContext,
             store: Store<
@@ -54,7 +52,6 @@ internal class DefaultCameraAccessComponent(
     @ComputationDispatcher computationDispatcher: CoroutineDispatcher,
 ) : CameraAccessComponent,
     ComponentContext by componentContext {
-
     override val state: StateFlow<CameraAccessState> =
         store.stateFlow
             .map { storeState ->
@@ -92,7 +89,6 @@ internal class DefaultCameraAccessComponent(
 
     @AssistedFactory
     internal abstract class Factory : CameraAccessComponent.Factory {
-
         abstract override fun create(
             componentContext: ComponentContext,
             store: Store<

@@ -9,7 +9,6 @@ private const val PREFERENCES_NAME = "mauth_settings"
 
 @Inject
 internal class AndroidSettingsFactory(private val context: Context) {
-
     fun create(): Settings =
         SharedPreferencesSettings(
             context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE),

@@ -17,7 +17,6 @@ internal data class AddManualSavedInput(
     val counter: Long,
     val digits: Int,
 ) {
-
     constructor(state: AddManualStore.State) : this(
         name = state.name,
         issuer = state.issuer,

@@ -15,7 +15,6 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 class OtpEntryMapperTest {
-
     private val sut = OtpEntryMapper()
 
     @Test

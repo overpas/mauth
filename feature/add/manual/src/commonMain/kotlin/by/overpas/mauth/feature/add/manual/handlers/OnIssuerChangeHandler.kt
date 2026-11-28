@@ -13,7 +13,6 @@ import kotlinx.coroutines.launch
 @Inject
 internal class OnIssuerChangeHandler :
     IntentHandler<State, Message, Action, Label, Intent.OnIssuerChange> {
-
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Intent.OnIssuerChange,
     ) {

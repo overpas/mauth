@@ -10,7 +10,6 @@ import kotlin.test.Test
 
 @OptIn(ExperimentalTestApi::class)
 class CountdownRingTest : ComposeUiTestBase() {
-
     @Test
     fun secondsLeftAreDisplayed() =
         runUltronUiTest {

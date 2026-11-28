@@ -20,7 +20,6 @@ import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.seconds
 
 class OnNextCodeClickHandlerTest {
-
     private val hotpEntry = OtpInfo(
         id = "hotp-id",
         name = "ana",

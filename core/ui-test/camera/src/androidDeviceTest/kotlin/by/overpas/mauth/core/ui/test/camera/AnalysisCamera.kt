@@ -19,7 +19,6 @@ private const val SETTLE_NANOS = 1_000_000_000L
 private const val RATE_NANOS = 3_000_000_000L
 
 internal class AnalysisCamera : ExternalResource() {
-
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val frames = AnalysisFrames()
     private val owner = TestLifecycleOwner()

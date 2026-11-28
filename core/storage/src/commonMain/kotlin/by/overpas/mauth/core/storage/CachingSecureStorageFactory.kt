@@ -8,7 +8,6 @@ import kotlin.concurrent.atomics.updateAndFetch
 internal class CachingSecureStorageFactory(
     private val secureStorageFactory: SecureStorageFactory,
 ) : SecureStorageFactory {
-
     private val storages = AtomicReference(emptyMap<String, SecureStorage>())
 
     override fun create(serviceName: String): SecureStorage =

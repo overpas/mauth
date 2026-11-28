@@ -15,7 +15,6 @@ import kotlin.math.pow
 @Inject
 @SingleIn(AppScope::class)
 internal class HotpGenerator : OtpGenerator<HotpConfig> {
-
     @OptIn(DelicateCryptographyApi::class)
     override fun generate(config: HotpConfig): String {
         val provider = CryptographyProvider.Default

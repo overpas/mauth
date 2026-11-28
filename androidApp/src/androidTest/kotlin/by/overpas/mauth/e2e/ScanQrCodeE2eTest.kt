@@ -14,7 +14,6 @@ import org.junit.Test
 
 @OptIn(ExperimentalTestApi::class)
 class ScanQrCodeE2eTest {
-
     @get:Rule
     val cameraPermissionRule: GrantPermissionRule = GrantPermissionRule.grant(
         Manifest.permission.CAMERA,

@@ -14,7 +14,6 @@ private const val RELAY_TIMEOUT_MILLIS = 10_000L
 internal const val BOOT_IMAGE = "default"
 
 object BackCamera {
-
     fun show(image: String) {
         val request = UUID.randomUUID().toString()
         if (Log.isLoggable(RELAY_TAG, Log.INFO)) {

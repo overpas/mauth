@@ -4,7 +4,6 @@ import java.awt.datatransfer.Clipboard
 import java.awt.datatransfer.StringSelection
 
 internal class JvmSecureClipboard(private val clipboard: () -> Clipboard) : SecureClipboard {
-
     override val hasSystemConfirmation: Boolean = false
 
     override fun copy(text: String) {

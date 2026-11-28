@@ -4,7 +4,6 @@ internal class FakeBackgroundWork(
     override val id: String,
     var isTurnedOn: Boolean,
 ) : BackgroundWork {
-
     var runCount = 0
         private set
 

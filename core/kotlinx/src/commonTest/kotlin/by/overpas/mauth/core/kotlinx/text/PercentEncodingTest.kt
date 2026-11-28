@@ -4,7 +4,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 internal class PercentEncodingTest {
-
     @Test
     fun `reserved characters are percent encoded`() {
         val sut = "a b+c&d=e/fé~-._"

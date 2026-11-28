@@ -12,7 +12,6 @@ import dev.zacsweers.metro.Inject
 @ContributesBinding(RootScope::class)
 internal class RootExportNavigator(private val stackNavigation: StackNavigation<Config>) :
     ExportNavigator {
-
     override fun close() {
         stackNavigation.pop()
     }

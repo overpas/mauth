@@ -38,7 +38,6 @@ import com.atiurin.ultron.extensions.typeText
 import com.atiurin.ultron.extensions.withTimeout
 
 object AccountsPage {
-
     private const val SWIPES_TO_END = 4
 
     private val rootContainer = hasTestTag(AccountsTags.ROOT_CONTAINER)

@@ -14,7 +14,6 @@ import kotlinx.coroutines.withContext
 import kotlin.time.Instant
 
 interface OtpDb {
-
     fun all(): Flow<List<OtpInfo>>
 
     suspend fun getAll(): List<OtpInfo>
@@ -39,7 +38,6 @@ internal class SqliteOtpDb(
     private val computationDispatcher: CoroutineDispatcher,
     private val currentTime: () -> Instant,
 ) : OtpDb {
-
     override fun all(): Flow<List<OtpInfo>> =
         flow { emitAll(otpEntriesQueries().getAllOtpEntries().asFlow()) }
             .mapToList(ioDispatcher)

@@ -10,7 +10,6 @@ private const val TYPE_HOTP = 1
 private const val TYPE_TOTP = 2
 
 internal class MigrationAccountMapper {
-
     fun map(parameters: MigrationOtpParameters): GoogleMigrationAccount {
         val label = parameters.name.trim()
         val accountName = label.substringAfter(':').trim().ifEmpty { null }

@@ -9,10 +9,8 @@ import java.util.Properties
 
 @DependencyGraph(AppScope::class, bindingContainers = [JvmPlatformProviders::class])
 interface JvmPlatformGraph : PlatformApi {
-
     @DependencyGraph.Factory
     fun interface Factory {
-
         fun create(
             @Provides properties: Properties,
             @Provides savedStateFile: File,

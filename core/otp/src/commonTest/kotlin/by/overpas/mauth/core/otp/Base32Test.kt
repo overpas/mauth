@@ -5,7 +5,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class Base32Test {
-
     @Test
     fun `string base32 encoded and decoded correctly`() {
         val sut = { string: String ->

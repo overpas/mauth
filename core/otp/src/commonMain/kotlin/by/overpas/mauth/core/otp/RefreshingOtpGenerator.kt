@@ -17,7 +17,6 @@ import kotlin.time.Instant
 private const val MILLIS_PER_SECOND = 1000L
 
 fun interface RefreshingOtpGenerator {
-
     fun generate(config: OtpConfig): Flow<GeneratedOtp>
 }
 
@@ -27,7 +26,6 @@ internal class PeriodicRefreshingOtpGenerator(
     private val otpGenerator: CommonOtpGenerator,
     private val currentTimeProvider: () -> Instant,
 ) : RefreshingOtpGenerator {
-
     override fun generate(config: OtpConfig): Flow<GeneratedOtp> =
         when (config) {
             is TotpConfig -> periodic(config.period) { otpGenerator.generate(config) }

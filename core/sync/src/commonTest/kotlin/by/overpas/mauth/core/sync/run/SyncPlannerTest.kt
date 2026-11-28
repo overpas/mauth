@@ -15,7 +15,6 @@ import kotlin.test.assertIs
 import kotlin.time.Duration.Companion.seconds
 
 internal class SyncPlannerTest {
-
     private val sut = SyncPlanner(SnapshotMerger())
     private val file = DriveFile(id = "file", revision = "1")
     private val local = SyncSnapshot(

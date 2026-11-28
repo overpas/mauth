@@ -19,7 +19,6 @@ import kotlin.test.assertEquals
 
 @OptIn(ExperimentalTestApi::class)
 class FabMenuTest : ComposeUiTestBase() {
-
     @Test
     fun buttonShowsTheLabelWhenClosedAndExtended() =
         runUltronUiTest {

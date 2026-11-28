@@ -6,7 +6,6 @@ import dev.zacsweers.metro.Inject
 
 @Inject
 internal class ReviewBuilder(private val otpDb: OtpDb) {
-
     suspend fun build(batches: Map<Int, List<GoogleMigrationAccount>>): ReviewData {
         val accounts = batches.entries
             .sortedBy { entry -> entry.key }

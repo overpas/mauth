@@ -7,7 +7,6 @@ import dev.zacsweers.metro.createGraphFactory
 import kotlinx.coroutines.CoroutineDispatcher
 
 interface AppEntryPoint {
-
     val rootEntryPointFactory: RootEntryPoint.Factory
 
     val workScheduler: WorkScheduler

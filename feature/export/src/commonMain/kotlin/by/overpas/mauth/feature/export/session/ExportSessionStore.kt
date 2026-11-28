@@ -10,7 +10,6 @@ import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.CoroutineDispatcher
 
 object ExportSessionStore {
-
     internal val reducer: State.(Message) -> State = { message ->
         when (message) {
             is Message.AccountsLoaded -> copy(
@@ -55,7 +54,6 @@ object ExportSessionStore {
     }
 
     sealed interface Intent {
-
         data object OnTransferCodesClick : Intent
 
         data object OnBackClick : Intent
@@ -80,12 +78,10 @@ object ExportSessionStore {
     }
 
     internal sealed interface Action {
-
         data object Load : Action
     }
 
     internal sealed interface Message {
-
         data class AccountsLoaded(val accounts: List<ExportAccount>) : Message
 
         data class TickToggled(val id: String) : Message
@@ -104,7 +100,6 @@ object ExportSessionStore {
     }
 
     sealed interface Label {
-
         data object Close : Label
     }
 
@@ -131,7 +126,6 @@ object ExportSessionStore {
         private val mainDispatcher: CoroutineDispatcher,
         private val executorFactory: ExportSessionExecutorFactory,
     ) : ExportSessionStoreFactory {
-
         override fun create(): Store<Intent, State, Label> =
             storeFactory.create(
                 name = ExportSessionStore::class.qualifiedName,

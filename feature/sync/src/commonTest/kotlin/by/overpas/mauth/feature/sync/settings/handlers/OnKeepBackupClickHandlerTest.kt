@@ -19,7 +19,6 @@ import kotlin.test.assertEquals
 import kotlin.time.Instant
 
 class OnKeepBackupClickHandlerTest {
-
     private val testDispatcher = StandardTestDispatcher()
     private val now = Instant.fromEpochSeconds(1_800_000_000L)
     private val sync = FakeSync(account = GoogleAccount("me@example.com"), readAt = now)

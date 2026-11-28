@@ -13,7 +13,6 @@ import dev.zacsweers.metro.Inject
 @Inject
 internal class OnGoogleClickHandler :
     IntentHandler<State, Message, Action, Label, Intent.OnGoogleClick> {
-
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Intent.OnGoogleClick,
     ) {

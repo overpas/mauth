@@ -12,7 +12,6 @@ import kotlin.test.Test
 import kotlin.test.assertContains
 
 class OnEditClickHandlerTest {
-
     private val testDispatcher = StandardTestDispatcher()
     private val stateFlow = MutableStateFlow(State(menuAccountId = "id"))
     private val testSafeCoroutineExecutorScope =

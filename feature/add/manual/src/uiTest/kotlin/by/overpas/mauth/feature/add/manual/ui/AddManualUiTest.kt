@@ -33,7 +33,6 @@ import kotlin.test.Test
 
 @OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
 class AddManualUiTest : ComposeUiTestBase() {
-
     private val componentContext = DefaultComponentContext(
         LifecycleRegistry(initialState = Lifecycle.State.CREATED),
     )

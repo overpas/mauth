@@ -8,7 +8,6 @@ import kotlin.test.Test
 import kotlin.test.assertTrue
 
 internal class FileStateSaverTest {
-
     private val json = Json
     private val savedStateFile = File("test_saved_state.dat")
     private val savedStateFileSerializer = JsonSavedStateFileSerializer(json)

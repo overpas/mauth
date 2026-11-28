@@ -12,7 +12,6 @@ import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 
 internal object SyncSettingsStore {
-
     internal val reducer: State.(Message) -> State = { message ->
         when (message) {
             is Message.OverviewLoaded -> copy(
@@ -44,7 +43,6 @@ internal object SyncSettingsStore {
     }
 
     internal sealed interface Intent {
-
         data object OnBackClick : Intent
 
         data object OnSwitchClick : Intent
@@ -67,14 +65,12 @@ internal object SyncSettingsStore {
     }
 
     internal sealed interface Action {
-
         data class StartSignIn(val loginHint: GoogleAccount?) : Action
 
         data class CompleteSignIn(val result: Result<GoogleAccount>) : Action
     }
 
     internal sealed interface Message {
-
         data class OverviewLoaded(val overview: SyncOverview) : Message
 
         data class SignInFailureChanged(val failure: SignInFailure?) : Message
@@ -89,7 +85,6 @@ internal object SyncSettingsStore {
     }
 
     internal sealed interface Label {
-
         data object Close : Label
     }
 
@@ -108,7 +103,6 @@ internal object SyncSettingsStore {
         private val storeFactory: StoreFactory,
         private val executorFactory: SyncSettingsExecutorFactory,
     ) : SyncSettingsStoreFactory {
-
         override fun create(): Store<Intent, State, Label> =
             storeFactory.create(
                 name = SyncSettingsStore::class.qualifiedName,

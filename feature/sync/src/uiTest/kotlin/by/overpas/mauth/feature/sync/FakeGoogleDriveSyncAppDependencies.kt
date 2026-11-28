@@ -19,7 +19,6 @@ class FakeGoogleDriveSyncAppDependencies(
     override val driveBackupEraser: DriveBackupEraser = FakeDriveBackupEraser(sync),
     override val syncRequester: SyncRequester = FakeSyncRequester(),
 ) : GoogleDriveSyncAppDependencies {
-
     override val mainDispatcher: CoroutineDispatcher = UnconfinedTestDispatcher()
 
     override val computationDispatcher: CoroutineDispatcher = UnconfinedTestDispatcher()

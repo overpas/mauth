@@ -13,7 +13,6 @@ import by.overpas.mauth.core.design.theme.Dimens
 import by.overpas.mauth.core.design.theme.TABULAR_NUMBERS
 
 sealed interface FlatbirdTextFieldKind {
-
     val height: Dp
         get() = Dimens.controlLarge
 
@@ -35,13 +34,11 @@ sealed interface FlatbirdTextFieldKind {
     fun keyboardOptions(imeAction: ImeAction): KeyboardOptions
 
     data object Plain : FlatbirdTextFieldKind {
-
         override fun keyboardOptions(imeAction: ImeAction): KeyboardOptions =
             KeyboardOptions(imeAction = imeAction)
     }
 
     data class Secret(val isRevealed: Boolean) : FlatbirdTextFieldKind {
-
         override val visualTransformation: VisualTransformation
             get() = if (isRevealed) VisualTransformation.None else PasswordVisualTransformation()
 
@@ -55,7 +52,6 @@ sealed interface FlatbirdTextFieldKind {
     }
 
     data object Number : FlatbirdTextFieldKind {
-
         override val fontFeatureSettings: String
             get() = TABULAR_NUMBERS
 
@@ -64,7 +60,6 @@ sealed interface FlatbirdTextFieldKind {
     }
 
     data class Multiline(override val lines: Int = DEFAULT_LINES) : FlatbirdTextFieldKind {
-
         override val height: Dp
             get() = Dimens.multilineField
 
@@ -78,7 +73,6 @@ sealed interface FlatbirdTextFieldKind {
             KeyboardOptions(imeAction = ImeAction.Default)
 
         private companion object {
-
             const val DEFAULT_LINES = 3
         }
     }

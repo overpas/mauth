@@ -41,7 +41,6 @@ import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
 class ScanUiTest : ComposeUiTestBase() {
-
     private val componentContext = DefaultComponentContext(
         LifecycleRegistry(initialState = Lifecycle.State.CREATED),
     )
@@ -178,7 +177,8 @@ class ScanUiTest : ComposeUiTestBase() {
                 component.onCodeRead("https://example.com")
 
                 assertNoticeEquals(
-                    getString(Res.string.scan_notice_not_account_title) + " " +
+                    getString(Res.string.scan_notice_not_account_title) +
+                        " " +
                         getString(Res.string.scan_notice_not_account_message),
                 )
             }
@@ -203,7 +203,8 @@ class ScanUiTest : ComposeUiTestBase() {
                             "GitHub",
                             "octocat@example.com",
                         ),
-                    ) + " " +
+                    ) +
+                        " " +
                         getString(Res.string.scan_notice_duplicate_message),
                 )
             }
@@ -219,7 +220,8 @@ class ScanUiTest : ComposeUiTestBase() {
                 component.onCodeRead("otpauth://totp/octocat?secret=JBSWY3DPEHPK3PXP")
 
                 assertNoticeEquals(
-                    getString(Res.string.scan_notice_duplicate_title, "octocat") + " " +
+                    getString(Res.string.scan_notice_duplicate_title, "octocat") +
+                        " " +
                         getString(Res.string.scan_notice_duplicate_message),
                 )
             }
@@ -234,7 +236,8 @@ class ScanUiTest : ComposeUiTestBase() {
                 component.onCameraError()
 
                 assertNoticeEquals(
-                    getString(Res.string.scan_notice_camera_error_title) + " " +
+                    getString(Res.string.scan_notice_camera_error_title) +
+                        " " +
                         getString(Res.string.scan_notice_camera_error_message),
                 )
             }
@@ -250,7 +253,8 @@ class ScanUiTest : ComposeUiTestBase() {
                 component.onCodeRead("otpauth://totp/GitHub:octocat?secret=JBSWY3DPEHPK3PXP")
 
                 assertNoticeEquals(
-                    getString(Res.string.scan_notice_save_error_title) + " " +
+                    getString(Res.string.scan_notice_save_error_title) +
+                        " " +
                         getString(Res.string.scan_notice_save_error_message),
                 )
             }

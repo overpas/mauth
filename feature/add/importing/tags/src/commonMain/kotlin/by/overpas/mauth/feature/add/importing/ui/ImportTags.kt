@@ -1,7 +1,6 @@
 package by.overpas.mauth.feature.add.importing.ui
 
 object ImportTags {
-
     private const val TAG_PREFIX = "import"
 
     const val PICK_ROOT_CONTAINER = "$TAG_PREFIX-pick-root-container"

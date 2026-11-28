@@ -7,7 +7,6 @@ data class AccountItem(
     val code: String,
     val kind: Kind,
 ) {
-
     val title: String
         get() = issuer?.takeIf(String::isNotBlank) ?: name.orEmpty()
 
@@ -21,7 +20,6 @@ data class AccountItem(
         get() = groupCode(code)
 
     sealed interface Kind {
-
         data class Totp(
             val secondsLeft: Int,
             val periodSeconds: Int,

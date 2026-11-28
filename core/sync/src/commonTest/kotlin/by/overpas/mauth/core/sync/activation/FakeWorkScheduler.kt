@@ -4,7 +4,6 @@ import by.overpas.mauth.core.work.WorkScheduler
 import com.arkivanov.essenty.lifecycle.Lifecycle
 
 internal class FakeWorkScheduler : WorkScheduler {
-
     val scheduled = mutableListOf<String>()
 
     val cancelled = mutableListOf<String>()

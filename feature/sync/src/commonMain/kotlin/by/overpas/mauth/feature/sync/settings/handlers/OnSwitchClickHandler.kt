@@ -13,7 +13,6 @@ import dev.zacsweers.metro.Inject
 @Inject
 internal class OnSwitchClickHandler :
     IntentHandler<State, Message, Action, Label, Intent.OnSwitchClick> {
-
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Intent.OnSwitchClick,
     ) {

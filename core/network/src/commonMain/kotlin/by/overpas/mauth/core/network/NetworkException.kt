@@ -4,7 +4,6 @@ sealed class NetworkException(
     message: String?,
     cause: Throwable?,
 ) : Exception(message, cause) {
-
     class NoConnection(cause: Throwable?) : NetworkException("No connection", cause)
 
     class Timeout(cause: Throwable?) : NetworkException("Timeout", cause)

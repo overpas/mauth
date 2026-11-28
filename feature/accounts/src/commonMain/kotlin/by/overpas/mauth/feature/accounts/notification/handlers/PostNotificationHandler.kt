@@ -12,7 +12,6 @@ import dev.zacsweers.metro.Inject
 @Inject
 internal class PostNotificationHandler :
     IntentHandler<State, Message, Action, Nothing, Intent.Post> {
-
     override fun SafeCoroutineExecutorScope<State, Message, Action, Nothing>.handle(
         event: Intent.Post,
     ) {

@@ -13,7 +13,6 @@ import kotlinx.coroutines.CoroutineDispatcher
 @BindingContainer
 @ContributesTo(AppScope::class)
 object IosQrImageProviders {
-
     @Provides
     @SingleIn(AppScope::class)
     internal fun reader(

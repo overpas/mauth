@@ -6,7 +6,6 @@ internal class FakeSecureStorage(
     private val values: MutableMap<String, String> = mutableMapOf(),
     private val readFailure: Throwable? = null,
 ) : SecureStorage {
-
     override suspend fun read(key: String): Result<String?> =
         readFailure?.let { failure -> Result.failure(failure) } ?: Result.success(values[key])
 

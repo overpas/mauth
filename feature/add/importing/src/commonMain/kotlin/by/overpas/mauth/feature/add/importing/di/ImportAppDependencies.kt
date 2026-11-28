@@ -9,7 +9,6 @@ import com.arkivanov.mvikotlin.core.store.StoreFactory
 import kotlinx.coroutines.CoroutineDispatcher
 
 interface ImportAppDependencies {
-
     val storeFactory: StoreFactory
 
     @MainDispatcher

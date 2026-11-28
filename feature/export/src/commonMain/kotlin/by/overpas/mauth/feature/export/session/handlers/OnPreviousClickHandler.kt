@@ -12,7 +12,6 @@ import dev.zacsweers.metro.Inject
 @Inject
 internal class OnPreviousClickHandler :
     IntentHandler<State, Message, Action, Label, Intent.OnPreviousClick> {
-
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Intent.OnPreviousClick,
     ) {

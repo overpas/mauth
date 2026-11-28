@@ -6,7 +6,6 @@ import platform.UIKit.UIPasteboardOptionLocalOnly
 private const val PLAIN_TEXT_TYPE = "public.utf8-plain-text"
 
 internal class IosSecureClipboard : SecureClipboard {
-
     override val hasSystemConfirmation: Boolean = false
 
     override fun copy(text: String) {

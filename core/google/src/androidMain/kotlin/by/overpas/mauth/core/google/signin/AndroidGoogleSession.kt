@@ -12,7 +12,6 @@ internal class AndroidGoogleSession(
     private val context: Context,
     private val googleAccountStore: GoogleAccountStore,
 ) : GoogleSession {
-
     override suspend fun accessToken(): Result<AccessToken> =
         Identity.getAuthorizationClient(context)
             .authorize(authorizationRequest(googleAccountStore.read()))

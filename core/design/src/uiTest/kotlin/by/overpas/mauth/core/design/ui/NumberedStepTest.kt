@@ -7,7 +7,6 @@ import kotlin.test.Test
 
 @OptIn(ExperimentalTestApi::class)
 class NumberedStepTest : ComposeUiTestBase() {
-
     @Test
     fun textIsDisplayed() =
         runUltronUiTest {

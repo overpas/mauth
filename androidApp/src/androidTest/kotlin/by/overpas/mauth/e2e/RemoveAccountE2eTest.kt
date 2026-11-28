@@ -10,7 +10,6 @@ import org.junit.Test
 
 @OptIn(ExperimentalTestApi::class)
 class RemoveAccountE2eTest {
-
     @Test
     fun removeConfirmationClosesAfterAccountIsRemoved() =
         runE2eTest<MainActivity> {
