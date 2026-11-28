@@ -102,7 +102,7 @@ intellij-android-compose-preview:
   PreviewParameterProviderOnFirstParameter:
     active: true
   PreviewShouldNotBeCalledRecursively:
-    active: false
+    active: true
   PreviewWrapperUsage:
     active: true
 
@@ -173,7 +173,7 @@ intellij-jvm-general:
     ignoredSuperClasses:
       - 'java.awt.Component'
   SuppressionAnnotation:
-    active: false
+    active: true
     allowedSuppressions: []
   SystemGetProperty:
     active: true
@@ -195,7 +195,7 @@ intellij-jvm-general:
     isInsideImportsIgnored: true
     isApiDeclaredInThisProjectIgnored: true
   UnstableTypeUsedInSignature:
-    active: false
+    active: true
     unstableApiAnnotations:
       - 'org.jetbrains.annotations.ApiStatus.ScheduledForRemoval'
       - 'org.jetbrains.annotations.ApiStatus.Experimental'
@@ -212,11 +212,11 @@ intellij-jvm-general:
 
 intellij-jvm-junit:
   AssertEqualsCalledOnArray:
-    active: false
+    active: true
   AssertEqualsMayBeAssertSame:
-    active: false
+    active: true
   IgnoredJUnitTest:
-    active: false
+    active: true
     isReasonAccepted: true
   JUnit3StyleTestMethodInJUnit4Class:
     active: true
@@ -235,19 +235,19 @@ intellij-jvm-junit:
   MigrateAssertToMatcherAssert:
     active: false
   ParameterizedParametersStaticCollection:
-    active: false
+    active: true
   SuperTearDownInFinally:
-    active: false
+    active: true
   UseOfObsoleteAssert:
-    active: false
+    active: true
 
 intellij-jvm-logging:
   LogStatementNotGuardedByLogCondition:
-    active: false
+    active: true
     limitLevelType: 'DEBUG_AND_LOWER'
     isUnguardedConstantFlagged: false
   LoggingConditionDisagreesWithLogLevelStatement:
-    active: false
+    active: true
   LoggingPlaceholderCountMatchesArgumentCount:
     active: true
     slf4jToLog4J2Type: 'AUTO'
@@ -261,9 +261,9 @@ intellij-jvm-test-frameworks:
   AssertBetweenInconvertibleTypes:
     active: true
   TestCaseWithConstructor:
-    active: false
+    active: true
   TestCaseWithNoTestMethods:
-    active: false
+    active: true
     isSupersIgnored: true
   TestMethodWithoutAssertion:
     active: false
@@ -292,7 +292,7 @@ intellij-kotlin-code-migration:
   CanConvertToMultiDollarString:
     active: true
   ConvertFromMultiDollarToRegularString:
-    active: false
+    active: true
   ConvertLongToDuration:
     active: true
   InfixCallToOrdinary:
@@ -336,7 +336,7 @@ intellij-kotlin-java-interop:
 
 intellij-kotlin-logging:
   KotlinLoggerInitializedWithForeignClass:
-    active: false
+    active: true
 
 intellij-kotlin-naming-conventions:
   InconsistentCommentForJavaParameter:
@@ -346,7 +346,7 @@ intellij-kotlin-naming-conventions:
 
 intellij-kotlin-numeric-issues:
   KotlinBigDecimalEquals:
-    active: false
+    active: true
 
 intellij-kotlin-other-problems:
   ConvertArgumentToSet:
@@ -606,11 +606,11 @@ intellij-kotlin-style-issues:
   ReplaceAssertBooleanWithAssertEquality:
     active: true
   ReplaceAssociateFunction:
-    active: false
+    active: true
   ReplaceCallWithBinaryOperator:
     active: true
   ReplaceCollectionCountWithSize:
-    active: false
+    active: true
   ReplaceContains:
     active: true
   ReplaceIfExpressionWithFirstOrNull:
@@ -628,7 +628,7 @@ intellij-kotlin-style-issues:
   ReplaceNegatedIsEmptyWithIsNotEmpty:
     active: true
   ReplaceNotNullAssertionWithElvisReturn:
-    active: false
+    active: true
   ReplaceRangeStartEndInclusiveWithFirstLast:
     active: true
   ReplaceReadLineWithReadln:
@@ -897,7 +897,7 @@ style:
       - reason: 'it is a java annotation. Use `kotlin.annotation.Repeatable` instead.'
         value: 'java.lang.annotation.Repeatable'
   ForbiddenMethodCall:
-    active: false
+    active: true
     methods:
       - reason: 'print does not allow you to configure the output stream. Use a logger instead.'
         value: 'kotlin.io.print'
