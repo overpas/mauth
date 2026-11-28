@@ -17,6 +17,9 @@ _OS_VERSION = "99.0"
 _UDID = "11111111-2222-3333-4444-555555555555"
 _CLIENT_SECRET = "GOCSPX" + "-q8r4t7v1n3m5k9j2h6g0f4d8s2a6"
 _CLIENT_ID = "123456789012" + "-q8r4t7v1n3m5k9j2h6g0f4d8s2a6p1o3.apps.googleusercontent.com"
+_SIGNING_CONFIG = "storePass" + 'word = "Tr0ub4dor-x9"\n'
+_SERVICE_ACCOUNT = '{"type": "service_account", "private_key' + '_id": "' + "0123456789abcdef" * 2 + '01234567"}\n'
+_FCM_SERVER_KEY = "AAAA" + "b1C2d3E:APA91b" + "x" * 134
 _GENERIC_SECRET = "val sec" + 'ret = "Zk8qP2vR9xT4mW7nB3cY6hJ1"\n'
 
 
@@ -302,6 +305,41 @@ class IntegrityTests(unittest.TestCase):
                 ],
                 sorted(re.sub(r"commit [0-9a-f]{8}", "commit <sha>", excerpt).splitlines()),
             )
+
+    def test_added_mobile_secrets_fail(self):
+        with _project() as (root, base_sha, env):
+            _write(root, "androidApp/release.jks", "keystore")
+            _write(root, "iosApp/AuthKey_ABCDE12345.p8", "key")
+            _write(root, "androidApp/build.gradle.kts", _SIGNING_CONFIG)
+            _write(root, "androidApp/play-publisher.json", _SERVICE_ACCOUNT)
+            _write(root, "module/src/commonMain/kotlin/Push.kt", f'val key = "{_FCM_SERVER_KEY}"\n')
+            _commit(root, "Add the signing and push credentials")
+
+            excerpt = _by_id(_gates(root, base_sha, env, "integrity"))["integrity"]["excerpt"]
+
+            self.assertEqual(
+                [
+                    "key file added: androidApp/release.jks",
+                    "key file added: iosApp/AuthKey_ABCDE12345.p8",
+                    "secret added in androidApp/build.gradle.kts (signing-password, commit <sha>)",
+                    "secret added in androidApp/play-publisher.json (google-service-account-key, commit <sha>)",
+                    "secret added in module/src/commonMain/kotlin/Push.kt (firebase-cloud-messaging-server-key, commit <sha>)",
+                ],
+                sorted(re.sub(r"commit [0-9a-f]{8}", "commit <sha>", excerpt).splitlines()),
+            )
+
+    def test_signing_password_from_the_environment_passes(self):
+        with _project() as (root, base_sha, env):
+            _write(
+                root,
+                "androidApp/build.gradle.kts",
+                'storePassword = System.getenv("STORE_PASSWORD")\nkeyPassword = providers.gradleProperty("key.password").get()\n',
+            )
+            _commit(root, "Read the signing passwords from the environment")
+
+            result = _gates(root, base_sha, env, "integrity")
+
+            self.assertEqual("pass", _by_id(result)["integrity"]["status"])
 
     def test_generic_secret_in_a_test_passes(self):
         with _project() as (root, base_sha, env):

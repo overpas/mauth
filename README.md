@@ -25,7 +25,8 @@ Set the git hooks path to `config/git-hooks` for git hooks to work:
 git config --local core.hooksPath config/git-hooks
 ```
 
-The pre-commit hook scans the staged changes for secrets with gitleaks (rules in `.gitleaks.toml`):
+The pre-commit hook blocks key files (`.jks`, `.keystore`, `.p8`, `.p12`, `.pfx`) and scans the staged
+changes for secrets with gitleaks (rules in `.gitleaks.toml`):
 
 ```bash
 brew install gitleaks

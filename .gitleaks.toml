@@ -17,3 +17,23 @@ id = "google-oauth-client-id"
 description = "Google OAuth client id"
 regex = '''\d{6,}-[a-z0-9]{32}\.apps\.googleusercontent\.com'''
 keywords = [".apps.googleusercontent.com"]
+
+[[rules]]
+id = "signing-password"
+description = "Keystore or key password in a build or properties file"
+regex = '''(?i)(?:store|key)[_.]?password["']?\s*[:=]\s*["']?([^\s"'$(){}]{4,})(?:["']|\r?\n|$)'''
+secretGroup = 1
+keywords = ["password"]
+
+[[rules]]
+id = "google-service-account-key"
+description = "Google service account key, such as a Play Console or Firebase Admin key"
+regex = '''"private_key_id"\s*:\s*"([a-f0-9]{40})"'''
+secretGroup = 1
+keywords = ["private_key_id"]
+
+[[rules]]
+id = "firebase-cloud-messaging-server-key"
+description = "Firebase Cloud Messaging legacy server key"
+regex = '''AAAA[A-Za-z0-9_-]{7}:[A-Za-z0-9_-]{140}'''
+keywords = ["aaaa"]

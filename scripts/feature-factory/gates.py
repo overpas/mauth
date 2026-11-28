@@ -46,6 +46,7 @@ CODE_SUFFIXES = (".kt", ".kts", ".java", ".swift")
 FORBIDDEN = re.compile(r"@(?:\w+:)?Suppress(?:Warnings|Lint)?\b|@(?:[\w.]+\.)?(?:Ignore|Disabled)\b|\bXCTSkip\b")
 TEST_PATH = re.compile(r"(?:^|/)src/\w*(?:Test|test)/|UITests/")
 BASELINE = re.compile(r"baseline[^/]*\.xml$", re.IGNORECASE)
+KEY_FILE = re.compile(r"\.(?:jks|keystore|p8|p12|pfx)$", re.IGNORECASE)
 SOURCE_LOCATION = re.compile(r"\.kts?:\d+")
 E2E_PROBLEM = re.compile(r"FAILED|[Ff]ailed|[Ee]rror:|Exception|Assertion")
 SLUG = re.compile(r"[a-z0-9][a-z0-9-]*")
@@ -157,6 +158,8 @@ def integrity(root, base, slug, allow):
             problems.append(f"test file {'deleted' if kind[0] == 'D' else 'renamed'}: {old}")
         if kind[0] in "ACR" and BASELINE.search(new):
             problems.append(f"baseline file added: {new}")
+        if kind[0] in "ACR" and KEY_FILE.search(new):
+            problems.append(f"key file added: {new}")
     for path, line in added_lines(root, base):
         if path.endswith(CODE_SUFFIXES) and FORBIDDEN.search(line):
             problems.append(f"forbidden line added in {path}: {line.strip()}")
