@@ -90,9 +90,22 @@ loses data.
 ## Security and privacy
 
 - Before the unlock, mAuth shows no account data: no names, no codes, no secret keys and no count.
-- The lock adds no new data outside the device. mAuth keeps only whether the lock is on; it never
-  sees or keeps the fingerprint, the face or the device PIN.
+- The lock adds no new data outside the device. mAuth keeps only whether the lock is on. The
+  fingerprint, the face and the device PIN stay with the system, so mAuth does not see them.
 - Anyone who knows the device PIN, pattern or password can open mAuth.
+
+## Assumptions
+
+- The prompt title is "Unlock mAuth" on the lock screen and "Confirm it's you" for the switch and
+  the actions of criterion 9.
+- On iOS, "Open settings" opens the Settings app, because iOS has no public link to the passcode
+  settings.
+- Back on the lock screen does nothing.
+- While mAuth reads whether the lock is on, it shows an empty screen, not the accounts.
+- "Sign in again" of Google Drive sync does not show the prompt, because it signs in the same
+  account again.
+- A position that a screen does not keep as its data, such as the scroll position, can reset after
+  an unlock.
 
 ## Platforms
 

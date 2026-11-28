@@ -1,46 +1,72 @@
 # Biometric app lock: technical design
 
-## Context
+## Constraints and invariants
 
-App lock needs a system prompt on Android and iOS, a lock state that follows the app lifecycle, a
-lock screen above root navigation, a screen "App lock" reached from the "More" menu, and a
-confirmation before five actions in the accounts and sync features. The camera access is the model
-for a system prompt that several features use: a core store that each feature component owns, and
-a composable launcher (ADR 0016, ADR 0019).
+The criteria numbers refer to the business spec. The prompt, the modules, the place of the lock,
+what the lock protects, when it locks and the E2E tests are each one decision below, with their own
+invariants.
 
-## Design
+### Where the lock exists
 
-- Modules (ADR 0035):
-  - `:core:lock`: the enabled flag in the secure storage of the platform (ADR 0037); the app-scoped
-    lock state; the platform check whether the device has a screen lock; the composable prompt
-    launcher (ADR 0034); and the confirmation store with its handlers, a request key per action,
-    and a component that the feature UI renders as the launcher.
-  - `:feature:lock` with `tags` and `ui-test`: the screen "App lock" (switch, notice, "Open
-    settings") and the lock screen (unlock, no screen lock).
-- Lock state (ADR 0038): an app singleton. It reads the flag at start and is locked while the flag
-  is on. It observes the app lifecycle that the platform entry points already pass to the work
-  scheduler, keeps the time of each stop in memory, and locks at the next start after 30 seconds or
-  more, or when the clock went back. A failed read of the flag counts as on. Desktop has no lock
-  state that locks.
-- Root navigation (ADR 0036): a child slot for the lock beside the stack. The slot follows the lock
-  state; the root UI shows the lock child in place of the stack while it is active. The screen "App
-  lock" is a new root stack destination that the accounts navigator brings to the front.
-- Confirmation: a feature store asks its confirmation instance with a request key before the
-  protected action and runs the action when the confirmed label returns the key. With the lock off,
-  the request confirms at once with no prompt. A cancel or a failure of the prompt returns nothing,
-  so the action does not happen.
-  - Accounts: "Export accounts" in the "More" menu and "Remove from mAuth" on the remove sheet.
-  - Sync: turning on the switch before the sign-in, and "Delete" on the delete sheet.
-  - Lock: turning off the switch "App lock".
-- Prompt: Android uses one biometric request with the device credential fallback and the class 2
-  strength; iOS evaluates the device owner authentication policy. The launcher gives the store
-  confirmed, cancelled or failed. The iOS app declares the Face ID usage description.
-- Platforms: the "More" item "App lock" and the lock state exist only where the platform supports
-  the lock; desktop shows neither.
-- Tests (ADR 0039): handler tests in `:core:lock` and in the features with a fake confirmation;
-  Compose UI tests of both screens with a fake prompt launcher; E2E on Android with the real PIN
-  prompt and for the state with no screen lock, on iOS for the screen "App lock", on desktop for
-  the absent item.
+- The "More" item "App lock" and a lock that locks exist only on platforms that have the lock;
+  desktop has neither. Source: user (criterion 1, platforms). Enforced by: `AccountsMoreUiTest`
+  "appLockItemIsAbsentWhenTheLockIsNotAvailable", `DefaultAppLockTest` "the lock is unlocked on a
+  platform with no lock", `MoreMenuHasNoAppLockE2eTest`.
+
+### Screen "App lock"
+
+- The switch changes only after a confirmed prompt, to turn the lock on and to turn it off. A
+  cancelled or failed prompt keeps the switch. Source: user (criteria 3, 9). Enforced by:
+  `AppLockSettingsUiTest` "confirmedPromptTurnsTheLockOn", "confirmedPromptTurnsTheLockOff",
+  "cancelledPromptKeepsTheSwitchOff", "failedPromptKeepsTheSwitchOff".
+- A flag that cannot be written keeps the lock as it was. Why (inferred): the switch must show what
+  the next start does. Source: user (criterion 3). Enforced by: `OnPromptResultHandlerTest` "a flag
+  that cannot be written keeps the lock as it was".
+- On a device with no screen lock, the switch is off and inactive, and the notice and "Open
+  settings" show. Source: user (criterion 5). Enforced by: `AppLockSettingsUiTest`
+  "noScreenLockMakesTheSwitchOffAndInactive", "noScreenLockShowsTheNoticeAndOpenSettings".
+
+### Lock screen
+
+- With a screen lock, the prompt shows at once, and "Unlock" shows it again after a cancel. Source:
+  user (criteria 6, 7). Enforced by: `LockScreenUiTest` "promptShowsAtOnceWithTheUnlockTitle",
+  "unlockButtonShowsThePromptAgainAfterACancel".
+- With no screen lock, the lock screen shows its text and "Open settings" and no prompt. Each
+  return to the lock screen checks the screen lock again. Source: user (criterion 12). Enforced by:
+  `LockScreenUiTest` "noScreenLockShowsTheNoScreenLockTextAndOpenSettings",
+  "noScreenLockShowsNoPrompt", `OnStartHandlerTest` "a start refreshes the screen when the lock is checked".
+
+### Protected actions
+
+- Each action of criterion 9 runs only after the confirmation of its own request, and with the lock
+  off it runs as before (ADR 0035). Source: user (criteria 9, 10, 11). Enforced by:
+  `DefaultAccountsConfirmationTest`, `DefaultGoogleDriveSyncConfirmationTest`,
+  `AppLockSettingsUiTest` "turningOnAsksTheConfirmPrompt".
+- Turning on sync asks before the Google sign-in starts. Source: user (criterion 9). Enforced by:
+  `OnSwitchClickHandlerTest` "no account asks for the confirmation before the sign in",
+  `DefaultGoogleDriveSyncConfirmationTest` "turning on asks for the confirmation before the sign
+  in".
+- After the confirmation of "Export accounts", the export flow runs to the end with no further
+  prompt. Source: user (criterion 9). Enforced by: `DefaultAccountsConfirmationTest` "export opens
+  after the confirmation".
+
+## Approach
+
+The lock core module gives the flag, the app lock state, the check for a screen lock, the prompt
+launcher and the confirmation store. The lock feature module gives the screen "App lock", a root
+stack destination, and the lock screen, a root child slot. The accounts and sync components each
+own a confirmation instance and ask it before their protected actions. The platform entry points
+start the lock state with the app lifecycle.
+
+## Left to code
+
+The module, package and file layout, the request keys, the intents, state and labels of the
+stores, the resource names of the strings, the prompt titles and what the root shows while the lock
+state is not known yet.
+
+## Assumptions
+
+- The assumptions of the business spec.
 
 ## Decisions
 
@@ -53,8 +79,7 @@ a composable launcher (ADR 0016, ADR 0019).
 
 ## Risks
 
-- The E2E database and secure storage survive between tests: when the system ends the test
-  process during an Android lock test, the cleanup does not run, and the lock and the device PIN
-  stay on for the next tests.
-- androidx.biometric 1.4.0 is a release candidate.
-- The rotation of `MainActivity` while the Android prompt shows must keep the result for the store.
+- When the system ends the test process during an Android lock test, the cleanup does not run, and
+  the lock and the device PIN stay on for the next tests.
+- The Android prompt library is a release candidate.
+- A rotation while the Android prompt shows is covered only with a fake prompt.

@@ -6,28 +6,47 @@
 
 ## Context
 
-Five actions in three features ask for the prompt first: export and the removal of an account
-(accounts), turning on sync and deleting the copy (sync), and turning off the lock (the screen "App
-lock"). Features must not depend on each other. The camera access has the same shape: a store in a
-core module that each feature component owns, asked with a request key (ADR 0019).
+- Actions in the accounts and sync features and on the screen "App lock" ask for the prompt first.
+  Source: user (criterion 9).
+- A feature does not depend on another feature. Why: a change of one feature does not change the
+  others. Source: user (architecture reference).
+- The camera access has the same shape: a store in a core module that each feature component owns
+  and asks with a request key. Source: user (ADR 0019).
 
 ## Decision
 
-- `:core:lock` holds the enabled flag of the lock, the app-scoped lock state, the prompt launcher
-  and a confirmation store with its handlers. Each feature component that has a protected action
+- A lock core module holds the lock flag, the app lock state, the check for a device screen lock,
+  the prompt launcher and a confirmation store. Each feature component that has a protected action
   owns a confirmation instance and asks it with a request key; the confirmed label gives the key
-  back. With the lock off, a request confirms at once.
-- `:feature:lock`, with its `tags` and `ui-test` modules, holds the screen "App lock" and the lock
-  screen.
+  back.
+- A lock feature module holds the screen "App lock" and the lock screen.
+
+## Invariants
+
+- The accounts and sync features depend on the lock core module and never on the lock feature
+  module. Why: a feature does not depend on another feature. Source: user (decision board;
+  architecture reference). Enforced by: none.
+- With the lock off, a request confirms at once and shows no prompt. Why: with the lock off, mAuth
+  works as before the feature. Source: user (criterion 11). Enforced by: `OnRequestHandlerTest`
+  "the lock off confirms at once with the key", "the lock off shows no prompt".
+- A protected action runs only after the confirmed label gives back its own key. A cancelled or
+  failed prompt confirms nothing. Source: user (criteria 9, 10). Enforced by:
+  `OnPromptResultHandlerTest` "a cancelled prompt confirms nothing", "a failed prompt confirms
+  nothing", `DefaultAccountsConfirmationTest` "a confirmation of another key changes nothing".
+
+## Left to code
+
+The module names and paths, the test-tag and UI-test companion modules, the request keys, and the
+intents, state and labels of the confirmation store.
 
 ## Alternatives
 
-- All in `:core:lock`, screens included: feature screens in a core module, against the module
-  layout of the architecture reference.
-- A prompt service in `:core:platform` with a current-activity holder: an activity in DI, the
-  alternative that ADR 0016 rejected.
+- All in the lock core module, screens included: feature screens in a core module, against the
+  module layout of the architecture reference.
+- A prompt service in the platform module with a holder of the current activity: an activity in DI,
+  the alternative that ADR 0016 rejected.
 
 ## Consequences
 
-- Accounts and sync depend on `:core:lock`, never on `:feature:lock`.
-- The confirmation flow has one set of handler tests in `:core:lock`.
+- The confirmation flow has one set of handler tests in the lock core module.
+- Each feature tests only that its actions wait for the confirmation.
