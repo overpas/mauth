@@ -1,0 +1,19 @@
+[extend]
+useDefault = true
+
+[[rules]]
+id = "generic-api-key"
+[[rules.allowlists]]
+paths = ['''(^|/)src/\w*[Tt]est/''', '''UITests/''']
+
+[[rules]]
+id = "google-oauth-client-secret"
+description = "Google OAuth client secret"
+regex = '''GOCSPX-[A-Za-z0-9_-]{28}'''
+keywords = ["gocspx-"]
+
+[[rules]]
+id = "google-oauth-client-id"
+description = "Google OAuth client id"
+regex = '''\d{6,}-[a-z0-9]{32}\.apps\.googleusercontent\.com'''
+keywords = [".apps.googleusercontent.com"]

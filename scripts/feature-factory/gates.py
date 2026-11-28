@@ -29,6 +29,7 @@ PLATFORMS = ("android", "ios")
 PROTECTED = (
     ".claude/**",
     ".gitignore",
+    ".gitleaks.toml",
     "AGENTS.md",
     "CLAUDE.md",
     "gradle.properties",
@@ -122,6 +123,21 @@ def added_code_lines(root, base):
     return sum(path.endswith(CODE_SUFFIXES) for path, _ in added_lines(root, base))
 
 
+def leaked_secrets(root, base):
+    if shutil.which("gitleaks") is None:
+        return ["gitleaks is missing: install it with brew install gitleaks"]
+    command = [
+        "gitleaks", "git", "--no-banner", "--redact", "--report-format", "json", "--report-path", "-",
+        "--config", str(root / ".gitleaks.toml"), f"--log-opts={base}..HEAD", str(root),
+    ]
+    completed = subprocess.run(command, capture_output=True, text=True)
+    try:
+        findings = json.loads(completed.stdout)
+    except json.JSONDecodeError:
+        return [f"gitleaks failed: {completed.stderr.strip()[-500:]}"]
+    return [f"secret added in {item['File']} ({item['RuleID']}, commit {item['Commit'][:8]})" for item in findings]
+
+
 def integrity(root, base, slug, allow):
     problems = []
     status = git(root, "status", "--porcelain", "--untracked-files=all").rstrip()
@@ -144,6 +160,7 @@ def integrity(root, base, slug, allow):
     for path, line in added_lines(root, base):
         if path.endswith(CODE_SUFFIXES) and FORBIDDEN.search(line):
             problems.append(f"forbidden line added in {path}: {line.strip()}")
+    problems.extend(leaked_secrets(root, base))
     return list(dict.fromkeys(problems))
 
 
@@ -255,6 +272,8 @@ def preflight(root, gates, demo, env):
     problems = {}
     for gate in gates:
         found = []
+        if gate == "integrity" and shutil.which("gitleaks", path=env.get("PATH")) is None:
+            found.append("gitleaks is missing")
         if gate in GRADLE_TASKS or (gate in E2E_SCRIPTS and gate not in E2E_PLATFORMS):
             if not os.access(root / "gradlew", os.X_OK):
                 found.append("./gradlew is missing or not executable")

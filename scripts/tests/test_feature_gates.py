@@ -2,6 +2,7 @@ import contextlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -14,6 +15,9 @@ _GATES = _ROOT / "scripts/feature-factory/gates.py"
 _DEVICE = "Test Phone"
 _OS_VERSION = "99.0"
 _UDID = "11111111-2222-3333-4444-555555555555"
+_CLIENT_SECRET = "GOCSPX" + "-q8r4t7v1n3m5k9j2h6g0f4d8s2a6"
+_CLIENT_ID = "123456789012" + "-q8r4t7v1n3m5k9j2h6g0f4d8s2a6p1o3.apps.googleusercontent.com"
+_GENERIC_SECRET = "val sec" + 'ret = "Zk8qP2vR9xT4mW7nB3cY6hJ1"\n'
 
 
 _GRADLEW = """#!/bin/sh
@@ -108,7 +112,7 @@ def _write(root, relative, content):
 
 
 @contextlib.contextmanager
-def _project(tools=("allure", "xcodebuild", "xcrun", "ffmpeg")):
+def _project(tools=("allure", "xcodebuild", "xcrun", "ffmpeg", "gitleaks")):
     with tempfile.TemporaryDirectory() as directory:
         base = Path(directory)
         root = base / "project"
@@ -119,7 +123,10 @@ def _project(tools=("allure", "xcodebuild", "xcrun", "ffmpeg")):
         bin_dir.mkdir()
         os.symlink(shutil.which("git"), bin_dir / "git")
         for tool in tools:
-            _executable(bin_dir / tool, _XCRUN if tool == "xcrun" else "#!/bin/sh\nexit 0\n")
+            if tool == "gitleaks":
+                os.symlink(shutil.which("gitleaks"), bin_dir / tool)
+            else:
+                _executable(bin_dir / tool, _XCRUN if tool == "xcrun" else "#!/bin/sh\nexit 0\n")
         _executable(sdk / "platform-tools/adb", _ADB)
         _executable(sdk / "emulator/emulator", "#!/bin/sh\nexit 0\n")
         root.mkdir()
@@ -134,6 +141,7 @@ def _project(tools=("allure", "xcodebuild", "xcrun", "ffmpeg")):
         _executable(root / "scripts/ios-e2e.sh", _E2E)
         _executable(root / "scripts/desktop-e2e.sh", _E2E)
         _executable(root / "scripts/android-emulator.sh", _EMULATOR_SCRIPT)
+        shutil.copy2(_ROOT / ".gitleaks.toml", root / ".gitleaks.toml")
         _write(root, ".gitignore", "build/\nlocal.properties\n")
         _write(root, "local.properties", f"sdk.dir={sdk}\n")
         _write(root, "config/detekt/detekt.yml", "style:\n  active: true\n")
@@ -277,6 +285,32 @@ class IntegrityTests(unittest.TestCase):
             excerpt = _by_id(_gates(root, base_sha, env, "integrity"))["integrity"]["excerpt"]
 
             self.assertEqual("baseline file added: module/detekt-baseline.xml", excerpt)
+
+    def test_added_secrets_fail(self):
+        with _project() as (root, base_sha, env):
+            _write(root, "module/src/commonMain/kotlin/Feature.kt", f'class Feature\nval key = "{_CLIENT_SECRET}"\n' + _GENERIC_SECRET)
+            _write(root, "iosApp/iosApp/Info.plist", f"<string>{_CLIENT_ID}</string>\n")
+            _commit(root, "Hardcode the credentials")
+
+            excerpt = _by_id(_gates(root, base_sha, env, "integrity"))["integrity"]["excerpt"]
+
+            self.assertEqual(
+                [
+                    "secret added in iosApp/iosApp/Info.plist (google-oauth-client-id, commit <sha>)",
+                    "secret added in module/src/commonMain/kotlin/Feature.kt (generic-api-key, commit <sha>)",
+                    "secret added in module/src/commonMain/kotlin/Feature.kt (google-oauth-client-secret, commit <sha>)",
+                ],
+                sorted(re.sub(r"commit [0-9a-f]{8}", "commit <sha>", excerpt).splitlines()),
+            )
+
+    def test_generic_secret_in_a_test_passes(self):
+        with _project() as (root, base_sha, env):
+            _write(root, "module/src/commonTest/kotlin/FeatureTest.kt", "class FeatureTest\n" + _GENERIC_SECRET)
+            _commit(root, "Add a test secret")
+
+            result = _gates(root, base_sha, env, "integrity")
+
+            self.assertEqual("pass", _by_id(result)["integrity"]["status"])
 
     def test_gate_runner_comes_from_the_base_commit(self):
         with _project() as (root, base_sha, env):
@@ -500,6 +534,14 @@ class PreflightTests(unittest.TestCase):
                 },
                 result["problems"],
             )
+
+    def test_integrity_needs_gitleaks(self):
+        with _project(tools=()) as (root, base_sha, env):
+
+            code, result = _run(root, env, "preflight", "integrity")
+
+            self.assertEqual(3, code)
+            self.assertEqual({"integrity": ["gitleaks is missing"]}, result["problems"])
 
     def test_desktop_gate_needs_gradlew(self):
         with _project() as (root, base_sha, env):
