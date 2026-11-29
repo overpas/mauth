@@ -1,6 +1,6 @@
 package by.overpas.mauth.feature.lock
 
-import by.overpas.mauth.feature.lock.di.LockGraph
+import by.overpas.mauth.feature.lock.di.LockScreenGraph
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.backhandler.BackDispatcher
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
@@ -22,8 +22,8 @@ class DefaultLockScreenComponentTest {
     private val lifecycle = LifecycleRegistry()
     private val backDispatcher = BackDispatcher()
     private val sut by lazy {
-        createGraphFactory<LockGraph.Factory>()
-            .create(FakeLockAppDependencies(), FakeLockRootDependencies())
+        createGraphFactory<LockScreenGraph.Factory>()
+            .create(FakeLockAppDependencies())
             .lockScreenComponentFactory
             .create(DefaultComponentContext(lifecycle = lifecycle, backHandler = backDispatcher))
     }

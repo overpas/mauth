@@ -5,8 +5,5 @@ import com.arkivanov.decompose.ComponentContext
 
 internal fun interface LockChildBuilder {
 
-    fun build(
-        componentContext: ComponentContext,
-        rootGraphProviders: RootGraphProviders,
-    ): RootComponent.LockChild
+    fun build(componentContext: ComponentContext): RootComponent.LockChild
 }

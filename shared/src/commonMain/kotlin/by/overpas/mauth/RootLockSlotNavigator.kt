@@ -1,10 +1,11 @@
 package by.overpas.mauth
 
 import by.overpas.mauth.DefaultRootComponent.LockConfig
+import by.overpas.mauth.core.arch.di.MainDispatcher
 import by.overpas.mauth.core.arch.lifecycleScope
 import by.overpas.mauth.core.lock.AppLock
 import by.overpas.mauth.di.LockChildBuilder
-import by.overpas.mauth.di.RootGraphProviders
+import by.overpas.mauth.di.RootScope
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.router.slot.ChildSlot
 import com.arkivanov.decompose.router.slot.SlotNavigation
@@ -13,6 +14,9 @@ import com.arkivanov.decompose.router.slot.childSlot
 import com.arkivanov.decompose.router.slot.dismiss
 import com.arkivanov.decompose.value.Value
 import com.arkivanov.essenty.lifecycle.doOnCreate
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -22,13 +26,15 @@ internal interface RootLockNavigator {
     val lock: Value<ChildSlot<*, RootComponent.LockChild>>
 }
 
+@Inject
+@SingleIn(RootScope::class)
+@ContributesBinding(RootScope::class)
 internal class RootLockSlotNavigator(
     componentContext: ComponentContext,
-    rootGraphProviders: RootGraphProviders,
     appLock: AppLock,
     lockChildBuilder: LockChildBuilder,
     slotNavigation: SlotNavigation<LockConfig>,
-    mainDispatcher: CoroutineDispatcher,
+    @MainDispatcher mainDispatcher: CoroutineDispatcher,
 ) : RootLockNavigator {
 
     override val lock: Value<ChildSlot<*, RootComponent.LockChild>> =
@@ -38,7 +44,7 @@ internal class RootLockSlotNavigator(
             initialConfiguration = { LockConfig.forState(appLock.state.value) },
             key = "lock",
             childFactory = { _, childContext ->
-                lockChildBuilder.build(childContext, rootGraphProviders)
+                lockChildBuilder.build(childContext)
             },
         )
 
