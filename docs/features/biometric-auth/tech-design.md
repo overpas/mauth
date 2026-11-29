@@ -53,8 +53,9 @@ invariants.
 ## Approach
 
 The lock core module gives the flag, the app lock state, the check for a screen lock, the prompt
-launcher and the confirmation store. The lock feature module gives the screen "App lock", a root
-stack destination, and the lock screen, a root child slot. The accounts and sync components each
+launcher and the confirmation store. The lock feature module gives the screen "App lock", a
+destination of the main flow stack, and the lock screen, a root child slot beside the main flow
+(ADR 0036). The accounts and sync components each
 own a confirmation instance and ask it before their protected actions. The platform entry points
 start the lock state with the app lifecycle.
 
