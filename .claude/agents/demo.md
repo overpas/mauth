@@ -68,14 +68,16 @@ external requests, relative media paths, light and dark themes. It shows:
 
 ## Change showcase
 
-When the prompt has `Kind: change`, the change comes from `/implement` and has no spec. The Capture,
+When the prompt has `Kind: change`, the page shows only the most essential parts of a small change
+or a refactoring, as the user decided for `/implement`. The change has no spec. The Capture,
 Defects and Export rules stay; these rules replace the Page section:
 
 - Take the highlights from the plan and the commits.
 - Show only the essential changes that the Demo section of the plan names, 2 to 5 of them. Each one
   is a short before/after excerpt from `git diff <base>..HEAD` in an inline-styled `<pre>`, or the
   before/after stills of a changed screen, with one or two sentences on why it matters.
-- Show stills, not videos. Add a video only when the Demo section of the plan asks for it.
+- Show stills, not videos, because the user chose stills for a small change. Add a video only
+  when the Demo section of the plan asks for it.
 - Show the gate results, the open low findings and the review notes. Show no spec links.
 
 ## Export
