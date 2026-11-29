@@ -1,4 +1,4 @@
-package by.overpas.mauth.main
+package by.overpas.mauth
 
 import by.overpas.mauth.core.camera.access.CameraAccessComponent
 import by.overpas.mauth.core.camera.access.CameraAccessState

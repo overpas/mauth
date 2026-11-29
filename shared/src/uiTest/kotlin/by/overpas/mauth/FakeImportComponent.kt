@@ -1,4 +1,4 @@
-package by.overpas.mauth.main
+package by.overpas.mauth
 
 import by.overpas.mauth.feature.add.importing.ImportComponent
 import by.overpas.mauth.feature.add.importing.ImportNavigator

@@ -1,4 +1,4 @@
-package by.overpas.mauth.main
+package by.overpas.mauth
 
 import by.overpas.mauth.core.lock.confirmation.ConfirmationComponent
 import by.overpas.mauth.core.lock.confirmation.ConfirmationState

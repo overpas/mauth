@@ -1,5 +1,6 @@
 package by.overpas.mauth.main
 
+import by.overpas.mauth.FakeAccountsComponent
 import by.overpas.mauth.feature.accounts.AccountsNavigator
 import by.overpas.mauth.feature.add.importing.ImportNavigator
 import by.overpas.mauth.main.DefaultMainFlowComponent.Config

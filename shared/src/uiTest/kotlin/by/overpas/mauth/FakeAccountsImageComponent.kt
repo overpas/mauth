@@ -1,4 +1,4 @@
-package by.overpas.mauth.main
+package by.overpas.mauth
 
 import by.overpas.mauth.core.qrimage.PickedImage
 import by.overpas.mauth.feature.accounts.AccountsImageComponent
