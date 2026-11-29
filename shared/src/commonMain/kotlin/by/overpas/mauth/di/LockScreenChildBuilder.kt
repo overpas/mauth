@@ -9,8 +9,8 @@ import dev.zacsweers.metro.createGraphFactory
 internal class LockScreenChildBuilder(private val dependencies: LockAppDependencies) :
     LockChildBuilder {
 
-    override fun build(componentContext: ComponentContext): RootComponent.LockChild =
-        RootComponent.LockChild(
+    override fun build(componentContext: ComponentContext): RootComponent.Child.Lock =
+        RootComponent.Child.Lock(
             component = createGraphFactory<LockScreenGraph.Factory>()
                 .create(dependencies = dependencies)
                 .lockScreenComponentFactory

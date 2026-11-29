@@ -50,7 +50,7 @@ internal class RootStackRestoreTest {
         val expected = listOf(Config.Accounts, Config.Scan)
         previousMainFlowGraph.navigator.navigateToScan()
 
-        val actual = sut.main.stack.value
+        val actual = sut.mainFlow().stack.value
             .items
             .map { child -> child.configuration }
 

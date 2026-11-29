@@ -9,6 +9,7 @@ import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.backhandler.BackCallback
 import com.arkivanov.essenty.backhandler.BackDispatcher
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
+import com.arkivanov.essenty.lifecycle.create
 import dev.zacsweers.metro.createGraphFactory
 import kotlin.test.Test
 import kotlin.test.assertIs
@@ -17,14 +18,15 @@ internal class RootBackWhileLockedTest {
 
     private val backDispatcher = BackDispatcher()
     private lateinit var mainFlowGraph: MainFlowGraph
+    private val appLock = FakeAppLock(AppLockState.Locked)
     private val graph = createGraphFactory<RootGraph.Factory>()
         .create(
             componentContext = DefaultComponentContext(
-                lifecycle = LifecycleRegistry(),
+                lifecycle = LifecycleRegistry().apply { create() },
                 backHandler = backDispatcher,
             ),
             rootDependencies = FakeRootDependencies(
-                appLock = FakeAppLock(AppLockState.Locked),
+                appLock = appLock,
                 mainFlowEntryPointFactory = { componentContext ->
                     createGraphFactory<MainFlowGraph.Factory>()
                         .create(
@@ -35,7 +37,7 @@ internal class RootBackWhileLockedTest {
                 },
                 lockChildBuilder = { componentContext ->
                     componentContext.backHandler.register(BackCallback { })
-                    RootComponent.LockChild(FakeLockScreenComponent())
+                    RootComponent.Child.Lock(FakeLockScreenComponent())
                 },
             ),
         )
@@ -46,7 +48,8 @@ internal class RootBackWhileLockedTest {
         mainFlowGraph.navigator.navigateToScan()
 
         backDispatcher.back()
-        val actual = sut.main.stack.value
+        appLock.unlock()
+        val actual = sut.mainFlow().stack.value
             .active
             .instance
 

@@ -23,7 +23,7 @@ internal class FakeRootDependencies(
         },
     override val appLock: AppLock = FakeAppLock(),
     override val lockChildBuilder: LockChildBuilder =
-        LockChildBuilder { RootComponent.LockChild(FakeLockScreenComponent()) },
+        LockChildBuilder { RootComponent.Child.Lock(FakeLockScreenComponent()) },
 ) : RootDependencies {
 
     override val mainDispatcher: CoroutineDispatcher = UnconfinedTestDispatcher()

@@ -23,20 +23,19 @@ fun RootUi(
         rememberQrImagePicker(onResult)
     },
 ) {
-    val lockSlot by component.lock.subscribeAsState()
-    val lockChild = lockSlot.child?.instance
-    if (lockChild != null) {
-        LockScreenUi(
-            component = lockChild.component,
-            modifier = modifier,
-            rememberPrompt = rememberPrompt,
-        )
-    } else {
-        MainFlowUi(
-            component = component.main,
+    val child by component.child.subscribeAsState()
+    when (val current = child) {
+        is RootComponent.Child.Main -> MainFlowUi(
+            component = current.component,
             rememberPrompt = rememberPrompt,
             rememberImagePicker = rememberImagePicker,
             modifier = modifier,
+        )
+
+        is RootComponent.Child.Lock -> LockScreenUi(
+            component = current.component,
+            modifier = modifier,
+            rememberPrompt = rememberPrompt,
         )
     }
 }

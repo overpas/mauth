@@ -7,8 +7,8 @@ import by.overpas.mauth.main.MainFlowComponent
 import by.overpas.mauth.main.di.MainFlowEntryPoint
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.childContext
-import com.arkivanov.decompose.router.slot.ChildSlot
 import com.arkivanov.decompose.value.Value
+import com.arkivanov.decompose.value.operator.map
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
@@ -16,11 +16,14 @@ import dev.zacsweers.metro.binding
 
 interface RootComponent {
 
-    val main: MainFlowComponent
+    val child: Value<Child>
 
-    val lock: Value<ChildSlot<*, LockChild>>
+    sealed interface Child {
 
-    data class LockChild(val component: LockScreenComponent)
+        data class Main(val component: MainFlowComponent) : Child
+
+        data class Lock(val component: LockScreenComponent) : Child
+    }
 }
 
 @Inject
@@ -33,12 +36,14 @@ internal class DefaultRootComponent(
 ) : RootComponent,
     ComponentContext by context {
 
-    override val main: MainFlowComponent = mainFlowEntryPointFactory
-        .create(childContext(key = "main"))
-        .mainFlowComponent
+    private val mainChild = RootComponent.Child.Main(
+        mainFlowEntryPointFactory
+            .create(childContext(key = "main"))
+            .mainFlowComponent,
+    )
 
-    override val lock: Value<ChildSlot<*, RootComponent.LockChild>> =
-        rootLockNavigator.lock
+    override val child: Value<RootComponent.Child> =
+        rootLockNavigator.lock.map { slot -> slot.child?.instance ?: mainChild }
 
     internal data object LockConfig {
 

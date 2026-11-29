@@ -23,7 +23,7 @@ import kotlinx.coroutines.flow.onEach
 
 internal interface RootLockNavigator {
 
-    val lock: Value<ChildSlot<*, RootComponent.LockChild>>
+    val lock: Value<ChildSlot<*, RootComponent.Child.Lock>>
 }
 
 @Inject
@@ -37,7 +37,7 @@ internal class RootLockSlotNavigator(
     @MainDispatcher mainDispatcher: CoroutineDispatcher,
 ) : RootLockNavigator {
 
-    override val lock: Value<ChildSlot<*, RootComponent.LockChild>> =
+    override val lock: Value<ChildSlot<*, RootComponent.Child.Lock>> =
         componentContext.childSlot(
             source = slotNavigation,
             serializer = null,
