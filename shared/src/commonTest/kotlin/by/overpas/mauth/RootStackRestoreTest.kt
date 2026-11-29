@@ -10,6 +10,7 @@ import com.arkivanov.essenty.statekeeper.StateKeeperDispatcher
 import dev.zacsweers.metro.createGraphFactory
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 
 internal class RootStackRestoreTest {
 
@@ -50,7 +51,7 @@ internal class RootStackRestoreTest {
         val expected = listOf(Config.Accounts, Config.Scan)
         previousMainFlowGraph.navigator.navigateToScan()
 
-        val actual = sut.mainFlow().stack.value
+        val actual = assertIs<RootComponent.Child.Main>(sut.child.value).component.stack.value
             .items
             .map { child -> child.configuration }
 

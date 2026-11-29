@@ -49,7 +49,7 @@ internal class RootBackWhileLockedTest {
 
         backDispatcher.back()
         appLock.unlock()
-        val actual = sut.mainFlow().stack.value
+        val actual = assertIs<RootComponent.Child.Main>(sut.child.value).component.stack.value
             .active
             .instance
 

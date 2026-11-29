@@ -6,7 +6,7 @@ import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import com.arkivanov.essenty.lifecycle.create
 import dev.zacsweers.metro.createGraphFactory
 import kotlin.test.Test
-import kotlin.test.assertSame
+import kotlin.test.assertEquals
 
 internal class DefaultRootComponentTest {
 
@@ -22,12 +22,15 @@ internal class DefaultRootComponentTest {
 
     @Test
     fun `main flow instance survives lock and unlock`() {
-        val expected = sut.child.value
+        val main = sut.child.value
 
         appLock.lock()
+        val locked = sut.child.value
         appLock.unlock()
-        val actual = sut.child.value
+        val unlocked = sut.child.value
+        val expected = listOf(true, true)
+        val actual = listOf(locked is RootComponent.Child.Lock, unlocked === main)
 
-        assertSame(expected, actual)
+        assertEquals(expected, actual)
     }
 }
