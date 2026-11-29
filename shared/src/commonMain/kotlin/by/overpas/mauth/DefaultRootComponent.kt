@@ -18,8 +18,8 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import dev.zacsweers.metro.binding
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.launch
 
 interface RootComponent {
 
@@ -55,19 +55,16 @@ internal class DefaultRootComponent(
         rootLockNavigator.lock.map { slot -> slot.child?.instance ?: mainChild }
 
     init {
-        val applyLockState = { state: AppLockState ->
-            if (state != AppLockState.Unlocked) {
-                rootLockNavigator.show()
-            } else {
-                rootLockNavigator.hide()
-            }
-        }
-
-        applyLockState(appLock.state.value)
         lifecycle.doOnCreate {
-            appLock.state
-                .onEach(applyLockState)
-                .launchIn(lifecycleScope(mainDispatcher))
+            lifecycleScope(mainDispatcher).launch(start = CoroutineStart.UNDISPATCHED) {
+                appLock.state.collect { state ->
+                    if (state != AppLockState.Unlocked) {
+                        rootLockNavigator.show()
+                    } else {
+                        rootLockNavigator.hide()
+                    }
+                }
+            }
         }
     }
 }
