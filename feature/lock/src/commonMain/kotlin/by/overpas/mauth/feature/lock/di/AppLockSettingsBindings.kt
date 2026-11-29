@@ -23,7 +23,7 @@ private typealias SettingsIntentHandler = IntentHandler<
     >
 
 @BindingContainer
-internal interface LockSettingsBindings {
+internal interface AppLockSettingsBindings {
 
     @Binds
     val DefaultAppLockSettingsComponent.Factory.bind: AppLockSettingsComponent.Factory

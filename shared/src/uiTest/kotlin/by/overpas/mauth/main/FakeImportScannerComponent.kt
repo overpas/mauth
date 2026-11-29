@@ -1,4 +1,4 @@
-package by.overpas.mauth
+package by.overpas.mauth.main
 
 import by.overpas.mauth.feature.add.importing.ImportScannerComponent
 import by.overpas.mauth.feature.add.importing.ImportScannerState

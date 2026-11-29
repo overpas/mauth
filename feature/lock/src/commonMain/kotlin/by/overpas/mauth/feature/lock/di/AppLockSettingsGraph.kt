@@ -6,9 +6,9 @@ import dev.zacsweers.metro.Includes
 
 @DependencyGraph(
     scope = LockScope::class,
-    bindingContainers = [LockSettingsBindings::class],
+    bindingContainers = [AppLockSettingsBindings::class],
 )
-interface LockGraph {
+interface AppLockSettingsGraph {
 
     val settingsComponentFactory: AppLockSettingsComponent.Factory
 
@@ -18,6 +18,6 @@ interface LockGraph {
         fun create(
             @Includes dependencies: LockAppDependencies,
             @Includes rootDependencies: LockRootDependencies,
-        ): LockGraph
+        ): AppLockSettingsGraph
     }
 }

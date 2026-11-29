@@ -26,7 +26,7 @@ class MainFlowUiTest : ComposeUiTestBase() {
     private val component = mainFlowGraph.mainFlowComponent
 
     @Test
-    fun testRootIsDisplayed() =
+    fun testChildrenAreDisplayed() =
         runUltronUiTest {
             with(MainFlowPage) {
                 setContent(component)

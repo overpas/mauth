@@ -1,6 +1,5 @@
 package by.overpas.mauth.di
 
-import by.overpas.mauth.feature.lock.di.LockAppDependencies
 import by.overpas.mauth.main.di.MainFlowAppGraphProviders
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Provides
@@ -8,8 +7,7 @@ import dev.zacsweers.metro.SingleIn
 
 internal interface AppGraphProviders :
     RootDependencies,
-    MainFlowAppGraphProviders,
-    LockAppDependencies {
+    MainFlowAppGraphProviders {
 
     @Provides
     @SingleIn(AppScope::class)

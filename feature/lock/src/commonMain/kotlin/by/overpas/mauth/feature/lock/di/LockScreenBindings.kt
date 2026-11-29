@@ -33,7 +33,7 @@ private typealias UnlockActionHandler = ActionHandler<
     >
 
 @BindingContainer
-internal interface LockUnlockBindings {
+internal interface LockScreenBindings {
 
     @Binds
     val DefaultLockScreenComponent.Factory.bind: LockScreenComponent.Factory

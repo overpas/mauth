@@ -11,6 +11,7 @@ import com.arkivanov.decompose.router.slot.ChildSlot
 import com.arkivanov.decompose.value.Value
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import dev.zacsweers.metro.binding
 
 interface RootComponent {
@@ -23,11 +24,12 @@ interface RootComponent {
 }
 
 @Inject
+@SingleIn(RootScope::class)
 @ContributesBinding(RootScope::class, binding<RootComponent>())
 internal class DefaultRootComponent(
     context: ComponentContext,
     mainFlowEntryPointFactory: MainFlowEntryPoint.Factory,
-    rootLockNavigator: Lazy<RootLockNavigator>,
+    rootLockNavigator: RootLockNavigator,
 ) : RootComponent,
     ComponentContext by context {
 
@@ -36,7 +38,7 @@ internal class DefaultRootComponent(
         .mainFlowComponent
 
     override val lock: Value<ChildSlot<*, RootComponent.LockChild>> =
-        rootLockNavigator.value.lock
+        rootLockNavigator.lock
 
     internal data object LockConfig {
 

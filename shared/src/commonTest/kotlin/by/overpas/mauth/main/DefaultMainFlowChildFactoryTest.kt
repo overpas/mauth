@@ -1,14 +1,5 @@
 package by.overpas.mauth.main
 
-import by.overpas.mauth.FakeAccountsAddComponent
-import by.overpas.mauth.FakeAccountsComponent
-import by.overpas.mauth.FakeAccountsImageComponent
-import by.overpas.mauth.FakeAddManualComponent
-import by.overpas.mauth.FakeCameraAccessComponent
-import by.overpas.mauth.FakeConfirmationComponent
-import by.overpas.mauth.FakeImportComponent
-import by.overpas.mauth.FakeImportScannerComponent
-import by.overpas.mauth.FakeScanComponent
 import by.overpas.mauth.main.DefaultMainFlowComponent.Config
 import by.overpas.mauth.main.di.MainFlowChildBuilder
 import com.arkivanov.decompose.DefaultComponentContext

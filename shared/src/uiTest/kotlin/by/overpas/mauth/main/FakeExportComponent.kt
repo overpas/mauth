@@ -1,4 +1,4 @@
-package by.overpas.mauth
+package by.overpas.mauth.main
 
 import by.overpas.mauth.feature.export.ExportComponent
 import by.overpas.mauth.feature.export.ExportNavigator

@@ -1,4 +1,4 @@
-package by.overpas.mauth
+package by.overpas.mauth.main
 
 import by.overpas.mauth.core.google.account.AccessToken
 import by.overpas.mauth.feature.sync.GoogleDriveSyncComponent
