@@ -39,7 +39,7 @@ goes to the store as an intent.
   the account choice returns to the choice of the way", "system back from the codes closes the
   export", "system back from the choice of the way is left to the root".
 - To close the export shows the accounts screen. Source: user (criterion 11). Enforced by:
-  `RootExportNavigatorTest` "close returns to Accounts in RootNavigator".
+  `MainFlowExportNavigatorTest` "close returns to Accounts in MainFlowNavigator".
 
 ## Left to code
 
