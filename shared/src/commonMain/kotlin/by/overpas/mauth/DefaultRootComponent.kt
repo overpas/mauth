@@ -1,5 +1,8 @@
 package by.overpas.mauth
 
+import by.overpas.mauth.core.arch.di.MainDispatcher
+import by.overpas.mauth.core.arch.lifecycleScope
+import by.overpas.mauth.core.lock.AppLock
 import by.overpas.mauth.core.lock.AppLockState
 import by.overpas.mauth.di.RootScope
 import by.overpas.mauth.feature.lock.LockScreenComponent
@@ -9,10 +12,14 @@ import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.childContext
 import com.arkivanov.decompose.value.Value
 import com.arkivanov.decompose.value.operator.map
+import com.arkivanov.essenty.lifecycle.doOnCreate
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import dev.zacsweers.metro.binding
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 
 interface RootComponent {
 
@@ -33,6 +40,8 @@ internal class DefaultRootComponent(
     context: ComponentContext,
     mainFlowEntryPointFactory: MainFlowEntryPoint.Factory,
     rootLockNavigator: RootLockNavigator,
+    appLock: AppLock,
+    @MainDispatcher mainDispatcher: CoroutineDispatcher,
 ) : RootComponent,
     ComponentContext by context {
 
@@ -45,9 +54,20 @@ internal class DefaultRootComponent(
     override val child: Value<RootComponent.Child> =
         rootLockNavigator.lock.map { slot -> slot.child?.instance ?: mainChild }
 
-    internal data object LockConfig {
+    init {
+        val applyLockState = { state: AppLockState ->
+            if (state != AppLockState.Unlocked) {
+                rootLockNavigator.show()
+            } else {
+                rootLockNavigator.hide()
+            }
+        }
 
-        fun forState(state: AppLockState): LockConfig? =
-            takeIf { state != AppLockState.Unlocked }
+        applyLockState(appLock.state.value)
+        lifecycle.doOnCreate {
+            appLock.state
+                .onEach(applyLockState)
+                .launchIn(lifecycleScope(mainDispatcher))
+        }
     }
 }

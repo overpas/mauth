@@ -1,9 +1,5 @@
 package by.overpas.mauth
 
-import by.overpas.mauth.DefaultRootComponent.LockConfig
-import by.overpas.mauth.core.arch.di.MainDispatcher
-import by.overpas.mauth.core.arch.lifecycleScope
-import by.overpas.mauth.core.lock.AppLock
 import by.overpas.mauth.di.LockChildBuilder
 import by.overpas.mauth.di.RootScope
 import com.arkivanov.decompose.ComponentContext
@@ -13,17 +9,17 @@ import com.arkivanov.decompose.router.slot.activate
 import com.arkivanov.decompose.router.slot.childSlot
 import com.arkivanov.decompose.router.slot.dismiss
 import com.arkivanov.decompose.value.Value
-import com.arkivanov.essenty.lifecycle.doOnCreate
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
 
 internal interface RootLockNavigator {
 
     val lock: Value<ChildSlot<*, RootComponent.Child.Lock>>
+
+    fun show()
+
+    fun hide()
 }
 
 @Inject
@@ -31,35 +27,28 @@ internal interface RootLockNavigator {
 @ContributesBinding(RootScope::class)
 internal class RootLockSlotNavigator(
     componentContext: ComponentContext,
-    appLock: AppLock,
     lockChildBuilder: LockChildBuilder,
-    slotNavigation: SlotNavigation<LockConfig>,
-    @MainDispatcher mainDispatcher: CoroutineDispatcher,
+    private val slotNavigation: SlotNavigation<LockConfig>,
 ) : RootLockNavigator {
 
     override val lock: Value<ChildSlot<*, RootComponent.Child.Lock>> =
         componentContext.childSlot(
             source = slotNavigation,
             serializer = null,
-            initialConfiguration = { LockConfig.forState(appLock.state.value) },
+            initialConfiguration = { null },
             key = "lock",
             childFactory = { _, childContext ->
                 lockChildBuilder.build(childContext)
             },
         )
 
-    init {
-        componentContext.lifecycle.doOnCreate {
-            appLock.state
-                .onEach { state ->
-                    val config = LockConfig.forState(state)
-                    if (config == null) {
-                        slotNavigation.dismiss()
-                    } else {
-                        slotNavigation.activate(config)
-                    }
-                }
-                .launchIn(componentContext.lifecycleScope(mainDispatcher))
-        }
+    override fun show() {
+        slotNavigation.activate(LockConfig)
     }
+
+    override fun hide() {
+        slotNavigation.dismiss()
+    }
+
+    internal data object LockConfig
 }
