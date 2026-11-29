@@ -23,12 +23,12 @@ internal class DefaultRootComponentTest {
     @Test
     fun `main flow instance survives lock and unlock`() {
         val main = sut.child.value
+        val expected = listOf(true, true)
 
         appLock.lock()
         val locked = sut.child.value
         appLock.unlock()
         val unlocked = sut.child.value
-        val expected = listOf(true, true)
         val actual = listOf(locked is RootComponent.Child.Lock, unlocked === main)
 
         assertEquals(expected, actual)
