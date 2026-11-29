@@ -491,6 +491,33 @@ class FeatureBuildTests(unittest.TestCase):
         )
         self.assertEqual([], calls)
 
+    def test_change_runs_without_feature_dir_or_spec_lines(self):
+        args = _args(kind="change")
+        del args["featureDir"]
+        del args["artifacts"]
+
+        result, calls = _run(args, _build(1))
+
+        self.assertEqual("passed", result["status"])
+        self.assertTrue(calls[0]["prompt"].startswith("Change: otp-search, branch otp-search."))
+        for agent_type in ("coder", "code-reviewer", "architecture-reviewer", "demo"):
+            self.assertNotIn("Business spec", _prompts(calls, agent_type)[0])
+        self.assertIn("Kind: change.", _prompts(calls, "demo")[0])
+
+    def test_feature_is_the_default_kind_and_needs_a_feature_dir(self):
+        args = _args()
+        del args["featureDir"]
+
+        result, calls = _run(args, {})
+
+        self.assertEqual(["featureDir is missing"], result["problems"])
+
+    def test_unknown_kind_is_reported_before_any_agent(self):
+
+        result, calls = _run(_args(kind="hotfix"), {})
+
+        self.assertEqual((["kind must be one of feature, change"], []), (result["problems"], calls))
+
 
 if __name__ == "__main__":
     unittest.main()
