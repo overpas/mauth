@@ -20,7 +20,7 @@ internal class RootBuiltCheckingTest {
         .rootComponent
 
     @Test
-    fun `root built while the lock state is being checked shows the lock child`() {
+    fun `root built before its lifecycle is created while checking shows the lock child`() {
         val actual = sut.child.value
 
         assertIs<RootComponent.Child.Lock>(actual)

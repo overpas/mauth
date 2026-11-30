@@ -8,9 +8,13 @@ internal class AppLockStateTest {
     @Test
     fun `only the unlocked state leaves the app visible`() {
         val sut = AppLockState.entries
-        val expected = listOf(true, true, false)
+        val expected = mapOf(
+            AppLockState.Checking to true,
+            AppLockState.Locked to true,
+            AppLockState.Unlocked to false,
+        )
 
-        val actual = sut.map { it.isAppHidden }
+        val actual = sut.associateWith { it.isAppHidden }
 
         assertEquals(expected, actual)
     }
