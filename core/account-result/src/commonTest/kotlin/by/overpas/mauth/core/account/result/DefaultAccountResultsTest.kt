@@ -1,5 +1,6 @@
 package by.overpas.mauth.core.account.result
 
+import by.overpas.mauth.core.account.result.handlers.PostResultHandler
 import by.overpas.mauth.core.test.collectOnBackground
 import com.arkivanov.mvikotlin.main.store.DefaultStoreFactory
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -10,11 +11,15 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class StoreAccountResultsTest {
+class DefaultAccountResultsTest {
 
     private val testDispatcher = UnconfinedTestDispatcher()
-    private val sut = StoreAccountResults(
-        AccountResultStore.Factory(DefaultStoreFactory(), testDispatcher).create(),
+    private val executorFactory = AccountResultExecutorFactory(
+        mainDispatcher = testDispatcher,
+        intentHandlers = mapOf(AccountResultStore.Intent.Post::class to PostResultHandler()),
+    )
+    private val sut = DefaultAccountResults(
+        AccountResultStore.Factory(DefaultStoreFactory(), executorFactory).create(),
     )
 
     @Test

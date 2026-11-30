@@ -12,14 +12,11 @@ import by.overpas.mauth.FakeGoogleDriveSyncComponent
 import by.overpas.mauth.FakeImportComponent
 import by.overpas.mauth.FakeImportScannerComponent
 import by.overpas.mauth.FakeScanComponent
-import by.overpas.mauth.feature.accounts.AccountsComponent
-import by.overpas.mauth.main.DefaultMainFlowComponent.Config
+import by.overpas.mauth.main.MainFlowNavigationStore.Config
 import by.overpas.mauth.main.di.MainFlowGraphProviders
 import com.arkivanov.decompose.ComponentContext
 
-internal class FakeDefaultMainFlowChildFactory(
-    private val accountsComponent: AccountsComponent = FakeAccountsComponent(),
-) : MainFlowChildFactory<Config> {
+internal class FakeDefaultMainFlowChildFactory : MainFlowChildFactory<Config> {
 
     override fun create(
         config: Config,
@@ -32,7 +29,7 @@ internal class FakeDefaultMainFlowChildFactory(
             )
 
             is Config.Accounts -> MainFlowComponent.Child.Accounts(
-                component = accountsComponent,
+                component = FakeAccountsComponent(),
                 accountsAddComponent = FakeAccountsAddComponent(),
                 accountsImageComponent = FakeAccountsImageComponent(),
                 cameraAccessComponent = FakeCameraAccessComponent(),

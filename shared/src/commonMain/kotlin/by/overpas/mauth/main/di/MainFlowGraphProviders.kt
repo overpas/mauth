@@ -7,7 +7,6 @@ import by.overpas.mauth.feature.add.scan.di.ScanRootDependencies
 import by.overpas.mauth.feature.export.di.ExportRootDependencies
 import by.overpas.mauth.feature.lock.di.LockRootDependencies
 import by.overpas.mauth.feature.sync.di.GoogleDriveSyncRootDependencies
-import by.overpas.mauth.main.DefaultMainFlowComponent
 import by.overpas.mauth.main.MainFlowChildFactory
 import by.overpas.mauth.main.MainFlowNavigationStore
 import com.arkivanov.decompose.ComponentContext
@@ -28,8 +27,8 @@ internal interface MainFlowGraphProviders :
     @SingleIn(MainFlowScope::class)
     fun mainFlowNavigationStore(
         componentContext: ComponentContext,
-        childFactory: MainFlowChildFactory<DefaultMainFlowComponent.Config>,
-        stackNavigation: StackNavigation<DefaultMainFlowComponent.Config>,
+        childFactory: MainFlowChildFactory<MainFlowNavigationStore.Config>,
+        stackNavigation: StackNavigation<MainFlowNavigationStore.Config>,
     ): MainFlowNavigationStore =
         MainFlowNavigationStore(
             componentContext = componentContext,

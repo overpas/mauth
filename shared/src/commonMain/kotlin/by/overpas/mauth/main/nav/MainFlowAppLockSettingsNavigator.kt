@@ -1,7 +1,7 @@
 package by.overpas.mauth.main.nav
 
 import by.overpas.mauth.feature.lock.AppLockSettingsNavigator
-import by.overpas.mauth.main.DefaultMainFlowComponent.Config
+import by.overpas.mauth.main.MainFlowNavigationStore.Config
 import by.overpas.mauth.main.di.MainFlowScope
 import com.arkivanov.decompose.router.stack.StackNavigation
 import com.arkivanov.decompose.router.stack.pop

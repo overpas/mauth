@@ -49,7 +49,7 @@ import by.overpas.mauth.feature.accounts.notification.AccountNotificationStore
 import by.overpas.mauth.feature.accounts.notification.handlers.ExpireNotificationHandler
 import by.overpas.mauth.feature.accounts.notification.handlers.ObserveAccountResultsHandler
 import by.overpas.mauth.feature.accounts.notification.handlers.PostNotificationHandler
-import by.overpas.mauth.feature.accounts.notification.handlers.PostResultNotificationHandler
+import by.overpas.mauth.feature.accounts.notification.handlers.ShowNotificationHandler
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Binds
 import dev.zacsweers.metro.ClassKey
@@ -232,7 +232,7 @@ internal interface AccountsBindings {
     @Binds
     @IntoMap
     @ClassKey(AccountNotificationStore.Action.Post::class)
-    val PostResultNotificationHandler.bind: NotificationActionHandler
+    val ShowNotificationHandler.bind: NotificationActionHandler
 
     @Binds
     @IntoMap

@@ -9,7 +9,7 @@ import by.overpas.mauth.FakeConfirmationComponent
 import by.overpas.mauth.FakeImportComponent
 import by.overpas.mauth.FakeImportScannerComponent
 import by.overpas.mauth.FakeScanComponent
-import by.overpas.mauth.main.DefaultMainFlowComponent.Config
+import by.overpas.mauth.main.MainFlowNavigationStore.Config
 import by.overpas.mauth.main.di.MainFlowChildBuilder
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry

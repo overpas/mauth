@@ -11,7 +11,7 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlin.test.Test
 import kotlin.test.assertContains
 
-class PostResultNotificationHandlerTest {
+class ShowNotificationHandlerTest {
 
     private val testDispatcher = StandardTestDispatcher()
     private val stateFlow = MutableStateFlow(State(lastNotificationId = 4L))
@@ -20,7 +20,7 @@ class PostResultNotificationHandlerTest {
             stateFlow = stateFlow,
             context = testDispatcher,
         )
-    private val sut = PostResultNotificationHandler()
+    private val sut = ShowNotificationHandler()
 
     @Test
     fun `the notification is posted with the next id`() =

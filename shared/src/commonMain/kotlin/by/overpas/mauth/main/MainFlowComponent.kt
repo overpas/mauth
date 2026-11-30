@@ -19,7 +19,6 @@ import com.arkivanov.decompose.value.Value
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.binding
-import kotlinx.serialization.Serializable
 
 interface MainFlowComponent {
 
@@ -66,29 +65,4 @@ internal class DefaultMainFlowComponent(
 
     override val stack: Value<ChildStack<*, MainFlowComponent.Child>> =
         navigationStore.stack
-
-    @Serializable
-    internal sealed interface Config {
-
-        @Serializable
-        data object Accounts : Config
-
-        @Serializable
-        data object AddManual : Config
-
-        @Serializable
-        data object Scan : Config
-
-        @Serializable
-        data object Import : Config
-
-        @Serializable
-        data object Export : Config
-
-        @Serializable
-        data object GoogleDriveSync : Config
-
-        @Serializable
-        data object AppLockSettings : Config
-    }
 }

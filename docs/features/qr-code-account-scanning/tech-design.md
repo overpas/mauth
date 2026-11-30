@@ -39,13 +39,15 @@ The criteria numbers refer to the business spec.
   not granted when the camera was never asked", "access is not granted when the access is denied".
 - Close and back in the scanner return to the accounts screen and leave one entry on the stack.
   Source: user (criterion 16). Enforced by: `MainFlowScanNavigatorTest` "close returns to Accounts in
-  MainFlowNavigator", "close leaves a single entry on the stack".
+  the main flow stack", "close leaves a single entry on the stack".
 - "Enter manually" in the scanner replaces the scanner with the manual add screen, so back returns
   to the accounts screen. Source: user (criterion 15). Enforced by: `MainFlowScanNavigatorTest`
-  "navigateToAddManually replaces Scan with AddManual in MainFlowNavigator".
+  "navigateToAddManually replaces Scan with AddManual in the main flow stack".
 - A saved account returns to the accounts screen with the id of the account. The accounts screen
   marks that account until the "Account added" message goes away. Source: user (criterion 11).
-  Enforced by: `MainFlowScanNavigatorTest` "onAccountAdded gives the account id to Accounts",
+  Enforced by: `DefaultScanComponentTest` "account code is saved and posted as an account
+  result", "an added account closes the scanner", `ObserveAccountResultsHandlerTest` "an added
+  account result is forwarded as the added notification",
   `DefaultAccountsComponentStateTest` "added account is marked", "mark goes away with the
   announcement".
 - An open scanner comes back on top of the accounts screen after process death. Why: the root

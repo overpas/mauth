@@ -10,9 +10,9 @@ import by.overpas.mauth.feature.export.di.ExportAppDependencies
 import by.overpas.mauth.feature.lock.di.LockAppDependencies
 import by.overpas.mauth.feature.sync.di.GoogleDriveSyncAppDependencies
 import by.overpas.mauth.main.DefaultMainFlowChildFactory
-import by.overpas.mauth.main.DefaultMainFlowComponent
 import by.overpas.mauth.main.MainFlowChildFactory
 import by.overpas.mauth.main.MainFlowComponent
+import by.overpas.mauth.main.MainFlowNavigationStore
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Binds
 import dev.zacsweers.metro.ClassKey
@@ -32,18 +32,18 @@ internal interface MainFlowAppGraphProviders :
     LockAppDependencies {
 
     @Binds
-    val DefaultMainFlowChildFactory.bind: MainFlowChildFactory<DefaultMainFlowComponent.Config>
+    val DefaultMainFlowChildFactory.bind: MainFlowChildFactory<MainFlowNavigationStore.Config>
 
     @Provides
     @IntoMap
-    @ClassKey(DefaultMainFlowComponent.Config.Accounts::class)
+    @ClassKey(MainFlowNavigationStore.Config.Accounts::class)
     @SingleIn(AppScope::class)
     fun accountsChildBuilder(): MainFlowChildBuilder =
         AccountsChildBuilder(dependencies = this)
 
     @Provides
     @IntoMap
-    @ClassKey(DefaultMainFlowComponent.Config.AddManual::class)
+    @ClassKey(MainFlowNavigationStore.Config.AddManual::class)
     @SingleIn(AppScope::class)
     fun addManualChildBuilder(): MainFlowChildBuilder =
         MainFlowChildBuilder { componentContext, mainFlowGraphProviders ->
@@ -60,7 +60,7 @@ internal interface MainFlowAppGraphProviders :
 
     @Provides
     @IntoMap
-    @ClassKey(DefaultMainFlowComponent.Config.Scan::class)
+    @ClassKey(MainFlowNavigationStore.Config.Scan::class)
     @SingleIn(AppScope::class)
     fun scanChildBuilder(): MainFlowChildBuilder =
         MainFlowChildBuilder { componentContext, mainFlowGraphProviders ->
@@ -77,28 +77,28 @@ internal interface MainFlowAppGraphProviders :
 
     @Provides
     @IntoMap
-    @ClassKey(DefaultMainFlowComponent.Config.Import::class)
+    @ClassKey(MainFlowNavigationStore.Config.Import::class)
     @SingleIn(AppScope::class)
     fun importChildBuilder(): MainFlowChildBuilder =
         ImportChildBuilder(dependencies = this)
 
     @Provides
     @IntoMap
-    @ClassKey(DefaultMainFlowComponent.Config.Export::class)
+    @ClassKey(MainFlowNavigationStore.Config.Export::class)
     @SingleIn(AppScope::class)
     fun exportChildBuilder(): MainFlowChildBuilder =
         ExportChildBuilder(dependencies = this)
 
     @Provides
     @IntoMap
-    @ClassKey(DefaultMainFlowComponent.Config.GoogleDriveSync::class)
+    @ClassKey(MainFlowNavigationStore.Config.GoogleDriveSync::class)
     @SingleIn(AppScope::class)
     fun googleDriveSyncChildBuilder(): MainFlowChildBuilder =
         GoogleDriveSyncChildBuilder(dependencies = this)
 
     @Provides
     @IntoMap
-    @ClassKey(DefaultMainFlowComponent.Config.AppLockSettings::class)
+    @ClassKey(MainFlowNavigationStore.Config.AppLockSettings::class)
     @SingleIn(AppScope::class)
     fun appLockSettingsChildBuilder(): MainFlowChildBuilder =
         AppLockSettingsChildBuilder(dependencies = this)

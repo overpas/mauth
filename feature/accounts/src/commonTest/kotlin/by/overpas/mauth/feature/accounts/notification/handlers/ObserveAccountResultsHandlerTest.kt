@@ -30,9 +30,10 @@ class ObserveAccountResultsHandlerTest {
     fun `an added account result is forwarded as the added notification`() =
         runTest(testDispatcher) {
             val expected = listOf(Action.Post(AccountsNotification.AccountAdded("github-id")))
-            accountResults.post(AccountResult.Added("github-id"))
 
             with(scope) { sut.runWith(Action.ObserveResults) }
+            runCurrent()
+            accountResults.post(AccountResult.Added("github-id"))
             runCurrent()
             val actual = scope.forwardedActions
 
@@ -43,9 +44,10 @@ class ObserveAccountResultsHandlerTest {
     fun `an imported accounts result is forwarded as the imported notification`() =
         runTest(testDispatcher) {
             val expected = listOf(Action.Post(AccountsNotification.AccountsImported(22)))
-            accountResults.post(AccountResult.Imported(22))
 
             with(scope) { sut.runWith(Action.ObserveResults) }
+            runCurrent()
+            accountResults.post(AccountResult.Imported(22))
             runCurrent()
             val actual = scope.forwardedActions
 

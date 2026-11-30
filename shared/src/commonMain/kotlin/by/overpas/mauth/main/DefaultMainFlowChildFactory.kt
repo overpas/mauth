@@ -1,6 +1,6 @@
 package by.overpas.mauth.main
 
-import by.overpas.mauth.main.DefaultMainFlowComponent.Config
+import by.overpas.mauth.main.MainFlowNavigationStore.Config
 import by.overpas.mauth.main.di.MainFlowChildBuilder
 import by.overpas.mauth.main.di.MainFlowGraphProviders
 import com.arkivanov.decompose.ComponentContext

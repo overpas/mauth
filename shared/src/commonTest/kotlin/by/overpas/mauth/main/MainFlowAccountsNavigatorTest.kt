@@ -30,7 +30,7 @@ internal class MainFlowAccountsNavigatorTest {
     }
 
     @Test
-    fun `navigateToAddManually brings AddManual to front in MainFlowNavigator`() {
+    fun `navigateToAddManually brings AddManual to front in the main flow stack`() {
         sut.navigateToAddManually()
         val actual = navigationStore.stack.value
             .active
@@ -40,7 +40,7 @@ internal class MainFlowAccountsNavigatorTest {
     }
 
     @Test
-    fun `navigateToScan brings Scan to front in MainFlowNavigator`() {
+    fun `navigateToScan brings Scan to front in the main flow stack`() {
         sut.navigateToScan()
         val actual = navigationStore.stack.value
             .active
@@ -50,7 +50,7 @@ internal class MainFlowAccountsNavigatorTest {
     }
 
     @Test
-    fun `navigateToImport brings Import to front in MainFlowNavigator`() {
+    fun `navigateToImport brings Import to front in the main flow stack`() {
         sut.navigateToImport()
         val actual = navigationStore.stack.value
             .active
@@ -60,7 +60,7 @@ internal class MainFlowAccountsNavigatorTest {
     }
 
     @Test
-    fun `navigateToExport brings Export to front in MainFlowNavigator`() {
+    fun `navigateToExport brings Export to front in the main flow stack`() {
         sut.navigateToExport()
         val actual = navigationStore.stack.value
             .active
@@ -70,7 +70,7 @@ internal class MainFlowAccountsNavigatorTest {
     }
 
     @Test
-    fun `navigateToGoogleDriveSync brings GoogleDriveSync to front in MainFlowNavigator`() {
+    fun `navigateToGoogleDriveSync brings GoogleDriveSync to front in the main flow stack`() {
         sut.navigateToGoogleDriveSync()
         val actual = navigationStore.stack.value
             .active
@@ -80,7 +80,7 @@ internal class MainFlowAccountsNavigatorTest {
     }
 
     @Test
-    fun `navigateToAppLock brings AppLock to front in MainFlowNavigator`() {
+    fun `navigateToAppLock brings AppLock to front in the main flow stack`() {
         sut.navigateToAppLock()
         val actual = navigationStore.stack.value
             .active

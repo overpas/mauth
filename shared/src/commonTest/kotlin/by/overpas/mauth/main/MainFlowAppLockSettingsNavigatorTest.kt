@@ -34,7 +34,7 @@ internal class MainFlowAppLockSettingsNavigatorTest {
     }
 
     @Test
-    fun `close returns to Accounts in MainFlowNavigator`() {
+    fun `close returns to Accounts in the main flow stack`() {
         accountsNavigator.navigateToAppLock()
 
         sut.close()

@@ -1,6 +1,6 @@
 package by.overpas.mauth.main
 
-import by.overpas.mauth.main.DefaultMainFlowComponent.Config
+import by.overpas.mauth.main.MainFlowNavigationStore.Config
 import by.overpas.mauth.main.di.MainFlowDependencies
 import com.arkivanov.mvikotlin.core.store.StoreFactory
 import com.arkivanov.mvikotlin.main.store.DefaultStoreFactory

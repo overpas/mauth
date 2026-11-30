@@ -1,5 +1,6 @@
 package by.overpas.mauth.main
 
+import by.overpas.mauth.core.account.result.AccountResultBindings
 import by.overpas.mauth.main.di.MainFlowDependencies
 import by.overpas.mauth.main.di.MainFlowEntryPoint
 import by.overpas.mauth.main.di.MainFlowGraphProviders
@@ -10,7 +11,10 @@ import dev.zacsweers.metro.DependencyGraph
 import dev.zacsweers.metro.Includes
 import dev.zacsweers.metro.Provides
 
-@DependencyGraph(MainFlowScope::class, bindingContainers = [MainFlowProviders::class])
+@DependencyGraph(
+    MainFlowScope::class,
+    bindingContainers = [MainFlowProviders::class, AccountResultBindings::class],
+)
 internal interface TestMainFlowExportNavigatorGraph :
     MainFlowEntryPoint,
     MainFlowGraphProviders {

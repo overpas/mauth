@@ -9,7 +9,7 @@ import by.overpas.mauth.feature.accounts.notification.AccountNotificationStore.S
 import dev.zacsweers.metro.Inject
 
 @Inject
-internal class PostResultNotificationHandler :
+internal class ShowNotificationHandler :
     ActionHandler<State, Message, Action, Nothing, Action.Post> {
 
     override fun SafeCoroutineExecutorScope<State, Message, Action, Nothing>.handle(

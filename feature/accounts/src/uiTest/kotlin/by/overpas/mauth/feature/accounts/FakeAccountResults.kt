@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 class FakeAccountResults : AccountResults {
 
     override val results: Flow<AccountResult>
-        field = MutableSharedFlow<AccountResult>(replay = 1)
+        field = MutableSharedFlow<AccountResult>(extraBufferCapacity = 1)
 
     override fun post(result: AccountResult) {
         results.tryEmit(result)

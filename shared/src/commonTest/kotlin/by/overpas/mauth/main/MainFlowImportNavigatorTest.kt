@@ -2,7 +2,7 @@ package by.overpas.mauth.main
 
 import by.overpas.mauth.feature.accounts.AccountsNavigator
 import by.overpas.mauth.feature.add.importing.ImportNavigator
-import by.overpas.mauth.main.DefaultMainFlowComponent.Config
+import by.overpas.mauth.main.MainFlowNavigationStore.Config
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import dev.zacsweers.metro.Inject
@@ -36,7 +36,7 @@ internal class MainFlowImportNavigatorTest {
     }
 
     @Test
-    fun `close returns to Accounts in MainFlowNavigator`() {
+    fun `close returns to Accounts in the main flow stack`() {
         accountsNavigator.navigateToImport()
 
         sut.close()
@@ -48,7 +48,7 @@ internal class MainFlowImportNavigatorTest {
     }
 
     @Test
-    fun `navigateToScan replaces Import with Scan in MainFlowNavigator`() {
+    fun `navigateToScan replaces Import with Scan in the main flow stack`() {
         val expected = listOf(Config.Accounts, Config.Scan)
         accountsNavigator.navigateToImport()
 
@@ -61,7 +61,7 @@ internal class MainFlowImportNavigatorTest {
     }
 
     @Test
-    fun `navigateToAddManually replaces Import with AddManual in MainFlowNavigator`() {
+    fun `navigateToAddManually replaces Import with AddManual in the main flow stack`() {
         val expected = listOf(Config.Accounts, Config.AddManual)
         accountsNavigator.navigateToImport()
 

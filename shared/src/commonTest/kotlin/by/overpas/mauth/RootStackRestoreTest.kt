@@ -1,8 +1,8 @@
 package by.overpas.mauth
 
 import by.overpas.mauth.di.RootGraph
-import by.overpas.mauth.main.DefaultMainFlowComponent.Config
 import by.overpas.mauth.main.FakeMainFlowDependencies
+import by.overpas.mauth.main.MainFlowNavigationStore.Config
 import by.overpas.mauth.main.di.MainFlowGraph
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry

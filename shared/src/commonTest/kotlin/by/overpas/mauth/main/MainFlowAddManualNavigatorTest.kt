@@ -35,7 +35,7 @@ internal class MainFlowAddManualNavigatorTest {
     }
 
     @Test
-    fun `navigateBack returns to Accounts in MainFlowNavigator`() {
+    fun `navigateBack returns to Accounts in the main flow stack`() {
         accountsNavigator.navigateToAddManually()
 
         sut.navigateBack()

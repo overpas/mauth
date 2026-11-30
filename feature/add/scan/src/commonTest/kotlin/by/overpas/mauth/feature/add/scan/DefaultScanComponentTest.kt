@@ -84,7 +84,7 @@ class DefaultScanComponentTest {
         }
 
     @Test
-    fun `account code is saved and closes the scanner`() =
+    fun `an added account closes the scanner`() =
         runTest(testDispatcher) {
             val expected = 1
             sut.state.collectCurrentOnBackground()
