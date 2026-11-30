@@ -16,7 +16,7 @@ internal class ObserveAppLockHandlerTest {
 
     private val testDispatcher = StandardTestDispatcher()
     private val scope = TestSafeCoroutineExecutorScope<State, Message, Action, Nothing>(
-        stateFlow = MutableStateFlow(State(isAppHidden = false)),
+        stateFlow = MutableStateFlow(State(isAccessBlocked = false)),
         context = testDispatcher,
     )
 
@@ -24,7 +24,7 @@ internal class ObserveAppLockHandlerTest {
     fun `a checking app is hidden`() =
         runTest(testDispatcher) {
             val sut = ObserveAppLockHandler(FakeAppLock(AppLockState.Checking))
-            val expected = listOf(Message.AppHiddenChanged(isAppHidden = true))
+            val expected = listOf(Message.AccessBlockedChanged(isAccessBlocked = true))
 
             with(scope) { sut.runWith(Action.ObserveAppLock) }
             testScheduler.advanceUntilIdle()
@@ -37,7 +37,7 @@ internal class ObserveAppLockHandlerTest {
     fun `a locked app is hidden`() =
         runTest(testDispatcher) {
             val sut = ObserveAppLockHandler(FakeAppLock(AppLockState.Locked))
-            val expected = listOf(Message.AppHiddenChanged(isAppHidden = true))
+            val expected = listOf(Message.AccessBlockedChanged(isAccessBlocked = true))
 
             with(scope) { sut.runWith(Action.ObserveAppLock) }
             testScheduler.advanceUntilIdle()
@@ -50,7 +50,7 @@ internal class ObserveAppLockHandlerTest {
     fun `an unlocked app is not hidden`() =
         runTest(testDispatcher) {
             val sut = ObserveAppLockHandler(FakeAppLock(AppLockState.Unlocked))
-            val expected = listOf(Message.AppHiddenChanged(isAppHidden = false))
+            val expected = listOf(Message.AccessBlockedChanged(isAccessBlocked = false))
 
             with(scope) { sut.runWith(Action.ObserveAppLock) }
             testScheduler.advanceUntilIdle()
@@ -65,9 +65,9 @@ internal class ObserveAppLockHandlerTest {
             val appLock = FakeAppLock(AppLockState.Unlocked)
             val sut = ObserveAppLockHandler(appLock)
             val expected = listOf(
-                Message.AppHiddenChanged(isAppHidden = false),
-                Message.AppHiddenChanged(isAppHidden = true),
-                Message.AppHiddenChanged(isAppHidden = false),
+                Message.AccessBlockedChanged(isAccessBlocked = false),
+                Message.AccessBlockedChanged(isAccessBlocked = true),
+                Message.AccessBlockedChanged(isAccessBlocked = false),
             )
 
             with(scope) { sut.runWith(Action.ObserveAppLock) }

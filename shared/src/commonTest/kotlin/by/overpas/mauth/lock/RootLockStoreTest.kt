@@ -10,11 +10,11 @@ internal class RootLockStoreTest {
     private val sut = RootLockStore.reducer
 
     @Test
-    fun `app hidden changes`() {
-        val state = State(isAppHidden = false)
-        val expected = State(isAppHidden = true)
+    fun `access blocked changes`() {
+        val state = State(isAccessBlocked = false)
+        val expected = State(isAccessBlocked = true)
 
-        val actual = sut(state, Message.AppHiddenChanged(isAppHidden = true))
+        val actual = sut(state, Message.AccessBlockedChanged(isAccessBlocked = true))
 
         assertEquals(expected, actual)
     }

@@ -29,7 +29,7 @@ internal class RootLockStoreFactoryTest {
             appLock = appLock,
             mainDispatcher = dispatcher,
         )
-        val expected = State(isAppHidden = true)
+        val expected = State(isAccessBlocked = true)
 
         val actual = sut.create(autoInit = false).state
 
@@ -51,7 +51,7 @@ internal class RootLockStoreFactoryTest {
             appLock = appLock,
             mainDispatcher = dispatcher,
         )
-        val expected = State(isAppHidden = true)
+        val expected = State(isAccessBlocked = true)
 
         val actual = sut.create(autoInit = false).state
 
@@ -73,7 +73,7 @@ internal class RootLockStoreFactoryTest {
             appLock = appLock,
             mainDispatcher = dispatcher,
         )
-        val expected = State(isAppHidden = false)
+        val expected = State(isAccessBlocked = false)
 
         val actual = sut.create(autoInit = false).state
 
@@ -97,12 +97,12 @@ internal class RootLockStoreFactoryTest {
         ).create(autoInit = true)
         val expected = listOf(false, true, false)
 
-        val isHiddenInitially = sut.state.isAppHidden
+        val isBlockedInitially = sut.state.isAccessBlocked
         appLock.lock()
-        val isHiddenWhileLocked = sut.state.isAppHidden
+        val isBlockedWhileLocked = sut.state.isAccessBlocked
         appLock.unlock()
-        val isHiddenWhileUnlocked = sut.state.isAppHidden
-        val actual = listOf(isHiddenInitially, isHiddenWhileLocked, isHiddenWhileUnlocked)
+        val isBlockedWhileUnlocked = sut.state.isAccessBlocked
+        val actual = listOf(isBlockedInitially, isBlockedWhileLocked, isBlockedWhileUnlocked)
 
         assertEquals(expected, actual)
     }

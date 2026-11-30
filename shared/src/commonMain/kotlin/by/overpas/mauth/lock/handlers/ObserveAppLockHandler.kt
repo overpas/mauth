@@ -18,7 +18,7 @@ internal class ObserveAppLockHandler(private val appLock: AppLock) :
     ) {
         launch {
             appLock.state.collect { lockState ->
-                safeDispatch(Message.AppHiddenChanged(lockState.isAppHidden))
+                safeDispatch(Message.AccessBlockedChanged(lockState.isAccessBlocked))
             }
         }
     }

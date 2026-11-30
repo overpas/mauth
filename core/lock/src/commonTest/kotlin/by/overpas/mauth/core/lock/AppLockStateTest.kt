@@ -14,7 +14,7 @@ internal class AppLockStateTest {
             AppLockState.Unlocked to false,
         )
 
-        val actual = sut.associateWith { it.isAppHidden }
+        val actual = sut.associateWith { it.isAccessBlocked }
 
         assertEquals(expected, actual)
     }

@@ -14,7 +14,7 @@ internal object RootLockStore {
 
     internal val reducer: State.(Message) -> State = { message ->
         when (message) {
-            is Message.AppHiddenChanged -> copy(isAppHidden = message.isAppHidden)
+            is Message.AccessBlockedChanged -> copy(isAccessBlocked = message.isAccessBlocked)
         }
     }
 
@@ -25,10 +25,10 @@ internal object RootLockStore {
 
     internal sealed interface Message {
 
-        data class AppHiddenChanged(val isAppHidden: Boolean) : Message
+        data class AccessBlockedChanged(val isAccessBlocked: Boolean) : Message
     }
 
-    internal data class State(val isAppHidden: Boolean)
+    internal data class State(val isAccessBlocked: Boolean)
 
     @Inject
     @ContributesBinding(RootScope::class)
@@ -43,7 +43,7 @@ internal object RootLockStore {
             storeFactory.create(
                 name = RootLockStore::class.qualifiedName,
                 autoInit = autoInit,
-                initialState = State(isAppHidden = appLock.state.value.isAppHidden),
+                initialState = State(isAccessBlocked = appLock.state.value.isAccessBlocked),
                 bootstrapper = coroutineBootstrapper(mainDispatcher) {
                     dispatch(Action.ObserveAppLock)
                 },

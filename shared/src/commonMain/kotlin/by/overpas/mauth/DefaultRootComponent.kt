@@ -60,11 +60,15 @@ internal class DefaultRootComponent(
         rootLockNavigator.lock.map { slot -> slot.child?.instance ?: mainChild }
 
     init {
-        if (store.state.isAppHidden) rootLockNavigator.show() else rootLockNavigator.hide()
+        if (store.state.isAccessBlocked) rootLockNavigator.show() else rootLockNavigator.hide()
         lifecycle.doOnCreate {
             store.stateFlow
                 .onEach { state ->
-                    if (state.isAppHidden) rootLockNavigator.show() else rootLockNavigator.hide()
+                    if (state.isAccessBlocked) {
+                        rootLockNavigator.show()
+                    } else {
+                        rootLockNavigator.hide()
+                    }
                 }
                 .launchIn(lifecycleScope(mainDispatcher))
         }
