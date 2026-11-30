@@ -21,7 +21,8 @@ internal class DefaultAppLock(
     private val screenLock: ScreenLock,
     private val currentTime: () -> Instant,
     @MainDispatcher private val mainDispatcher: CoroutineDispatcher,
-) : AppLock, AppLockEvents {
+) : AppLock,
+    AppLockEvents {
 
     private val mutableState = MutableStateFlow(
         if (screenLock.isSupported) AppLockState.Checking else AppLockState.Unlocked,
