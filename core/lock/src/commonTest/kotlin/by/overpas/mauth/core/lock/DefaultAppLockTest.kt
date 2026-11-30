@@ -57,7 +57,7 @@ internal class DefaultAppLockTest {
             )
             val expected = AppLockState.Locked
 
-            sut.start()
+            sut.onAppLaunch()
             val actual = sut.state.value
 
             assertEquals(expected, actual)
@@ -75,7 +75,7 @@ internal class DefaultAppLockTest {
             )
             val expected = AppLockState.Locked
 
-            sut.start()
+            sut.onAppLaunch()
             val actual = sut.state.value
 
             assertEquals(expected, actual)
@@ -92,7 +92,7 @@ internal class DefaultAppLockTest {
             )
             val expected = AppLockState.Unlocked
 
-            sut.start()
+            sut.onAppLaunch()
             val actual = sut.state.value
 
             assertEquals(expected, actual)
@@ -109,7 +109,7 @@ internal class DefaultAppLockTest {
             )
             val expected = AppLockState.Unlocked
 
-            sut.start()
+            sut.onAppLaunch()
             val actual = sut.state.value
 
             assertEquals(expected, actual)
@@ -126,7 +126,7 @@ internal class DefaultAppLockTest {
             )
             val expected = AppLockState.Unlocked
 
-            sut.start()
+            sut.onAppLaunch()
             sut.unlock()
             val actual = sut.state.value
 
@@ -145,7 +145,7 @@ internal class DefaultAppLockTest {
             )
             val expected = AppLockState.Unlocked
 
-            sut.start()
+            sut.onAppLaunch()
             sut.unlock()
             sut.onAppStop()
             now.value = start + 29.seconds
@@ -167,7 +167,7 @@ internal class DefaultAppLockTest {
             )
             val expected = AppLockState.Locked
 
-            sut.start()
+            sut.onAppLaunch()
             sut.unlock()
             sut.onAppStop()
             now.value = start + 30.seconds
@@ -189,7 +189,7 @@ internal class DefaultAppLockTest {
             )
             val expected = AppLockState.Locked
 
-            sut.start()
+            sut.onAppLaunch()
             sut.unlock()
             sut.onAppStop()
             now.value = start - 1.seconds
@@ -211,7 +211,7 @@ internal class DefaultAppLockTest {
             )
             val expected = AppLockState.Unlocked
 
-            sut.start()
+            sut.onAppLaunch()
             sut.unlock()
             sut.setOn(isOn = false)
             sut.onAppStop()

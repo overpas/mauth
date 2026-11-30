@@ -1,8 +1,8 @@
 package by.overpas.mauth.core.lock
 
-internal interface AppLockEvents {
+internal interface AppLockLifecycleCallbacks {
 
-    suspend fun start()
+    suspend fun onAppLaunch()
 
     fun onAppStop()
 

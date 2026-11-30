@@ -1,7 +1,7 @@
 package by.overpas.mauth.core.lock.di
 
 import by.overpas.mauth.core.lock.AppLock
-import by.overpas.mauth.core.lock.AppLockEvents
+import by.overpas.mauth.core.lock.AppLockLifecycleCallbacks
 import by.overpas.mauth.core.lock.AppLockRunner
 import by.overpas.mauth.core.lock.AppLockSwitch
 import by.overpas.mauth.core.lock.DefaultAppLock
@@ -26,7 +26,7 @@ object LockProviders {
         defaultAppLock
 
     @Provides
-    internal fun appEvents(defaultAppLock: DefaultAppLock): AppLockEvents =
+    internal fun appLifecycleCallbacks(defaultAppLock: DefaultAppLock): AppLockLifecycleCallbacks =
         defaultAppLock
 
     @Provides

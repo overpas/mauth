@@ -1,11 +1,11 @@
 package by.overpas.mauth.core.lock
 
-internal class FakeAppLockEvents : AppLockEvents {
+internal class FakeAppLockLifecycleCallbacks : AppLockLifecycleCallbacks {
 
     val calls = mutableListOf<String>()
 
-    override suspend fun start() {
-        calls += "start"
+    override suspend fun onAppLaunch() {
+        calls += "app launch"
     }
 
     override fun onAppStop() {

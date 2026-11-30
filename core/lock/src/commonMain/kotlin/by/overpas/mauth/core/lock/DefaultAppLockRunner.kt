@@ -10,17 +10,17 @@ import kotlinx.coroutines.withContext
 
 @Inject
 internal class DefaultAppLockRunner(
-    private val appLockEvents: AppLockEvents,
+    private val appLockLifecycleCallbacks: AppLockLifecycleCallbacks,
     @MainDispatcher private val mainDispatcher: CoroutineDispatcher,
 ) : AppLockRunner {
 
     override suspend fun runWith(lifecycle: Lifecycle) {
-        appLockEvents.start()
+        appLockLifecycleCallbacks.onAppLaunch()
         withContext(mainDispatcher) {
             suspendCancellableCoroutine<Unit> { continuation ->
                 val callbacks = lifecycle.subscribe(
-                    onStart = appLockEvents::onAppStart,
-                    onStop = appLockEvents::onAppStop,
+                    onStart = appLockLifecycleCallbacks::onAppStart,
+                    onStop = appLockLifecycleCallbacks::onAppStop,
                 )
                 continuation.invokeOnCancellation { lifecycle.unsubscribe(callbacks) }
             }

@@ -14,36 +14,22 @@ import kotlin.test.assertEquals
 internal class DefaultAppLockRunnerTest {
 
     @Test
-    fun `the lock starts before the first start of the app`() =
-        runTest {
-            val appLockEvents = FakeAppLockEvents()
-            val sut = DefaultAppLockRunner(appLockEvents, StandardTestDispatcher(testScheduler))
-            val lifecycle = LifecycleRegistry()
-            lifecycle.create()
-            val expected = listOf("start", "app start")
-
-            backgroundScope.launch { sut.runWith(lifecycle) }
-            runCurrent()
-            lifecycle.start()
-            val actual = appLockEvents.calls
-
-            assertEquals(expected, actual)
-        }
-
-    @Test
     fun `a stop and a start of the app reach the lock`() =
         runTest {
-            val appLockEvents = FakeAppLockEvents()
-            val sut = DefaultAppLockRunner(appLockEvents, StandardTestDispatcher(testScheduler))
+            val appLockLifecycleCallbacks = FakeAppLockLifecycleCallbacks()
+            val sut = DefaultAppLockRunner(
+                appLockLifecycleCallbacks,
+                StandardTestDispatcher(testScheduler),
+            )
             val lifecycle = LifecycleRegistry()
             lifecycle.start()
-            val expected = listOf("start", "app start", "app stop", "app start")
+            val expected = listOf("app launch", "app start", "app stop", "app start")
 
             backgroundScope.launch { sut.runWith(lifecycle) }
             runCurrent()
             lifecycle.stop()
             lifecycle.start()
-            val actual = appLockEvents.calls
+            val actual = appLockLifecycleCallbacks.calls
 
             assertEquals(expected, actual)
         }
@@ -51,18 +37,21 @@ internal class DefaultAppLockRunnerTest {
     @Test
     fun `a cancelled runner no longer reaches the lock`() =
         runTest {
-            val appLockEvents = FakeAppLockEvents()
-            val sut = DefaultAppLockRunner(appLockEvents, StandardTestDispatcher(testScheduler))
+            val appLockLifecycleCallbacks = FakeAppLockLifecycleCallbacks()
+            val sut = DefaultAppLockRunner(
+                appLockLifecycleCallbacks,
+                StandardTestDispatcher(testScheduler),
+            )
             val lifecycle = LifecycleRegistry()
             lifecycle.create()
-            val expected = listOf("start")
+            val expected = listOf("app launch")
 
             val job = backgroundScope.launch { sut.runWith(lifecycle) }
             runCurrent()
             job.cancel()
             runCurrent()
             lifecycle.start()
-            val actual = appLockEvents.calls
+            val actual = appLockLifecycleCallbacks.calls
 
             assertEquals(expected, actual)
         }

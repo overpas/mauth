@@ -22,7 +22,7 @@ internal class DefaultAppLock(
     private val currentTime: () -> Instant,
     @MainDispatcher private val mainDispatcher: CoroutineDispatcher,
 ) : AppLock,
-    AppLockEvents {
+    AppLockLifecycleCallbacks {
 
     private val mutableState = MutableStateFlow(
         if (screenLock.isSupported) AppLockState.Checking else AppLockState.Unlocked,
@@ -35,7 +35,7 @@ internal class DefaultAppLock(
     override val state: StateFlow<AppLockState> =
         mutableState
 
-    override suspend fun start() {
+    override suspend fun onAppLaunch() {
         val isOnAtStart = isOn()
         withContext(mainDispatcher) {
             isOnForRelock = isOnAtStart
