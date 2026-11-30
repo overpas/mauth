@@ -1,5 +1,6 @@
 package by.overpas.mauth.feature.add.scan
 
+import by.overpas.mauth.core.account.result.AccountResult
 import by.overpas.mauth.core.platform.CameraAccessStatus
 import by.overpas.mauth.core.test.collectCurrentOnBackground
 import by.overpas.mauth.feature.add.scan.di.ScanGraph
@@ -28,6 +29,7 @@ class DefaultScanComponentTest {
     private val otpDb = FakeOtpDb()
     private val cameraAccess = FakeCameraAccess()
     private val navigator = FakeScanNavigator()
+    private val accountResults = FakeAccountResults()
     private val graph = createGraphFactory<ScanGraph.Factory>()
         .create(
             dependencies = FakeScanAppDependencies(
@@ -36,7 +38,10 @@ class DefaultScanComponentTest {
                 otpDb = otpDb,
                 cameraAccess = cameraAccess,
             ),
-            rootDependencies = FakeScanRootDependencies(scanNavigator = navigator),
+            rootDependencies = FakeScanRootDependencies(
+                scanNavigator = navigator,
+                accountResults = accountResults,
+            ),
         )
 
     private val sut: ScanComponent by lazy {
@@ -66,14 +71,27 @@ class DefaultScanComponentTest {
     }
 
     @Test
-    fun `account code is saved and reported to the navigator`() =
+    fun `account code is saved and posted as an account result`() =
         runTest(testDispatcher) {
-            val expected = listOf("test_id")
+            val expected = listOf<AccountResult>(AccountResult.Added("test_id"))
             sut.state.collectCurrentOnBackground()
 
             sut.onCodeRead("otpauth://totp/GitHub:octocat?secret=JBSWY3DPEHPK3PXP")
             advanceUntilIdle()
-            val actual = navigator.addedAccountIds
+            val actual = accountResults.posted
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `an added account closes the scanner`() =
+        runTest(testDispatcher) {
+            val expected = 1
+            sut.state.collectCurrentOnBackground()
+
+            sut.onCodeRead("otpauth://totp/GitHub:octocat?secret=JBSWY3DPEHPK3PXP")
+            advanceUntilIdle()
+            val actual = navigator.closedCount
 
             assertEquals(expected, actual)
         }

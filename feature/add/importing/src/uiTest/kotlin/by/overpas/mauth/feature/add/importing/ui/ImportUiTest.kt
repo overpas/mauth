@@ -533,7 +533,7 @@ class ImportUiTest : ComposeUiTestBase() {
         }
 
     @Test
-    fun importButtonReportsTheCountToTheNavigator() =
+    fun importButtonClosesTheImport() =
         runUltronUiTest {
             with(ImportPage) {
                 setContent(screen)
@@ -542,9 +542,9 @@ class ImportUiTest : ComposeUiTestBase() {
                 screen.scanner.onCodeRead(singleText)
 
                 clickReviewImportButton()
-                waitUntil { navigator.importedCounts.isNotEmpty() }
+                waitUntil { navigator.closedCount > 0 }
 
-                assertEquals(listOf(3), navigator.importedCounts)
+                assertEquals(1, navigator.closedCount)
             }
         }
 

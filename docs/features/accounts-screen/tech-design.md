@@ -66,7 +66,7 @@ The criteria numbers refer to the business spec.
 - A navigator of the feature sends its commands through the stack navigation of the root, never
   through the root navigator. Why (inferred): the root builds its children while it is built, so
   a child that needs the root navigator makes a cycle that overflows the stack at launch. Source:
-  user (architecture reference, section Navigation). Enforced by: `DefaultRootComponentTest`
+  user (architecture reference, section Navigation). Enforced by: `DefaultMainFlowComponentTest`
   "initial child equals accounts", `RootStackRestoreTest` "restored stack keeps Scan on top of
   Accounts".
 

@@ -262,15 +262,15 @@ class ScanUiTest : ComposeUiTestBase() {
         }
 
     @Test
-    fun goodCodeIsSavedAndReported() =
+    fun goodCodeIsSavedAndClosesTheScanner() =
         runUltronUiTest {
             with(ScanPage) {
                 setContent(component)
 
                 component.onCodeRead("otpauth://totp/GitHub:octocat?secret=JBSWY3DPEHPK3PXP")
-                waitUntil { navigator.addedAccountIds.isNotEmpty() }
+                waitUntil { navigator.closedCount > 0 }
 
-                assertEquals(listOf("test_id"), navigator.addedAccountIds)
+                assertEquals(1, navigator.closedCount)
             }
         }
 

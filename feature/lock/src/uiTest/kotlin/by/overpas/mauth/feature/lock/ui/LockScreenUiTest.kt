@@ -15,9 +15,8 @@ import by.overpas.mauth.core.ui.test.ComposeUiTestBase
 import by.overpas.mauth.feature.lock.FakeAppLock
 import by.overpas.mauth.feature.lock.FakeDeviceAuthPrompt
 import by.overpas.mauth.feature.lock.FakeLockAppDependencies
-import by.overpas.mauth.feature.lock.FakeLockRootDependencies
 import by.overpas.mauth.feature.lock.FakeScreenLock
-import by.overpas.mauth.feature.lock.di.LockGraph
+import by.overpas.mauth.feature.lock.di.LockScreenGraph
 import by.overpas.mauth.feature.lock.ui.LockScreenPage.setContent
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.lifecycle.Lifecycle
@@ -39,8 +38,8 @@ class LockScreenUiTest : ComposeUiTestBase() {
     fun nameIsTheAppName() =
         runUltronUiTest {
             val prompt = FakeDeviceAuthPrompt()
-            val component = createGraphFactory<LockGraph.Factory>()
-                .create(FakeLockAppDependencies(), FakeLockRootDependencies())
+            val component = createGraphFactory<LockScreenGraph.Factory>()
+                .create(FakeLockAppDependencies())
                 .lockScreenComponentFactory
                 .create(componentContext)
 
@@ -55,8 +54,8 @@ class LockScreenUiTest : ComposeUiTestBase() {
     fun titleSaysTheAppIsLocked() =
         runUltronUiTest {
             val prompt = FakeDeviceAuthPrompt()
-            val component = createGraphFactory<LockGraph.Factory>()
-                .create(FakeLockAppDependencies(), FakeLockRootDependencies())
+            val component = createGraphFactory<LockScreenGraph.Factory>()
+                .create(FakeLockAppDependencies())
                 .lockScreenComponentFactory
                 .create(componentContext)
 
@@ -71,8 +70,8 @@ class LockScreenUiTest : ComposeUiTestBase() {
     fun textAsksForTheFingerprintFaceOrScreenLock() =
         runUltronUiTest {
             val prompt = FakeDeviceAuthPrompt()
-            val component = createGraphFactory<LockGraph.Factory>()
-                .create(FakeLockAppDependencies(), FakeLockRootDependencies())
+            val component = createGraphFactory<LockScreenGraph.Factory>()
+                .create(FakeLockAppDependencies())
                 .lockScreenComponentFactory
                 .create(componentContext)
 
@@ -87,8 +86,8 @@ class LockScreenUiTest : ComposeUiTestBase() {
     fun unlockButtonIsShownWithAScreenLock() =
         runUltronUiTest {
             val prompt = FakeDeviceAuthPrompt()
-            val component = createGraphFactory<LockGraph.Factory>()
-                .create(FakeLockAppDependencies(), FakeLockRootDependencies())
+            val component = createGraphFactory<LockScreenGraph.Factory>()
+                .create(FakeLockAppDependencies())
                 .lockScreenComponentFactory
                 .create(componentContext)
 
@@ -104,8 +103,8 @@ class LockScreenUiTest : ComposeUiTestBase() {
     fun promptShowsAtOnceWithTheUnlockTitle() =
         runUltronUiTest {
             val prompt = FakeDeviceAuthPrompt()
-            val component = createGraphFactory<LockGraph.Factory>()
-                .create(FakeLockAppDependencies(), FakeLockRootDependencies())
+            val component = createGraphFactory<LockScreenGraph.Factory>()
+                .create(FakeLockAppDependencies())
                 .lockScreenComponentFactory
                 .create(componentContext)
 
@@ -125,8 +124,8 @@ class LockScreenUiTest : ComposeUiTestBase() {
         runUltronUiTest {
             val prompt = FakeDeviceAuthPrompt(DeviceAuthResult.Confirmed)
             val appLock = FakeAppLock()
-            val component = createGraphFactory<LockGraph.Factory>()
-                .create(FakeLockAppDependencies(appLock = appLock), FakeLockRootDependencies())
+            val component = createGraphFactory<LockScreenGraph.Factory>()
+                .create(FakeLockAppDependencies(appLock = appLock))
                 .lockScreenComponentFactory
                 .create(componentContext)
             val expected = AppLockState.Unlocked
@@ -145,8 +144,8 @@ class LockScreenUiTest : ComposeUiTestBase() {
         runUltronUiTest {
             val prompt = FakeDeviceAuthPrompt(DeviceAuthResult.Cancelled)
             val appLock = FakeAppLock()
-            val component = createGraphFactory<LockGraph.Factory>()
-                .create(FakeLockAppDependencies(appLock = appLock), FakeLockRootDependencies())
+            val component = createGraphFactory<LockScreenGraph.Factory>()
+                .create(FakeLockAppDependencies(appLock = appLock))
                 .lockScreenComponentFactory
                 .create(componentContext)
             val expected = AppLockState.Locked
@@ -164,8 +163,8 @@ class LockScreenUiTest : ComposeUiTestBase() {
     fun unlockButtonShowsThePromptAgainAfterACancel() =
         runUltronUiTest {
             val prompt = FakeDeviceAuthPrompt(DeviceAuthResult.Cancelled)
-            val component = createGraphFactory<LockGraph.Factory>()
-                .create(FakeLockAppDependencies(), FakeLockRootDependencies())
+            val component = createGraphFactory<LockScreenGraph.Factory>()
+                .create(FakeLockAppDependencies())
                 .lockScreenComponentFactory
                 .create(componentContext)
 
@@ -185,10 +184,9 @@ class LockScreenUiTest : ComposeUiTestBase() {
     fun noScreenLockShowsTheNoScreenLockTextAndOpenSettings() =
         runUltronUiTest {
             val prompt = FakeDeviceAuthPrompt()
-            val component = createGraphFactory<LockGraph.Factory>()
+            val component = createGraphFactory<LockScreenGraph.Factory>()
                 .create(
                     FakeLockAppDependencies(screenLock = FakeScreenLock(isScreenLockSet = false)),
-                    FakeLockRootDependencies(),
                 )
                 .lockScreenComponentFactory
                 .create(componentContext)
@@ -206,10 +204,9 @@ class LockScreenUiTest : ComposeUiTestBase() {
     fun noScreenLockShowsNoPrompt() =
         runUltronUiTest {
             val prompt = FakeDeviceAuthPrompt()
-            val component = createGraphFactory<LockGraph.Factory>()
+            val component = createGraphFactory<LockScreenGraph.Factory>()
                 .create(
                     FakeLockAppDependencies(screenLock = FakeScreenLock(isScreenLockSet = false)),
-                    FakeLockRootDependencies(),
                 )
                 .lockScreenComponentFactory
                 .create(componentContext)
@@ -230,10 +227,9 @@ class LockScreenUiTest : ComposeUiTestBase() {
         runUltronUiTest {
             val prompt = FakeDeviceAuthPrompt()
             val screenLock = FakeScreenLock(isScreenLockSet = false)
-            val component = createGraphFactory<LockGraph.Factory>()
+            val component = createGraphFactory<LockScreenGraph.Factory>()
                 .create(
                     FakeLockAppDependencies(screenLock = screenLock),
-                    FakeLockRootDependencies(),
                 )
                 .lockScreenComponentFactory
                 .create(componentContext)
@@ -253,10 +249,9 @@ class LockScreenUiTest : ComposeUiTestBase() {
     fun nothingShowsWhileTheLockChecks() =
         runUltronUiTest {
             val prompt = FakeDeviceAuthPrompt()
-            val component = createGraphFactory<LockGraph.Factory>()
+            val component = createGraphFactory<LockScreenGraph.Factory>()
                 .create(
                     FakeLockAppDependencies(appLock = FakeAppLock(AppLockState.Checking)),
-                    FakeLockRootDependencies(),
                 )
                 .lockScreenComponentFactory
                 .create(componentContext)

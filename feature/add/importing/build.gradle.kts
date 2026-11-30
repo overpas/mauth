@@ -11,6 +11,7 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
+            implementation(projects.core.accountResult)
             implementation(projects.core.arch)
             implementation(projects.core.camera)
             implementation(projects.core.db)

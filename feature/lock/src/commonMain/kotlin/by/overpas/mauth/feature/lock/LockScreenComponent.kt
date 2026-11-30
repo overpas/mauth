@@ -57,7 +57,7 @@ internal class DefaultLockScreenComponent(
             )
 
     init {
-        backHandler.register(BackCallback { })
+        backHandler.register(BackCallback(priority = BackCallback.PRIORITY_MAX) { })
         lifecycle.doOnStart {
             store.accept(LockScreenStore.Intent.OnStart)
         }

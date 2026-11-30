@@ -66,9 +66,11 @@ The criteria numbers refer to the business spec.
 
 - The import is one root destination. "Scan QR code" and "Enter manually" open the same screens as
   the add menu, and a finished import returns to the accounts with the count. Source: user
-  (criteria 4, 19, ADR 0017). Enforced by: `RootImportNavigatorTest` "navigateToScan replaces
-  Import with Scan in RootNavigator", "navigateToAddManually replaces Import with AddManual in
-  RootNavigator", "onImported gives the count to Accounts".
+  (criteria 4, 19, ADR 0017). Enforced by: `MainFlowImportNavigatorTest` "navigateToScan replaces
+  Import with Scan in the main flow stack", "navigateToAddManually replaces Import with AddManual in
+  the main flow stack", `DefaultImportComponentTest` "import posts the count as an account result", "import closes
+  the import screen", `ObserveAccountResultsHandlerTest` "an imported accounts result is forwarded
+  as the imported notification".
 - The import shows only where the camera is supported, so desktop has no import. Source: user
   (criterion 25). Enforced by: `AccountsImageUiTest` "desktopMenuHasNoImportItem",
   `AccountsAddUiTest` "emptyListHidesTheImportButtonWhereTheCameraIsNotSupported",

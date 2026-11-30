@@ -47,7 +47,9 @@ import by.overpas.mauth.feature.accounts.more.handlers.OnMoreDismissHandler
 import by.overpas.mauth.feature.accounts.more.handlers.OnSyncClickHandler
 import by.overpas.mauth.feature.accounts.notification.AccountNotificationStore
 import by.overpas.mauth.feature.accounts.notification.handlers.ExpireNotificationHandler
+import by.overpas.mauth.feature.accounts.notification.handlers.ObserveAccountResultsHandler
 import by.overpas.mauth.feature.accounts.notification.handlers.PostNotificationHandler
+import by.overpas.mauth.feature.accounts.notification.handlers.ShowNotificationHandler
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Binds
 import dev.zacsweers.metro.ClassKey
@@ -226,6 +228,16 @@ internal interface AccountsBindings {
     @IntoMap
     @ClassKey(AccountNotificationStore.Action.Expire::class)
     val ExpireNotificationHandler.bind: NotificationActionHandler
+
+    @Binds
+    @IntoMap
+    @ClassKey(AccountNotificationStore.Action.Post::class)
+    val ShowNotificationHandler.bind: NotificationActionHandler
+
+    @Binds
+    @IntoMap
+    @ClassKey(AccountNotificationStore.Action.ObserveResults::class)
+    val ObserveAccountResultsHandler.bind: NotificationActionHandler
 
     @Binds
     @IntoMap

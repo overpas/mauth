@@ -36,6 +36,7 @@ kotlin {
             implementation(libs.compose.ui.tooling.preview)
         }
         commonMain.dependencies {
+            implementation(projects.core.accountResult)
             implementation(projects.core.arch)
             implementation(projects.core.camera)
             implementation(projects.core.db)
@@ -71,6 +72,7 @@ kotlin {
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.mvikotlin)
+            implementation(libs.mvikotlin.extensions.coroutines)
 
             api(projects.feature.accounts.tags)
             api(projects.feature.add.importing.tags)
