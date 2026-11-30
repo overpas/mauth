@@ -206,5 +206,7 @@ Path: `docs/decisions/NNNN-<title>.md`.
   in a row or of reviews with the same high or medium finding that stops the run, demos, and the open
   low findings per 1000 added code lines that the review accepts (rounded up, at least 1). The number
   of review rounds has no limit.
+- `kind` is optional: `feature` (the default) or `change`. `/implement` sends `change`, without
+  `featureDir` and `artifacts`.
 - `feedback` is optional: the defects of a finished build to fix. The build starts with them instead
   of with the plan.
