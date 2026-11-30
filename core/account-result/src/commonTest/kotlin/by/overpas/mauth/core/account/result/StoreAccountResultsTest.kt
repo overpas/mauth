@@ -1,9 +1,6 @@
 package by.overpas.mauth.core.account.result
 
-import by.overpas.mauth.core.account.result.AccountResultStore.Intent
-import by.overpas.mauth.core.account.result.AccountResultStore.Label
 import by.overpas.mauth.core.test.collectOnBackground
-import com.arkivanov.mvikotlin.extensions.coroutines.labels
 import com.arkivanov.mvikotlin.main.store.DefaultStoreFactory
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -13,19 +10,21 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class AccountResultStoreFactoryTest {
+class StoreAccountResultsTest {
 
     private val testDispatcher = UnconfinedTestDispatcher()
-    private val sut = AccountResultStore.Factory(DefaultStoreFactory(), testDispatcher).create()
+    private val sut = StoreAccountResults(
+        AccountResultStore.Factory(DefaultStoreFactory(), testDispatcher).create(),
+    )
 
     @Test
     fun `a posted result reaches a subscriber once`() =
         runTest(testDispatcher) {
-            val expected = listOf(Label.Posted(AccountResult.Added("github-id")))
+            val expected = listOf<AccountResult>(AccountResult.Added("github-id"))
 
-            val actual = sut.labels.collectOnBackground {
+            val actual = sut.results.collectOnBackground {
                 runCurrent()
-                sut.accept(Intent.Post(AccountResult.Added("github-id")))
+                sut.post(AccountResult.Added("github-id"))
                 runCurrent()
             }
 
@@ -35,10 +34,10 @@ class AccountResultStoreFactoryTest {
     @Test
     fun `a result posted before a subscriber is not replayed`() =
         runTest(testDispatcher) {
-            val expected = emptyList<Label>()
-            sut.accept(Intent.Post(AccountResult.Imported(22)))
+            val expected = emptyList<AccountResult>()
+            sut.post(AccountResult.Imported(22))
 
-            val actual = sut.labels.collectOnBackground {
+            val actual = sut.results.collectOnBackground {
                 runCurrent()
             }
 

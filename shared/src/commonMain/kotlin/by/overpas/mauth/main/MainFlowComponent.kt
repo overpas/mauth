@@ -60,12 +60,12 @@ interface MainFlowComponent {
 @ContributesBinding(MainFlowScope::class, binding<MainFlowComponent>())
 internal class DefaultMainFlowComponent(
     context: ComponentContext,
-    mainFlowNavigator: MainFlowNavigator,
+    navigationStore: MainFlowNavigationStore,
 ) : MainFlowComponent,
     ComponentContext by context {
 
     override val stack: Value<ChildStack<*, MainFlowComponent.Child>> =
-        mainFlowNavigator.stack
+        navigationStore.stack
 
     @Serializable
     internal sealed interface Config {

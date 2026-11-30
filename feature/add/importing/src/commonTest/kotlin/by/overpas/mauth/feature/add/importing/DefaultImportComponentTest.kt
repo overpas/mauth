@@ -1,5 +1,6 @@
 package by.overpas.mauth.feature.add.importing
 
+import by.overpas.mauth.core.account.result.AccountResult
 import by.overpas.mauth.core.camera.access.CameraAccessStep
 import by.overpas.mauth.core.otp.HashingAlgorithm
 import by.overpas.mauth.core.otp.OtpInfo
@@ -55,6 +56,7 @@ class DefaultImportComponentTest {
     private val otpDb = FakeOtpDb()
     private val cameraAccess = FakeCameraAccess()
     private val navigator = FakeImportNavigator()
+    private val accountResults = FakeAccountResults()
     private val graph = createGraphFactory<ImportGraph.Factory>()
         .create(
             dependencies = FakeImportAppDependencies(
@@ -64,7 +66,10 @@ class DefaultImportComponentTest {
                 idGenerator = FakeIdGenerator("new_id"),
                 cameraAccess = cameraAccess,
             ),
-            rootDependencies = FakeImportRootDependencies(importNavigator = navigator),
+            rootDependencies = FakeImportRootDependencies(
+                importNavigator = navigator,
+                accountResults = accountResults,
+            ),
         )
 
     private val sut: ImportScreen by lazy {
@@ -550,9 +555,9 @@ class DefaultImportComponentTest {
         }
 
     @Test
-    fun `import reports the count to the navigator`() =
+    fun `import posts the count as an account result`() =
         runTest(testDispatcher) {
-            val expected = listOf(3)
+            val expected = listOf<AccountResult>(AccountResult.Imported(3))
             sut.component.state.collectCurrentOnBackground()
             sut.component.onGoogleClick()
             sut.component.onScanTransferCodesClick()
@@ -562,7 +567,25 @@ class DefaultImportComponentTest {
 
             sut.component.onConfirmClick()
             advanceUntilIdle()
-            val actual = navigator.importedCounts
+            val actual = accountResults.posted
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `import closes the import screen`() =
+        runTest(testDispatcher) {
+            val expected = 1
+            sut.component.state.collectCurrentOnBackground()
+            sut.component.onGoogleClick()
+            sut.component.onScanTransferCodesClick()
+            advanceUntilIdle()
+            sut.scanner.onCodeRead(singleText)
+            advanceUntilIdle()
+
+            sut.component.onConfirmClick()
+            advanceUntilIdle()
+            val actual = navigator.closedCount
 
             assertEquals(expected, actual)
         }

@@ -1,5 +1,6 @@
 package by.overpas.mauth.feature.accounts
 
+import by.overpas.mauth.core.account.result.AccountResult
 import by.overpas.mauth.core.test.collectCurrentOnBackground
 import by.overpas.mauth.core.test.collectOnBackground
 import by.overpas.mauth.feature.accounts.add.AccountAddStore
@@ -47,6 +48,7 @@ internal class DefaultAccountsComponentStateTest {
 
     private val testDispatcher = StandardTestDispatcher()
     private val storeFactory = DefaultStoreFactory()
+    private val accountResults = FakeAccountResults()
     private val componentContext = DefaultComponentContext(LifecycleRegistry())
     private val githubItem = AccountItem(
         id = "github-id",
@@ -620,7 +622,9 @@ internal class DefaultAccountsComponentStateTest {
                         mainDispatcher = testDispatcher,
                         computationDispatcher = testDispatcher,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    rootDependencies = FakeAccountsRootDependencies(
+                        accountResults = accountResults,
+                    ),
                 )
             val sut = AccountsScreenFactory(graph).create(
                 DefaultComponentContext(
@@ -630,7 +634,7 @@ internal class DefaultAccountsComponentStateTest {
             val expected = AccountsNotification.AccountAdded("github-id")
             sut.component.state.collectCurrentOnBackground()
 
-            sut.component.onAccountAdded("github-id")
+            accountResults.post(AccountResult.Added("github-id"))
             runCurrent()
             val actual = sut.component.state.value.notification
 
@@ -646,7 +650,9 @@ internal class DefaultAccountsComponentStateTest {
                         mainDispatcher = testDispatcher,
                         computationDispatcher = testDispatcher,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    rootDependencies = FakeAccountsRootDependencies(
+                        accountResults = accountResults,
+                    ),
                 )
             val sut = AccountsScreenFactory(graph).create(
                 DefaultComponentContext(
@@ -656,7 +662,7 @@ internal class DefaultAccountsComponentStateTest {
             val expected = AccountsNotification.AccountsImported(count = 22)
             sut.component.state.collectCurrentOnBackground()
 
-            sut.component.onImported(22)
+            accountResults.post(AccountResult.Imported(22))
             runCurrent()
             val actual = sut.component.state.value.notification
 
@@ -672,7 +678,9 @@ internal class DefaultAccountsComponentStateTest {
                         mainDispatcher = testDispatcher,
                         computationDispatcher = testDispatcher,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    rootDependencies = FakeAccountsRootDependencies(
+                        accountResults = accountResults,
+                    ),
                 )
             val sut = AccountsScreenFactory(graph).create(
                 DefaultComponentContext(
@@ -681,7 +689,7 @@ internal class DefaultAccountsComponentStateTest {
             )
             sut.component.state.collectCurrentOnBackground()
 
-            sut.component.onImported(22)
+            accountResults.post(AccountResult.Imported(22))
             runCurrent()
             val actual = sut.component.state.value.markedAccountId
 
@@ -697,7 +705,9 @@ internal class DefaultAccountsComponentStateTest {
                         mainDispatcher = testDispatcher,
                         computationDispatcher = testDispatcher,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    rootDependencies = FakeAccountsRootDependencies(
+                        accountResults = accountResults,
+                    ),
                 )
             val sut = AccountsScreenFactory(graph).create(
                 DefaultComponentContext(
@@ -707,7 +717,7 @@ internal class DefaultAccountsComponentStateTest {
             val expected = "github-id"
             sut.component.state.collectCurrentOnBackground()
 
-            sut.component.onAccountAdded("github-id")
+            accountResults.post(AccountResult.Added("github-id"))
             runCurrent()
             val actual = sut.component.state.value.markedAccountId
 
@@ -723,7 +733,9 @@ internal class DefaultAccountsComponentStateTest {
                         mainDispatcher = testDispatcher,
                         computationDispatcher = testDispatcher,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    rootDependencies = FakeAccountsRootDependencies(
+                        accountResults = accountResults,
+                    ),
                 )
             val sut = AccountsScreenFactory(graph).create(
                 DefaultComponentContext(
@@ -732,7 +744,7 @@ internal class DefaultAccountsComponentStateTest {
             )
             sut.component.state.collectCurrentOnBackground()
 
-            sut.component.onAccountAdded("github-id")
+            accountResults.post(AccountResult.Added("github-id"))
             runCurrent()
             advanceTimeBy(3.seconds)
             runCurrent()

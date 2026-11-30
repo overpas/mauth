@@ -40,6 +40,7 @@ interface RootComponent {
 internal class DefaultRootComponent(
     context: ComponentContext,
     mainFlowEntryPointFactory: MainFlowEntryPoint.Factory,
+    navigationStore: RootLockNavigationStore,
     rootLockNavigator: RootLockNavigator,
     storeFactory: RootLockStoreFactory,
     @MainDispatcher mainDispatcher: CoroutineDispatcher,
@@ -57,7 +58,7 @@ internal class DefaultRootComponent(
     )
 
     override val child: Value<RootComponent.Child> =
-        rootLockNavigator.lock.map { slot -> slot.child?.instance ?: mainChild }
+        navigationStore.lock.map { slot -> slot.child?.instance ?: mainChild }
 
     init {
         if (store.state.isAccessBlocked) rootLockNavigator.show() else rootLockNavigator.hide()

@@ -37,10 +37,6 @@ interface AccountsComponent :
 
     val state: StateFlow<AccountsState>
 
-    fun onAccountAdded(accountId: String)
-
-    fun onImported(count: Int)
-
     fun interface Factory {
 
         fun create(
@@ -230,18 +226,6 @@ internal class DefaultAccountsComponent(
 
     override fun onClear() {
         listStore.accept(AccountListStore.Intent.OnSearchClear)
-    }
-
-    override fun onAccountAdded(accountId: String) {
-        notificationStore.accept(
-            AccountNotificationStore.Intent.Post(AccountsNotification.AccountAdded(accountId)),
-        )
-    }
-
-    override fun onImported(count: Int) {
-        notificationStore.accept(
-            AccountNotificationStore.Intent.Post(AccountsNotification.AccountsImported(count)),
-        )
     }
 
     @AssistedFactory

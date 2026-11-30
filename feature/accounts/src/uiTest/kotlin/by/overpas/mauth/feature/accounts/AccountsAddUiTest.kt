@@ -1,6 +1,7 @@
 package by.overpas.mauth.feature.accounts
 
 import androidx.compose.ui.test.ExperimentalTestApi
+import by.overpas.mauth.core.account.result.AccountResult
 import by.overpas.mauth.core.otp.HashingAlgorithm
 import by.overpas.mauth.core.otp.OtpInfo
 import by.overpas.mauth.core.otp.Secret
@@ -653,17 +654,18 @@ class AccountsAddUiTest : ComposeUiTestBase() {
     @Test
     fun addedAccountShowsTheMessage() =
         runUltronUiTest {
+            val rootDependencies = FakeAccountsRootDependencies()
             val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    rootDependencies = rootDependencies,
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
                 setContent(screen)
 
-                screen.component.onAccountAdded("github-id")
+                rootDependencies.accountResults.post(AccountResult.Added("github-id"))
 
                 assertToastTextEquals(getString(Res.string.accounts_toast_account_added))
             }
@@ -672,6 +674,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
     @Test
     fun addedAccountIsMarkedInTheList() =
         runUltronUiTest {
+            val rootDependencies = FakeAccountsRootDependencies()
             val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
@@ -691,14 +694,14 @@ class AccountsAddUiTest : ComposeUiTestBase() {
                             ),
                         ),
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    rootDependencies = rootDependencies,
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
                 setContent(screen)
 
-                screen.component.onAccountAdded("github-id")
+                rootDependencies.accountResults.post(AccountResult.Added("github-id"))
 
                 assertFirstAccountIsMarked()
             }

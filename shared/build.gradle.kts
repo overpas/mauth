@@ -36,6 +36,7 @@ kotlin {
             implementation(libs.compose.ui.tooling.preview)
         }
         commonMain.dependencies {
+            implementation(projects.core.accountResult)
             implementation(projects.core.arch)
             implementation(projects.core.camera)
             implementation(projects.core.db)

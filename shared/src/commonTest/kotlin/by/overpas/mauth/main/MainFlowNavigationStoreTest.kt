@@ -12,7 +12,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 
-internal class MainFlowStackNavigatorTest {
+internal class MainFlowNavigationStoreTest {
 
     private val graphContext = DefaultComponentContext(LifecycleRegistry())
     private val graph = createGraphFactory<TestMainFlowNavigationGraph.Factory>()
@@ -23,7 +23,7 @@ internal class MainFlowStackNavigatorTest {
 
     private val stackNavigation = StackNavigation<Config>()
     private val backDispatcher = BackDispatcher()
-    private val sut = MainFlowStackNavigator(
+    private val sut = MainFlowNavigationStore(
         componentContext = DefaultComponentContext(
             lifecycle = LifecycleRegistry(),
             backHandler = backDispatcher,

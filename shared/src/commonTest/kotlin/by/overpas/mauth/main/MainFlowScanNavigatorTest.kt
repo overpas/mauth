@@ -1,6 +1,5 @@
 package by.overpas.mauth.main
 
-import by.overpas.mauth.FakeAccountsComponent
 import by.overpas.mauth.feature.accounts.AccountsNavigator
 import by.overpas.mauth.feature.add.scan.ScanNavigator
 import by.overpas.mauth.main.DefaultMainFlowComponent.Config
@@ -16,19 +15,14 @@ import kotlin.test.assertIs
 internal class MainFlowScanNavigatorTest {
 
     private val context = DefaultComponentContext(LifecycleRegistry())
-    private val accountsComponent = FakeAccountsComponent()
     private val testMainFlowScanNavigatorGraph =
         createGraphFactory<TestMainFlowScanNavigatorGraph.Factory>().create(
             componentContext = context,
-            mainFlowDependencies = FakeMainFlowDependencies(
-                mainFlowChildFactory = FakeDefaultMainFlowChildFactory(
-                    accountsComponent = accountsComponent,
-                ),
-            ),
+            mainFlowDependencies = FakeMainFlowDependencies(),
         )
 
     @Inject
-    private lateinit var mainFlowNavigator: MainFlowNavigator
+    private lateinit var navigationStore: MainFlowNavigationStore
 
     @Inject
     private lateinit var accountsNavigator: AccountsNavigator
@@ -42,35 +36,12 @@ internal class MainFlowScanNavigatorTest {
     }
 
     @Test
-    fun `onAccountAdded returns to Accounts in MainFlowNavigator`() {
-        accountsNavigator.navigateToScan()
-
-        sut.onAccountAdded("github-id")
-        val actual = mainFlowNavigator.stack.value
-            .active
-            .instance
-
-        assertIs<MainFlowComponent.Child.Accounts>(actual)
-    }
-
-    @Test
-    fun `onAccountAdded gives the account id to Accounts`() {
-        val expected = listOf("github-id")
-        accountsNavigator.navigateToScan()
-
-        sut.onAccountAdded("github-id")
-        val actual = accountsComponent.addedAccountIds
-
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `navigateToAddManually replaces Scan with AddManual in MainFlowNavigator`() {
         val expected = listOf(Config.Accounts, Config.AddManual)
         accountsNavigator.navigateToScan()
 
         sut.navigateToAddManually()
-        val actual = mainFlowNavigator.stack.value
+        val actual = navigationStore.stack.value
             .items
             .map { child -> child.configuration }
 
@@ -82,7 +53,7 @@ internal class MainFlowScanNavigatorTest {
         accountsNavigator.navigateToScan()
 
         sut.close()
-        val actual = mainFlowNavigator.stack.value
+        val actual = navigationStore.stack.value
             .active
             .instance
 
@@ -94,7 +65,7 @@ internal class MainFlowScanNavigatorTest {
         accountsNavigator.navigateToScan()
 
         sut.close()
-        val actual = mainFlowNavigator.stack.value
+        val actual = navigationStore.stack.value
             .items
             .size
 

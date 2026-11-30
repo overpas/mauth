@@ -1,5 +1,7 @@
 package by.overpas.mauth.feature.add.scan
 
+import by.overpas.mauth.core.account.result.AccountResult
+import by.overpas.mauth.core.account.result.AccountResults
 import by.overpas.mauth.core.arch.componentSharing
 import by.overpas.mauth.core.arch.instanceScope
 import by.overpas.mauth.feature.add.scan.scan.ScanStore
@@ -46,6 +48,7 @@ internal class DefaultScanComponent(
     @Assisted componentContext: ComponentContext,
     storeFactory: ScanStoreFactory,
     private val navigator: ScanNavigator,
+    private val accountResults: AccountResults,
 ) : ScanComponent,
     ComponentContext by componentContext {
 
@@ -77,7 +80,8 @@ internal class DefaultScanComponent(
     private fun handleLabel(label: ScanStore.Label) {
         when (label) {
             is ScanStore.Label.AccountAdded -> {
-                navigator.onAccountAdded(label.accountId)
+                accountResults.post(AccountResult.Added(label.accountId))
+                navigator.close()
             }
 
             ScanStore.Label.NavigateToAddManually -> {

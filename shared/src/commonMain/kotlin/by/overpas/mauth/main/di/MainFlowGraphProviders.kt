@@ -9,8 +9,7 @@ import by.overpas.mauth.feature.lock.di.LockRootDependencies
 import by.overpas.mauth.feature.sync.di.GoogleDriveSyncRootDependencies
 import by.overpas.mauth.main.DefaultMainFlowComponent
 import by.overpas.mauth.main.MainFlowChildFactory
-import by.overpas.mauth.main.MainFlowNavigator
-import by.overpas.mauth.main.MainFlowStackNavigator
+import by.overpas.mauth.main.MainFlowNavigationStore
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.router.stack.StackNavigation
 import dev.zacsweers.metro.Provides
@@ -27,12 +26,12 @@ internal interface MainFlowGraphProviders :
 
     @Provides
     @SingleIn(MainFlowScope::class)
-    fun mainFlowNavigator(
+    fun mainFlowNavigationStore(
         componentContext: ComponentContext,
         childFactory: MainFlowChildFactory<DefaultMainFlowComponent.Config>,
         stackNavigation: StackNavigation<DefaultMainFlowComponent.Config>,
-    ): MainFlowNavigator =
-        MainFlowStackNavigator(
+    ): MainFlowNavigationStore =
+        MainFlowNavigationStore(
             componentContext = componentContext,
             mainFlowGraphProviders = this,
             childFactory = childFactory,

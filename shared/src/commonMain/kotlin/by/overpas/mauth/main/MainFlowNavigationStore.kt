@@ -8,28 +8,23 @@ import com.arkivanov.decompose.router.stack.StackNavigation
 import com.arkivanov.decompose.router.stack.childStack
 import com.arkivanov.decompose.value.Value
 
-internal interface MainFlowNavigator {
-
-    val stack: Value<ChildStack<*, MainFlowComponent.Child>>
-}
-
-internal class MainFlowStackNavigator(
+internal class MainFlowNavigationStore(
     componentContext: ComponentContext,
     mainFlowGraphProviders: MainFlowGraphProviders,
-    private val childFactory: MainFlowChildFactory<Config>,
+    childFactory: MainFlowChildFactory<Config>,
     stackNavigation: StackNavigation<Config>,
-) : MainFlowNavigator {
+) {
 
-    override val stack: Value<ChildStack<*, MainFlowComponent.Child>> =
+    val stack: Value<ChildStack<*, MainFlowComponent.Child>> =
         componentContext.childStack(
             source = stackNavigation,
             serializer = Config.serializer(),
             initialStack = { listOf(Config.Accounts) },
             handleBackButton = true,
-            childFactory = { config, componentContext ->
+            childFactory = { config, childContext ->
                 childFactory.create(
                     config = config,
-                    componentContext = componentContext,
+                    componentContext = childContext,
                     mainFlowGraphProviders = mainFlowGraphProviders,
                 )
             },

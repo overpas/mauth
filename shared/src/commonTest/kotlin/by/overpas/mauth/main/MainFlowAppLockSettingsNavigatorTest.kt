@@ -20,7 +20,7 @@ internal class MainFlowAppLockSettingsNavigatorTest {
         )
 
     @Inject
-    private lateinit var mainFlowNavigator: MainFlowNavigator
+    private lateinit var navigationStore: MainFlowNavigationStore
 
     @Inject
     private lateinit var accountsNavigator: AccountsNavigator
@@ -38,7 +38,7 @@ internal class MainFlowAppLockSettingsNavigatorTest {
         accountsNavigator.navigateToAppLock()
 
         sut.close()
-        val actual = mainFlowNavigator.stack.value
+        val actual = navigationStore.stack.value
             .active
             .instance
 

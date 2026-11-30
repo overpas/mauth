@@ -19,7 +19,7 @@ internal class MainFlowAccountsNavigatorTest {
         )
 
     @Inject
-    private lateinit var mainFlowNavigator: MainFlowNavigator
+    private lateinit var navigationStore: MainFlowNavigationStore
 
     @Inject
     private lateinit var sut: AccountsNavigator
@@ -32,7 +32,7 @@ internal class MainFlowAccountsNavigatorTest {
     @Test
     fun `navigateToAddManually brings AddManual to front in MainFlowNavigator`() {
         sut.navigateToAddManually()
-        val actual = mainFlowNavigator.stack.value
+        val actual = navigationStore.stack.value
             .active
             .instance
 
@@ -42,7 +42,7 @@ internal class MainFlowAccountsNavigatorTest {
     @Test
     fun `navigateToScan brings Scan to front in MainFlowNavigator`() {
         sut.navigateToScan()
-        val actual = mainFlowNavigator.stack.value
+        val actual = navigationStore.stack.value
             .active
             .instance
 
@@ -52,7 +52,7 @@ internal class MainFlowAccountsNavigatorTest {
     @Test
     fun `navigateToImport brings Import to front in MainFlowNavigator`() {
         sut.navigateToImport()
-        val actual = mainFlowNavigator.stack.value
+        val actual = navigationStore.stack.value
             .active
             .instance
 
@@ -62,7 +62,7 @@ internal class MainFlowAccountsNavigatorTest {
     @Test
     fun `navigateToExport brings Export to front in MainFlowNavigator`() {
         sut.navigateToExport()
-        val actual = mainFlowNavigator.stack.value
+        val actual = navigationStore.stack.value
             .active
             .instance
 
@@ -72,7 +72,7 @@ internal class MainFlowAccountsNavigatorTest {
     @Test
     fun `navigateToGoogleDriveSync brings GoogleDriveSync to front in MainFlowNavigator`() {
         sut.navigateToGoogleDriveSync()
-        val actual = mainFlowNavigator.stack.value
+        val actual = navigationStore.stack.value
             .active
             .instance
 
@@ -82,7 +82,7 @@ internal class MainFlowAccountsNavigatorTest {
     @Test
     fun `navigateToAppLock brings AppLock to front in MainFlowNavigator`() {
         sut.navigateToAppLock()
-        val actual = mainFlowNavigator.stack.value
+        val actual = navigationStore.stack.value
             .active
             .instance
 

@@ -1,4 +1,5 @@
 plugins {
+    id("kmp-di")
     id("kmp-lib")
 }
 

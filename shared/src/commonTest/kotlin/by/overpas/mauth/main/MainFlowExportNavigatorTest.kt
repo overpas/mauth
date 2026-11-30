@@ -20,7 +20,7 @@ internal class MainFlowExportNavigatorTest {
         )
 
     @Inject
-    private lateinit var mainFlowNavigator: MainFlowNavigator
+    private lateinit var navigationStore: MainFlowNavigationStore
 
     @Inject
     private lateinit var accountsNavigator: AccountsNavigator
@@ -38,7 +38,7 @@ internal class MainFlowExportNavigatorTest {
         accountsNavigator.navigateToExport()
 
         sut.close()
-        val actual = mainFlowNavigator.stack.value
+        val actual = navigationStore.stack.value
             .active
             .instance
 

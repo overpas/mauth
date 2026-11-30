@@ -21,7 +21,7 @@ internal class MainFlowAddManualNavigatorTest {
         )
 
     @Inject
-    private lateinit var mainFlowNavigator: MainFlowNavigator
+    private lateinit var navigationStore: MainFlowNavigationStore
 
     @Inject
     private lateinit var accountsNavigator: AccountsNavigator
@@ -39,7 +39,7 @@ internal class MainFlowAddManualNavigatorTest {
         accountsNavigator.navigateToAddManually()
 
         sut.navigateBack()
-        val actual = mainFlowNavigator.stack.value
+        val actual = navigationStore.stack.value
             .active
             .instance
 
@@ -51,7 +51,7 @@ internal class MainFlowAddManualNavigatorTest {
         accountsNavigator.navigateToAddManually()
 
         sut.navigateBack()
-        val actual = mainFlowNavigator.stack.value
+        val actual = navigationStore.stack.value
             .items
             .size
 

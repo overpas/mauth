@@ -1,6 +1,5 @@
 package by.overpas.mauth.main
 
-import by.overpas.mauth.FakeAccountsComponent
 import by.overpas.mauth.feature.accounts.AccountsNavigator
 import by.overpas.mauth.feature.add.importing.ImportNavigator
 import by.overpas.mauth.main.DefaultMainFlowComponent.Config
@@ -16,19 +15,14 @@ import kotlin.test.assertIs
 internal class MainFlowImportNavigatorTest {
 
     private val context = DefaultComponentContext(LifecycleRegistry())
-    private val accountsComponent = FakeAccountsComponent()
     private val testMainFlowImportNavigatorGraph =
         createGraphFactory<TestMainFlowImportNavigatorGraph.Factory>().create(
             componentContext = context,
-            mainFlowDependencies = FakeMainFlowDependencies(
-                mainFlowChildFactory = FakeDefaultMainFlowChildFactory(
-                    accountsComponent = accountsComponent,
-                ),
-            ),
+            mainFlowDependencies = FakeMainFlowDependencies(),
         )
 
     @Inject
-    private lateinit var mainFlowNavigator: MainFlowNavigator
+    private lateinit var navigationStore: MainFlowNavigationStore
 
     @Inject
     private lateinit var accountsNavigator: AccountsNavigator
@@ -46,7 +40,7 @@ internal class MainFlowImportNavigatorTest {
         accountsNavigator.navigateToImport()
 
         sut.close()
-        val actual = mainFlowNavigator.stack.value
+        val actual = navigationStore.stack.value
             .active
             .instance
 
@@ -59,7 +53,7 @@ internal class MainFlowImportNavigatorTest {
         accountsNavigator.navigateToImport()
 
         sut.navigateToScan()
-        val actual = mainFlowNavigator.stack.value
+        val actual = navigationStore.stack.value
             .items
             .map { child -> child.configuration }
 
@@ -72,32 +66,9 @@ internal class MainFlowImportNavigatorTest {
         accountsNavigator.navigateToImport()
 
         sut.navigateToAddManually()
-        val actual = mainFlowNavigator.stack.value
+        val actual = navigationStore.stack.value
             .items
             .map { child -> child.configuration }
-
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `onImported returns to Accounts in MainFlowNavigator`() {
-        accountsNavigator.navigateToImport()
-
-        sut.onImported(22)
-        val actual = mainFlowNavigator.stack.value
-            .active
-            .instance
-
-        assertIs<MainFlowComponent.Child.Accounts>(actual)
-    }
-
-    @Test
-    fun `onImported gives the count to Accounts`() {
-        val expected = listOf(22)
-        accountsNavigator.navigateToImport()
-
-        sut.onImported(22)
-        val actual = accountsComponent.importedCounts
 
         assertEquals(expected, actual)
     }
