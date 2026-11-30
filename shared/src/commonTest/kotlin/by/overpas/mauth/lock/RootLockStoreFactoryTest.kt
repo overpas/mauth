@@ -21,10 +21,9 @@ internal class RootLockStoreFactoryTest {
         val sut = RootLockStore.Factory(
             storeFactory = DefaultStoreFactory(),
             executorFactory = RootLockExecutorFactory(
-                computationDispatcher = dispatcher,
                 mainDispatcher = dispatcher,
                 actionHandlers = mapOf(
-                    Action.ObserveAppLock::class to ObserveAppLockHandler(appLock, dispatcher),
+                    Action.ObserveAppLock::class to ObserveAppLockHandler(appLock),
                 ),
             ),
             appLock = appLock,
@@ -44,10 +43,9 @@ internal class RootLockStoreFactoryTest {
         val sut = RootLockStore.Factory(
             storeFactory = DefaultStoreFactory(),
             executorFactory = RootLockExecutorFactory(
-                computationDispatcher = dispatcher,
                 mainDispatcher = dispatcher,
                 actionHandlers = mapOf(
-                    Action.ObserveAppLock::class to ObserveAppLockHandler(appLock, dispatcher),
+                    Action.ObserveAppLock::class to ObserveAppLockHandler(appLock),
                 ),
             ),
             appLock = appLock,
@@ -67,10 +65,9 @@ internal class RootLockStoreFactoryTest {
         val sut = RootLockStore.Factory(
             storeFactory = DefaultStoreFactory(),
             executorFactory = RootLockExecutorFactory(
-                computationDispatcher = dispatcher,
                 mainDispatcher = dispatcher,
                 actionHandlers = mapOf(
-                    Action.ObserveAppLock::class to ObserveAppLockHandler(appLock, dispatcher),
+                    Action.ObserveAppLock::class to ObserveAppLockHandler(appLock),
                 ),
             ),
             appLock = appLock,
@@ -90,10 +87,9 @@ internal class RootLockStoreFactoryTest {
         val sut = RootLockStore.Factory(
             storeFactory = DefaultStoreFactory(),
             executorFactory = RootLockExecutorFactory(
-                computationDispatcher = dispatcher,
                 mainDispatcher = dispatcher,
                 actionHandlers = mapOf(
-                    Action.ObserveAppLock::class to ObserveAppLockHandler(appLock, dispatcher),
+                    Action.ObserveAppLock::class to ObserveAppLockHandler(appLock),
                 ),
             ),
             appLock = appLock,

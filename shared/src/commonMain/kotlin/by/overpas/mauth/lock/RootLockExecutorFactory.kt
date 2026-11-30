@@ -1,6 +1,5 @@
 package by.overpas.mauth.lock
 
-import by.overpas.mauth.core.arch.di.ComputationDispatcher
 import by.overpas.mauth.core.arch.di.MainDispatcher
 import by.overpas.mauth.core.arch.mvi.ActionHandler
 import by.overpas.mauth.core.arch.mvi.DispatchingHandlerExecutor
@@ -18,8 +17,6 @@ import kotlin.reflect.KClass
 @Inject
 @SingleIn(RootScope::class)
 internal class RootLockExecutorFactory(
-    @ComputationDispatcher
-    private val computationDispatcher: CoroutineDispatcher,
     @MainDispatcher
     private val mainDispatcher: CoroutineDispatcher,
     private val actionHandlers:
@@ -28,7 +25,7 @@ internal class RootLockExecutorFactory(
 
     override fun invoke(): Executor<Nothing, Action, State, Message, Nothing> =
         DispatchingHandlerExecutor(
-            executionScope = CoroutineScope(computationDispatcher),
+            executionScope = CoroutineScope(mainDispatcher),
             mainDispatcher = mainDispatcher,
             actionHandlers = actionHandlers,
         )

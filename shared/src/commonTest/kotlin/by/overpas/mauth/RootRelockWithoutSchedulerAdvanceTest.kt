@@ -5,11 +5,13 @@ import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import com.arkivanov.essenty.lifecycle.create
 import dev.zacsweers.metro.createGraphFactory
-import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlin.test.Test
 import kotlin.test.assertIs
 
-internal class RootLockWithoutDispatchTest {
+@OptIn(ExperimentalCoroutinesApi::class)
+internal class RootRelockWithoutSchedulerAdvanceTest {
 
     private val appLock = FakeAppLock()
     private val sut: RootComponent = createGraphFactory<RootGraph.Factory>()
@@ -19,13 +21,13 @@ internal class RootLockWithoutDispatchTest {
             ),
             rootDependencies = FakeRootDependencies(
                 appLock = appLock,
-                computationDispatcher = StandardTestDispatcher(),
+                mainDispatcher = UnconfinedTestDispatcher(),
             ),
         )
         .rootComponent
 
     @Test
-    fun `lock shows the lock child without advancing the computation dispatcher`() {
+    fun `lock shows the lock child without advancing a scheduler`() {
         appLock.lock()
 
         val actual = sut.child.value
