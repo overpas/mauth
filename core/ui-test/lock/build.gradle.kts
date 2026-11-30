@@ -12,6 +12,7 @@ kotlin {
         androidMain.dependencies {
             implementation(libs.androidx.test.runner)
             implementation(libs.androidx.test.uiautomator)
+            implementation(libs.compose.ui.test)
         }
     }
 }

@@ -25,6 +25,7 @@ class AppLockE2eTest {
     @Test
     fun lockAsksForTheDeviceScreenLockUntilTheUserTurnsItOff() =
         runE2eTest<MainActivity> {
+            val composeUiTest = this
             step("Click Add account button") {
                 AccountsPage.clickAddButton()
                 AccountsPage.assertAddMenuManualItemIsDisplayed()
@@ -60,7 +61,7 @@ class AppLockE2eTest {
 
             step("Turn the lock on") {
                 AppLockSettingsPage.clickSwitch()
-                SystemPrompt.enterPin(PIN)
+                SystemPrompt.enterPin(composeUiTest, PIN)
                 AppLockSettingsPage.assertSwitchIsOn()
             }
 
@@ -76,7 +77,7 @@ class AppLockE2eTest {
 
             step("Click Export accounts") {
                 AccountsPage.clickMoreMenuExportItem()
-                SystemPrompt.enterPin(PIN)
+                SystemPrompt.enterPin(composeUiTest, PIN)
                 ExportPickPage.assertIsDisplayed()
             }
 
@@ -91,13 +92,13 @@ class AppLockE2eTest {
             }
 
             step("Cancel the prompt that shows at once") {
-                SystemPrompt.cancel()
+                SystemPrompt.cancel(composeUiTest)
                 LockScreenPage.assertIsDisplayed()
             }
 
             step("Click Unlock and unlock mAuth") {
                 LockScreenPage.clickUnlockButton()
-                SystemPrompt.enterPin(PIN)
+                SystemPrompt.enterPin(composeUiTest, PIN)
                 AccountsPage.assertRootContainerIsDisplayed()
             }
 
@@ -109,7 +110,7 @@ class AppLockE2eTest {
 
             step("Turn the lock off") {
                 AppLockSettingsPage.clickSwitch()
-                SystemPrompt.enterPin(PIN)
+                SystemPrompt.enterPin(composeUiTest, PIN)
                 AppLockSettingsPage.assertSwitchIsOff()
             }
         }
