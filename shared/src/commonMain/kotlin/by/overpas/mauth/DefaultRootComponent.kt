@@ -3,7 +3,6 @@ package by.overpas.mauth
 import by.overpas.mauth.core.arch.di.MainDispatcher
 import by.overpas.mauth.core.arch.lifecycleScope
 import by.overpas.mauth.core.lock.AppLock
-import by.overpas.mauth.core.lock.AppLockState
 import by.overpas.mauth.di.RootScope
 import by.overpas.mauth.feature.lock.LockScreenComponent
 import by.overpas.mauth.main.MainFlowComponent
@@ -55,17 +54,11 @@ internal class DefaultRootComponent(
         rootLockNavigator.lock.map { slot -> slot.child?.instance ?: mainChild }
 
     init {
-        when (appLock.state.value) {
-            AppLockState.Unlocked -> rootLockNavigator.hide()
-            AppLockState.Checking, AppLockState.Locked -> rootLockNavigator.show()
-        }
+        if (appLock.state.value.isAppHidden) rootLockNavigator.show() else rootLockNavigator.hide()
         lifecycle.doOnCreate {
             lifecycleScope(mainDispatcher).launch(start = CoroutineStart.UNDISPATCHED) {
                 appLock.state.collect { state ->
-                    when (state) {
-                        AppLockState.Unlocked -> rootLockNavigator.hide()
-                        AppLockState.Checking, AppLockState.Locked -> rootLockNavigator.show()
-                    }
+                    if (state.isAppHidden) rootLockNavigator.show() else rootLockNavigator.hide()
                 }
             }
         }

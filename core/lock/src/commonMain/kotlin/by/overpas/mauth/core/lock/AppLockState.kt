@@ -1,8 +1,8 @@
 package by.overpas.mauth.core.lock
 
-enum class AppLockState {
+enum class AppLockState(val isAppHidden: Boolean) {
 
-    Checking,
-    Locked,
-    Unlocked,
+    Checking(true),
+    Locked(true),
+    Unlocked(false),
 }
