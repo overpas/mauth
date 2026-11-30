@@ -23,7 +23,7 @@ internal class ObserveAppLockHandlerTest {
     @Test
     fun `a checking app is hidden`() =
         runTest(testDispatcher) {
-            val sut = ObserveAppLockHandler(FakeAppLock(AppLockState.Checking))
+            val sut = ObserveAppLockHandler(FakeAppLock(AppLockState.Checking), testDispatcher)
             val expected = listOf(Message.AppHiddenChanged(isAppHidden = true))
 
             with(scope) { sut.runWith(Action.ObserveAppLock) }
@@ -36,7 +36,7 @@ internal class ObserveAppLockHandlerTest {
     @Test
     fun `a locked app is hidden`() =
         runTest(testDispatcher) {
-            val sut = ObserveAppLockHandler(FakeAppLock(AppLockState.Locked))
+            val sut = ObserveAppLockHandler(FakeAppLock(AppLockState.Locked), testDispatcher)
             val expected = listOf(Message.AppHiddenChanged(isAppHidden = true))
 
             with(scope) { sut.runWith(Action.ObserveAppLock) }
@@ -49,7 +49,7 @@ internal class ObserveAppLockHandlerTest {
     @Test
     fun `an unlocked app is not hidden`() =
         runTest(testDispatcher) {
-            val sut = ObserveAppLockHandler(FakeAppLock(AppLockState.Unlocked))
+            val sut = ObserveAppLockHandler(FakeAppLock(AppLockState.Unlocked), testDispatcher)
             val expected = listOf(Message.AppHiddenChanged(isAppHidden = false))
 
             with(scope) { sut.runWith(Action.ObserveAppLock) }
@@ -63,7 +63,7 @@ internal class ObserveAppLockHandlerTest {
     fun `the app lock changes are followed`() =
         runTest(testDispatcher) {
             val appLock = FakeAppLock(AppLockState.Unlocked)
-            val sut = ObserveAppLockHandler(appLock)
+            val sut = ObserveAppLockHandler(appLock, testDispatcher)
             val expected = listOf(
                 Message.AppHiddenChanged(isAppHidden = false),
                 Message.AppHiddenChanged(isAppHidden = true),
