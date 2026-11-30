@@ -55,8 +55,9 @@ internal class DefaultRootComponent(
         rootLockNavigator.lock.map { slot -> slot.child?.instance ?: mainChild }
 
     init {
-        if (appLock.state.value != AppLockState.Unlocked) {
-            rootLockNavigator.show()
+        when (appLock.state.value) {
+            AppLockState.Unlocked -> rootLockNavigator.hide()
+            AppLockState.Checking, AppLockState.Locked -> rootLockNavigator.show()
         }
         lifecycle.doOnCreate {
             lifecycleScope(mainDispatcher).launch(start = CoroutineStart.UNDISPATCHED) {

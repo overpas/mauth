@@ -8,19 +8,19 @@ import dev.zacsweers.metro.createGraphFactory
 import kotlin.test.Test
 import kotlin.test.assertIs
 
-internal class RootStartedLockedTest {
+internal class RootBuiltCheckingTest {
 
     private val sut: RootComponent = createGraphFactory<RootGraph.Factory>()
         .create(
             componentContext = DefaultComponentContext(
                 lifecycle = LifecycleRegistry(),
             ),
-            rootDependencies = FakeRootDependencies(appLock = FakeAppLock(AppLockState.Locked)),
+            rootDependencies = FakeRootDependencies(appLock = FakeAppLock(AppLockState.Checking)),
         )
         .rootComponent
 
     @Test
-    fun `root built before its lifecycle is created while locked shows the lock child`() {
+    fun `root built while the lock state is being checked shows the lock child`() {
         val actual = sut.child.value
 
         assertIs<RootComponent.Child.Lock>(actual)
