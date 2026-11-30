@@ -60,7 +60,7 @@ fun AccountsUi(
                 onDismiss = component::onMenuDismiss,
                 onExportClick = component::onExportClick,
                 onSyncClick = component::onSyncClick,
-                onAppLockClick = component::onAppLockClick,
+                onAppLockSettingsClick = component::onAppLockSettingsClick,
             ),
         )
     }

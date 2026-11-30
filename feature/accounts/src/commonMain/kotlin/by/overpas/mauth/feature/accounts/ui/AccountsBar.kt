@@ -58,7 +58,7 @@ internal fun MoreAction(
                 FlatbirdMenuItem(
                     text = stringResource(Res.string.accounts_more_app_lock_label),
                     icon = DesignRes.drawable.ic_lock,
-                    onClick = actions.onAppLockClick,
+                    onClick = actions.onAppLockSettingsClick,
                     modifier = Modifier.testTag(AccountsTags.MORE_MENU_APP_LOCK_ITEM),
                 )
             }

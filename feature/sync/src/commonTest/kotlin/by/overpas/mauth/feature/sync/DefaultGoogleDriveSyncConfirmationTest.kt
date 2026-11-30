@@ -158,11 +158,11 @@ internal class DefaultGoogleDriveSyncConfirmationTest {
                 ),
                 requests,
             )
-            val expected = listOf<GoogleAccount?>(null)
+            val expected = listOf<GoogleAccount?>(null) to listOf("sync-on")
 
             sut.onSwitchClick()
             requests.confirm("sync-on")
-            val actual = googleSignIn.hints.toList()
+            val actual = googleSignIn.hints.toList() to requests.requestKeys.toList()
 
             assertEquals(expected, actual)
         }

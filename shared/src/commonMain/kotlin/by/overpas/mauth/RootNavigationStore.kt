@@ -1,8 +1,8 @@
 package by.overpas.mauth
 
 import by.overpas.mauth.di.LockChildBuilder
+import by.overpas.mauth.di.MainChildBuilder
 import by.overpas.mauth.di.RootScope
-import by.overpas.mauth.main.di.MainFlowEntryPoint
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.childContext
 import com.arkivanov.decompose.router.slot.ChildSlot
@@ -14,10 +14,10 @@ import dev.zacsweers.metro.SingleIn
 
 @Inject
 @SingleIn(RootScope::class)
-internal class RootLockNavigationStore(
+internal class RootNavigationStore(
     componentContext: ComponentContext,
     lockChildBuilder: LockChildBuilder,
-    mainFlowEntryPointFactory: MainFlowEntryPoint.Factory,
+    mainChildBuilder: MainChildBuilder,
     slotNavigation: SlotNavigation<LockConfig>,
 ) {
 
@@ -32,11 +32,8 @@ internal class RootLockNavigationStore(
             },
         )
 
-    val main: RootComponent.Child.Main = RootComponent.Child.Main(
-        mainFlowEntryPointFactory
-            .create(componentContext.childContext(key = "main"))
-            .mainFlowComponent,
-    )
+    val main: RootComponent.Child.Main =
+        mainChildBuilder.build(componentContext.childContext(key = "main"))
 
     internal data object LockConfig
 }

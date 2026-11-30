@@ -47,7 +47,7 @@ internal class FakeAccountsComponent : AccountsComponent {
     override fun onSyncClick() =
         Unit
 
-    override fun onAppLockClick() =
+    override fun onAppLockSettingsClick() =
         Unit
 
     override fun onQueryChange(query: String) =

@@ -10,5 +10,5 @@ interface AccountsMoreComponent {
 
     fun onSyncClick()
 
-    fun onAppLockClick()
+    fun onAppLockSettingsClick()
 }

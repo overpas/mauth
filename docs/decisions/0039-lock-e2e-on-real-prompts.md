@@ -59,6 +59,6 @@ The PIN, how the tests type it, the waits for the prompt and the shell commands.
 - No E2E test covers a cold start with the lock on, because the test process ends with the app.
   Unit and Compose UI tests cover it.
 - When the system ends the test process during a lock test, the PIN and the lock stay on.
-- Known gap: `DevicePinAndAppLockRule` uses `runTest` as a blocking bridge from the rule to its
-  suspending steps, and no check enforces that it stays so.
+- Known gap: the Android rule that sets the device PIN and turns the lock off uses a test coroutine
+  runner as a blocking bridge to its suspending steps.
 - The emulator has a PIN only while a lock test runs, so the E2E scripts do not change.

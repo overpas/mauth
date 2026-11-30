@@ -96,7 +96,7 @@ internal class DefaultGoogleDriveSyncComponent(
         lifecycle.doOnCreate {
             store.labels
                 .onEach(::handleLabel)
-                .launchIn(instanceScope)
+                .launchIn(lifecycleScope(mainDispatcher))
             confirmationRequests.confirmedRequestKeys
                 .onEach(::handleConfirmed)
                 .launchIn(lifecycleScope(mainDispatcher))

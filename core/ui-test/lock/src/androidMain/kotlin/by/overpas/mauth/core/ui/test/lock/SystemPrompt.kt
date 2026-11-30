@@ -1,8 +1,6 @@
 package by.overpas.mauth.core.ui.test.lock
 
 import android.view.KeyEvent
-import androidx.compose.ui.test.ComposeUiTest
-import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
@@ -17,21 +15,14 @@ object SystemPrompt {
 
     private val pinField = By.res(SYSTEM_UI_PACKAGE, PIN_FIELD_ID)
 
-    @OptIn(ExperimentalTestApi::class)
-    fun enterPin(
-        composeUiTest: ComposeUiTest,
-        pin: String,
-    ) {
-        composeUiTest.waitForIdle()
+    fun enterPin(pin: String) {
         val device = awaitPrompt()
         pin.forEach { digit -> device.pressKeyCode(KeyEvent.KEYCODE_0 + digit.digitToInt()) }
         device.pressEnter()
         awaitClosed(device)
     }
 
-    @OptIn(ExperimentalTestApi::class)
-    fun cancel(composeUiTest: ComposeUiTest) {
-        composeUiTest.waitForIdle()
+    fun cancel() {
         val device = awaitPrompt()
         repeat(MAX_CANCEL_PRESSES) {
             if (device.hasObject(pinField)) {

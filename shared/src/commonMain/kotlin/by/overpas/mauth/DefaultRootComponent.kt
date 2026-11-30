@@ -37,7 +37,7 @@ interface RootComponent {
 @ContributesBinding(RootScope::class, binding<RootComponent>())
 internal class DefaultRootComponent(
     context: ComponentContext,
-    navigationStore: RootLockNavigationStore,
+    navigationStore: RootNavigationStore,
     rootLockNavigator: RootLockNavigator,
     storeFactory: RootLockStoreFactory,
     @MainDispatcher mainDispatcher: CoroutineDispatcher,

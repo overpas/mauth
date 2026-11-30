@@ -1,34 +1,25 @@
 package by.overpas.mauth
 
-import by.overpas.mauth.RootLockNavigationStore.LockConfig
-import by.overpas.mauth.main.FakeMainFlowDependencies
-import by.overpas.mauth.main.di.MainFlowGraph
+import by.overpas.mauth.RootNavigationStore.LockConfig
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.decompose.router.slot.SlotNavigation
 import com.arkivanov.decompose.router.slot.activate
 import com.arkivanov.decompose.router.slot.dismiss
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import com.arkivanov.essenty.lifecycle.create
-import dev.zacsweers.metro.createGraphFactory
 import kotlin.test.Test
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 
-internal class RootLockNavigationStoreTest {
+internal class RootNavigationStoreTest {
 
     private val slotNavigation = SlotNavigation<LockConfig>()
-    private val sut = RootLockNavigationStore(
+    private val sut = RootNavigationStore(
         componentContext = DefaultComponentContext(
             lifecycle = LifecycleRegistry().apply { create() },
         ),
         lockChildBuilder = { RootComponent.Child.Lock(FakeLockScreenComponent()) },
-        mainFlowEntryPointFactory = { componentContext ->
-            createGraphFactory<MainFlowGraph.Factory>()
-                .create(
-                    componentContext = componentContext,
-                    mainFlowDependencies = FakeMainFlowDependencies(),
-                )
-        },
+        mainChildBuilder = { RootComponent.Child.Main(FakeMainFlowComponent()) },
         slotNavigation = slotNavigation,
     )
 

@@ -2,6 +2,8 @@ package by.overpas.mauth
 
 import by.overpas.mauth.core.lock.AppLock
 import by.overpas.mauth.di.LockChildBuilder
+import by.overpas.mauth.di.MainChildBuilder
+import by.overpas.mauth.di.MainFlowChildBuilder
 import by.overpas.mauth.di.RootDependencies
 import by.overpas.mauth.main.FakeMainFlowDependencies
 import by.overpas.mauth.main.di.MainFlowEntryPoint
@@ -15,7 +17,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class FakeRootDependencies(
-    override val mainFlowEntryPointFactory: MainFlowEntryPoint.Factory =
+    mainFlowEntryPointFactory: MainFlowEntryPoint.Factory =
         MainFlowEntryPoint.Factory { componentContext ->
             createGraphFactory<MainFlowGraph.Factory>()
                 .create(
@@ -27,6 +29,10 @@ internal class FakeRootDependencies(
     override val lockChildBuilder: LockChildBuilder =
         LockChildBuilder { RootComponent.Child.Lock(FakeLockScreenComponent()) },
 ) : RootDependencies {
+
+    override val mainChildBuilder: MainChildBuilder = MainFlowChildBuilder(
+        mainFlowEntryPointFactory,
+    )
 
     override val mainDispatcher: CoroutineDispatcher = UnconfinedTestDispatcher()
 

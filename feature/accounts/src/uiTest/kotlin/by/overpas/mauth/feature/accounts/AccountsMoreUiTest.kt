@@ -285,6 +285,7 @@ class AccountsMoreUiTest : ComposeUiTestBase() {
 
                 clickMoreButton()
                 clickMoreMenuSyncItem()
+                waitForIdle()
                 waitUntil { navigator.isNavigateToGoogleDriveSyncCalled }
 
                 assertTrue(navigator.isNavigateToGoogleDriveSyncCalled)
@@ -409,6 +410,7 @@ class AccountsMoreUiTest : ComposeUiTestBase() {
 
                 clickMoreButton()
                 clickMoreMenuAppLockItem()
+                waitForIdle()
                 waitUntil { navigator.isNavigateToAppLockSettingsCalled }
 
                 assertTrue(navigator.isNavigateToAppLockSettingsCalled)

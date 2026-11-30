@@ -282,6 +282,8 @@ class AppLockSettingsUiTest : ComposeUiTestBase() {
 
                 assertSwitchIsOn()
                 assertSwitchIsNotEnabled()
+                assertNoticeIsNotEmpty()
+                assertOpenSettingsButtonIsNotEmpty()
             }
         }
 

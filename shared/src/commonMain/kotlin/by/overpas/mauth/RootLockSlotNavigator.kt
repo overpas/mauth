@@ -1,6 +1,6 @@
 package by.overpas.mauth
 
-import by.overpas.mauth.RootLockNavigationStore.LockConfig
+import by.overpas.mauth.RootNavigationStore.LockConfig
 import by.overpas.mauth.di.RootScope
 import com.arkivanov.decompose.router.slot.SlotNavigation
 import com.arkivanov.decompose.router.slot.activate

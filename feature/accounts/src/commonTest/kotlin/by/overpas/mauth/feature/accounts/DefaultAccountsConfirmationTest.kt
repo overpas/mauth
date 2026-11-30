@@ -230,11 +230,11 @@ internal class DefaultAccountsConfirmationTest {
                 notificationStore = notificationStore,
                 confirmationRequests = requests,
             )
-            val expected = 1
+            val expected = 1 to listOf("export")
 
             sut.onExportClick()
             requests.confirm("export")
-            val actual = navigator.navigateToExportCount
+            val actual = navigator.navigateToExportCount to requests.requestKeys.toList()
 
             assertEquals(expected, actual)
         }

@@ -1,6 +1,6 @@
 package by.overpas.mauth.di
 
-import by.overpas.mauth.RootLockNavigationStore.LockConfig
+import by.overpas.mauth.RootNavigationStore.LockConfig
 import com.arkivanov.decompose.router.slot.SlotNavigation
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Provides

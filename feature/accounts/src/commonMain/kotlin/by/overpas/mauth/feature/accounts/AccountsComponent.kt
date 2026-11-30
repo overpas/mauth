@@ -121,7 +121,7 @@ internal class DefaultAccountsComponent(
                 .launchIn(instanceScope)
             moreStore.labels
                 .onEach(::handleMoreLabel)
-                .launchIn(instanceScope)
+                .launchIn(lifecycleScope(dispatchers.main))
             confirmationRequests.confirmedRequestKeys
                 .onEach(::handleConfirmed)
                 .launchIn(lifecycleScope(dispatchers.main))
@@ -215,7 +215,7 @@ internal class DefaultAccountsComponent(
         moreStore.accept(MoreMenuStore.Intent.OnSyncClick)
     }
 
-    override fun onAppLockClick() {
+    override fun onAppLockSettingsClick() {
         moreStore.accept(MoreMenuStore.Intent.OnAppLockSettingsClick)
     }
 
