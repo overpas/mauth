@@ -10,10 +10,10 @@ import dev.zacsweers.metro.Inject
 
 @Inject
 internal class ShowNotificationHandler :
-    ActionHandler<State, Message, Action, Nothing, Action.Post> {
+    ActionHandler<State, Message, Action, Nothing, Action.Show> {
 
     override fun SafeCoroutineExecutorScope<State, Message, Action, Nothing>.handle(
-        event: Action.Post,
+        event: Action.Show,
     ) {
         val notification = Notification(id = state.lastNotificationId + 1, content = event.content)
         dispatch(Message.NotificationPosted(notification))

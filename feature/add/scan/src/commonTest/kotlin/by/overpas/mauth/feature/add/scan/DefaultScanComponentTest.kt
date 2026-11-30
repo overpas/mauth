@@ -38,7 +38,7 @@ class DefaultScanComponentTest {
                 otpDb = otpDb,
                 cameraAccess = cameraAccess,
             ),
-            rootDependencies = FakeScanRootDependencies(
+            flowDependencies = FakeScanFlowDependencies(
                 scanNavigator = navigator,
                 accountResults = accountResults,
             ),

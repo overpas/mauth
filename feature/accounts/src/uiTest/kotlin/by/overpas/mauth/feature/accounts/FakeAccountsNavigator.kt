@@ -31,7 +31,7 @@ class FakeAccountsNavigator : AccountsNavigator {
     val isNavigateToGoogleDriveSyncCalled: Boolean
         get() = navigatedToGoogleDriveSync.value
 
-    val isNavigateToAppLockCalled: Boolean
+    val isNavigateToAppLockSettingsCalled: Boolean
         get() = navigatedToAppLock.value
 
     var navigateToExportCount = 0
@@ -58,7 +58,7 @@ class FakeAccountsNavigator : AccountsNavigator {
         navigatedToGoogleDriveSync.value = true
     }
 
-    override fun navigateToAppLock() {
+    override fun navigateToAppLockSettings() {
         navigatedToAppLock.value = true
     }
 }

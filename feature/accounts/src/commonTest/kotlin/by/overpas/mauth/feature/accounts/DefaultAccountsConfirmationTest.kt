@@ -65,7 +65,7 @@ internal class DefaultAccountsConfirmationTest {
                         mainDispatcher = testDispatcher,
                         computationDispatcher = testDispatcher,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(navigator),
+                    flowDependencies = FakeAccountsFlowDependencies(navigator),
                 )
             val sut = graph.componentFactory.create(
                 componentContext = componentContext,
@@ -92,7 +92,7 @@ internal class DefaultAccountsConfirmationTest {
                         mainDispatcher = testDispatcher,
                         computationDispatcher = testDispatcher,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(navigator),
+                    flowDependencies = FakeAccountsFlowDependencies(navigator),
                 )
             val sut = graph.componentFactory.create(
                 componentContext = componentContext,
@@ -118,7 +118,7 @@ internal class DefaultAccountsConfirmationTest {
                         mainDispatcher = testDispatcher,
                         computationDispatcher = testDispatcher,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val sut = graph.componentFactory.create(
                 componentContext = componentContext,
@@ -147,7 +147,7 @@ internal class DefaultAccountsConfirmationTest {
                         mainDispatcher = testDispatcher,
                         computationDispatcher = testDispatcher,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val sut = graph.componentFactory.create(
                 componentContext = componentContext,
@@ -178,7 +178,7 @@ internal class DefaultAccountsConfirmationTest {
                         mainDispatcher = testDispatcher,
                         computationDispatcher = testDispatcher,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(navigator),
+                    flowDependencies = FakeAccountsFlowDependencies(navigator),
                 )
             val sut = graph.componentFactory.create(
                 componentContext = componentContext,
@@ -208,7 +208,7 @@ internal class DefaultAccountsConfirmationTest {
                         mainDispatcher = testDispatcher,
                         computationDispatcher = testDispatcher,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(navigator),
+                    flowDependencies = FakeAccountsFlowDependencies(navigator),
                 )
             val notificationStore = graph.notificationStoreFactory.create(autoInit = true)
             val instanceKeeper = InstanceKeeperDispatcher()

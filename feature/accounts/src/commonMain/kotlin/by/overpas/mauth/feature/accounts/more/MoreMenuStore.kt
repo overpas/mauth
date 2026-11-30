@@ -26,7 +26,7 @@ internal object MoreMenuStore {
 
         data object OnSyncClick : Intent
 
-        data object OnAppLockClick : Intent
+        data object OnAppLockSettingsClick : Intent
     }
 
     internal sealed interface Message {
@@ -42,7 +42,7 @@ internal object MoreMenuStore {
 
         data object NavigateToGoogleDriveSync : Label
 
-        data object NavigateToAppLock : Label
+        data object NavigateToAppLockSettings : Label
     }
 
     internal data class State(

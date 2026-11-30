@@ -18,7 +18,7 @@ internal class ImportChildBuilder(private val dependencies: ImportAppDependencie
         val graph = createGraphFactory<ImportGraph.Factory>()
             .create(
                 dependencies = dependencies,
-                rootDependencies = mainFlowGraphProviders,
+                flowDependencies = mainFlowGraphProviders,
             )
         val sessionStore = componentContext.instanceKeeper.getStore {
             graph.sessionStoreFactory.create()

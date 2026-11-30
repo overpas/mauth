@@ -1,7 +1,7 @@
 package by.overpas.mauth.feature.lock.settings
 
 import by.overpas.mauth.core.lock.prompt.DeviceAuthResult
-import by.overpas.mauth.feature.lock.di.LockScope
+import by.overpas.mauth.feature.lock.di.AppLockSettingsScope
 import com.arkivanov.mvikotlin.core.store.Store
 import com.arkivanov.mvikotlin.core.store.StoreFactory
 import dev.zacsweers.metro.ContributesBinding
@@ -63,7 +63,7 @@ internal object AppLockSettingsStore {
     )
 
     @Inject
-    @ContributesBinding(LockScope::class)
+    @ContributesBinding(AppLockSettingsScope::class)
     internal class Factory(
         private val storeFactory: StoreFactory,
         private val executorFactory: AppLockSettingsExecutorFactory,

@@ -5,7 +5,7 @@ import dev.zacsweers.metro.DependencyGraph
 import dev.zacsweers.metro.Includes
 
 @DependencyGraph(
-    scope = LockScope::class,
+    scope = AppLockSettingsScope::class,
     bindingContainers = [AppLockSettingsBindings::class],
 )
 interface AppLockSettingsGraph {
@@ -17,7 +17,7 @@ interface AppLockSettingsGraph {
 
         fun create(
             @Includes dependencies: LockAppDependencies,
-            @Includes rootDependencies: LockRootDependencies,
+            @Includes flowDependencies: LockFlowDependencies,
         ): AppLockSettingsGraph
     }
 }

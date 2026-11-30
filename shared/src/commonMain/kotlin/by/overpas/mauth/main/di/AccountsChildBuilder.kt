@@ -18,7 +18,7 @@ internal class AccountsChildBuilder(private val dependencies: AccountsAppDepende
         val graph = createGraphFactory<AccountsGraph.Factory>()
             .create(
                 dependencies = dependencies,
-                rootDependencies = mainFlowGraphProviders,
+                flowDependencies = mainFlowGraphProviders,
             )
         val cameraAccessStore = componentContext.instanceKeeper.getStore {
             graph.cameraAccessStoreFactory.create(autoInit = true)

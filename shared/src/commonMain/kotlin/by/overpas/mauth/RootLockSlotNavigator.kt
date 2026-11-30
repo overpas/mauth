@@ -28,3 +28,7 @@ internal class RootLockSlotNavigator(private val slotNavigation: SlotNavigation<
         slotNavigation.dismiss()
     }
 }
+
+internal fun RootLockNavigator.showWhen(isShown: Boolean) {
+    if (isShown) show() else hide()
+}

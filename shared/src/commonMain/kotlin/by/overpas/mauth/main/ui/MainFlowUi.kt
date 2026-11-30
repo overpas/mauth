@@ -26,13 +26,13 @@ import by.overpas.mauth.main.MainFlowComponent
 import com.arkivanov.decompose.extensions.compose.stack.Children
 
 @Composable
-fun MainFlowUi(
+internal fun MainFlowUi(
     component: MainFlowComponent,
     rememberPrompt: RememberDeviceAuthPrompt,
-    modifier: Modifier = Modifier,
     rememberImagePicker: @Composable (
         onResult: (PickedImage?) -> Unit,
     ) -> () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Children(
         stack = component.stack,

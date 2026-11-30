@@ -80,8 +80,8 @@ internal class MainFlowAccountsNavigatorTest {
     }
 
     @Test
-    fun `navigateToAppLock brings AppLock to front in the main flow stack`() {
-        sut.navigateToAppLock()
+    fun `navigateToAppLockSettings brings AppLock to front in the main flow stack`() {
+        sut.navigateToAppLockSettings()
         val actual = navigationStore.stack.value
             .active
             .instance

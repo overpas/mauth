@@ -1,4 +1,4 @@
-package by.overpas.mauth.e2e
+package by.overpas.mauth.core.ui.test.lock
 
 import android.view.KeyEvent
 import androidx.compose.ui.test.ComposeUiTest

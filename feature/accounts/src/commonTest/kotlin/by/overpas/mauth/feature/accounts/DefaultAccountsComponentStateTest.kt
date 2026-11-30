@@ -94,7 +94,7 @@ internal class DefaultAccountsComponentStateTest {
                         mainDispatcher = testDispatcher,
                         computationDispatcher = testDispatcher,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val sut = AccountsScreenFactory(graph).create(componentContext)
             val expected = AccountsState(
@@ -127,7 +127,7 @@ internal class DefaultAccountsComponentStateTest {
                         mainDispatcher = testDispatcher,
                         computationDispatcher = testDispatcher,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val sut = AccountsScreenFactory(graph).create(componentContext)
             val expected = AccountsState(
@@ -160,7 +160,7 @@ internal class DefaultAccountsComponentStateTest {
                         mainDispatcher = testDispatcher,
                         computationDispatcher = testDispatcher,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val sut = AccountsScreenFactory(graph).create(componentContext)
             val expected = AccountsState(
@@ -198,7 +198,7 @@ internal class DefaultAccountsComponentStateTest {
                         mainDispatcher = testDispatcher,
                         computationDispatcher = testDispatcher,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val sut = AccountsScreenFactory(graph).create(componentContext)
             val expected = AccountsState(
@@ -226,7 +226,7 @@ internal class DefaultAccountsComponentStateTest {
                         mainDispatcher = testDispatcher,
                         computationDispatcher = testDispatcher,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val sut = AccountsScreenFactory(graph).create(componentContext)
             val expected = AccountsState(items = emptyList(), isLoaded = true)
@@ -250,7 +250,7 @@ internal class DefaultAccountsComponentStateTest {
                         mainDispatcher = testDispatcher,
                         computationDispatcher = testDispatcher,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val sut = AccountsScreenFactory(graph).create(
                 DefaultComponentContext(
@@ -292,7 +292,7 @@ internal class DefaultAccountsComponentStateTest {
                         mainDispatcher = testDispatcher,
                         computationDispatcher = testDispatcher,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val sut = AccountsScreenFactory(graph).create(componentContext)
             val expected = AccountsState(
@@ -327,7 +327,7 @@ internal class DefaultAccountsComponentStateTest {
                         mainDispatcher = testDispatcher,
                         computationDispatcher = testDispatcher,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val sut = AccountsScreenFactory(graph).create(componentContext)
             val expected = AccountsState(
@@ -362,7 +362,7 @@ internal class DefaultAccountsComponentStateTest {
                         mainDispatcher = testDispatcher,
                         computationDispatcher = testDispatcher,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val sut = AccountsScreenFactory(graph).create(componentContext)
             val expected = AccountsState(
@@ -401,7 +401,7 @@ internal class DefaultAccountsComponentStateTest {
                         mainDispatcher = testDispatcher,
                         computationDispatcher = testDispatcher,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val sut = AccountsScreenFactory(graph).create(componentContext)
             val expected = AccountsState(
@@ -437,7 +437,7 @@ internal class DefaultAccountsComponentStateTest {
                         mainDispatcher = testDispatcher,
                         computationDispatcher = testDispatcher,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val sut = AccountsScreenFactory(graph).create(componentContext)
             val expected = vpnItem
@@ -468,7 +468,7 @@ internal class DefaultAccountsComponentStateTest {
                         mainDispatcher = testDispatcher,
                         computationDispatcher = testDispatcher,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val sut = AccountsScreenFactory(graph).create(componentContext)
             val expected = AccountsState(
@@ -493,7 +493,7 @@ internal class DefaultAccountsComponentStateTest {
                         mainDispatcher = testDispatcher,
                         computationDispatcher = testDispatcher,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val sut = AccountsScreenFactory(graph).create(
                 DefaultComponentContext(
@@ -525,7 +525,7 @@ internal class DefaultAccountsComponentStateTest {
                         mainDispatcher = testDispatcher,
                         computationDispatcher = testDispatcher,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val sut = AccountsScreenFactory(graph).create(
                 DefaultComponentContext(
@@ -569,7 +569,7 @@ internal class DefaultAccountsComponentStateTest {
                         mainDispatcher = testDispatcher,
                         computationDispatcher = testDispatcher,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val sut = AccountsScreenFactory(graph).create(componentContext)
             val expected = "git"
@@ -592,7 +592,7 @@ internal class DefaultAccountsComponentStateTest {
                         mainDispatcher = testDispatcher,
                         computationDispatcher = testDispatcher,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val sut = AccountsScreenFactory(graph).create(
                 DefaultComponentContext(
@@ -622,7 +622,7 @@ internal class DefaultAccountsComponentStateTest {
                         mainDispatcher = testDispatcher,
                         computationDispatcher = testDispatcher,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(
+                    flowDependencies = FakeAccountsFlowDependencies(
                         accountResults = accountResults,
                     ),
                 )
@@ -650,7 +650,7 @@ internal class DefaultAccountsComponentStateTest {
                         mainDispatcher = testDispatcher,
                         computationDispatcher = testDispatcher,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(
+                    flowDependencies = FakeAccountsFlowDependencies(
                         accountResults = accountResults,
                     ),
                 )
@@ -678,7 +678,7 @@ internal class DefaultAccountsComponentStateTest {
                         mainDispatcher = testDispatcher,
                         computationDispatcher = testDispatcher,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(
+                    flowDependencies = FakeAccountsFlowDependencies(
                         accountResults = accountResults,
                     ),
                 )
@@ -705,7 +705,7 @@ internal class DefaultAccountsComponentStateTest {
                         mainDispatcher = testDispatcher,
                         computationDispatcher = testDispatcher,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(
+                    flowDependencies = FakeAccountsFlowDependencies(
                         accountResults = accountResults,
                     ),
                 )
@@ -733,7 +733,7 @@ internal class DefaultAccountsComponentStateTest {
                         mainDispatcher = testDispatcher,
                         computationDispatcher = testDispatcher,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(
+                    flowDependencies = FakeAccountsFlowDependencies(
                         accountResults = accountResults,
                     ),
                 )

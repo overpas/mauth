@@ -27,7 +27,7 @@ interface GoogleDriveSyncGraph {
 
         fun create(
             @Includes dependencies: GoogleDriveSyncAppDependencies,
-            @Includes rootDependencies: GoogleDriveSyncRootDependencies,
+            @Includes flowDependencies: GoogleDriveSyncFlowDependencies,
         ): GoogleDriveSyncGraph
     }
 }

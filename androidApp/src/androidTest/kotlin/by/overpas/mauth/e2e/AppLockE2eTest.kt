@@ -2,6 +2,7 @@ package by.overpas.mauth.e2e
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import by.overpas.mauth.MainActivity
+import by.overpas.mauth.core.ui.test.lock.SystemPrompt
 import by.overpas.mauth.core.ui.test.runE2eTest
 import by.overpas.mauth.core.ui.test.step
 import by.overpas.mauth.feature.accounts.ui.AccountsPage

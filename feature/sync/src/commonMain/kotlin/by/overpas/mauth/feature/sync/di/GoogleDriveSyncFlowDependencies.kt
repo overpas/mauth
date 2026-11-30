@@ -2,7 +2,7 @@ package by.overpas.mauth.feature.sync.di
 
 import by.overpas.mauth.feature.sync.GoogleDriveSyncNavigator
 
-interface GoogleDriveSyncRootDependencies {
+interface GoogleDriveSyncFlowDependencies {
 
     val googleDriveSyncNavigator: GoogleDriveSyncNavigator
 }

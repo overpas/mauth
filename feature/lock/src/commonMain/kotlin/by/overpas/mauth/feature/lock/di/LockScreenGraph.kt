@@ -5,7 +5,7 @@ import dev.zacsweers.metro.DependencyGraph
 import dev.zacsweers.metro.Includes
 
 @DependencyGraph(
-    scope = LockScope::class,
+    scope = LockScreenScope::class,
     bindingContainers = [LockScreenBindings::class],
 )
 interface LockScreenGraph {

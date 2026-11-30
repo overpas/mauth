@@ -33,7 +33,7 @@ internal class MainFlowAccountsNavigator(private val stackNavigation: StackNavig
         stackNavigation.bringToFront(Config.GoogleDriveSync)
     }
 
-    override fun navigateToAppLock() {
+    override fun navigateToAppLockSettings() {
         stackNavigation.bringToFront(Config.AppLockSettings)
     }
 }

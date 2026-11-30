@@ -69,7 +69,7 @@ class AccountsMoreUiTest : ComposeUiTestBase() {
                         otpDb = FakeOtpDb(listOf(totpEntry)),
                         otpGenerator = otpGenerator,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
@@ -89,7 +89,7 @@ class AccountsMoreUiTest : ComposeUiTestBase() {
                         otpDb = FakeOtpDb(listOf(totpEntry)),
                         otpGenerator = otpGenerator,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
@@ -110,7 +110,7 @@ class AccountsMoreUiTest : ComposeUiTestBase() {
                     dependencies = FakeAccountsAppDependencies(
                         otpGenerator = otpGenerator,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
@@ -130,7 +130,7 @@ class AccountsMoreUiTest : ComposeUiTestBase() {
                     dependencies = FakeAccountsAppDependencies(
                         otpGenerator = otpGenerator,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
@@ -156,7 +156,7 @@ class AccountsMoreUiTest : ComposeUiTestBase() {
                         otpDb = FakeOtpDb(manyEntries),
                         otpGenerator = otpGenerator,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
@@ -178,7 +178,7 @@ class AccountsMoreUiTest : ComposeUiTestBase() {
                         otpDb = FakeOtpDb(listOf(totpEntry)),
                         otpGenerator = otpGenerator,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
@@ -203,7 +203,7 @@ class AccountsMoreUiTest : ComposeUiTestBase() {
                         otpDb = FakeOtpDb(listOf(totpEntry)),
                         otpGenerator = otpGenerator,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(navigator = navigator),
+                    flowDependencies = FakeAccountsFlowDependencies(navigator = navigator),
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
@@ -228,7 +228,7 @@ class AccountsMoreUiTest : ComposeUiTestBase() {
                         otpDb = FakeOtpDb(listOf(totpEntry)),
                         otpGenerator = otpGenerator,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
@@ -251,7 +251,7 @@ class AccountsMoreUiTest : ComposeUiTestBase() {
                         otpDb = FakeOtpDb(listOf(totpEntry)),
                         otpGenerator = otpGenerator,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
@@ -275,7 +275,7 @@ class AccountsMoreUiTest : ComposeUiTestBase() {
                     dependencies = FakeAccountsAppDependencies(
                         otpGenerator = otpGenerator,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(navigator = navigator),
+                    flowDependencies = FakeAccountsFlowDependencies(navigator = navigator),
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
@@ -299,7 +299,7 @@ class AccountsMoreUiTest : ComposeUiTestBase() {
                     dependencies = FakeAccountsAppDependencies(
                         otpGenerator = otpGenerator,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
@@ -324,7 +324,7 @@ class AccountsMoreUiTest : ComposeUiTestBase() {
                     ) {
                         override val screenLock = FakeScreenLock(isSupported = true)
                     },
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
@@ -351,7 +351,7 @@ class AccountsMoreUiTest : ComposeUiTestBase() {
                     ) {
                         override val screenLock = FakeScreenLock(isSupported = true)
                     },
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
@@ -375,7 +375,7 @@ class AccountsMoreUiTest : ComposeUiTestBase() {
                         otpDb = FakeOtpDb(listOf(totpEntry)),
                         otpGenerator = otpGenerator,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
@@ -400,7 +400,7 @@ class AccountsMoreUiTest : ComposeUiTestBase() {
                     ) {
                         override val screenLock = FakeScreenLock(isSupported = true)
                     },
-                    rootDependencies = FakeAccountsRootDependencies(navigator = navigator),
+                    flowDependencies = FakeAccountsFlowDependencies(navigator = navigator),
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
@@ -409,9 +409,9 @@ class AccountsMoreUiTest : ComposeUiTestBase() {
 
                 clickMoreButton()
                 clickMoreMenuAppLockItem()
-                waitUntil { navigator.isNavigateToAppLockCalled }
+                waitUntil { navigator.isNavigateToAppLockSettingsCalled }
 
-                assertTrue(navigator.isNavigateToAppLockCalled)
+                assertTrue(navigator.isNavigateToAppLockSettingsCalled)
             }
         }
 }

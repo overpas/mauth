@@ -53,7 +53,7 @@ interface AccountsGraph {
 
         fun create(
             @Includes dependencies: AccountsAppDependencies,
-            @Includes rootDependencies: AccountsRootDependencies,
+            @Includes flowDependencies: AccountsFlowDependencies,
         ): AccountsGraph
     }
 }

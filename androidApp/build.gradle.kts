@@ -38,6 +38,7 @@ dependencies {
     androidTestImplementation(projects.core.uiTest)
     androidTestImplementation(projects.core.uiTest.camera)
     androidTestImplementation(projects.core.uiTest.gallery)
+    androidTestImplementation(projects.core.uiTest.lock)
     androidTestImplementation(projects.feature.accounts)
     androidTestImplementation(projects.feature.accounts.uiTest)
     androidTestImplementation(projects.feature.add.importing)

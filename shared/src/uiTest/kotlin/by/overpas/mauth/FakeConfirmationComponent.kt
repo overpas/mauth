@@ -10,6 +10,6 @@ internal class FakeConfirmationComponent : ConfirmationComponent {
 
     override val state: StateFlow<ConfirmationState> = MutableStateFlow(ConfirmationState())
 
-    override fun onResult(result: DeviceAuthResult) =
+    override fun onPromptResult(result: DeviceAuthResult) =
         Unit
 }

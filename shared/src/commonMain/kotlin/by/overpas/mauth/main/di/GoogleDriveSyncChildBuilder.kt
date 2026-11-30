@@ -19,7 +19,7 @@ internal class GoogleDriveSyncChildBuilder(
         val graph = createGraphFactory<GoogleDriveSyncGraph.Factory>()
             .create(
                 dependencies = dependencies,
-                rootDependencies = mainFlowGraphProviders,
+                flowDependencies = mainFlowGraphProviders,
             )
         val confirmationStore = componentContext.instanceKeeper.getStore {
             graph.confirmationStoreFactory.create(autoInit = true)

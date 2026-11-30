@@ -51,7 +51,7 @@ internal interface MainFlowAppGraphProviders :
                 component = createGraphFactory<AddManualGraph.Factory>()
                     .create(
                         dependencies = this,
-                        rootDependencies = mainFlowGraphProviders,
+                        flowDependencies = mainFlowGraphProviders,
                     )
                     .componentFactory
                     .create(componentContext),
@@ -68,7 +68,7 @@ internal interface MainFlowAppGraphProviders :
                 component = createGraphFactory<ScanGraph.Factory>()
                     .create(
                         dependencies = this,
-                        rootDependencies = mainFlowGraphProviders,
+                        flowDependencies = mainFlowGraphProviders,
                     )
                     .componentFactory
                     .create(componentContext),

@@ -12,5 +12,5 @@ interface AccountsNavigator {
 
     fun navigateToGoogleDriveSync()
 
-    fun navigateToAppLock()
+    fun navigateToAppLockSettings()
 }

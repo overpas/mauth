@@ -55,9 +55,8 @@ invariants.
 The lock core module gives the flag, the app lock state, the check for a screen lock, the prompt
 launcher and the confirmation store. The lock feature module gives the screen "App lock", a
 destination of the main flow stack, and the lock screen, a root child slot beside the main flow
-(ADR 0036). The accounts and sync components each
-own a confirmation instance and ask it before their protected actions. The platform entry points
-start the lock state with the app lifecycle.
+(ADR 0036). The accounts and sync components each own a confirmation instance and ask it before
+their protected actions. The platform entry points start the lock state with the app lifecycle.
 
 ## Left to code
 
@@ -84,3 +83,4 @@ state is not known yet.
   the lock and the device PIN stay on for the next tests.
 - The Android prompt library is a release candidate.
 - A rotation while the Android prompt shows is covered only with a fake prompt.
+- No test shows that the iOS prompt opens at once when the user returns to the app.

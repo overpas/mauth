@@ -15,7 +15,7 @@ class FakeConfirmationComponent(isPromptRequested: Boolean = false) : Confirmati
     override val state: StateFlow<ConfirmationState> =
         mutableState
 
-    override fun onResult(result: DeviceAuthResult) {
+    override fun onPromptResult(result: DeviceAuthResult) {
         results.add(result)
     }
 }

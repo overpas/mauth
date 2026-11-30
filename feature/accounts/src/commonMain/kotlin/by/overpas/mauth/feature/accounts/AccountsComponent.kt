@@ -154,8 +154,8 @@ internal class DefaultAccountsComponent(
                 navigator.navigateToGoogleDriveSync()
             }
 
-            MoreMenuStore.Label.NavigateToAppLock -> {
-                navigator.navigateToAppLock()
+            MoreMenuStore.Label.NavigateToAppLockSettings -> {
+                navigator.navigateToAppLockSettings()
             }
         }
     }
@@ -216,7 +216,7 @@ internal class DefaultAccountsComponent(
     }
 
     override fun onAppLockClick() {
-        moreStore.accept(MoreMenuStore.Intent.OnAppLockClick)
+        moreStore.accept(MoreMenuStore.Intent.OnAppLockSettingsClick)
     }
 
     override fun onQueryChange(query: String) {

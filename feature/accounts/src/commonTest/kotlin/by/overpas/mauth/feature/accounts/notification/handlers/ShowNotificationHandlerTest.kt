@@ -29,7 +29,7 @@ class ShowNotificationHandlerTest {
                 Notification(id = 5L, content = AccountsNotification.AccountAdded("github-id")),
             )
 
-            sut.runWith(Action.Post(AccountsNotification.AccountAdded("github-id")))
+            sut.runWith(Action.Show(AccountsNotification.AccountAdded("github-id")))
 
             assertContains(dispatchedMessages, expected)
         }
@@ -39,7 +39,7 @@ class ShowNotificationHandlerTest {
         with(testSafeCoroutineExecutorScope) {
             val expected = Action.Expire(notificationId = 5L)
 
-            sut.runWith(Action.Post(AccountsNotification.AccountAdded("github-id")))
+            sut.runWith(Action.Show(AccountsNotification.AccountAdded("github-id")))
 
             assertContains(forwardedActions, expected)
         }

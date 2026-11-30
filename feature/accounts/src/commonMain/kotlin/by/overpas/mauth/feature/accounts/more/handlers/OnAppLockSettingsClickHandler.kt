@@ -9,13 +9,13 @@ import by.overpas.mauth.feature.accounts.more.MoreMenuStore.State
 import dev.zacsweers.metro.Inject
 
 @Inject
-internal class OnAppLockClickHandler :
-    IntentHandler<State, Message, Nothing, Label, Intent.OnAppLockClick> {
+internal class OnAppLockSettingsClickHandler :
+    IntentHandler<State, Message, Nothing, Label, Intent.OnAppLockSettingsClick> {
 
     override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(
-        event: Intent.OnAppLockClick,
+        event: Intent.OnAppLockSettingsClick,
     ) {
         dispatch(Message.MenuClosed)
-        publish(Label.NavigateToAppLock)
+        publish(Label.NavigateToAppLockSettings)
     }
 }

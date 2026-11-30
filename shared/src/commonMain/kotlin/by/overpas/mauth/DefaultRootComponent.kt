@@ -6,9 +6,7 @@ import by.overpas.mauth.di.RootScope
 import by.overpas.mauth.feature.lock.LockScreenComponent
 import by.overpas.mauth.lock.RootLockStoreFactory
 import by.overpas.mauth.main.MainFlowComponent
-import by.overpas.mauth.main.di.MainFlowEntryPoint
 import com.arkivanov.decompose.ComponentContext
-import com.arkivanov.decompose.childContext
 import com.arkivanov.decompose.value.Value
 import com.arkivanov.decompose.value.operator.map
 import com.arkivanov.essenty.lifecycle.doOnCreate
@@ -39,7 +37,6 @@ interface RootComponent {
 @ContributesBinding(RootScope::class, binding<RootComponent>())
 internal class DefaultRootComponent(
     context: ComponentContext,
-    mainFlowEntryPointFactory: MainFlowEntryPoint.Factory,
     navigationStore: RootLockNavigationStore,
     rootLockNavigator: RootLockNavigator,
     storeFactory: RootLockStoreFactory,
@@ -51,26 +48,14 @@ internal class DefaultRootComponent(
         storeFactory.create(autoInit = true)
     }
 
-    private val mainChild = RootComponent.Child.Main(
-        mainFlowEntryPointFactory
-            .create(childContext(key = "main"))
-            .mainFlowComponent,
-    )
-
     override val child: Value<RootComponent.Child> =
-        navigationStore.lock.map { slot -> slot.child?.instance ?: mainChild }
+        navigationStore.lock.map { slot -> slot.child?.instance ?: navigationStore.main }
 
     init {
-        if (store.state.isAccessBlocked) rootLockNavigator.show() else rootLockNavigator.hide()
+        rootLockNavigator.showWhen(store.state.isAccessBlocked)
         lifecycle.doOnCreate {
             store.stateFlow
-                .onEach { state ->
-                    if (state.isAccessBlocked) {
-                        rootLockNavigator.show()
-                    } else {
-                        rootLockNavigator.hide()
-                    }
-                }
+                .onEach { state -> rootLockNavigator.showWhen(state.isAccessBlocked) }
                 .launchIn(lifecycleScope(mainDispatcher))
         }
     }

@@ -66,7 +66,7 @@ class DefaultImportComponentTest {
                 idGenerator = FakeIdGenerator("new_id"),
                 cameraAccess = cameraAccess,
             ),
-            rootDependencies = FakeImportRootDependencies(
+            flowDependencies = FakeImportFlowDependencies(
                 importNavigator = navigator,
                 accountResults = accountResults,
             ),

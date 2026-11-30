@@ -16,8 +16,8 @@ import by.overpas.mauth.core.strings.add_manual_type_hotp_label
 import by.overpas.mauth.core.strings.add_manual_type_totp_label
 import by.overpas.mauth.core.ui.test.ComposeUiTestBase
 import by.overpas.mauth.feature.add.manual.FakeAddManualAppDependencies
+import by.overpas.mauth.feature.add.manual.FakeAddManualFlowDependencies
 import by.overpas.mauth.feature.add.manual.FakeAddManualNavigator
-import by.overpas.mauth.feature.add.manual.FakeAddManualRootDependencies
 import by.overpas.mauth.feature.add.manual.FakeOtpDb
 import by.overpas.mauth.feature.add.manual.di.AddManualGraph
 import com.arkivanov.decompose.DefaultComponentContext
@@ -48,7 +48,7 @@ class AddManualUiTest : ComposeUiTestBase() {
                 computationDispatcher = testDispatcher,
                 otpDb = otpDb,
             ),
-            rootDependencies = FakeAddManualRootDependencies(addManualNavigator = navigator),
+            flowDependencies = FakeAddManualFlowDependencies(addManualNavigator = navigator),
         )
     private val componentFactory = graph.componentFactory
     private val component = componentFactory.create(componentContext)

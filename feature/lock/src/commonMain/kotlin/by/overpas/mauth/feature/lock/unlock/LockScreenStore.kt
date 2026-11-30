@@ -2,7 +2,7 @@ package by.overpas.mauth.feature.lock.unlock
 
 import by.overpas.mauth.core.arch.di.MainDispatcher
 import by.overpas.mauth.core.lock.prompt.DeviceAuthResult
-import by.overpas.mauth.feature.lock.di.LockScope
+import by.overpas.mauth.feature.lock.di.LockScreenScope
 import com.arkivanov.mvikotlin.core.store.Store
 import com.arkivanov.mvikotlin.core.store.StoreFactory
 import com.arkivanov.mvikotlin.extensions.coroutines.coroutineBootstrapper
@@ -57,7 +57,7 @@ internal object LockScreenStore {
     )
 
     @Inject
-    @ContributesBinding(LockScope::class)
+    @ContributesBinding(LockScreenScope::class)
     internal class Factory(
         private val storeFactory: StoreFactory,
         private val executorFactory: LockScreenExecutorFactory,

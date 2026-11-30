@@ -20,7 +20,7 @@ interface ConfirmationComponent {
 
     val state: StateFlow<ConfirmationState>
 
-    fun onResult(result: DeviceAuthResult)
+    fun onPromptResult(result: DeviceAuthResult)
 
     fun interface Factory {
 
@@ -58,7 +58,7 @@ internal class DefaultConfirmationComponent(
                 initialValue = store.state.toState(),
             )
 
-    override fun onResult(result: DeviceAuthResult) {
+    override fun onPromptResult(result: DeviceAuthResult) {
         store.accept(ConfirmationStore.Intent.OnPromptResult(result))
     }
 

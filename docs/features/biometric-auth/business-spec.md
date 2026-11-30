@@ -74,6 +74,9 @@ loses data.
 
 ## Edge cases and errors
 
+- The lock is on and the user removes the screen lock of the device: the switch stays on and is
+  inactive, and the row shows the text and the button of criterion 5. The prompt cannot confirm
+  until the user sets a screen lock again.
 - The system blocks the fingerprint or the face after too many failures: the prompt offers the
   device screen lock.
 - The user adds a new fingerprint or face in the system settings: it also opens mAuth.

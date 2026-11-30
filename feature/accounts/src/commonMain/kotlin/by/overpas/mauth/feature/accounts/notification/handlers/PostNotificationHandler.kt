@@ -15,6 +15,6 @@ internal class PostNotificationHandler :
     override fun SafeCoroutineExecutorScope<State, Message, Action, Nothing>.handle(
         event: Intent.Post,
     ) {
-        forward(Action.Post(event.content))
+        forward(Action.Show(event.content))
     }
 }

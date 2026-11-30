@@ -5,7 +5,7 @@ import by.overpas.mauth.core.arch.di.MainDispatcher
 import by.overpas.mauth.core.arch.mvi.ActionHandler
 import by.overpas.mauth.core.arch.mvi.DispatchingHandlerExecutor
 import by.overpas.mauth.core.arch.mvi.IntentHandler
-import by.overpas.mauth.feature.lock.di.LockScope
+import by.overpas.mauth.feature.lock.di.LockScreenScope
 import by.overpas.mauth.feature.lock.unlock.LockScreenStore.Action
 import by.overpas.mauth.feature.lock.unlock.LockScreenStore.Intent
 import by.overpas.mauth.feature.lock.unlock.LockScreenStore.Message
@@ -18,7 +18,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlin.reflect.KClass
 
 @Inject
-@SingleIn(LockScope::class)
+@SingleIn(LockScreenScope::class)
 internal class LockScreenExecutorFactory(
     @ComputationDispatcher
     private val computationDispatcher: CoroutineDispatcher,

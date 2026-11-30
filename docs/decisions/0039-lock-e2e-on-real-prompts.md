@@ -50,6 +50,8 @@ The PIN, how the tests type it, the waits for the prompt and the shell commands.
   tested.
 - The iOS script sends the Face ID match from the host while the test waits: timing between two
   processes, so the test is flaky.
+- iOS: the tests cover the screen "App lock" on a simulator with no screen lock: dropped, because
+  the simulator always has a passcode.
 
 ## Consequences
 
@@ -57,4 +59,6 @@ The PIN, how the tests type it, the waits for the prompt and the shell commands.
 - No E2E test covers a cold start with the lock on, because the test process ends with the app.
   Unit and Compose UI tests cover it.
 - When the system ends the test process during a lock test, the PIN and the lock stay on.
+- Known gap: `DevicePinAndAppLockRule` uses `runTest` as a blocking bridge from the rule to its
+  suspending steps, and no check enforces that it stays so.
 - The emulator has a PIN only while a lock test runs, so the E2E scripts do not change.

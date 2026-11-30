@@ -17,7 +17,7 @@ internal class AppLockSettingsChildBuilder(private val dependencies: LockAppDepe
             component = createGraphFactory<AppLockSettingsGraph.Factory>()
                 .create(
                     dependencies = dependencies,
-                    rootDependencies = mainFlowGraphProviders,
+                    flowDependencies = mainFlowGraphProviders,
                 )
                 .settingsComponentFactory
                 .create(componentContext),

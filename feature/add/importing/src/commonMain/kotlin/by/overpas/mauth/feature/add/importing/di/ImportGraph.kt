@@ -33,7 +33,7 @@ interface ImportGraph {
 
         fun create(
             @Includes dependencies: ImportAppDependencies,
-            @Includes rootDependencies: ImportRootDependencies,
+            @Includes flowDependencies: ImportFlowDependencies,
         ): ImportGraph
     }
 }

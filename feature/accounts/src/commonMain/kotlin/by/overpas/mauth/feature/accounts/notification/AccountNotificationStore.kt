@@ -35,7 +35,7 @@ object AccountNotificationStore {
 
         data class Expire(val notificationId: Long) : Action
 
-        data class Post(val content: AccountsNotification) : Action
+        data class Show(val content: AccountsNotification) : Action
 
         data object ObserveResults : Action
     }

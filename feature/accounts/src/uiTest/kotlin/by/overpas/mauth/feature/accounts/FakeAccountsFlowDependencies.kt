@@ -1,9 +1,9 @@
 package by.overpas.mauth.feature.accounts
 
 import by.overpas.mauth.core.account.result.AccountResults
-import by.overpas.mauth.feature.accounts.di.AccountsRootDependencies
+import by.overpas.mauth.feature.accounts.di.AccountsFlowDependencies
 
-class FakeAccountsRootDependencies(
+class FakeAccountsFlowDependencies(
     override val navigator: AccountsNavigator = FakeAccountsNavigator(),
     override val accountResults: AccountResults = FakeAccountResults(),
-) : AccountsRootDependencies
+) : AccountsFlowDependencies

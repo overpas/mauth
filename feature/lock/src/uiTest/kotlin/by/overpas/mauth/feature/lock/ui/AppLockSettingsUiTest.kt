@@ -13,7 +13,7 @@ import by.overpas.mauth.core.ui.test.ComposeUiTestBase
 import by.overpas.mauth.feature.lock.FakeAppLock
 import by.overpas.mauth.feature.lock.FakeDeviceAuthPrompt
 import by.overpas.mauth.feature.lock.FakeLockAppDependencies
-import by.overpas.mauth.feature.lock.FakeLockRootDependencies
+import by.overpas.mauth.feature.lock.FakeLockFlowDependencies
 import by.overpas.mauth.feature.lock.FakeScreenLock
 import by.overpas.mauth.feature.lock.di.AppLockSettingsGraph
 import by.overpas.mauth.feature.lock.ui.AppLockSettingsPage.setContent
@@ -38,7 +38,7 @@ class AppLockSettingsUiTest : ComposeUiTestBase() {
         runUltronUiTest {
             val prompt = FakeDeviceAuthPrompt()
             val component = createGraphFactory<AppLockSettingsGraph.Factory>()
-                .create(FakeLockAppDependencies(), FakeLockRootDependencies())
+                .create(FakeLockAppDependencies(), FakeLockFlowDependencies())
                 .settingsComponentFactory
                 .create(componentContext)
 
@@ -56,7 +56,7 @@ class AppLockSettingsUiTest : ComposeUiTestBase() {
         runUltronUiTest {
             val prompt = FakeDeviceAuthPrompt()
             val component = createGraphFactory<AppLockSettingsGraph.Factory>()
-                .create(FakeLockAppDependencies(), FakeLockRootDependencies())
+                .create(FakeLockAppDependencies(), FakeLockFlowDependencies())
                 .settingsComponentFactory
                 .create(componentContext)
 
@@ -72,7 +72,7 @@ class AppLockSettingsUiTest : ComposeUiTestBase() {
         runUltronUiTest {
             val prompt = FakeDeviceAuthPrompt()
             val component = createGraphFactory<AppLockSettingsGraph.Factory>()
-                .create(FakeLockAppDependencies(), FakeLockRootDependencies())
+                .create(FakeLockAppDependencies(), FakeLockFlowDependencies())
                 .settingsComponentFactory
                 .create(componentContext)
 
@@ -88,7 +88,7 @@ class AppLockSettingsUiTest : ComposeUiTestBase() {
         runUltronUiTest {
             val prompt = FakeDeviceAuthPrompt()
             val component = createGraphFactory<AppLockSettingsGraph.Factory>()
-                .create(FakeLockAppDependencies(), FakeLockRootDependencies())
+                .create(FakeLockAppDependencies(), FakeLockFlowDependencies())
                 .settingsComponentFactory
                 .create(componentContext)
 
@@ -109,7 +109,7 @@ class AppLockSettingsUiTest : ComposeUiTestBase() {
             val component = createGraphFactory<AppLockSettingsGraph.Factory>()
                 .create(
                     FakeLockAppDependencies(appLock = FakeAppLock(isOn = true)),
-                    FakeLockRootDependencies(),
+                    FakeLockFlowDependencies(),
                 )
                 .settingsComponentFactory
                 .create(componentContext)
@@ -126,7 +126,7 @@ class AppLockSettingsUiTest : ComposeUiTestBase() {
         runUltronUiTest {
             val prompt = FakeDeviceAuthPrompt()
             val component = createGraphFactory<AppLockSettingsGraph.Factory>()
-                .create(FakeLockAppDependencies(), FakeLockRootDependencies())
+                .create(FakeLockAppDependencies(), FakeLockFlowDependencies())
                 .settingsComponentFactory
                 .create(componentContext)
 
@@ -150,7 +150,7 @@ class AppLockSettingsUiTest : ComposeUiTestBase() {
             val component = createGraphFactory<AppLockSettingsGraph.Factory>()
                 .create(
                     FakeLockAppDependencies(appLock = appLock),
-                    FakeLockRootDependencies(),
+                    FakeLockFlowDependencies(),
                 )
                 .settingsComponentFactory
                 .create(componentContext)
@@ -175,7 +175,7 @@ class AppLockSettingsUiTest : ComposeUiTestBase() {
             val component = createGraphFactory<AppLockSettingsGraph.Factory>()
                 .create(
                     FakeLockAppDependencies(appLock = appLock),
-                    FakeLockRootDependencies(),
+                    FakeLockFlowDependencies(),
                 )
                 .settingsComponentFactory
                 .create(componentContext)
@@ -200,7 +200,7 @@ class AppLockSettingsUiTest : ComposeUiTestBase() {
             val component = createGraphFactory<AppLockSettingsGraph.Factory>()
                 .create(
                     FakeLockAppDependencies(appLock = appLock),
-                    FakeLockRootDependencies(),
+                    FakeLockFlowDependencies(),
                 )
                 .settingsComponentFactory
                 .create(componentContext)
@@ -225,7 +225,7 @@ class AppLockSettingsUiTest : ComposeUiTestBase() {
             val component = createGraphFactory<AppLockSettingsGraph.Factory>()
                 .create(
                     FakeLockAppDependencies(appLock = appLock),
-                    FakeLockRootDependencies(),
+                    FakeLockFlowDependencies(),
                 )
                 .settingsComponentFactory
                 .create(componentContext)
@@ -249,7 +249,7 @@ class AppLockSettingsUiTest : ComposeUiTestBase() {
             val component = createGraphFactory<AppLockSettingsGraph.Factory>()
                 .create(
                     FakeLockAppDependencies(screenLock = FakeScreenLock(isScreenLockSet = false)),
-                    FakeLockRootDependencies(),
+                    FakeLockFlowDependencies(),
                 )
                 .settingsComponentFactory
                 .create(componentContext)
@@ -263,13 +263,36 @@ class AppLockSettingsUiTest : ComposeUiTestBase() {
         }
 
     @Test
+    fun lockOnWithNoScreenLockKeepsTheSwitchOnAndInactive() =
+        runUltronUiTest {
+            val prompt = FakeDeviceAuthPrompt()
+            val component = createGraphFactory<AppLockSettingsGraph.Factory>()
+                .create(
+                    FakeLockAppDependencies(
+                        appLock = FakeAppLock(isOn = true),
+                        screenLock = FakeScreenLock(isScreenLockSet = false),
+                    ),
+                    FakeLockFlowDependencies(),
+                )
+                .settingsComponentFactory
+                .create(componentContext)
+
+            with(AppLockSettingsPage) {
+                setContent(component) { onResult -> prompt.remember(onResult) }
+
+                assertSwitchIsOn()
+                assertSwitchIsNotEnabled()
+            }
+        }
+
+    @Test
     fun noScreenLockShowsTheNoticeAndOpenSettings() =
         runUltronUiTest {
             val prompt = FakeDeviceAuthPrompt()
             val component = createGraphFactory<AppLockSettingsGraph.Factory>()
                 .create(
                     FakeLockAppDependencies(screenLock = FakeScreenLock(isScreenLockSet = false)),
-                    FakeLockRootDependencies(),
+                    FakeLockFlowDependencies(),
                 )
                 .settingsComponentFactory
                 .create(componentContext)
@@ -290,7 +313,7 @@ class AppLockSettingsUiTest : ComposeUiTestBase() {
             val component = createGraphFactory<AppLockSettingsGraph.Factory>()
                 .create(
                     FakeLockAppDependencies(screenLock = screenLock),
-                    FakeLockRootDependencies(),
+                    FakeLockFlowDependencies(),
                 )
                 .settingsComponentFactory
                 .create(componentContext)

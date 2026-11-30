@@ -10,21 +10,21 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-class OnAppLockClickHandlerTest {
+class OnAppLockSettingsClickHandlerTest {
 
     private val testSafeCoroutineExecutorScope =
         TestSafeCoroutineExecutorScope<State, Message, Nothing, Label>(
             stateFlow = MutableStateFlow(State(isMenuOpen = true, isAppLockAvailable = true)),
             context = StandardTestDispatcher(),
         )
-    private val sut = OnAppLockClickHandler()
+    private val sut = OnAppLockSettingsClickHandler()
 
     @Test
     fun `menu closes`() =
         with(testSafeCoroutineExecutorScope) {
             val expected = listOf(Message.MenuClosed)
 
-            sut.runWith(Intent.OnAppLockClick)
+            sut.runWith(Intent.OnAppLockSettingsClick)
             val actual = dispatchedMessages
 
             assertEquals(expected, actual)
@@ -33,9 +33,9 @@ class OnAppLockClickHandlerTest {
     @Test
     fun `app lock screen opens`() =
         with(testSafeCoroutineExecutorScope) {
-            val expected = listOf(Label.NavigateToAppLock)
+            val expected = listOf(Label.NavigateToAppLockSettings)
 
-            sut.runWith(Intent.OnAppLockClick)
+            sut.runWith(Intent.OnAppLockSettingsClick)
             val actual = publishedLabels
 
             assertEquals(expected, actual)

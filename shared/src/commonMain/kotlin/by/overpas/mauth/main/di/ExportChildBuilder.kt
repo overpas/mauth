@@ -17,7 +17,7 @@ internal class ExportChildBuilder(private val dependencies: ExportAppDependencie
         val graph = createGraphFactory<ExportGraph.Factory>()
             .create(
                 dependencies = dependencies,
-                rootDependencies = mainFlowGraphProviders,
+                flowDependencies = mainFlowGraphProviders,
             )
         val sessionStore = componentContext.instanceKeeper.getStore {
             graph.sessionStoreFactory.create()

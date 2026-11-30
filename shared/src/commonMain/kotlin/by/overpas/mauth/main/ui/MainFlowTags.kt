@@ -1,6 +1,6 @@
 package by.overpas.mauth.main.ui
 
-object MainFlowTags {
+internal object MainFlowTags {
 
     private const val TAG_PREFIX = "main-flow"
 

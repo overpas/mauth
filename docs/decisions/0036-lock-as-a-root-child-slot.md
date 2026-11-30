@@ -34,7 +34,7 @@ not composed. The lock does not change the main flow, its stack and its children
   "testSameScreenReturnsAfterTheLockAndTheUnlock", "testStackReturnsAfterTheUnlock".
 - Only the lock state opens and closes the slot. Why: a navigator that brings a screen to the front
   must not put it above the lock. Source: user (decision board). Enforced by:
-  `RootUiTest` "testLockScreenReturnsAfterTheAppLocksAgain".
+  `RootNavigationWhileLockedTest` "navigating the main flow while locked keeps the lock child".
 
 ## Left to code
 

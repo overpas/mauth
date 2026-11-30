@@ -1,8 +1,8 @@
 package by.overpas.mauth.feature.lock
 
-import by.overpas.mauth.feature.lock.di.LockRootDependencies
+import by.overpas.mauth.feature.lock.di.LockFlowDependencies
 
-class FakeLockRootDependencies(
+class FakeLockFlowDependencies(
     override val appLockSettingsNavigator: AppLockSettingsNavigator =
         FakeAppLockSettingsNavigator(),
-) : LockRootDependencies
+) : LockFlowDependencies

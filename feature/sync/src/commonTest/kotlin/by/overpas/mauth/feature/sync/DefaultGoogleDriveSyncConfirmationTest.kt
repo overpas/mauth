@@ -45,7 +45,7 @@ internal class DefaultGoogleDriveSyncConfirmationTest {
             val sut = createGraphFactory<GoogleDriveSyncGraph.Factory>()
                 .create(
                     dependencies = FakeGoogleDriveSyncAppDependencies(googleSignIn = googleSignIn),
-                    rootDependencies = FakeGoogleDriveSyncRootDependencies(),
+                    flowDependencies = FakeGoogleDriveSyncFlowDependencies(),
                 )
                 .componentFactory
                 .create(componentContext, requests)
@@ -65,7 +65,7 @@ internal class DefaultGoogleDriveSyncConfirmationTest {
             val sut = createGraphFactory<GoogleDriveSyncGraph.Factory>()
                 .create(
                     dependencies = FakeGoogleDriveSyncAppDependencies(googleSignIn = googleSignIn),
-                    rootDependencies = FakeGoogleDriveSyncRootDependencies(),
+                    flowDependencies = FakeGoogleDriveSyncFlowDependencies(),
                 )
                 .componentFactory
                 .create(componentContext, requests)
@@ -90,7 +90,7 @@ internal class DefaultGoogleDriveSyncConfirmationTest {
                         sync = sync,
                         driveBackupEraser = eraser,
                     ),
-                    rootDependencies = FakeGoogleDriveSyncRootDependencies(),
+                    flowDependencies = FakeGoogleDriveSyncFlowDependencies(),
                 )
                 .componentFactory
                 .create(componentContext, requests)
@@ -116,7 +116,7 @@ internal class DefaultGoogleDriveSyncConfirmationTest {
                         sync = sync,
                         driveBackupEraser = eraser,
                     ),
-                    rootDependencies = FakeGoogleDriveSyncRootDependencies(),
+                    flowDependencies = FakeGoogleDriveSyncFlowDependencies(),
                 )
                 .componentFactory
                 .create(componentContext, requests)
@@ -139,7 +139,7 @@ internal class DefaultGoogleDriveSyncConfirmationTest {
             val graph = createGraphFactory<GoogleDriveSyncGraph.Factory>()
                 .create(
                     dependencies = FakeGoogleDriveSyncAppDependencies(googleSignIn = googleSignIn),
-                    rootDependencies = FakeGoogleDriveSyncRootDependencies(),
+                    flowDependencies = FakeGoogleDriveSyncFlowDependencies(),
                 )
             val instanceKeeper = InstanceKeeperDispatcher()
             val firstLifecycle = LifecycleRegistry(initialState = Lifecycle.State.RESUMED)

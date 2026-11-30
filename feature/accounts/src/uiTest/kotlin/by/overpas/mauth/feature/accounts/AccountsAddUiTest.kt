@@ -52,7 +52,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
                     dependencies = FakeAccountsAppDependencies(
                         cameraAccess = FakeCameraAccess(isSupported = true),
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
@@ -73,7 +73,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
                     dependencies = FakeAccountsAppDependencies(
                         cameraAccess = FakeCameraAccess(isSupported = true),
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
@@ -96,7 +96,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
                     dependencies = FakeAccountsAppDependencies(
                         cameraAccess = FakeCameraAccess(isSupported = true),
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
@@ -119,7 +119,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
                     dependencies = FakeAccountsAppDependencies(
                         cameraAccess = FakeCameraAccess(isSupported = true),
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
@@ -141,7 +141,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
                     dependencies = FakeAccountsAppDependencies(
                         cameraAccess = FakeCameraAccess(isSupported = true),
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
@@ -164,7 +164,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
                     dependencies = FakeAccountsAppDependencies(
                         cameraAccess = FakeCameraAccess(isSupported = true),
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(navigator = navigator),
+                    flowDependencies = FakeAccountsFlowDependencies(navigator = navigator),
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
@@ -187,7 +187,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
                     dependencies = FakeAccountsAppDependencies(
                         cameraAccess = FakeCameraAccess(isSupported = true),
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
@@ -211,7 +211,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
                     dependencies = FakeAccountsAppDependencies(
                         cameraAccess = FakeCameraAccess(isSupported = true),
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(navigator = navigator),
+                    flowDependencies = FakeAccountsFlowDependencies(navigator = navigator),
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
@@ -234,7 +234,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
                     dependencies = FakeAccountsAppDependencies(
                         cameraAccess = FakeCameraAccess(isSupported = true),
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
@@ -254,7 +254,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
                     dependencies = FakeAccountsAppDependencies(
                         cameraAccess = FakeCameraAccess(isSupported = true),
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(navigator = navigator),
+                    flowDependencies = FakeAccountsFlowDependencies(navigator = navigator),
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
@@ -276,7 +276,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
                     dependencies = FakeAccountsAppDependencies(
                         cameraAccess = FakeCameraAccess(isSupported = false),
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
@@ -298,7 +298,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
                             isSupported = true,
                         ),
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
@@ -325,7 +325,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
                             isSupported = true,
                         ),
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
@@ -352,7 +352,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
                             isSupported = true,
                         ),
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
@@ -377,7 +377,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
                             isSupported = true,
                         ),
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
@@ -404,7 +404,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
                             isSupported = true,
                         ),
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
@@ -431,7 +431,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
                             isSupported = true,
                         ),
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
@@ -453,7 +453,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
             val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(cameraAccess = cameraAccess),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
@@ -480,7 +480,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
                             isSupported = true,
                         ),
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
@@ -505,7 +505,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
                             isSupported = true,
                         ),
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
@@ -530,7 +530,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
                             isSupported = true,
                         ),
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
@@ -557,7 +557,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
                             isSupported = true,
                         ),
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
@@ -585,7 +585,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
                             isSupported = true,
                         ),
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(navigator = navigator),
+                    flowDependencies = FakeAccountsFlowDependencies(navigator = navigator),
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
@@ -608,7 +608,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
             val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(cameraAccess = cameraAccess),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
@@ -636,7 +636,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
                             isSupported = true,
                         ),
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(navigator = navigator),
+                    flowDependencies = FakeAccountsFlowDependencies(navigator = navigator),
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
@@ -654,18 +654,18 @@ class AccountsAddUiTest : ComposeUiTestBase() {
     @Test
     fun addedAccountShowsTheMessage() =
         runUltronUiTest {
-            val rootDependencies = FakeAccountsRootDependencies()
+            val flowDependencies = FakeAccountsFlowDependencies()
             val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(),
-                    rootDependencies = rootDependencies,
+                    flowDependencies = flowDependencies,
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
                 setContent(screen)
 
-                rootDependencies.accountResults.post(AccountResult.Added("github-id"))
+                flowDependencies.accountResults.post(AccountResult.Added("github-id"))
 
                 assertToastTextEquals(getString(Res.string.accounts_toast_account_added))
             }
@@ -674,7 +674,7 @@ class AccountsAddUiTest : ComposeUiTestBase() {
     @Test
     fun addedAccountIsMarkedInTheList() =
         runUltronUiTest {
-            val rootDependencies = FakeAccountsRootDependencies()
+            val flowDependencies = FakeAccountsFlowDependencies()
             val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = FakeAccountsAppDependencies(
@@ -694,14 +694,14 @@ class AccountsAddUiTest : ComposeUiTestBase() {
                             ),
                         ),
                     ),
-                    rootDependencies = rootDependencies,
+                    flowDependencies = flowDependencies,
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
             with(AccountsPage) {
                 setContent(screen)
 
-                rootDependencies.accountResults.post(AccountResult.Added("github-id"))
+                flowDependencies.accountResults.post(AccountResult.Added("github-id"))
 
                 assertFirstAccountIsMarked()
             }

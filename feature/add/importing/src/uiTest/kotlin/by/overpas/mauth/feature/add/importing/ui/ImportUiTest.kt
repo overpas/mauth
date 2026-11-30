@@ -39,8 +39,8 @@ import by.overpas.mauth.core.strings.import_steps_scan_label
 import by.overpas.mauth.core.ui.test.ComposeUiTestBase
 import by.overpas.mauth.feature.add.importing.FakeCameraAccess
 import by.overpas.mauth.feature.add.importing.FakeImportAppDependencies
+import by.overpas.mauth.feature.add.importing.FakeImportFlowDependencies
 import by.overpas.mauth.feature.add.importing.FakeImportNavigator
-import by.overpas.mauth.feature.add.importing.FakeImportRootDependencies
 import by.overpas.mauth.feature.add.importing.FakeOtpDb
 import by.overpas.mauth.feature.add.importing.ImportScreenFactory
 import by.overpas.mauth.feature.add.importing.di.ImportGraph
@@ -79,7 +79,7 @@ class ImportUiTest : ComposeUiTestBase() {
                     computationDispatcher = testDispatcher,
                     otpDb = otpDb,
                 ),
-                rootDependencies = FakeImportRootDependencies(importNavigator = navigator),
+                flowDependencies = FakeImportFlowDependencies(importNavigator = navigator),
             ),
     ).create(
         DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)),
@@ -640,7 +640,7 @@ class ImportUiTest : ComposeUiTestBase() {
                                 currentStatus = CameraAccessStatus.NotAsked,
                             ),
                         ),
-                        rootDependencies = FakeImportRootDependencies(importNavigator = navigator),
+                        flowDependencies = FakeImportFlowDependencies(importNavigator = navigator),
                     ),
             ).create(
                 DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)),
@@ -668,7 +668,7 @@ class ImportUiTest : ComposeUiTestBase() {
                             otpDb = otpDb,
                             cameraAccess = cameraAccess,
                         ),
-                        rootDependencies = FakeImportRootDependencies(importNavigator = navigator),
+                        flowDependencies = FakeImportFlowDependencies(importNavigator = navigator),
                     ),
             ).create(
                 DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)),
@@ -699,7 +699,7 @@ class ImportUiTest : ComposeUiTestBase() {
                                 currentStatus = CameraAccessStatus.Denied,
                             ),
                         ),
-                        rootDependencies = FakeImportRootDependencies(importNavigator = navigator),
+                        flowDependencies = FakeImportFlowDependencies(importNavigator = navigator),
                     ),
             ).create(
                 DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)),

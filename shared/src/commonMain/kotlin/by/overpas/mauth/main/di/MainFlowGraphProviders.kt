@@ -1,12 +1,12 @@
 package by.overpas.mauth.main.di
 
-import by.overpas.mauth.feature.accounts.di.AccountsRootDependencies
-import by.overpas.mauth.feature.add.importing.di.ImportRootDependencies
-import by.overpas.mauth.feature.add.manual.di.AddManualRootDependencies
-import by.overpas.mauth.feature.add.scan.di.ScanRootDependencies
-import by.overpas.mauth.feature.export.di.ExportRootDependencies
-import by.overpas.mauth.feature.lock.di.LockRootDependencies
-import by.overpas.mauth.feature.sync.di.GoogleDriveSyncRootDependencies
+import by.overpas.mauth.feature.accounts.di.AccountsFlowDependencies
+import by.overpas.mauth.feature.add.importing.di.ImportFlowDependencies
+import by.overpas.mauth.feature.add.manual.di.AddManualFlowDependencies
+import by.overpas.mauth.feature.add.scan.di.ScanFlowDependencies
+import by.overpas.mauth.feature.export.di.ExportFlowDependencies
+import by.overpas.mauth.feature.lock.di.LockFlowDependencies
+import by.overpas.mauth.feature.sync.di.GoogleDriveSyncFlowDependencies
 import by.overpas.mauth.main.MainFlowChildFactory
 import by.overpas.mauth.main.MainFlowNavigationStore
 import com.arkivanov.decompose.ComponentContext
@@ -15,13 +15,13 @@ import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 
 internal interface MainFlowGraphProviders :
-    AccountsRootDependencies,
-    AddManualRootDependencies,
-    ScanRootDependencies,
-    ImportRootDependencies,
-    ExportRootDependencies,
-    GoogleDriveSyncRootDependencies,
-    LockRootDependencies {
+    AccountsFlowDependencies,
+    AddManualFlowDependencies,
+    ScanFlowDependencies,
+    ImportFlowDependencies,
+    ExportFlowDependencies,
+    GoogleDriveSyncFlowDependencies,
+    LockFlowDependencies {
 
     @Provides
     @SingleIn(MainFlowScope::class)

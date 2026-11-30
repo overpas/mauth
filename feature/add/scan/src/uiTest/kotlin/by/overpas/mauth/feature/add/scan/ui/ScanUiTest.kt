@@ -22,8 +22,8 @@ import by.overpas.mauth.core.ui.test.ComposeUiTestBase
 import by.overpas.mauth.feature.add.scan.FakeCameraAccess
 import by.overpas.mauth.feature.add.scan.FakeOtpDb
 import by.overpas.mauth.feature.add.scan.FakeScanAppDependencies
+import by.overpas.mauth.feature.add.scan.FakeScanFlowDependencies
 import by.overpas.mauth.feature.add.scan.FakeScanNavigator
-import by.overpas.mauth.feature.add.scan.FakeScanRootDependencies
 import by.overpas.mauth.feature.add.scan.ScanComponent
 import by.overpas.mauth.feature.add.scan.di.ScanGraph
 import com.arkivanov.decompose.DefaultComponentContext
@@ -68,7 +68,7 @@ class ScanUiTest : ComposeUiTestBase() {
                 otpDb = otpDb,
                 cameraAccess = FakeCameraAccess(),
             ),
-            rootDependencies = FakeScanRootDependencies(scanNavigator = navigator),
+            flowDependencies = FakeScanFlowDependencies(scanNavigator = navigator),
         )
         .componentFactory
         .create(componentContext)

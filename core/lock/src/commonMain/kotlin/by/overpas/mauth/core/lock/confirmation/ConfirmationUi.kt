@@ -19,7 +19,7 @@ fun ConfirmationUi(
     DeviceAuthPromptEffect(
         isRequested = state.isPromptRequested,
         title = stringResource(Res.string.lock_prompt_confirm_title),
-        onResult = component::onResult,
+        onResult = component::onPromptResult,
         rememberPrompt = rememberPrompt,
     )
 }

@@ -20,7 +20,7 @@ internal class ObserveAccountResultsHandler(private val accountResults: AccountR
     ) {
         launch {
             accountResults.results.collect { result ->
-                safeForward(Action.Post(result.toNotification()))
+                safeForward(Action.Show(result.toNotification()))
             }
         }
     }
