@@ -2,7 +2,9 @@ package by.overpas.mauth.feature.sync
 
 import by.overpas.mauth.core.arch.componentSharing
 import by.overpas.mauth.core.arch.di.ComputationDispatcher
+import by.overpas.mauth.core.arch.di.MainDispatcher
 import by.overpas.mauth.core.arch.instanceScope
+import by.overpas.mauth.core.arch.lifecycleScope
 import by.overpas.mauth.core.google.account.AccessToken
 import by.overpas.mauth.core.lock.confirmation.ConfirmationRequests
 import by.overpas.mauth.feature.sync.settings.SyncSettingsStore
@@ -66,6 +68,7 @@ internal class DefaultGoogleDriveSyncComponent(
     storeFactory: SyncSettingsStoreFactory,
     private val navigator: GoogleDriveSyncNavigator,
     @ComputationDispatcher computationDispatcher: CoroutineDispatcher,
+    @MainDispatcher mainDispatcher: CoroutineDispatcher,
 ) : GoogleDriveSyncComponent,
     ComponentContext by componentContext {
 
@@ -94,9 +97,9 @@ internal class DefaultGoogleDriveSyncComponent(
             store.labels
                 .onEach(::handleLabel)
                 .launchIn(instanceScope)
-            confirmationRequests.outcomes
+            confirmationRequests.confirmedRequestKeys
                 .onEach(::handleConfirmed)
-                .launchIn(instanceScope)
+                .launchIn(lifecycleScope(mainDispatcher))
             store.stateFlow
                 .onEach { storeState -> backCallback.isEnabled = storeState.turnOffStep != null }
                 .launchIn(instanceScope)
@@ -118,7 +121,7 @@ internal class DefaultGoogleDriveSyncComponent(
     private fun handleConfirmed(requestKey: String) {
         when (requestKey) {
             TURN_ON_REQUEST_KEY -> store.accept(SyncSettingsStore.Intent.OnTurnOnConfirmed)
-            DELETE_REQUEST_KEY -> store.accept(SyncSettingsStore.Intent.OnDeleteConfirmClick)
+            DELETE_REQUEST_KEY -> store.accept(SyncSettingsStore.Intent.OnDeleteConfirmed)
         }
     }
 

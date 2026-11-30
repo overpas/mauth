@@ -34,6 +34,9 @@ class FakeAccountsNavigator : AccountsNavigator {
     val isNavigateToAppLockCalled: Boolean
         get() = navigatedToAppLock.value
 
+    var navigateToExportCount = 0
+        private set
+
     override fun navigateToAddManually() {
         navigatedToAddManually.value = true
     }
@@ -47,6 +50,7 @@ class FakeAccountsNavigator : AccountsNavigator {
     }
 
     override fun navigateToExport() {
+        navigateToExportCount++
         navigatedToExport.value = true
     }
 

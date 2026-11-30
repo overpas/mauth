@@ -10,7 +10,7 @@ class FakeConfirmationRequests : ConfirmationRequests {
 
     val requestKeys = mutableListOf<String>()
 
-    override val outcomes: Flow<String> =
+    override val confirmedRequestKeys: Flow<String> =
         confirmed
 
     override fun request(requestKey: String) {

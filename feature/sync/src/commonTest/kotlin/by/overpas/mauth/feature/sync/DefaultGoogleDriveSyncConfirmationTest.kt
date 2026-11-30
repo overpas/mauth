@@ -3,8 +3,10 @@ package by.overpas.mauth.feature.sync
 import by.overpas.mauth.core.google.account.GoogleAccount
 import by.overpas.mauth.feature.sync.di.GoogleDriveSyncGraph
 import com.arkivanov.decompose.DefaultComponentContext
+import com.arkivanov.essenty.instancekeeper.InstanceKeeperDispatcher
 import com.arkivanov.essenty.lifecycle.Lifecycle
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
+import com.arkivanov.essenty.lifecycle.destroy
 import dev.zacsweers.metro.createGraphFactory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -125,6 +127,42 @@ internal class DefaultGoogleDriveSyncConfirmationTest {
             sut.onDeleteConfirmClick()
             requests.confirm("sync-delete")
             val actual = eraser.deleteCount
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `a confirmation after a recreation with the retained state signs in once`() =
+        runTest(testDispatcher) {
+            val googleSignIn = FakeGoogleSignIn()
+            val requests = FakeConfirmationRequests()
+            val graph = createGraphFactory<GoogleDriveSyncGraph.Factory>()
+                .create(
+                    dependencies = FakeGoogleDriveSyncAppDependencies(googleSignIn = googleSignIn),
+                    rootDependencies = FakeGoogleDriveSyncRootDependencies(),
+                )
+            val instanceKeeper = InstanceKeeperDispatcher()
+            val firstLifecycle = LifecycleRegistry(initialState = Lifecycle.State.RESUMED)
+            graph.componentFactory.create(
+                DefaultComponentContext(
+                    lifecycle = firstLifecycle,
+                    instanceKeeper = instanceKeeper,
+                ),
+                requests,
+            )
+            firstLifecycle.destroy()
+            val sut = graph.componentFactory.create(
+                DefaultComponentContext(
+                    lifecycle = LifecycleRegistry(initialState = Lifecycle.State.RESUMED),
+                    instanceKeeper = instanceKeeper,
+                ),
+                requests,
+            )
+            val expected = listOf<GoogleAccount?>(null)
+
+            sut.onSwitchClick()
+            requests.confirm("sync-on")
+            val actual = googleSignIn.hints.toList()
 
             assertEquals(expected, actual)
         }

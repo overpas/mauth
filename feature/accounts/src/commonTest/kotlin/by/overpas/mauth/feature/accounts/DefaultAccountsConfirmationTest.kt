@@ -6,8 +6,10 @@ import by.overpas.mauth.core.otp.Secret
 import by.overpas.mauth.core.otp.TotpConfig
 import by.overpas.mauth.feature.accounts.di.AccountsGraph
 import com.arkivanov.decompose.DefaultComponentContext
+import com.arkivanov.essenty.instancekeeper.InstanceKeeperDispatcher
 import com.arkivanov.essenty.lifecycle.Lifecycle
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
+import com.arkivanov.essenty.lifecycle.destroy
 import dev.zacsweers.metro.createGraphFactory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -190,6 +192,49 @@ internal class DefaultAccountsConfirmationTest {
             sut.onRemoveConfirm()
             requests.confirm("sync-on")
             val actual = otpDb.currentEntries to navigator.isNavigateToExportCalled
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `a confirmation after a recreation with the retained state reaches the account once`() =
+        runTest(testDispatcher) {
+            val navigator = FakeAccountsNavigator()
+            val requests = FakeConfirmationRequests()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        otpDb = FakeOtpDb(listOf(entry)),
+                        mainDispatcher = testDispatcher,
+                        computationDispatcher = testDispatcher,
+                    ),
+                    rootDependencies = FakeAccountsRootDependencies(navigator),
+                )
+            val notificationStore = graph.notificationStoreFactory.create(autoInit = true)
+            val instanceKeeper = InstanceKeeperDispatcher()
+            val firstLifecycle = LifecycleRegistry(initialState = Lifecycle.State.RESUMED)
+            graph.componentFactory.create(
+                componentContext = DefaultComponentContext(
+                    lifecycle = firstLifecycle,
+                    instanceKeeper = instanceKeeper,
+                ),
+                notificationStore = notificationStore,
+                confirmationRequests = requests,
+            )
+            firstLifecycle.destroy()
+            val sut = graph.componentFactory.create(
+                componentContext = DefaultComponentContext(
+                    lifecycle = LifecycleRegistry(initialState = Lifecycle.State.RESUMED),
+                    instanceKeeper = instanceKeeper,
+                ),
+                notificationStore = notificationStore,
+                confirmationRequests = requests,
+            )
+            val expected = 1
+
+            sut.onExportClick()
+            requests.confirm("export")
+            val actual = navigator.navigateToExportCount
 
             assertEquals(expected, actual)
         }

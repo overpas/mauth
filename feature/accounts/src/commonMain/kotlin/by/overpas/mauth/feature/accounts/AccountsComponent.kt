@@ -1,8 +1,8 @@
 package by.overpas.mauth.feature.accounts
 
 import by.overpas.mauth.core.arch.componentSharing
-import by.overpas.mauth.core.arch.di.ComputationDispatcher
 import by.overpas.mauth.core.arch.instanceScope
+import by.overpas.mauth.core.arch.lifecycleScope
 import by.overpas.mauth.core.lock.confirmation.ConfirmationRequests
 import by.overpas.mauth.feature.accounts.list.AccountListStore
 import by.overpas.mauth.feature.accounts.menu.AccountMenuStore
@@ -18,7 +18,6 @@ import com.arkivanov.mvikotlin.extensions.coroutines.stateFlow
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
-import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
@@ -64,7 +63,7 @@ internal class DefaultAccountsComponent(
     private val confirmationRequests: ConfirmationRequests,
     storeFactories: AccountsStoreFactories,
     private val navigator: AccountsNavigator,
-    @ComputationDispatcher computationDispatcher: CoroutineDispatcher,
+    dispatchers: AccountsDispatchers,
 ) : AccountsComponent,
     ComponentContext by componentContext {
 
@@ -105,7 +104,7 @@ internal class DefaultAccountsComponent(
                 isAppLockAvailable = moreState.isAppLockAvailable,
             )
         }
-            .flowOn(computationDispatcher)
+            .flowOn(dispatchers.computation)
             .stateIn(
                 scope = instanceScope,
                 started = componentSharing,
@@ -123,9 +122,9 @@ internal class DefaultAccountsComponent(
             moreStore.labels
                 .onEach(::handleMoreLabel)
                 .launchIn(instanceScope)
-            confirmationRequests.outcomes
+            confirmationRequests.confirmedRequestKeys
                 .onEach(::handleConfirmed)
-                .launchIn(instanceScope)
+                .launchIn(lifecycleScope(dispatchers.main))
         }
     }
 

@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.map
 
 interface ConfirmationRequests {
 
-    val outcomes: Flow<String>
+    val confirmedRequestKeys: Flow<String>
 
     fun request(requestKey: String)
 
@@ -36,7 +36,7 @@ internal class DefaultConfirmationRequests(
         >,
 ) : ConfirmationRequests {
 
-    override val outcomes: Flow<String> =
+    override val confirmedRequestKeys: Flow<String> =
         store.labels.map { label ->
             when (label) {
                 is ConfirmationStore.Label.Confirmed -> label.requestKey
