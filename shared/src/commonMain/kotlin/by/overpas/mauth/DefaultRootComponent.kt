@@ -2,9 +2,9 @@ package by.overpas.mauth
 
 import by.overpas.mauth.core.arch.di.MainDispatcher
 import by.overpas.mauth.core.arch.lifecycleScope
-import by.overpas.mauth.core.lock.AppLock
 import by.overpas.mauth.di.RootScope
 import by.overpas.mauth.feature.lock.LockScreenComponent
+import by.overpas.mauth.lock.RootLockStoreFactory
 import by.overpas.mauth.main.MainFlowComponent
 import by.overpas.mauth.main.di.MainFlowEntryPoint
 import com.arkivanov.decompose.ComponentContext
@@ -12,13 +12,15 @@ import com.arkivanov.decompose.childContext
 import com.arkivanov.decompose.value.Value
 import com.arkivanov.decompose.value.operator.map
 import com.arkivanov.essenty.lifecycle.doOnCreate
+import com.arkivanov.mvikotlin.core.instancekeeper.getStore
+import com.arkivanov.mvikotlin.extensions.coroutines.stateFlow
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import dev.zacsweers.metro.binding
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 
 interface RootComponent {
 
@@ -38,11 +40,15 @@ interface RootComponent {
 internal class DefaultRootComponent(
     context: ComponentContext,
     mainFlowEntryPointFactory: MainFlowEntryPoint.Factory,
-    rootLockNavigator: RootLockNavigator,
-    appLock: AppLock,
-    @MainDispatcher mainDispatcher: CoroutineDispatcher,
+    private val rootLockNavigator: RootLockNavigator,
+    storeFactory: RootLockStoreFactory,
+    @MainDispatcher private val mainDispatcher: CoroutineDispatcher,
 ) : RootComponent,
     ComponentContext by context {
+
+    private val store = instanceKeeper.getStore {
+        storeFactory.create(autoInit = true)
+    }
 
     private val mainChild = RootComponent.Child.Main(
         mainFlowEntryPointFactory
@@ -54,13 +60,13 @@ internal class DefaultRootComponent(
         rootLockNavigator.lock.map { slot -> slot.child?.instance ?: mainChild }
 
     init {
-        if (appLock.state.value.isAppHidden) rootLockNavigator.show() else rootLockNavigator.hide()
+        if (store.state.isAppHidden) rootLockNavigator.show() else rootLockNavigator.hide()
         lifecycle.doOnCreate {
-            lifecycleScope(mainDispatcher).launch(start = CoroutineStart.UNDISPATCHED) {
-                appLock.state.collect { state ->
+            store.stateFlow
+                .onEach { state ->
                     if (state.isAppHidden) rootLockNavigator.show() else rootLockNavigator.hide()
                 }
-            }
+                .launchIn(lifecycleScope(mainDispatcher))
         }
     }
 }

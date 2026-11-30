@@ -71,6 +71,7 @@ kotlin {
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.mvikotlin)
+            implementation(libs.mvikotlin.extensions.coroutines)
 
             api(projects.feature.accounts.tags)
             api(projects.feature.add.importing.tags)
