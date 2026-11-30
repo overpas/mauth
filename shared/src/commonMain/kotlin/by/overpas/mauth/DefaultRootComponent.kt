@@ -40,9 +40,9 @@ interface RootComponent {
 internal class DefaultRootComponent(
     context: ComponentContext,
     mainFlowEntryPointFactory: MainFlowEntryPoint.Factory,
-    private val rootLockNavigator: RootLockNavigator,
+    rootLockNavigator: RootLockNavigator,
     storeFactory: RootLockStoreFactory,
-    @MainDispatcher private val mainDispatcher: CoroutineDispatcher,
+    @MainDispatcher mainDispatcher: CoroutineDispatcher,
 ) : RootComponent,
     ComponentContext by context {
 
