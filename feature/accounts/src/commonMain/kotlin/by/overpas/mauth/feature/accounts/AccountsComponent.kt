@@ -113,18 +113,19 @@ internal class DefaultAccountsComponent(
 
     init {
         lifecycle.doOnCreate {
+            val scope = lifecycleScope(dispatchers.main)
             listStore.labels
                 .onEach(::handleListLabel)
-                .launchIn(instanceScope)
+                .launchIn(scope)
             menuStore.labels
                 .onEach(::handleMenuLabel)
-                .launchIn(instanceScope)
+                .launchIn(scope)
             moreStore.labels
                 .onEach(::handleMoreLabel)
-                .launchIn(lifecycleScope(dispatchers.main))
+                .launchIn(scope)
             confirmationRequests.confirmedRequestKeys
                 .onEach(::handleConfirmed)
-                .launchIn(lifecycleScope(dispatchers.main))
+                .launchIn(scope)
         }
     }
 

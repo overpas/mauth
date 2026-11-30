@@ -282,8 +282,8 @@ class AppLockSettingsUiTest : ComposeUiTestBase() {
 
                 assertSwitchIsOn()
                 assertSwitchIsNotEnabled()
-                assertNoticeIsNotEmpty()
-                assertOpenSettingsButtonIsNotEmpty()
+                assertNoticeEquals(getString(Res.string.lock_settings_no_screen_lock_notice))
+                assertOpenSettingsButtonTextEquals(getString(Res.string.lock_open_settings_button))
             }
         }
 

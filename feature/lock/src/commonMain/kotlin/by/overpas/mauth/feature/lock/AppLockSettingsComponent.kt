@@ -2,7 +2,9 @@ package by.overpas.mauth.feature.lock
 
 import by.overpas.mauth.core.arch.componentSharing
 import by.overpas.mauth.core.arch.di.ComputationDispatcher
+import by.overpas.mauth.core.arch.di.MainDispatcher
 import by.overpas.mauth.core.arch.instanceScope
+import by.overpas.mauth.core.arch.lifecycleScope
 import by.overpas.mauth.core.lock.prompt.DeviceAuthResult
 import by.overpas.mauth.feature.lock.settings.AppLockSettingsStore
 import by.overpas.mauth.feature.lock.settings.AppLockSettingsStoreFactory
@@ -47,6 +49,7 @@ internal class DefaultAppLockSettingsComponent(
     storeFactory: AppLockSettingsStoreFactory,
     private val navigator: AppLockSettingsNavigator,
     @ComputationDispatcher computationDispatcher: CoroutineDispatcher,
+    @MainDispatcher mainDispatcher: CoroutineDispatcher,
 ) : AppLockSettingsComponent,
     ComponentContext by componentContext {
 
@@ -69,7 +72,7 @@ internal class DefaultAppLockSettingsComponent(
         lifecycle.doOnCreate {
             store.labels
                 .onEach(::handleLabel)
-                .launchIn(instanceScope)
+                .launchIn(lifecycleScope(mainDispatcher))
         }
     }
 

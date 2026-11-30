@@ -94,15 +94,16 @@ internal class DefaultGoogleDriveSyncComponent(
             store.accept(SyncSettingsStore.Intent.OnResume)
         }
         lifecycle.doOnCreate {
+            val scope = lifecycleScope(mainDispatcher)
             store.labels
                 .onEach(::handleLabel)
-                .launchIn(lifecycleScope(mainDispatcher))
+                .launchIn(scope)
             confirmationRequests.confirmedRequestKeys
                 .onEach(::handleConfirmed)
-                .launchIn(lifecycleScope(mainDispatcher))
+                .launchIn(scope)
             store.stateFlow
                 .onEach { storeState -> backCallback.isEnabled = storeState.turnOffStep != null }
-                .launchIn(instanceScope)
+                .launchIn(scope)
         }
     }
 
