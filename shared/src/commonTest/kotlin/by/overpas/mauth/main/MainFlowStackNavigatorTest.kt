@@ -12,7 +12,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 
-internal class MainFlowNavigationStoreTest {
+internal class MainFlowStackNavigatorTest {
 
     private val graphContext = DefaultComponentContext(LifecycleRegistry())
     private val graph = createGraphFactory<TestMainFlowNavigationGraph.Factory>()
