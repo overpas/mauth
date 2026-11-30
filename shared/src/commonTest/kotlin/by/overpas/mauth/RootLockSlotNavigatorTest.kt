@@ -29,6 +29,7 @@ internal class RootLockSlotNavigatorTest {
     @Test
     fun `hide lock empties the slot`() {
         sut.show()
+
         sut.hide()
         val actual = sut.lock.value.child
 
