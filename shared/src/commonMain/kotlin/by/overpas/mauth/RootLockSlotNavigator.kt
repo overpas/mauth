@@ -7,7 +7,6 @@ import com.arkivanov.decompose.router.slot.activate
 import com.arkivanov.decompose.router.slot.dismiss
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
-import dev.zacsweers.metro.SingleIn
 
 internal interface RootLockNavigator {
 
@@ -17,7 +16,6 @@ internal interface RootLockNavigator {
 }
 
 @Inject
-@SingleIn(RootScope::class)
 @ContributesBinding(RootScope::class)
 internal class RootLockSlotNavigator(private val slotNavigation: SlotNavigation<LockConfig>) :
     RootLockNavigator {
