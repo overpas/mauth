@@ -1,14 +1,7 @@
 package by.overpas.mauth.core.lock
 
-import com.arkivanov.essenty.lifecycle.LifecycleRegistry
-import com.arkivanov.essenty.lifecycle.pause
-import com.arkivanov.essenty.lifecycle.resume
-import com.arkivanov.essenty.lifecycle.start
-import com.arkivanov.essenty.lifecycle.stop
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -62,12 +55,9 @@ internal class DefaultAppLockTest {
                 currentTime = { start },
                 mainDispatcher = StandardTestDispatcher(testScheduler),
             )
-            val lifecycle = LifecycleRegistry()
-            lifecycle.resume()
             val expected = AppLockState.Locked
 
-            backgroundScope.launch { sut.runWith(lifecycle) }
-            runCurrent()
+            sut.start()
             val actual = sut.state.value
 
             assertEquals(expected, actual)
@@ -83,12 +73,9 @@ internal class DefaultAppLockTest {
                 currentTime = { start },
                 mainDispatcher = StandardTestDispatcher(testScheduler),
             )
-            val lifecycle = LifecycleRegistry()
-            lifecycle.resume()
             val expected = AppLockState.Locked
 
-            backgroundScope.launch { sut.runWith(lifecycle) }
-            runCurrent()
+            sut.start()
             val actual = sut.state.value
 
             assertEquals(expected, actual)
@@ -103,12 +90,9 @@ internal class DefaultAppLockTest {
                 currentTime = { start },
                 mainDispatcher = StandardTestDispatcher(testScheduler),
             )
-            val lifecycle = LifecycleRegistry()
-            lifecycle.resume()
             val expected = AppLockState.Unlocked
 
-            backgroundScope.launch { sut.runWith(lifecycle) }
-            runCurrent()
+            sut.start()
             val actual = sut.state.value
 
             assertEquals(expected, actual)
@@ -123,12 +107,9 @@ internal class DefaultAppLockTest {
                 currentTime = { start },
                 mainDispatcher = StandardTestDispatcher(testScheduler),
             )
-            val lifecycle = LifecycleRegistry()
-            lifecycle.resume()
             val expected = AppLockState.Unlocked
 
-            backgroundScope.launch { sut.runWith(lifecycle) }
-            runCurrent()
+            sut.start()
             val actual = sut.state.value
 
             assertEquals(expected, actual)
@@ -143,12 +124,9 @@ internal class DefaultAppLockTest {
                 currentTime = { start },
                 mainDispatcher = StandardTestDispatcher(testScheduler),
             )
-            val lifecycle = LifecycleRegistry()
-            lifecycle.resume()
             val expected = AppLockState.Unlocked
 
-            backgroundScope.launch { sut.runWith(lifecycle) }
-            runCurrent()
+            sut.start()
             sut.unlock()
             val actual = sut.state.value
 
@@ -165,17 +143,13 @@ internal class DefaultAppLockTest {
                 currentTime = { now.value },
                 mainDispatcher = StandardTestDispatcher(testScheduler),
             )
-            val lifecycle = LifecycleRegistry()
-            lifecycle.resume()
             val expected = AppLockState.Unlocked
 
-            backgroundScope.launch { sut.runWith(lifecycle) }
-            runCurrent()
+            sut.start()
             sut.unlock()
-            lifecycle.pause()
-            lifecycle.stop()
+            sut.onAppStop()
             now.value = start + 29.seconds
-            lifecycle.start()
+            sut.onAppStart()
             val actual = sut.state.value
 
             assertEquals(expected, actual)
@@ -191,17 +165,13 @@ internal class DefaultAppLockTest {
                 currentTime = { now.value },
                 mainDispatcher = StandardTestDispatcher(testScheduler),
             )
-            val lifecycle = LifecycleRegistry()
-            lifecycle.resume()
             val expected = AppLockState.Locked
 
-            backgroundScope.launch { sut.runWith(lifecycle) }
-            runCurrent()
+            sut.start()
             sut.unlock()
-            lifecycle.pause()
-            lifecycle.stop()
+            sut.onAppStop()
             now.value = start + 30.seconds
-            lifecycle.start()
+            sut.onAppStart()
             val actual = sut.state.value
 
             assertEquals(expected, actual)
@@ -217,17 +187,13 @@ internal class DefaultAppLockTest {
                 currentTime = { now.value },
                 mainDispatcher = StandardTestDispatcher(testScheduler),
             )
-            val lifecycle = LifecycleRegistry()
-            lifecycle.resume()
             val expected = AppLockState.Locked
 
-            backgroundScope.launch { sut.runWith(lifecycle) }
-            runCurrent()
+            sut.start()
             sut.unlock()
-            lifecycle.pause()
-            lifecycle.stop()
+            sut.onAppStop()
             now.value = start - 1.seconds
-            lifecycle.start()
+            sut.onAppStart()
             val actual = sut.state.value
 
             assertEquals(expected, actual)
@@ -243,18 +209,14 @@ internal class DefaultAppLockTest {
                 currentTime = { now.value },
                 mainDispatcher = StandardTestDispatcher(testScheduler),
             )
-            val lifecycle = LifecycleRegistry()
-            lifecycle.resume()
             val expected = AppLockState.Unlocked
 
-            backgroundScope.launch { sut.runWith(lifecycle) }
-            runCurrent()
+            sut.start()
             sut.unlock()
             sut.setOn(isOn = false)
-            lifecycle.pause()
-            lifecycle.stop()
+            sut.onAppStop()
             now.value = start + 1.seconds * 600
-            lifecycle.start()
+            sut.onAppStart()
             val actual = sut.state.value
 
             assertEquals(expected, actual)

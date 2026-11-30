@@ -21,7 +21,7 @@ class App : Application() {
         val workScheduler = appEntryPoint.workScheduler
         CoroutineScope(appEntryPoint.computationDispatcher).apply {
             launch { workScheduler.runWith(lifecycle) }
-            launch { appEntryPoint.appLock.runWith(lifecycle) }
+            launch { appEntryPoint.appLockRunner.runWith(lifecycle) }
         }
     }
 

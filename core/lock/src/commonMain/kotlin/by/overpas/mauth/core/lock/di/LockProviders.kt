@@ -1,8 +1,11 @@
 package by.overpas.mauth.core.lock.di
 
 import by.overpas.mauth.core.lock.AppLock
+import by.overpas.mauth.core.lock.AppLockEvents
+import by.overpas.mauth.core.lock.AppLockRunner
 import by.overpas.mauth.core.lock.AppLockSwitch
 import by.overpas.mauth.core.lock.DefaultAppLock
+import by.overpas.mauth.core.lock.DefaultAppLockRunner
 import by.overpas.mauth.core.lock.LockSettings
 import by.overpas.mauth.core.lock.SecureLockSettings
 import dev.zacsweers.metro.AppScope
@@ -21,6 +24,14 @@ object LockProviders {
     @Provides
     internal fun appSwitch(defaultAppLock: DefaultAppLock): AppLockSwitch =
         defaultAppLock
+
+    @Provides
+    internal fun appEvents(defaultAppLock: DefaultAppLock): AppLockEvents =
+        defaultAppLock
+
+    @Provides
+    internal fun appRunner(defaultAppLockRunner: DefaultAppLockRunner): AppLockRunner =
+        defaultAppLockRunner
 
     @Provides
     internal fun settings(secureLockSettings: SecureLockSettings): LockSettings =

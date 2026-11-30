@@ -55,7 +55,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         AppServicesStartKt.startAppServices(
             scope: appServicesScope,
             workScheduler: appEntryPoint.workScheduler,
-            appLock: appEntryPoint.appLock,
+            appLockRunner: appEntryPoint.appLockRunner,
             lifecycle: lifecycle
         )
         return true

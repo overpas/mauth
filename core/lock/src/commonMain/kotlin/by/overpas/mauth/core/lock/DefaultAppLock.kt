@@ -2,14 +2,12 @@ package by.overpas.mauth.core.lock
 
 import by.overpas.mauth.core.arch.di.MainDispatcher
 import by.overpas.mauth.core.lock.screen.ScreenLock
-import com.arkivanov.essenty.lifecycle.Lifecycle
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
@@ -23,7 +21,7 @@ internal class DefaultAppLock(
     private val screenLock: ScreenLock,
     private val currentTime: () -> Instant,
     @MainDispatcher private val mainDispatcher: CoroutineDispatcher,
-) : AppLock {
+) : AppLock, AppLockEvents {
 
     private val mutableState = MutableStateFlow(
         if (screenLock.isSupported) AppLockState.Checking else AppLockState.Unlocked,
@@ -36,30 +34,24 @@ internal class DefaultAppLock(
     override val state: StateFlow<AppLockState> =
         mutableState
 
-    override suspend fun runWith(lifecycle: Lifecycle) {
+    override suspend fun start() {
         val isOnAtStart = isOn()
         withContext(mainDispatcher) {
             isOnForRelock = isOnAtStart
             mutableState.value = if (isOnForRelock) AppLockState.Locked else AppLockState.Unlocked
-            val callbacks = object : Lifecycle.Callbacks {
+        }
+    }
 
-                override fun onStop() {
-                    stoppedAt = currentTime()
-                }
+    override fun onAppStop() {
+        stoppedAt = currentTime()
+    }
 
-                override fun onStart() {
-                    val stopped = stoppedAt ?: return
-                    stoppedAt = null
-                    val now = currentTime()
-                    if (isOnForRelock && (now < stopped || now - stopped >= RELOCK_AFTER)) {
-                        mutableState.value = AppLockState.Locked
-                    }
-                }
-            }
-            suspendCancellableCoroutine<Unit> { continuation ->
-                lifecycle.subscribe(callbacks)
-                continuation.invokeOnCancellation { lifecycle.unsubscribe(callbacks) }
-            }
+    override fun onAppStart() {
+        val stopped = stoppedAt ?: return
+        stoppedAt = null
+        val now = currentTime()
+        if (isOnForRelock && (now < stopped || now - stopped >= RELOCK_AFTER)) {
+            mutableState.value = AppLockState.Locked
         }
     }
 
