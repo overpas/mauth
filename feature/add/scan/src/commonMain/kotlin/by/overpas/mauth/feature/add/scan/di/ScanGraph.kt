@@ -14,7 +14,7 @@ interface ScanGraph {
 
         fun create(
             @Includes dependencies: ScanAppDependencies,
-            @Includes rootDependencies: ScanRootDependencies,
+            @Includes flowDependencies: ScanFlowDependencies,
         ): ScanGraph
     }
 }

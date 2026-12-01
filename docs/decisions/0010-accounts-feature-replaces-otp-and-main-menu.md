@@ -23,8 +23,8 @@ the main menu becomes the accounts destination, with one component.
 ## Invariants
 
 - The start screen of the app is the accounts screen. Source: user (accounts-screen spec Users and
-  flows). Enforced by: `DefaultRootComponentTest` "initial child equals accounts",
-  `RootStackNavigatorTest` "the stack starts on Accounts".
+  flows). Enforced by: `DefaultMainFlowComponentTest` "initial child equals accounts",
+  `MainFlowStackNavigatorTest` "the stack starts on Accounts".
 - One feature owns the start screen and its navigation to the add screen. Why: the name of the
   module matches the screen, and no second module hosts the list. Source: user (ADR 0010).
   Enforced by: `AccountsUiTest` "addButtonNavigatesToTheAddScreen".

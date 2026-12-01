@@ -56,6 +56,7 @@
     <string name="accounts_more_button_description">More</string>
     <string name="accounts_more_export_label">Export accounts</string>
     <string name="accounts_more_sync_label">Google Drive sync</string>
+    <string name="accounts_more_app_lock_label">App lock</string>
 
     <!--  Camera access  -->
     <string name="camera_access_rationale_title">Let mAuth use the camera?</string>
@@ -305,4 +306,18 @@
     <string name="sync_delete_message">Your other devices stop syncing. Accounts stay on all devices. You can't undo this.</string>
     <string name="sync_delete_error">The copy was not deleted. Try again.</string>
     <string name="sync_delete_confirm_button">Delete</string>
+
+    <!--  App lock  -->
+    <string name="lock_settings_title">App lock</string>
+    <string name="lock_settings_back_description">Back</string>
+    <string name="lock_settings_intro">Ask for your fingerprint, face or screen lock when mAuth opens and before actions that show secret keys or remove data.</string>
+    <string name="lock_settings_switch_label">App lock</string>
+    <string name="lock_settings_no_screen_lock_notice">Set up a screen lock on this device to use App lock.</string>
+    <string name="lock_open_settings_button">Open settings</string>
+    <string name="lock_screen_title">mAuth is locked</string>
+    <string name="lock_screen_text">Use your fingerprint, face or screen lock.</string>
+    <string name="lock_screen_no_screen_lock_text">Set up a screen lock on this device to open mAuth.</string>
+    <string name="lock_screen_unlock_button">Unlock</string>
+    <string name="lock_prompt_unlock_title">Unlock mAuth</string>
+    <string name="lock_prompt_confirm_title">Confirm it's you</string>
 </resources>

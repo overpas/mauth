@@ -3,46 +3,34 @@ package by.overpas.mauth
 import by.overpas.mauth.di.RootGraph
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
+import com.arkivanov.essenty.lifecycle.create
 import dev.zacsweers.metro.createGraphFactory
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.test.setMain
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
-import kotlin.test.assertIs
+import kotlin.test.assertEquals
 
-@OptIn(ExperimentalCoroutinesApi::class)
-class DefaultRootComponentTest {
+internal class DefaultRootComponentTest {
 
-    private val testDispatcher = StandardTestDispatcher()
-    private val context = DefaultComponentContext(LifecycleRegistry())
-    private val rootGraph = createGraphFactory<RootGraph.Factory>()
-        .create(context, FakeRootDependencies())
-
-    private val sut by lazy {
-        rootGraph.rootComponent
-    }
-
-    @BeforeTest
-    fun setUpMainDispatcher() {
-        Dispatchers.setMain(testDispatcher)
-    }
-
-    @AfterTest
-    fun tearDownMainDispatcher() {
-        Dispatchers.resetMain()
-    }
+    private val appLock = FakeAppLock()
+    private val sut: RootComponent = createGraphFactory<RootGraph.Factory>()
+        .create(
+            componentContext = DefaultComponentContext(
+                lifecycle = LifecycleRegistry().apply { create() },
+            ),
+            rootDependencies = FakeRootDependencies(appLock = appLock),
+        )
+        .rootComponent
 
     @Test
-    fun `initial child equals accounts`() {
-        val actual = sut.stack.value
-            .items
-            .first()
-            .instance
+    fun `main flow instance survives lock and unlock`() {
+        val main = sut.child.value
+        val expected = listOf(true, true)
 
-        assertIs<RootComponent.Child.Accounts>(actual)
+        appLock.lock()
+        val locked = sut.child.value
+        appLock.unlock()
+        val unlocked = sut.child.value
+        val actual = listOf(locked is RootComponent.Child.Lock, unlocked === main)
+
+        assertEquals(expected, actual)
     }
 }

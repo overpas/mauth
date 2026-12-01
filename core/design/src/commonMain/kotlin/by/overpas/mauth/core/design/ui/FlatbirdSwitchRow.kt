@@ -21,6 +21,7 @@ fun FlatbirdSwitchRow(
     onCheckedChange: (Boolean) -> Unit,
     switchTag: String,
     modifier: Modifier = Modifier,
+    isEnabled: Boolean = true,
 ) {
     Row(
         modifier = modifier
@@ -28,6 +29,7 @@ fun FlatbirdSwitchRow(
             .height(Dimens.topBar)
             .toggleable(
                 value = isChecked,
+                enabled = isEnabled,
                 role = Role.Switch,
                 onValueChange = onCheckedChange,
             )
@@ -41,6 +43,6 @@ fun FlatbirdSwitchRow(
             modifier = Modifier.weight(1f),
             style = FlatbirdTheme.typography.bodyStrong,
         )
-        FlatbirdSwitch(isChecked = isChecked, onCheckedChange = null)
+        FlatbirdSwitch(isChecked = isChecked, onCheckedChange = null, isEnabled = isEnabled)
     }
 }

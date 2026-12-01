@@ -14,6 +14,7 @@ kotlin {
             implementation(projects.core.arch)
             implementation(projects.core.design)
             implementation(projects.core.google)
+            implementation(projects.core.lock)
             implementation(projects.core.strings)
             implementation(projects.core.sync)
             implementation(projects.feature.sync.tags)

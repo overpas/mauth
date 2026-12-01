@@ -3,6 +3,7 @@ package by.overpas.mauth.feature.sync.ui.delete
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import by.overpas.mauth.core.design.ui.AlertLine
 import by.overpas.mauth.core.design.ui.ConfirmationSheet
 import by.overpas.mauth.core.design.ui.FlatbirdButton
 import by.overpas.mauth.core.design.ui.FlatbirdButtonVariant
@@ -15,7 +16,6 @@ import by.overpas.mauth.core.strings.sync_delete_error
 import by.overpas.mauth.core.strings.sync_delete_message
 import by.overpas.mauth.core.strings.sync_delete_title
 import by.overpas.mauth.feature.sync.ui.GoogleDriveSyncTags
-import by.overpas.mauth.feature.sync.ui.SyncAlertLine
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -52,7 +52,7 @@ internal fun DeleteContent(
             tone = FlatbirdTone.Secondary,
         )
         if (isDeletionFailed) {
-            SyncAlertLine(
+            AlertLine(
                 text = stringResource(Res.string.sync_delete_error),
                 tag = GoogleDriveSyncTags.DELETE_ERROR,
             )

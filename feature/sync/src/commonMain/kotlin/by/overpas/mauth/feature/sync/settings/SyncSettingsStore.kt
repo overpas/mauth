@@ -59,7 +59,9 @@ internal object SyncSettingsStore {
 
         data object OnDeleteBackupClick : Intent
 
-        data object OnDeleteConfirmClick : Intent
+        data object OnTurnOnConfirmed : Intent
+
+        data object OnDeleteConfirmed : Intent
 
         data object OnDismiss : Intent
 
@@ -91,6 +93,8 @@ internal object SyncSettingsStore {
     internal sealed interface Label {
 
         data object Close : Label
+
+        data object RequestTurnOnConfirmation : Label
     }
 
     internal data class State(

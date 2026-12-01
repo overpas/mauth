@@ -14,7 +14,7 @@ interface AddManualGraph {
 
         fun create(
             @Includes dependencies: AddManualAppDependencies,
-            @Includes rootDependencies: AddManualRootDependencies,
+            @Includes flowDependencies: AddManualFlowDependencies,
         ): AddManualGraph
     }
 }

@@ -32,7 +32,7 @@ class AddManualComponentRestoreTest {
                 mainDispatcher = testDispatcher,
                 computationDispatcher = testDispatcher,
             ),
-            rootDependencies = FakeAddManualRootDependencies(),
+            flowDependencies = FakeAddManualFlowDependencies(),
         )
     private val stateKeeper = StateKeeperDispatcher()
     private val previous: AddManualComponent by lazy {

@@ -10,9 +10,12 @@ class FakeAccountsNavigator : AccountsNavigator {
 
     private val navigatedToImport = MutableStateFlow(false)
 
-    private val navigatedToExport = MutableStateFlow(false)
-
     private val navigatedToGoogleDriveSync = MutableStateFlow(false)
+
+    private val navigatedToAppLockSettings = MutableStateFlow(false)
+
+    var navigateToExportCount = 0
+        private set
 
     val isNavigateToAddManuallyCalled: Boolean
         get() = navigatedToAddManually.value
@@ -24,10 +27,13 @@ class FakeAccountsNavigator : AccountsNavigator {
         get() = navigatedToImport.value
 
     val isNavigateToExportCalled: Boolean
-        get() = navigatedToExport.value
+        get() = navigateToExportCount > 0
 
     val isNavigateToGoogleDriveSyncCalled: Boolean
         get() = navigatedToGoogleDriveSync.value
+
+    val isNavigateToAppLockSettingsCalled: Boolean
+        get() = navigatedToAppLockSettings.value
 
     override fun navigateToAddManually() {
         navigatedToAddManually.value = true
@@ -42,10 +48,14 @@ class FakeAccountsNavigator : AccountsNavigator {
     }
 
     override fun navigateToExport() {
-        navigatedToExport.value = true
+        navigateToExportCount++
     }
 
     override fun navigateToGoogleDriveSync() {
         navigatedToGoogleDriveSync.value = true
+    }
+
+    override fun navigateToAppLockSettings() {
+        navigatedToAppLockSettings.value = true
     }
 }

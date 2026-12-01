@@ -38,6 +38,6 @@ internal class FakeImportComponent(private val navigator: ImportNavigator) : Imp
         Unit
 
     override fun onConfirmClick() {
-        navigator.onImported(0)
+        navigator.close()
     }
 }

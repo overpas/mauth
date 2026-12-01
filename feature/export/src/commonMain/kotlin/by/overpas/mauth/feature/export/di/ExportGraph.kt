@@ -20,7 +20,7 @@ interface ExportGraph {
 
         fun create(
             @Includes dependencies: ExportAppDependencies,
-            @Includes rootDependencies: ExportRootDependencies,
+            @Includes flowDependencies: ExportFlowDependencies,
         ): ExportGraph
     }
 }

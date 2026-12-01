@@ -13,6 +13,7 @@ enum AccountsPage {
     private static let moreButton = Node(AccountsTags.shared.MORE_BUTTON)
     private static let moreMenuExportItem = Node(AccountsTags.shared.MORE_MENU_EXPORT_ITEM)
     private static let moreMenuSyncItem = Node(AccountsTags.shared.MORE_MENU_SYNC_ITEM)
+    private static let moreMenuAppLockItem = Node(AccountsTags.shared.MORE_MENU_APP_LOCK_ITEM)
     private static let toast = Node(AccountsTags.shared.TOAST)
     private static let nextCodeMenuItem = Node(AccountsTags.shared.MENU_NEXT_CODE_ITEM)
     private static let editMenuItem = Node(AccountsTags.shared.MENU_EDIT_ITEM)
@@ -185,6 +186,14 @@ enum AccountsPage {
 
     static func clickMoreMenuSyncItem() {
         moreMenuSyncItem.click()
+    }
+
+    static func assertMoreMenuAppLockItemIsDisplayed() {
+        moreMenuAppLockItem.assertIsDisplayed()
+    }
+
+    static func clickMoreMenuAppLockItem() {
+        moreMenuAppLockItem.click()
     }
 
     static func assertToastIsNotEmpty() {

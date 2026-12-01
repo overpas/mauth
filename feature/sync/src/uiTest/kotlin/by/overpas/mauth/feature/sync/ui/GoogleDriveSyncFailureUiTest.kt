@@ -17,7 +17,7 @@ import by.overpas.mauth.core.sync.status.SyncStatus
 import by.overpas.mauth.core.ui.test.ComposeUiTestBase
 import by.overpas.mauth.feature.sync.FakeDriveBackupEraser
 import by.overpas.mauth.feature.sync.FakeGoogleDriveSyncAppDependencies
-import by.overpas.mauth.feature.sync.FakeGoogleDriveSyncRootDependencies
+import by.overpas.mauth.feature.sync.FakeGoogleDriveSyncFlowDependencies
 import by.overpas.mauth.feature.sync.FakeGoogleSignIn
 import by.overpas.mauth.feature.sync.FakeSync
 import by.overpas.mauth.feature.sync.GoogleDriveSyncScreenFactory
@@ -54,7 +54,7 @@ class GoogleDriveSyncFailureUiTest : ComposeUiTestBase() {
                     dependencies = FakeGoogleDriveSyncAppDependencies(
                         sync = sync,
                     ),
-                    rootDependencies = FakeGoogleDriveSyncRootDependencies(),
+                    flowDependencies = FakeGoogleDriveSyncFlowDependencies(),
                 )
             val screen = GoogleDriveSyncScreenFactory(graph).create(componentContext)
 
@@ -80,7 +80,7 @@ class GoogleDriveSyncFailureUiTest : ComposeUiTestBase() {
                     dependencies = FakeGoogleDriveSyncAppDependencies(
                         googleSignIn = FakeGoogleSignIn(step = Result.failure(noConnection)),
                     ),
-                    rootDependencies = FakeGoogleDriveSyncRootDependencies(),
+                    flowDependencies = FakeGoogleDriveSyncFlowDependencies(),
                 )
             val screen = GoogleDriveSyncScreenFactory(graph).create(componentContext)
 
@@ -108,7 +108,7 @@ class GoogleDriveSyncFailureUiTest : ComposeUiTestBase() {
                         googleSignIn = FakeGoogleSignIn(step = Result.failure(noAccess)),
                         sync = sync,
                     ),
-                    rootDependencies = FakeGoogleDriveSyncRootDependencies(),
+                    flowDependencies = FakeGoogleDriveSyncFlowDependencies(),
                 )
             val screen = GoogleDriveSyncScreenFactory(graph).create(componentContext)
 
@@ -139,7 +139,7 @@ class GoogleDriveSyncFailureUiTest : ComposeUiTestBase() {
                         googleSignIn = googleSignIn,
                         sync = sync,
                     ),
-                    rootDependencies = FakeGoogleDriveSyncRootDependencies(),
+                    flowDependencies = FakeGoogleDriveSyncFlowDependencies(),
                 )
             val screen = GoogleDriveSyncScreenFactory(graph).create(componentContext)
 
@@ -171,7 +171,7 @@ class GoogleDriveSyncFailureUiTest : ComposeUiTestBase() {
                         googleSignIn = googleSignIn,
                         sync = sync,
                     ),
-                    rootDependencies = FakeGoogleDriveSyncRootDependencies(),
+                    flowDependencies = FakeGoogleDriveSyncFlowDependencies(),
                 )
             val screen = GoogleDriveSyncScreenFactory(graph).create(componentContext)
 
@@ -203,7 +203,7 @@ class GoogleDriveSyncFailureUiTest : ComposeUiTestBase() {
                         sync = sync,
                         driveBackupEraser = driveBackupEraser,
                     ),
-                    rootDependencies = FakeGoogleDriveSyncRootDependencies(),
+                    flowDependencies = FakeGoogleDriveSyncFlowDependencies(),
                 )
             val screen = GoogleDriveSyncScreenFactory(graph).create(componentContext)
 
@@ -233,7 +233,7 @@ class GoogleDriveSyncFailureUiTest : ComposeUiTestBase() {
                         sync = sync,
                         driveBackupEraser = driveBackupEraser,
                     ),
-                    rootDependencies = FakeGoogleDriveSyncRootDependencies(),
+                    flowDependencies = FakeGoogleDriveSyncFlowDependencies(),
                 )
             val screen = GoogleDriveSyncScreenFactory(graph).create(componentContext)
 
@@ -266,7 +266,7 @@ class GoogleDriveSyncFailureUiTest : ComposeUiTestBase() {
                         sync = sync,
                         driveBackupEraser = driveBackupEraser,
                     ),
-                    rootDependencies = FakeGoogleDriveSyncRootDependencies(),
+                    flowDependencies = FakeGoogleDriveSyncFlowDependencies(),
                 )
             val screen = GoogleDriveSyncScreenFactory(graph).create(componentContext)
 

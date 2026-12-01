@@ -187,14 +187,26 @@ class AndroidCaptureTests(unittest.TestCase):
 
 class RecordingTests(unittest.TestCase):
 
-    def test_video_ends_at_the_first_finished_test(self):
+    def test_video_ends_at_the_last_finished_line(self):
         recording = capture.Recording()
         with mock.patch.object(capture.subprocess, "Popen"), mock.patch.object(capture.time, "monotonic", side_effect=[10.0, 14.0, 40.0]):
             recording.begin(["record"], {})
             recording.end()
             recording.end()
 
-        self.assertAlmostEqual(4.0 + capture.TAIL_SECONDS, recording.duration())
+        self.assertAlmostEqual(30.0 + capture.TAIL_SECONDS, recording.duration())
+
+    def test_logcat_lines_of_a_class_match_each_of_its_methods(self):
+        name = capture.android_test_name("by.overpas.mauth.e2e.AppLockE2eTest")
+
+        self.assertIn(name, "I/TestRunner( 1): finished: locks(by.overpas.mauth.e2e.AppLockE2eTest)")
+        self.assertNotIn(name, "I/TestRunner( 1): finished: frames(by.overpas.mauth.core.ui.test.camera.BackCameraTest)")
+
+    def test_logcat_lines_of_a_method_match_only_that_method(self):
+        name = capture.android_test_name("by.overpas.mauth.e2e.ExportAccountsE2eTest#transferCodeShowsAfterWarning")
+
+        self.assertIn(name, "I/TestRunner( 1): started: transferCodeShowsAfterWarning(by.overpas.mauth.e2e.ExportAccountsE2eTest)")
+        self.assertNotIn(name, "I/TestRunner( 1): started: otherTest(by.overpas.mauth.e2e.ExportAccountsE2eTest)")
 
 
 @unittest.skipUnless(shutil.which("ffmpeg"), "ffmpeg is missing")

@@ -8,10 +8,12 @@ import by.overpas.mauth.core.otp.OtpInfo
 import by.overpas.mauth.core.otp.Secret
 import by.overpas.mauth.core.otp.TotpConfig
 import by.overpas.mauth.core.strings.Res
+import by.overpas.mauth.core.strings.accounts_more_app_lock_label
 import by.overpas.mauth.core.strings.accounts_more_button_description
 import by.overpas.mauth.core.strings.accounts_more_export_label
 import by.overpas.mauth.core.strings.accounts_more_sync_label
 import by.overpas.mauth.core.ui.test.ComposeUiTestBase
+import by.overpas.mauth.feature.accounts.di.AccountsAppDependencies
 import by.overpas.mauth.feature.accounts.di.AccountsGraph
 import by.overpas.mauth.feature.accounts.ui.AccountsPage
 import com.arkivanov.decompose.DefaultComponentContext
@@ -67,7 +69,7 @@ class AccountsMoreUiTest : ComposeUiTestBase() {
                         otpDb = FakeOtpDb(listOf(totpEntry)),
                         otpGenerator = otpGenerator,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
@@ -87,7 +89,7 @@ class AccountsMoreUiTest : ComposeUiTestBase() {
                         otpDb = FakeOtpDb(listOf(totpEntry)),
                         otpGenerator = otpGenerator,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
@@ -108,7 +110,7 @@ class AccountsMoreUiTest : ComposeUiTestBase() {
                     dependencies = FakeAccountsAppDependencies(
                         otpGenerator = otpGenerator,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
@@ -128,7 +130,7 @@ class AccountsMoreUiTest : ComposeUiTestBase() {
                     dependencies = FakeAccountsAppDependencies(
                         otpGenerator = otpGenerator,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
@@ -154,7 +156,7 @@ class AccountsMoreUiTest : ComposeUiTestBase() {
                         otpDb = FakeOtpDb(manyEntries),
                         otpGenerator = otpGenerator,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
@@ -176,7 +178,7 @@ class AccountsMoreUiTest : ComposeUiTestBase() {
                         otpDb = FakeOtpDb(listOf(totpEntry)),
                         otpGenerator = otpGenerator,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
@@ -201,7 +203,7 @@ class AccountsMoreUiTest : ComposeUiTestBase() {
                         otpDb = FakeOtpDb(listOf(totpEntry)),
                         otpGenerator = otpGenerator,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(navigator = navigator),
+                    flowDependencies = FakeAccountsFlowDependencies(navigator = navigator),
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
@@ -210,6 +212,7 @@ class AccountsMoreUiTest : ComposeUiTestBase() {
 
                 clickMoreButton()
                 clickMoreMenuExportItem()
+                waitForIdle()
                 waitUntil { navigator.isNavigateToExportCalled }
 
                 assertTrue(navigator.isNavigateToExportCalled)
@@ -225,7 +228,7 @@ class AccountsMoreUiTest : ComposeUiTestBase() {
                         otpDb = FakeOtpDb(listOf(totpEntry)),
                         otpGenerator = otpGenerator,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
@@ -248,7 +251,7 @@ class AccountsMoreUiTest : ComposeUiTestBase() {
                         otpDb = FakeOtpDb(listOf(totpEntry)),
                         otpGenerator = otpGenerator,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
@@ -272,7 +275,7 @@ class AccountsMoreUiTest : ComposeUiTestBase() {
                     dependencies = FakeAccountsAppDependencies(
                         otpGenerator = otpGenerator,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(navigator = navigator),
+                    flowDependencies = FakeAccountsFlowDependencies(navigator = navigator),
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
@@ -282,6 +285,7 @@ class AccountsMoreUiTest : ComposeUiTestBase() {
 
                 clickMoreButton()
                 clickMoreMenuSyncItem()
+                waitForIdle()
                 waitUntil { navigator.isNavigateToGoogleDriveSyncCalled }
 
                 assertTrue(navigator.isNavigateToGoogleDriveSyncCalled)
@@ -296,7 +300,7 @@ class AccountsMoreUiTest : ComposeUiTestBase() {
                     dependencies = FakeAccountsAppDependencies(
                         otpGenerator = otpGenerator,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val screen = AccountsScreenFactory(graph).create(componentContext)
 
@@ -308,6 +312,108 @@ class AccountsMoreUiTest : ComposeUiTestBase() {
                 clickMoreMenuSyncItem()
 
                 assertMoreMenuSyncItemDoesNotExist()
+            }
+        }
+
+    @Test
+    fun appLockItemIsOfferedWithoutAccountsWhenTheLockIsAvailable() =
+        runUltronUiTest {
+            val graph = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = object : AccountsAppDependencies by FakeAccountsAppDependencies(
+                        otpGenerator = otpGenerator,
+                    ) {
+                        override val screenLock = FakeScreenLock(isSupported = true)
+                    },
+                    flowDependencies = FakeAccountsFlowDependencies(),
+                )
+            val screen = AccountsScreenFactory(graph).create(componentContext)
+
+            with(AccountsPage) {
+                setContent(screen)
+                assertEmptyStateIsDisplayed()
+
+                clickMoreButton()
+
+                assertMoreMenuAppLockItemTextEquals(
+                    getString(Res.string.accounts_more_app_lock_label),
+                )
+            }
+        }
+
+    @Test
+    fun appLockItemIsOfferedWithAccountsWhenTheLockIsAvailable() =
+        runUltronUiTest {
+            val graph = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = object : AccountsAppDependencies by FakeAccountsAppDependencies(
+                        otpDb = FakeOtpDb(listOf(totpEntry)),
+                        otpGenerator = otpGenerator,
+                    ) {
+                        override val screenLock = FakeScreenLock(isSupported = true)
+                    },
+                    flowDependencies = FakeAccountsFlowDependencies(),
+                )
+            val screen = AccountsScreenFactory(graph).create(componentContext)
+
+            with(AccountsPage) {
+                setContent(screen)
+
+                clickMoreButton()
+
+                assertMoreMenuAppLockItemTextEquals(
+                    getString(Res.string.accounts_more_app_lock_label),
+                )
+            }
+        }
+
+    @Test
+    fun appLockItemIsAbsentWhenTheLockIsNotAvailable() =
+        runUltronUiTest {
+            val graph = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = FakeAccountsAppDependencies(
+                        otpDb = FakeOtpDb(listOf(totpEntry)),
+                        otpGenerator = otpGenerator,
+                    ),
+                    flowDependencies = FakeAccountsFlowDependencies(),
+                )
+            val screen = AccountsScreenFactory(graph).create(componentContext)
+
+            with(AccountsPage) {
+                setContent(screen)
+
+                clickMoreButton()
+                assertMoreMenuSyncItemIsDisplayed()
+
+                assertMoreMenuAppLockItemDoesNotExist()
+            }
+        }
+
+    @Test
+    fun appLockItemNavigatesToTheAppLockScreen() =
+        runUltronUiTest {
+            val navigator = FakeAccountsNavigator()
+            val graph = createGraphFactory<AccountsGraph.Factory>()
+                .create(
+                    dependencies = object : AccountsAppDependencies by FakeAccountsAppDependencies(
+                        otpGenerator = otpGenerator,
+                    ) {
+                        override val screenLock = FakeScreenLock(isSupported = true)
+                    },
+                    flowDependencies = FakeAccountsFlowDependencies(navigator = navigator),
+                )
+            val screen = AccountsScreenFactory(graph).create(componentContext)
+
+            with(AccountsPage) {
+                setContent(screen)
+
+                clickMoreButton()
+                clickMoreMenuAppLockItem()
+                waitForIdle()
+                waitUntil { navigator.isNavigateToAppLockSettingsCalled }
+
+                assertTrue(navigator.isNavigateToAppLockSettingsCalled)
             }
         }
 }

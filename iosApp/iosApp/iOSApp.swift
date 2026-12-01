@@ -17,7 +17,7 @@ struct iOSApp: App {
     }
 }
 
-class WorkScope: Kotlinx_coroutines_coreCoroutineScope {
+class AppServicesScope: Kotlinx_coroutines_coreCoroutineScope {
     let coroutineContext: KotlinCoroutineContext
 
     init(coroutineContext: KotlinCoroutineContext) {
@@ -32,7 +32,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 
     lazy var appEntryPoint: AppEntryPoint = IosAppEntryPointKt.createIosAppEntryPoint()
 
-    lazy var workScope = WorkScope(coroutineContext: appEntryPoint.computationDispatcher)
+    lazy var appServicesScope = AppServicesScope(coroutineContext: appEntryPoint.computationDispatcher)
 
     let lifecycle = ApplicationLifecycle()
 
@@ -52,9 +52,10 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
-        WorkSchedulerStartKt.startWorkScheduler(
-            workScope: workScope,
+        AppServicesStartKt.startAppServices(
+            scope: appServicesScope,
             workScheduler: appEntryPoint.workScheduler,
+            appLockRunner: appEntryPoint.appLockRunner,
             lifecycle: lifecycle
         )
         return true

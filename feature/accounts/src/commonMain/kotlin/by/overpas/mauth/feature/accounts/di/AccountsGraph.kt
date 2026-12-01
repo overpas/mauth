@@ -4,6 +4,10 @@ import by.overpas.mauth.core.camera.access.CameraAccessBindings
 import by.overpas.mauth.core.camera.access.CameraAccessComponent
 import by.overpas.mauth.core.camera.access.CameraAccessRequests
 import by.overpas.mauth.core.camera.access.CameraAccessStoreFactory
+import by.overpas.mauth.core.lock.confirmation.ConfirmationBindings
+import by.overpas.mauth.core.lock.confirmation.ConfirmationComponent
+import by.overpas.mauth.core.lock.confirmation.ConfirmationRequests
+import by.overpas.mauth.core.lock.confirmation.ConfirmationStoreFactory
 import by.overpas.mauth.feature.accounts.AccountsAddComponent
 import by.overpas.mauth.feature.accounts.AccountsComponent
 import by.overpas.mauth.feature.accounts.AccountsImageComponent
@@ -14,7 +18,11 @@ import dev.zacsweers.metro.Includes
 
 @DependencyGraph(
     scope = AccountsScope::class,
-    bindingContainers = [AccountsBindings::class, CameraAccessBindings::class],
+    bindingContainers = [
+        AccountsBindings::class,
+        CameraAccessBindings::class,
+        ConfirmationBindings::class,
+    ],
 )
 interface AccountsGraph {
 
@@ -30,6 +38,12 @@ interface AccountsGraph {
 
     val cameraAccessStoreFactory: CameraAccessStoreFactory
 
+    val confirmationFactory: ConfirmationComponent.Factory
+
+    val confirmationRequestsFactory: ConfirmationRequests.Factory
+
+    val confirmationStoreFactory: ConfirmationStoreFactory
+
     val imageStoreFactory: AccountImageStoreFactory
 
     val notificationStoreFactory: AccountNotificationStoreFactory
@@ -39,7 +53,7 @@ interface AccountsGraph {
 
         fun create(
             @Includes dependencies: AccountsAppDependencies,
-            @Includes rootDependencies: AccountsRootDependencies,
+            @Includes flowDependencies: AccountsFlowDependencies,
         ): AccountsGraph
     }
 }

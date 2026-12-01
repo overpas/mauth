@@ -52,7 +52,7 @@ class DefaultExportComponentTest {
                 computationDispatcher = testDispatcher,
                 otpDb = FakeOtpDb(listOf(entry)),
             ),
-            rootDependencies = FakeExportRootDependencies(exportNavigator = navigator),
+            flowDependencies = FakeExportFlowDependencies(exportNavigator = navigator),
         )
 
     private val sut: ExportScreen by lazy {

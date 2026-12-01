@@ -1,5 +1,7 @@
 package by.overpas.mauth.feature.add.importing
 
+import by.overpas.mauth.core.account.result.AccountResult
+import by.overpas.mauth.core.account.result.AccountResults
 import by.overpas.mauth.core.arch.componentSharing
 import by.overpas.mauth.core.arch.di.ComputationDispatcher
 import by.overpas.mauth.core.arch.instanceScope
@@ -60,6 +62,7 @@ internal class DefaultImportComponent(
     @Assisted
     private val cameraAccessRequests: CameraAccessRequests,
     private val navigator: ImportNavigator,
+    private val accountResults: AccountResults,
     @ComputationDispatcher computationDispatcher: CoroutineDispatcher,
 ) : ImportComponent,
     ComponentContext by componentContext {
@@ -100,7 +103,8 @@ internal class DefaultImportComponent(
             }
 
             is ImportSessionStore.Label.Imported -> {
-                navigator.onImported(label.count)
+                accountResults.post(AccountResult.Imported(label.count))
+                navigator.close()
             }
         }
     }

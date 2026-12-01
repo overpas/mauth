@@ -16,8 +16,8 @@ import by.overpas.mauth.core.strings.export_warning_message
 import by.overpas.mauth.core.ui.test.ComposeUiTestBase
 import by.overpas.mauth.feature.export.ExportScreenFactory
 import by.overpas.mauth.feature.export.FakeExportAppDependencies
+import by.overpas.mauth.feature.export.FakeExportFlowDependencies
 import by.overpas.mauth.feature.export.FakeExportNavigator
-import by.overpas.mauth.feature.export.FakeExportRootDependencies
 import by.overpas.mauth.feature.export.FakeOtpDb
 import by.overpas.mauth.feature.export.di.ExportGraph
 import com.arkivanov.decompose.DefaultComponentContext
@@ -72,7 +72,7 @@ class ExportWarningUiTest : ComposeUiTestBase() {
                             computationDispatcher = testDispatcher,
                             otpDb = FakeOtpDb(listOf(githubEntry, vpnEntry)),
                         ),
-                        rootDependencies = FakeExportRootDependencies(
+                        flowDependencies = FakeExportFlowDependencies(
                             exportNavigator = navigator,
                         ),
                     ),
@@ -106,7 +106,7 @@ class ExportWarningUiTest : ComposeUiTestBase() {
                             computationDispatcher = testDispatcher,
                             otpDb = FakeOtpDb(listOf(githubEntry)),
                         ),
-                        rootDependencies = FakeExportRootDependencies(
+                        flowDependencies = FakeExportFlowDependencies(
                             exportNavigator = navigator,
                         ),
                     ),
@@ -140,7 +140,7 @@ class ExportWarningUiTest : ComposeUiTestBase() {
                             computationDispatcher = testDispatcher,
                             otpDb = FakeOtpDb(listOf(githubEntry, vpnEntry)),
                         ),
-                        rootDependencies = FakeExportRootDependencies(
+                        flowDependencies = FakeExportFlowDependencies(
                             exportNavigator = navigator,
                         ),
                     ),
@@ -171,7 +171,7 @@ class ExportWarningUiTest : ComposeUiTestBase() {
                             computationDispatcher = testDispatcher,
                             otpDb = FakeOtpDb(listOf(githubEntry, vpnEntry)),
                         ),
-                        rootDependencies = FakeExportRootDependencies(
+                        flowDependencies = FakeExportFlowDependencies(
                             exportNavigator = navigator,
                         ),
                     ),
@@ -202,7 +202,7 @@ class ExportWarningUiTest : ComposeUiTestBase() {
                             computationDispatcher = testDispatcher,
                             otpDb = FakeOtpDb(listOf(githubEntry, vpnEntry)),
                         ),
-                        rootDependencies = FakeExportRootDependencies(
+                        flowDependencies = FakeExportFlowDependencies(
                             exportNavigator = navigator,
                         ),
                     ),
@@ -232,7 +232,7 @@ class ExportWarningUiTest : ComposeUiTestBase() {
                             computationDispatcher = testDispatcher,
                             otpDb = FakeOtpDb(listOf(githubEntry, vpnEntry)),
                         ),
-                        rootDependencies = FakeExportRootDependencies(
+                        flowDependencies = FakeExportFlowDependencies(
                             exportNavigator = navigator,
                         ),
                     ),
@@ -265,7 +265,7 @@ class ExportWarningUiTest : ComposeUiTestBase() {
                             computationDispatcher = testDispatcher,
                             otpDb = FakeOtpDb(listOf(githubEntry, vpnEntry)),
                         ),
-                        rootDependencies = FakeExportRootDependencies(
+                        flowDependencies = FakeExportFlowDependencies(
                             exportNavigator = navigator,
                         ),
                     ),
@@ -295,7 +295,7 @@ class ExportWarningUiTest : ComposeUiTestBase() {
                             computationDispatcher = testDispatcher,
                             otpDb = FakeOtpDb(listOf(githubEntry, vpnEntry)),
                         ),
-                        rootDependencies = FakeExportRootDependencies(
+                        flowDependencies = FakeExportFlowDependencies(
                             exportNavigator = navigator,
                         ),
                     ),
@@ -325,7 +325,7 @@ class ExportWarningUiTest : ComposeUiTestBase() {
                             computationDispatcher = testDispatcher,
                             otpDb = FakeOtpDb(listOf(githubEntry, vpnEntry)),
                         ),
-                        rootDependencies = FakeExportRootDependencies(
+                        flowDependencies = FakeExportFlowDependencies(
                             exportNavigator = navigator,
                         ),
                     ),

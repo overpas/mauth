@@ -9,4 +9,6 @@ interface AccountsMoreComponent {
     fun onExportClick()
 
     fun onSyncClick()
+
+    fun onAppLockSettingsClick()
 }

@@ -89,4 +89,25 @@ class FlatbirdSwitchRowTest : ComposeUiTestBase() {
 
             hasTestTag("switch").assertMatches(isOn())
         }
+
+    @Test
+    fun disabledRowIgnoresClick() =
+        runUltronUiTest {
+            var isChecked by mutableStateOf(false)
+            setContent {
+                FlatbirdTheme {
+                    FlatbirdSwitchRow(
+                        title = "Sync",
+                        isChecked = isChecked,
+                        onCheckedChange = { isChecked = it },
+                        switchTag = "switch",
+                        isEnabled = false,
+                    )
+                }
+            }
+
+            hasTestTag("switch").click()
+
+            hasTestTag("switch").assertMatches(isOff())
+        }
 }
