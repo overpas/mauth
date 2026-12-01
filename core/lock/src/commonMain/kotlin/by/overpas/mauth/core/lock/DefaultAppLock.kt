@@ -36,9 +36,9 @@ internal class DefaultAppLock(
         mutableState
 
     override suspend fun onAppLaunch() {
-        val isOnAtStart = isOn()
+        val isOnAtLaunch = isOn()
         withContext(mainDispatcher) {
-            isOnForRelock = isOnAtStart
+            isOnForRelock = isOnAtLaunch
             mutableState.value = if (isOnForRelock) AppLockState.Locked else AppLockState.Unlocked
         }
     }
