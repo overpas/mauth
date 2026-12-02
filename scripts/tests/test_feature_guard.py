@@ -151,6 +151,29 @@ class DemoGuardTests(unittest.TestCase):
         self.assertEqual([None] * len(commands), results)
 
 
+class ImpactGuardTests(unittest.TestCase):
+
+    def test_report_output_is_left_to_the_permission_rules(self):
+        with _worktree() as root:
+
+            result = _guard("impact", _write(root / "build/impact-analysis/search/judged.json", root))
+
+            self.assertIsNone(result)
+
+    def test_tracked_files_are_denied(self):
+        with _worktree() as root:
+
+            result = _guard("impact", _write(root / "scripts/impact-analysis/settings.json", root))
+
+            self.assertEqual("deny", result)
+
+    def test_commits_are_denied(self):
+
+        result = _guard("impact", _bash('git commit -m "Add the report"'))
+
+        self.assertEqual("deny", result)
+
+
 class VerifierGuardTests(unittest.TestCase):
 
     def test_gate_runner_commands_are_allowed(self):
