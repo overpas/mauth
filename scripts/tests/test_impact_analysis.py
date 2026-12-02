@@ -2,6 +2,7 @@ import contextlib
 import importlib.util
 import io
 import json
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -22,7 +23,7 @@ def _files(*pairs):
 
 class ScoringTest(unittest.TestCase):
     def test_impact_sums_importance_times_kind(self):
-        total, _, _ = impact.impact_level(SETTINGS, _files(("I", "creation"), ("II", "change"), ("IV", "refactor")))
+        total, _, _ = impact.score_impact(SETTINGS, _files(("I", "creation"), ("II", "change"), ("IV", "refactor")))
         self.assertAlmostEqual(5 + 3 * 0.6 + 0.1, total)
 
     def test_levels_start_inclusive_at_from(self):
@@ -33,18 +34,18 @@ class ScoringTest(unittest.TestCase):
         self.assertEqual(2, impact.threshold_level(SETTINGS, "files", t["high"]))
 
     def test_security_floor_raises_low_impact_to_medium(self):
-        _, level, applied = impact.impact_level(SETTINGS, _files(("I", "change")))
+        _, level, applied = impact.score_impact(SETTINGS, _files(("I", "change")))
         self.assertEqual((1, True), (level, applied))
 
     def test_security_floor_ignores_other_kinds_and_levels(self):
         for pair in (("I", "creation"), ("I", "refactor"), ("II", "change")):
-            _, level, applied = impact.impact_level(SETTINGS, _files(pair))
+            _, level, applied = impact.score_impact(SETTINGS, _files(pair))
             self.assertEqual((0, False), (level, applied))
 
     def test_security_floor_off(self):
         off = json.loads(json.dumps(SETTINGS))
         off["security_floor"]["enabled"] = False
-        _, level, _ = impact.impact_level(off, _files(("I", "change")))
+        _, level, _ = impact.score_impact(off, _files(("I", "change")))
         self.assertEqual(0, level)
 
     def test_overall_raises_one_step_at_most(self):
@@ -89,7 +90,11 @@ coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" 
 
 [plugins]
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+ksp = { id = "com.google.devtools.ksp", version = "1.0.0" }
 """
+
+_PBXPROJ_BASE = 'repositoryURL = "https://github.com/a/a";\n'
+_PBXPROJ_HEAD = _PBXPROJ_BASE + 'repositoryURL = "https://github.com/b/b";\n'
 
 
 def _run(repo, *args):
@@ -109,6 +114,9 @@ def _build_repo(repo):
     _write(repo, "build.gradle.kts", "")
     _write(repo, "core/a/build.gradle.kts", "")
     _write(repo, "core/b/build.gradle.kts", "")
+    _write(repo, "core/c/build.gradle.kts", "")
+    _write(repo, "core/c/src/commonMain/C.kt", "val c = 1\n")
+    _write(repo, "iosApp/App.xcodeproj/project.pbxproj", _PBXPROJ_BASE)
     _write(repo, "build-logic/convention/build.gradle.kts", "")
     _write(repo, "core/a/src/commonMain/A.kt", "val a = 1\n")
     _write(repo, "docs/guide.md", "one\n")
@@ -120,8 +128,23 @@ def _build_repo(repo):
     _write(repo, "core/b/src/commonTest/BTest.kt", "val t = 1\n")
     _write(repo, "docs/guide.md", "one\ntwo\nthree\nfour\nfive\n")
     _write(repo, "gradle/libs.versions.toml", _CATALOG_HEAD)
+    _write(repo, "iosApp/App.xcodeproj/project.pbxproj", _PBXPROJ_HEAD)
+    _write(repo, "iosApp/GalleryTestHostUITests/GalleryTest.swift", "let g = 1\n")
+    _run(repo, "rm", "-q", "-r", "core/c")
     _run(repo, "add", "-A")
     _run(repo, "commit", "-q", "-m", "head")
+
+
+def _collect(repo, out):
+    previous = os.getcwd()
+    os.chdir(repo)
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            code = impact.main(["collect", "--base", "HEAD~1", "--head", "HEAD", "--out", str(out)])
+    finally:
+        os.chdir(previous)
+    assert code == 0
+    return json.loads((out / "collected.json").read_text())
 
 
 class CollectTest(unittest.TestCase):
@@ -133,43 +156,50 @@ class CollectTest(unittest.TestCase):
         _build_repo(self.repo)
         self.out = Path(self._tmp.name) / "out"
 
-    def _collect(self):
-        with contextlib.redirect_stdout(io.StringIO()):
-            code = impact.main(
-                ["collect", "--repo", str(self.repo), "--base", "HEAD~1", "--head", "HEAD", "--out", str(self.out)]
-            )
-        self.assertEqual(0, code)
-        return json.loads((self.out / "collected.json").read_text())
-
     def test_modules_files_and_lines(self):
-        data = self._collect()
-        self.assertEqual(["core/a", "core/b"], data["changed_modules"])
+        data = _collect(self.repo, self.out)
+        self.assertEqual(["core/a", "core/b", "core/c"], data["changed_modules"])
         self.assertEqual(["core/a", "core/b"], data["modules"])
         by_path = {f["path"]: f for f in data["files"]}
         self.assertTrue(by_path["docs/guide.md"]["doc"])
         self.assertTrue(by_path["core/b/src/commonTest/BTest.kt"]["test"])
+        self.assertTrue(by_path["iosApp/GalleryTestHostUITests/GalleryTest.swift"]["test"])
         self.assertEqual("core/b", by_path["core/b/src/commonMain/B.kt"]["group"])
         self.assertEqual("docs", by_path["docs/guide.md"]["group"])
         self.assertEqual("creation", by_path["core/b/src/commonMain/B.kt"]["suggestion"]["kind"])
         self.assertEqual("change", by_path["core/a/src/commonMain/A.kt"]["suggestion"]["kind"])
 
+    def test_deleted_module_is_a_changed_module(self):
+        data = _collect(self.repo, self.out)
+        by_path = {f["path"]: f for f in data["files"]}
+        self.assertIn("core/c", data["changed_modules"])
+        self.assertNotIn("core/c", data["modules"])
+        self.assertEqual("core/c", by_path["core/c/src/commonMain/C.kt"]["group"])
+
     def test_doc_is_out_of_files_and_lines(self):
-        data = self._collect()
-        self.assertEqual(4, data["totals"]["files"])
-        self.assertEqual(11, data["totals"]["lines"])
+        data = _collect(self.repo, self.out)
+        self.assertEqual(8, data["totals"]["files"])
+        self.assertEqual(15, data["totals"]["lines"])
 
     def test_dependencies(self):
-        data = self._collect()
+        data = _collect(self.repo, self.out)
         deps = {d["name"]: d for d in data["dependencies"]}
         self.assertEqual(
-            ["io.coil-kt.coil3:coil"], [n for n, d in deps.items() if d["kind"] == "group" and d["counted"]]
+            ["com.google.devtools.ksp", "https://github.com/b/b", "io.coil-kt.coil3"],
+            sorted(n for n, d in deps.items() if d["counted"]),
         )
+        self.assertEqual("plugin", deps["com.google.devtools.ksp"]["kind"])
+        self.assertEqual("swift", deps["https://github.com/b/b"]["kind"])
         self.assertFalse(deps["io.coil-kt.coil3:coil-compose"]["counted"])
         self.assertEqual("group already in use", deps["com.squareup.okio:okio-fakefilesystem"]["reason"])
         self.assertFalse(deps["com.squareup.okio:okio-fakefilesystem"]["counted"])
         self.assertEqual("2.0.0 -> 2.1.0", deps["kotlin"]["version"])
         self.assertFalse(deps["kotlin"]["counted"])
-        self.assertEqual(1, sum(1 for d in data["dependencies"] if d["counted"]))
+        self.assertEqual(3, sum(1 for d in data["dependencies"] if d["counted"]))
+
+    def test_guideline_files_suggest_level_two(self):
+        for path in (".claude/hooks/guard.py", ".claude/settings.json", ".claude-plugin/marketplace.json", "AGENTS.md"):
+            self.assertEqual("II", impact.suggest(path, "M", 0)["level"], path)
 
 
 def _entry(path, group, added, deleted, level="IV", kind="change", test=False):
@@ -195,7 +225,7 @@ _COLLECTED = {
     "totals": {"files": 5, "lines": 50},
     "anomaly_count": 5,
     "dependencies": [
-        {"name": "g:a", "version": "1", "kind": "group", "counted": True, "reason": "new group"},
+        {"name": "g", "version": "1", "kind": "library", "counted": True, "reason": "new group"},
     ],
 }
 
@@ -208,10 +238,18 @@ _JUDGED = {
         "core/mid/M.kt": {"level": "III", "kind": "change", "label": "flow"},
     },
     "anomalies": [{"title": "T", "text": "x", "file": "core/big/Two.kt",
-                   "snippet": [{"type": "added", "text": "+a</script>"}]}],
+                   "snippet": [{"type": "added", "text": "+a</script><!--<script>"}]}],
     "checked": ["a thing"],
-    "dependencies": {"g:a": "Reason"},
+    "dependencies": {"g": "Reason"},
 }
+
+
+def _render(directory, judged):
+    (directory / "judged.json").write_text(json.dumps(judged))
+    out, err = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        code = impact.main(["render", "--dir", str(directory)])
+    return code, out.getvalue(), err.getvalue()
 
 
 class RenderTest(unittest.TestCase):
@@ -221,56 +259,66 @@ class RenderTest(unittest.TestCase):
         self.dir = Path(self._tmp.name)
         (self.dir / "collected.json").write_text(json.dumps(_COLLECTED))
 
-    def _render(self, judged):
-        (self.dir / "judged.json").write_text(json.dumps(judged))
-        out, err = io.StringIO(), io.StringIO()
-        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            code = impact.main(["render", "--dir", str(self.dir)])
-        return code, out.getvalue(), err.getvalue()
-
     def test_sorts_modules_and_files_by_descending_score(self):
-        code, out, _ = self._render(_JUDGED)
+        code, out, _ = _render(self.dir, _JUDGED)
         self.assertEqual(0, code)
         data = json.loads((self.dir / "data.json").read_text())
-        self.assertEqual(["core/big", "core/mid", "core/low"], [m["name"] for m in data["modules"]])
-        big = data["modules"][0]
+        self.assertEqual(["core/big", "core/mid", "core/low"], [m["name"] for m in data["groups"]])
+        big = data["groups"][0]
         self.assertEqual(["Two.kt", "One.kt", "TwoTest.kt"], [f["path"].split("/")[-1] for f in big["files"]])
         self.assertEqual([5.0, 3.0, 0.6], [f["score"] for f in big["files"]])
         self.assertEqual(json.loads(out)["overall"], data["overall"])
 
     def test_unjudged_files_use_the_suggestion_and_are_counted(self):
-        self._render(_JUDGED)
+        _render(self.dir, _JUDGED)
         data = json.loads((self.dir / "data.json").read_text())
         self.assertEqual(2, data["unjudged"])
 
     def test_index_embeds_the_data_and_escapes_script_ends(self):
-        self._render(_JUDGED)
+        _render(self.dir, _JUDGED)
         html = (self.dir / "index.html").read_text()
         self.assertIn('"core/big/Two.kt"', html)
         self.assertNotIn("__IMPACT_DATA__", html)
         self.assertNotIn("+a</script>", html)
+        self.assertNotIn("<!--<script>", html)
         self.assertNotIn("http://", html.replace("http://www.w3.org", ""))
         self.assertNotIn("https://", html)
 
     def test_levels_are_printed(self):
-        _, out, _ = self._render(_JUDGED)
+        _, out, _ = _render(self.dir, _JUDGED)
         self.assertEqual({"overall", "blast", "impact", "dependencies"}, set(json.loads(out)))
 
     def test_unknown_path_is_an_error(self):
         bad = dict(_JUDGED, files={"core/none/X.kt": {"level": "I", "kind": "change"}})
-        code, _, err = self._render(bad)
+        code, _, err = _render(self.dir, bad)
         self.assertEqual(2, code)
         self.assertIn("core/none/X.kt", err)
 
     def test_unknown_level_and_kind_are_errors(self):
         for entry in ({"level": "V", "kind": "change"}, {"level": "I", "kind": "rewrite"}):
-            code, _, err = self._render(dict(_JUDGED, files={"core/low/L.kt": entry}))
+            code, _, err = _render(self.dir, dict(_JUDGED, files={"core/low/L.kt": entry}))
             self.assertEqual(2, code)
             self.assertIn("unknown", err)
 
+    def test_malformed_judgments_are_errors(self):
+        for bad in (
+            dict(_JUDGED, files=["core/low/L.kt"]),
+            dict(_JUDGED, files={"core/low/L.kt": "II"}),
+            dict(_JUDGED, anomalies=[{"title": "t", "snippet": ["+a"]}]),
+        ):
+            code, _, err = _render(self.dir, bad)
+            self.assertEqual(2, code)
+            self.assertIn("judged.json", err)
+
+    def test_collected_without_a_key_is_an_error_that_names_it(self):
+        (self.dir / "collected.json").write_text(json.dumps({"base": "a"}))
+        code, _, err = _render(self.dir, _JUDGED)
+        self.assertEqual(2, code)
+        self.assertIn("collected.json", err)
+
     def test_too_many_anomalies_is_an_error(self):
         many = dict(_JUDGED, anomalies=[{"title": "t", "text": "x"}] * 6)
-        code, _, _ = self._render(many)
+        code, _, _ = _render(self.dir, many)
         self.assertEqual(2, code)
 
 

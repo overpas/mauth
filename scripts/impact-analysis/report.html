@@ -77,12 +77,11 @@ const fmt=n=>(Math.round(n*10)/10).toLocaleString("en-US");
 const sev=l=>`<span class="sev ${l.toLowerCase()}">${esc(l)}</span>`;
 const short=h=>esc(h.slice(0,8));
 const range=t=>`&lt;${fmt(t.medium)} · ${fmt(t.medium)}–${fmt(t.high-1)} · ≥${fmt(t.high)}`;
-const topLevel=Object.keys(S.importance)[0];
 const b=D.blast, imp=D.impact, dep=D.dependencies;
-const top=D.modules.length?D.modules[0].score||1:1;
-const nFiles=D.modules.reduce((s,m)=>s+m.files.length,0);
+const top=D.groups.length?D.groups[0].score||1:1;
+const nFiles=D.groups.reduce((s,m)=>s+m.files.length,0);
 
-const modules=D.modules.map((m,i)=>{
+const modules=D.groups.map((m,i)=>{
   const tests=m.files.filter(f=>f.test).length;
   const rows=m.files.map(f=>`<tr><td class="path">${esc(f.path.startsWith(m.name+"/")?f.path.slice(m.name.length+1):f.path)}${f.judged?"":' <span class="muted">(unjudged)</span>'}</td><td class="num">+${f.added} −${f.deleted}</td><td>${esc(f.level)} ${esc(f.label)}${f.test?" (test)":""}</td><td>${esc(f.kind)} ${S.kinds[f.kind].factor}</td><td class="num">${fmt(f.score)}</td></tr>`).join("");
   return `<details class="mod"${i===0?" open":""}><summary><span class="nm">${esc(m.name)}</span><span class="cnt">${m.files.length} files${tests?`, ${tests} of them tests`:""}</span><span class="sc">${fmt(m.score)}</span><span class="share"><i style="width:${Math.max(0,100*m.score/top)}%"></i></span></summary><div class="scroll"><table><thead><tr><th>File</th><th class="num">Lines</th><th>Importance</th><th>Kind</th><th class="num">Score</th></tr></thead><tbody>${rows}</tbody></table></div></details>`;
@@ -109,10 +108,10 @@ document.getElementById("app").innerHTML=`
 </header>
 <div class="tiles">
   <div class="tile ${b.level.toLowerCase()}"><div class="row"><span class="eyebrow">Blast radius</span>${sev(b.level)}</div><div class="big">${b.modules.value} / ${b.modules.total}</div><div class="muted">modules changed · ${fmt(b.files.value)} code files · ${fmt(b.lines.value)} code lines</div></div>
-  <div class="tile ${imp.level.toLowerCase()}"><div class="row"><span class="eyebrow">Impact</span>${sev(imp.level)}</div><div class="big">${fmt(imp.value)}</div><div class="muted">high from ${fmt(S.thresholds.impact.high)} · ${imp.top_share}% from level ${esc(topLevel)} files${imp.floor_applied?" · raised by the security floor":""}</div></div>
+  <div class="tile ${imp.level.toLowerCase()}"><div class="row"><span class="eyebrow">Impact</span>${sev(imp.level)}</div><div class="big">${fmt(imp.value)}</div><div class="muted">high from ${fmt(S.thresholds.impact.high)} · ${imp.top_share}% from level ${esc(imp.top_level)} files${imp.floor_applied?" · raised by the security floor":""}</div></div>
   <div class="tile ${dep.level.toLowerCase()}"><div class="row"><span class="eyebrow">New dependencies</span>${sev(dep.level)}</div><div class="big">${dep.count} ${dep.count===1?"group":"groups"}</div><div class="muted">${dep.items.filter(d=>d.counted).map(d=>"<code>"+esc(d.name)+"</code>").join(", ")||"none"}</div></div>
 </div>
-<div class="panel"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline"><h3>Impact by module</h3><span class="note">${D.modules.length} modules and folders · ${nFiles} files · sorted by score</span></div><div class="mods">${modules}</div></div>
+<div class="panel"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline"><h3>Impact by module</h3><span class="note">${D.groups.length} modules and folders · ${nFiles} files · sorted by score</span></div><div class="mods">${modules}</div></div>
 <div class="panel"><h3>Blast radius</h3><div class="scroll"><table><thead><tr><th>Measure</th><th class="num">Value</th><th>Low · Medium · High</th><th>Level</th></tr></thead><tbody>
 <tr><td>Modules changed</td><td class="num">${b.modules.value} of ${b.modules.total}</td><td>${range(S.thresholds.modules)}</td><td>${sev(b.modules.level)}</td></tr>
 <tr><td>Code files</td><td class="num">${fmt(b.files.value)}</td><td>${range(S.thresholds.files)}</td><td>${sev(b.files.level)}</td></tr>

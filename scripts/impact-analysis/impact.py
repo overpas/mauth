@@ -9,6 +9,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from typing import NamedTuple
 
 HERE = Path(__file__).resolve().parent
 SETTINGS = HERE / "settings.json"
@@ -19,11 +20,16 @@ SECURITY = re.compile(
     r"^(core|feature)/(lock|db|storage|sync|google)/|\.sq$"
     r"|(Secret|Reveal|Confirm|Prompt|Biometric|Keychain|Keystore|Crypto|Token)[A-Za-z]*\.kt$"
 )
-ARCHITECTURE = re.compile(
-    r"/di/|Graph|Navigat|/nav/|^shared/|^core/arch/|build\.gradle\.kts$|\.toml$|^settings\.gradle"
-    r"|AndroidManifest\.xml$|Info\.plist$|\.pbxproj$|^config/|^gradle/"
+GUIDELINES = re.compile(r"^(\.claude|\.claude-plugin|\.agents|\.skills|\.codex)/|^(AGENTS|CLAUDE)\.md$")
+ARCHITECTURE = [
+    (re.compile(r"Navigat|/nav/"), "navigation"),
+    (re.compile(r"/di/|Graph"), "DI, graph"),
+    (re.compile(r"build\.gradle\.kts$|\.toml$|^settings\.gradle|^config/|^gradle/|\.pbxproj$"), "build config"),
+    (re.compile(r"^shared/|^core/arch/|AndroidManifest\.xml$|Info\.plist$"), "architecture"),
+]
+TEST = re.compile(
+    r"/src/\w*[Tt]est\w*/|/uiTest/|/ui-test/|UITests?/|UITestSupport/|^scripts/tests/"
 )
-TEST = re.compile(r"/src/\w*Test\w*/|/uiTest/|/ui-test/|iosAppUITests|^scripts/tests/")
 SWIFT_URL = re.compile(r'repositoryURL\s*=\s*"([^"]+)"')
 CATALOG = "gradle/libs.versions.toml"
 
@@ -32,8 +38,21 @@ class ImpactError(Exception):
     pass
 
 
-def load_settings(path: Path = SETTINGS) -> dict:
-    return json.loads(path.read_text())
+class ImpactScore(NamedTuple):
+    total: float
+    level: int
+    floor_applied: bool
+
+
+def read_json(path: Path) -> dict:
+    try:
+        return json.loads(path.read_text())
+    except json.JSONDecodeError as error:
+        raise ImpactError(f"{path.name} is not valid JSON: {error}") from error
+
+
+def load_settings() -> dict:
+    return read_json(SETTINGS)
 
 
 def level_of(value: float, medium: float, high: float) -> int:
@@ -55,7 +74,7 @@ def file_score(settings: dict, level: str, kind: str) -> float:
     return settings["importance"][level]["factor"] * settings["kinds"][kind]["factor"]
 
 
-def impact_level(settings: dict, files: list[dict]) -> tuple[float, int, bool]:
+def score_impact(settings: dict, files: list[dict]) -> ImpactScore:
     total = sum(file_score(settings, f["level"], f["kind"]) for f in files)
     level = threshold_level(settings, "impact", total)
     floor = settings["security_floor"]
@@ -63,7 +82,17 @@ def impact_level(settings: dict, files: list[dict]) -> tuple[float, int, bool]:
         f["level"] == floor["importance"] and f["kind"] == floor["kind"] for f in files
     )
     minimum = settings["levels"].index(floor["minimum"])
-    return total, max(level, minimum) if hit else level, bool(hit and level < minimum)
+    raised = bool(hit and level < minimum)
+    return ImpactScore(total, minimum if raised else level, raised)
+
+
+def top_importance(settings: dict) -> str:
+    importance = settings["importance"]
+    return max(importance, key=lambda name: importance[name]["factor"])
+
+
+def level_name(settings: dict, index: int) -> str:
+    return settings["levels"][index]
 
 
 def anomaly_count(settings: dict, code_lines: int) -> int:
@@ -92,19 +121,12 @@ def group_of(path: str, build_dirs: list[str]) -> str:
 
 
 def suggest(path: str, status: str, similarity: int) -> dict:
-    if is_doc(path):
+    label = next((name for pattern, name in ARCHITECTURE if pattern.search(path)), None)
+    if is_doc(path) or GUIDELINES.search(path):
         level, label = "II", "docs, guidelines"
     elif SECURITY.search(path):
         level, label = "I", "security, storage"
-    elif ARCHITECTURE.search(path):
-        if re.search(r"Navigat|/nav/", path):
-            label = "navigation"
-        elif re.search(r"/di/|Graph", path):
-            label = "DI, graph"
-        elif re.search(r"gradle|toml|config/|pbxproj", path):
-            label = "build config"
-        else:
-            label = "architecture"
+    elif label:
         level = "II"
     elif path.startswith("feature/") and "/tags/" not in path:
         level, label = ("II", "new user-facing") if status == "A" else ("III", "existing user flow")
@@ -146,16 +168,20 @@ def diff_files(repo: Path, base: str, head: str) -> list[dict]:
     ]
 
 
-def build_dirs_at(repo: Path, rev: str) -> list[str]:
-    names = git(repo, "ls-tree", "-r", "--name-only", rev).splitlines()
+def tree(repo: Path, rev: str) -> set[str]:
+    return {n for n in git(repo, "ls-tree", "-r", "--name-only", "-z", rev).split("\0") if n}
+
+
+def build_dirs(names: set[str]) -> list[str]:
     return sorted(posixpath.dirname(n) for n in names if posixpath.basename(n) == "build.gradle.kts")
 
 
-def show(repo: Path, rev: str, path: str) -> str:
-    done = subprocess.run(
-        ["git", "-C", str(repo), "show", f"{rev}:{path}"], capture_output=True, text=True, check=False
-    )
-    return done.stdout if done.returncode == 0 else ""
+def gradle_modules(dirs: list[str]) -> list[str]:
+    return [d for d in dirs if d and not d.startswith("build-logic")]
+
+
+def show(repo: Path, rev: str, names: set[str], path: str) -> str:
+    return git(repo, "show", f"{rev}:{path}") if path in names else ""
 
 
 def parse_catalog(text: str) -> dict:
@@ -199,17 +225,17 @@ def resolve(entry: dict, versions: dict) -> str:
     return entry["version"] or versions.get(entry["ref"] or "", "")
 
 
-def swift_urls(repo: Path, rev: str) -> set[str]:
+def swift_urls(repo: Path, rev: str, names: set[str]) -> set[str]:
     urls: set[str] = set()
-    for name in git(repo, "ls-tree", "-r", "--name-only", rev).splitlines():
+    for name in sorted(names):
         if re.fullmatch(r"iosApp/[^/]+\.xcodeproj/project\.pbxproj", name):
-            urls.update(SWIFT_URL.findall(show(repo, rev, name)))
+            urls.update(SWIFT_URL.findall(show(repo, rev, names, name)))
     return urls
 
 
-def find_dependencies(repo: Path, base: str, head: str) -> list[dict]:
-    old = parse_catalog(show(repo, base, CATALOG))
-    new = parse_catalog(show(repo, head, CATALOG))
+def find_dependencies(repo: Path, base: str, head: str, base_names: set[str], head_names: set[str]) -> list[dict]:
+    old = parse_catalog(show(repo, base, base_names, CATALOG))
+    new = parse_catalog(show(repo, head, head_names, CATALOG))
     used = {e["group"] for e in old["libs"].values()}
     deps: list[dict] = []
     counted: set[str] = set()
@@ -218,20 +244,20 @@ def find_dependencies(repo: Path, base: str, head: str) -> list[dict]:
             continue
         version = resolve(e, new["versions"])
         if e["group"] in used:
-            deps.append({"name": module, "version": version, "kind": "artifact", "counted": False,
+            deps.append({"name": module, "version": version, "kind": "library", "counted": False,
                          "reason": "group already in use"})
         elif e["group"] in counted:
-            deps.append({"name": module, "version": version, "kind": "artifact", "counted": False,
+            deps.append({"name": module, "version": version, "kind": "library", "counted": False,
                          "reason": "same new group"})
         else:
             counted.add(e["group"])
-            deps.append({"name": module, "version": version, "kind": "group", "counted": True,
+            deps.append({"name": e["group"], "version": version, "kind": "library", "counted": True,
                          "reason": "new group"})
     for pid, e in sorted(new["plugins"].items()):
         if pid not in old["plugins"]:
             deps.append({"name": pid, "version": resolve(e, new["versions"]), "kind": "plugin",
                          "counted": True, "reason": "new plugin"})
-    for url in sorted(swift_urls(repo, head) - swift_urls(repo, base)):
+    for url in sorted(swift_urls(repo, head, head_names) - swift_urls(repo, base, base_names)):
         deps.append({"name": url, "version": "", "kind": "swift", "counted": True,
                      "reason": "new Swift package"})
     for key, value in sorted(new["versions"].items()):
@@ -241,15 +267,25 @@ def find_dependencies(repo: Path, base: str, head: str) -> list[dict]:
     return deps
 
 
+def code_totals(files: list[dict]) -> tuple[int, int, int, int]:
+    code = [f for f in files if not f["doc"]]
+    added = sum(f["added"] for f in code)
+    deleted = sum(f["deleted"] for f in code)
+    return len(code), added + deleted, added, deleted
+
+
 def collect(repo: Path, base: str, head: str, settings: dict) -> dict:
-    build_dirs = build_dirs_at(repo, head)
-    modules = [d for d in build_dirs if d and not d.startswith("build-logic")]
+    base_names, head_names = tree(repo, base), tree(repo, head)
+    head_dirs = build_dirs(head_names)
+    all_dirs = sorted(set(build_dirs(base_names)) | set(head_dirs))
+    modules = gradle_modules(head_dirs)
+    all_modules = gradle_modules(all_dirs)
     files = []
     for f in diff_files(repo, base, head):
         path = f["path"]
         files.append({
             "path": path,
-            "group": group_of(path, build_dirs),
+            "group": group_of(path, all_dirs),
             "added": f["added"],
             "deleted": f["deleted"],
             "status": f["status"],
@@ -257,39 +293,109 @@ def collect(repo: Path, base: str, head: str, settings: dict) -> dict:
             "doc": is_doc(path),
             "suggestion": suggest(path, f["status"], f["similarity"]),
         })
-    code = [f for f in files if not f["doc"]]
-    lines = sum(f["added"] + f["deleted"] for f in code)
+    count, lines, _, _ = code_totals(files)
     return {
         "base": git(repo, "rev-parse", base).strip(),
         "head": git(repo, "rev-parse", head).strip(),
         "files": files,
         "modules": modules,
-        "changed_modules": sorted({f["group"] for f in files if f["group"] in modules}),
-        "totals": {"files": len(code), "lines": lines},
+        "changed_modules": sorted({f["group"] for f in files if f["group"] in all_modules}),
+        "totals": {"files": count, "lines": lines},
         "anomaly_count": anomaly_count(settings, lines),
-        "dependencies": find_dependencies(repo, base, head),
+        "dependencies": find_dependencies(repo, base, head, base_names, head_names),
     }
 
 
-def validate_judged(settings: dict, collected: dict, judged: dict) -> None:
+def require_object(value: object, what: str, source: str) -> dict:
+    if not isinstance(value, dict):
+        raise ImpactError(f"{source}: {what} must be an object")
+    return value
+
+
+def validate_collected(settings: dict, collected: object) -> None:
+    data = require_object(collected, "the content", "collected.json")
+    for key in ("base", "head", "files", "modules", "changed_modules", "anomaly_count", "dependencies"):
+        if key not in data:
+            raise ImpactError(f"collected.json lacks the key {key!r}")
+    for f in data["files"]:
+        require_object(f, "a file entry", "collected.json")
+        for key in ("path", "group", "added", "deleted", "test", "doc", "suggestion"):
+            if key not in f:
+                raise ImpactError(f"collected.json: a file entry lacks the key {key!r}")
+        suggestion = require_object(f["suggestion"], "a suggestion", "collected.json")
+        if suggestion.get("level") not in settings["importance"]:
+            raise ImpactError(f"collected.json: level {suggestion.get('level')!r} of {f['path']} is not in settings.json")
+        if suggestion.get("kind") not in settings["kinds"]:
+            raise ImpactError(f"collected.json: kind {suggestion.get('kind')!r} of {f['path']} is not in settings.json")
+    for d in data["dependencies"]:
+        require_object(d, "a dependency", "collected.json")
+        for key in ("name", "version", "counted", "reason"):
+            if key not in d:
+                raise ImpactError(f"collected.json: a dependency lacks the key {key!r}")
+
+
+def validate_judged(settings: dict, collected: dict, judged: object) -> None:
+    data = require_object(judged, "the content", "judged.json")
     known = {f["path"] for f in collected["files"]}
-    for path, j in judged.get("files", {}).items():
+    for path, j in require_object(data.get("files", {}), "files", "judged.json").items():
+        require_object(j, f"the entry of {path}", "judged.json")
         if path not in known:
             raise ImpactError(f"judged path not in collected files: {path}")
         if j.get("level") not in settings["importance"]:
             raise ImpactError(f"unknown level {j.get('level')!r} for {path}")
         if j.get("kind") not in settings["kinds"]:
             raise ImpactError(f"unknown kind {j.get('kind')!r} for {path}")
-    anomalies = judged.get("anomalies", [])
+    require_object(data.get("dependencies", {}), "dependencies", "judged.json")
+    anomalies = data.get("anomalies", [])
+    if not isinstance(anomalies, list):
+        raise ImpactError("judged.json: anomalies must be a list")
     if len(anomalies) > collected["anomaly_count"]:
         raise ImpactError(f"{len(anomalies)} anomalies, at most {collected['anomaly_count']} allowed")
     for a in anomalies:
-        for line in a.get("snippet", []):
+        require_object(a, "an anomaly", "judged.json")
+        snippet = a.get("snippet", [])
+        if not isinstance(snippet, list):
+            raise ImpactError("judged.json: a snippet must be a list")
+        for line in snippet:
+            require_object(line, "a snippet line", "judged.json")
             if line.get("type") not in ("added", "deleted", "context"):
                 raise ImpactError(f"unknown snippet line type {line.get('type')!r}")
 
 
+def blast_radius(settings: dict, collected: dict, files: list[dict]) -> tuple[int, dict]:
+    count, lines, added, deleted = code_totals(files)
+    test_files, test_lines, _, _ = code_totals([f for f in files if f["test"]])
+    parts = {
+        "modules": threshold_level(settings, "modules", len(collected["changed_modules"])),
+        "files": threshold_level(settings, "files", count),
+        "lines": threshold_level(settings, "lines", lines),
+    }
+    level = max(parts.values())
+    return level, {
+        "level": level_name(settings, level),
+        "modules": {"value": len(collected["changed_modules"]), "total": len(collected["modules"]),
+                    "level": level_name(settings, parts["modules"])},
+        "files": {"value": count, "level": level_name(settings, parts["files"])},
+        "lines": {"value": lines, "added": added, "deleted": deleted,
+                  "level": level_name(settings, parts["lines"])},
+        "tests": {"files": test_files, "lines": test_lines},
+    }
+
+
+def group_files(files: list[dict]) -> list[dict]:
+    by_group: dict[str, list[dict]] = {}
+    for f in files:
+        by_group.setdefault(f["group"], []).append(f)
+    groups = []
+    for name, group in by_group.items():
+        group.sort(key=lambda f: (-f["score"], -(f["added"] + f["deleted"]), f["path"]))
+        groups.append({"name": name, "score": sum(f["score"] for f in group), "files": group})
+    groups.sort(key=lambda g: (-g["score"], -len(g["files"]), g["name"]))
+    return groups
+
+
 def build_report(settings: dict, collected: dict, judged: dict) -> dict:
+    validate_collected(settings, collected)
     validate_judged(settings, collected, judged)
     j_files = judged.get("files", {})
     files = []
@@ -302,53 +408,28 @@ def build_report(settings: dict, collected: dict, judged: dict) -> dict:
             "label": pick.get("label", ""), "judged": j is not None,
             "score": file_score(settings, pick["level"], pick["kind"]),
         })
-    code = [f for f in files if not f["doc"]]
-    tests = [f for f in code if f["test"]]
-    lines = sum(f["added"] + f["deleted"] for f in code)
-    total, impact, floor_applied = impact_level(settings, files)
-    blast_parts = {
-        "modules": threshold_level(settings, "modules", len(collected["changed_modules"])),
-        "files": threshold_level(settings, "files", len(code)),
-        "lines": threshold_level(settings, "lines", lines),
-    }
-    blast = max(blast_parts.values())
+    blast, blast_block = blast_radius(settings, collected, files)
+    impact = score_impact(settings, files)
+    top_level = top_importance(settings)
     deps_notes = judged.get("dependencies", {})
     deps = [dict(d, purpose=deps_notes.get(d["name"], "")) for d in collected["dependencies"]]
     dep_count = sum(1 for d in deps if d["counted"])
     dep_level = threshold_level(settings, "dependencies", dep_count)
-    groups: dict[str, list[dict]] = {}
-    for f in files:
-        groups.setdefault(f["group"], []).append(f)
-    modules = []
-    for name, fs in groups.items():
-        fs.sort(key=lambda f: (-f["score"], -(f["added"] + f["deleted"]), f["path"]))
-        modules.append({"name": name, "score": sum(f["score"] for f in fs), "files": fs})
-    modules.sort(key=lambda m: (-m["score"], -len(m["files"]), m["name"]))
-    level_i = lambda s: settings["levels"][s]
+    top_score = sum(f["score"] for f in files if f["level"] == top_level)
     return {
         "meta": {
             "title": judged.get("title", ""), "summary": judged.get("summary", ""),
             "base": collected["base"], "head": collected["head"],
         },
-        "overall": level_i(combine(impact, blast, dep_level)),
-        "blast": {
-            "level": level_i(blast),
-            "modules": {"value": len(collected["changed_modules"]), "total": len(collected["modules"]),
-                        "level": level_i(blast_parts["modules"])},
-            "files": {"value": len(code), "level": level_i(blast_parts["files"])},
-            "lines": {"value": lines, "added": sum(f["added"] for f in code),
-                      "deleted": sum(f["deleted"] for f in code), "level": level_i(blast_parts["lines"])},
-            "tests": {"files": len(tests), "lines": sum(f["added"] + f["deleted"] for f in tests)},
-        },
+        "overall": level_name(settings, combine(impact.level, blast, dep_level)),
+        "blast": blast_block,
         "impact": {
-            "level": level_i(impact), "value": total, "floor_applied": floor_applied,
-            "top_share": round(
-                100 * sum(f["score"] for f in files if f["level"] == next(iter(settings["importance"])))
-                / total
-            ) if total else 0,
+            "level": level_name(settings, impact.level), "value": impact.total,
+            "floor_applied": impact.floor_applied, "top_level": top_level,
+            "top_share": round(100 * top_score / impact.total) if impact.total else 0,
         },
-        "dependencies": {"level": level_i(dep_level), "count": dep_count, "items": deps},
-        "modules": modules,
+        "dependencies": {"level": level_name(settings, dep_level), "count": dep_count, "items": deps},
+        "groups": group_files(files),
         "anomalies": judged.get("anomalies", []),
         "anomaly_count": collected["anomaly_count"],
         "checked": judged.get("checked", []),
@@ -359,13 +440,13 @@ def build_report(settings: dict, collected: dict, judged: dict) -> dict:
 
 def render(directory: Path) -> dict:
     settings = load_settings()
-    collected = json.loads((directory / "collected.json").read_text())
+    collected = read_json(directory / "collected.json")
     judged_path = directory / "judged.json"
-    judged = json.loads(judged_path.read_text()) if judged_path.exists() else {}
+    judged = read_json(judged_path) if judged_path.exists() else {}
     report = build_report(settings, collected, judged)
     payload = json.dumps(report, indent=2)
     (directory / "data.json").write_text(payload)
-    embedded = payload.replace("</", "<\\/")
+    embedded = payload.replace("<", "\\u003c")
     (directory / "index.html").write_text(TEMPLATE.read_text().replace(PLACEHOLDER, embedded))
     return {
         "overall": report["overall"], "blast": report["blast"]["level"],
@@ -380,7 +461,6 @@ def main(argv: list[str] | None = None) -> int:
     c.add_argument("--base", required=True)
     c.add_argument("--head", required=True)
     c.add_argument("--out", required=True)
-    c.add_argument("--repo", default=".")
     r = sub.add_parser("render")
     r.add_argument("--dir", required=True)
     args = parser.parse_args(argv)
@@ -388,12 +468,12 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "collect":
             out = Path(args.out)
             out.mkdir(parents=True, exist_ok=True)
-            data = collect(Path(args.repo), args.base, args.head, load_settings())
+            data = collect(Path("."), args.base, args.head, load_settings())
             (out / "collected.json").write_text(json.dumps(data, indent=2))
             print(str(out / "collected.json"))
         else:
             print(json.dumps(render(Path(args.dir))))
-    except (ImpactError, OSError, ValueError, KeyError) as error:
+    except (ImpactError, OSError) as error:
         print(f"impact.py: {error}", file=sys.stderr)
         return 2
     return 0
