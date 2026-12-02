@@ -87,6 +87,7 @@ okio = { module = "com.squareup.okio:okio", version.ref = "okio" }
 okio-fake = { module = "com.squareup.okio:okio-fakefilesystem", version.ref = "okio" }
 coil = { module = "io.coil-kt.coil3:coil", version.ref = "coil" }
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
+turbine = "app.cash.turbine:turbine:1.0.0"
 
 [plugins]
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
@@ -135,9 +136,9 @@ def _build_repo(repo):
     _run(repo, "commit", "-q", "-m", "head")
 
 
-def _collect(repo, out):
+def _collect(repo, out, cwd=None):
     previous = os.getcwd()
-    os.chdir(repo)
+    os.chdir(cwd or repo)
     try:
         with contextlib.redirect_stdout(io.StringIO()):
             code = impact.main(["collect", "--base", "HEAD~1", "--head", "HEAD", "--out", str(out)])
@@ -159,7 +160,7 @@ class CollectTest(unittest.TestCase):
     def test_modules_files_and_lines(self):
         data = _collect(self.repo, self.out)
         self.assertEqual(["core/a", "core/b", "core/c"], data["changed_modules"])
-        self.assertEqual(["core/a", "core/b"], data["modules"])
+        self.assertEqual(["core/a", "core/b", "core/c"], data["modules"])
         by_path = {f["path"]: f for f in data["files"]}
         self.assertTrue(by_path["docs/guide.md"]["doc"])
         self.assertTrue(by_path["core/b/src/commonTest/BTest.kt"]["test"])
@@ -173,19 +174,23 @@ class CollectTest(unittest.TestCase):
         data = _collect(self.repo, self.out)
         by_path = {f["path"]: f for f in data["files"]}
         self.assertIn("core/c", data["changed_modules"])
-        self.assertNotIn("core/c", data["modules"])
         self.assertEqual("core/c", by_path["core/c/src/commonMain/C.kt"]["group"])
+
+    def test_runs_from_a_subdirectory(self):
+        data = _collect(self.repo, self.out, cwd=self.repo / "core" / "a")
+        self.assertEqual(["core/a", "core/b", "core/c"], data["changed_modules"])
+        self.assertEqual(4, sum(1 for d in data["dependencies"] if d["counted"]))
 
     def test_doc_is_out_of_files_and_lines(self):
         data = _collect(self.repo, self.out)
         self.assertEqual(8, data["totals"]["files"])
-        self.assertEqual(15, data["totals"]["lines"])
+        self.assertEqual(16, data["totals"]["lines"])
 
     def test_dependencies(self):
         data = _collect(self.repo, self.out)
         deps = {d["name"]: d for d in data["dependencies"]}
         self.assertEqual(
-            ["com.google.devtools.ksp", "https://github.com/b/b", "io.coil-kt.coil3"],
+            ["app.cash.turbine", "com.google.devtools.ksp", "https://github.com/b/b", "io.coil-kt.coil3"],
             sorted(n for n, d in deps.items() if d["counted"]),
         )
         self.assertEqual("plugin", deps["com.google.devtools.ksp"]["kind"])
@@ -195,8 +200,17 @@ class CollectTest(unittest.TestCase):
         self.assertFalse(deps["com.squareup.okio:okio-fakefilesystem"]["counted"])
         self.assertEqual("2.0.0 -> 2.1.0", deps["kotlin"]["version"])
         self.assertFalse(deps["kotlin"]["counted"])
-        self.assertEqual(3, sum(1 for d in data["dependencies"] if d["counted"]))
+        self.assertEqual(4, sum(1 for d in data["dependencies"] if d["counted"]))
 
+
+class CatalogTest(unittest.TestCase):
+    def test_inline_versions_in_string_and_table_forms(self):
+        parsed = impact.parse_catalog('[libraries]\na = "g:a:1.0"\nb = { module = "g:b", version = "2.0" }\n[plugins]\np = "id.p:3.0"\n')
+        self.assertEqual(("1.0", "2.0"), (parsed["libs"]["g:a"]["version"], parsed["libs"]["g:b"]["version"]))
+        self.assertEqual("3.0", parsed["plugins"]["id.p"]["version"])
+
+
+class SuggestTest(unittest.TestCase):
     def test_guideline_files_suggest_level_two(self):
         for path in (".claude/hooks/guard.py", ".claude/settings.json", ".claude-plugin/marketplace.json", "AGENTS.md"):
             self.assertEqual("II", impact.suggest(path, "M", 0)["level"], path)
@@ -305,6 +319,8 @@ class RenderTest(unittest.TestCase):
             dict(_JUDGED, files=["core/low/L.kt"]),
             dict(_JUDGED, files={"core/low/L.kt": "II"}),
             dict(_JUDGED, anomalies=[{"title": "t", "snippet": ["+a"]}]),
+            dict(_JUDGED, anomalies=[{"title": "t"}]),
+            dict(_JUDGED, checked="a note"),
         ):
             code, _, err = _render(self.dir, bad)
             self.assertEqual(2, code)

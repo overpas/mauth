@@ -108,7 +108,7 @@ document.getElementById("app").innerHTML=`
 </header>
 <div class="tiles">
   <div class="tile ${b.level.toLowerCase()}"><div class="row"><span class="eyebrow">Blast radius</span>${sev(b.level)}</div><div class="big">${b.modules.value} / ${b.modules.total}</div><div class="muted">modules changed · ${fmt(b.files.value)} code files · ${fmt(b.lines.value)} code lines</div></div>
-  <div class="tile ${imp.level.toLowerCase()}"><div class="row"><span class="eyebrow">Impact</span>${sev(imp.level)}</div><div class="big">${fmt(imp.value)}</div><div class="muted">high from ${fmt(S.thresholds.impact.high)} · ${imp.top_share}% from level ${esc(imp.top_level)} files${imp.floor_applied?" · raised by the security floor":""}</div></div>
+  <div class="tile ${imp.level.toLowerCase()}"><div class="row"><span class="eyebrow">Impact</span>${sev(imp.level)}</div><div class="big">${fmt(imp.value)}</div><div class="muted">high from ${fmt(S.thresholds.impact.high)} · ${imp.top_share}% from level ${esc(imp.top_importance)} files${imp.floor_applied?" · raised by the security floor":""}</div></div>
   <div class="tile ${dep.level.toLowerCase()}"><div class="row"><span class="eyebrow">New dependencies</span>${sev(dep.level)}</div><div class="big">${dep.count} ${dep.count===1?"group":"groups"}</div><div class="muted">${dep.items.filter(d=>d.counted).map(d=>"<code>"+esc(d.name)+"</code>").join(", ")||"none"}</div></div>
 </div>
 <div class="panel"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline"><h3>Impact by module</h3><span class="note">${D.groups.length} modules and folders · ${nFiles} files · sorted by score</span></div><div class="mods">${modules}</div></div>

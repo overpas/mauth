@@ -113,8 +113,8 @@ def is_doc(path: str) -> bool:
     return path.endswith(".md") or path.startswith("docs/")
 
 
-def group_of(path: str, build_dirs: list[str]) -> str:
-    best = max((d for d in build_dirs if d and path.startswith(d + "/")), key=len, default=None)
+def group_of(path: str, dirs: list[str]) -> str:
+    best = max((d for d in dirs if d and path.startswith(d + "/")), key=len, default=None)
     if best:
         return best
     return path.split("/")[0] if "/" in path else "(root)"
@@ -169,7 +169,7 @@ def diff_files(repo: Path, base: str, head: str) -> list[dict]:
 
 
 def tree(repo: Path, rev: str) -> set[str]:
-    return {n for n in git(repo, "ls-tree", "-r", "--name-only", "-z", rev).split("\0") if n}
+    return {n for n in git(repo, "ls-tree", "-r", "--full-tree", "--name-only", "-z", rev).split("\0") if n}
 
 
 def build_dirs(names: set[str]) -> list[str]:
@@ -206,6 +206,18 @@ def parse_catalog(text: str) -> dict:
             literal = re.match(r'^"([^"]*)"', value)
             if literal:
                 out["versions"][key] = literal.group(1)
+            continue
+        text = re.match(r'^"([^"]*)"', value)
+        if text and section == "libraries" and text.group(1).count(":") >= 1:
+            parts = text.group(1).split(":")
+            out["libs"][f"{parts[0]}:{parts[1]}"] = {
+                "group": parts[0], "artifact": parts[1],
+                "version": parts[2] if len(parts) > 2 else None, "ref": None,
+            }
+            continue
+        if text and section == "plugins":
+            pid, _, plugin_version = text.group(1).partition(":")
+            out["plugins"][pid] = {"version": plugin_version or None, "ref": None}
             continue
         version = field("version")
         ref = field("version.ref")
@@ -264,21 +276,33 @@ def find_dependencies(repo: Path, base: str, head: str, base_names: set[str], he
         if key in old["versions"] and old["versions"][key] != value:
             deps.append({"name": key, "version": f"{old['versions'][key]} -> {value}", "kind": "version",
                          "counted": False, "reason": "version change"})
+    for kind, section in (("library", "libs"), ("plugin", "plugins")):
+        for name, e in sorted(new[section].items()):
+            before = old[section].get(name)
+            if before and before["version"] and e["version"] and before["version"] != e["version"]:
+                deps.append({"name": name, "version": f"{before['version']} -> {e['version']}", "kind": "version",
+                             "counted": False, "reason": "version change"})
     return deps
 
 
-def code_totals(files: list[dict]) -> tuple[int, int, int, int]:
+class CodeTotals(NamedTuple):
+    files: int
+    lines: int
+    added: int
+    deleted: int
+
+
+def code_totals(files: list[dict]) -> CodeTotals:
     code = [f for f in files if not f["doc"]]
     added = sum(f["added"] for f in code)
     deleted = sum(f["deleted"] for f in code)
-    return len(code), added + deleted, added, deleted
+    return CodeTotals(len(code), added + deleted, added, deleted)
 
 
 def collect(repo: Path, base: str, head: str, settings: dict) -> dict:
     base_names, head_names = tree(repo, base), tree(repo, head)
     head_dirs = build_dirs(head_names)
     all_dirs = sorted(set(build_dirs(base_names)) | set(head_dirs))
-    modules = gradle_modules(head_dirs)
     all_modules = gradle_modules(all_dirs)
     files = []
     for f in diff_files(repo, base, head):
@@ -293,15 +317,15 @@ def collect(repo: Path, base: str, head: str, settings: dict) -> dict:
             "doc": is_doc(path),
             "suggestion": suggest(path, f["status"], f["similarity"]),
         })
-    count, lines, _, _ = code_totals(files)
+    totals = code_totals(files)
     return {
         "base": git(repo, "rev-parse", base).strip(),
         "head": git(repo, "rev-parse", head).strip(),
         "files": files,
-        "modules": modules,
+        "modules": all_modules,
         "changed_modules": sorted({f["group"] for f in files if f["group"] in all_modules}),
-        "totals": {"files": count, "lines": lines},
-        "anomaly_count": anomaly_count(settings, lines),
+        "totals": {"files": totals.files, "lines": totals.lines},
+        "anomaly_count": anomaly_count(settings, totals.lines),
         "dependencies": find_dependencies(repo, base, head, base_names, head_names),
     }
 
@@ -349,11 +373,17 @@ def validate_judged(settings: dict, collected: dict, judged: object) -> None:
     anomalies = data.get("anomalies", [])
     if not isinstance(anomalies, list):
         raise ImpactError("judged.json: anomalies must be a list")
+    checked = data.get("checked", [])
+    if not isinstance(checked, list) or not all(isinstance(c, str) for c in checked):
+        raise ImpactError("judged.json: checked must be a list of strings")
     if len(anomalies) > collected["anomaly_count"]:
         raise ImpactError(f"{len(anomalies)} anomalies, at most {collected['anomaly_count']} allowed")
     for a in anomalies:
         require_object(a, "an anomaly", "judged.json")
         snippet = a.get("snippet", [])
+        for key in ("title", "text"):
+            if not isinstance(a.get(key), str):
+                raise ImpactError(f"judged.json: an anomaly needs a text {key!r}")
         if not isinstance(snippet, list):
             raise ImpactError("judged.json: a snippet must be a list")
         for line in snippet:
@@ -363,22 +393,22 @@ def validate_judged(settings: dict, collected: dict, judged: object) -> None:
 
 
 def blast_radius(settings: dict, collected: dict, files: list[dict]) -> tuple[int, dict]:
-    count, lines, added, deleted = code_totals(files)
-    test_files, test_lines, _, _ = code_totals([f for f in files if f["test"]])
+    totals = code_totals(files)
+    tests = code_totals([f for f in files if f["test"]])
     parts = {
         "modules": threshold_level(settings, "modules", len(collected["changed_modules"])),
-        "files": threshold_level(settings, "files", count),
-        "lines": threshold_level(settings, "lines", lines),
+        "files": threshold_level(settings, "files", totals.files),
+        "lines": threshold_level(settings, "lines", totals.lines),
     }
     level = max(parts.values())
     return level, {
         "level": level_name(settings, level),
         "modules": {"value": len(collected["changed_modules"]), "total": len(collected["modules"]),
                     "level": level_name(settings, parts["modules"])},
-        "files": {"value": count, "level": level_name(settings, parts["files"])},
-        "lines": {"value": lines, "added": added, "deleted": deleted,
+        "files": {"value": totals.files, "level": level_name(settings, parts["files"])},
+        "lines": {"value": totals.lines, "added": totals.added, "deleted": totals.deleted,
                   "level": level_name(settings, parts["lines"])},
-        "tests": {"files": test_files, "lines": test_lines},
+        "tests": {"files": tests.files, "lines": tests.lines},
     }
 
 
@@ -425,7 +455,7 @@ def build_report(settings: dict, collected: dict, judged: dict) -> dict:
         "blast": blast_block,
         "impact": {
             "level": level_name(settings, impact.level), "value": impact.total,
-            "floor_applied": impact.floor_applied, "top_level": top_level,
+            "floor_applied": impact.floor_applied, "top_importance": top_level,
             "top_share": round(100 * top_score / impact.total) if impact.total else 0,
         },
         "dependencies": {"level": level_name(settings, dep_level), "count": dep_count, "items": deps},
