@@ -1,18 +1,16 @@
 package by.overpas.mauth.core.lock
 
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
-import kotlin.time.Instant
+import kotlin.time.TestTimeSource
 
 internal class DefaultAppLockTest {
-
-    private val start = Instant.fromEpochSeconds(1_800_000_000L)
 
     @Test
     fun `the state is checking until the flag is read`() =
@@ -20,7 +18,7 @@ internal class DefaultAppLockTest {
             val sut = DefaultAppLock(
                 lockSettings = FakeLockSettings(Result.success(true)),
                 screenLock = FakeScreenLock(),
-                currentTime = { start },
+                bootTime = TestTimeSource(),
                 mainDispatcher = StandardTestDispatcher(testScheduler),
             )
             val expected = AppLockState.Checking
@@ -36,7 +34,7 @@ internal class DefaultAppLockTest {
             val sut = DefaultAppLock(
                 lockSettings = FakeLockSettings(Result.success(true)),
                 screenLock = FakeScreenLock(isSupported = false),
-                currentTime = { start },
+                bootTime = TestTimeSource(),
                 mainDispatcher = StandardTestDispatcher(testScheduler),
             )
             val expected = AppLockState.Unlocked
@@ -52,7 +50,7 @@ internal class DefaultAppLockTest {
             val sut = DefaultAppLock(
                 lockSettings = FakeLockSettings(Result.success(true)),
                 screenLock = FakeScreenLock(),
-                currentTime = { start },
+                bootTime = TestTimeSource(),
                 mainDispatcher = StandardTestDispatcher(testScheduler),
             )
             val expected = AppLockState.Locked
@@ -70,7 +68,7 @@ internal class DefaultAppLockTest {
             val sut = DefaultAppLock(
                 lockSettings = FakeLockSettings(Result.failure(failure)),
                 screenLock = FakeScreenLock(),
-                currentTime = { start },
+                bootTime = TestTimeSource(),
                 mainDispatcher = StandardTestDispatcher(testScheduler),
             )
             val expected = AppLockState.Locked
@@ -87,7 +85,7 @@ internal class DefaultAppLockTest {
             val sut = DefaultAppLock(
                 lockSettings = FakeLockSettings(Result.success(false)),
                 screenLock = FakeScreenLock(),
-                currentTime = { start },
+                bootTime = TestTimeSource(),
                 mainDispatcher = StandardTestDispatcher(testScheduler),
             )
             val expected = AppLockState.Unlocked
@@ -104,7 +102,7 @@ internal class DefaultAppLockTest {
             val sut = DefaultAppLock(
                 lockSettings = FakeLockSettings(Result.success(true)),
                 screenLock = FakeScreenLock(isSupported = false),
-                currentTime = { start },
+                bootTime = TestTimeSource(),
                 mainDispatcher = StandardTestDispatcher(testScheduler),
             )
             val expected = AppLockState.Unlocked
@@ -121,7 +119,7 @@ internal class DefaultAppLockTest {
             val sut = DefaultAppLock(
                 lockSettings = FakeLockSettings(Result.success(true)),
                 screenLock = FakeScreenLock(),
-                currentTime = { start },
+                bootTime = TestTimeSource(),
                 mainDispatcher = StandardTestDispatcher(testScheduler),
             )
             val expected = AppLockState.Unlocked
@@ -136,11 +134,11 @@ internal class DefaultAppLockTest {
     @Test
     fun `a return after 29 seconds keeps the lock open`() =
         runTest {
-            val now = MutableStateFlow(start)
+            val bootTime = TestTimeSource()
             val sut = DefaultAppLock(
                 lockSettings = FakeLockSettings(Result.success(true)),
                 screenLock = FakeScreenLock(),
-                currentTime = { now.value },
+                bootTime = bootTime,
                 mainDispatcher = StandardTestDispatcher(testScheduler),
             )
             val expected = AppLockState.Unlocked
@@ -148,7 +146,7 @@ internal class DefaultAppLockTest {
             sut.onAppLaunch()
             sut.unlock()
             sut.onAppStop()
-            now.value = start + 29.seconds
+            bootTime += 29.seconds
             sut.onAppStart()
             val actual = sut.state.value
 
@@ -158,11 +156,11 @@ internal class DefaultAppLockTest {
     @Test
     fun `a return after 30 seconds locks`() =
         runTest {
-            val now = MutableStateFlow(start)
+            val bootTime = TestTimeSource()
             val sut = DefaultAppLock(
                 lockSettings = FakeLockSettings(Result.success(true)),
                 screenLock = FakeScreenLock(),
-                currentTime = { now.value },
+                bootTime = bootTime,
                 mainDispatcher = StandardTestDispatcher(testScheduler),
             )
             val expected = AppLockState.Locked
@@ -170,7 +168,7 @@ internal class DefaultAppLockTest {
             sut.onAppLaunch()
             sut.unlock()
             sut.onAppStop()
-            now.value = start + 30.seconds
+            bootTime += 30.seconds
             sut.onAppStart()
             val actual = sut.state.value
 
@@ -178,13 +176,13 @@ internal class DefaultAppLockTest {
         }
 
     @Test
-    fun `a clock that went back locks`() =
+    fun `a return after five minutes of boot time locks`() =
         runTest {
-            val now = MutableStateFlow(start)
+            val bootTime = TestTimeSource()
             val sut = DefaultAppLock(
                 lockSettings = FakeLockSettings(Result.success(true)),
                 screenLock = FakeScreenLock(),
-                currentTime = { now.value },
+                bootTime = bootTime,
                 mainDispatcher = StandardTestDispatcher(testScheduler),
             )
             val expected = AppLockState.Locked
@@ -192,7 +190,7 @@ internal class DefaultAppLockTest {
             sut.onAppLaunch()
             sut.unlock()
             sut.onAppStop()
-            now.value = start - 1.seconds
+            bootTime += 5.minutes
             sut.onAppStart()
             val actual = sut.state.value
 
@@ -202,11 +200,11 @@ internal class DefaultAppLockTest {
     @Test
     fun `a return after a long time does not lock when the lock is turned off`() =
         runTest {
-            val now = MutableStateFlow(start)
+            val bootTime = TestTimeSource()
             val sut = DefaultAppLock(
                 lockSettings = FakeLockSettings(Result.success(true)),
                 screenLock = FakeScreenLock(),
-                currentTime = { now.value },
+                bootTime = bootTime,
                 mainDispatcher = StandardTestDispatcher(testScheduler),
             )
             val expected = AppLockState.Unlocked
@@ -215,7 +213,7 @@ internal class DefaultAppLockTest {
             sut.unlock()
             sut.setOn(isOn = false)
             sut.onAppStop()
-            now.value = start + 1.seconds * 600
+            bootTime += 10.minutes
             sut.onAppStart()
             val actual = sut.state.value
 
@@ -229,7 +227,7 @@ internal class DefaultAppLockTest {
             val sut = DefaultAppLock(
                 lockSettings = FakeLockSettings(Result.failure(failure)),
                 screenLock = FakeScreenLock(),
-                currentTime = { start },
+                bootTime = TestTimeSource(),
                 mainDispatcher = StandardTestDispatcher(testScheduler),
             )
 
@@ -244,7 +242,7 @@ internal class DefaultAppLockTest {
             val sut = DefaultAppLock(
                 lockSettings = FakeLockSettings(Result.success(true)),
                 screenLock = FakeScreenLock(isSupported = false),
-                currentTime = { start },
+                bootTime = TestTimeSource(),
                 mainDispatcher = StandardTestDispatcher(testScheduler),
             )
 
@@ -259,7 +257,7 @@ internal class DefaultAppLockTest {
             val sut = DefaultAppLock(
                 lockSettings = FakeLockSettings(Result.success(false)),
                 screenLock = FakeScreenLock(),
-                currentTime = { start },
+                bootTime = TestTimeSource(),
                 mainDispatcher = StandardTestDispatcher(testScheduler),
             )
 
@@ -275,7 +273,7 @@ internal class DefaultAppLockTest {
             val sut = DefaultAppLock(
                 lockSettings = lockSettings,
                 screenLock = FakeScreenLock(),
-                currentTime = { start },
+                bootTime = TestTimeSource(),
                 mainDispatcher = StandardTestDispatcher(testScheduler),
             )
             val expected = Result.success(true)
