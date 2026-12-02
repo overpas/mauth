@@ -184,6 +184,11 @@ def show(repo: Path, rev: str, names: set[str], path: str) -> str:
     return git(repo, "show", f"{rev}:{path}") if path in names else ""
 
 
+def catalog_field(value: str, name: str) -> str | None:
+    f = re.search(rf'(?<![\w.]){re.escape(name)}\s*=\s*"([^"]*)"', value)
+    return f.group(1) if f else None
+
+
 def parse_catalog(text: str) -> dict:
     out: dict = {"versions": {}, "libs": {}, "plugins": {}}
     section = ""
@@ -197,39 +202,35 @@ def parse_catalog(text: str) -> dict:
         if not m:
             continue
         key, value = m.groups()
-
-        def field(name: str) -> str | None:
-            f = re.search(rf'(?<![\w.]){re.escape(name)}\s*=\s*"([^"]*)"', value)
-            return f.group(1) if f else None
-
+        literal = re.match(r'^"([^"]*)"', value)
         if section == "versions":
-            literal = re.match(r'^"([^"]*)"', value)
             if literal:
                 out["versions"][key] = literal.group(1)
             continue
-        text = re.match(r'^"([^"]*)"', value)
-        if text and section == "libraries" and text.group(1).count(":") >= 1:
-            parts = text.group(1).split(":")
+        if literal and section == "libraries" and literal.group(1).count(":") >= 1:
+            parts = literal.group(1).split(":")
             out["libs"][f"{parts[0]}:{parts[1]}"] = {
                 "group": parts[0], "artifact": parts[1],
                 "version": parts[2] if len(parts) > 2 else None, "ref": None,
             }
             continue
-        if text and section == "plugins":
-            pid, _, plugin_version = text.group(1).partition(":")
+        if literal and section == "plugins":
+            pid, _, plugin_version = literal.group(1).partition(":")
             out["plugins"][pid] = {"version": plugin_version or None, "ref": None}
             continue
-        version = field("version")
-        ref = field("version.ref")
+        version = catalog_field(value, "version")
+        ref = catalog_field(value, "version.ref")
         if section == "libraries":
-            module = field("module")
-            if module is None and field("group") and field("name"):
-                module = f"{field('group')}:{field('name')}"
+            module = catalog_field(value, "module")
+            group = catalog_field(value, "group")
+            name = catalog_field(value, "name")
+            if module is None and group and name:
+                module = f"{group}:{name}"
             if module and ":" in module:
                 group, artifact = module.split(":", 1)
                 out["libs"][module] = {"group": group, "artifact": artifact, "version": version, "ref": ref}
-        elif section == "plugins" and field("id"):
-            out["plugins"][field("id")] = {"version": version, "ref": ref}
+        elif section == "plugins" and catalog_field(value, "id"):
+            out["plugins"][catalog_field(value, "id")] = {"version": version, "ref": ref}
     return out
 
 
@@ -363,13 +364,17 @@ def validate_judged(settings: dict, collected: dict, judged: object) -> None:
     known = {f["path"] for f in collected["files"]}
     for path, j in require_object(data.get("files", {}), "files", "judged.json").items():
         require_object(j, f"the entry of {path}", "judged.json")
+        if "label" in j and not isinstance(j["label"], str):
+            raise ImpactError(f"judged.json: the label of {path} must be a string")
         if path not in known:
             raise ImpactError(f"judged path not in collected files: {path}")
         if j.get("level") not in settings["importance"]:
             raise ImpactError(f"unknown level {j.get('level')!r} for {path}")
         if j.get("kind") not in settings["kinds"]:
             raise ImpactError(f"unknown kind {j.get('kind')!r} for {path}")
-    require_object(data.get("dependencies", {}), "dependencies", "judged.json")
+    purposes = require_object(data.get("dependencies", {}), "dependencies", "judged.json")
+    if not all(isinstance(v, str) for v in purposes.values()):
+        raise ImpactError("judged.json: each dependency purpose must be a string")
     anomalies = data.get("anomalies", [])
     if not isinstance(anomalies, list):
         raise ImpactError("judged.json: anomalies must be a list")
@@ -389,7 +394,9 @@ def validate_judged(settings: dict, collected: dict, judged: object) -> None:
         for line in snippet:
             require_object(line, "a snippet line", "judged.json")
             if line.get("type") not in ("added", "deleted", "context"):
-                raise ImpactError(f"unknown snippet line type {line.get('type')!r}")
+                raise ImpactError(f"judged.json: unknown snippet line type {line.get('type')!r}")
+            if not isinstance(line.get("text"), str):
+                raise ImpactError("judged.json: a snippet line needs a text")
 
 
 def blast_radius(settings: dict, collected: dict, files: list[dict]) -> tuple[int, dict]:
@@ -440,12 +447,12 @@ def build_report(settings: dict, collected: dict, judged: dict) -> dict:
         })
     blast, blast_block = blast_radius(settings, collected, files)
     impact = score_impact(settings, files)
-    top_level = top_importance(settings)
+    top = top_importance(settings)
     deps_notes = judged.get("dependencies", {})
     deps = [dict(d, purpose=deps_notes.get(d["name"], "")) for d in collected["dependencies"]]
     dep_count = sum(1 for d in deps if d["counted"])
     dep_level = threshold_level(settings, "dependencies", dep_count)
-    top_score = sum(f["score"] for f in files if f["level"] == top_level)
+    top_score = sum(f["score"] for f in files if f["level"] == top)
     return {
         "meta": {
             "title": judged.get("title", ""), "summary": judged.get("summary", ""),
@@ -455,7 +462,7 @@ def build_report(settings: dict, collected: dict, judged: dict) -> dict:
         "blast": blast_block,
         "impact": {
             "level": level_name(settings, impact.level), "value": impact.total,
-            "floor_applied": impact.floor_applied, "top_importance": top_level,
+            "floor_applied": impact.floor_applied, "top_importance": top,
             "top_share": round(100 * top_score / impact.total) if impact.total else 0,
         },
         "dependencies": {"level": level_name(settings, dep_level), "count": dep_count, "items": deps},
