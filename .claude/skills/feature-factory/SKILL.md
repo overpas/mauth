@@ -109,7 +109,8 @@ When the workflow notification arrives:
 - `passed`: report the branch, the head commit, the gate results, the open low findings, the review
   notes, the `Assumed:` decisions of the plan, the demo path and the demo problems. Judge each demo
   problem first: when one is a defect that the branch causes, restart the build as below without a
-  question, one time at most.
+  question, one time at most. Publish and report the impact report as step 3 of the
+  [impact-analysis skill](../impact-analysis/SKILL.md) tells, from the `impact` path of the result.
 - `failed`: report the reason and the detail, and how to continue. Fix the environment for
   `environment`. Make a new plan for `blocked` or `stalled`; when a review finding stalled, let the
   user decide on the finding first. For `demo-exhausted`, report the defects and restart the build

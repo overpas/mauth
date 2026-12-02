@@ -7,6 +7,7 @@ export const meta = {
     { title: 'Verification', detail: 'verifier runs the mandatory gates; a failure goes back to Implementation' },
     { title: 'Code review', detail: 'code-reviewer and architecture-reviewer (opus, high); a high or medium finding or too many low ones go back to Implementation' },
     { title: 'Demo', detail: 'demo records the devices and writes the local HTML presentation, or the change showcase of /implement; a defect goes back to Implementation' },
+    { title: 'Impact analysis', detail: 'impact-analyst (opus, medium) judges what the change could break and writes the impact report; its failure does not fail the build' },
   ],
 }
 
@@ -117,6 +118,22 @@ const DEMO = {
     problems: { type: 'array', items: { type: 'string' } },
   },
 }
+
+const LEVEL = { type: ['string', 'null'] }
+const IMPACT = {
+  type: 'object',
+  required: ['path', 'overall', 'blast', 'impact', 'dependencies', 'anomalies', 'problems'],
+  properties: {
+    path: { type: ['string', 'null'] },
+    overall: LEVEL,
+    blast: LEVEL,
+    impact: LEVEL,
+    dependencies: LEVEL,
+    anomalies: { type: 'integer' },
+    problems: { type: 'array', items: { type: 'string' } },
+  },
+}
+const NO_IMPACT = { path: null, overall: null, blast: null, impact: null, dependencies: null, anomalies: 0, problems: ['the impact analyst returned no result'] }
 
 const input = args ?? {}
 const problems = []
@@ -342,6 +359,16 @@ function demoTask() {
   ].join('\n')
 }
 
+function impactTask() {
+  return [
+    `${title}: ${input.slug}. Kind: ${kind}. Slug: ${input.slug}. Base: ${input.baseSha}. Head: ${lastVerification.head}.`,
+    '',
+    '## Plan',
+    '',
+    input.plan,
+  ].join('\n')
+}
+
 for (let left = limits.demos; left > 0; left--) {
   const failure = await buildUntilReviewed()
   if (failure) return failure
@@ -351,6 +378,7 @@ for (let left = limits.demos; left > 0; left--) {
   const found = demo?.defects ?? []
   history.push({ step: 'demo', round, defects: found.length })
   if (!found.length) {
+    const impact = await agent(impactTask(), { agentType: 'impact-analyst', phase: 'Impact analysis', label: `impact r${round}`, schema: IMPACT })
     return {
       status: 'passed',
       slug: input.slug,
@@ -362,6 +390,7 @@ for (let left = limits.demos; left > 0; left--) {
       notes,
       history,
       demo: demo ?? { path: null, media: [], highlights: [], defects: [], problems: ['the demo agent returned no result'] },
+      impact: impact ?? NO_IMPACT,
     }
   }
   log(`demo r${round}: ${found.length} defects`)

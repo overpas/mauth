@@ -103,7 +103,17 @@ def _demo(*defects):
     }
 
 
+def _impact():
+    return {
+        "path": "build/impact-analysis/otp-search/index.html",
+        "overall": "Medium", "blast": "Medium", "impact": "Medium", "dependencies": "Low",
+        "anomalies": 2,
+        "problems": [],
+    }
+
+
 def _run(args, responses):
+    responses = {"impact-analyst": [_impact()], **responses}
     with tempfile.TemporaryDirectory() as directory:
         harness = Path(directory) / "harness.mjs"
         harness.write_text(_HARNESS, encoding="utf-8")
@@ -124,7 +134,34 @@ class FeatureBuildTests(unittest.TestCase):
         result, calls = _run(_args(), {"coder": [_work()], "verifier": [_verification("r1a1")], "code-reviewer": [_review()], "architecture-reviewer": [_review()], "demo": [_demo()]})
 
         self.assertEqual("passed", result["status"])
-        self.assertEqual(["implement r1a1", "gates r1a1", "review r1", "architecture review r1", "demo r1"], [call["label"] for call in calls])
+        self.assertEqual(["implement r1a1", "gates r1a1", "review r1", "architecture review r1", "demo r1", "impact r1"], [call["label"] for call in calls])
+
+    def test_passed_run_carries_the_impact_report(self):
+
+        result, calls = _run(_args(), _build(1))
+
+        self.assertEqual(_impact(), result["impact"])
+
+    def test_impact_analyst_gets_the_range_of_the_verified_head(self):
+
+        result, calls = _run(_args(), _build(1))
+
+        self.assertIn(f"Base: {_BASE}. Head: feedface.", _prompts(calls, "impact-analyst")[0])
+
+    def test_impact_analyst_without_result_does_not_fail_the_build(self):
+
+        result, calls = _run(_args(), {**_build(1), "impact-analyst": [None]})
+
+        self.assertEqual(("passed", ["the impact analyst returned no result"]), (result["status"], result["impact"]["problems"]))
+
+    def test_demo_defects_do_not_start_the_impact_analysis(self):
+
+        result, calls = _run(
+            _args(limits={"demos": 1}),
+            {**_build(1), "demo": [_demo("A backslash shows.")]},
+        )
+
+        self.assertEqual([], _prompts(calls, "impact-analyst"))
 
     def test_start_command_runs_the_base_gate_runner_with_ordered_gates(self):
 
@@ -394,6 +431,7 @@ class FeatureBuildTests(unittest.TestCase):
                 "review r2",
                 "architecture review r2",
                 "demo r2",
+                "impact r2",
             ],
             [call["label"] for call in calls],
         )
