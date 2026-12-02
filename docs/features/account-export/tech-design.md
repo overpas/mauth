@@ -1,41 +1,92 @@
 # Account export: technical design
 
-## Context
+## Constraints and invariants
 
-`:core:otp` reads Google Authenticator transfer codes with `GoogleMigrationParser`, built on the
-internal protobuf classes `MigrationPayload` and `MigrationOtpParameters` (ADR 0018). `OtpDb` gives
-all entries; no schema change is needed. The import is one root destination with a session store in
-the `InstanceKeeper` (ADR 0017). Nothing in the project writes a QR code, and no screen blocks
-capture. The accounts screen has a title bar with a search action only.
+The criteria numbers refer to the business spec.
 
-## Design
+### Transfer code format
 
-- Encoding: `:core:otp` gets a public `GoogleMigrationEncoder` that splits exportable accounts into
-  payloads of at most 10, with version 1, one random batch id per export, batch size and batch index,
-  encodes them with the existing protobuf classes (algorithm, digits and type codes are the reverse of
-  the parser mapping; the name is `Issuer:name` when both exist), then Base64 and percent-encodes the
-  `data` value of `otpauth-migration://offline?data=...`. An exportability check in `:core:otp`
-  accepts 6 or 8 digits and, for TOTP, a 30 s period.
-- Module: new `:feature:export` with `tags` and `ui-test`, a `kmp-compose-lib` with Metro, like
-  `:feature:add:importing`.
-- State: the export component owns a session store kept in the `InstanceKeeper` (accounts with their
-  secrets, exportable and not, ticks, the built codes, the current code index, the warning flag). It
-  is never in the `StateKeeper`.
-- Navigation: root `Config.Export`; inside, the session store holds the step (Pick, Choose, Codes)
-  and the warning flag, and the UI shows them from the component state. `ExportNavigator.close()`
-  is implemented by `RootExportNavigator`. The accounts feature gets a `more` store and
-  `AccountsNavigator.navigateToExport()`, implemented in `RootAccountsNavigator`.
-- DI: `ExportGraph` with `ExportAppDependencies` (store factory, dispatchers, `OtpDb`, encoder) and
-  `ExportRootDependencies` (navigator), provided by `AppGraphProviders` and `RootGraphProviders`, and
-  an `ExportChildBuilder`. No new AppScope graph.
-- UI: `:core:design` gets `FlatbirdQrCode` on `qrose-encoder-matrix` (ADR 0024) and `SecureContent`
-  (ADR 0025), plus the "More" icon button and menu if the design system lacks them. Strings go to
-  `:core:strings`.
-- Tests: encoder round trip with `GoogleMigrationParser`, exportability, batching and handler tests
-  in `commonTest`; UI tests of each screen and of `SecureContent`'s cover; E2E on desktop, Android and
-  iOS from the "More" menu to the first code, with the account added through "Enter manually".
-- Security: the secrets and the code texts stay in memory in the session store; nothing goes to logs,
-  notifications or the state keeper. `Secret` prints redacted.
+- Each code is the text `otpauth-migration://offline?data=<payload>` of the Google Authenticator
+  transfer format. The payload holds, for each account, the issuer, the name, the secret key, the
+  type, the algorithm, the digits and, for a counter-based account, the counter. Why: the other
+  app reads only this format. Source: user (criterion 12), external: Google Authenticator transfer
+  format. Enforced by: `GoogleMigrationEncoderTest` "text has the transfer code prefix", "totp
+  account survives the round trip", "hotp account keeps its counter in the round trip".
+- The import of mAuth reads each code of an export and gives the same accounts, also for a name
+  with a colon, an account with no issuer and an account with no name. Why: a code that mAuth
+  cannot read back is a damaged export. Source: user (criterion 13). Enforced by:
+  `GoogleMigrationEncoderTest` "name with a colon survives the round trip", "account without
+  issuer survives the round trip", "account without name survives the round trip".
+- The data value is percent-encoded, so it has no character that needs escaping in a query. Why:
+  a scanner that reads the text as a URL changes such characters and damages the payload. Source:
+  external: URI query syntax. Enforced by: `GoogleMigrationEncoderTest` "data value has no
+  characters that need escaping in a query".
+- One code holds at most 10 accounts. All codes of one export carry the same export id, their
+  index and the total count. Source: user (criteria 7, 12). Enforced by:
+  `GoogleMigrationEncoderTest` "24 accounts give 3 codes of 10 and 10 and 4 accounts", "24
+  accounts give codes with one batch id".
+- The name field is the label of an otpauth URI, `issuer:name`. Why: other apps read it as that
+  label and drop the issuer prefix before the colon. Source: user (doc review). Enforced by: none.
+- The payload has format version 1. Why: other apps accept that version. Source: user (doc
+  review). Enforced by: none.
+- Each export gets a new random export id. Why: an app that groups the codes by that id keeps two
+  exports apart. Source: user (doc review). Enforced by: none.
+
+### Accounts in the codes
+
+- A code holds only accounts with 6 or 8 digits, and time-based accounts only with a 30 s period.
+  The other accounts show under "Cannot be exported". Why: the format knows only 6 or 8 digits and
+  has no period field, so the other app makes wrong codes for other accounts. Source: user
+  (criterion 6), external: Google Authenticator transfer format. Enforced by:
+  `TransferExportabilityTest` "totp with 60 seconds is not exportable", "totp with 7 digits is not
+  exportable", "hotp with 6 digits is exportable", `ExportStateMapperTest` "other accounts become
+  unavailable items".
+- Only the ticked accounts go into the codes. Source: user (criteria 5, 7). Enforced by:
+  `OnConfirmWarningClickHandlerTest` "codes carry the ticked accounts", "unticked accounts stay out
+  of the codes".
+- The export reads the accounts and changes none of them. Source: user (criterion 11, scope).
+  Enforced by: none.
+
+### Secrets
+
+- The codes show only after the warning sheet, and each new export asks again. Source: user
+  (criterion 8, security section of the spec). Enforced by: `OnShowCodesClickHandlerTest`
+  "warning opens when an account is ticked", `ExportWarningUiTest` "confirmOpensTheCodes".
+- The secret keys and the code texts stay only in memory while the export is open. They never go
+  to the saved state for process death, to a file, to a log or over the network. Why: anyone who
+  reads them can make the sign-in codes of the user. Source: user (security section of the spec).
+  Enforced by: none.
+- The text form of a secret and of a code config shows none of the secret bytes. Why: a logged
+  state then holds no secret. Source: user (security section of the spec). Enforced by:
+  `SecretTest` "the text form of a secret holds none of its bytes", "the text form of a totp config
+  holds none of the secret bytes", "the text form of a hotp config holds none of the secret bytes".
+- The text form of a code text shows none of its payload. Why: the payload holds the secret keys.
+  Source: user (security section of the spec). Enforced by: none.
+
+### Navigation and session
+
+See ADR 0023.
+
+### QR code drawing
+
+See ADR 0024.
+
+### Screen protection
+
+See ADR 0025.
+
+## Approach
+
+The export flow, the QR drawing and the screen protection are each one decision below. The
+encoder sits next to the transfer code parser of the import and reuses its protobuf model
+(ADR 0018). The code of the OTP, design and export modules and of the root navigation shows the
+current shape.
+
+## Left to code
+
+The module and package layout, the DI wiring, the store intents and state, the order of the
+accounts across the codes, the way the accounts screen opens the export, the strings and the UI
+layout beyond the business spec.
 
 ## Decisions
 
@@ -45,7 +96,6 @@ capture. The accounts screen has a title bar with a search action only.
 
 ## Risks
 
-- `qrose-encoder-matrix` is new to the project; its exact API comes from its 1.3.1 sources.
-- A dense code of 10 accounts with long names may be hard to scan from a small phone screen.
-- On desktop the code hides while the window has no focus.
-- The E2E tests cannot read the QR code; they check that it shows.
+- A dense code of 10 accounts with long names can be hard to scan from a small phone screen.
+- The E2E tests cannot read the QR code; they check only that it shows.
+- No automated test checks the scan of the codes by another app. It needs a manual check.

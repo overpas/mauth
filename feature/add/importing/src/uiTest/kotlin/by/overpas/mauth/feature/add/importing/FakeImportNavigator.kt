@@ -2,9 +2,6 @@ package by.overpas.mauth.feature.add.importing
 
 class FakeImportNavigator : ImportNavigator {
 
-    val importedCounts: List<Int>
-        field = mutableListOf()
-
     var closedCount: Int = 0
         private set
 
@@ -24,9 +21,5 @@ class FakeImportNavigator : ImportNavigator {
 
     override fun navigateToAddManually() {
         navigatedToAddManuallyCount++
-    }
-
-    override fun onImported(count: Int) {
-        importedCounts += count
     }
 }

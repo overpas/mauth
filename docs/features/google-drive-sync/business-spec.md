@@ -2,10 +2,10 @@
 
 ## Goal
 
-Today the accounts of mAuth live only on one device. A lost, broken or new device means that the
-user adds each account again, site by site, and an account on a second device must be added twice.
-With this feature mAuth keeps a copy of the accounts in the user's own Google Drive and syncs it
-between all devices of the user that turn the feature on, as the 2FAS app does.
+Without sync, the accounts of mAuth live only on one device. A lost, broken or new device means that
+the user adds each account again, site by site, and an account on a second device must be added
+twice. With this feature mAuth keeps a copy of the accounts in the user's own Google Drive and syncs
+it between all devices of the user that turn the feature on, as the 2FAS app does.
 
 ## Users and flows
 
@@ -19,8 +19,8 @@ between all devices of the user that turn the feature on, as the 2FAS app does.
   background each time it goes to the background, and about once a day when the system allows. On
   desktop mAuth syncs when it starts. The user never starts a sync. The other devices get the
   change at their next sync.
-- Turn off: the user turns off the switch and chooses to keep the copy in Drive, or to delete it after a
-  second confirmation.
+- Turn off: the user turns off the switch and chooses to keep the copy in Drive, or to delete it
+  after a second confirmation.
 
 ## Acceptance criteria
 
@@ -57,10 +57,10 @@ between all devices of the user that turn the feature on, as the 2FAS app does.
    all devices after sync. When the same account changes on two devices, the later change is kept.
 10. The copy holds the issuer, the name, the secret key, the type, the algorithm, the digits, the
     period, the counter and the note of each account. Use counts stay on each device.
-11. Turning the switch off opens the sheet "Turn off Google Drive sync?" with "This device stops syncing. Its
-    accounts stay on it.", the filled main button "Keep the copy in Drive", the red button "Delete
-    the copy from Drive" and "Cancel". "Cancel", a tap outside and back close the sheet and leave
-    the switch on.
+11. Turning the switch off opens the sheet "Turn off Google Drive sync?" with "This device stops
+    syncing. Its accounts stay on it.", the filled main button "Keep the copy in Drive", the red
+    button "Delete the copy from Drive" and "Cancel". "Cancel", a tap outside and back close the
+    sheet and leave the switch on.
 12. "Keep the copy in Drive" turns sync off on this device; the copy stays in Drive and the accounts
     stay on the device. To turn sync off never removes the access of mAuth to Google Drive, so the
     other devices go on syncing.
@@ -72,9 +72,9 @@ between all devices of the user that turn the feature on, as the 2FAS app does.
     The error goes away when the user taps "Delete" again or closes the sheet.
 14. A device that synced before and finds no copy in Drive turns sync off and shows "The copy in
     Google Drive was deleted. Google Drive sync is off on this device."
-15. With no network, the accounts screen works as before; the row under the switch
-    shows "Last sync failed: no connection." and "Last good sync: today at 14:05". The change goes up at the
-    next sync.
+15. With no network, the accounts screen works as before; the row under the switch shows "Last sync
+    failed: no connection." and "Last good sync: today at 14:05". The change goes up at the next
+    sync.
 16. When mAuth loses access to Google Drive (access removed in the Google account, password
     change), the row shows "mAuth can't reach your Google Drive. Sign in again." with the button
     "Sign in again", which runs the sign-in of criterion 3 with the same account. After it the time
@@ -89,9 +89,9 @@ between all devices of the user that turn the feature on, as the 2FAS app does.
 19. A failed sync never removes, changes or adds an account on the device.
 20. The screens and sheets follow the light or dark appearance of the system.
 21. When a sync fails for a reason that criteria 14-18 and 22 do not name, such as a server error,
-    an answer that mAuth cannot read or changes that go on during the whole sync, the row shows "Last
-    sync failed. mAuth tries again at the next sync." and, after an earlier sync, "Last
-    good sync: today at 14:05".
+    an answer that mAuth cannot read or changes that go on during the whole sync, the row shows
+    "Last sync failed. mAuth tries again at the next sync." and, after an earlier sync, "Last good
+    sync: today at 14:05".
 22. When the copy is damaged, such as a file that is not a copy of mAuth or an account with a secret
     key that mAuth cannot read, sync stops, the device and the copy stay as they are, and the row
     shows "The copy in Google Drive is damaged. Delete it to sync again.". The user deletes the copy
@@ -151,8 +151,9 @@ Android, iOS and desktop. Accounts sync between any of them.
 ## Design
 
 - Decision board: https://claude.ai/artifact/AMb8vXcBJDRNA8WxHnHV32
-- UI decision board of the first attempt: https://claude.ai/artifact/2QDQFCAVZAaG6sSMeEkMCB (cards "Layout of the \"Google
-  Drive sync\" screen" and "How the empty accounts screen opens Google Drive sync" have mockups)
+- UI decision board of the first attempt: https://claude.ai/artifact/2QDQFCAVZAaG6sSMeEkMCB (cards
+  "Layout of the \"Google Drive sync\" screen" and "How the empty accounts screen opens Google Drive
+  sync" have mockups)
 - Screens: https://claude.ai/artifact/T4KJBPXVJNECwezqTqSse4 (mAuth, row "Google Drive sync":
   SyncMoreEmpty, SyncMore, SyncOff, SyncOn, SyncError, SyncTurnOff, SyncDelete)
 - Design system: https://claude.ai/artifact/Bx3gUPnKJLnVycCLZtr5o2 (Flatbird)
@@ -172,12 +173,12 @@ Android, iOS and desktop. Accounts sync between any of them.
   before the first sync or "Last sync: now" in the secondary ink. No button
   starts a sync, and no state shows a sync in progress.
 - Sync failed: the e-mail, an error-colored line with an alert icon (the message of criteria 15-18,
-  21 and 22), "Last good sync: today at 14:05" for "no connection" and for criterion 21, and the text
-  button "Sign in again" only for "no access". After a failed "Sign in again", the message of
+  21 and 22), "Last good sync: today at 14:05" for "no connection" and for criterion 21, and the
+  text button "Sign in again" only for "no access". After a failed "Sign in again", the message of
   criterion 3 is an error-colored line with an alert icon above the message of criterion 16.
 - Turn-off sheet: the look of "Remove <Issuer> from mAuth?": a bottom sheet over a scrim with a
   handle, the title "Turn off Google Drive sync?", the text, then a dark filled "Keep the copy in
   Drive", an outlined red "Delete the copy from Drive" with a trash icon, and a text "Cancel".
-- Delete sheet: the title "Delete the copy from Drive?", the text and "You can't undo this.", then an
-  outlined "Cancel" above a red filled "Delete". After a failed deletion, an error-colored line
+- Delete sheet: the title "Delete the copy from Drive?", the text and "You can't undo this.", then
+  an outlined "Cancel" above a red filled "Delete". After a failed deletion, an error-colored line
   with an alert icon is under the text.

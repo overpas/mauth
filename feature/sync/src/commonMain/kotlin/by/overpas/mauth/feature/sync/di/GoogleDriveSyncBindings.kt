@@ -14,12 +14,13 @@ import by.overpas.mauth.feature.sync.settings.handlers.OnBackClickHandler
 import by.overpas.mauth.feature.sync.settings.handlers.OnConsentResultHandler
 import by.overpas.mauth.feature.sync.settings.handlers.OnConsentShownHandler
 import by.overpas.mauth.feature.sync.settings.handlers.OnDeleteBackupClickHandler
-import by.overpas.mauth.feature.sync.settings.handlers.OnDeleteConfirmClickHandler
+import by.overpas.mauth.feature.sync.settings.handlers.OnDeleteConfirmedHandler
 import by.overpas.mauth.feature.sync.settings.handlers.OnDismissHandler
 import by.overpas.mauth.feature.sync.settings.handlers.OnKeepBackupClickHandler
 import by.overpas.mauth.feature.sync.settings.handlers.OnResumeHandler
 import by.overpas.mauth.feature.sync.settings.handlers.OnSignInAgainClickHandler
 import by.overpas.mauth.feature.sync.settings.handlers.OnSwitchClickHandler
+import by.overpas.mauth.feature.sync.settings.handlers.OnTurnOnConfirmedHandler
 import by.overpas.mauth.feature.sync.settings.handlers.StartSignInHandler
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Binds
@@ -48,6 +49,11 @@ internal interface GoogleDriveSyncBindings {
 
     @Binds
     @IntoMap
+    @ClassKey(Intent.OnTurnOnConfirmed::class)
+    val OnTurnOnConfirmedHandler.bind: SettingsIntentHandler
+
+    @Binds
+    @IntoMap
     @ClassKey(Intent.OnSignInAgainClick::class)
     val OnSignInAgainClickHandler.bind: SettingsIntentHandler
 
@@ -73,8 +79,8 @@ internal interface GoogleDriveSyncBindings {
 
     @Binds
     @IntoMap
-    @ClassKey(Intent.OnDeleteConfirmClick::class)
-    val OnDeleteConfirmClickHandler.bind: SettingsIntentHandler
+    @ClassKey(Intent.OnDeleteConfirmed::class)
+    val OnDeleteConfirmedHandler.bind: SettingsIntentHandler
 
     @Binds
     @IntoMap

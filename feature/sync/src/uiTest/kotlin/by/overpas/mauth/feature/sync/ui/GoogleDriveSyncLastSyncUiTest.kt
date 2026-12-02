@@ -9,7 +9,7 @@ import by.overpas.mauth.core.strings.sync_time_date_at
 import by.overpas.mauth.core.sync.status.SyncStatus
 import by.overpas.mauth.core.ui.test.ComposeUiTestBase
 import by.overpas.mauth.feature.sync.FakeGoogleDriveSyncAppDependencies
-import by.overpas.mauth.feature.sync.FakeGoogleDriveSyncRootDependencies
+import by.overpas.mauth.feature.sync.FakeGoogleDriveSyncFlowDependencies
 import by.overpas.mauth.feature.sync.FakeSync
 import by.overpas.mauth.feature.sync.GoogleDriveSyncScreenFactory
 import by.overpas.mauth.feature.sync.di.GoogleDriveSyncGraph
@@ -45,7 +45,7 @@ class GoogleDriveSyncLastSyncUiTest : ComposeUiTestBase() {
             val graph = createGraphFactory<GoogleDriveSyncGraph.Factory>()
                 .create(
                     dependencies = FakeGoogleDriveSyncAppDependencies(sync = sync),
-                    rootDependencies = FakeGoogleDriveSyncRootDependencies(),
+                    flowDependencies = FakeGoogleDriveSyncFlowDependencies(),
                 )
             val screen = GoogleDriveSyncScreenFactory(graph).create(componentContext)
 

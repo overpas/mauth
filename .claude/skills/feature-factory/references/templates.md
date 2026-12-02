@@ -32,6 +32,10 @@ Path: `docs/features/<slug>/business-spec.md`.
 
 - <The data that the feature touches and how to protect it, or "none".>
 
+## Assumptions
+
+- <An inference that the user did not confirm, or "none".>
+
 ## Platforms
 
 <Android, iOS, desktop.>
@@ -100,12 +104,8 @@ The gate runner is `scripts/feature-factory/gates.py`. It runs the requested gat
 
 `integrity` fails when the tree is not clean, when no commit follows the base, when a test file is
 deleted or renamed, when a baseline file is added, when a code line adds a suppression, `@Ignore` or
-`XCTSkip`, or when one of these paths changes without a protected-path exception:
-
-- `.claude/`, `AGENTS.md`, `CLAUDE.md`, each `.gitignore`, each `gradle.properties`
-- `config/detekt/`, `config/git-hooks/`, `scripts/`, `docs/decisions/`
-- the coverage, coverage aggregation and static analysis convention plugins
-- `docs/features/<slug>/business-spec.md` and `docs/features/<slug>/tech-design.md`
+`XCTSkip`, or when a protected path changes without a protected-path exception. The gate runner
+holds the list of protected paths; read it there.
 
 A failed gate skips the gates that depend on it: all gates after `integrity`, `coverage` after
 `unit`, and the E2E gates after any other gate.
@@ -117,13 +117,24 @@ Path: `docs/features/<slug>/tech-design.md`.
 ```markdown
 # <Feature name>: technical design
 
-## Context
+## Constraints and invariants
 
-<What the feature needs from the code base.>
+- <What must stay true>. Why: <what breaks>. Source: <user | external: <what> | measured: <date>>.
+  Enforced by: <test, type, detekt rule or hook, or "none">.
+  <Source is one of user, external or measured. Put an inference with no source under "Assumptions".>
 
-## Design
+## Approach
 
-<Modules, data, state, navigation, DI, libraries.>
+<Pointer to the decisions and to the code areas, as generic abstractions. No module, class or
+method lists: they go in the plan.>
+
+## Left to code
+
+<Choices that the code may change without a new decision.>
+
+## Assumptions
+
+- <An inference that the user did not confirm, or "none".>
 
 ## Decisions
 
@@ -148,6 +159,15 @@ Path: `docs/decisions/NNNN-<title>.md`.
 ## Context
 
 ## Decision
+
+## Invariants
+
+- <What must stay true>. Why: <...>. Source: <...>. Enforced by: <check, or "none">.
+  <Source is one of user, external or measured. Put an inference with no source under "Assumptions".>
+
+## Left to code
+
+<Detail that this decision does not fix.>
 
 ## Alternatives
 
@@ -186,5 +206,7 @@ Path: `docs/decisions/NNNN-<title>.md`.
   in a row or of reviews with the same high or medium finding that stops the run, demos, and the open
   low findings per 1000 added code lines that the review accepts (rounded up, at least 1). The number
   of review rounds has no limit.
+- `kind` is optional: `feature` (the default) or `change`. `/implement` sends `change`, without
+  `featureDir` and `artifacts`.
 - `feedback` is optional: the defects of a finished build to fix. The build starts with them instead
   of with the plan.

@@ -1,7 +1,7 @@
 package by.overpas.mauth.di
 
-import by.overpas.mauth.DefaultRootComponent.Config
-import com.arkivanov.decompose.router.stack.StackNavigation
+import by.overpas.mauth.RootNavigationStore.LockConfig
+import com.arkivanov.decompose.router.slot.SlotNavigation
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
@@ -11,6 +11,6 @@ internal object RootProviders {
 
     @Provides
     @SingleIn(RootScope::class)
-    fun stackNavigation(): StackNavigation<Config> =
-        StackNavigation()
+    fun slotNavigation(): SlotNavigation<LockConfig> =
+        SlotNavigation()
 }

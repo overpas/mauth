@@ -18,6 +18,7 @@ kotlin {
 }
 
 dependencies {
+    implementation(projects.core.lock)
     implementation(projects.core.platform)
     implementation(projects.core.work)
     implementation(projects.shared)
@@ -37,6 +38,7 @@ dependencies {
     androidTestImplementation(projects.core.uiTest)
     androidTestImplementation(projects.core.uiTest.camera)
     androidTestImplementation(projects.core.uiTest.gallery)
+    androidTestImplementation(projects.core.uiTest.lock)
     androidTestImplementation(projects.feature.accounts)
     androidTestImplementation(projects.feature.accounts.uiTest)
     androidTestImplementation(projects.feature.add.importing)
@@ -47,6 +49,8 @@ dependencies {
     androidTestImplementation(projects.feature.add.scan.uiTest)
     androidTestImplementation(projects.feature.export)
     androidTestImplementation(projects.feature.export.uiTest)
+    androidTestImplementation(projects.feature.lock)
+    androidTestImplementation(projects.feature.lock.uiTest)
     androidTestImplementation(projects.feature.sync)
     androidTestImplementation(projects.feature.sync.uiTest)
 
@@ -55,6 +59,8 @@ dependencies {
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.rules)
     androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.uiautomator)
+    androidTestImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(libs.ultron.allure)
     androidTestImplementation(libs.ultron.compose)
 

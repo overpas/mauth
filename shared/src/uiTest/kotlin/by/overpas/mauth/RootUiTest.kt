@@ -1,9 +1,14 @@
 package by.overpas.mauth
 
 import androidx.compose.ui.test.ExperimentalTestApi
+import by.overpas.mauth.core.lock.AppLockState
 import by.overpas.mauth.core.ui.test.ComposeUiTestBase
 import by.overpas.mauth.di.RootGraph
 import by.overpas.mauth.feature.add.scan.ui.ScanPage
+import by.overpas.mauth.feature.lock.ui.LockScreenPage
+import by.overpas.mauth.main.FakeMainFlowDependencies
+import by.overpas.mauth.main.di.MainFlowGraph
+import by.overpas.mauth.main.ui.MainFlowPage
 import by.overpas.mauth.ui.RootPage
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.lifecycle.Lifecycle
@@ -15,33 +20,103 @@ import kotlin.test.Test
 @OptIn(ExperimentalTestApi::class)
 class RootUiTest : ComposeUiTestBase() {
 
-    private val componentContext = DefaultComponentContext(
-        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
-    )
-    private val rootGraph = createGraphFactory<RootGraph.Factory>()
-        .create(
-            componentContext = componentContext,
-            rootDependencies = FakeRootDependencies(),
-        )
-    private val component = rootGraph.rootComponent
-
     @Test
-    fun testRootIsDisplayed() =
+    fun testLockScreenIsDisplayedInPlaceOfTheStackWhileLocked() =
         runUltronUiTest {
-            with(RootPage) {
-                setContent(component)
+            val lockedGraph = createGraphFactory<RootGraph.Factory>()
+                .create(
+                    componentContext = DefaultComponentContext(
+                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                    ),
+                    rootDependencies = FakeRootDependencies(
+                        appLock = FakeAppLock(AppLockState.Locked),
+                    ),
+                )
 
-                assertChildrenDisplayed()
+            with(RootPage) {
+                setContent(lockedGraph.rootComponent)
+
+                LockScreenPage.assertIsDisplayed()
+                MainFlowPage.assertChildrenDoNotExist()
             }
         }
 
     @Test
-    fun testScanIsDisplayed() =
+    fun testStackReturnsAfterTheUnlock() =
         runUltronUiTest {
-            rootGraph.navigator.navigateToScan()
+            val appLock = FakeAppLock(AppLockState.Locked)
+            val lockedGraph = createGraphFactory<RootGraph.Factory>()
+                .create(
+                    componentContext = DefaultComponentContext(
+                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                    ),
+                    rootDependencies = FakeRootDependencies(appLock = appLock),
+                )
 
             with(RootPage) {
-                setContent(component)
+                setContent(lockedGraph.rootComponent)
+                LockScreenPage.assertIsDisplayed()
+
+                appLock.unlock()
+
+                MainFlowPage.assertChildrenDisplayed()
+            }
+        }
+
+    @Test
+    fun testLockScreenReturnsAfterTheAppLocksAgain() =
+        runUltronUiTest {
+            val appLock = FakeAppLock(AppLockState.Unlocked)
+            val unlockedGraph = createGraphFactory<RootGraph.Factory>()
+                .create(
+                    componentContext = DefaultComponentContext(
+                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                    ),
+                    rootDependencies = FakeRootDependencies(appLock = appLock),
+                )
+
+            with(RootPage) {
+                setContent(unlockedGraph.rootComponent)
+                MainFlowPage.assertChildrenDisplayed()
+
+                appLock.lock()
+
+                LockScreenPage.assertIsDisplayed()
+            }
+        }
+
+    @Test
+    fun testSameScreenReturnsAfterTheLockAndTheUnlock() =
+        runUltronUiTest {
+            val appLock = FakeAppLock(AppLockState.Unlocked)
+            lateinit var mainFlowGraph: MainFlowGraph
+            val graph = createGraphFactory<RootGraph.Factory>()
+                .create(
+                    componentContext = DefaultComponentContext(
+                        LifecycleRegistry(initialState = Lifecycle.State.CREATED),
+                    ),
+                    rootDependencies = FakeRootDependencies(
+                        appLock = appLock,
+                        mainFlowEntryPointFactory = { componentContext ->
+                            createGraphFactory<MainFlowGraph.Factory>()
+                                .create(
+                                    componentContext = componentContext,
+                                    mainFlowDependencies = FakeMainFlowDependencies(),
+                                )
+                                .also { mainFlowGraph = it }
+                        },
+                    ),
+                )
+            val rootComponent = graph.rootComponent
+            mainFlowGraph.navigator.navigateToScan()
+
+            with(RootPage) {
+                setContent(rootComponent)
+                ScanPage.assertRootContainerIsDisplayed()
+
+                appLock.lock()
+                LockScreenPage.assertIsDisplayed()
+                appLock.unlock()
 
                 ScanPage.assertRootContainerIsDisplayed()
             }

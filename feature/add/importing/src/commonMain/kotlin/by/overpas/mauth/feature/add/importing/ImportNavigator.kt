@@ -7,6 +7,4 @@ interface ImportNavigator {
     fun navigateToScan()
 
     fun navigateToAddManually()
-
-    fun onImported(count: Int)
 }

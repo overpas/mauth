@@ -1,0 +1,34 @@
+package by.overpas.mauth.feature.sync.settings.handlers
+
+import by.overpas.mauth.core.arch.mvi.IntentHandler
+import by.overpas.mauth.core.arch.mvi.SafeCoroutineExecutorScope
+import by.overpas.mauth.core.sync.backup.DriveBackupEraser
+import by.overpas.mauth.core.sync.overview.SyncOverviewReader
+import by.overpas.mauth.feature.sync.settings.SyncSettingsStore.Action
+import by.overpas.mauth.feature.sync.settings.SyncSettingsStore.Intent
+import by.overpas.mauth.feature.sync.settings.SyncSettingsStore.Label
+import by.overpas.mauth.feature.sync.settings.SyncSettingsStore.Message
+import by.overpas.mauth.feature.sync.settings.SyncSettingsStore.State
+import dev.zacsweers.metro.Inject
+import kotlinx.coroutines.launch
+
+@Inject
+internal class OnDeleteConfirmedHandler(
+    private val driveBackupEraser: DriveBackupEraser,
+    private val syncOverviewReader: SyncOverviewReader,
+) : IntentHandler<State, Message, Action, Label, Intent.OnDeleteConfirmed> {
+
+    override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
+        event: Intent.OnDeleteConfirmed,
+    ) {
+        launch {
+            safeDispatch(Message.DeletingChanged(isDeleting = true))
+            val deletion = driveBackupEraser.deleteAndTurnOff().onSuccess {
+                safeDispatch(Message.OverviewLoaded(syncOverviewReader.read()))
+                safeDispatch(Message.TurnOffStepChanged(null))
+            }
+            safeDispatch(Message.DeletingChanged(isDeleting = false))
+            deletion.onFailure { safeDispatch(Message.DeletionFailed) }
+        }
+    }
+}

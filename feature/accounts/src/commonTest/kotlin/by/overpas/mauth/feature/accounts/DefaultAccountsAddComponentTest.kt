@@ -35,7 +35,7 @@ internal class DefaultAccountsAddComponentTest {
                 mainDispatcher = testDispatcher,
                 computationDispatcher = testDispatcher,
             ),
-            rootDependencies = FakeAccountsRootDependencies(
+            flowDependencies = FakeAccountsFlowDependencies(
                 navigator = fakeAccountsNavigator,
             ),
         )
@@ -79,7 +79,7 @@ internal class DefaultAccountsAddComponentTest {
                         mainDispatcher = testDispatcher,
                         computationDispatcher = testDispatcher,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(navigator = navigator),
+                    flowDependencies = FakeAccountsFlowDependencies(navigator = navigator),
                 )
             val sut = AccountsScreenFactory(graph).create(
                 DefaultComponentContext(
@@ -110,7 +110,7 @@ internal class DefaultAccountsAddComponentTest {
                         mainDispatcher = testDispatcher,
                         computationDispatcher = testDispatcher,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(navigator = navigator),
+                    flowDependencies = FakeAccountsFlowDependencies(navigator = navigator),
                 )
             val sut = AccountsScreenFactory(graph).create(
                 DefaultComponentContext(
@@ -141,7 +141,7 @@ internal class DefaultAccountsAddComponentTest {
                         mainDispatcher = testDispatcher,
                         computationDispatcher = testDispatcher,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(navigator = navigator),
+                    flowDependencies = FakeAccountsFlowDependencies(navigator = navigator),
                 )
             val sut = AccountsScreenFactory(graph).create(
                 DefaultComponentContext(
@@ -176,7 +176,7 @@ internal class DefaultAccountsAddComponentTest {
                         mainDispatcher = testDispatcher,
                         computationDispatcher = testDispatcher,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(navigator = navigator),
+                    flowDependencies = FakeAccountsFlowDependencies(navigator = navigator),
                 )
             val sut = AccountsScreenFactory(graph).create(
                 DefaultComponentContext(
@@ -205,7 +205,7 @@ internal class DefaultAccountsAddComponentTest {
                         mainDispatcher = testDispatcher,
                         computationDispatcher = testDispatcher,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val sut = AccountsScreenFactory(graph).create(
                 DefaultComponentContext(
@@ -235,7 +235,7 @@ internal class DefaultAccountsAddComponentTest {
             val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = dependencies,
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val sut = AccountsScreenFactory(graph).create(
                 DefaultComponentContext(
@@ -265,7 +265,7 @@ internal class DefaultAccountsAddComponentTest {
             val graph = createGraphFactory<AccountsGraph.Factory>()
                 .create(
                     dependencies = dependencies,
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val sut = AccountsScreenFactory(graph).create(
                 DefaultComponentContext(
@@ -296,7 +296,7 @@ internal class DefaultAccountsAddComponentTest {
                         mainDispatcher = testDispatcher,
                         computationDispatcher = testDispatcher,
                     ),
-                    rootDependencies = FakeAccountsRootDependencies(),
+                    flowDependencies = FakeAccountsFlowDependencies(),
                 )
             val sut = AccountsScreenFactory(graph).create(
                 DefaultComponentContext(

@@ -1,10 +1,13 @@
 package by.overpas.mauth.feature.accounts.notification
 
+import by.overpas.mauth.core.arch.di.MainDispatcher
 import by.overpas.mauth.feature.accounts.di.AccountsScope
 import com.arkivanov.mvikotlin.core.store.Store
 import com.arkivanov.mvikotlin.core.store.StoreFactory
+import com.arkivanov.mvikotlin.extensions.coroutines.coroutineBootstrapper
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
+import kotlinx.coroutines.CoroutineDispatcher
 
 object AccountNotificationStore {
 
@@ -31,6 +34,10 @@ object AccountNotificationStore {
     internal sealed interface Action {
 
         data class Expire(val notificationId: Long) : Action
+
+        data class Show(val content: AccountsNotification) : Action
+
+        data object ObserveResults : Action
     }
 
     internal sealed interface Message {
@@ -55,6 +62,7 @@ object AccountNotificationStore {
     internal class Factory(
         private val storeFactory: StoreFactory,
         private val executorFactory: AccountNotificationExecutorFactory,
+        @MainDispatcher private val mainDispatcher: CoroutineDispatcher,
     ) : AccountNotificationStoreFactory {
 
         override fun create(autoInit: Boolean): Store<Intent, State, Nothing> =
@@ -62,6 +70,9 @@ object AccountNotificationStore {
                 name = AccountNotificationStore::class.qualifiedName,
                 autoInit = autoInit,
                 initialState = State(),
+                bootstrapper = coroutineBootstrapper(mainDispatcher) {
+                    dispatch(Action.ObserveResults)
+                },
                 executorFactory = executorFactory,
                 reducer = reducer,
             )

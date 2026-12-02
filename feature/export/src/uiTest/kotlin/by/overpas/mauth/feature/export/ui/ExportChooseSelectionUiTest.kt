@@ -14,8 +14,8 @@ import by.overpas.mauth.core.strings.export_choose_untick_all_label
 import by.overpas.mauth.core.ui.test.ComposeUiTestBase
 import by.overpas.mauth.feature.export.ExportScreenFactory
 import by.overpas.mauth.feature.export.FakeExportAppDependencies
+import by.overpas.mauth.feature.export.FakeExportFlowDependencies
 import by.overpas.mauth.feature.export.FakeExportNavigator
-import by.overpas.mauth.feature.export.FakeExportRootDependencies
 import by.overpas.mauth.feature.export.FakeOtpDb
 import by.overpas.mauth.feature.export.di.ExportGraph
 import com.arkivanov.decompose.DefaultComponentContext
@@ -80,7 +80,7 @@ class ExportChooseSelectionUiTest : ComposeUiTestBase() {
                             computationDispatcher = testDispatcher,
                             otpDb = FakeOtpDb(listOf(githubEntry, vpnEntry)),
                         ),
-                        rootDependencies = FakeExportRootDependencies(
+                        flowDependencies = FakeExportFlowDependencies(
                             exportNavigator = navigator,
                         ),
                     ),
@@ -110,7 +110,7 @@ class ExportChooseSelectionUiTest : ComposeUiTestBase() {
                             computationDispatcher = testDispatcher,
                             otpDb = FakeOtpDb(listOf(githubEntry, vpnEntry)),
                         ),
-                        rootDependencies = FakeExportRootDependencies(
+                        flowDependencies = FakeExportFlowDependencies(
                             exportNavigator = navigator,
                         ),
                     ),
@@ -139,7 +139,7 @@ class ExportChooseSelectionUiTest : ComposeUiTestBase() {
                             computationDispatcher = testDispatcher,
                             otpDb = FakeOtpDb(listOf(githubEntry, vpnEntry)),
                         ),
-                        rootDependencies = FakeExportRootDependencies(
+                        flowDependencies = FakeExportFlowDependencies(
                             exportNavigator = navigator,
                         ),
                     ),
@@ -169,7 +169,7 @@ class ExportChooseSelectionUiTest : ComposeUiTestBase() {
                             computationDispatcher = testDispatcher,
                             otpDb = FakeOtpDb(listOf(githubEntry, vpnEntry)),
                         ),
-                        rootDependencies = FakeExportRootDependencies(
+                        flowDependencies = FakeExportFlowDependencies(
                             exportNavigator = navigator,
                         ),
                     ),
@@ -199,7 +199,7 @@ class ExportChooseSelectionUiTest : ComposeUiTestBase() {
                             computationDispatcher = testDispatcher,
                             otpDb = FakeOtpDb(listOf(githubEntry, vpnEntry)),
                         ),
-                        rootDependencies = FakeExportRootDependencies(
+                        flowDependencies = FakeExportFlowDependencies(
                             exportNavigator = navigator,
                         ),
                     ),
@@ -228,7 +228,7 @@ class ExportChooseSelectionUiTest : ComposeUiTestBase() {
                             computationDispatcher = testDispatcher,
                             otpDb = FakeOtpDb(listOf(githubEntry, vpnEntry)),
                         ),
-                        rootDependencies = FakeExportRootDependencies(
+                        flowDependencies = FakeExportFlowDependencies(
                             exportNavigator = navigator,
                         ),
                     ),
@@ -256,7 +256,7 @@ class ExportChooseSelectionUiTest : ComposeUiTestBase() {
                             computationDispatcher = testDispatcher,
                             otpDb = FakeOtpDb(listOf(githubEntry, bankEntry, vpnEntry)),
                         ),
-                        rootDependencies = FakeExportRootDependencies(
+                        flowDependencies = FakeExportFlowDependencies(
                             exportNavigator = navigator,
                         ),
                     ),
@@ -284,7 +284,7 @@ class ExportChooseSelectionUiTest : ComposeUiTestBase() {
                             computationDispatcher = testDispatcher,
                             otpDb = FakeOtpDb(listOf(githubEntry, vpnEntry)),
                         ),
-                        rootDependencies = FakeExportRootDependencies(
+                        flowDependencies = FakeExportFlowDependencies(
                             exportNavigator = navigator,
                         ),
                     ),
@@ -312,7 +312,7 @@ class ExportChooseSelectionUiTest : ComposeUiTestBase() {
                             computationDispatcher = testDispatcher,
                             otpDb = FakeOtpDb(listOf(githubEntry, vpnEntry)),
                         ),
-                        rootDependencies = FakeExportRootDependencies(
+                        flowDependencies = FakeExportFlowDependencies(
                             exportNavigator = navigator,
                         ),
                     ),
@@ -343,7 +343,7 @@ class ExportChooseSelectionUiTest : ComposeUiTestBase() {
                             computationDispatcher = testDispatcher,
                             otpDb = FakeOtpDb(listOf(githubEntry, vpnEntry)),
                         ),
-                        rootDependencies = FakeExportRootDependencies(
+                        flowDependencies = FakeExportFlowDependencies(
                             exportNavigator = navigator,
                         ),
                     ),
@@ -374,7 +374,7 @@ class ExportChooseSelectionUiTest : ComposeUiTestBase() {
                             computationDispatcher = testDispatcher,
                             otpDb = FakeOtpDb(listOf(githubEntry, vpnEntry)),
                         ),
-                        rootDependencies = FakeExportRootDependencies(
+                        flowDependencies = FakeExportFlowDependencies(
                             exportNavigator = navigator,
                         ),
                     ),
@@ -406,7 +406,7 @@ class ExportChooseSelectionUiTest : ComposeUiTestBase() {
                             computationDispatcher = testDispatcher,
                             otpDb = FakeOtpDb(listOf(githubEntry, vpnEntry)),
                         ),
-                        rootDependencies = FakeExportRootDependencies(
+                        flowDependencies = FakeExportFlowDependencies(
                             exportNavigator = navigator,
                         ),
                     ),

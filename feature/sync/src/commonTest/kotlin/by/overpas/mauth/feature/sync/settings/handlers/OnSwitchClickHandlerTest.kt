@@ -47,16 +47,16 @@ class OnSwitchClickHandlerTest {
         }
 
     @Test
-    fun `no account starts the sign in with no account hint`() =
+    fun `no account asks for the confirmation before the sign in`() =
         runTest(testDispatcher) {
             val scope = TestSafeCoroutineExecutorScope<State, Message, Action, Label>(
                 stateFlow = MutableStateFlow(State()),
                 context = testDispatcher,
             )
-            val expected = listOf(Action.StartSignIn(loginHint = null))
+            val expected = listOf(Label.RequestTurnOnConfirmation) to emptyList<Action>()
 
             with(scope) { sut.runWith(Intent.OnSwitchClick) }
-            val actual = scope.forwardedActions
+            val actual = scope.publishedLabels to scope.forwardedActions
 
             assertEquals(expected, actual)
         }

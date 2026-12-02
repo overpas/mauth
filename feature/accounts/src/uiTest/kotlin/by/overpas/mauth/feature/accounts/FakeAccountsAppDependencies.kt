@@ -2,6 +2,8 @@ package by.overpas.mauth.feature.accounts
 
 import by.overpas.mauth.core.db.IdGenerator
 import by.overpas.mauth.core.db.OtpDb
+import by.overpas.mauth.core.lock.AppLockSwitch
+import by.overpas.mauth.core.lock.screen.ScreenLock
 import by.overpas.mauth.core.otp.RefreshingOtpGenerator
 import by.overpas.mauth.core.platform.CameraAccess
 import by.overpas.mauth.core.platform.SecureClipboard
@@ -21,6 +23,10 @@ class FakeAccountsAppDependencies(
 ) : AccountsAppDependencies {
 
     override val storeFactory: StoreFactory = DefaultStoreFactory()
+
+    override val appLockSwitch: AppLockSwitch = FakeAppLockSwitch()
+
+    override val screenLock: ScreenLock = FakeScreenLock()
 
     override val idGenerator: IdGenerator = FakeIdGenerator()
 

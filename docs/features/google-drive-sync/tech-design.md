@@ -1,152 +1,147 @@
 # Google Drive sync: technical design
 
-## Context
+## Constraints and invariants
 
-mAuth keeps accounts in an encrypted SQLite database on Android and iOS and a plain one on desktop.
-It has no network access, no background work and no secure storage on desktop. The accounts screen
-has a "More" menu with "Export accounts", shown only with accounts. Root destinations are Decompose
-configs with a child builder in the app shell.
+The criteria numbers refer to the business spec.
 
-## Design
+### Backup format
 
-### Modules
+- The backup is one file, `mauth-sync.json`, in the app data folder of Drive. It holds a format
+  version, the accounts (id, issuer, name, Base32 secret, type, algorithm, digits, period, counter,
+  note, change time) and the removals (id, removal time), and no usage counts. Why: the file
+  persists across app versions, so an older version reads what a newer one wrote; a change of the
+  fields without a new format version makes it a damaged backup there. Source: user (ADR 0031,
+  criterion 10). Enforced by: `DriveBackupMapperTest`.
+- A change of the format needs a new format version and a new decision. A backup of a higher
+  format version, or with an account type or algorithm that this version does not know, stops the
+  sync as "newer". Source: user (criterion 18). Enforced by: `SyncWorkTest` "a backup of a newer
+  version stops the sync", `DriveBackupMapperTest` "an account of an unknown type is of a newer
+  version".
 
-- `:core:network`: `NetworkClient.send(NetworkRequest): Result<NetworkResponse>` over Ktor (OkHttp,
-  Darwin, Java engines). Failures: `NetworkException.NoConnection`, `Timeout`, `Http(status, body)`
-  and `Unknown` for an answer that the client cannot handle. An unexpected exception is not a
-  failure value.
-- `:core:serialization`: `JsonCodec` with `encode`/`decode` and `inline reified` extensions, bound
-  over one `Json { ignoreUnknownKeys = true }`.
-- `:core:work`: the background work (id, enabled check, run), a scheduler that starts with the
-  Essenty `Lifecycle` and schedules or cancels a periodic work by id, and one scheduler per
-  platform. Depends only on `:core:arch`, for the dispatcher qualifiers.
-- `:core:google`: sign-in per platform (ADR 0028), the session of a signed-in account, the account
-  store (e-mail), token storage, and a Drive API for the app data folder: find, download, upload
-  (create or update), delete, and read the state of a file. A sign-in starts with a step: the
-  platform needs the consent of the user on the screen, or the account is signed in. A token and an
-  account have their own types. A sign-in that the user cancels or does not allow is no access; a
-  browser that fails or an answer of Google that the sign-in did not ask for is unknown. The sign-in
-  gives the account of a consent token. The sign-in checks the scopes that Google granted; without
-  the scope of the app data folder it is no access and keeps no token. A new sign-in for a known
-  account accepts only that account: Play services gets the account, and the browser sign-in fails
-  as unknown for another one. The desktop waits for the browser on a local port with one deadline of
-  five minutes; a connection that sends nothing or is not the answer of Google does not end the
-  wait. The end of a session only forgets the account on this device and never revokes the access,
-  because a revoke makes the tokens of all clients of the project invalid. Because the access stays,
-  the Android sign-in with no account asks for the account picker; without it Play services signs in
-  the last account silently. A 401 of Drive drops the access token, also from the Play services
-  cache, and the request runs once more with a new token. A token that the user info request rejects
-  at a sign-in is dropped too. Errors map to: no connection (only a connection failure or a
-  timeout), no access (401, `invalid_grant`, 403 without a limit reason), storage full (403
-  `storageQuotaExceeded`), not found (404), unknown (all other failures, such as 403 with the reason
-  of a rate, daily or item creation limit, 5xx or an answer that is not the expected JSON). A Play
-  services failure maps by its status code: a network error or a timeout is no connection; a needed
-  sign-in or consent, an account that is not valid and a cancellation are no access; all others are
-  unknown.
-- `:core:storage`: the secure storage of the platform for a small secret, under a service name, with
-  one contract in common code: read, write and remove a text by its key, each with a `Result`. It
-  hides an encrypted data store with a keystore key on Android, the Keychain on iOS and the operating
-  system keychain on desktop (ADR 0029). The database key uses it on Android and iOS, the refresh
-  token on iOS and desktop.
-- `:core:sync`: the Drive backup (the `mauth-sync.json` file; the feature can only delete it), the
-  merge, the sync run, the sync status store (last sync time, last error, "synced before"), a
-  read-only overview of the account and the status with the time of the reading, and the background
-  work of sync, enabled while an account is saved. The switch schedules the work periodically when
-  it turns on and cancels it when it turns off; a run that finds no backup gives the switch the
-  error as the reason. To turn on the account that is already on clears only the error; to turn on
-  another account or to turn off also clears the last sync time. To turn on with no account or
-  another account on also forgets the removals of the device, because the next sync is a first sync.
-  One lock covers a run, and the deletion of the backup together with its turn-off, so a run cannot
-  upload the backup again. A turn-off that started always ends, also when its caller is cancelled.
-  Each of these parts has its own package.
-- `:feature:sync` (+ `tags`, `ui-test`): the screen, its store and the two sheets.
+### Data safety
 
-### Data
+- A backup is read whole or not at all. An unreadable or damaged backup stops the sync and writes
+  nothing. Why: an upload after a partial read drops accounts. Source: user (criteria 18, 19, 22).
+  Enforced by: `SyncWorkFailureTest` "a backup with a damaged account is not changed".
+- A failed run changes nothing on the device. Source: user (criterion 19). Enforced by:
+  `SyncWorkTest` "a failed upload leaves the accounts of the device unchanged".
+- A run and the delete-and-turn-off never interleave, so a run cannot upload a deleted backup
+  again. Source: user (criterion 13). Enforced by: `DefaultDriveBackupEraserTest` "the deletion
+  waits for the run in progress and removes its upload".
+- The deletion of the backup does not read it, so it also works for a damaged backup. A backup
+  that is already gone at the deletion counts as deleted. Source: user (criteria 13, 22).
+  Enforced by: `DefaultDriveBackupRepositoryTest` "a damaged backup can be deleted", "a backup that
+  is already gone is deleted".
+- Each change of an account and each removal records its time in the same transaction as the
+  change. A sync that applies a merge keeps the given times, so applied changes do not look new.
+  Why: the merge needs both times. Source: user (ADR 0033). Enforced by: `SqliteOtpSyncDbTest`.
+- The desktop database migrates by its user version, also for a file of the first version. Why:
+  desktop users keep their database across versions. Source: user (ADR 0033). Enforced by:
+  `DriverFactoryMigrationTest`.
 
-- Migration 1 (ADR 0033): `OtpEntry.updatedAt`, table `RemovedOtpEntry`. Insert and update set
-  `updatedAt`; delete records the removal in one transaction. The usage count increment does not
-  change `updatedAt`.
-- `OtpDb` gets two sync calls: one reads all entries with `updatedAt` and all removals; one applies
-  a merge result in one transaction and keeps the given timestamps, so applied changes do not look
-  new. No change flow is added.
-- Desktop opens the database with the schema-aware `JdbcSqliteDriver`, so it migrates by
-  `user_version`.
+- The limits of a code (secret, digits, period, counter) are the same for a backup, a stored code
+  and an imported code. Why: a code that one path accepts must not be damaged on another. Source:
+  user (doc review). Enforced by: `DriveBackupMapperTest`.
 
-### Drive backup and merge
+### Accounts of the switch
 
-- `mauth-sync.json`: `formatVersion`, `accounts` (id, issuer, name, Base32 secret, type, algorithm,
-  digits, period, counter, note, `updatedAt`), `removed` (id, `removedAt`). No usage counts.
-- A backup with a higher `formatVersion` stops the sync with "newer mAuth".
-- The backup is read as a whole or not at all, so an upload never drops an account. An unknown type
-  or algorithm stops the sync with "newer mAuth". A file that is not JSON of the format, a secret
-  that is empty or not Base32, digits outside 1-10, a period that is not positive or a negative
-  counter stops it with "damaged". Nothing is written then. The deletion of the backup does not read
-  it, so it also works for a damaged backup. The limits of a code live in `:core:otp`; a stored or
-  imported code has the same limits.
-- Merge per id: the later of `updatedAt` and `removedAt` wins; for an id on both sides the counter
-  is the maximum. When two accounts have the same `updatedAt`, the backup wins, so the devices
-  become equal; an account and a removal of the same time keep the account. At each sync a local
-  account with the same secret as a backup account takes the backup id, unless one of the two ids is
-  already on the other side.
-- The first sync of a device keeps each account of the device, also when the backup has a removal of
-  its id, and takes a time for it that is not before that removal.
-- Run: download the backup, then take one of four paths. No backup after an earlier sync: the backup
-  was deleted. No backup and no earlier sync: the first upload. A backup and nothing to upload:
-  apply the merge on the device only. A backup and changes to upload: read the revision of its
-  content, upload only if it is still the downloaded one, then read the revision again. After a
-  first upload, find the files again: the oldest file is the backup, so when an older file exists,
-  delete the new one. If another device wrote in between, Drive gives no revision, an older file
-  exists or an account of the device changed, run the merge again, at most three times in all. The
-  revision is the Drive head revision, which only a change of the content changes; the Drive version
-  also counts changes that the server makes itself. An attempt only reports its outcome; the run
-  counts the attempts. After the third conflict the run fails with the "conflict" error and records
-  no success, so the device has not "synced before" because of it. A failure changes nothing on the
-  device.
-- A device that synced before and finds no backup turns sync off and stores the "backup deleted"
-  error. A backup file that is not found at the download is no backup; one that is not found at the
-  deletion is deleted.
-- Only a connection failure or a timeout is the "no connection" error. All failures without their
-  own error are the "unknown" error.
+- To turn on with another account, or after a turn-off, clears the last sync time and forgets the
+  removals of the device. Why: the next sync is a first sync, and the removals of one Google
+  account must not go into the backup of another. Source: user (spec edge cases on turn off and on
+  again). Enforced by: `DefaultSyncSwitchTest` "turn on with another account clears the last sync
+  and the error", "turn on forgets the removals from the time before".
+- To turn on the account that is already on clears only the error. Source: user (criterion 16).
+  Enforced by: `DefaultSyncSwitchTest` "turn on with the same account keeps the last sync and
+  clears the error".
+- A device that synced before and finds no backup turns sync off with the "backup deleted" error.
+  A backup that is gone at the download is no backup. Source: user (criterion 14). Enforced by:
+  `SyncPlannerTest` "no backup after an earlier sync means the backup was deleted",
+  `SyncWorkFailureTest` "a backup that disappears before the download turns sync off".
 
-### Scheduling (ADR 0030)
+### Merge
 
-- Each platform entry point owns the coroutine scope that starts the scheduler, on the computation
-  dispatcher; only the lifecycle observer runs on the main dispatcher.
-- Android: WorkManager (`androidx.work`), a `CoroutineWorker` that gets the works from the app graph
-  through a `WorkerFactory`; the application starts the scheduler with the `ProcessLifecycleOwner`
-  lifecycle; network constraint; the daily run first runs one day after it is scheduled. A new
-  background run replaces one that did not end.
-- iOS: `BGTaskScheduler` registration and an `Info.plist` identifier; `beginBackgroundTask` for the
-  background run. The app delegate starts the scheduler undispatched at launch with
-  `ApplicationLifecycle`, in a scope that it owns and passes in, so the handlers are registered before launch ends.
-- Desktop: `main` starts the scheduler with the window lifecycle; a work that is enabled at start
-  runs once.
-- The settings of the desktop app are in the app data folder, beside the database.
+- Per account, the later change wins; for a counter on both sides, the higher counter wins.
+  Source: user (criterion 9). Enforced by: `SnapshotMergerTest` "the later change wins", "the
+  counter is the higher one".
+- The first sync of a device keeps each of its accounts, also against a removal in the backup, and
+  gives it a time that is not before that removal. Why: without that time, the next sync removes
+  the account again. Source: user (criterion 6). Enforced by: `SnapshotMergerTest` "a first sync
+  keeps an account that the backup removed".
+- A local account with the same secret as a backup account takes the backup id, unless one of the
+  two ids is already on the other side. Why (inferred): two accounts with the same secret become
+  one, but two accounts that are both in the backup stay two. Source: user (criterion 6).
+  Enforced by: `SnapshotMergerTest` "a first sync takes the backup id for an account with the same
+  secret", "two accounts with the same secret in the backup stay two accounts".
 
-### UI and navigation
+- On equal times the backup wins, so the devices converge; an account and a removal of the same
+  time keep the account. Why: when in doubt, keep data. Source: user (doc review). Enforced by:
+  `SnapshotMergerTest` "the backup wins when both changes have the same time".
 
-- Accounts: "More" shows with and without accounts; "Google Drive sync" item; navigator method
-  `openGoogleDriveSync()`.
-- Root: config `GoogleDriveSync` with a child builder; back pops.
-- `:feature:sync` store: intents for the switch, the two sheets, "Sign in again" and back; state
-  read from the sync overview when the screen resumes and after each action, with no polling: the
-  time of the last sync is compared with the current time at that read. The UI makes the text of a
-  sync in the last hour with the Human-Readable library and the other texts from string resources.
-  The request for the consent is cleared when the consent shows, so a new screen does not show it
-  again. Turning on signs in, stores the account, shows the switch on, then asks the work scheduler
-  to run the first sync now, waits for it and reads the state again. Turning off clears the account
-  and, for "Delete", deletes the backup first, as one step. A failed deletion turns nothing off; the
-  store keeps it as a state of the step that confirms the deletion, until the next try or until the
-  step closes. The store and the UI state name the steps of the turn-off decision; the UI shows a
-  sheet for each step. Only the store and its handlers use the store types; other classes of the
-  feature give domain values.
+### Conflicts
 
-### Libraries
+- Another device can write between the download and the upload. The run detects it, merges again
+  and gives up after a bounded number of tries with the "conflict" error. A run that gives up is not
+  a success, so a first sync stays a first sync. Source: user (criterion 21 and its edge case).
+  Enforced by: `SyncWorkConflictTest`, `SyncWorkTest` "the run merges at most three times".
+- Conflicts use the Drive head revision, not the Drive version. Why: only a content change moves
+  the head revision; the version also moves on changes that the server makes itself. Source:
+  external: Google Drive API. Enforced by: `NetworkDriveApiTest` "get reads the head revision".
+- Two first uploads can both create a file. The oldest file is the backup, and a device that
+  created a newer one deletes it. Source: user (spec edge case, two devices at the same time),
+  external: Google Drive app data folder. Enforced by: `DefaultDriveBackupRepositoryTest` "a backup
+  that another device created first replaces the new one".
 
-Ktor client (core, OkHttp, Darwin, Java), `androidx.work:work-runtime`,
-`androidx.lifecycle:lifecycle-process`, `com.google.android.gms:play-services-auth`,
-`com.github.javakeyring:java-keyring`, `nl.jacobras:Human-Readable`. The desktop package names the
-Java runtime modules that its libraries need, such as `java.net.http` and `java.sql`.
+### Google access
+
+- Sign-in asks only for the app data folder scope. A sign-in without it is "no access" and keeps no
+  token. Source: user (criterion 3, security section of the spec). Enforced by:
+  `GoogleOAuthSignInTest` "sign in without the Drive permission is no access and keeps no token".
+- Turning sync off never revokes access. Why: a revoke invalidates the tokens of all clients of the
+  project, so other devices stop syncing. Source: user (criterion 12), external: Google OAuth.
+  Enforced by: none.
+- Because access stays, the Android sign-in with no account shows the account picker. Why: without
+  it Play services signs in the last account silently. Source: user (ADR 0028), external: Play
+  services. Enforced by: `AuthorizationRequestsTest` "aRequestWithNoAccountAsksToPickOne".
+- A new sign-in for a known account accepts only that account. Source: user (criterion 16).
+  Enforced by: `GoogleOAuthSignInAgainTest` "sign in again with another account is an unknown
+  failure and keeps no token".
+- The desktop sign-in waits for the browser answer until one deadline. A connection that is not the
+  answer of Google does not end the wait. Source: user (spec edge case, five minutes). Enforced by:
+  `LoopbackServerTest`.
+- A rejected access token is dropped, also from the platform cache, before the one retry. Why: a
+  cached rejected token fails each later call. Source: user, external: Play services token cache.
+  Enforced by: `NetworkDriveApiTest` "a request with a rejected cached token is sent again with a
+  new token", `AndroidGoogleSignInTest`.
+- Tokens live only in the secure storage of the platform, never in the database or in logs. Why:
+  the tokens give access to the Drive of the user. Source: user (security section of the spec).
+  Enforced by: `AccessTokenTest`, `CachedTokenTest`.
+- Only a connection failure or a timeout is "no connection". All other failures without their own
+  error are "unknown". Why: "no connection" tells the user to check the network, which must be
+  true. Source: user (criteria 15, 21). Enforced by: `PlayServicesFailureMapperTest`,
+  `NetworkDriveApiTest`.
+
+### Platforms
+
+- iOS accepts the refresh task only with its identifier in the app `Info.plist`, and runs it only
+  when the system allows. Source: external: BGTaskScheduler. Enforced by: none.
+- Linux desktops without a Secret Service cannot keep the token. Source: external: the keyring
+  library. Enforced by: none.
+
+### Scheduling
+
+See ADR 0030.
+
+## Approach
+
+The modules, the network client, the sign-in, the token storage, the backup format, the client ids,
+the scheduling and the change times are each one decision below. The code of the sync, Google,
+network, storage, work and serialization modules and of the sync feature shows the current shape.
+
+## Left to code
+
+The module and package layout, the error mapping tables beyond the invariants above, the exact
+number of conflict tries, the store intents and state, the library coordinates and the
+per-platform scheduler setup.
 
 ## Decisions
 
@@ -161,12 +156,9 @@ Java runtime modules that its libraries need, such as `java.net.http` and `java.
 
 ## Risks
 
-- Device clocks decide last-writer-wins; a wrong clock can lose a change.
-- Drive has no conditional update, so another device can write between the check of the revision
-  and the upload. That device then finds another revision and sends its change again at its next
-  try or sync.
-- The Human-Readable text follows the language of the system.
-- Real sign-in and Drive calls are not covered by automated tests; they need a manual check with a
+- Device clocks decide the later change; a wrong clock can lose a change.
+- Drive has no conditional update, so a write can still land between the revision check and the
+  upload. The other device then sees a new revision and sends its change again.
+- Real sign-in and Drive calls are not covered by automated tests. They need a manual check with a
   real Google Cloud project.
-- iOS runs the daily task only when the system allows.
-- Linux desktops without a Secret Service cannot keep the token.
+- The relative time text follows the language of the system, not of the app.

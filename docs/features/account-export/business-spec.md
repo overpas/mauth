@@ -27,6 +27,7 @@ way out of mAuth; one QR code per account and a file of accounts come later.
 1. On Android, iOS and desktop the accounts screen with at least one account shows a button named
    "More" at the right of the large title, and also in the bar that shows after a scroll. A tap
    opens a menu with "Export accounts". With no accounts the button does not show.
+   Changed by [Google Drive sync, criterion 1](../google-drive-sync/business-spec.md).
 2. A tap on "Export accounts" closes the menu and opens the screen "Export accounts" with a close button named "Close",
    the title "Export accounts", the text "Move your accounts to another authenticator app. The
    accounts stay in mAuth.", the heading "Export as", and three rows:

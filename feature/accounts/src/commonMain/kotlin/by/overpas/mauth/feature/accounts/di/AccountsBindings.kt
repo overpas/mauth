@@ -40,13 +40,16 @@ import by.overpas.mauth.feature.accounts.menu.handlers.OnRemoveCancelHandler
 import by.overpas.mauth.feature.accounts.menu.handlers.OnRemoveClickHandler
 import by.overpas.mauth.feature.accounts.menu.handlers.OnRemoveConfirmHandler
 import by.overpas.mauth.feature.accounts.more.MoreMenuStore
+import by.overpas.mauth.feature.accounts.more.handlers.OnAppLockSettingsClickHandler
 import by.overpas.mauth.feature.accounts.more.handlers.OnExportClickHandler
 import by.overpas.mauth.feature.accounts.more.handlers.OnMoreClickHandler
 import by.overpas.mauth.feature.accounts.more.handlers.OnMoreDismissHandler
 import by.overpas.mauth.feature.accounts.more.handlers.OnSyncClickHandler
 import by.overpas.mauth.feature.accounts.notification.AccountNotificationStore
 import by.overpas.mauth.feature.accounts.notification.handlers.ExpireNotificationHandler
+import by.overpas.mauth.feature.accounts.notification.handlers.ObserveAccountResultsHandler
 import by.overpas.mauth.feature.accounts.notification.handlers.PostNotificationHandler
+import by.overpas.mauth.feature.accounts.notification.handlers.ShowNotificationHandler
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Binds
 import dev.zacsweers.metro.ClassKey
@@ -213,6 +216,11 @@ internal interface AccountsBindings {
 
     @Binds
     @IntoMap
+    @ClassKey(MoreMenuStore.Intent.OnAppLockSettingsClick::class)
+    val OnAppLockSettingsClickHandler.bind: MoreIntentHandler
+
+    @Binds
+    @IntoMap
     @ClassKey(AccountNotificationStore.Intent.Post::class)
     val PostNotificationHandler.bind: NotificationIntentHandler
 
@@ -220,6 +228,16 @@ internal interface AccountsBindings {
     @IntoMap
     @ClassKey(AccountNotificationStore.Action.Expire::class)
     val ExpireNotificationHandler.bind: NotificationActionHandler
+
+    @Binds
+    @IntoMap
+    @ClassKey(AccountNotificationStore.Action.Show::class)
+    val ShowNotificationHandler.bind: NotificationActionHandler
+
+    @Binds
+    @IntoMap
+    @ClassKey(AccountNotificationStore.Action.ObserveResults::class)
+    val ObserveAccountResultsHandler.bind: NotificationActionHandler
 
     @Binds
     @IntoMap

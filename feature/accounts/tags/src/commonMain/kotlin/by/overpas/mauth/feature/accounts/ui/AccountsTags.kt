@@ -20,6 +20,7 @@ object AccountsTags {
     const val BAR_MORE_BUTTON = "$TAG_PREFIX-bar-more-button"
     const val MORE_MENU_EXPORT_ITEM = "$TAG_PREFIX-more-menu-export-item"
     const val MORE_MENU_SYNC_ITEM = "$TAG_PREFIX-more-menu-sync-item"
+    const val MORE_MENU_APP_LOCK_ITEM = "$TAG_PREFIX-more-menu-app-lock-item"
     const val TOAST = "$TAG_PREFIX-toast"
     const val MENU_NEXT_CODE_ITEM = "$TAG_PREFIX-menu-next-code-item"
     const val MENU_EDIT_ITEM = "$TAG_PREFIX-menu-edit-item"

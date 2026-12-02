@@ -1,0 +1,48 @@
+package by.overpas.mauth.core.ui.test.lock
+
+import android.view.KeyEvent
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.Until
+
+private const val SYSTEM_UI_PACKAGE = "com.android.systemui"
+private const val PIN_FIELD_ID = "lockPassword"
+private const val PROMPT_TIMEOUT_MILLIS = 10_000L
+private const val MAX_CANCEL_PRESSES = 3
+
+object SystemPrompt {
+
+    private val pinField = By.res(SYSTEM_UI_PACKAGE, PIN_FIELD_ID)
+
+    fun enterPin(pin: String) {
+        val device = awaitPrompt()
+        pin.forEach { digit -> device.pressKeyCode(KeyEvent.KEYCODE_0 + digit.digitToInt()) }
+        device.pressEnter()
+        awaitClosed(device)
+    }
+
+    fun cancel() {
+        val device = awaitPrompt()
+        repeat(MAX_CANCEL_PRESSES) {
+            if (device.hasObject(pinField)) {
+                device.pressBack()
+            }
+        }
+        awaitClosed(device)
+    }
+
+    private fun awaitPrompt(): UiDevice {
+        val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+        check(device.wait(Until.hasObject(pinField), PROMPT_TIMEOUT_MILLIS)) {
+            "The system prompt asks for no PIN"
+        }
+        return device
+    }
+
+    private fun awaitClosed(device: UiDevice) {
+        check(device.wait(Until.gone(pinField), PROMPT_TIMEOUT_MILLIS)) {
+            "The system prompt did not close"
+        }
+    }
+}

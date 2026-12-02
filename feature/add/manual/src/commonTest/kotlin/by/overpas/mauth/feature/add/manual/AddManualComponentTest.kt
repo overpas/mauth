@@ -40,7 +40,7 @@ class AddManualComponentTest {
                 computationDispatcher = testDispatcher,
                 otpDb = otpDb,
             ),
-            rootDependencies = FakeAddManualRootDependencies(
+            flowDependencies = FakeAddManualFlowDependencies(
                 addManualNavigator = navigator,
             ),
         )

@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import by.overpas.mauth.core.design.theme.Dimens
+import by.overpas.mauth.core.design.ui.AlertLine
 import by.overpas.mauth.core.design.ui.FlatbirdText
 import by.overpas.mauth.core.design.ui.FlatbirdTone
 import by.overpas.mauth.core.design.ui.TextAction
@@ -41,7 +42,6 @@ import by.overpas.mauth.feature.sync.LastSync
 import by.overpas.mauth.feature.sync.SyncNotice
 import by.overpas.mauth.feature.sync.SyncProblem
 import by.overpas.mauth.feature.sync.ui.GoogleDriveSyncTags
-import by.overpas.mauth.feature.sync.ui.SyncAlertLine
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.Month
 import kotlinx.datetime.format
@@ -85,7 +85,7 @@ internal fun CardProblem(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(Dimens.space2),
     ) {
-        SyncAlertLine(text = problem.text(), tag = GoogleDriveSyncTags.ERROR)
+        AlertLine(text = problem.text(), tag = GoogleDriveSyncTags.ERROR)
         if (problem in LAST_GOOD_SYNC_PROBLEMS && lastSync != null) {
             FlatbirdText(
                 text = stringResource(Res.string.sync_status_last_good_sync, lastSync.text()),

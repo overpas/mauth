@@ -1,6 +1,6 @@
 ---
 name: demo
-description: Builds the local HTML demo of a finished feature factory branch, with videos and screenshots from the Android emulator and the iOS simulator. Started by the feature-build workflow.
+description: Builds the local HTML demo of a finished feature factory branch, with videos and screenshots from the Android emulator and the iOS simulator, or the change showcase of an /implement branch. Started by the feature-build workflow.
 model: opus
 effort: medium
 permissionMode: acceptEdits
@@ -29,7 +29,8 @@ that the screenshots match their descriptions.
   step name; use these captions on the page. Without step screenshots, the stills are video frames.
 - The Android test is the fully qualified class of an Android E2E test, optionally with
   `#method`. The iOS test is `iosAppUITests/<Class>/<testMethod>`.
-- Do Android first, then iOS. Never run the emulator and the simulator at the same time.
+- Do Android first, then iOS. Never run the emulator and the simulator at the same time, because
+  the machine has not enough RAM for both.
 - `ui: added`: record the new flows on the branch, with labels `after-<flow>`.
 - `ui: changed`: record "after" the same way. For "before", run
   `git worktree add build/feature-factory/<slug>/before <base>`, copy `local.properties` into it,
@@ -64,6 +65,20 @@ external requests, relative media paths, light and dark themes. It shows:
 - media: before/after pairs side by side, videos with controls, stills with captions;
 - the gate results, the open low findings and the review notes;
 - links to the spec files and the design artifacts.
+
+## Change showcase
+
+When the prompt has `Kind: change`, the page shows only the most essential parts of a small change
+or a refactoring, as the user decided for `/implement`. The change has no spec. The Capture,
+Defects and Export rules stay; these rules replace the Page section:
+
+- Take the highlights from the plan and the commits.
+- Show only the essential changes that the Demo section of the plan names, 2 to 5 of them. Each one
+  is a short before/after excerpt from `git diff <base>..HEAD` in an inline-styled `<pre>`, or the
+  before/after stills of a changed screen, with one or two sentences on why it matters.
+- Show stills, not videos, because the user chose stills for a small change. Add a video only
+  when the Demo section of the plan asks for it.
+- Show the gate results, the open low findings and the review notes. Show no spec links.
 
 ## Export
 

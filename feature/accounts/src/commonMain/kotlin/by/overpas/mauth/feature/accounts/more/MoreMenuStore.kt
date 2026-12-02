@@ -1,5 +1,6 @@
 package by.overpas.mauth.feature.accounts.more
 
+import by.overpas.mauth.core.lock.screen.ScreenLock
 import by.overpas.mauth.feature.accounts.di.AccountsScope
 import com.arkivanov.mvikotlin.core.store.Store
 import com.arkivanov.mvikotlin.core.store.StoreFactory
@@ -24,6 +25,8 @@ internal object MoreMenuStore {
         data object OnExportClick : Intent
 
         data object OnSyncClick : Intent
+
+        data object OnAppLockSettingsClick : Intent
     }
 
     internal sealed interface Message {
@@ -35,25 +38,31 @@ internal object MoreMenuStore {
 
     internal sealed interface Label {
 
-        data object NavigateToExport : Label
+        data object RequestExportConfirmation : Label
 
         data object NavigateToGoogleDriveSync : Label
+
+        data object NavigateToAppLockSettings : Label
     }
 
-    internal data class State(val isMenuOpen: Boolean = false)
+    internal data class State(
+        val isMenuOpen: Boolean = false,
+        val isAppLockAvailable: Boolean = false,
+    )
 
     @Inject
     @ContributesBinding(AccountsScope::class)
     internal class Factory(
         private val storeFactory: StoreFactory,
         private val executorFactory: MoreMenuExecutorFactory,
+        private val screenLock: ScreenLock,
     ) : MoreMenuStoreFactory {
 
         override fun create(autoInit: Boolean): Store<Intent, State, Label> =
             storeFactory.create(
                 name = MoreMenuStore::class.qualifiedName,
                 autoInit = autoInit,
-                initialState = State(),
+                initialState = State(isAppLockAvailable = screenLock.isSupported),
                 executorFactory = executorFactory,
                 reducer = reducer,
             )

@@ -1,83 +1,62 @@
 package by.overpas.mauth
 
-import by.overpas.mauth.core.camera.access.CameraAccessComponent
+import by.overpas.mauth.core.arch.di.MainDispatcher
+import by.overpas.mauth.core.arch.lifecycleScope
 import by.overpas.mauth.di.RootScope
-import by.overpas.mauth.feature.accounts.AccountsAddComponent
-import by.overpas.mauth.feature.accounts.AccountsComponent
-import by.overpas.mauth.feature.accounts.AccountsImageComponent
-import by.overpas.mauth.feature.add.importing.ImportComponent
-import by.overpas.mauth.feature.add.importing.ImportScannerComponent
-import by.overpas.mauth.feature.add.manual.AddManualComponent
-import by.overpas.mauth.feature.add.scan.ScanComponent
-import by.overpas.mauth.feature.export.ExportComponent
-import by.overpas.mauth.feature.sync.GoogleDriveSyncComponent
+import by.overpas.mauth.feature.lock.LockScreenComponent
+import by.overpas.mauth.lock.RootLockStoreFactory
+import by.overpas.mauth.main.MainFlowComponent
 import com.arkivanov.decompose.ComponentContext
-import com.arkivanov.decompose.router.stack.ChildStack
 import com.arkivanov.decompose.value.Value
+import com.arkivanov.decompose.value.operator.map
+import com.arkivanov.essenty.lifecycle.doOnCreate
+import com.arkivanov.mvikotlin.core.instancekeeper.getStore
+import com.arkivanov.mvikotlin.extensions.coroutines.stateFlow
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import dev.zacsweers.metro.binding
-import kotlinx.serialization.Serializable
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 
 interface RootComponent {
 
-    val stack: Value<ChildStack<*, Child>>
+    val child: Value<Child>
 
     sealed interface Child {
 
-        class Accounts(
-            val component: AccountsComponent,
-            val accountsAddComponent: AccountsAddComponent,
-            val accountsImageComponent: AccountsImageComponent,
-            val cameraAccessComponent: CameraAccessComponent,
-        ) : Child
+        data class Main(val component: MainFlowComponent) : Child
 
-        class AddManual(val component: AddManualComponent) : Child
-
-        class Scan(val component: ScanComponent) : Child
-
-        class Import(
-            val component: ImportComponent,
-            val importScannerComponent: ImportScannerComponent,
-            val cameraAccessComponent: CameraAccessComponent,
-        ) : Child
-
-        class Export(val component: ExportComponent) : Child
-
-        class GoogleDriveSync(val component: GoogleDriveSyncComponent) : Child
+        data class Lock(val component: LockScreenComponent) : Child
     }
 }
 
 @Inject
+@SingleIn(RootScope::class)
 @ContributesBinding(RootScope::class, binding<RootComponent>())
 internal class DefaultRootComponent(
     context: ComponentContext,
-    rootNavigator: RootNavigator,
+    navigationStore: RootNavigationStore,
+    rootLockNavigator: RootLockNavigator,
+    storeFactory: RootLockStoreFactory,
+    @MainDispatcher mainDispatcher: CoroutineDispatcher,
 ) : RootComponent,
     ComponentContext by context {
 
-    override val stack: Value<ChildStack<*, RootComponent.Child>> =
-        rootNavigator.stack
+    private val store = instanceKeeper.getStore {
+        storeFactory.create(autoInit = true)
+    }
 
-    @Serializable
-    internal sealed interface Config {
+    override val child: Value<RootComponent.Child> =
+        navigationStore.lock.map { slot -> slot.child?.instance ?: navigationStore.main }
 
-        @Serializable
-        data object Accounts : Config
-
-        @Serializable
-        data object AddManual : Config
-
-        @Serializable
-        data object Scan : Config
-
-        @Serializable
-        data object Import : Config
-
-        @Serializable
-        data object Export : Config
-
-        @Serializable
-        data object GoogleDriveSync : Config
+    init {
+        rootLockNavigator.showWhen(store.state.isAccessBlocked)
+        lifecycle.doOnCreate {
+            store.stateFlow
+                .onEach { state -> rootLockNavigator.showWhen(state.isAccessBlocked) }
+                .launchIn(lifecycleScope(mainDispatcher))
+        }
     }
 }

@@ -6,17 +6,40 @@
 
 ## Context
 
-Tap to copy puts a sign-in code on the clipboard. Android 13 and later can hide a sensitive clip in
-the system preview and shows its own "copied" confirmation; iOS can keep a pasteboard item off other
-devices. Whether the app shows its own "code copied" message depends on the platform.
+- Tap to copy puts a sign-in code on the clipboard. Whether the app shows its own "code copied"
+  message depends on the platform. Source: user (accounts-screen criterion 5).
+- Android 13 and later can hide a sensitive clip in the system preview and shows its own "copied"
+  confirmation. Source: external: Android clipboard.
+- iOS can keep a pasteboard item off other devices. Source: external: iOS pasteboard.
+- The UI holds no logic, and only a store handler touches the outside world. Source: user
+  (architecture reference, section Feature).
 
 ## Decision
 
-`:core:platform` holds a `SecureClipboard` interface with `copy(text)` and
-`hasSystemConfirmation`, and Android, iOS and desktop implementations contributed to `AppScope`.
-Android marks the clip sensitive, iOS writes a local-only item, desktop uses the AWT system
-clipboard. A store handler of the feature copies through it and decides on the app message from
-`hasSystemConfirmation`.
+The platform module holds a clipboard service that copies a text and tells whether the system
+shows its own confirmation, with one implementation per platform in the app graph. A store handler
+of the feature copies through it and decides on the app message from that flag.
+
+## Invariants
+
+- Android marks the copied clip sensitive. Why: the system preview must hide the digits. Source:
+  user (accounts-screen spec Security and privacy). Enforced by: `AndroidSecureClipboardTest`
+  "copiedClipIsMarkedSensitive".
+- iOS writes a local-only item. Why: the code must not go to other devices. Source: user
+  (accounts-screen spec Security and privacy). Enforced by: none.
+- Android reports a system confirmation; iOS and desktop report none, so the app shows its own
+  message there. Source: user (accounts-screen criterion 5). Enforced by:
+  `AndroidSecureClipboardTest` "systemShowsItsOwnConfirmation", `IosSecureClipboardTest` "the app
+  shows its own confirmation", `JvmSecureClipboardTest` "the app shows its own confirmation",
+  `OnAccountClickHandlerTest` "the copied notification is published when the platform shows no
+  confirmation", "no notification is published when the platform shows its own confirmation".
+- The clipboard is not cleared automatically. Source: user (accounts-screen spec Scope).
+  Enforced by: none.
+
+## Left to code
+
+The names and the shape of the service, how each platform binds it, and which clipboard the
+desktop uses.
 
 ## Alternatives
 
@@ -26,4 +49,3 @@ clipboard. A store handler of the feature copies through it and decides on the a
 ## Consequences
 
 - Handlers test the copy rule with a fake clipboard.
-- The clipboard is not cleared automatically.

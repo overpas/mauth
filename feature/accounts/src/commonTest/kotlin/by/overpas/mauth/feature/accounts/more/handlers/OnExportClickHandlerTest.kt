@@ -33,7 +33,7 @@ class OnExportClickHandlerTest {
     @Test
     fun `export screen opens`() =
         with(testSafeCoroutineExecutorScope) {
-            val expected = listOf(Label.NavigateToExport)
+            val expected = listOf(Label.RequestExportConfirmation)
 
             sut.runWith(Intent.OnExportClick)
             val actual = publishedLabels

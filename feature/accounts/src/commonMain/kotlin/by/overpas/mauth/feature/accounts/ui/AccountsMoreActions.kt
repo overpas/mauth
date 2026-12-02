@@ -8,4 +8,5 @@ internal data class AccountsMoreActions(
     val onDismiss: () -> Unit,
     val onExportClick: () -> Unit,
     val onSyncClick: () -> Unit,
+    val onAppLockSettingsClick: () -> Unit,
 )

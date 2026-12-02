@@ -11,4 +11,6 @@ interface AccountsNavigator {
     fun navigateToExport()
 
     fun navigateToGoogleDriveSync()
+
+    fun navigateToAppLockSettings()
 }

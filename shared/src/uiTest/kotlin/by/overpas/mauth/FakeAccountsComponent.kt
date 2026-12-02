@@ -11,12 +11,6 @@ internal class FakeAccountsComponent : AccountsComponent {
         AccountsState(items = emptyList(), isLoaded = true),
     )
 
-    val addedAccountIds: List<String>
-        field = mutableListOf()
-
-    val importedCounts: List<Int>
-        field = mutableListOf()
-
     override fun onAccountClick(accountId: String) =
         Unit
 
@@ -53,17 +47,12 @@ internal class FakeAccountsComponent : AccountsComponent {
     override fun onSyncClick() =
         Unit
 
+    override fun onAppLockSettingsClick() =
+        Unit
+
     override fun onQueryChange(query: String) =
         Unit
 
     override fun onClear() =
         Unit
-
-    override fun onAccountAdded(accountId: String) {
-        addedAccountIds += accountId
-    }
-
-    override fun onImported(count: Int) {
-        importedCounts += count
-    }
 }

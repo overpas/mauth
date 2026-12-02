@@ -1,79 +1,128 @@
 # Add account by QR code scan: technical design
 
-## Context
+## Constraints and invariants
 
-The accounts screen has a single-action floating button that opens the root AddManual screen. No
-camera, camera permission, `otpauth://` parser or lookup by secret exists. Platform services are
-interfaces in `:core:platform` with one implementation per platform, bound in the
-`*ServiceProviders` containers (ADR 0012). The accounts list is a `verticalScroll` column, not a
-lazy list. The Android app has no Activity reference in DI. The iOS simulator has no camera, and
-the E2E builds have no test seam. The Android emulator camera can show an image file.
+The criteria numbers refer to the business spec.
 
-## Design
+### Reading the code
 
-- Modules: new `:core:camera` (`kmp-compose-lib`) with CameraX and ZXing core in `androidMain`
-  and AVFoundation through Kotlin/Native in `iosMain`; new `:feature:add:scan` with its `tags` and
-  `ui-test` modules. No feature depends on another feature.
-- Data: `:core:otp` gets `OtpAuthUriParser`, a pure parser with a sealed result (the account
-  fields without an id, or not an account). `:core:db` gets the query `countOtpEntriesBySecret`
-  and `OtpDb.hasSecret(secret)`. No schema change and no migration.
-- Platform: `:core:platform` gets `CameraAccess` with `isSupported`, `status()` (not asked,
-  granted, denied), `markAsked()` and `openSettings()`. Android reads the permission and a
-  persisted "asked" flag and opens the app details settings; iOS reads the AVFoundation
-  authorization status and opens the app settings URL; desktop is not supported. The Android
-  manifest declares the camera permission and an optional camera feature; the iOS plist has the
-  camera usage text.
-- Camera: `:core:camera` has the common composables `QrCameraPreview` (torch on, code read, torch
-  available, camera error) and `rememberCameraAccessRequest` (shows the system prompt and
-  reports the result). The platform code stays thin: Android uses `PreviewView` in `AndroidView`
-  and `ImageAnalysis` with the ZXing QR reader; iOS uses `UIKitView` with `AVCaptureSession`,
-  `AVCaptureMetadataOutput` for QR only and `AVCaptureVideoPreviewLayer`; desktop reports a
-  camera error and a denied prompt.
-- Design system: `:core:design` gets `FabMenu`, a general `FlatbirdSheet` (which
-  `ConfirmationSheet` reuses), `Banner` with tones, `ScannerViewfinder` (scrim, 248 px window,
-  corner marks, hint, banner slot), and the camera, qr-code and torch icons from the Flatbird
-  assets. The scanner UI always uses `FlatbirdTheme(darkTheme = true)`.
-- State: the accounts `add` store holds the open menu and the sheet (none, rationale, denied) and
-  publishes the labels to request the permission, open the scanner and open the manual screen.
-  The scan store holds the banner (none, not an account, duplicate with issuer and name, camera
-  error, save failed), the torch state, the torch availability, the last read text and a saving
-  flag. The marked account id comes from the "Account added" notification and ends with it.
-- Navigation: the scanner is a root destination, equal to the accounts and manual screens. The
-  accounts screen opens it through its navigator when the camera access is on. The root implements
-  the scanner navigator: close and back pop the scanner, "Enter manually" replaces it with the
-  manual screen, and a saved account pops it and then gives the account id to the accounts screen.
-  The root config is serializable, so an open scanner comes back after process death.
-- DI: each feature graph takes its own app and root dependencies, which the app shell implements.
-  `CameraAccess` reaches the accounts and scan stores through their app dependencies. No new
-  AppScope graph.
-- Tests: handler and parser tests in `commonTest`; Compose UI tests drive camera events through
-  the scan component callbacks. E2E covers the real paths only (ADR 0016). On Android the E2E script
-  boots its own emulator, whose back camera shows a QR image of a test account. The
-  E2E tests scan it: one saves the account, one shows the "already in mAuth" notice and closes the
-  scanner, one opens the manual screen from the scanner. Each test removes the account at the end.
-  The camera read timeout is 15 s. On the 1-core emulator, the camera binds in under 0.5 s after the
-  tap on "Scan QR code", ZXing needs about 1 s for each 640x480 frame, and the result shows 2.5 s to
-  4 s after the tap, so 15 s keeps headroom for a slow emulator. The scan test waits for the
-  scanner to close, not for the 2 s toast: on a loaded 1-core, 2 GB emulator one idle wait takes
-  longer than the toast lives. Run the E2E tests on an emulator with 4 cores and 4 GB RAM.
-  On the iOS simulator E2E covers the prompt, the denied sheet, the camera error and the manual
-  screen.
-- Security: camera frames stay in memory. The QR text and the secret never go to logs, messages
-  or the state keeper.
+- The parse of an account code follows criteria 17 and 18 and the edge cases on the issuer and on
+  the decoding. Why (inferred): a code that the parse accepts with wrong values saves an account
+  that shows wrong codes. Source: user (criteria 17, 18). Enforced by: `OtpAuthUriParserTest`.
+- Google Authenticator transfer codes and all other texts are not account codes. Source: user
+  (spec edge cases). Enforced by: `OtpAuthUriParserTest` "migration uri is not an account", "plain
+  text is not an account".
+
+### Save and duplicates
+
+- A code whose secret key is already stored saves nothing and shows the duplicate notice with the
+  issuer and the name only. Source: user (criterion 13). Enforced by: `SaveAccountHandlerTest`
+  "duplicate account is not inserted", "account with a known secret shows the duplicate notice",
+  "duplicate notice has no issuer when the code has none".
+- While one code is saved, the scanner ignores all other reads. Why: the duplicate check and the
+  insert are two steps, so two saves at the same time can store one account twice. Source: user
+  (criterion 13). Enforced by: `OnCodeReadHandlerTest` "a code is ignored while another one is
+  saved".
+- The same text read again does nothing. A failed save forgets the text, so the user can scan the
+  same code again. Source: user (criterion 14, spec edge cases). Enforced by:
+  `OnCodeReadHandlerTest` "the same text read again is ignored", `ScanStoreTest` "a failed save
+  shows its notice and forgets the read code".
+- The feature changes no database schema and needs no migration. Why: stored entries can already
+  share a secret key, see [ADR 0021](../../decisions/0021-otp-db-insert-if-new-secret.md). Source:
+  user (ADR 0021). Enforced by: none.
+
+### Navigation
+
+- The scanner is a root destination. The accounts screen opens it only when camera access is on.
+  Source: user (criteria 3, 6, 7). Enforced by: `AccountsAddUiTest`
+  "scanMenuItemNavigatesToTheScannerWhenTheCameraAccessIsOn", `OnScanClickHandlerTest` "access is
+  not granted when the camera was never asked", "access is not granted when the access is denied".
+- Close and back in the scanner return to the accounts screen and leave one entry on the stack.
+  Source: user (criterion 16). Enforced by: `MainFlowScanNavigatorTest` "close returns to Accounts in
+  the main flow stack", "close leaves a single entry on the stack".
+- "Enter manually" in the scanner replaces the scanner with the manual add screen, so back returns
+  to the accounts screen. Source: user (criterion 15). Enforced by: `MainFlowScanNavigatorTest`
+  "navigateToAddManually replaces Scan with AddManual in the main flow stack".
+- A saved account returns to the accounts screen with the id of the account. The accounts screen
+  marks that account until the "Account added" message goes away. Source: user (criterion 11).
+  Enforced by: `DefaultScanComponentTest` "account code is saved and posted as an account
+  result", "an added account closes the scanner", `ObserveAccountResultsHandlerTest` "an added
+  account result is forwarded as the added notification",
+  `DefaultAccountsComponentStateTest` "added account is marked", "mark goes away with the
+  announcement".
+- An open scanner comes back on top of the accounts screen after process death. Why: the root
+  stack is saved state. Source: user (ADR 0013). Enforced by: `RootStackRestoreTest` "restored
+  stack keeps Scan on top of Accounts".
+- The scanner closes when it resumes and camera access is not on. Source: user (spec edge cases).
+  Enforced by: `OnResumeHandlerTest` "scanner closes when the access is denied", "scanner closes
+  when the access was never asked".
+
+### Platforms
+
+- Desktop has no camera access, so no scan option shows there. Source: user (criterion 19).
+  Enforced by: `JvmCameraAccessTest` "camera access is not supported", `AccountsImageUiTest`
+  "desktopMenuHasNoScanItem".
+- The torch button shows only on a device with a torch, and a torch that goes away turns off.
+  Source: user (criterion 10). Enforced by: `ScanUiTest`
+  "torchButtonIsHiddenWhenTheDeviceHasNoTorch", `ScanStoreTest` "a torch that goes away turns off".
+- The Android app declares the camera permission and marks the camera feature as not required.
+  Why: without the permission no prompt shows, and a required feature hides the app from devices
+  with no camera. Source: external: Android manifest and Google Play filters. Enforced by: none.
+- The iOS app has a camera usage text. Why: iOS stops an app that asks for the camera with no usage
+  text. Source: external: iOS privacy keys. Enforced by: none.
+
+### Security and privacy
+
+- The camera picture stays in memory while the scanner is open. Nothing records, keeps or sends a
+  picture. Source: user (spec Security and privacy). Enforced by: none.
+- The QR text and the secret key never go to logs, to messages or to the saved state. Why
+  (inferred): the secret key gives the codes of the account. Source: user (spec Security and
+  privacy). Enforced by: none.
+
+### E2E tests
+
+- The apps have no fake camera and no test seam; the E2E tests use only the real paths. Source:
+  user (ADR 0016). Enforced by: none.
+- The Android E2E tests run on the emulator of the E2E script, with 4 cores and 4 GB RAM. Why: on
+  a 1-core, 2 GB emulator one idle wait took longer than the 2 s life of the "Account added"
+  message, so the scan test waits for the scanner to close instead. Source: measured: 2026-10-20.
+  Enforced by: none.
+- The scan E2E tests wait up to 15 s for a read. Why: on a 1-core emulator the result showed 2.5 s
+  to 4 s after the tap on "Scan QR code", so a shorter wait fails on a slow emulator. Source:
+  measured: 2026-10-20. Enforced by: none.
+
+## Approach
+
+The camera lives in a core module ([ADR 0014](../../decisions/0014-qr-camera-module.md)). Camera
+access is a platform service, and the system prompt is a UI launcher
+([ADR 0016](../../decisions/0016-camera-access-service-and-ui-launcher.md)); the store for the
+access sheets later moved to the camera module
+([ADR 0019](../../decisions/0019-camera-access-store-in-core.md)). The scanner is a root
+destination, which replaces [ADR 0015](../../decisions/0015-scanner-as-accounts-child.md). The
+code of the scan feature, the camera, platform and OTP core modules, the database, the design
+system and the root navigation shows the current shape.
+
+## Left to code
+
+The module layout, the parser result type, the database query for the duplicate check, the store
+state and notice kinds, the composable signatures, the split of the design system components, the
+camera view setup per platform, the dependency wiring, and the setup and cleanup steps of the E2E
+tests.
 
 ## Decisions
 
 - [0014. QR camera in a core module](../../decisions/0014-qr-camera-module.md)
-- [0015. Scanner as a child of the accounts screen](../../decisions/0015-scanner-as-accounts-child.md) (superseded)
+- [0015. Scanner as a child of the accounts screen](../../decisions/0015-scanner-as-accounts-child.md)
+  (superseded)
 - [0016. Camera access as a service, the prompt as a UI launcher](../../decisions/0016-camera-access-service-and-ui-launcher.md)
 
 ## Risks
 
-- The Kotlin/Native AVFoundation delegate needs an `NSObject` subclass that the composable keeps
-  alive for the session.
-- The camera actuals count against the 80 % coverage bound; the user chose no exclusion.
-- The add button opens a menu on Android and iOS, so the E2E tests and page objects that add an
-  account change.
-- The emulator shows only a part of the camera image. The QR code must stay inside that part, else
-  the Android scan E2E tests fail.
-- No iOS E2E test covers a live scan; the Compose UI tests cover scan to save there.
+- The iOS camera delegate must be an Objective-C object that the view keeps alive for the whole
+  session, or else the reads stop.
+- The camera code on the platforms runs in no unit test and counts against the coverage bound; the
+  user chose no exclusion.
+- The emulator shows only a part of the camera image. A QR code outside that part fails the Android
+  scan E2E tests.
+- No iOS E2E test covers a live scan, because the simulator has no camera; the Compose UI tests
+  cover scan to save there.

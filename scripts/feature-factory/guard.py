@@ -28,8 +28,9 @@ CODER_COMMANDS = (
     (re.compile(GIT + r"reset\b[^|;&\n]*--hard\b"), "keep the committed work: no git reset --hard"),
     (re.compile(GIT + r"checkout\b(?![^|;&\n]*\s--(?:\s|$))"), "stay on the feature branch: use git checkout only with -- <paths>"),
 )
-DEMO_COMMANDS = ((re.compile(GIT + r"commit\b"), "the demo changes no tracked file and makes no commit"),) + CODER_COMMANDS
+NO_COMMIT_COMMANDS = ((re.compile(GIT + r"commit\b"), "this agent changes no tracked file and makes no commit"),) + CODER_COMMANDS
 DEMO_OUTPUT = "build/feature-factory/"
+IMPACT_OUTPUT = "build/impact-analysis/"
 VERIFIER_COMMANDS = (
     re.compile(r"git show [0-9a-f]{7,40}:scripts/feature-factory/gates\.py \| python3 - start [A-Za-z0-9 ._*/:='-]+"),
     re.compile(r"python3 build/feature-factory/[a-z0-9][a-z0-9-]*/[A-Za-z0-9][A-Za-z0-9._-]*/gates\.py wait(?: --seconds \d+)?"),
@@ -79,14 +80,22 @@ def coder(event):
     return decision("deny", reason) if reason else 0
 
 
-def demo(event):
+def output_only(event, output):
     relative, problem = edit_target(event)
     if problem:
         return decision("deny", problem)
-    if relative is not None and not relative.startswith(DEMO_OUTPUT):
-        return decision("deny", f"the demo writes only under {DEMO_OUTPUT}")
-    reason = denied_command(event, DEMO_COMMANDS)
+    if relative is not None and not relative.startswith(output):
+        return decision("deny", f"this agent writes only under {output}")
+    reason = denied_command(event, NO_COMMIT_COMMANDS)
     return decision("deny", reason) if reason else 0
+
+
+def demo(event):
+    return output_only(event, DEMO_OUTPUT)
+
+
+def impact(event):
+    return output_only(event, IMPACT_OUTPUT)
 
 
 def verifier(event):
@@ -98,9 +107,9 @@ def verifier(event):
 
 def main(argv=None):
     arguments = sys.argv[1:] if argv is None else argv
-    modes = {"coder": coder, "demo": demo, "verifier": verifier}
+    modes = {"coder": coder, "demo": demo, "impact": impact, "verifier": verifier}
     if len(arguments) != 1 or arguments[0] not in modes:
-        return decision("deny", "the guard needs one mode: coder, demo or verifier")
+        return decision("deny", "the guard needs one mode: coder, demo, impact or verifier")
     try:
         event = json.loads(sys.stdin.read())
     except ValueError:

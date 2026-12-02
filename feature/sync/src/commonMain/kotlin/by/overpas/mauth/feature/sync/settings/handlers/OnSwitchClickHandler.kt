@@ -18,7 +18,7 @@ internal class OnSwitchClickHandler :
         event: Intent.OnSwitchClick,
     ) {
         if (state.overview?.account == null) {
-            forward(Action.StartSignIn(loginHint = null))
+            publish(Label.RequestTurnOnConfirmation)
         } else {
             dispatch(Message.TurnOffStepChanged(TurnOffStep.ChooseBackupFate))
         }

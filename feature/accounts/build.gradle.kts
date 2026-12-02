@@ -11,10 +11,12 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
+            implementation(projects.core.accountResult)
             implementation(projects.core.arch)
             implementation(projects.core.camera)
             implementation(projects.core.db)
             implementation(projects.core.design)
+            implementation(projects.core.lock)
             implementation(projects.core.otp)
             implementation(projects.core.platform)
             implementation(projects.core.qrImage)

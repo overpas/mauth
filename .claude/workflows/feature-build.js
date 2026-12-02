@@ -1,17 +1,19 @@
 export const meta = {
   name: 'feature-build',
-  description: 'Implement, verify, review and demo an approved feature factory plan without human input',
-  whenToUse: 'Started by /feature-factory after the plan. Run again with the same args to continue a stopped build.',
+  description: 'Implement, verify, review and demo an approved feature factory or /implement plan without human input',
+  whenToUse: 'Started by /feature-factory or /implement after the plan. Run again with the same args to continue a stopped build.',
   phases: [
     { title: 'Implementation', detail: 'coder (sonnet, medium) implements the plan or fixes the last failure' },
     { title: 'Verification', detail: 'verifier runs the mandatory gates; a failure goes back to Implementation' },
     { title: 'Code review', detail: 'code-reviewer and architecture-reviewer (opus, high); a high or medium finding or too many low ones go back to Implementation' },
-    { title: 'Demo', detail: 'demo records the devices and writes the local HTML presentation; a defect goes back to Implementation' },
+    { title: 'Demo', detail: 'demo records the devices and writes the local HTML presentation, or the change showcase of /implement; a defect goes back to Implementation' },
+    { title: 'Impact analysis', detail: 'impact-analyst (opus, medium) judges what the change could break and writes the impact report; its failure does not fail the build' },
   ],
 }
 
 const GATE_IDS = ['integrity', 'detekt', 'unit', 'coverage', 'e2e-desktop', 'e2e-android', 'e2e-ios']
 const UI_MODES = ['added', 'changed', 'none']
+const KINDS = ['feature', 'change']
 const PLATFORMS = ['android', 'ios']
 const DEFAULT_LIMITS = { attempts: 5, stall: 3, demos: 3, lowsPerKloc: 0.5 }
 const REVIEWERS = [
@@ -117,9 +119,27 @@ const DEMO = {
   },
 }
 
+const LEVEL = { type: ['string', 'null'] }
+const IMPACT = {
+  type: 'object',
+  required: ['path', 'overall', 'blast', 'impact', 'dependencies', 'anomalies', 'problems'],
+  properties: {
+    path: { type: ['string', 'null'] },
+    overall: LEVEL,
+    blast: LEVEL,
+    impact: LEVEL,
+    dependencies: LEVEL,
+    anomalies: { type: 'integer' },
+    problems: { type: 'array', items: { type: 'string' } },
+  },
+}
+const NO_IMPACT = { path: null, overall: null, blast: null, impact: null, dependencies: null, anomalies: 0, problems: ['the impact analyst returned no result'] }
+
 const input = args ?? {}
 const problems = []
-for (const key of ['slug', 'branch', 'featureDir', 'baseSha', 'plan']) {
+const kind = input.kind ?? 'feature'
+if (!KINDS.includes(kind)) problems.push(`kind must be one of ${KINDS.join(', ')}`)
+for (const key of ['slug', 'branch', 'baseSha', 'plan', ...(kind === 'change' ? [] : ['featureDir'])]) {
   if (typeof input[key] !== 'string' || !input[key].trim()) problems.push(`${key} is missing`)
 }
 if (typeof input.slug === 'string' && !/^[a-z0-9][a-z0-9-]*$/.test(input.slug)) problems.push('slug must be lowercase words joined by hyphens')
@@ -144,12 +164,16 @@ if (!Number.isFinite(limits.lowsPerKloc) || limits.lowsPerKloc < 0) problems.pus
 if (problems.length) return { status: 'error', problems }
 
 const artifacts = input.artifacts ?? {}
-const context = [
-  `Feature: ${input.slug}, branch ${input.branch}. Base commit: ${input.baseSha}.`,
+const title = kind === 'change' ? 'Change' : 'Feature'
+const references = kind === 'change' ? [] : [
   `Business spec: ${artifacts.businessSpec ?? `${input.featureDir}/business-spec.md`}`,
   `Technical design: ${artifacts.techDesign ?? 'none'}`,
   `Decision records: ${(artifacts.decisions ?? []).join(', ') || 'none'}`,
   `Design artifacts: ${(artifacts.design ?? []).join(', ') || 'none'}`,
+]
+const context = [
+  `${title}: ${input.slug}, branch ${input.branch}. Base commit: ${input.baseSha}.`,
+  ...references,
   `Mandatory gates: ${gates.join(', ')}`,
   '',
   '## Plan',
@@ -306,10 +330,8 @@ async function buildUntilReviewed() {
 
 function demoTask() {
   return [
-    `Feature: ${input.slug}. Base commit: ${input.baseSha}. ui: ${input.ui}. Platforms: ${platforms.join(', ') || 'none'}.`,
-    `Business spec: ${artifacts.businessSpec ?? `${input.featureDir}/business-spec.md`}`,
-    `Technical design: ${artifacts.techDesign ?? 'none'}`,
-    `Design artifacts: ${(artifacts.design ?? []).join(', ') || 'none'}`,
+    `${title}: ${input.slug}. Kind: ${kind}. Base commit: ${input.baseSha}. ui: ${input.ui}. Platforms: ${platforms.join(', ') || 'none'}.`,
+    ...references,
     '',
     '## Demo spec',
     '',
@@ -337,6 +359,16 @@ function demoTask() {
   ].join('\n')
 }
 
+function impactTask() {
+  return [
+    `${title}: ${input.slug}. Kind: ${kind}. Slug: ${input.slug}. Base: ${input.baseSha}. Head: ${lastVerification.head}.`,
+    '',
+    '## Plan',
+    '',
+    input.plan,
+  ].join('\n')
+}
+
 for (let left = limits.demos; left > 0; left--) {
   const failure = await buildUntilReviewed()
   if (failure) return failure
@@ -346,6 +378,7 @@ for (let left = limits.demos; left > 0; left--) {
   const found = demo?.defects ?? []
   history.push({ step: 'demo', round, defects: found.length })
   if (!found.length) {
+    const impact = await agent(impactTask(), { agentType: 'impact-analyst', phase: 'Impact analysis', label: `impact r${round}`, schema: IMPACT })
     return {
       status: 'passed',
       slug: input.slug,
@@ -357,6 +390,7 @@ for (let left = limits.demos; left > 0; left--) {
       notes,
       history,
       demo: demo ?? { path: null, media: [], highlights: [], defects: [], problems: ['the demo agent returned no result'] },
+      impact: impact ?? NO_IMPACT,
     }
   }
   log(`demo r${round}: ${found.length} defects`)
