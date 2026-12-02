@@ -277,7 +277,7 @@ def find_dependencies(repo: Path, base: str, head: str, base_names: set[str], he
         if key in old["versions"] and old["versions"][key] != value:
             deps.append({"name": key, "version": f"{old['versions'][key]} -> {value}", "kind": "version",
                          "counted": False, "reason": "version change"})
-    for kind, section in (("library", "libs"), ("plugin", "plugins")):
+    for section in ("libs", "plugins"):
         for name, e in sorted(new[section].items()):
             before = old[section].get(name)
             if before and before["version"] and e["version"] and before["version"] != e["version"]:
@@ -372,6 +372,9 @@ def validate_judged(settings: dict, collected: dict, judged: object) -> None:
             raise ImpactError(f"unknown level {j.get('level')!r} for {path}")
         if j.get("kind") not in settings["kinds"]:
             raise ImpactError(f"unknown kind {j.get('kind')!r} for {path}")
+    for key in ("title", "summary"):
+        if key in data and not isinstance(data[key], str):
+            raise ImpactError(f"judged.json: {key} must be a string")
     purposes = require_object(data.get("dependencies", {}), "dependencies", "judged.json")
     if not all(isinstance(v, str) for v in purposes.values()):
         raise ImpactError("judged.json: each dependency purpose must be a string")
@@ -386,6 +389,8 @@ def validate_judged(settings: dict, collected: dict, judged: object) -> None:
     for a in anomalies:
         require_object(a, "an anomaly", "judged.json")
         snippet = a.get("snippet", [])
+        if "file" in a and not isinstance(a["file"], str):
+            raise ImpactError("judged.json: the file of an anomaly must be a string")
         for key in ("title", "text"):
             if not isinstance(a.get(key), str):
                 raise ImpactError(f"judged.json: an anomaly needs a text {key!r}")

@@ -329,6 +329,7 @@ class RenderTest(unittest.TestCase):
 
     def test_unknown_path_is_an_error(self):
         bad = dict(_JUDGED, files={"core/none/X.kt": {"level": "I", "kind": "change"}})
+
         code, _, err = _render(self.dir, bad)
 
         self.assertEqual(2, code)
@@ -349,6 +350,9 @@ class RenderTest(unittest.TestCase):
             dict(_JUDGED, anomalies=[{"title": "t", "text": "x", "snippet": [{"type": "added"}]}]),
             dict(_JUDGED, anomalies=[{"title": "t"}]),
             dict(_JUDGED, checked="a note"),
+            dict(_JUDGED, title=7),
+            dict(_JUDGED, summary=None),
+            dict(_JUDGED, anomalies=[{"title": "t", "text": "x", "file": {"x": 1}}]),
         ):
             code, _, err = _render(self.dir, bad)
 
@@ -357,6 +361,7 @@ class RenderTest(unittest.TestCase):
 
     def test_collected_without_a_key_is_an_error_that_names_it(self):
         (self.dir / "collected.json").write_text(json.dumps({"base": "a"}))
+
         code, _, err = _render(self.dir, _JUDGED)
 
         self.assertEqual(2, code)
@@ -364,6 +369,7 @@ class RenderTest(unittest.TestCase):
 
     def test_too_many_anomalies_is_an_error(self):
         many = dict(_JUDGED, anomalies=[{"title": "t", "text": "x"}] * 6)
+
         code, _, _ = _render(self.dir, many)
 
         self.assertEqual(2, code)
