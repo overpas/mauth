@@ -1,5 +1,4 @@
 {
-  "levels": ["Low", "Medium", "High"],
   "importance": {
     "I": {"factor": 5, "label": "Database, storage, encryption, keys, auth, lock, secrets"},
     "II": {"factor": 3, "label": "Navigation, architecture, DI, build config, docs and guidelines, new user-facing functionality"},

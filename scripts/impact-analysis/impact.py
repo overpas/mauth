@@ -15,6 +15,7 @@ HERE = Path(__file__).resolve().parent
 SETTINGS = HERE / "settings.json"
 TEMPLATE = HERE / "report.html"
 PLACEHOLDER = "__IMPACT_DATA__"
+LEVELS = ["Low", "Medium", "High"]
 
 SECURITY = re.compile(
     r"^(core|feature)/(lock|db|storage|sync|google)/|\.sq$"
@@ -81,7 +82,7 @@ def score_impact(settings: dict, files: list[dict]) -> ImpactScore:
     hit = floor["enabled"] and any(
         f["level"] == floor["importance"] and f["kind"] == floor["kind"] for f in files
     )
-    minimum = settings["levels"].index(floor["minimum"])
+    minimum = LEVELS.index(floor["minimum"])
     raised = bool(hit and level < minimum)
     return ImpactScore(total, minimum if raised else level, raised)
 
@@ -92,7 +93,7 @@ def top_importance(settings: dict) -> str:
 
 
 def level_name(settings: dict, index: int) -> str:
-    return settings["levels"][index]
+    return LEVELS[index]
 
 
 def anomaly_count(settings: dict, code_lines: int) -> int:
@@ -220,6 +221,7 @@ def parse_catalog(text: str) -> dict:
             continue
         version = catalog_field(value, "version")
         ref = catalog_field(value, "version.ref")
+        plugin_id = catalog_field(value, "id")
         if section == "libraries":
             module = catalog_field(value, "module")
             group = catalog_field(value, "group")
@@ -229,8 +231,8 @@ def parse_catalog(text: str) -> dict:
             if module and ":" in module:
                 group, artifact = module.split(":", 1)
                 out["libs"][module] = {"group": group, "artifact": artifact, "version": version, "ref": ref}
-        elif section == "plugins" and catalog_field(value, "id"):
-            out["plugins"][catalog_field(value, "id")] = {"version": version, "ref": ref}
+        elif section == "plugins" and plugin_id:
+            out["plugins"][plugin_id] = {"version": version, "ref": ref}
     return out
 
 
@@ -364,14 +366,14 @@ def validate_judged(settings: dict, collected: dict, judged: object) -> None:
     known = {f["path"] for f in collected["files"]}
     for path, j in require_object(data.get("files", {}), "files", "judged.json").items():
         require_object(j, f"the entry of {path}", "judged.json")
+        if path not in known:
+            raise ImpactError(f"judged.json: path not in collected files: {path}")
+        if j.get("level") not in settings["importance"]:
+            raise ImpactError(f"judged.json: unknown level {j.get('level')!r} for {path}")
+        if j.get("kind") not in settings["kinds"]:
+            raise ImpactError(f"judged.json: unknown kind {j.get('kind')!r} for {path}")
         if "label" in j and not isinstance(j["label"], str):
             raise ImpactError(f"judged.json: the label of {path} must be a string")
-        if path not in known:
-            raise ImpactError(f"judged path not in collected files: {path}")
-        if j.get("level") not in settings["importance"]:
-            raise ImpactError(f"unknown level {j.get('level')!r} for {path}")
-        if j.get("kind") not in settings["kinds"]:
-            raise ImpactError(f"unknown kind {j.get('kind')!r} for {path}")
     for key in ("title", "summary"):
         if key in data and not isinstance(data[key], str):
             raise ImpactError(f"judged.json: {key} must be a string")
@@ -385,15 +387,15 @@ def validate_judged(settings: dict, collected: dict, judged: object) -> None:
     if not isinstance(checked, list) or not all(isinstance(c, str) for c in checked):
         raise ImpactError("judged.json: checked must be a list of strings")
     if len(anomalies) > collected["anomaly_count"]:
-        raise ImpactError(f"{len(anomalies)} anomalies, at most {collected['anomaly_count']} allowed")
+        raise ImpactError(f"judged.json: {len(anomalies)} anomalies, at most {collected['anomaly_count']} allowed")
     for a in anomalies:
         require_object(a, "an anomaly", "judged.json")
-        snippet = a.get("snippet", [])
         if "file" in a and not isinstance(a["file"], str):
             raise ImpactError("judged.json: the file of an anomaly must be a string")
         for key in ("title", "text"):
             if not isinstance(a.get(key), str):
                 raise ImpactError(f"judged.json: an anomaly needs a text {key!r}")
+        snippet = a.get("snippet", [])
         if not isinstance(snippet, list):
             raise ImpactError("judged.json: a snippet must be a list")
         for line in snippet:
