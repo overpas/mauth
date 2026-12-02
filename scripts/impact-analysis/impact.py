@@ -92,7 +92,7 @@ def top_importance(settings: dict) -> str:
     return max(importance, key=lambda name: importance[name]["factor"])
 
 
-def level_name(settings: dict, index: int) -> str:
+def level_name(index: int) -> str:
     return LEVELS[index]
 
 
@@ -416,12 +416,12 @@ def blast_radius(settings: dict, collected: dict, files: list[dict]) -> tuple[in
     }
     level = max(parts.values())
     return level, {
-        "level": level_name(settings, level),
+        "level": level_name(level),
         "modules": {"value": len(collected["changed_modules"]), "total": len(collected["modules"]),
-                    "level": level_name(settings, parts["modules"])},
-        "files": {"value": totals.files, "level": level_name(settings, parts["files"])},
+                    "level": level_name(parts["modules"])},
+        "files": {"value": totals.files, "level": level_name(parts["files"])},
         "lines": {"value": totals.lines, "added": totals.added, "deleted": totals.deleted,
-                  "level": level_name(settings, parts["lines"])},
+                  "level": level_name(parts["lines"])},
         "tests": {"files": tests.files, "lines": tests.lines},
     }
 
@@ -465,14 +465,14 @@ def build_report(settings: dict, collected: dict, judged: dict) -> dict:
             "title": judged.get("title", ""), "summary": judged.get("summary", ""),
             "base": collected["base"], "head": collected["head"],
         },
-        "overall": level_name(settings, combine(impact.level, blast, dep_level)),
+        "overall": level_name(combine(impact.level, blast, dep_level)),
         "blast": blast_block,
         "impact": {
-            "level": level_name(settings, impact.level), "value": impact.total,
+            "level": level_name(impact.level), "value": impact.total,
             "floor_applied": impact.floor_applied, "top_importance": top,
             "top_share": round(100 * top_score / impact.total) if impact.total else 0,
         },
-        "dependencies": {"level": level_name(settings, dep_level), "count": dep_count, "items": deps},
+        "dependencies": {"level": level_name(dep_level), "count": dep_count, "items": deps},
         "groups": group_files(files),
         "anomalies": judged.get("anomalies", []),
         "anomaly_count": collected["anomaly_count"],
