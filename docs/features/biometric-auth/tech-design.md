@@ -74,7 +74,7 @@ state is not known yet.
 - [0035. Lock core and feature modules](../../decisions/0035-lock-core-and-feature-modules.md)
 - [0036. The lock as a root child slot](../../decisions/0036-lock-as-a-root-child-slot.md)
 - [0037. The lock hides the UI](../../decisions/0037-lock-hides-the-ui.md)
-- [0038. Relock from the app lifecycle and the wall clock](../../decisions/0038-relock-from-the-app-lifecycle-and-wall-clock.md)
+- [0038. Relock from the app lifecycle and the boot clock](../../decisions/0038-relock-from-the-app-lifecycle-and-boot-clock.md)
 - [0039. Lock E2E tests on real prompts](../../decisions/0039-lock-e2e-on-real-prompts.md)
 
 ## Risks

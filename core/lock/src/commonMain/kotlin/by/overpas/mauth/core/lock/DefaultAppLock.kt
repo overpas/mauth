@@ -10,7 +10,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
 import kotlin.time.Duration.Companion.seconds
-import kotlin.time.Instant
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 
 private val RELOCK_AFTER = 30.seconds
 
@@ -19,7 +20,7 @@ private val RELOCK_AFTER = 30.seconds
 internal class DefaultAppLock(
     private val lockSettings: LockSettings,
     private val screenLock: ScreenLock,
-    private val currentTime: () -> Instant,
+    private val bootTime: TimeSource,
     @MainDispatcher private val mainDispatcher: CoroutineDispatcher,
 ) : AppLock,
     AppLockLifecycleCallbacks {
@@ -30,7 +31,7 @@ internal class DefaultAppLock(
 
     private var isOnForRelock = true
 
-    private var stoppedAt: Instant? = null
+    private var stoppedAt: TimeMark? = null
 
     override val state: StateFlow<AppLockState> =
         mutableState
@@ -44,14 +45,13 @@ internal class DefaultAppLock(
     }
 
     override fun onAppStop() {
-        stoppedAt = currentTime()
+        stoppedAt = bootTime.markNow()
     }
 
     override fun onAppStart() {
         val stopped = stoppedAt ?: return
         stoppedAt = null
-        val now = currentTime()
-        if (isOnForRelock && (now < stopped || now - stopped >= RELOCK_AFTER)) {
+        if (isOnForRelock && stopped.elapsedNow() >= RELOCK_AFTER) {
             mutableState.value = AppLockState.Locked
         }
     }
