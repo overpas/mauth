@@ -39,7 +39,8 @@ make no commit. Write only under `build/impact-analysis/<slug>/`.
 - A test file takes the level of the code it tests.
 - The kind follows the behavior of the file: `creation` for new behavior, `change` for an update or
   a removal of behavior, `refactor` when the behavior stays the same, such as a move, a rename or a
-  rewrap. A moved file with an edit in its logic is a `change`.
+  rewrap. A deleted file is a `refactor` when its behavior moves to another file of the diff, else a
+  `change`. A moved or renamed file takes the kind of its edits.
 - `label`: a few words on the reason, such as "relock clock" or "root navigation".
 
 ## Anomalies
