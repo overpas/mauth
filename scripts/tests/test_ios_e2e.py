@@ -127,6 +127,17 @@ class GalleryTests(unittest.TestCase):
             for run in runs:
                 self.assertIn("-retry-tests-on-failure -test-iterations 3", run)
 
+    def test_builds_both_test_runs_where_the_run_configuration_builds_the_app(self):
+        with tempfile.TemporaryDirectory() as directory:
+            harness = _Harness(directory)
+
+            harness.run()
+
+            runs = [call for call in harness.calls() if call.startswith("xcodebuild")]
+            self.assertEqual(2, len(runs))
+            for run in runs:
+                self.assertIn(f"-derivedDataPath {harness.root}/./iosApp/build", run)
+
     def test_runs_no_gallery_tests_for_another_app(self):
         with tempfile.TemporaryDirectory() as directory:
             harness = _Harness(directory)

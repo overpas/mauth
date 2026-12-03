@@ -33,6 +33,7 @@ xcodebuild test \
     -scheme iosAppUITests \
     -destination "platform=iOS Simulator,id=$UDID" \
     -resultBundlePath "$RESULTS_DIR/e2e.xcresult" \
+    -derivedDataPath "$PROJECT_DIR/iosApp/build" \
     -only-testing:iosAppUITests \
     -retry-tests-on-failure \
     -test-iterations 3 \
@@ -45,6 +46,7 @@ if [[ "$APP_DIR" == "." ]]; then
         -scheme GalleryTestHostUITests \
         -destination "platform=iOS Simulator,id=$UDID" \
         -resultBundlePath "$RESULTS_DIR/gallery.xcresult" \
+        -derivedDataPath "$PROJECT_DIR/iosApp/build" \
         -retry-tests-on-failure \
         -test-iterations 3 \
         || status=1

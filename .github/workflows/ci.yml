@@ -132,18 +132,22 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
-      - uses: ./.github/actions/setup-gradle
       - name: Choose the newest iPhone simulator
         run: |
           xcrun simctl list devices available -j | python3 -c '
-          import json, sys
+          import json, re, sys
           devices = json.load(sys.stdin)["devices"]
-          runtimes = [key for key, phones in devices.items() if ".iOS-" in key and any(d["name"].startswith("iPhone") for d in phones)]
+          runtimes = [key for key, phones in devices.items() if re.search(r"\.iOS-[0-9]+(-[0-9]+)*$", key) and any(d["name"].startswith("iPhone") for d in phones)]
           runtime = max(runtimes, key=lambda key: tuple(int(part) for part in key.rsplit("iOS-", 1)[1].split("-")))
-          phones = [d["name"] for d in devices[runtime] if d["name"].startswith("iPhone")]
+          phones = [d for d in devices[runtime] if d["name"].startswith("iPhone")]
+          phone = next((d for d in phones if d["name"].endswith(" Pro")), phones[0])
           print("OS_VERSION=" + runtime.rsplit("iOS-", 1)[1].replace("-", "."))
-          print("DEVICE=" + next((name for name in phones if name.endswith(" Pro")), phones[0]))
+          print("DEVICE=" + phone["name"])
+          print("SIMULATOR_UDID=" + phone["udid"])
           ' | tee -a "$GITHUB_ENV"
+      - name: Start booting the simulator while the caches restore
+        run: xcrun simctl boot "$SIMULATOR_UDID"
+      - uses: ./.github/actions/setup-gradle
       - run: ./scripts/ios-e2e.sh
       - run: ./scripts/run-configs-smoke.sh -k iphone
       - if: ${{ !cancelled() }}
