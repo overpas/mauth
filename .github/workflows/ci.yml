@@ -67,7 +67,6 @@ jobs:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/setup-gradle
       - run: ./gradlew iosSimulatorArm64Test
-      - run: ./scripts/run-configs-smoke.sh -k iphone
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
@@ -146,6 +145,7 @@ jobs:
           print("DEVICE=" + next((name for name in phones if name.endswith(" Pro")), phones[0]))
           ' | tee -a "$GITHUB_ENV"
       - run: ./scripts/ios-e2e.sh
+      - run: ./scripts/run-configs-smoke.sh -k iphone
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
