@@ -55,8 +55,12 @@ struct Node {
 
     @discardableResult
     func typeText(_ text: String) -> Node {
+        let keyboard = XCUIApplication().keyboards.firstMatch
         awaitHittable().tap()
-        _ = XCUIApplication().keyboards.firstMatch.waitForExistence(timeout: Node.timeoutSeconds)
+        if !keyboard.waitForExistence(timeout: Node.timeoutSeconds) {
+            awaitHittable().tap()
+            _ = keyboard.waitForExistence(timeout: Node.timeoutSeconds)
+        }
         XCUIApplication().typeText(text)
         return self
     }
