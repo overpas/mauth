@@ -1,0 +1,14 @@
+def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+def useMirror = { RepositoryHandler repositories ->
+    repositories.withType(MavenArtifactRepository).configureEach { repository ->
+        if (repository.url.toString().startsWith('https://repo.maven.apache.org/maven2')) {
+            repository.url = mirror
+        }
+    }
+}
+
+beforeSettings { settings ->
+    useMirror(settings.pluginManagement.repositories)
+    useMirror(settings.dependencyResolutionManagement.repositories)
+    useMirror(settings.buildscript.repositories)
+}
