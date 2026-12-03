@@ -39,13 +39,19 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/setup-gradle
+      - id: robolectric
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric/android-all-instrumented
+          key: robolectric-android-all-instrumented-14-robolectric-10818077-i7
       - name: Download the Robolectric SDK 34 jar once
+        if: steps.robolectric.outputs.cache-hit != 'true'
         run: |
           path=org/robolectric/android-all-instrumented/14-robolectric-10818077-i7
           mkdir -p "$HOME/.m2/repository/$path"
           for file in jar jar.sha512 pom pom.sha512; do
-            curl -fsSL --retry 5 --retry-all-errors -o "$HOME/.m2/repository/$path/android-all-instrumented-14-robolectric-10818077-i7.$file" \
-              "https://repo1.maven.org/maven2/$path/android-all-instrumented-14-robolectric-10818077-i7.$file"
+            curl -fsSL --retry 5 --retry-all-errors --max-time 300 -o "$HOME/.m2/repository/$path/android-all-instrumented-14-robolectric-10818077-i7.$file" \
+              "https://maven-central.storage-download.googleapis.com/maven2/$path/android-all-instrumented-14-robolectric-10818077-i7.$file"
           done
       - run: ./gradlew allTests koverVerify
       - if: failure()
