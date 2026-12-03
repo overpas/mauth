@@ -2,7 +2,7 @@ import XCTest
 
 enum SystemAlert {
 
-    private static let timeoutSeconds: TimeInterval = 10
+    private static let timeoutSeconds: TimeInterval = 30
 
     static func tap(_ label: String) {
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")

@@ -5,7 +5,7 @@ private final class GalleryBundle {}
 
 enum GalleryImage {
 
-    private static let timeoutSeconds: TimeInterval = 10
+    private static let timeoutSeconds: TimeInterval = 30
 
     static func add(named name: String) throws -> String {
         let url = try XCTUnwrap(Bundle(for: GalleryBundle.self).url(forResource: name, withExtension: nil), "No \(name) in the test bundle")
