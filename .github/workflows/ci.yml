@@ -39,6 +39,14 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/setup-gradle
+      - name: Download the Robolectric SDK 34 jar once
+        run: |
+          path=org/robolectric/android-all-instrumented/14-robolectric-10818077-i7
+          mkdir -p "$HOME/.m2/repository/$path"
+          for file in jar jar.sha512 pom pom.sha512; do
+            curl -fsSL --retry 5 --retry-all-errors -o "$HOME/.m2/repository/$path/android-all-instrumented-14-robolectric-10818077-i7.$file" \
+              "https://repo1.maven.org/maven2/$path/android-all-instrumented-14-robolectric-10818077-i7.$file"
+          done
       - run: ./gradlew allTests koverVerify
       - if: failure()
         uses: actions/upload-artifact@v4
