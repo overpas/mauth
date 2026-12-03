@@ -89,6 +89,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: desktop-e2e-reports
+          include-hidden-files: true
           path: |
             .allure/
             desktopApp/build/reports/
@@ -114,6 +115,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: android-e2e-reports
+          include-hidden-files: true
           path: |
             .allure/
             **/build/reports/androidTests/
@@ -142,4 +144,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ios-e2e-reports
+          include-hidden-files: true
           path: .allure/
