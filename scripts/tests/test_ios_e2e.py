@@ -116,6 +116,17 @@ class GalleryTests(unittest.TestCase):
             self.assertEqual(0, completed.returncode, completed.stderr)
             self.assertEqual(["iosAppUITests", "GalleryTestHostUITests"], schemes)
 
+    def test_retries_failed_tests_in_both_test_runs(self):
+        with tempfile.TemporaryDirectory() as directory:
+            harness = _Harness(directory)
+
+            harness.run()
+
+            runs = [call for call in harness.calls() if call.startswith("xcodebuild")]
+            self.assertEqual(2, len(runs))
+            for run in runs:
+                self.assertIn("-retry-tests-on-failure -test-iterations 3", run)
+
     def test_runs_no_gallery_tests_for_another_app(self):
         with tempfile.TemporaryDirectory() as directory:
             harness = _Harness(directory)

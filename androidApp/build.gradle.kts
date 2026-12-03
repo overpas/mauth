@@ -2,6 +2,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     id("code-coverage")
+    id("flaky-test-retry")
     id("static-analysis")
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)

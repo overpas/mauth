@@ -18,6 +18,7 @@ dependencies {
     implementation(libs.plugins.kotlin.multiplatform.toDep())
     implementation(libs.plugins.kover.toDep())
     implementation(libs.plugins.metro.toDep())
+    implementation(libs.plugins.test.retry.toDep())
 }
 
 fun Provider<PluginDependency>.toDep() = map {

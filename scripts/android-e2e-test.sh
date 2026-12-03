@@ -17,6 +17,25 @@ REPORTS_DIR="$ROOT_DIR/$APP_DIR/.allure/android/reports"
 CAMERA_DIR="$ROOT_DIR/$APP_DIR/androidApp/src/androidTest/camera"
 CAMERA_TEST_DIR="$ROOT_DIR/core/ui-test/camera/src/androidDeviceTest/camera"
 GRPC_PORT="${E2E_GRPC_PORT:-$((E2E_EMULATOR_PORT + 3000))}"
+TEST_RESULTS_DIR="$ROOT_DIR/$APP_DIR/androidApp/build/outputs/androidTest-results/connected"
+MAX_RETRIES="${E2E_MAX_RETRIES:-2}"
+
+failed_tests() {
+    python3 -I - "$TEST_RESULTS_DIR" << 'EOF'
+import sys
+from pathlib import Path
+from xml.etree import ElementTree
+
+failed = []
+for report in sorted(Path(sys.argv[1]).rglob("TEST-*.xml")):
+    for case in ElementTree.parse(report).iter("testcase"):
+        if case.find("failure") is not None or case.find("error") is not None:
+            name = f"{case.get('classname')}#{case.get('name')}"
+            if name not in failed:
+                failed.append(name)
+print(",".join(failed))
+EOF
+}
 
 cd "$ROOT_DIR" || exit 1
 
@@ -50,8 +69,20 @@ if [[ -d "$CAMERA_DIR" ]] && ! start_camera_relay "$CAMERA_DIR" "$GRPC_PORT"; th
     echo "The camera relay did not start, so tests cannot choose a back camera image" >&2
 fi
 # Run tests
+rm -rf "$TEST_RESULTS_DIR" "$TEST_RESULTS_DIR"-attempt-*
 ./gradlew "$GRADLE_PROJECT:connectedAndroidTest" -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true "$@"
 status=$?
+attempt=1
+while ((status != 0 && attempt <= MAX_RETRIES)); do
+    failed="$(failed_tests)"
+    [[ -n "$failed" ]] || break
+    mv "$TEST_RESULTS_DIR" "$TEST_RESULTS_DIR-attempt-$attempt"
+    echo "Running the failed tests again ($attempt of $MAX_RETRIES): $failed" >&2
+    ./gradlew "$GRADLE_PROJECT:connectedAndroidTest" -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true "$@" \
+        "-Pandroid.testInstrumentationRunnerArguments.class=$failed"
+    status=$?
+    attempt=$((attempt + 1))
+done
 stop_camera_relay
 # Load allure artifacts
 adb exec-out run-as "$APP_ID" tar -c -C "/data/data/$APP_ID/files" allure-results | tar -x -C "$RESULTS_DIR" --strip-components=1

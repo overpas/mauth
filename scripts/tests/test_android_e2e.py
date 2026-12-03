@@ -71,11 +71,24 @@ printf '00000000020801' | xxd -r -p
 
 _GRADLEW = """#!/bin/sh
 echo "$1" >> "$FAKE_STATE/gradle.log"
+echo "$*" >> "$FAKE_STATE/gradle-arguments.log"
 echo "${ANDROID_SERIAL:-}" >> "$FAKE_STATE/gradle-serial.log"
 case "$1" in
     *:installDebug) : > "$FAKE_STATE/installed" ;;
 esac
 if [ "$1" = "${GRADLEW_FAILING_TASK:-}" ]; then exit 1; fi
+case "$1" in
+    *:connectedAndroidTest)
+        failed_runs="$(cat "$FAKE_STATE/failed-runs" 2>/dev/null || echo 0)"
+        if [ "$failed_runs" -lt "${GRADLEW_FAILED_TEST_RUNS:-0}" ]; then
+            echo $((failed_runs + 1)) > "$FAKE_STATE/failed-runs"
+            mkdir -p androidApp/build/outputs/androidTest-results/connected/debug
+            printf '%s' '<testsuite><testcase classname="e2e.FlakyE2eTest" name="flakes"><failure>lost tap</failure></testcase><testcase classname="e2e.StableE2eTest" name="passes"/></testsuite>' \\
+                > androidApp/build/outputs/androidTest-results/connected/debug/TEST-emulator.xml
+            exit 1
+        fi
+        ;;
+esac
 exit "${GRADLEW_EXIT:-0}"
 """
 
@@ -328,6 +341,29 @@ class ManagedEmulatorTests(unittest.TestCase):
             completed = harness.run(GRADLEW_FAILING_TASK=":core:ui-test:gallery:connectedAndroidDeviceTest")
 
             self.assertEqual(1, completed.returncode)
+
+    def test_passes_when_the_failed_tests_pass_when_they_run_again(self):
+        with tempfile.TemporaryDirectory() as directory:
+            harness = _Harness(directory)
+
+            completed = harness.run(GRADLEW_FAILED_TEST_RUNS="1")
+
+            runs = [line for line in harness.lines("gradle-arguments.log") if line.startswith(":androidApp:connectedAndroidTest")]
+            self.assertEqual(0, completed.returncode, completed.stderr)
+            self.assertEqual(2, len(runs))
+            self.assertTrue(runs[1].endswith("-Pandroid.testInstrumentationRunnerArguments.class=e2e.FlakyE2eTest#flakes"))
+            attempt = harness.root / "androidApp/build/outputs/androidTest-results/connected-attempt-1/debug/TEST-emulator.xml"
+            self.assertTrue(attempt.exists())
+
+    def test_fails_when_the_failed_tests_fail_on_every_run(self):
+        with tempfile.TemporaryDirectory() as directory:
+            harness = _Harness(directory)
+
+            completed = harness.run(GRADLEW_FAILED_TEST_RUNS="3")
+
+            runs = [line for line in harness.lines("gradle.log") if line == ":androidApp:connectedAndroidTest"]
+            self.assertEqual(1, completed.returncode)
+            self.assertEqual(3, len(runs))
 
     def test_starts_no_camera_relay_when_the_app_has_no_camera_images(self):
         with tempfile.TemporaryDirectory() as directory:
