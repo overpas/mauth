@@ -12,7 +12,6 @@ import by.overpas.mauth.feature.lock.ui.AppLockSettingsPage
 import by.overpas.mauth.feature.lock.ui.LockScreenPage
 import org.junit.Rule
 import org.junit.Test
-import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 private const val PIN = "1111"
@@ -25,7 +24,7 @@ class AppLockE2eTest {
 
     @Test
     fun lockAsksForTheDeviceScreenLockUntilTheUserTurnsItOff() =
-        runE2eTest<MainActivity>(testTimeout = 2.minutes) {
+        runE2eTest<MainActivity> {
             step("Click Add account button") {
                 AccountsPage.clickAddButton()
                 AccountsPage.assertAddMenuManualItemIsDisplayed()

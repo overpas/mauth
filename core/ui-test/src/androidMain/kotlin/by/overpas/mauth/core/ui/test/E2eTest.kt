@@ -4,15 +4,13 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.AndroidComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runAndroidComposeUiTest
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.milliseconds
 
 @ExperimentalTestApi
 inline fun <reified A : ComponentActivity> runE2eTest(
-    testTimeout: Duration = 1.minutes,
     noinline block: suspend AndroidComposeUiTest<A>.() -> Unit,
 ) {
-    runAndroidComposeUiTest<A>(testTimeout = testTimeout) {
+    runAndroidComposeUiTest<A>(testTimeout = E2E_TEST_RUN_TIMEOUT_MILLIS.milliseconds) {
         configureInstrumentedTest()
         configureAllure()
         block()

@@ -7,7 +7,7 @@ import com.atiurin.ultron.core.compose.UltronComposeTestEnvironment
 
 @OptIn(ExperimentalTestApi::class)
 fun ComposeUiTest.configureInstrumentedTest() {
-    configureCompose()
+    configureCompose(E2E_TEST_TIMEOUT_MILLIS)
     ComposeTestContainer.init(
         UltronComposeTestEnvironment(
             provider = this,
