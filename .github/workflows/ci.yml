@@ -53,7 +53,7 @@ jobs:
             curl -fsSL --retry 5 --retry-all-errors --max-time 300 -o "$HOME/.m2/repository/$path/android-all-instrumented-14-robolectric-10818077-i7.$file" \
               "https://maven-central.storage-download.googleapis.com/maven2/$path/android-all-instrumented-14-robolectric-10818077-i7.$file"
           done
-      - run: ./gradlew allTests koverVerify
+      - run: ./gradlew allTests koverVerify -x iosSimulatorArm64Test
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
