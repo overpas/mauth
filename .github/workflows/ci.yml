@@ -130,6 +130,10 @@ jobs:
   ios-e2e:
     runs-on: macos-26
     timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1]
     steps:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/setup-gradle
@@ -144,11 +148,23 @@ jobs:
           print("OS_VERSION=" + runtime.rsplit("iOS-", 1)[1].replace("-", "."))
           print("DEVICE=" + next((name for name in phones if name.endswith(" Pro")), phones[0]))
           ' | tee -a "$GITHUB_ENV"
-      - run: ./scripts/ios-e2e.sh
-      - run: ./scripts/run-configs-smoke.sh -k iphone
+      - name: Skip the test classes of the other shard
+        run: |
+          skip=()
+          index=0
+          for file in $(ls iosApp/iosAppUITests/*E2eTest.swift | sort); do
+            if ((index % 2 != ${{ matrix.shard }})); then
+              skip+=("-skip-testing:iosAppUITests/$(basename "$file" .swift)")
+            fi
+            index=$((index + 1))
+          done
+          echo "SKIP_TESTING=${skip[*]}" | tee -a "$GITHUB_ENV"
+      - run: ./scripts/ios-e2e.sh $SKIP_TESTING
+      - if: matrix.shard == 1
+        run: ./scripts/run-configs-smoke.sh -k iphone
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
-          name: ios-e2e-reports
+          name: ios-e2e-reports-${{ matrix.shard }}
           include-hidden-files: true
           path: .allure/
