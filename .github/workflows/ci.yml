@@ -21,6 +21,8 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v5
+      - name: Use the Maven Central mirror of Google
+        run: mkdir -p ~/.gradle/init.d && cp .github/maven-central-mirror.gradle ~/.gradle/init.d/
       - run: ./gradlew detekt --stacktrace
       - run: ./gradlew lint
       - if: failure()
@@ -39,6 +41,8 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v5
+      - name: Use the Maven Central mirror of Google
+        run: mkdir -p ~/.gradle/init.d && cp .github/maven-central-mirror.gradle ~/.gradle/init.d/
       - run: ./gradlew allTests
       - run: ./gradlew koverVerify
       - if: failure()
@@ -57,6 +61,8 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v5
+      - name: Use the Maven Central mirror of Google
+        run: mkdir -p ~/.gradle/init.d && cp .github/maven-central-mirror.gradle ~/.gradle/init.d/
       - run: ./gradlew iosSimulatorArm64Test
       - if: failure()
         uses: actions/upload-artifact@v4
@@ -83,6 +89,8 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v5
+      - name: Use the Maven Central mirror of Google
+        run: mkdir -p ~/.gradle/init.d && cp .github/maven-central-mirror.gradle ~/.gradle/init.d/
       - run: xvfb-run -a ./scripts/desktop-e2e.sh
       - run: xvfb-run -a ./scripts/run-configs-smoke.sh -k desktop -k every
       - if: failure()
@@ -101,6 +109,8 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v5
+      - name: Use the Maven Central mirror of Google
+        run: mkdir -p ~/.gradle/init.d && cp .github/maven-central-mirror.gradle ~/.gradle/init.d/
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -130,6 +140,8 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v5
+      - name: Use the Maven Central mirror of Google
+        run: mkdir -p ~/.gradle/init.d && cp .github/maven-central-mirror.gradle ~/.gradle/init.d/
       - name: Choose an iPhone simulator
         run: |
           runtime="$(xcrun simctl list runtimes available | awk '/^iOS / { version = $2 } END { print version }')"
