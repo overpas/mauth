@@ -22,9 +22,9 @@ object MainFlowPage {
         setContent {
             MainFlowUi(
                 component = component,
-                rememberImagePicker = { {} },
                 rememberPrompt = rememberPrompt,
                 modifier = Modifier.fillMaxSize(),
+                rememberImagePicker = { {} },
             )
         }
     }

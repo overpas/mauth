@@ -29,10 +29,10 @@ import com.arkivanov.decompose.extensions.compose.stack.Children
 internal fun MainFlowUi(
     component: MainFlowComponent,
     rememberPrompt: RememberDeviceAuthPrompt,
+    modifier: Modifier = Modifier,
     rememberImagePicker: @Composable (
         onResult: (PickedImage?) -> Unit,
     ) -> () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     Children(
         stack = component.stack,
