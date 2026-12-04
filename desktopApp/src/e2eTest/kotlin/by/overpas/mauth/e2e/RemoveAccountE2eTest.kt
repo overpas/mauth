@@ -51,6 +51,7 @@ class RemoveAccountE2eTest {
             step("Click Remove from mAuth confirm button") {
                 AccountsPage.clickRemoveConfirmButton()
                 AccountsPage.assertRemoveConfirmButtonDoesNotExist()
+                AccountsPage.assertEmptyStateIsDisplayed()
             }
         }
 }
