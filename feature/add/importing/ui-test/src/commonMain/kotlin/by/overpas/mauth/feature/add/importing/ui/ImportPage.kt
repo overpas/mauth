@@ -11,6 +11,7 @@ import by.overpas.mauth.core.ui.test.textIsNotEmpty
 import by.overpas.mauth.feature.add.importing.ui.camera.ImportCameraAccessUi
 import by.overpas.mauth.feature.add.importing.ui.missing.ImportMissingCodesUi
 import by.overpas.mauth.feature.add.importing.ui.scanner.ImportScannerUi
+import com.atiurin.ultron.core.compose.nodeinteraction.click
 import com.atiurin.ultron.extensions.assertDoesNotExist
 import com.atiurin.ultron.extensions.assertExists
 import com.atiurin.ultron.extensions.assertIsDisplayed
@@ -18,6 +19,7 @@ import com.atiurin.ultron.extensions.assertIsEnabled
 import com.atiurin.ultron.extensions.assertIsNotEnabled
 import com.atiurin.ultron.extensions.assertTextEquals
 import com.atiurin.ultron.extensions.click
+import com.atiurin.ultron.extensions.withAssertion
 import com.atiurin.ultron.extensions.withTimeout
 
 object ImportPage {
@@ -97,8 +99,8 @@ object ImportPage {
         pickCloseButton.click()
     }
 
-    fun clickPickGoogleItem() {
-        pickGoogleItem.click()
+    fun clickPickGoogleItem(assertion: () -> Unit = {}) {
+        pickGoogleItem.withAssertion(block = assertion).click()
     }
 
     fun clickPickScanQrButton() {
@@ -133,8 +135,8 @@ object ImportPage {
         stepsBackButton.click()
     }
 
-    fun clickStepsScanButton() {
-        stepsScanButton.click()
+    fun clickStepsScanButton(assertion: () -> Unit = {}) {
+        stepsScanButton.withAssertion(block = assertion).click()
     }
 
     fun assertScannerIsDisplayed() {
@@ -277,8 +279,8 @@ object ImportPage {
         reviewTickAllButton.click()
     }
 
-    fun clickReviewImportButton() {
-        reviewImportButton.click()
+    fun clickReviewImportButton(assertion: () -> Unit = {}) {
+        reviewImportButton.withAssertion(block = assertion).click()
     }
 
     fun assertCameraRationaleIsDisplayed() {

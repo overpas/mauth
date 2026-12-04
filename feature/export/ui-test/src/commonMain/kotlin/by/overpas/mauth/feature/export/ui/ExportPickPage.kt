@@ -1,11 +1,13 @@
 package by.overpas.mauth.feature.export.ui
 
 import androidx.compose.ui.test.hasTestTag
+import com.atiurin.ultron.core.compose.nodeinteraction.click
 import com.atiurin.ultron.extensions.assertContentDescriptionEquals
 import com.atiurin.ultron.extensions.assertIsDisplayed
 import com.atiurin.ultron.extensions.assertTextContains
 import com.atiurin.ultron.extensions.assertTextEquals
 import com.atiurin.ultron.extensions.click
+import com.atiurin.ultron.extensions.withAssertion
 
 object ExportPickPage {
 
@@ -42,8 +44,8 @@ object ExportPickPage {
         closeButton.click()
     }
 
-    fun clickCodesItem() {
-        codesItem.click()
+    fun clickCodesItem(assertion: () -> Unit = {}) {
+        codesItem.withAssertion(block = assertion).click()
     }
 
     fun assertCodesItemContains(text: String) {

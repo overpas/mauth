@@ -16,13 +16,13 @@ class HotpNextCodeE2eTest {
     fun menuClosesAfterNextCodeIsGenerated(@TempDir appDataDir: Path) =
         runE2eTest(content = { DesktopApp(appDataDir) }) {
             step("Click Add account button") {
-                AccountsPage.clickAddButton()
-                AccountsPage.assertAddMenuManualItemIsDisplayed()
+                AccountsPage.clickAddButton { AccountsPage.assertAddMenuManualItemIsDisplayed() }
             }
 
             step("Click Enter manually") {
-                AccountsPage.clickAddMenuManualItem()
-                AddManualPage.assertAddManualRootContainerIsDisplayed()
+                AccountsPage.clickAddMenuManualItem {
+                    AddManualPage.assertAddManualRootContainerIsDisplayed()
+                }
             }
 
             step("Enter account data") {
@@ -35,8 +35,7 @@ class HotpNextCodeE2eTest {
             }
 
             step("Click Save button") {
-                AddManualPage.clickSave()
-                AccountsPage.assertRootContainerIsDisplayed()
+                AddManualPage.clickSave { AccountsPage.assertRootContainerIsDisplayed() }
                 AccountsPage.assertHotpAccountIsNotEmpty()
             }
 
@@ -46,8 +45,9 @@ class HotpNextCodeE2eTest {
             }
 
             step("Click Next code menu item") {
-                AccountsPage.clickNextCodeMenuItem()
-                AccountsPage.assertNextCodeMenuItemDoesNotExist()
+                AccountsPage.clickNextCodeMenuItem {
+                    AccountsPage.assertNextCodeMenuItemDoesNotExist()
+                }
             }
 
             step("Assert non-empty account is displayed") {

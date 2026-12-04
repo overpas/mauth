@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
+import com.atiurin.ultron.core.config.UltronCommonConfig
 
 @ExperimentalTestApi
 fun runE2eTest(
@@ -12,6 +13,7 @@ fun runE2eTest(
 ) {
     runDesktopComposeUiTest {
         configureInstrumentedTest()
+        UltronCommonConfig.addListener(RepeatedActionAllureListener)
         setContent(content)
         block()
     }

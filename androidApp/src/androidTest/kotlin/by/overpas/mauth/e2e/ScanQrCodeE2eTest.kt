@@ -24,13 +24,11 @@ class ScanQrCodeE2eTest {
     fun accountIsAddedAfterQrCodeIsScanned() =
         runE2eTest<MainActivity> {
             step("Click Add account button") {
-                AccountsPage.clickAddButton()
-                AccountsPage.assertAddMenuScanItemIsDisplayed()
+                AccountsPage.clickAddButton { AccountsPage.assertAddMenuScanItemIsDisplayed() }
             }
 
             step("Click Scan QR code") {
-                AccountsPage.clickAddMenuScanItem()
-                ScanPage.assertRootContainerIsDisplayed()
+                AccountsPage.clickAddMenuScanItem { ScanPage.assertRootContainerIsDisplayed() }
             }
 
             step("Assert scanner closes after QR code is read") {
@@ -48,13 +46,15 @@ class ScanQrCodeE2eTest {
             }
 
             step("Click Remove from mAuth menu item") {
-                AccountsPage.clickRemoveMenuItem()
-                AccountsPage.assertRemoveConfirmButtonIsDisplayed()
+                AccountsPage.clickRemoveMenuItem {
+                    AccountsPage.assertRemoveConfirmButtonIsDisplayed()
+                }
             }
 
             step("Click Remove from mAuth confirm button") {
-                AccountsPage.clickRemoveConfirmButton()
-                AccountsPage.assertRemoveConfirmButtonDoesNotExist()
+                AccountsPage.clickRemoveConfirmButton {
+                    AccountsPage.assertRemoveConfirmButtonDoesNotExist()
+                }
             }
         }
 
@@ -62,13 +62,13 @@ class ScanQrCodeE2eTest {
     fun alreadyAddedNoticeIsDisplayedWhenAddedAccountIsScanned() =
         runE2eTest<MainActivity> {
             step("Click Add account button") {
-                AccountsPage.clickAddButton()
-                AccountsPage.assertAddMenuManualItemIsDisplayed()
+                AccountsPage.clickAddButton { AccountsPage.assertAddMenuManualItemIsDisplayed() }
             }
 
             step("Click Enter manually") {
-                AccountsPage.clickAddMenuManualItem()
-                AddManualPage.assertAddManualRootContainerIsDisplayed()
+                AccountsPage.clickAddMenuManualItem {
+                    AddManualPage.assertAddManualRootContainerIsDisplayed()
+                }
             }
 
             step("Enter account data") {
@@ -79,24 +79,20 @@ class ScanQrCodeE2eTest {
             }
 
             step("Click Save button") {
-                AddManualPage.clickSave()
-                AccountsPage.assertRootContainerIsDisplayed()
+                AddManualPage.clickSave { AccountsPage.assertRootContainerIsDisplayed() }
                 AccountsPage.assertFirstAccountIsNotEmpty()
             }
 
             step("Click Add account button again") {
-                AccountsPage.clickAddButton()
-                AccountsPage.assertAddMenuScanItemIsDisplayed()
+                AccountsPage.clickAddButton { AccountsPage.assertAddMenuScanItemIsDisplayed() }
             }
 
             step("Click Scan QR code") {
-                AccountsPage.clickAddMenuScanItem()
-                ScanPage.assertNoticeIsNotEmpty()
+                AccountsPage.clickAddMenuScanItem { ScanPage.assertNoticeIsNotEmpty() }
             }
 
             step("Click close button") {
-                ScanPage.clickCloseButton()
-                AccountsPage.assertRootContainerIsDisplayed()
+                ScanPage.clickCloseButton { AccountsPage.assertRootContainerIsDisplayed() }
             }
 
             step("Search the added account") {
@@ -110,13 +106,15 @@ class ScanQrCodeE2eTest {
             }
 
             step("Click Remove from mAuth menu item") {
-                AccountsPage.clickRemoveMenuItem()
-                AccountsPage.assertRemoveConfirmButtonIsDisplayed()
+                AccountsPage.clickRemoveMenuItem {
+                    AccountsPage.assertRemoveConfirmButtonIsDisplayed()
+                }
             }
 
             step("Click Remove from mAuth confirm button") {
-                AccountsPage.clickRemoveConfirmButton()
-                AccountsPage.assertRemoveConfirmButtonDoesNotExist()
+                AccountsPage.clickRemoveConfirmButton {
+                    AccountsPage.assertRemoveConfirmButtonDoesNotExist()
+                }
             }
         }
 
@@ -124,13 +122,13 @@ class ScanQrCodeE2eTest {
     fun manualScreenOpensFromScannerAfterAlreadyAddedNotice() =
         runE2eTest<MainActivity> {
             step("Click Add account button") {
-                AccountsPage.clickAddButton()
-                AccountsPage.assertAddMenuManualItemIsDisplayed()
+                AccountsPage.clickAddButton { AccountsPage.assertAddMenuManualItemIsDisplayed() }
             }
 
             step("Click Enter manually") {
-                AccountsPage.clickAddMenuManualItem()
-                AddManualPage.assertAddManualRootContainerIsDisplayed()
+                AccountsPage.clickAddMenuManualItem {
+                    AddManualPage.assertAddManualRootContainerIsDisplayed()
+                }
             }
 
             step("Enter account data") {
@@ -141,24 +139,22 @@ class ScanQrCodeE2eTest {
             }
 
             step("Click Save button") {
-                AddManualPage.clickSave()
-                AccountsPage.assertRootContainerIsDisplayed()
+                AddManualPage.clickSave { AccountsPage.assertRootContainerIsDisplayed() }
                 AccountsPage.assertFirstAccountIsNotEmpty()
             }
 
             step("Click Add account button again") {
-                AccountsPage.clickAddButton()
-                AccountsPage.assertAddMenuScanItemIsDisplayed()
+                AccountsPage.clickAddButton { AccountsPage.assertAddMenuScanItemIsDisplayed() }
             }
 
             step("Click Scan QR code") {
-                AccountsPage.clickAddMenuScanItem()
-                ScanPage.assertNoticeIsNotEmpty()
+                AccountsPage.clickAddMenuScanItem { ScanPage.assertNoticeIsNotEmpty() }
             }
 
             step("Click Enter manually") {
-                ScanPage.clickEnterManuallyButton()
-                AddManualPage.assertAddManualRootContainerIsDisplayed()
+                ScanPage.clickEnterManuallyButton {
+                    AddManualPage.assertAddManualRootContainerIsDisplayed()
+                }
             }
 
             step("Press system back") {
@@ -177,13 +173,15 @@ class ScanQrCodeE2eTest {
             }
 
             step("Click Remove from mAuth menu item") {
-                AccountsPage.clickRemoveMenuItem()
-                AccountsPage.assertRemoveConfirmButtonIsDisplayed()
+                AccountsPage.clickRemoveMenuItem {
+                    AccountsPage.assertRemoveConfirmButtonIsDisplayed()
+                }
             }
 
             step("Click Remove from mAuth confirm button") {
-                AccountsPage.clickRemoveConfirmButton()
-                AccountsPage.assertRemoveConfirmButtonDoesNotExist()
+                AccountsPage.clickRemoveConfirmButton {
+                    AccountsPage.assertRemoveConfirmButtonDoesNotExist()
+                }
             }
         }
 }

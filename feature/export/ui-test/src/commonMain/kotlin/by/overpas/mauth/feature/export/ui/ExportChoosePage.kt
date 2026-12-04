@@ -3,6 +3,7 @@ package by.overpas.mauth.feature.export.ui
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import com.atiurin.ultron.core.compose.nodeinteraction.click
 import com.atiurin.ultron.extensions.assertContentDescriptionEquals
 import com.atiurin.ultron.extensions.assertDoesNotExist
 import com.atiurin.ultron.extensions.assertExists
@@ -12,6 +13,7 @@ import com.atiurin.ultron.extensions.assertIsNotEnabled
 import com.atiurin.ultron.extensions.assertTextContains
 import com.atiurin.ultron.extensions.assertTextEquals
 import com.atiurin.ultron.extensions.click
+import com.atiurin.ultron.extensions.withAssertion
 
 object ExportChoosePage {
 
@@ -107,8 +109,8 @@ object ExportChoosePage {
         showButton.assertIsNotEnabled()
     }
 
-    fun clickShowButton() {
-        showButton.click()
+    fun clickShowButton(assertion: () -> Unit = {}) {
+        showButton.withAssertion(block = assertion).click()
     }
 
     fun assertHintEquals(text: String) {

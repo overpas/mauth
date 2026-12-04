@@ -16,13 +16,13 @@ class AddAccountE2eTest {
     fun accountCodeIsDisplayedAfterAccountIsAddedManually(@TempDir appDataDir: Path) =
         runE2eTest(content = { DesktopApp(appDataDir) }) {
             step("Click Add account button") {
-                AccountsPage.clickAddButton()
-                AccountsPage.assertAddMenuManualItemIsDisplayed()
+                AccountsPage.clickAddButton { AccountsPage.assertAddMenuManualItemIsDisplayed() }
             }
 
             step("Click Enter manually") {
-                AccountsPage.clickAddMenuManualItem()
-                AddManualPage.assertAddManualRootContainerIsDisplayed()
+                AccountsPage.clickAddMenuManualItem {
+                    AddManualPage.assertAddManualRootContainerIsDisplayed()
+                }
             }
 
             step("Enter account data") {
@@ -33,8 +33,7 @@ class AddAccountE2eTest {
             }
 
             step("Click Save button") {
-                AddManualPage.clickSave()
-                AccountsPage.assertRootContainerIsDisplayed()
+                AddManualPage.clickSave { AccountsPage.assertRootContainerIsDisplayed() }
             }
 
             step("Assert non-empty account is displayed") {
@@ -46,13 +45,13 @@ class AddAccountE2eTest {
     fun accountIsSavedAfterSecretErrorIsFixed(@TempDir appDataDir: Path) =
         runE2eTest(content = { DesktopApp(appDataDir) }) {
             step("Click Add account button") {
-                AccountsPage.clickAddButton()
-                AccountsPage.assertAddMenuManualItemIsDisplayed()
+                AccountsPage.clickAddButton { AccountsPage.assertAddMenuManualItemIsDisplayed() }
             }
 
             step("Click Enter manually") {
-                AccountsPage.clickAddMenuManualItem()
-                AddManualPage.assertAddManualRootContainerIsDisplayed()
+                AccountsPage.clickAddMenuManualItem {
+                    AddManualPage.assertAddManualRootContainerIsDisplayed()
+                }
             }
 
             step("Enter name and issuer") {
@@ -74,8 +73,7 @@ class AddAccountE2eTest {
             }
 
             step("Click Save button") {
-                AddManualPage.clickSave()
-                AccountsPage.assertRootContainerIsDisplayed()
+                AddManualPage.clickSave { AccountsPage.assertRootContainerIsDisplayed() }
             }
 
             step("Assert non-empty account is displayed") {

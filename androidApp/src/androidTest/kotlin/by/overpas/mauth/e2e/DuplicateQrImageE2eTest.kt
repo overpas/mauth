@@ -23,25 +23,25 @@ class DuplicateQrImageE2eTest {
     fun duplicateSheetShowsForKnownAccount() =
         runE2eTest<MainActivity> {
             step("Click Add account button") {
-                AccountsPage.clickAddButton()
-                AccountsPage.assertAddMenuImageItemIsDisplayed()
+                AccountsPage.clickAddButton { AccountsPage.assertAddMenuImageItemIsDisplayed() }
             }
 
             step("Click Choose QR image and pick the image") {
-                AccountsPage.clickAddMenuImageItem()
-                AccountsPage.assertAddMenuImageItemDoesNotExist()
+                AccountsPage.clickAddMenuImageItem {
+                    AccountsPage.assertAddMenuImageItemDoesNotExist()
+                }
                 PhotoPicker.pickNewestImage()
                 AccountsPage.assertFirstAccountIsNotEmpty()
             }
 
             step("Click Add account button again") {
-                AccountsPage.clickAddButton()
-                AccountsPage.assertAddMenuImageItemIsDisplayed()
+                AccountsPage.clickAddButton { AccountsPage.assertAddMenuImageItemIsDisplayed() }
             }
 
             step("Click Choose QR image and pick the same image again") {
-                AccountsPage.clickAddMenuImageItem()
-                AccountsPage.assertAddMenuImageItemDoesNotExist()
+                AccountsPage.clickAddMenuImageItem {
+                    AccountsPage.assertAddMenuImageItemDoesNotExist()
+                }
                 PhotoPicker.pickNewestImage()
                 AccountsPage.assertImageProblemTitleIsNotEmpty()
             }

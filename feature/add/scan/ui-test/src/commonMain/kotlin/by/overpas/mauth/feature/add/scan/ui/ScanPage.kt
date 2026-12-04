@@ -8,6 +8,7 @@ import androidx.compose.ui.test.hasTestTag
 import by.overpas.mauth.core.ui.test.CAMERA_READ_TIMEOUT_MILLIS
 import by.overpas.mauth.core.ui.test.textIsNotEmpty
 import by.overpas.mauth.feature.add.scan.ScanComponent
+import com.atiurin.ultron.core.compose.nodeinteraction.click
 import com.atiurin.ultron.extensions.assertDoesNotExist
 import com.atiurin.ultron.extensions.assertExists
 import com.atiurin.ultron.extensions.assertIsDisplayed
@@ -15,6 +16,7 @@ import com.atiurin.ultron.extensions.assertIsNotSelected
 import com.atiurin.ultron.extensions.assertIsSelected
 import com.atiurin.ultron.extensions.assertTextEquals
 import com.atiurin.ultron.extensions.click
+import com.atiurin.ultron.extensions.withAssertion
 import com.atiurin.ultron.extensions.withTimeout
 
 object ScanPage {
@@ -58,8 +60,8 @@ object ScanPage {
         hint.assertTextEquals(text)
     }
 
-    fun clickCloseButton() {
-        closeButton.click()
+    fun clickCloseButton(assertion: () -> Unit = {}) {
+        closeButton.withAssertion(block = assertion).click()
     }
 
     fun assertCloseButtonIsDisplayed() {
@@ -94,8 +96,8 @@ object ScanPage {
         notice.assertTextEquals(text)
     }
 
-    fun clickEnterManuallyButton() {
-        enterManuallyButton.click()
+    fun clickEnterManuallyButton(assertion: () -> Unit = {}) {
+        enterManuallyButton.withAssertion(block = assertion).click()
     }
 
     fun assertEnterManuallyButtonIsDisplayed() {

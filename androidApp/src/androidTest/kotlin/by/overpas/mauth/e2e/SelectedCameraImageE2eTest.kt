@@ -27,13 +27,11 @@ class SelectedCameraImageE2eTest {
     fun accountIsAddedAfterSelectedQrCodeIsScanned() =
         runE2eTest<MainActivity> {
             step("Click Add account button") {
-                AccountsPage.clickAddButton()
-                AccountsPage.assertAddMenuScanItemIsDisplayed()
+                AccountsPage.clickAddButton { AccountsPage.assertAddMenuScanItemIsDisplayed() }
             }
 
             step("Click Scan QR code") {
-                AccountsPage.clickAddMenuScanItem()
-                ScanPage.assertRootContainerIsDisplayed()
+                AccountsPage.clickAddMenuScanItem { ScanPage.assertRootContainerIsDisplayed() }
             }
 
             step("Assert scanner closes after QR code is read") {
@@ -51,13 +49,15 @@ class SelectedCameraImageE2eTest {
             }
 
             step("Click Remove from mAuth menu item") {
-                AccountsPage.clickRemoveMenuItem()
-                AccountsPage.assertRemoveConfirmButtonIsDisplayed()
+                AccountsPage.clickRemoveMenuItem {
+                    AccountsPage.assertRemoveConfirmButtonIsDisplayed()
+                }
             }
 
             step("Click Remove from mAuth confirm button") {
-                AccountsPage.clickRemoveConfirmButton()
-                AccountsPage.assertRemoveConfirmButtonDoesNotExist()
+                AccountsPage.clickRemoveConfirmButton {
+                    AccountsPage.assertRemoveConfirmButtonDoesNotExist()
+                }
             }
         }
 }

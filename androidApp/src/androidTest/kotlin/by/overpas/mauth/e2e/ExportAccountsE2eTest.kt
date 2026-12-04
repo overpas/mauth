@@ -19,13 +19,13 @@ class ExportAccountsE2eTest {
     fun transferCodeShowsAfterWarning() =
         runE2eTest<MainActivity> {
             step("Click Add account button") {
-                AccountsPage.clickAddButton()
-                AccountsPage.assertAddMenuManualItemIsDisplayed()
+                AccountsPage.clickAddButton { AccountsPage.assertAddMenuManualItemIsDisplayed() }
             }
 
             step("Click Enter manually") {
-                AccountsPage.clickAddMenuManualItem()
-                AddManualPage.assertAddManualRootContainerIsDisplayed()
+                AccountsPage.clickAddMenuManualItem {
+                    AddManualPage.assertAddManualRootContainerIsDisplayed()
+                }
             }
 
             step("Enter account data") {
@@ -36,34 +36,28 @@ class ExportAccountsE2eTest {
             }
 
             step("Click Save button") {
-                AddManualPage.clickSave()
-                AccountsPage.assertRootContainerIsDisplayed()
+                AddManualPage.clickSave { AccountsPage.assertRootContainerIsDisplayed() }
                 AccountsPage.assertFirstAccountIsNotEmpty()
             }
 
             step("Click More button") {
-                AccountsPage.clickMoreButton()
-                AccountsPage.assertMoreMenuExportItemIsDisplayed()
+                AccountsPage.clickMoreButton { AccountsPage.assertMoreMenuExportItemIsDisplayed() }
             }
 
             step("Click Export accounts") {
-                AccountsPage.clickMoreMenuExportItem()
-                ExportPickPage.assertIsDisplayed()
+                AccountsPage.clickMoreMenuExportItem { ExportPickPage.assertIsDisplayed() }
             }
 
             step("Click Transfer codes") {
-                ExportPickPage.clickCodesItem()
-                ExportChoosePage.assertIsDisplayed()
+                ExportPickPage.clickCodesItem { ExportChoosePage.assertIsDisplayed() }
             }
 
             step("Click the show codes button") {
-                ExportChoosePage.clickShowButton()
-                ExportWarningPage.assertIsDisplayed()
+                ExportChoosePage.clickShowButton { ExportWarningPage.assertIsDisplayed() }
             }
 
             step("Click Show codes") {
-                ExportWarningPage.clickConfirmButton()
-                ExportCodesPage.assertQrIsDisplayed()
+                ExportWarningPage.clickConfirmButton { ExportCodesPage.assertQrIsDisplayed() }
             }
         }
 }

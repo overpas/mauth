@@ -16,6 +16,7 @@ import by.overpas.mauth.core.otp.HashingAlgorithm
 import by.overpas.mauth.core.otp.OtpType
 import by.overpas.mauth.feature.add.manual.AddManualComponent
 import com.atiurin.ultron.core.common.options.TextContainsOption
+import com.atiurin.ultron.core.compose.nodeinteraction.click
 import com.atiurin.ultron.extensions.assertDoesNotExist
 import com.atiurin.ultron.extensions.assertIsDisplayed
 import com.atiurin.ultron.extensions.assertIsEnabled
@@ -31,6 +32,7 @@ import com.atiurin.ultron.extensions.replaceText
 import com.atiurin.ultron.extensions.scrollTo
 import com.atiurin.ultron.extensions.setSelection
 import com.atiurin.ultron.extensions.typeText
+import com.atiurin.ultron.extensions.withAssertion
 import kotlin.time.Duration.Companion.seconds
 
 object AddManualPage {
@@ -159,8 +161,8 @@ object AddManualPage {
         secretField.perform { node -> node.performKeyInput { pressKey(Key.Backspace) } }
     }
 
-    fun clickSave() {
-        saveButton.click()
+    fun clickSave(assertion: () -> Unit = {}) {
+        saveButton.withAssertion(block = assertion).click()
     }
 
     fun assertSaveButtonIsDisplayed() {
@@ -299,8 +301,8 @@ object AddManualPage {
         sha256HashingAlgorithmOption.click()
     }
 
-    fun clickBack() {
-        backButton.click()
+    fun clickBack(assertion: () -> Unit = {}) {
+        backButton.withAssertion(block = assertion).click()
     }
 
     fun pressEscape() {

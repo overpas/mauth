@@ -4,6 +4,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.AndroidComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runAndroidComposeUiTest
+import com.atiurin.ultron.core.config.UltronCommonConfig
 import kotlin.time.Duration.Companion.milliseconds
 
 @ExperimentalTestApi
@@ -13,6 +14,7 @@ inline fun <reified A : ComponentActivity> runE2eTest(
     runAndroidComposeUiTest<A>(testTimeout = E2E_TEST_RUN_TIMEOUT_MILLIS.milliseconds) {
         configureInstrumentedTest()
         configureAllure()
+        UltronCommonConfig.addListener(RepeatedActionAllureListener)
         block()
     }
 }

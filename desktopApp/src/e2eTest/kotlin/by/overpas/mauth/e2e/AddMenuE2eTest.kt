@@ -16,8 +16,7 @@ class AddMenuE2eTest {
     fun addMenuClosesOnEscape(@TempDir appDataDir: Path) =
         runE2eTest(content = { DesktopApp(appDataDir) }) {
             step("Click Add account button") {
-                AccountsPage.clickAddButton()
-                AccountsPage.assertAddMenuImageItemIsDisplayed()
+                AccountsPage.clickAddButton { AccountsPage.assertAddMenuImageItemIsDisplayed() }
             }
 
             step("Press Escape") {
@@ -30,13 +29,13 @@ class AddMenuE2eTest {
     fun addMenuClosesOnEscapeAfterAFocusedFieldIsLeft(@TempDir appDataDir: Path) =
         runE2eTest(content = { DesktopApp(appDataDir) }) {
             step("Click Add account button") {
-                AccountsPage.clickAddButton()
-                AccountsPage.assertAddMenuManualItemIsDisplayed()
+                AccountsPage.clickAddButton { AccountsPage.assertAddMenuManualItemIsDisplayed() }
             }
 
             step("Click Enter manually") {
-                AccountsPage.clickAddMenuManualItem()
-                AddManualPage.assertAddManualRootContainerIsDisplayed()
+                AccountsPage.clickAddMenuManualItem {
+                    AddManualPage.assertAddManualRootContainerIsDisplayed()
+                }
             }
 
             step("Focus the name field") {
@@ -45,8 +44,7 @@ class AddMenuE2eTest {
             }
 
             step("Click back") {
-                AddManualPage.clickBack()
-                AccountsPage.assertRootContainerIsDisplayed()
+                AddManualPage.clickBack { AccountsPage.assertRootContainerIsDisplayed() }
             }
 
             step("Assert Escape handler has focus") {
@@ -54,8 +52,7 @@ class AddMenuE2eTest {
             }
 
             step("Click Add account button again") {
-                AccountsPage.clickAddButton()
-                AccountsPage.assertAddMenuImageItemIsDisplayed()
+                AccountsPage.clickAddButton { AccountsPage.assertAddMenuImageItemIsDisplayed() }
             }
 
             step("Press Escape") {
@@ -68,13 +65,13 @@ class AddMenuE2eTest {
     fun manualScreenClosesOnEscape(@TempDir appDataDir: Path) =
         runE2eTest(content = { DesktopApp(appDataDir) }) {
             step("Click Add account button") {
-                AccountsPage.clickAddButton()
-                AccountsPage.assertAddMenuManualItemIsDisplayed()
+                AccountsPage.clickAddButton { AccountsPage.assertAddMenuManualItemIsDisplayed() }
             }
 
             step("Click Enter manually") {
-                AccountsPage.clickAddMenuManualItem()
-                AddManualPage.assertAddManualRootContainerIsDisplayed()
+                AccountsPage.clickAddMenuManualItem {
+                    AddManualPage.assertAddManualRootContainerIsDisplayed()
+                }
             }
 
             step("Press Escape") {

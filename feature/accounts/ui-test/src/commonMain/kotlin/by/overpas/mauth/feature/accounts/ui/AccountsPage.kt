@@ -20,6 +20,7 @@ import by.overpas.mauth.feature.accounts.ui.add.AccountsEmptyUi
 import by.overpas.mauth.feature.accounts.ui.camera.AccountsCameraAccessUi
 import by.overpas.mauth.feature.accounts.ui.image.AccountsImageStatusUi
 import by.overpas.mauth.feature.accounts.ui.image.AccountsImageUi
+import com.atiurin.ultron.core.compose.nodeinteraction.click
 import com.atiurin.ultron.extensions.assertContentDescriptionEquals
 import com.atiurin.ultron.extensions.assertDoesNotExist
 import com.atiurin.ultron.extensions.assertExists
@@ -35,6 +36,7 @@ import com.atiurin.ultron.extensions.longClick
 import com.atiurin.ultron.extensions.perform
 import com.atiurin.ultron.extensions.swipeUp
 import com.atiurin.ultron.extensions.typeText
+import com.atiurin.ultron.extensions.withAssertion
 import com.atiurin.ultron.extensions.withTimeout
 
 object AccountsPage {
@@ -132,12 +134,12 @@ object AccountsPage {
         rootContainer.assertIsDisplayed()
     }
 
-    fun clickAddButton() {
-        addButton.click()
+    fun clickAddButton(assertion: () -> Unit = {}) {
+        addButton.withAssertion(block = assertion).click()
     }
 
-    fun clickMoreButton() {
-        moreButton.click()
+    fun clickMoreButton(assertion: () -> Unit = {}) {
+        moreButton.withAssertion(block = assertion).click()
     }
 
     fun clickBarMoreButton() {
@@ -172,8 +174,8 @@ object AccountsPage {
         moreMenuExportItem.assertDoesNotExist()
     }
 
-    fun clickMoreMenuExportItem() {
-        moreMenuExportItem.click()
+    fun clickMoreMenuExportItem(assertion: () -> Unit = {}) {
+        moreMenuExportItem.withAssertion(block = assertion).click()
     }
 
     fun assertMoreMenuSyncItemIsDisplayed() {
@@ -188,8 +190,8 @@ object AccountsPage {
         moreMenuSyncItem.assertDoesNotExist()
     }
 
-    fun clickMoreMenuSyncItem() {
-        moreMenuSyncItem.click()
+    fun clickMoreMenuSyncItem(assertion: () -> Unit = {}) {
+        moreMenuSyncItem.withAssertion(block = assertion).click()
     }
 
     fun assertMoreMenuAppLockItemIsDisplayed() {
@@ -204,8 +206,8 @@ object AccountsPage {
         moreMenuAppLockItem.assertDoesNotExist()
     }
 
-    fun clickMoreMenuAppLockItem() {
-        moreMenuAppLockItem.click()
+    fun clickMoreMenuAppLockItem(assertion: () -> Unit = {}) {
+        moreMenuAppLockItem.withAssertion(block = assertion).click()
     }
 
     fun assertAddButtonIsDisplayed() {
@@ -258,8 +260,8 @@ object AccountsPage {
         searchField.assertDoesNotExist()
     }
 
-    fun clickSearchClearButton() {
-        searchClearButton.click()
+    fun clickSearchClearButton(assertion: () -> Unit = {}) {
+        searchClearButton.withAssertion(block = assertion).click()
     }
 
     fun assertSearchClearButtonIsDisplayed() {
@@ -322,24 +324,24 @@ object AccountsPage {
         nextCodeMenuItem.assertDoesNotExist()
     }
 
-    fun clickNextCodeMenuItem() {
-        nextCodeMenuItem.click()
+    fun clickNextCodeMenuItem(assertion: () -> Unit = {}) {
+        nextCodeMenuItem.withAssertion(block = assertion).click()
     }
 
     fun assertEditMenuItemIsDisplayed() {
         editMenuItem.assertIsDisplayed()
     }
 
-    fun clickEditMenuItem() {
-        editMenuItem.click()
+    fun clickEditMenuItem(assertion: () -> Unit = {}) {
+        editMenuItem.withAssertion(block = assertion).click()
     }
 
     fun assertRemoveMenuItemIsDisplayed() {
         removeMenuItem.assertIsDisplayed()
     }
 
-    fun clickRemoveMenuItem() {
-        removeMenuItem.click()
+    fun clickRemoveMenuItem(assertion: () -> Unit = {}) {
+        removeMenuItem.withAssertion(block = assertion).click()
     }
 
     fun assertRemoveSheetTitleIsDisplayed(title: String) {
@@ -350,8 +352,8 @@ object AccountsPage {
         removeConfirmButton.assertIsDisplayed()
     }
 
-    fun clickRemoveConfirmButton() {
-        removeConfirmButton.click()
+    fun clickRemoveConfirmButton(assertion: () -> Unit = {}) {
+        removeConfirmButton.withAssertion(block = assertion).click()
     }
 
     fun assertRemoveConfirmButtonDoesNotExist() {
@@ -382,12 +384,12 @@ object AccountsPage {
         addMenuScanItem.assertDoesNotExist()
     }
 
-    fun clickAddMenuScanItem() {
-        addMenuScanItem.click()
+    fun clickAddMenuScanItem(assertion: () -> Unit = {}) {
+        addMenuScanItem.withAssertion(block = assertion).click()
     }
 
-    fun clickAddMenuManualItem() {
-        addMenuManualItem.click()
+    fun clickAddMenuManualItem(assertion: () -> Unit = {}) {
+        addMenuManualItem.withAssertion(block = assertion).click()
     }
 
     fun assertAddMenuImportItemIsDisplayed() {
@@ -398,8 +400,8 @@ object AccountsPage {
         addMenuImportItem.assertTextEquals(text)
     }
 
-    fun clickAddMenuImportItem() {
-        addMenuImportItem.click()
+    fun clickAddMenuImportItem(assertion: () -> Unit = {}) {
+        addMenuImportItem.withAssertion(block = assertion).click()
     }
 
     fun assertAddMenuImportItemDoesNotExist() {
@@ -427,8 +429,8 @@ object AccountsPage {
         addMenuImageItem.assertTextEquals(text)
     }
 
-    fun clickAddMenuImageItem() {
-        addMenuImageItem.click()
+    fun clickAddMenuImageItem(assertion: () -> Unit = {}) {
+        addMenuImageItem.withAssertion(block = assertion).click()
     }
 
     fun assertAddMenuItemsAreInOrder() {
