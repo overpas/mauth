@@ -16,13 +16,13 @@ class EditAccountStubE2eTest {
     fun comingSoonMessageIsDisplayedAfterEditIsPicked(@TempDir appDataDir: Path) =
         runE2eTest(content = { DesktopApp(appDataDir) }) {
             step("Click Add account button") {
-                AccountsPage.clickAddButton()
-                AccountsPage.assertAddMenuManualItemIsDisplayed()
+                AccountsPage.clickAddButton { AccountsPage.assertAddMenuManualItemIsDisplayed() }
             }
 
             step("Click Enter manually") {
-                AccountsPage.clickAddMenuManualItem()
-                AddManualPage.assertAddManualRootContainerIsDisplayed()
+                AccountsPage.clickAddMenuManualItem {
+                    AddManualPage.assertAddManualRootContainerIsDisplayed()
+                }
             }
 
             step("Enter account data") {
@@ -33,8 +33,7 @@ class EditAccountStubE2eTest {
             }
 
             step("Click Save button") {
-                AddManualPage.clickSave()
-                AccountsPage.assertRootContainerIsDisplayed()
+                AddManualPage.clickSave { AccountsPage.assertRootContainerIsDisplayed() }
                 AccountsPage.assertFirstAccountIsNotEmpty()
             }
 
@@ -44,8 +43,7 @@ class EditAccountStubE2eTest {
             }
 
             step("Click Edit account menu item") {
-                AccountsPage.clickEditMenuItem()
-                AccountsPage.assertToastIsNotEmpty()
+                AccountsPage.clickEditMenuItem { AccountsPage.assertToastIsNotEmpty() }
             }
         }
 }

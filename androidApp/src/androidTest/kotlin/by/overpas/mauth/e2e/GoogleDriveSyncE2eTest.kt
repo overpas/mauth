@@ -15,19 +15,18 @@ class GoogleDriveSyncE2eTest {
     fun syncScreenOpensFromMoreMenu() =
         runE2eTest<MainActivity> {
             step("Click More button") {
-                AccountsPage.clickMoreButton()
-                AccountsPage.assertMoreMenuSyncItemIsDisplayed()
+                AccountsPage.clickMoreButton { AccountsPage.assertMoreMenuSyncItemIsDisplayed() }
             }
 
             step("Click Google Drive sync") {
-                AccountsPage.clickMoreMenuSyncItem()
-                GoogleDriveSyncPage.assertIsDisplayed()
+                AccountsPage.clickMoreMenuSyncItem { GoogleDriveSyncPage.assertIsDisplayed() }
                 GoogleDriveSyncPage.assertSwitchIsOff()
             }
 
             step("Click Back button") {
-                GoogleDriveSyncPage.clickBackButton()
-                AccountsPage.assertRootContainerIsDisplayed()
+                GoogleDriveSyncPage.clickBackButton {
+                    AccountsPage.assertRootContainerIsDisplayed()
+                }
             }
         }
 }

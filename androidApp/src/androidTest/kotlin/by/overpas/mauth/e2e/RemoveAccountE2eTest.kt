@@ -15,13 +15,13 @@ class RemoveAccountE2eTest {
     fun removeConfirmationClosesAfterAccountIsRemoved() =
         runE2eTest<MainActivity> {
             step("Click Add account button") {
-                AccountsPage.clickAddButton()
-                AccountsPage.assertAddMenuManualItemIsDisplayed()
+                AccountsPage.clickAddButton { AccountsPage.assertAddMenuManualItemIsDisplayed() }
             }
 
             step("Click Enter manually") {
-                AccountsPage.clickAddMenuManualItem()
-                AddManualPage.assertAddManualRootContainerIsDisplayed()
+                AccountsPage.clickAddMenuManualItem {
+                    AddManualPage.assertAddManualRootContainerIsDisplayed()
+                }
             }
 
             step("Enter account data") {
@@ -32,8 +32,7 @@ class RemoveAccountE2eTest {
             }
 
             step("Click Save button") {
-                AddManualPage.clickSave()
-                AccountsPage.assertRootContainerIsDisplayed()
+                AddManualPage.clickSave { AccountsPage.assertRootContainerIsDisplayed() }
                 AccountsPage.assertFirstAccountIsNotEmpty()
             }
 
@@ -43,13 +42,15 @@ class RemoveAccountE2eTest {
             }
 
             step("Click Remove from mAuth menu item") {
-                AccountsPage.clickRemoveMenuItem()
-                AccountsPage.assertRemoveConfirmButtonIsDisplayed()
+                AccountsPage.clickRemoveMenuItem {
+                    AccountsPage.assertRemoveConfirmButtonIsDisplayed()
+                }
             }
 
             step("Click Remove from mAuth confirm button") {
-                AccountsPage.clickRemoveConfirmButton()
-                AccountsPage.assertRemoveConfirmButtonDoesNotExist()
+                AccountsPage.clickRemoveConfirmButton {
+                    AccountsPage.assertRemoveConfirmButtonDoesNotExist()
+                }
             }
         }
 }

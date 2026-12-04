@@ -21,13 +21,11 @@ class AppLockScreenOpensE2eTest {
     fun appLockScreenOpens() =
         runE2eTest<MainActivity> {
             step("Click More button") {
-                AccountsPage.clickMoreButton()
-                AccountsPage.assertMoreMenuAppLockItemIsDisplayed()
+                AccountsPage.clickMoreButton { AccountsPage.assertMoreMenuAppLockItemIsDisplayed() }
             }
 
             step("Click App lock") {
-                AccountsPage.clickMoreMenuAppLockItem()
-                AppLockSettingsPage.assertIsDisplayed()
+                AccountsPage.clickMoreMenuAppLockItem { AppLockSettingsPage.assertIsDisplayed() }
                 AppLockSettingsPage.assertSwitchIsOff()
             }
 

@@ -2,7 +2,7 @@ package by.overpas.mauth.core.ui.test
 
 import com.atiurin.ultron.core.compose.config.UltronComposeConfig
 
-fun configureCompose() {
+fun configureCompose(operationTimeoutMillis: Long = UI_TEST_TIMEOUT_MILLIS) {
     UltronComposeConfig.applyRecommended()
-    UltronComposeConfig.params.operationTimeoutMs = UI_TEST_TIMEOUT_MILLIS
+    UltronComposeConfig.params.operationTimeoutMs = operationTimeoutMillis
 }

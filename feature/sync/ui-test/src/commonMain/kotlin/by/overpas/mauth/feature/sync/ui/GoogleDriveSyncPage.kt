@@ -6,12 +6,14 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isOff
 import androidx.compose.ui.test.isOn
+import com.atiurin.ultron.core.compose.nodeinteraction.click
 import com.atiurin.ultron.extensions.assertContentDescriptionEquals
 import com.atiurin.ultron.extensions.assertDoesNotExist
 import com.atiurin.ultron.extensions.assertIsDisplayed
 import com.atiurin.ultron.extensions.assertMatches
 import com.atiurin.ultron.extensions.assertTextEquals
 import com.atiurin.ultron.extensions.click
+import com.atiurin.ultron.extensions.withAssertion
 
 object GoogleDriveSyncPage {
 
@@ -37,8 +39,8 @@ object GoogleDriveSyncPage {
         title.assertIsDisplayed()
     }
 
-    fun clickBackButton() {
-        backButton.click()
+    fun clickBackButton(assertion: () -> Unit = {}) {
+        backButton.withAssertion(block = assertion).click()
     }
 
     fun assertBackButtonDescriptionEquals(text: String) {

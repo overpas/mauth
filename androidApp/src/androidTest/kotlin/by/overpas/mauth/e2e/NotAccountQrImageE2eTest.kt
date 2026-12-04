@@ -23,13 +23,13 @@ class NotAccountQrImageE2eTest {
     fun notAnAccountSheetShowsForOtherQrCode() =
         runE2eTest<MainActivity> {
             step("Click Add account button") {
-                AccountsPage.clickAddButton()
-                AccountsPage.assertAddMenuImageItemIsDisplayed()
+                AccountsPage.clickAddButton { AccountsPage.assertAddMenuImageItemIsDisplayed() }
             }
 
             step("Click Choose QR image and pick a QR code that is not for an account") {
-                AccountsPage.clickAddMenuImageItem()
-                AccountsPage.assertAddMenuImageItemDoesNotExist()
+                AccountsPage.clickAddMenuImageItem {
+                    AccountsPage.assertAddMenuImageItemDoesNotExist()
+                }
                 PhotoPicker.pickNewestImage()
                 AccountsPage.assertImageProblemTitleIsNotEmpty()
             }

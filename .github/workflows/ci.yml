@@ -1,0 +1,154 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  detekt:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup-gradle
+      - run: ./gradlew detekt
+      - run: git diff --exit-code
+
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup-gradle
+      - run: ./gradlew lint
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lint-reports
+          path: '**/build/reports/lint-results-*.html'
+
+  unit-tests-and-coverage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup-gradle
+      - id: robolectric
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric/android-all-instrumented
+          key: robolectric-android-all-instrumented-14-robolectric-10818077-i7
+      - name: Download the Robolectric SDK 34 jar once
+        if: steps.robolectric.outputs.cache-hit != 'true'
+        run: |
+          path=org/robolectric/android-all-instrumented/14-robolectric-10818077-i7
+          mkdir -p "$HOME/.m2/repository/$path"
+          for file in jar jar.sha512 pom pom.sha512; do
+            curl -fsSL --retry 5 --retry-all-errors --max-time 300 -o "$HOME/.m2/repository/$path/android-all-instrumented-14-robolectric-10818077-i7.$file" \
+              "https://maven-central.storage-download.googleapis.com/maven2/$path/android-all-instrumented-14-robolectric-10818077-i7.$file"
+          done
+      - run: ./gradlew allTests koverVerify -x iosSimulatorArm64Test
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-reports
+          path: '**/build/reports/tests/'
+
+  ios-unit-tests:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup-gradle
+      - run: ./gradlew iosSimulatorArm64Test
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-unit-test-reports
+          path: '**/build/reports/tests/'
+
+  scripts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install gitleaks
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.28.0/gitleaks_8.28.0_linux_x64.tar.gz | sudo tar -xz -C /usr/local/bin gitleaks
+      - run: python3 -m unittest discover -s scripts/tests
+
+  desktop-e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup-gradle
+      - run: xvfb-run -a ./scripts/desktop-e2e.sh
+      - run: xvfb-run -a ./scripts/run-configs-smoke.sh -k desktop -k every
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktop-e2e-reports
+          include-hidden-files: true
+          path: |
+            .allure/
+            desktopApp/build/reports/
+
+  android-e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup-gradle
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install the emulator and the system image
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install emulator platform-tools "system-images;android-36.1;google_apis_playstore;x86_64" > /dev/null
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+      - run: ./scripts/android-e2e-test.sh
+      - run: ./scripts/run-configs-smoke.sh -k android
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-e2e-reports
+          include-hidden-files: true
+          path: |
+            .allure/
+            **/build/reports/androidTests/
+            **/build/outputs/androidTest-results/
+
+  ios-e2e:
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup-gradle
+      - name: Choose the newest iPhone simulator
+        run: |
+          xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          runtimes = [key for key, phones in devices.items() if ".iOS-" in key and any(d["name"].startswith("iPhone") for d in phones)]
+          runtime = max(runtimes, key=lambda key: tuple(int(part) for part in key.rsplit("iOS-", 1)[1].split("-")))
+          phones = [d["name"] for d in devices[runtime] if d["name"].startswith("iPhone")]
+          print("OS_VERSION=" + runtime.rsplit("iOS-", 1)[1].replace("-", "."))
+          print("DEVICE=" + next((name for name in phones if name.endswith(" Pro")), phones[0]))
+          ' | tee -a "$GITHUB_ENV"
+      - run: ./scripts/ios-e2e.sh
+      - run: ./scripts/run-configs-smoke.sh -k iphone
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-e2e-reports
+          include-hidden-files: true
+          path: .allure/

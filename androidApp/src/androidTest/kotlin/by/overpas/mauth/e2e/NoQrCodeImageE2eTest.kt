@@ -23,13 +23,13 @@ class NoQrCodeImageE2eTest {
     fun noCodeSheetShowsForImageWithoutQrCode() =
         runE2eTest<MainActivity> {
             step("Click Add account button") {
-                AccountsPage.clickAddButton()
-                AccountsPage.assertAddMenuImageItemIsDisplayed()
+                AccountsPage.clickAddButton { AccountsPage.assertAddMenuImageItemIsDisplayed() }
             }
 
             step("Click Choose QR image and pick an image with no QR code") {
-                AccountsPage.clickAddMenuImageItem()
-                AccountsPage.assertAddMenuImageItemDoesNotExist()
+                AccountsPage.clickAddMenuImageItem {
+                    AccountsPage.assertAddMenuImageItemDoesNotExist()
+                }
                 PhotoPicker.pickNewestImage()
                 AccountsPage.assertImageProblemTitleIsNotEmpty()
             }

@@ -9,5 +9,8 @@ enum SystemAlert {
         let button = springboard.alerts.firstMatch.buttons[label]
         XCTAssertTrue(button.waitForExistence(timeout: timeoutSeconds), "The system alert has no button \(label)")
         button.tap()
+        if !button.waitForNonExistence(timeout: timeoutSeconds) {
+            button.tap()
+        }
     }
 }

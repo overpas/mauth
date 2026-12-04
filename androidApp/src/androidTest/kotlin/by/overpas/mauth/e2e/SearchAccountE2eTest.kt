@@ -15,13 +15,13 @@ class SearchAccountE2eTest {
     fun foundAccountIsDisplayedAfterSearch() =
         runE2eTest<MainActivity> {
             step("Click Add account button") {
-                AccountsPage.clickAddButton()
-                AccountsPage.assertAddMenuManualItemIsDisplayed()
+                AccountsPage.clickAddButton { AccountsPage.assertAddMenuManualItemIsDisplayed() }
             }
 
             step("Click Enter manually") {
-                AccountsPage.clickAddMenuManualItem()
-                AddManualPage.assertAddManualRootContainerIsDisplayed()
+                AccountsPage.clickAddMenuManualItem {
+                    AddManualPage.assertAddManualRootContainerIsDisplayed()
+                }
             }
 
             step("Enter account data") {
@@ -32,8 +32,7 @@ class SearchAccountE2eTest {
             }
 
             step("Click Save button") {
-                AddManualPage.clickSave()
-                AccountsPage.assertRootContainerIsDisplayed()
+                AddManualPage.clickSave { AccountsPage.assertRootContainerIsDisplayed() }
                 AccountsPage.assertFirstAccountIsNotEmpty()
             }
 
@@ -44,8 +43,9 @@ class SearchAccountE2eTest {
             }
 
             step("Click clear search button") {
-                AccountsPage.clickSearchClearButton()
-                AccountsPage.assertSearchClearButtonDoesNotExist()
+                AccountsPage.clickSearchClearButton {
+                    AccountsPage.assertSearchClearButtonDoesNotExist()
+                }
             }
         }
 }

@@ -2,11 +2,13 @@ package by.overpas.mauth.feature.export.ui
 
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
+import com.atiurin.ultron.core.compose.nodeinteraction.click
 import com.atiurin.ultron.extensions.assertDoesNotExist
 import com.atiurin.ultron.extensions.assertIsDisplayed
 import com.atiurin.ultron.extensions.assertTextEquals
 import com.atiurin.ultron.extensions.click
 import com.atiurin.ultron.extensions.clickTopCenter
+import com.atiurin.ultron.extensions.withAssertion
 
 object ExportWarningPage {
 
@@ -40,8 +42,8 @@ object ExportWarningPage {
         cancelButton.assertTextEquals(text)
     }
 
-    fun clickConfirmButton() {
-        confirmButton.click()
+    fun clickConfirmButton(assertion: () -> Unit = {}) {
+        confirmButton.withAssertion(block = assertion).click()
     }
 
     fun clickCancelButton() {

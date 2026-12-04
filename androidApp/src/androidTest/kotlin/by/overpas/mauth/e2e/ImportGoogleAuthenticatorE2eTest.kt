@@ -36,23 +36,19 @@ class ImportGoogleAuthenticatorE2eTest {
             }
 
             step("Click Add account button") {
-                AccountsPage.clickAddButton()
-                AccountsPage.assertAddMenuImportItemIsDisplayed()
+                AccountsPage.clickAddButton { AccountsPage.assertAddMenuImportItemIsDisplayed() }
             }
 
             step("Click Import from another app") {
-                AccountsPage.clickAddMenuImportItem()
-                ImportPage.assertPickIsDisplayed()
+                AccountsPage.clickAddMenuImportItem { ImportPage.assertPickIsDisplayed() }
             }
 
             step("Click Google Authenticator") {
-                ImportPage.clickPickGoogleItem()
-                ImportPage.assertStepsAreDisplayed()
+                ImportPage.clickPickGoogleItem { ImportPage.assertStepsAreDisplayed() }
             }
 
             step("Click Scan transfer codes") {
-                ImportPage.clickStepsScanButton()
-                ImportPage.assertScannerIsDisplayed()
+                ImportPage.clickStepsScanButton { ImportPage.assertScannerIsDisplayed() }
             }
 
             step("Assert review opens after the transfer code is read") {
@@ -61,8 +57,7 @@ class ImportGoogleAuthenticatorE2eTest {
             }
 
             step("Click Import button") {
-                ImportPage.clickReviewImportButton()
-                AccountsPage.assertToastIsNotEmpty()
+                ImportPage.clickReviewImportButton { AccountsPage.assertToastIsNotEmpty() }
             }
 
             step("Search the imported accounts") {
@@ -80,23 +75,19 @@ class ImportGoogleAuthenticatorE2eTest {
             }
 
             step("Click Add account button") {
-                AccountsPage.clickAddButton()
-                AccountsPage.assertAddMenuImportItemIsDisplayed()
+                AccountsPage.clickAddButton { AccountsPage.assertAddMenuImportItemIsDisplayed() }
             }
 
             step("Click Import from another app") {
-                AccountsPage.clickAddMenuImportItem()
-                ImportPage.assertPickIsDisplayed()
+                AccountsPage.clickAddMenuImportItem { ImportPage.assertPickIsDisplayed() }
             }
 
             step("Click Google Authenticator") {
-                ImportPage.clickPickGoogleItem()
-                ImportPage.assertStepsAreDisplayed()
+                ImportPage.clickPickGoogleItem { ImportPage.assertStepsAreDisplayed() }
             }
 
             step("Click Scan transfer codes") {
-                ImportPage.clickStepsScanButton()
-                ImportPage.assertScannerIsDisplayed()
+                ImportPage.clickStepsScanButton { ImportPage.assertScannerIsDisplayed() }
             }
 
             step("Assert progress shows after the first transfer code is read") {
@@ -113,23 +104,19 @@ class ImportGoogleAuthenticatorE2eTest {
     fun transferScannerShowsNoticeAfterItOpens() =
         runE2eTest<MainActivity> {
             step("Click Add account button") {
-                AccountsPage.clickAddButton()
-                AccountsPage.assertAddMenuImportItemIsDisplayed()
+                AccountsPage.clickAddButton { AccountsPage.assertAddMenuImportItemIsDisplayed() }
             }
 
             step("Click Import from another app") {
-                AccountsPage.clickAddMenuImportItem()
-                ImportPage.assertPickIsDisplayed()
+                AccountsPage.clickAddMenuImportItem { ImportPage.assertPickIsDisplayed() }
             }
 
             step("Click Google Authenticator") {
-                ImportPage.clickPickGoogleItem()
-                ImportPage.assertStepsAreDisplayed()
+                ImportPage.clickPickGoogleItem { ImportPage.assertStepsAreDisplayed() }
             }
 
             step("Click Scan transfer codes") {
-                ImportPage.clickStepsScanButton()
-                ImportPage.assertScannerIsDisplayed()
+                ImportPage.clickStepsScanButton { ImportPage.assertScannerIsDisplayed() }
             }
 
             step("Assert scanner shows a notice") {

@@ -15,8 +15,7 @@ class MoreMenuHasNoAppLockE2eTest {
     fun moreMenuHasNoAppLock(@TempDir appDataDir: Path) =
         runE2eTest(content = { DesktopApp(appDataDir) }) {
             step("Click More button") {
-                AccountsPage.clickMoreButton()
-                AccountsPage.assertMoreMenuSyncItemIsDisplayed()
+                AccountsPage.clickMoreButton { AccountsPage.assertMoreMenuSyncItemIsDisplayed() }
             }
 
             step("Check the menu") {
