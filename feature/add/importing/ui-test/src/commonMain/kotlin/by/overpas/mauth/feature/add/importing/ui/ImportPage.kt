@@ -150,7 +150,7 @@ object ImportPage {
     }
 
     fun assertScannerNoticeEquals(text: String) {
-        scannerNotice.assertTextEquals(text)
+        scannerNotice.withTimeout(CAMERA_READ_TIMEOUT_MILLIS).assertTextEquals(text)
     }
 
     fun assertScannerNoticeIsNotEmpty() {
