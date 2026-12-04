@@ -454,6 +454,7 @@ class ManagedEmulatorTests(unittest.TestCase):
             settings = "\n".join(harness.lines("adb.log"))
             self.assertIn("settings put global animator_duration_scale 0", settings)
             self.assertIn("settings put secure show_ime_with_hard_keyboard 0", settings)
+            self.assertIn("am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS", settings)
 
     def test_powers_its_emulator_off_after_pulling_the_allure_results_of_failed_tests(self):
         with tempfile.TemporaryDirectory() as directory:

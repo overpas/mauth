@@ -21,6 +21,7 @@ TEST_SETTINGS=(
     "locksettings set-disabled true"
     "input keyevent KEYCODE_WAKEUP"
     "wm dismiss-keyguard"
+    "am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS"
 )
 
 boot_id() {
@@ -168,6 +169,7 @@ EOF
 apply_test_settings() {
     local commands
     commands="$(printf '%s; ' "${TEST_SETTINGS[@]}")"
+    adb shell "$commands" > /dev/null 2>&1
     bounded 120 adb shell am wait-for-broadcast-idle > /dev/null 2>&1
     adb shell "$commands" > /dev/null 2>&1
 }
