@@ -28,8 +28,8 @@ fun RootUi(
         is RootComponent.Child.Main -> MainFlowUi(
             component = current.component,
             rememberPrompt = rememberPrompt,
-            rememberImagePicker = rememberImagePicker,
             modifier = modifier,
+            rememberImagePicker = rememberImagePicker,
         )
 
         is RootComponent.Child.Lock -> LockScreenUi(

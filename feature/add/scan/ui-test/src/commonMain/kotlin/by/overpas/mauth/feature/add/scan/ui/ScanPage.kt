@@ -91,7 +91,7 @@ object ScanPage {
     }
 
     fun assertNoticeEquals(text: String) {
-        notice.assertTextEquals(text)
+        notice.withTimeout(CAMERA_READ_TIMEOUT_MILLIS).assertTextEquals(text)
     }
 
     fun clickEnterManuallyButton() {
