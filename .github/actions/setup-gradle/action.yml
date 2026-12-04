@@ -8,6 +8,8 @@ runs:
         distribution: corretto
         java-version: 21
     - uses: gradle/actions/setup-gradle@v5
+      with:
+        cache-read-only: false
     - name: Download Maven Central artifacts from the Google mirror
       shell: bash
       run: mkdir -p ~/.gradle/init.d && cp "$GITHUB_ACTION_PATH/maven-central-mirror.gradle" ~/.gradle/init.d/
