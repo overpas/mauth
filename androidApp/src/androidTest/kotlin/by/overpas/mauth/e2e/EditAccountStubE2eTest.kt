@@ -13,7 +13,7 @@ import org.junit.Test
 class EditAccountStubE2eTest {
 
     @Test
-    fun comingSoonMessageIsDisplayedAfterEditIsPicked() =
+    fun editScreenIsDisplayedAfterEditIsPicked() =
         runE2eTest<MainActivity> {
             step("Click Add account button") {
                 AccountsPage.clickAddButton { AccountsPage.assertAddMenuManualItemIsDisplayed() }

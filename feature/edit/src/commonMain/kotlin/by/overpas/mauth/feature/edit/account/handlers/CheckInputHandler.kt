@@ -25,9 +25,11 @@ internal class CheckInputHandler :
                         current.issuer != stored.issuer ||
                         current.note != stored.note
                     )
-            safeDispatch(Message.NameErrorChanged(isShown = isChanged && current.name.isBlank()))
             safeDispatch(
-                Message.InputChecked(isSaveEnabled = isChanged && current.name.isNotBlank()),
+                Message.InputChecked(
+                    isSaveEnabled = isChanged && current.name.isNotBlank(),
+                    isNameErrorShown = isChanged && current.name.isBlank(),
+                ),
             )
         }
     }

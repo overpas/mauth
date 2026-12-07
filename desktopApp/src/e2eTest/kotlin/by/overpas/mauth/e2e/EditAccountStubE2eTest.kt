@@ -14,7 +14,7 @@ import java.nio.file.Path
 class EditAccountStubE2eTest {
 
     @Test
-    fun comingSoonMessageIsDisplayedAfterEditIsPicked(@TempDir appDataDir: Path) =
+    fun editScreenIsDisplayedAfterEditIsPicked(@TempDir appDataDir: Path) =
         runE2eTest(content = { DesktopApp(appDataDir) }) {
             step("Click Add account button") {
                 AccountsPage.clickAddButton { AccountsPage.assertAddMenuManualItemIsDisplayed() }

@@ -24,15 +24,16 @@ internal object EditAccountStore {
 
             is Message.NameChanged -> copy(name = msg.name)
 
-            is Message.NameErrorChanged -> copy(isNameErrorShown = msg.isShown)
-
             is Message.IssuerChanged -> copy(issuer = msg.issuer)
 
             is Message.NoteChanged -> copy(note = msg.note)
 
             is Message.SaveFailed -> copy(failedSaveCount = failedSaveCount + 1)
 
-            is Message.InputChecked -> copy(isSaveEnabled = msg.isSaveEnabled)
+            is Message.InputChecked -> copy(
+                isSaveEnabled = msg.isSaveEnabled,
+                isNameErrorShown = msg.isNameErrorShown,
+            )
         }
     }
 
@@ -69,15 +70,16 @@ internal object EditAccountStore {
 
         data class NameChanged(val name: String) : Message
 
-        data class NameErrorChanged(val isShown: Boolean) : Message
-
         data class IssuerChanged(val issuer: String) : Message
 
         data class NoteChanged(val note: String) : Message
 
         data object SaveFailed : Message
 
-        data class InputChecked(val isSaveEnabled: Boolean) : Message
+        data class InputChecked(
+            val isSaveEnabled: Boolean,
+            val isNameErrorShown: Boolean,
+        ) : Message
     }
 
     data class StoredAccount(

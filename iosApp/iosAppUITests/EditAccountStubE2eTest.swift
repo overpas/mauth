@@ -2,7 +2,7 @@ import XCTest
 
 final class EditAccountStubE2eTest: XCTestCase {
 
-    func testComingSoonMessageIsDisplayedAfterEditIsPicked() {
+    func testEditScreenIsDisplayedAfterEditIsPicked() {
         XCUIApplication().launch()
 
         step("Click Add account button") {

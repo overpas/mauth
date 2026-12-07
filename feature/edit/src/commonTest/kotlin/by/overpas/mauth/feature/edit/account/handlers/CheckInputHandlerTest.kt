@@ -32,7 +32,7 @@ class CheckInputHandlerTest {
     @Test
     fun `the stored values disable Save`() =
         with(scope) {
-            val expected = Message.InputChecked(isSaveEnabled = false)
+            val expected = Message.InputChecked(isSaveEnabled = false, isNameErrorShown = false)
 
             sut.runWith(Action.CheckInput)
             testDispatcher.scheduler.advanceUntilIdle()
@@ -44,7 +44,7 @@ class CheckInputHandlerTest {
     fun `a changed name enables Save`() =
         with(scope) {
             stateFlow.value = stateFlow.value.copy(name = "octo")
-            val expected = Message.InputChecked(isSaveEnabled = true)
+            val expected = Message.InputChecked(isSaveEnabled = true, isNameErrorShown = false)
 
             sut.runWith(Action.CheckInput)
             testDispatcher.scheduler.advanceUntilIdle()
@@ -56,7 +56,7 @@ class CheckInputHandlerTest {
     fun `a changed issuer enables Save`() =
         with(scope) {
             stateFlow.value = stateFlow.value.copy(issuer = "")
-            val expected = Message.InputChecked(isSaveEnabled = true)
+            val expected = Message.InputChecked(isSaveEnabled = true, isNameErrorShown = false)
 
             sut.runWith(Action.CheckInput)
             testDispatcher.scheduler.advanceUntilIdle()
@@ -68,7 +68,7 @@ class CheckInputHandlerTest {
     fun `a changed note enables Save`() =
         with(scope) {
             stateFlow.value = stateFlow.value.copy(note = "home")
-            val expected = Message.InputChecked(isSaveEnabled = true)
+            val expected = Message.InputChecked(isSaveEnabled = true, isNameErrorShown = false)
 
             sut.runWith(Action.CheckInput)
             testDispatcher.scheduler.advanceUntilIdle()
@@ -80,7 +80,7 @@ class CheckInputHandlerTest {
     fun `a blank name disables Save`() =
         with(scope) {
             stateFlow.value = stateFlow.value.copy(name = "  ", issuer = "")
-            val expected = Message.InputChecked(isSaveEnabled = false)
+            val expected = Message.InputChecked(isSaveEnabled = false, isNameErrorShown = true)
 
             sut.runWith(Action.CheckInput)
             testDispatcher.scheduler.advanceUntilIdle()
@@ -92,7 +92,7 @@ class CheckInputHandlerTest {
     fun `an account that is not loaded disables Save`() =
         with(scope) {
             stateFlow.value = stateFlow.value.copy(name = "octo", stored = null)
-            val expected = Message.InputChecked(isSaveEnabled = false)
+            val expected = Message.InputChecked(isSaveEnabled = false, isNameErrorShown = false)
 
             sut.runWith(Action.CheckInput)
             testDispatcher.scheduler.advanceUntilIdle()
@@ -104,7 +104,7 @@ class CheckInputHandlerTest {
     fun `a blank name after a change shows the name error`() =
         with(scope) {
             stateFlow.value = stateFlow.value.copy(name = "  ")
-            val expected = Message.NameErrorChanged(isShown = true)
+            val expected = Message.InputChecked(isSaveEnabled = false, isNameErrorShown = true)
 
             sut.runWith(Action.CheckInput)
             testDispatcher.scheduler.advanceUntilIdle()
@@ -116,7 +116,7 @@ class CheckInputHandlerTest {
     fun `a name with text removes the name error`() =
         with(scope) {
             stateFlow.value = stateFlow.value.copy(name = "octo")
-            val expected = Message.NameErrorChanged(isShown = false)
+            val expected = Message.InputChecked(isSaveEnabled = true, isNameErrorShown = false)
 
             sut.runWith(Action.CheckInput)
             testDispatcher.scheduler.advanceUntilIdle()
@@ -132,7 +132,7 @@ class CheckInputHandlerTest {
                 issuer = "GitLab",
                 stored = StoredAccount(name = "", issuer = "GitHub", note = "work"),
             )
-            val expected = Message.NameErrorChanged(isShown = true)
+            val expected = Message.InputChecked(isSaveEnabled = false, isNameErrorShown = true)
 
             sut.runWith(Action.CheckInput)
             testDispatcher.scheduler.advanceUntilIdle()
@@ -148,7 +148,7 @@ class CheckInputHandlerTest {
                 issuer = "GitHub",
                 stored = StoredAccount(name = "", issuer = "GitHub", note = "work"),
             )
-            val expected = Message.NameErrorChanged(isShown = false)
+            val expected = Message.InputChecked(isSaveEnabled = false, isNameErrorShown = false)
 
             sut.runWith(Action.CheckInput)
             testDispatcher.scheduler.advanceUntilIdle()
