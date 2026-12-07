@@ -38,7 +38,7 @@ Path: `docs/features/<slug>/business-spec.md`.
 
 ## Platforms
 
-<Android, iOS, desktop.>
+<The platforms of the project that the feature reaches.>
 
 ## Design
 
@@ -84,31 +84,25 @@ Path: the plan file of plan mode or the scratchpad directory, never inside the r
 ## Demo
 
 - ui: added | changed | none
-- <Flow>: Android test `<fully.qualified.Class>[#method]`, iOS test `iosAppUITests/<Class>/<testMethod>`.
+- <Flow>: per demo platform, the E2E test in the format of `.agent-kit/demo.md`.
 - <Changed flow>: the E2E tests that drive it on the base commit, for the "before" recording.
 ```
 
 ## Gate catalog
 
-The gate runner is `scripts/feature-factory/gates.py`. It runs the requested gates in this order.
-
-| ID | AGENTS.md level | Mandatory when |
-|---|---|---|
-| `integrity` | none | always |
-| `detekt` | L1 static analysis | code changes |
-| `unit` | L2 unit tests, L3 UI tests | code changes |
-| `coverage` | L4 test coverage | production code changes |
-| `e2e-desktop` | L5 E2E tests | UI is added or changed |
-| `e2e-android` | L5 E2E tests | UI is added or changed |
-| `e2e-ios` | L5 E2E tests | UI is added or changed |
+The gate runner is `scripts/feature-factory/gates.py`. The project declares its gates in
+`.agent-kit/config.json`. `python3 scripts/feature-factory/gates.py catalog` prints them in the
+order of the runs, each with its AGENTS.md level and when it is mandatory, and the `uiGates` and
+`demoPlatforms`. `integrity` is built in, comes first and is always mandatory.
 
 `integrity` fails when the tree is not clean, when no commit follows the base, when a test file is
-deleted or renamed, when a baseline file is added, when a code line adds a suppression, `@Ignore` or
-`XCTSkip`, or when a protected path changes without a protected-path exception. The gate runner
-holds the list of protected paths; read it there.
+deleted or renamed, when a baseline file or a key file is added, when a code line matches the
+forbidden-line pattern of the project, when a secret is added, when a kit-owned file differs from
+the kit, or when a protected path changes without a protected-path exception. The gate runner and
+the `integrity` block of `.agent-kit/config.json` hold the protected paths; read them there.
 
-A failed gate skips the gates that depend on it: all gates after `integrity`, `coverage` after
-`unit`, and the E2E gates after any other gate.
+A failed gate skips the gates that depend on it: all gates after `integrity`, and each gate whose
+`needs` names it.
 
 ## Technical design
 
@@ -120,7 +114,7 @@ Path: `docs/features/<slug>/tech-design.md`.
 ## Constraints and invariants
 
 - <What must stay true>. Why: <what breaks>. Source: <user | external: <what> | measured: <date>>.
-  Enforced by: <test, type, detekt rule or hook, or "none">.
+  Enforced by: <test, type, lint rule or hook, or "none">.
   <Source is one of user, external or measured. Put an inference with no source under "Assumptions".>
 
 ## Approach
@@ -152,7 +146,7 @@ Path: `docs/decisions/NNNN-<title>.md`.
 ```markdown
 # NNNN. <Title>
 
-- Status: accepted
+- Status: <accepted, or proposed for an assumed decision>
 - Date: <YYYY-MM-DD>
 - Feature: <slug>
 
@@ -191,10 +185,10 @@ Path: `docs/decisions/NNNN-<title>.md`.
     "decisions": ["docs/decisions/NNNN-<title>.md"],
     "design": ["<decision board link>", "<artifact link>"]
   },
-  "gates": ["integrity", "detekt", "unit", "coverage", "e2e-desktop", "e2e-android", "e2e-ios"],
+  "gates": ["integrity", "<gate id from the catalog>"],
   "allowProtected": [],
   "ui": "added",
-  "demo": {"platforms": ["android", "ios"], "spec": "<the Demo section of the plan>"},
+  "demo": {"platforms": ["<demo platform from the catalog>"], "spec": "<the Demo section of the plan>"},
   "limits": {"attempts": 5, "stall": 3, "demos": 3, "lowsPerKloc": 0.5}
 }
 ```

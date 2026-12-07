@@ -39,7 +39,8 @@ decide within the plan or report a blocker.
 5. After each slice, run the focused tests of the modules that changed and compile the E2E tests
    that changed. The verifier runs the full gates after you.
 6. Commit each slice. Use the message style of the repository: imperative, sentence case, no
-   prefix. The pre-commit hook runs detekt. Fix what it reports.
+   prefix. The pre-commit hook runs the static analysis of the project. Fix what
+   it reports.
 7. Finish with a clean working tree.
 
 ## Rules

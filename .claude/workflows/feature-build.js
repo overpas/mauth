@@ -11,10 +11,9 @@ export const meta = {
   ],
 }
 
-const GATE_IDS = ['integrity', 'detekt', 'unit', 'coverage', 'e2e-desktop', 'e2e-android', 'e2e-ios']
+const ID = /^[a-z0-9][a-z0-9-]*$/
 const UI_MODES = ['added', 'changed', 'none']
 const KINDS = ['feature', 'change']
-const PLATFORMS = ['android', 'ios']
 const DEFAULT_LIMITS = { attempts: 5, stall: 3, demos: 3, lowsPerKloc: 0.5 }
 const REVIEWERS = [
   { agentType: 'code-reviewer', prefix: 'C', label: 'review', standpoints: ['intent', 'conventions', 'bugs', 'cheating', 'redundancy', 'nitpicks', 'other'] },
@@ -144,14 +143,15 @@ for (const key of ['slug', 'branch', 'baseSha', 'plan', ...(kind === 'change' ? 
 }
 if (typeof input.slug === 'string' && !/^[a-z0-9][a-z0-9-]*$/.test(input.slug)) problems.push('slug must be lowercase words joined by hyphens')
 if (typeof input.baseSha === 'string' && !/^[0-9a-f]{7,40}$/.test(input.baseSha)) problems.push('baseSha must be a commit hash')
-const gates = Array.isArray(input.gates) ? GATE_IDS.filter(id => input.gates.includes(id)) : []
-const unknownGates = (Array.isArray(input.gates) ? input.gates : []).filter(id => !GATE_IDS.includes(id))
-if (unknownGates.length) problems.push(`unknown gates: ${unknownGates.join(', ')}`)
+const requested = Array.isArray(input.gates) ? input.gates : []
+const invalidGates = requested.filter(id => typeof id !== 'string' || !ID.test(id))
+if (invalidGates.length) problems.push(`gate ids must be lowercase words joined by hyphens: ${invalidGates.join(', ')}`)
+const gates = [...new Set(requested.filter(id => typeof id === 'string' && ID.test(id)))].sort((a, b) => (b === 'integrity') - (a === 'integrity'))
 if (!gates.includes('integrity')) problems.push('gates must include integrity')
 if (!UI_MODES.includes(input.ui)) problems.push(`ui must be one of ${UI_MODES.join(', ')}`)
 const platforms = Array.isArray(input.demo?.platforms) ? input.demo.platforms : []
-const unknownPlatforms = platforms.filter(platform => !PLATFORMS.includes(platform))
-if (unknownPlatforms.length) problems.push(`unknown demo platforms: ${unknownPlatforms.join(', ')}`)
+const invalidPlatforms = platforms.filter(platform => typeof platform !== 'string' || !ID.test(platform))
+if (invalidPlatforms.length) problems.push(`demo platform ids must be lowercase words joined by hyphens: ${invalidPlatforms.join(', ')}`)
 const allow = Array.isArray(input.allowProtected) ? input.allowProtected : []
 const unsafeAllow = allow.filter(pattern => typeof pattern !== 'string' || !/^[A-Za-z0-9._*\/-]+$/.test(pattern))
 if (unsafeAllow.length) problems.push(`allowProtected entries may hold only letters, digits and . _ * / -: ${unsafeAllow.join(', ')}`)
