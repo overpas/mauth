@@ -148,10 +148,6 @@ internal class DefaultAccountsComponent(
 
     private fun handleMenuLabel(label: AccountMenuStore.Label) {
         when (label) {
-            is AccountMenuStore.Label.Notify -> {
-                notificationStore.accept(AccountNotificationStore.Intent.Post(label.notification))
-            }
-
             is AccountMenuStore.Label.NavigateToEdit -> {
                 navigator.navigateToEdit(label.accountId)
             }

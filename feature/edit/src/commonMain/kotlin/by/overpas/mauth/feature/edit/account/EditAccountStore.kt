@@ -16,10 +16,10 @@ internal object EditAccountStore {
     internal val reducer = Reducer<State, Message> { msg ->
         when (msg) {
             is Message.Loaded -> copy(
-                name = if (isInputRestored) name else msg.name,
-                issuer = if (isInputRestored) issuer else msg.issuer,
-                note = if (isInputRestored) note else msg.note,
-                stored = EditAccountFields(name = msg.name, issuer = msg.issuer, note = msg.note),
+                name = if (isInputRestored) name else msg.stored.name,
+                issuer = if (isInputRestored) issuer else msg.stored.issuer,
+                note = if (isInputRestored) note else msg.stored.note,
+                stored = msg.stored,
             )
 
             is Message.NameChanged -> copy(name = msg.name)
@@ -65,11 +65,7 @@ internal object EditAccountStore {
 
     internal sealed interface Message {
 
-        data class Loaded(
-            val name: String,
-            val issuer: String,
-            val note: String,
-        ) : Message
+        data class Loaded(val stored: StoredAccount) : Message
 
         data class NameChanged(val name: String) : Message
 
@@ -84,7 +80,7 @@ internal object EditAccountStore {
         data class InputChecked(val isSaveEnabled: Boolean) : Message
     }
 
-    data class EditAccountFields(
+    data class StoredAccount(
         val name: String,
         val issuer: String,
         val note: String,
@@ -95,7 +91,7 @@ internal object EditAccountStore {
         val name: String = "",
         val issuer: String = "",
         val note: String = "",
-        val stored: EditAccountFields? = null,
+        val stored: StoredAccount? = null,
         val isInputRestored: Boolean = false,
         val isNameErrorShown: Boolean = false,
         val failedSaveCount: Int = 0,
@@ -134,7 +130,6 @@ internal object EditAccountStore {
                     issuer = issuer,
                     note = note,
                     isInputRestored = true,
-                    isNameErrorShown = name.isBlank(),
                 )
             }
     }

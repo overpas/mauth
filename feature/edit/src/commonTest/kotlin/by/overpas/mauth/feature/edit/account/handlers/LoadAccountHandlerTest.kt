@@ -10,6 +10,7 @@ import by.overpas.mauth.feature.edit.account.EditAccountStore.Action
 import by.overpas.mauth.feature.edit.account.EditAccountStore.Label
 import by.overpas.mauth.feature.edit.account.EditAccountStore.Message
 import by.overpas.mauth.feature.edit.account.EditAccountStore.State
+import by.overpas.mauth.feature.edit.account.EditAccountStore.StoredAccount
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlin.test.Test
@@ -57,7 +58,9 @@ class LoadAccountHandlerTest {
     @Test
     fun `the stored values of the account are dispatched`() =
         with(scope) {
-            val expected = Message.Loaded(name = "octocat", issuer = "GitHub", note = "work")
+            val expected = Message.Loaded(
+                StoredAccount(name = "octocat", issuer = "GitHub", note = "work"),
+            )
 
             sut.runWith(Action.Load)
             testDispatcher.scheduler.advanceUntilIdle()
@@ -69,7 +72,7 @@ class LoadAccountHandlerTest {
     fun `missing values are loaded as empty text`() =
         with(scope) {
             stateFlow.value = State(accountId = "gitlab-id")
-            val expected = Message.Loaded(name = "", issuer = "", note = "")
+            val expected = Message.Loaded(StoredAccount(name = "", issuer = "", note = ""))
 
             sut.runWith(Action.Load)
             testDispatcher.scheduler.advanceUntilIdle()

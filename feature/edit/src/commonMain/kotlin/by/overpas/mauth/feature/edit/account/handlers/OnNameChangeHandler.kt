@@ -19,7 +19,6 @@ internal class OnNameChangeHandler :
     ) {
         launch {
             safeDispatch(Message.NameChanged(event.name))
-            safeDispatch(Message.NameErrorChanged(isShown = event.name.isBlank()))
             safeForward(Action.CheckInput)
         }
     }

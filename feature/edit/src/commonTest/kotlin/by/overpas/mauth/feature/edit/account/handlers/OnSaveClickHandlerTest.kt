@@ -7,11 +7,11 @@ import by.overpas.mauth.core.otp.OtpInfo
 import by.overpas.mauth.core.otp.Secret
 import by.overpas.mauth.feature.edit.FakeOtpDb
 import by.overpas.mauth.feature.edit.account.EditAccountStore.Action
-import by.overpas.mauth.feature.edit.account.EditAccountStore.EditAccountFields
 import by.overpas.mauth.feature.edit.account.EditAccountStore.Intent
 import by.overpas.mauth.feature.edit.account.EditAccountStore.Label
 import by.overpas.mauth.feature.edit.account.EditAccountStore.Message
 import by.overpas.mauth.feature.edit.account.EditAccountStore.State
+import by.overpas.mauth.feature.edit.account.EditAccountStore.StoredAccount
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlin.test.Test
@@ -44,7 +44,7 @@ class OnSaveClickHandlerTest {
             name = "octo",
             issuer = "GitHub Inc",
             note = "home",
-            stored = EditAccountFields(name = "octocat", issuer = "GitHub", note = "work"),
+            stored = StoredAccount(name = "octocat", issuer = "GitHub", note = "work"),
             isSaveEnabled = true,
         ),
     )

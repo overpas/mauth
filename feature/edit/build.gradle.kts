@@ -32,7 +32,6 @@ kotlin {
             implementation(libs.compose.ui.tooling.preview)
             implementation(libs.decompose)
             implementation(libs.kotlinx.coroutines.core)
-            implementation(libs.kotlinx.serialization.json)
             implementation(libs.mvikotlin)
             implementation(libs.mvikotlin.extensions.coroutines)
             implementation(libs.mvikotlin.main)

@@ -8,6 +8,7 @@ import by.overpas.mauth.feature.edit.account.EditAccountStore.Action
 import by.overpas.mauth.feature.edit.account.EditAccountStore.Label
 import by.overpas.mauth.feature.edit.account.EditAccountStore.Message
 import by.overpas.mauth.feature.edit.account.EditAccountStore.State
+import by.overpas.mauth.feature.edit.account.EditAccountStore.StoredAccount
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.launch
 
@@ -24,9 +25,11 @@ internal class LoadAccountHandler(private val otpDb: OtpDb) :
             if (account != null) {
                 safeDispatch(
                     Message.Loaded(
-                        name = account.name.orEmpty(),
-                        issuer = account.issuer.orEmpty(),
-                        note = account.note.orEmpty(),
+                        StoredAccount(
+                            name = account.name.orEmpty(),
+                            issuer = account.issuer.orEmpty(),
+                            note = account.note.orEmpty(),
+                        ),
                     ),
                 )
                 safeForward(Action.CheckInput)

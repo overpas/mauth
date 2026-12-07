@@ -33,28 +33,6 @@ class OnNameChangeHandlerTest {
         }
 
     @Test
-    fun `a blank name shows the name error`() =
-        with(scope) {
-            val expected = Message.NameErrorChanged(isShown = true)
-
-            sut.runWith(Intent.OnNameChange("   "))
-            testDispatcher.scheduler.advanceUntilIdle()
-
-            assertContains(dispatchedMessages, expected)
-        }
-
-    @Test
-    fun `a name with text removes the name error`() =
-        with(scope) {
-            val expected = Message.NameErrorChanged(isShown = false)
-
-            sut.runWith(Intent.OnNameChange("octocat"))
-            testDispatcher.scheduler.advanceUntilIdle()
-
-            assertContains(dispatchedMessages, expected)
-        }
-
-    @Test
     fun `the input is checked again`() =
         with(scope) {
             val expected = listOf<Action>(Action.CheckInput)

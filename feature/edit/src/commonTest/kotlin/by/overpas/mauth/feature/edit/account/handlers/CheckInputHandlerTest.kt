@@ -2,10 +2,10 @@ package by.overpas.mauth.feature.edit.account.handlers
 
 import by.overpas.mauth.core.arch.mvi.TestSafeCoroutineExecutorScope
 import by.overpas.mauth.feature.edit.account.EditAccountStore.Action
-import by.overpas.mauth.feature.edit.account.EditAccountStore.EditAccountFields
 import by.overpas.mauth.feature.edit.account.EditAccountStore.Label
 import by.overpas.mauth.feature.edit.account.EditAccountStore.Message
 import by.overpas.mauth.feature.edit.account.EditAccountStore.State
+import by.overpas.mauth.feature.edit.account.EditAccountStore.StoredAccount
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlin.test.Test
@@ -19,7 +19,7 @@ class CheckInputHandlerTest {
             name = "octocat",
             issuer = "GitHub",
             note = "work",
-            stored = EditAccountFields(name = "octocat", issuer = "GitHub", note = "work"),
+            stored = StoredAccount(name = "octocat", issuer = "GitHub", note = "work"),
         ),
     )
     private val testDispatcher = StandardTestDispatcher()
@@ -93,6 +93,62 @@ class CheckInputHandlerTest {
         with(scope) {
             stateFlow.value = stateFlow.value.copy(name = "octo", stored = null)
             val expected = Message.InputChecked(isSaveEnabled = false)
+
+            sut.runWith(Action.CheckInput)
+            testDispatcher.scheduler.advanceUntilIdle()
+
+            assertContains(dispatchedMessages, expected)
+        }
+
+    @Test
+    fun `a blank name after a change shows the name error`() =
+        with(scope) {
+            stateFlow.value = stateFlow.value.copy(name = "  ")
+            val expected = Message.NameErrorChanged(isShown = true)
+
+            sut.runWith(Action.CheckInput)
+            testDispatcher.scheduler.advanceUntilIdle()
+
+            assertContains(dispatchedMessages, expected)
+        }
+
+    @Test
+    fun `a name with text removes the name error`() =
+        with(scope) {
+            stateFlow.value = stateFlow.value.copy(name = "octo")
+            val expected = Message.NameErrorChanged(isShown = false)
+
+            sut.runWith(Action.CheckInput)
+            testDispatcher.scheduler.advanceUntilIdle()
+
+            assertContains(dispatchedMessages, expected)
+        }
+
+    @Test
+    fun `a stored blank name with a changed issuer shows the name error`() =
+        with(scope) {
+            stateFlow.value = stateFlow.value.copy(
+                name = "",
+                issuer = "GitLab",
+                stored = StoredAccount(name = "", issuer = "GitHub", note = "work"),
+            )
+            val expected = Message.NameErrorChanged(isShown = true)
+
+            sut.runWith(Action.CheckInput)
+            testDispatcher.scheduler.advanceUntilIdle()
+
+            assertContains(dispatchedMessages, expected)
+        }
+
+    @Test
+    fun `a stored blank name without a change shows no name error`() =
+        with(scope) {
+            stateFlow.value = stateFlow.value.copy(
+                name = "",
+                issuer = "GitHub",
+                stored = StoredAccount(name = "", issuer = "GitHub", note = "work"),
+            )
+            val expected = Message.NameErrorChanged(isShown = false)
 
             sut.runWith(Action.CheckInput)
             testDispatcher.scheduler.advanceUntilIdle()
