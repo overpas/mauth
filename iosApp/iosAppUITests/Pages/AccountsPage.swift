@@ -65,7 +65,7 @@ enum AccountsPage {
     }
 
     static func assertHotpAccountIsNotEmpty() {
-        hotpAccount.assertTextIsNotEmpty()
+        hotpAccount.scrollTo(in: rootContainer).assertTextIsNotEmpty()
     }
 
     static func clickFirstAccount() {
@@ -77,7 +77,7 @@ enum AccountsPage {
     }
 
     static func longClickHotpAccount() {
-        hotpAccount.longPress()
+        hotpAccount.scrollTo(in: rootContainer).longPress()
     }
 
     static func assertNextCodeMenuItemIsDisplayed() {
