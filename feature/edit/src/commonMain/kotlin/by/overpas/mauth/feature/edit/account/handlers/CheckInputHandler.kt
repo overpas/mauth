@@ -18,13 +18,15 @@ internal class CheckInputHandler :
     ) {
         launch {
             val current = state
-            val isChanged = current.name != current.storedName ||
-                current.issuer != current.storedIssuer ||
-                current.note != current.storedNote
+            val stored = current.stored
+            val isChanged = stored != null &&
+                (
+                    current.name != stored.name ||
+                        current.issuer != stored.issuer ||
+                        current.note != stored.note
+                    )
             safeDispatch(
-                Message.InputChecked(
-                    isSaveEnabled = current.isLoaded && isChanged && current.name.isNotBlank(),
-                ),
+                Message.InputChecked(isSaveEnabled = isChanged && current.name.isNotBlank()),
             )
         }
     }

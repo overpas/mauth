@@ -19,10 +19,7 @@ internal object EditAccountStore {
                 name = if (isInputRestored) name else msg.name,
                 issuer = if (isInputRestored) issuer else msg.issuer,
                 note = if (isInputRestored) note else msg.note,
-                storedName = msg.name,
-                storedIssuer = msg.issuer,
-                storedNote = msg.note,
-                isLoaded = true,
+                stored = EditAccountFields(name = msg.name, issuer = msg.issuer, note = msg.note),
             )
 
             is Message.NameChanged -> copy(name = msg.name)
@@ -87,15 +84,18 @@ internal object EditAccountStore {
         data class InputChecked(val isSaveEnabled: Boolean) : Message
     }
 
+    data class EditAccountFields(
+        val name: String,
+        val issuer: String,
+        val note: String,
+    )
+
     data class State(
         val accountId: String,
         val name: String = "",
         val issuer: String = "",
         val note: String = "",
-        val storedName: String = "",
-        val storedIssuer: String = "",
-        val storedNote: String = "",
-        val isLoaded: Boolean = false,
+        val stored: EditAccountFields? = null,
         val isInputRestored: Boolean = false,
         val isNameErrorShown: Boolean = false,
         val failedSaveCount: Int = 0,
@@ -134,6 +134,7 @@ internal object EditAccountStore {
                     issuer = issuer,
                     note = note,
                     isInputRestored = true,
+                    isNameErrorShown = name.isBlank(),
                 )
             }
     }

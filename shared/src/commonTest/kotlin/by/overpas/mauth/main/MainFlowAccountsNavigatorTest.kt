@@ -1,12 +1,14 @@
 package by.overpas.mauth.main
 
 import by.overpas.mauth.feature.accounts.AccountsNavigator
+import by.overpas.mauth.main.MainFlowNavigationStore.Config
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.createGraphFactory
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertIs
 
 internal class MainFlowAccountsNavigatorTest {
@@ -61,12 +63,14 @@ internal class MainFlowAccountsNavigatorTest {
 
     @Test
     fun `edit opens EditAccount with the account id`() {
+        val expected = Config.EditAccount("github-id")
+
         sut.navigateToEdit("github-id")
         val actual = navigationStore.stack.value
             .active
-            .instance
+            .configuration
 
-        assertIs<MainFlowComponent.Child.EditAccount>(actual)
+        assertEquals(expected, actual)
     }
 
     @Test

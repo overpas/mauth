@@ -90,14 +90,14 @@ class LoadAccountHandlerTest {
         }
 
     @Test
-    fun `nothing is dispatched for an unknown account`() =
+    fun `an unknown account navigates back`() =
         with(scope) {
             stateFlow.value = State(accountId = "unknown-id")
-            val expected = emptyList<Message>()
+            val expected = listOf<Label>(Label.NavigateBack)
 
             sut.runWith(Action.Load)
             testDispatcher.scheduler.advanceUntilIdle()
-            val actual = dispatchedMessages
+            val actual = publishedLabels
 
             assertEquals(expected, actual)
         }

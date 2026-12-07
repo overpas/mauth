@@ -7,6 +7,7 @@ import by.overpas.mauth.core.otp.OtpInfo
 import by.overpas.mauth.core.otp.Secret
 import by.overpas.mauth.feature.edit.FakeOtpDb
 import by.overpas.mauth.feature.edit.account.EditAccountStore.Action
+import by.overpas.mauth.feature.edit.account.EditAccountStore.EditAccountFields
 import by.overpas.mauth.feature.edit.account.EditAccountStore.Intent
 import by.overpas.mauth.feature.edit.account.EditAccountStore.Label
 import by.overpas.mauth.feature.edit.account.EditAccountStore.Message
@@ -43,10 +44,7 @@ class OnSaveClickHandlerTest {
             name = "octo",
             issuer = "GitHub Inc",
             note = "home",
-            storedName = "octocat",
-            storedIssuer = "GitHub",
-            storedNote = "work",
-            isLoaded = true,
+            stored = EditAccountFields(name = "octocat", issuer = "GitHub", note = "work"),
             isSaveEnabled = true,
         ),
     )

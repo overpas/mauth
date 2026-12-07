@@ -3,6 +3,7 @@ package by.overpas.mauth.feature.edit.account.handlers
 import by.overpas.mauth.core.arch.mvi.ActionHandler
 import by.overpas.mauth.core.arch.mvi.SafeCoroutineExecutorScope
 import by.overpas.mauth.core.db.OtpDb
+import by.overpas.mauth.core.db.get
 import by.overpas.mauth.feature.edit.account.EditAccountStore.Action
 import by.overpas.mauth.feature.edit.account.EditAccountStore.Label
 import by.overpas.mauth.feature.edit.account.EditAccountStore.Message
@@ -19,7 +20,7 @@ internal class LoadAccountHandler(private val otpDb: OtpDb) :
     ) {
         launch {
             val accountId = state.accountId
-            val account = otpDb.getAll().find { info -> info.id == accountId }
+            val account = otpDb.get(accountId)
             if (account != null) {
                 safeDispatch(
                     Message.Loaded(
@@ -29,6 +30,8 @@ internal class LoadAccountHandler(private val otpDb: OtpDb) :
                     ),
                 )
                 safeForward(Action.CheckInput)
+            } else {
+                safePublish(Label.NavigateBack)
             }
         }
     }

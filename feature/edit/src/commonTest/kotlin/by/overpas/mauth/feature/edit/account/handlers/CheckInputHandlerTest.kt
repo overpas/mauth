@@ -2,6 +2,7 @@ package by.overpas.mauth.feature.edit.account.handlers
 
 import by.overpas.mauth.core.arch.mvi.TestSafeCoroutineExecutorScope
 import by.overpas.mauth.feature.edit.account.EditAccountStore.Action
+import by.overpas.mauth.feature.edit.account.EditAccountStore.EditAccountFields
 import by.overpas.mauth.feature.edit.account.EditAccountStore.Label
 import by.overpas.mauth.feature.edit.account.EditAccountStore.Message
 import by.overpas.mauth.feature.edit.account.EditAccountStore.State
@@ -18,10 +19,7 @@ class CheckInputHandlerTest {
             name = "octocat",
             issuer = "GitHub",
             note = "work",
-            storedName = "octocat",
-            storedIssuer = "GitHub",
-            storedNote = "work",
-            isLoaded = true,
+            stored = EditAccountFields(name = "octocat", issuer = "GitHub", note = "work"),
         ),
     )
     private val testDispatcher = StandardTestDispatcher()
@@ -93,7 +91,7 @@ class CheckInputHandlerTest {
     @Test
     fun `an account that is not loaded disables Save`() =
         with(scope) {
-            stateFlow.value = stateFlow.value.copy(name = "octo", isLoaded = false)
+            stateFlow.value = stateFlow.value.copy(name = "octo", stored = null)
             val expected = Message.InputChecked(isSaveEnabled = false)
 
             sut.runWith(Action.CheckInput)

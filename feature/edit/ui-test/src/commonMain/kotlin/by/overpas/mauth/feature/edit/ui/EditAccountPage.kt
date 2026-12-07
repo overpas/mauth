@@ -24,7 +24,6 @@ import com.atiurin.ultron.extensions.withAssertion
 object EditAccountPage {
 
     private val rootContainer = hasTestTag(EditAccountTags.ROOT_CONTAINER)
-    private val backButton = hasTestTag(EditAccountTags.BACK_BUTTON)
     private val banner = hasTestTag(EditAccountTags.BANNER)
     private val bannerTitle = hasTestTag(EditAccountTags.BANNER_TITLE)
     private val bannerBody = hasTestTag(EditAccountTags.BANNER_BODY)
@@ -60,10 +59,6 @@ object EditAccountPage {
         saveButton.withAssertion(block = assertion).click()
     }
 
-    fun clickBack(assertion: () -> Unit = {}) {
-        backButton.withAssertion(block = assertion).click()
-    }
-
     fun assertEditAccountRootContainerIsDisplayed() {
         rootContainer.assertIsDisplayed()
     }
@@ -94,10 +89,6 @@ object EditAccountPage {
 
     fun assertSaveButtonIsNotEnabled() {
         saveButton.assertIsNotEnabled()
-    }
-
-    fun assertBannerIsDisplayed() {
-        banner.assertIsDisplayed()
     }
 
     fun assertBannerIsNotDisplayed() {

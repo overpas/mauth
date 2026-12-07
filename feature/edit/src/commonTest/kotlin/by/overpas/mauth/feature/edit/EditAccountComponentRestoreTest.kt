@@ -22,7 +22,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -147,7 +147,7 @@ class EditAccountComponentRestoreTest {
         }
 
     @Test
-    fun `the name error is not restored after process death`() =
+    fun `the name error is restored after process death`() =
         runTest(testDispatcher) {
             previous.state.collectCurrentOnBackground()
             advanceUntilIdle()
@@ -158,6 +158,6 @@ class EditAccountComponentRestoreTest {
             advanceUntilIdle()
             val isNameErrorShown = sut.state.value.isNameErrorShown
 
-            assertFalse(isNameErrorShown)
+            assertTrue(isNameErrorShown)
         }
 }

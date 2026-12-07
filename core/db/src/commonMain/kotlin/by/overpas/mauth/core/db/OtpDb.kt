@@ -170,3 +170,6 @@ internal class SqliteOtpDb(
         setOtpEntryUpdatedAt(currentTime().toEpochMilliseconds(), id)
     }
 }
+
+suspend fun OtpDb.get(id: String): OtpInfo? =
+    getAll().find { info -> info.id == id }
