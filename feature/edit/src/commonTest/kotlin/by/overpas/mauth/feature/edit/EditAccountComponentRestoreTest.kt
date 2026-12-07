@@ -83,7 +83,7 @@ class EditAccountComponentRestoreTest {
     }
 
     @Test
-    fun `name, issuer and note are restored after process death`() =
+    fun `name issuer and note are restored after process death`() =
         runTest(testDispatcher) {
             val expected = EditAccountState(
                 name = "octo",
