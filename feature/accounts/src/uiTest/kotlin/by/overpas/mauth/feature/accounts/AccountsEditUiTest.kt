@@ -106,6 +106,7 @@ class AccountsEditUiTest : ComposeUiTestBase() {
 
                 longClickFirstAccount()
                 clickEditMenuItem()
+                waitForIdle()
                 waitUntil { navigator.navigatedToEditAccountId != null }
 
                 assertEquals("github-id", navigator.navigatedToEditAccountId)
