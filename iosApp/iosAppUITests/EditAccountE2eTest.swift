@@ -4,7 +4,7 @@ final class EditAccountE2eTest: XCTestCase {
 
     func testAccountIsEditedAndSaved() {
         XCUIApplication().launch()
-        let name = "edit-\(Int(Date().timeIntervalSince1970 * 1000))@example.com"
+        let name = "edit\(Int(Date().timeIntervalSince1970) % 1_000_000)"
 
         step("Click Add account button") {
             AccountsPage.clickAddButton()
@@ -51,8 +51,8 @@ final class EditAccountE2eTest: XCTestCase {
 
         step("Click Save changes button") {
             EditAccountPage.clickSave()
-            AccountsPage.assertRootContainerIsDisplayed()
             AccountsPage.assertToastIsNotEmpty()
+            AccountsPage.assertRootContainerIsDisplayed()
         }
     }
 }
