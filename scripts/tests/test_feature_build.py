@@ -36,10 +36,10 @@ def _args(**overrides):
         "baseSha": _BASE,
         "plan": "1. Add the search field.",
         "artifacts": {"businessSpec": "docs/features/otp-search/business-spec.md"},
-        "gates": ["detekt", "integrity", "unit"],
+        "gates": ["lint", "integrity", "unit"],
         "allowProtected": [],
         "ui": "added",
-        "demo": {"platforms": ["android", "ios"], "spec": "Show the search flow."},
+        "demo": {"platforms": ["phone"], "spec": "Show the search flow."},
     }
     value.update(overrides)
     return value
@@ -57,11 +57,11 @@ def _work(blockers=(), disputes=None):
 def _verification(run, failing=None, missing=(), environment=None, added_lines=400):
     failing = failing or {}
     gates = []
-    for gate in ("integrity", "detekt", "unit"):
+    for gate in ("integrity", "lint", "unit"):
         if gate in missing:
             continue
         if gate == environment:
-            gates.append({"id": gate, "status": "env-error", "exitCode": None, "log": None, "fingerprint": "", "excerpt": "no AVD"})
+            gates.append({"id": gate, "status": "env-error", "exitCode": None, "log": None, "fingerprint": "", "excerpt": "no device"})
         elif gate in failing:
             gates.append({"id": gate, "status": "fail", "exitCode": 1, "log": f"build/{gate}.log", "fingerprint": failing[gate], "excerpt": f"{gate} broke"})
         else:
@@ -71,7 +71,7 @@ def _verification(run, failing=None, missing=(), environment=None, added_lines=4
 
 def _review(*severities, standpoint="intent", earlier=None, notes=()):
     findings = [
-        {"standpoint": standpoint, "severity": severity, "file": "Search.kt", "line": 3, "problem": f"{severity} problem", "change": "fix it"}
+        {"standpoint": standpoint, "severity": severity, "file": "search.src", "line": 3, "problem": f"{severity} problem", "change": "fix it"}
         for severity in severities
     ]
     if earlier is not None:
@@ -166,14 +166,14 @@ class FeatureBuildTests(unittest.TestCase):
     def test_start_command_runs_the_base_gate_runner_with_ordered_gates(self):
 
         result, calls = _run(
-            _args(allowProtected=["config/detekt/**"]),
+            _args(allowProtected=["config/lint/**"]),
             {"coder": [_work()], "verifier": [_verification("r1a1")], "code-reviewer": [_review()], "architecture-reviewer": [_review()], "demo": [_demo()]},
         )
 
         self.assertEqual(
             "Start command:\n"
             f"git show {_BASE}:scripts/feature-factory/gates.py | python3 - start --base {_BASE} --slug otp-search --run r1a1 "
-            "--allow 'config/detekt/**' integrity detekt unit",
+            "--allow 'config/lint/**' integrity lint unit",
             calls[1]["prompt"],
         )
 
@@ -183,7 +183,7 @@ class FeatureBuildTests(unittest.TestCase):
             _args(),
             {
                 "coder": [_work(), _work()],
-                "verifier": [_verification("r1a1", failing={"detekt": "f1"}), _verification("r1a2")],
+                "verifier": [_verification("r1a1", failing={"lint": "f1"}), _verification("r1a2")],
                 "code-reviewer": [_review()],
                 "architecture-reviewer": [_review()],
                 "demo": [_demo()],
@@ -191,7 +191,7 @@ class FeatureBuildTests(unittest.TestCase):
         )
 
         self.assertEqual("passed", result["status"])
-        self.assertIn("### Gate detekt: fail (exit code 1)\nFull log: build/detekt.log\ndetekt broke", calls[2]["prompt"])
+        self.assertIn("### Gate lint: fail (exit code 1)\nFull log: build/lint.log\nlint broke", calls[2]["prompt"])
 
     def test_missing_gate_result_counts_as_failure(self):
 
@@ -256,15 +256,15 @@ class FeatureBuildTests(unittest.TestCase):
 
                 self.assertEqual(("passed", 2, []), (result["status"], result["rounds"], result["findings"]))
                 feedback = _prompts(calls, "coder")[1]
-                self.assertIn(f"C1.1 [{severity}, intent] Search.kt:3: {severity} problem\n   Required change: fix it", feedback)
-                self.assertIn("C1.2 [low, intent] Search.kt:3: low problem", feedback)
+                self.assertIn(f"C1.1 [{severity}, intent] search.src:3: {severity} problem\n   Required change: fix it", feedback)
+                self.assertIn("C1.2 [low, intent] search.src:3: low problem", feedback)
 
     def test_architecture_finding_goes_back_to_the_coder(self):
 
         result, calls = _run(_args(), _build(2, architecture=[_review("medium", standpoint="placement"), _review()]))
 
         self.assertEqual(("passed", 2), (result["status"], result["rounds"]))
-        self.assertIn("A1.1 [medium, placement] Search.kt:3: medium problem", _prompts(calls, "coder")[1])
+        self.assertIn("A1.1 [medium, placement] search.src:3: medium problem", _prompts(calls, "coder")[1])
 
     def test_each_reviewer_has_its_own_standpoints(self):
 
@@ -291,9 +291,9 @@ class FeatureBuildTests(unittest.TestCase):
         for agent_type in ("code-reviewer", "architecture-reviewer"):
             first, second, third = _prompts(calls, agent_type)
             self.assertNotIn("## Earlier findings", first)
-            self.assertIn("C1.1 [high, intent] Search.kt:3: high problem\n   Required change: fix it\n   State: open in the last review", second)
-            self.assertIn("C1.1 [high, intent] Search.kt:3: high problem\n   Required change: fix it\n   State: not reported in the last review", third)
-            self.assertIn("A2.1 [medium, naming] Search.kt:3: medium problem\n   Required change: fix it\n   State: open in the last review", third)
+            self.assertIn("C1.1 [high, intent] search.src:3: high problem\n   Required change: fix it\n   State: open in the last review", second)
+            self.assertIn("C1.1 [high, intent] search.src:3: high problem\n   Required change: fix it\n   State: not reported in the last review", third)
+            self.assertIn("A2.1 [medium, naming] search.src:3: medium problem\n   Required change: fix it\n   State: open in the last review", third)
 
     def test_lows_at_the_threshold_pass_and_are_reported(self):
 
@@ -338,7 +338,7 @@ class FeatureBuildTests(unittest.TestCase):
         )
 
         self.assertEqual(("failed", "stalled"), (result["status"], result["reason"]))
-        self.assertIn("C1.1 [medium, intent] Search.kt:3: medium problem", result["detail"])
+        self.assertIn("C1.1 [medium, intent] search.src:3: medium problem", result["detail"])
         self.assertEqual(["C1.1"], [finding["id"] for finding in result["findings"]])
 
     def test_finding_that_becomes_low_does_not_stall(self):
@@ -513,15 +513,16 @@ class FeatureBuildTests(unittest.TestCase):
 
     def test_invalid_args_are_reported_before_any_agent(self):
 
-        result, calls = _run(_args(gates=["detekt", "lint"], ui="maybe", baseSha="develop", limits={"stall": 0, "lowsPerKloc": -1}), {})
+        result, calls = _run(_args(gates=["lint", "Lint"], ui="maybe", demo={"platforms": ["phone", "Tablet"], "spec": "x"}, baseSha="develop", limits={"stall": 0, "lowsPerKloc": -1}), {})
 
         self.assertEqual("error", result["status"])
         self.assertEqual(
             [
                 "baseSha must be a commit hash",
-                "unknown gates: lint",
+                "gate ids must be lowercase words joined by hyphens: Lint",
                 "gates must include integrity",
                 "ui must be one of added, changed, none",
+                "demo platform ids must be lowercase words joined by hyphens: Tablet",
                 "limits.stall must be a positive integer",
                 "limits.lowsPerKloc must be a number from 0",
             ],

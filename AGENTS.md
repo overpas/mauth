@@ -1,5 +1,6 @@
 # AGENTS.md
 
+<!-- agent-kit:begin -->
 ## General
 
 ### Do
@@ -22,8 +23,6 @@
 ### Don't
 
 - Write any comments in the code
-- Suppress any static analysis findings with `@Suppress` and don't baseline them
-- Weaken detekt rules configuration without explicit user request
 
 ## Docs
 
@@ -49,7 +48,7 @@ writing rules, but it may keep names, versions and dated facts when they are the
   mismatch and do not change the code to match the description.
 - Apply a rule by its purpose. When the letter and the purpose disagree, ask; an agent that cannot
   ask follows the letter and reports the conflict in its result. Where no rule applies, decide.
-- When an invariant matters, enforce it in a test, a type, a detekt rule or a hook, and name that
+- When an invariant matters, enforce it in a test, a type, a lint rule or a hook, and name that
   check in the doc. Unenforced prose is softer and reads as such.
 - Cite another doc; do not copy its text, because copies drift and gain authority.
 - Create or expand a doc only when the user or a workflow step asks for it; memory follows its own
@@ -60,13 +59,6 @@ writing rules, but it may keep names, versions and dated facts when they are the
 - `scripts/docs-lint.py` flags candidates: code names, counts, versions, "currently", transcript
   residue and rules with no reason; treat each one as a question. Its reference checks (a missing
   "Enforced by" test, a source that is not permitted, a broken link) are exact: fix each one.
-
-## Setup
-
-- The external skills are plugins from `.claude-plugin/marketplace.json`, pinned to commits. On a
-  new machine trust the folder, then run `claude plugin install <skill> --scope project` for each.
-- Install gitleaks (`brew install gitleaks`). The pre-commit hook and the feature-factory integrity
-  gate fail without it.
 
 ## Git
 
@@ -81,6 +73,41 @@ writing rules, but it may keep names, versions and dated facts when they are the
 - At the end commit all the work. Keep the branch and report its name. Do not merge it, unless the
   user calls the branch-merging skill.
 - Fixes, corrections, improvements belong in the same branch.
+
+## Agent kit
+
+- The workflows, agents, skills, hooks and agent scripts come from the agent kit, so that each
+  project that uses the kit runs the same process. `.agent-kit/answers.yml` records the kit version.
+- Kit-owned files are byte-identical in each project: change them in the kit repository, release
+  a version and run `uvx copier update -a .agent-kit/answers.yml --vcs-ref <tag>`. Enforced by:
+  `.agent-kit/check.py`, which the pre-commit hook and the integrity gate run.
+- The project gives its stack details in `.agent-kit/config.json`, `.agent-kit/demo.md`, the
+  code-conventions skill and the part of AGENTS.md after the kit block.
+
+## Guideline files
+
+- AGENTS.md, CLAUDE.md, `.claude/agents/`, `.claude/skills/`, `.claude/hooks/`,
+  `.claude/workflows/`, `.claude/settings*.json`, `.agents/`, `.skills/`, `.codex/`,
+  `.claude-plugin/` and `.agent-kit/` are read-only for agents. A PreToolUse hook denies writes to
+  them.
+- Do not change a guideline to fit the task. When the code breaks a guideline, fix the code or ask
+  the user.
+- When a change sets a convention, propose the text in chat. The user runs `/edit-guidelines` to
+  allow the edit for one turn.
+<!-- agent-kit:end -->
+
+## Project
+
+- Don't suppress static analysis findings with `@Suppress` and don't baseline them.
+- Don't weaken the detekt rules configuration without an explicit user request.
+
+## Setup
+
+- The external skills are plugins from `.claude-plugin/marketplace.json`, pinned to commits. On a
+  new machine trust the folder, then run `claude plugin install <skill> --scope project` for each.
+- Install gitleaks (`brew install gitleaks`). The pre-commit hook and the feature-factory integrity
+  gate fail without it.
+- Set the pre-commit hook as README.md tells. It runs `.agent-kit/hooks/pre-commit`.
 
 ## Verification
 
@@ -133,7 +160,8 @@ constraints.
 
 ### L6: Scripts and hooks
 
-Run when `scripts/` or `.claude/hooks/` change; they guard the verification tooling itself.
+Run when `scripts/`, `.claude/hooks/`, `.claude/workflows/` or `.agent-kit/` change; they guard the
+verification tooling itself.
 
 ```shell
 python3 -m unittest discover -s scripts/tests
@@ -146,13 +174,3 @@ Run when `.run/` or a run script changes. Boots its own emulator and a simulator
 ```shell
 ./scripts/run-configs-smoke.sh
 ```
-
-## Guideline files
-
-- AGENTS.md, CLAUDE.md, `.claude/agents/`, `.claude/skills/`, `.claude/hooks/`,
-  `.claude/workflows/`, `.claude/settings*.json`, `.agents/`, `.skills/`, `.codex/` and
-  `.claude-plugin/` are read-only for agents. A PreToolUse hook denies writes to them.
-- Do not change a guideline to fit the task. When the code breaks a guideline, fix the code or ask
-  the user.
-- When a change sets a convention, propose the text in chat. The user runs `/edit-guidelines` to
-  allow the edit for one turn.

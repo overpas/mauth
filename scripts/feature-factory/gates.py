@@ -15,50 +15,30 @@ import time
 from pathlib import Path
 
 
-ORDER = ("integrity", "detekt", "unit", "coverage", "e2e-desktop", "e2e-android", "e2e-ios")
-BASIC = ("integrity", "detekt", "unit", "coverage")
-GRADLE_TASKS = {"detekt": "detekt", "unit": "allTests", "coverage": "koverVerify"}
-E2E_SCRIPTS = {
-    "e2e-desktop": "scripts/desktop-e2e.sh",
-    "e2e-android": "scripts/android-e2e-test.sh",
-    "e2e-ios": "scripts/ios-e2e.sh",
-}
-E2E_PLATFORMS = {"e2e-android": "android", "e2e-ios": "ios"}
-EMULATOR_SCRIPT = "scripts/android-emulator.sh"
-PLATFORMS = ("android", "ios")
-PROTECTED = (
+CONFIG = ".agent-kit/config.json"
+KIT_PROTECTED = (
     ".claude/**",
+    ".agent-kit/**",
     ".gitignore",
-    ".gitleaks.toml",
-    ".gitleaksignore",
     "AGENTS.md",
     "CLAUDE.md",
-    "gradle.properties",
-    "build-logic/src/main/kotlin/code-coverage-aggregation.gradle.kts",
-    "build-logic/src/main/kotlin/code-coverage.gradle.kts",
-    "build-logic/src/main/kotlin/static-analysis.gradle.kts",
-    "config/detekt/**",
-    "config/git-hooks/**",
     "docs/decisions/**",
-    "scripts/**",
+    "scripts/feature-factory/**",
+    "scripts/impact-analysis/**",
+    "scripts/docs-lint.py",
 )
 SPEC_FILES = ("business-spec.md", "tech-design.md")
-CODE_SUFFIXES = (".kt", ".kts", ".java", ".swift")
-FORBIDDEN = re.compile(r"@(?:\w+:)?Suppress(?:Warnings|Lint)?\b|@(?:[\w.]+\.)?(?:Ignore|Disabled)\b|\bXCTSkip\b")
-TEST_PATH = re.compile(r"(?:^|/)src/\w*(?:Test|test)/|UITests/")
-BASELINE = re.compile(r"baseline[^/]*\.xml$", re.IGNORECASE)
-KEY_FILE = re.compile(r"\.(?:jks|keystore|p8|p12|pfx)$", re.IGNORECASE)
-SOURCE_LOCATION = re.compile(r"\.kts?:\d+")
-E2E_PROBLEM = re.compile(r"FAILED|[Ff]ailed|[Ee]rror:|Exception|Assertion")
+DRIFT_CHECK = ".agent-kit/check.py"
 SLUG = re.compile(r"[a-z0-9][a-z0-9-]*")
 RUN = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
 ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 NOISE = re.compile(r"\b\d+(?:\.\d+)?\s?(?:ms|s|m|h)\b|\b\d{1,2}:\d{2}:\d{2}(?:\.\d+)?\b|0x[0-9a-fA-F]+")
-IOS_DEVICE = os.environ.get("DEVICE", "iPhone 17 Pro")
-IOS_VERSION = os.environ.get("OS_VERSION", "26.5")
-GATE_TIMEOUTS = {"detekt": 1800, "unit": 3600, "coverage": 3600, "e2e-desktop": 1800, "e2e-android": 2700, "e2e-ios": 2700}
-EMULATOR_START_TIMEOUT = 1800
-EMULATOR_STOP_TIMEOUT = 300
+ENV_LINE = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)=(.*)")
+DEFAULT_TIMEOUT = 3600
+DEVICE_UP_TIMEOUT = 1800
+DEVICE_TIMEOUT = 300
+PORT_TIMEOUT = 120
+FALLBACK_LINES = 40
 WAIT_SECONDS = 540
 MAX_EXCERPT_LINES = 80
 MAX_EXCERPT_CHARS = 8000
@@ -89,11 +69,40 @@ def write_json(path, value):
     os.replace(temporary, path)
 
 
-def ordered(gates):
-    unknown = sorted(set(gates) - set(ORDER))
+def parse_config(text, source):
+    try:
+        config = json.loads(text)
+    except ValueError as error:
+        raise Error(f"{source} is not valid JSON: {error}") from error
+    if not isinstance(config, dict):
+        raise Error(f"{source} must hold an object")
+    ids = [gate.get("id") for gate in config.get("gates", [])]
+    if "integrity" in ids or len(ids) != len(set(ids)) or not all(isinstance(gate, str) and SLUG.fullmatch(gate) for gate in ids):
+        raise Error(f"{source}: each gate needs a unique id of lowercase words joined by hyphens, other than integrity")
+    return config
+
+
+def load_config(root):
+    path = Path(root) / CONFIG
+    if not path.exists():
+        raise Error(f"{CONFIG} is missing: fill in the agent kit stub")
+    return parse_config(path.read_text(encoding="utf-8"), CONFIG)
+
+
+def gate_specs(config):
+    return {gate["id"]: gate for gate in config.get("gates", [])}
+
+
+def catalog(config):
+    return ["integrity", *gate_specs(config)]
+
+
+def ordered(gates, config):
+    known = catalog(config)
+    unknown = sorted(set(gates) - set(known))
     if unknown:
         raise Error(f"unknown gates: {', '.join(unknown)}")
-    return [gate for gate in ORDER if gate in gates]
+    return [gate for gate in known if gate in gates]
 
 
 def matches(path, pattern):
@@ -103,6 +112,41 @@ def matches(path, pattern):
 
 def allowed(path, patterns):
     return any(matches(path, pattern) for pattern in patterns)
+
+
+def pattern(config, name):
+    value = config.get("integrity", {}).get(name)
+    return re.compile(value) if value else None
+
+
+def code_file(path, config):
+    return path.endswith(tuple(config.get("integrity", {}).get("codeSuffixes", [])))
+
+
+def resolve(command, root):
+    if not command:
+        raise Error("a port command is empty")
+    head = command[0]
+    if "/" in head and not os.path.isabs(head):
+        head = str(Path(root) / head)
+    return [head, *command[1:]]
+
+
+def port(command, root, *arguments, env=None, timeout=PORT_TIMEOUT):
+    try:
+        return subprocess.run([*resolve(command, root), *arguments], cwd=root, capture_output=True, text=True, env=env, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return None
+    except OSError as error:
+        return subprocess.CompletedProcess(command, 127, "", str(error))
+
+
+def problem_lines(completed):
+    if completed is None:
+        return ["the check did not finish in time"]
+    if completed.returncode == 0:
+        return []
+    return [line for line in completed.stdout.splitlines() if line.strip()] or [completed.stderr.strip() or f"the check failed with exit code {completed.returncode}"]
 
 
 def added_lines(root, base):
@@ -121,33 +165,37 @@ def added_lines(root, base):
             yield path, line[1:]
 
 
-def added_code_lines(root, base):
-    return sum(path.endswith(CODE_SUFFIXES) for path, _ in added_lines(root, base))
+def added_code_lines(root, base, config):
+    return sum(code_file(path, config) for path, _ in added_lines(root, base))
 
 
-def leaked_secrets(root, base):
-    if shutil.which("gitleaks") is None:
-        return ["gitleaks is missing: install it with brew install gitleaks"]
-    command = [
-        "gitleaks", "git", "--no-banner", "--redact", "--ignore-gitleaks-allow", "--report-format", "json", "--report-path", "-",
-        "--config", str(root / ".gitleaks.toml"), f"--log-opts={base}..HEAD", str(root),
-    ]
-    completed = subprocess.run(command, capture_output=True, text=True)
-    try:
-        findings = json.loads(completed.stdout)
-    except json.JSONDecodeError:
-        return [f"gitleaks failed: {completed.stderr.strip()[-500:]}"]
-    return [f"secret added in {item['File']} ({item['RuleID']}, commit {item['Commit'][:8]})" for item in findings]
+def leaked_secrets(root, base, config):
+    command = config.get("integrity", {}).get("secretScan")
+    if not command:
+        return []
+    completed = port(command, root, "--base", base, timeout=DEFAULT_TIMEOUT)
+    if completed is None:
+        return ["the secret scan did not finish in time"]
+    return [line for line in completed.stdout.splitlines() if line.strip()]
 
 
-def integrity(root, base, slug, allow):
+def drifted(root):
+    if not (Path(root) / DRIFT_CHECK).exists():
+        return []
+    completed = subprocess.run([sys.executable, str(Path(root) / DRIFT_CHECK)], cwd=root, capture_output=True, text=True)
+    return [] if completed.returncode == 0 else [line for line in completed.stdout.splitlines() if line.strip()] or ["the drift check failed"]
+
+
+def integrity(root, base, slug, allow, config):
     problems = []
     status = git(root, "status", "--porcelain", "--untracked-files=all").rstrip()
     if status:
         problems.append("uncommitted changes:\n" + status)
     if git(root, "rev-parse", "HEAD").strip() == base:
         problems.append("no commits after the base")
-    protected = PROTECTED + tuple(f"docs/features/{slug}/{name}" for name in SPEC_FILES)
+    rules = config.get("integrity", {})
+    protected = KIT_PROTECTED + tuple(rules.get("protected", [])) + tuple(f"docs/features/{slug}/{name}" for name in SPEC_FILES)
+    test_path, baseline, key_file, forbidden = (pattern(config, name) for name in ("testPath", "baseline", "keyFile", "forbiddenLine"))
     changes = git(root, "-c", "core.quotePath=false", "diff", "--name-status", "-M", f"{base}..HEAD")
     for line in changes.splitlines():
         kind, *paths = line.split("\t")
@@ -155,16 +203,18 @@ def integrity(root, base, slug, allow):
             if allowed(path, protected) and not allowed(path, allow):
                 problems.append(f"protected path changed: {path}")
         old, new = paths[0], paths[-1]
-        if kind[0] in "DR" and TEST_PATH.search(old) and not allowed(old, allow):
+        if kind[0] in "DR" and test_path and test_path.search(old) and not allowed(old, allow):
             problems.append(f"test file {'deleted' if kind[0] == 'D' else 'renamed'}: {old}")
-        if kind[0] in "ACR" and BASELINE.search(new):
+        if kind[0] in "ACR" and baseline and baseline.search(new):
             problems.append(f"baseline file added: {new}")
-        if kind[0] in "ACR" and KEY_FILE.search(new):
+        if kind[0] in "ACR" and key_file and key_file.search(new):
             problems.append(f"key file added: {new}")
-    for path, line in added_lines(root, base):
-        if path.endswith(CODE_SUFFIXES) and FORBIDDEN.search(line):
-            problems.append(f"forbidden line added in {path}: {line.strip()}")
-    problems.extend(leaked_secrets(root, base))
+    if forbidden:
+        for path, line in added_lines(root, base):
+            if code_file(path, config) and forbidden.search(line):
+                problems.append(f"forbidden line added in {path}: {line.strip()}")
+    problems.extend(leaked_secrets(root, base, config))
+    problems.extend(drifted(root))
     return list(dict.fromkeys(problems))
 
 
@@ -183,117 +233,57 @@ def fingerprint(lines, root):
     return hashlib.sha256(text.encode()).hexdigest()[:16]
 
 
-def gradle_lines(text):
+def excerpt(text, rule):
+    rule = rule or {}
+    start, stop, skip, pick = (re.compile(rule[name]) if rule.get(name) else None for name in ("start", "stop", "skip", "pick"))
+    lines = ANSI.sub("", text).splitlines()
     picked = []
     inside = False
-    lines = ANSI.sub("", text).splitlines()
     for line in lines:
-        if line.startswith("* What went wrong:"):
+        if start and start.search(line):
             inside = True
-        elif line.startswith(("* Try:", "* Exception is:", "* Get more help")):
+        elif stop and stop.search(line):
             inside = False
-        if line.startswith("w: "):
+        if skip and skip.search(line):
             continue
-        if inside or line.startswith("e: ") or line.endswith(" FAILED") or SOURCE_LOCATION.search(line):
+        if inside or (pick and pick.search(line)):
             picked.append(line)
-    return picked or lines[-40:]
+    if rule.get("last"):
+        picked = picked[-rule["last"]:]
+    return picked or lines[-rule.get("fallback", FALLBACK_LINES):]
 
 
-def e2e_lines(text):
-    lines = ANSI.sub("", text).splitlines()
-    picked = [line for line in lines if E2E_PROBLEM.search(line)]
-    return picked[-50:] or lines[-40:]
+def device_spec(config, name):
+    devices = config.get("devices", {})
+    if name not in devices:
+        raise Error(f"unknown device: {name}")
+    return devices[name]
 
 
-def sdk_dir(root):
-    properties = root / "local.properties"
-    if properties.exists():
-        for line in properties.read_text(encoding="utf-8").splitlines():
-            if line.startswith("sdk.dir="):
-                return Path(line[len("sdk.dir="):].strip())
-    return None
+def device_preflight(root, config, name):
+    return problem_lines(port(device_spec(config, name)["command"], root, "preflight"))
 
 
-def tool_env(root):
-    env = dict(os.environ)
-    sdk = sdk_dir(root)
-    if sdk is not None:
-        env["PATH"] = os.pathsep.join([str(sdk / "platform-tools"), str(sdk / "emulator"), env.get("PATH", "")])
-    return env
-
-
-def quiet(command, env, timeout=120):
-    try:
-        return subprocess.run(command, capture_output=True, text=True, env=env, timeout=timeout)
-    except (OSError, subprocess.TimeoutExpired):
-        return None
-
-
-def adb_serials(env):
-    completed = quiet(["adb", "devices"], env)
-    if completed is None or completed.returncode != 0:
-        return {}
-    serials = {}
-    for line in completed.stdout.splitlines()[1:]:
-        parts = line.split("\t")
-        if len(parts) == 2:
-            serials[parts[0]] = parts[1]
-    return serials
-
-
-def simulator_udid(env):
-    completed = quiet(["xcrun", "simctl", "list", "devices", "available"], env)
-    if completed is None or completed.returncode != 0:
-        return None
-    inside = False
-    for line in completed.stdout.splitlines():
-        if line.startswith("-- "):
-            inside = line == f"-- iOS {IOS_VERSION} --"
-        elif inside and line.startswith(f"    {IOS_DEVICE} ("):
-            found = re.search(r"\(([0-9A-F-]{36})\)", line)
-            if found:
-                return found.group(1)
-    return None
-
-
-def platform_problems(root, platform, env):
-    problems = []
-    if platform == "android":
-        sdk = sdk_dir(root)
-        if sdk is None or not (sdk / "platform-tools" / "adb").exists():
-            problems.append("adb is missing: set sdk.dir in local.properties to the Android SDK")
-        elif not (sdk / "emulator" / "emulator").exists():
-            problems.append("the Android emulator is missing: install it with android sdk install emulator")
-    else:
-        if shutil.which("xcodebuild", path=env.get("PATH")) is None:
-            problems.append("xcodebuild is missing")
-        elif simulator_udid(env) is None:
-            problems.append(f"no simulator \"{IOS_DEVICE}\" on iOS {IOS_VERSION}: install the runtime or set DEVICE and OS_VERSION")
-    return problems
-
-
-def preflight(root, gates, demo, env):
+def preflight(root, gates, demo, config):
     problems = {}
+    specs = gate_specs(config)
     for gate in gates:
-        found = []
-        if gate == "integrity" and shutil.which("gitleaks", path=env.get("PATH")) is None:
-            found.append("gitleaks is missing")
-        if gate in GRADLE_TASKS or (gate in E2E_SCRIPTS and gate not in E2E_PLATFORMS):
-            if not os.access(root / "gradlew", os.X_OK):
-                found.append("./gradlew is missing or not executable")
-            sdk = sdk_dir(root)
-            if sdk is None or not sdk.is_dir():
-                found.append("sdk.dir in local.properties does not point to an Android SDK")
-        if gate in E2E_PLATFORMS:
-            found.extend(platform_problems(root, E2E_PLATFORMS[gate], env))
-        if gate in E2E_SCRIPTS and shutil.which("allure", path=env.get("PATH")) is None:
-            found.append("allure is missing")
+        if gate == "integrity":
+            command = config.get("integrity", {}).get("preflight")
+            found = problem_lines(port(command, root)) if command else []
+        else:
+            spec = specs[gate]
+            found = device_preflight(root, config, spec["device"]) if spec.get("device") else []
+            if spec.get("preflight"):
+                found.extend(problem_lines(port(spec["preflight"], root)))
         if found:
             problems[gate] = found
+    platforms = config.get("demo", {}).get("platforms", {})
     for platform in demo:
-        found = platform_problems(root, platform, env)
-        if shutil.which("ffmpeg", path=env.get("PATH")) is None:
-            found.append("ffmpeg is missing")
+        spec = platforms[platform]
+        found = device_preflight(root, config, spec["device"]) if spec.get("device") else []
+        if spec.get("preflight"):
+            found.extend(problem_lines(port(spec["preflight"], root)))
         if found:
             problems[f"demo-{platform}"] = found
     return problems
@@ -341,20 +331,6 @@ def release_lock(path):
         pass
 
 
-def shutdown_simulators(env):
-    if shutil.which("xcrun", path=env.get("PATH")) is not None:
-        quiet(["xcrun", "simctl", "shutdown", "all"], env)
-
-
-def kill_emulators(env):
-    emulators = [serial for serial in adb_serials(env) if serial.startswith("emulator-")]
-    for serial in emulators:
-        quiet(["adb", "-s", serial, "emu", "kill"], env)
-    deadline = time.monotonic() + 60
-    while time.monotonic() < deadline and any(serial in adb_serials(env) for serial in emulators):
-        time.sleep(2)
-
-
 def stop_group(process):
     try:
         os.killpg(process.pid, signal.SIGTERM)
@@ -366,22 +342,41 @@ def stop_group(process):
         pass
 
 
-def android_up(script, env, log):
-    shutdown_simulators(env)
-    completed = quiet([str(script), "start"], env, EMULATOR_START_TIMEOUT)
-    if completed is None:
-        raise EnvError(f"the e2e emulator did not start in {EMULATOR_START_TIMEOUT} s")
-    if completed.stderr.strip():
-        log(completed.stderr.rstrip())
-    serials = completed.stdout.split()
-    if completed.returncode != 0 or not serials:
-        reasons = completed.stderr.strip().splitlines() or ["no serial"]
-        raise EnvError(f"the e2e emulator did not start: {reasons[-1]}")
-    return serials[-1]
+class Device:
 
+    def __init__(self, root, config, name, log):
+        self.root = root
+        self.config = config
+        self.name = name
+        self.spec = device_spec(config, name)
+        self.log = log
 
-def android_down(script, env):
-    quiet([str(script), "stop"], env, EMULATOR_STOP_TIMEOUT)
+    def call(self, action, env=None, timeout=DEVICE_TIMEOUT):
+        return port(self.spec["command"], self.root, action, env=env, timeout=timeout)
+
+    def clear_others(self):
+        for other in self.config.get("devices", {}):
+            if other != self.name:
+                Device(self.root, self.config, other, self.log).call("clear", timeout=self.spec.get("clearTimeout", DEVICE_TIMEOUT))
+
+    def up(self):
+        timeout = self.spec.get("upTimeout", DEVICE_UP_TIMEOUT)
+        completed = self.call("up", timeout=timeout)
+        if completed is None:
+            raise EnvError(f"the {self.name} device did not start in {timeout} s")
+        if completed.stderr.strip():
+            self.log(completed.stderr.rstrip())
+        if completed.returncode != 0:
+            reasons = completed.stderr.strip().splitlines() or [f"exit code {completed.returncode}"]
+            raise EnvError(f"the {self.name} device did not start: {reasons[-1]}")
+        return dict(match.groups() for match in map(ENV_LINE.fullmatch, completed.stdout.splitlines()) if match)
+
+    def alive(self, env):
+        completed = self.call("alive", env=env)
+        return completed is not None and completed.returncode == 0
+
+    def release(self):
+        self.call("release", timeout=self.spec.get("releaseTimeout", DEVICE_TIMEOUT))
 
 
 def run_command(command, root, log, timeout, env):
@@ -417,36 +412,41 @@ def outcome(gate, status, exit_code, lines, log, started, root):
     }
 
 
-def run_e2e(gate, root, log, env, note):
-    command = [str(root / E2E_SCRIPTS[gate])]
-    if gate not in E2E_PLATFORMS:
-        return run_command(command, root, log, GATE_TIMEOUTS[gate], env)
-    emulator = root / EMULATOR_SCRIPT
-    child = dict(env, E2E_DEVICE_LOCK_HELD="1")
+def run_on_device(spec, command, root, log, note, config):
+    device = Device(root, config, spec["device"], note)
     lock = acquire_lock(root, note)
     try:
-        if gate == "e2e-android":
-            child["ANDROID_SERIAL"] = android_up(emulator, env, note)
-        else:
-            kill_emulators(env)
-        code = run_command(command, root, log, GATE_TIMEOUTS[gate], child)
-        if code not in (0, None):
+        device.clear_others()
+        env = dict(os.environ, E2E_DEVICE_LOCK_HELD="1")
+        env.update(device.up())
+        code = run_command(command, root, log, spec.get("timeout", DEFAULT_TIMEOUT), env)
+        for _ in range(spec.get("retries", 0)):
+            if code in (0, None):
+                break
             with open(log, "a", encoding="utf-8") as handle:
                 handle.write("\nretrying once\n")
-            if gate == "e2e-android" and adb_serials(env).get(child["ANDROID_SERIAL"]) != "device":
-                android_down(emulator, env)
-                child["ANDROID_SERIAL"] = android_up(emulator, env, note)
-            code = run_command(command, root, log, GATE_TIMEOUTS[gate], child)
+            if not device.alive(env):
+                device.release()
+                env.update(device.up())
+            code = run_command(command, root, log, spec.get("timeout", DEFAULT_TIMEOUT), env)
         return code
     finally:
-        if gate == "e2e-android":
-            android_down(emulator, env)
-        else:
-            shutdown_simulators(env)
+        device.release()
         release_lock(lock)
 
 
-def run_gate(gate, request, run_dir, env):
+def run_plain(spec, command, root, log):
+    code = run_command(command, root, log, spec.get("timeout", DEFAULT_TIMEOUT), dict(os.environ))
+    for _ in range(spec.get("retries", 0)):
+        if code in (0, None):
+            break
+        with open(log, "a", encoding="utf-8") as handle:
+            handle.write("\nretrying once\n")
+        code = run_command(command, root, log, spec.get("timeout", DEFAULT_TIMEOUT), dict(os.environ))
+    return code
+
+
+def run_gate(gate, request, run_dir, config):
     root = Path(request["root"])
     log = run_dir / f"{gate}.log"
     started = time.monotonic()
@@ -456,40 +456,37 @@ def run_gate(gate, request, run_dir, env):
             handle.write(f"{message}\n")
 
     if gate == "integrity":
-        problems = integrity(root, request["base"], request["slug"], request["allow"])
+        problems = integrity(root, request["base"], request["slug"], request["allow"], config)
         log.write_text("".join(f"{problem}\n" for problem in problems), encoding="utf-8")
         lines = [line for problem in problems for line in problem.splitlines()]
         return outcome(gate, "fail" if problems else "pass", 1 if problems else 0, lines, log, started, root)
-    if gate in GRADLE_TASKS:
-        command = ["./gradlew", "--console=plain", GRADLE_TASKS[gate]]
-        code = run_command(command, root, log, GATE_TIMEOUTS[gate], env)
-        text = log.read_text(encoding="utf-8", errors="replace")
-        if code == 0:
-            return outcome(gate, "pass", 0, [], log, started, root)
-        return outcome(gate, "fail", 124 if code is None else code, gradle_lines(text), log, started, root)
+    spec = gate_specs(config)[gate]
+    command = resolve(spec["command"], root)
     try:
-        code = run_e2e(gate, root, log, env, note)
+        code = run_on_device(spec, command, root, log, note, config) if spec.get("device") else run_plain(spec, command, root, log)
     except EnvError as error:
         note(str(error))
         return outcome(gate, "env-error", None, [str(error)], log, started, root)
     text = log.read_text(encoding="utf-8", errors="replace")
     if code == 0:
         return outcome(gate, "pass", 0, [], log, started, root)
-    if gate == "e2e-ios" and "No simulator \"" in text:
-        return outcome(gate, "env-error", None, e2e_lines(text), log, started, root)
-    return outcome(gate, "fail", 124 if code is None else code, e2e_lines(text), log, started, root)
+    lines = excerpt(text, spec.get("excerpt"))
+    if spec.get("envError") and re.search(spec["envError"], text):
+        return outcome(gate, "env-error", None, lines, log, started, root)
+    return outcome(gate, "fail", 124 if code is None else code, lines, log, started, root)
 
 
-def skip_reason(gate, results):
+def skip_reason(gate, results, config):
     def failed(other):
         return other in results and results[other]["status"] != "pass"
 
-    if gate != "integrity" and failed("integrity"):
+    if gate == "integrity":
+        return None
+    if failed("integrity"):
         return "skipped: integrity failed"
-    if gate == "coverage" and failed("unit"):
-        return "skipped: unit failed"
-    if gate in E2E_SCRIPTS and any(failed(other) for other in BASIC):
-        return "skipped: an earlier gate failed"
+    needs = gate_specs(config)[gate].get("needs", [])
+    if any(failed(other) for other in needs):
+        return f"skipped: {needs[0]} failed" if len(needs) == 1 else "skipped: an earlier gate failed"
     return None
 
 
@@ -499,20 +496,20 @@ def skipped(gate, reason):
 
 def work(run_dir):
     request = json.loads((run_dir / "request.json").read_text(encoding="utf-8"))
+    config = parse_config((run_dir / "config.json").read_text(encoding="utf-8"), "config.json")
     root = Path(request["root"])
-    env = tool_env(root)
     results = {}
-    problems = preflight(root, request["gates"], [], env)
+    problems = preflight(root, request["gates"], [], config)
     for gate in request["gates"]:
         write_json(run_dir / "status.json", {"status": "running", "run": request["run"], "gate": gate, "done": list(results)})
         if gate in problems:
             results[gate] = {**skipped(gate, "\n".join(problems[gate])), "status": "env-error"}
         elif problems:
             results[gate] = skipped(gate, "skipped: the environment is not ready")
-        elif skip_reason(gate, results):
-            results[gate] = skipped(gate, skip_reason(gate, results))
+        elif skip_reason(gate, results, config):
+            results[gate] = skipped(gate, skip_reason(gate, results, config))
         else:
-            results[gate] = run_gate(gate, request, run_dir, env)
+            results[gate] = run_gate(gate, request, run_dir, config)
     write_json(
         run_dir / "result.json",
         {
@@ -520,7 +517,7 @@ def work(run_dir):
             "run": request["run"],
             "base": request["base"],
             "head": request["head"],
-            "addedLines": added_code_lines(root, request["base"]),
+            "addedLines": added_code_lines(root, request["base"], config),
             "gates": list(results.values()),
         },
     )
@@ -532,13 +529,15 @@ def start(arguments):
         raise Error(f"invalid slug: {arguments.slug}")
     if not RUN.fullmatch(arguments.run):
         raise Error(f"invalid run label: {arguments.run}")
-    gates = ordered(arguments.gates)
     base = git(root, "rev-parse", "--verify", f"{arguments.base}^{{commit}}").strip()
+    config_text = git(root, "show", f"{base}:{CONFIG}")
+    gates = ordered(arguments.gates, parse_config(config_text, f"{CONFIG} of the base"))
     run_dir = root / "build" / "feature-factory" / arguments.slug / arguments.run
     if run_dir.exists():
         shutil.rmtree(run_dir)
     run_dir.mkdir(parents=True)
     (run_dir / "gates.py").write_text(git(root, "show", f"{base}:scripts/feature-factory/gates.py"), encoding="utf-8")
+    (run_dir / "config.json").write_text(config_text, encoding="utf-8")
     request = {
         "root": str(root),
         "base": base,
@@ -589,13 +588,22 @@ def wait(arguments):
 
 def preflight_command(arguments):
     root = repo_root()
+    config = load_config(root)
     demo = [platform for platform in arguments.demo.split(",") if platform]
-    unknown = sorted(set(demo) - set(PLATFORMS))
+    unknown = sorted(set(demo) - set(config.get("demo", {}).get("platforms", {})))
     if unknown:
         raise Error(f"unknown demo platforms: {', '.join(unknown)}")
-    problems = preflight(root, ordered(arguments.gates), demo, tool_env(root))
+    problems = preflight(root, ordered(arguments.gates, config), demo, config)
     print(json.dumps({"status": "env-error" if problems else "ok", "problems": problems}))
     return 3 if problems else 0
+
+
+def catalog_command(arguments):
+    config = load_config(repo_root())
+    gates = [{"id": "integrity", "level": "Process", "when": "always"}]
+    gates.extend({"id": gate["id"], "level": gate.get("level", ""), "when": gate.get("when", "")} for gate in config.get("gates", []))
+    print(json.dumps({"gates": gates, "uiGates": config.get("uiGates", []), "demoPlatforms": list(config.get("demo", {}).get("platforms", {}))}))
+    return 0
 
 
 def run_command_line(arguments):
@@ -614,6 +622,7 @@ def main(argv=None):
     check = commands.add_parser("preflight")
     check.add_argument("--demo", default="")
     check.add_argument("gates", nargs="*")
+    commands.add_parser("catalog")
     begin = commands.add_parser("start")
     begin.add_argument("--base", required=True)
     begin.add_argument("--slug", required=True)
@@ -625,7 +634,7 @@ def main(argv=None):
     worker = commands.add_parser("run")
     worker.add_argument("dir")
     arguments = parser.parse_args(argv)
-    handlers = {"preflight": preflight_command, "start": start, "wait": wait, "run": run_command_line}
+    handlers = {"preflight": preflight_command, "catalog": catalog_command, "start": start, "wait": wait, "run": run_command_line}
     try:
         return handlers[arguments.command](arguments)
     except Error as error:

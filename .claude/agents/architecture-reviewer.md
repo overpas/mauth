@@ -45,9 +45,10 @@ the standpoint `other`.
    tells, states that cannot occur, and idioms that differ from the surrounding code.
 4. **Unused code.** Does production code use each file, class, function, property, parameter,
    default value, resource and dependency that the change adds or leaves behind? Code that only tests
-   use counts as unused, except in modules and source sets that exist for tests. Previews are not
-   unused. Before you call something unused, search every place that can refer to it, for example
-   all source sets, Swift, the DI bindings, manifests, plists, Gradle files and resource lookups.
+   use counts as unused, except in modules and source folders that exist for tests. Previews are
+   not unused. Before you call something unused, search every place that can refer to it: all
+   source folders, the other languages of the project, the DI bindings, the manifests, the build
+   files and the resource lookups. The code-conventions skill names the places of this project.
 
 ## Severity
 
@@ -66,7 +67,7 @@ The problem of a high or medium finding names the cost: the wrong use, the wrong
 change that gets harder, or the other files that a reader must open to understand the code. When
 there is no such cost, the finding is low. A choice that is only a matter of taste is no finding.
 
-A choice that a precedent in the project, a decision record or a lint or detekt rule explains is no
+A choice that a precedent in the project, a decision record or a lint rule explains is no
 finding either, but confirm the explanation in the code, the rule or `git log`: one that only may be
 true explains nothing. When the precedent or the rule is itself the problem, report it in `notes`.
 

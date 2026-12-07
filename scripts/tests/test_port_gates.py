@@ -1,0 +1,458 @@
+import contextlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+
+_ROOT = Path(__file__).resolve().parents[2]
+_DEVICE = "Test Phone"
+_OS_VERSION = "99.0"
+_UDID = "11111111-2222-3333-4444-555555555555"
+_CLIENT_SECRET = "GOCSPX-" + "q8r4t7v1n3m5k9j2h6g0f4d8s2a6"
+_CLIENT_ID = "123456789012-q8r4t7v1n3m5k9j2h6g0f4d8s2a6p1o3" + ".apps.googleusercontent.com"
+_SIGNING_CONFIG = 'storePassword = "Tr0ub4dor-x9"\n'
+_SIGNING_PROPERTIES = "RELEASE_STORE_PASSWORD=Tr0ub4dor-x9\n"
+_SERVICE_ACCOUNT = '{"type": "service_account", "private_key_id": "0123456789abcdef0123456789abcdef01234567"}\n'
+_FCM_SERVER_KEY = "AAAAb1C2d3E:APA91b" + "x" * 134
+_GENERIC_SECRET = 'val secret = "Zk8qP2vR9xT4mW7nB3cY6hJ1"\n'
+
+
+_GRADLEW = """#!/bin/sh
+echo "gradlew $*"
+if [ -n "$GRADLEW_OUTPUT" ]; then cat "$GRADLEW_OUTPUT"; fi
+exit "${GRADLEW_EXIT:-0}"
+"""
+
+_E2E = """#!/bin/sh
+echo "e2e $0 lock=${E2E_DEVICE_LOCK_HELD:-none} serial=${ANDROID_SERIAL:-none}"
+if [ -n "$E2E_FAIL_ONCE" ] && [ ! -e "$E2E_FAIL_ONCE" ]; then
+    : > "$E2E_FAIL_ONCE"
+    echo "Test FAILED once"
+    exit 1
+fi
+if [ "${E2E_EXIT:-0}" != "0" ]; then echo "AssertionError: expected entry"; fi
+exit "${E2E_EXIT:-0}"
+"""
+
+_ADB = """#!/bin/sh
+if [ "$1" = "devices" ]; then
+    echo "List of devices attached"
+    if [ -n "$ADB_DEVICE" ] && [ ! -e "$FAKE_STATE/killed" ]; then printf '%s\\t%s\\n' "$ADB_DEVICE" "${ADB_STATE:-device}"; fi
+    exit 0
+fi
+case "$*" in
+    *"emu kill"*) : > "$FAKE_STATE/killed" ;;
+esac
+exit 0
+"""
+
+_EMULATOR_SCRIPT = """#!/bin/sh
+echo "$1" >> "$FAKE_STATE/emulator.log"
+if [ "$1" = "start" ]; then
+    if [ -n "$EMULATOR_START_FAILS" ]; then
+        echo "Starting the emulator" >&2
+        echo "The system image is missing" >&2
+        exit 1
+    fi
+    echo "Starting the emulator" >&2
+    echo "emulator-5584"
+fi
+exit 0
+"""
+
+_XCRUN = f"""#!/bin/sh
+if [ "$1 $2" = "simctl list" ]; then
+    echo "== Devices =="
+    echo "-- iOS {_OS_VERSION} --"
+    echo "    {_DEVICE} ({_UDID}) (Shutdown) "
+fi
+exit 0
+"""
+
+_FAILURE = """> Task :core:arch:detekt FAILED
+/project/core/arch/src/commonMain/kotlin/Handler.kt:12:5: Function is too long [LongMethod]
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':core:arch:detekt'.
+> Analysis failed with 1 weighted issues.
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+
+BUILD FAILED in 3s
+"""
+
+
+def _executable(path, content):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content, encoding="utf-8")
+    path.chmod(0o755)
+
+
+def _git(root, *arguments):
+    return subprocess.run(["git", "-C", str(root), *arguments], check=True, capture_output=True, text=True).stdout
+
+
+def _commit(root, message):
+    _git(root, "add", "-A")
+    _git(root, "commit", "-q", "-m", message)
+    return _git(root, "rev-parse", "HEAD").strip()
+
+
+def _write(root, relative, content):
+    path = root / relative
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content, encoding="utf-8")
+
+
+@contextlib.contextmanager
+def _project(tools=("allure", "xcodebuild", "xcrun", "ffmpeg", "gitleaks")):
+    with tempfile.TemporaryDirectory() as directory:
+        base = Path(directory)
+        root = base / "project"
+        sdk = base / "sdk"
+        bin_dir = base / "bin"
+        state = base / "state"
+        state.mkdir()
+        bin_dir.mkdir()
+        os.symlink(shutil.which("git"), bin_dir / "git")
+        os.symlink(sys.executable, bin_dir / "python3")
+        for tool in tools:
+            if tool == "gitleaks":
+                gitleaks = shutil.which("gitleaks")
+                if gitleaks is None:
+                    raise AssertionError("gitleaks is missing: install it with brew install gitleaks")
+                os.symlink(gitleaks, bin_dir / tool)
+            else:
+                _executable(bin_dir / tool, _XCRUN if tool == "xcrun" else "#!/bin/sh\nexit 0\n")
+        _executable(sdk / "platform-tools/adb", _ADB)
+        _executable(sdk / "emulator/emulator", "#!/bin/sh\nexit 0\n")
+        root.mkdir()
+        _git(root, "init", "-q", "-b", "develop")
+        _git(root, "config", "user.name", "Test")
+        _git(root, "config", "user.email", "test@example.com")
+        _git(root, "config", "commit.gpgsign", "false")
+        shutil.copytree(_ROOT / "scripts/feature-factory", root / "scripts/feature-factory", ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copytree(_ROOT / "scripts/agent-kit", root / "scripts/agent-kit", ignore=shutil.ignore_patterns("__pycache__"))
+        (root / ".agent-kit").mkdir()
+        shutil.copy2(_ROOT / ".agent-kit/config.json", root / ".agent-kit/config.json")
+        shutil.copy2(_ROOT / ".gitleaks.toml", root / ".gitleaks.toml")
+        _executable(root / "gradlew", _GRADLEW)
+        _executable(root / "scripts/android-e2e-test.sh", _E2E)
+        _executable(root / "scripts/ios-e2e.sh", _E2E)
+        _executable(root / "scripts/desktop-e2e.sh", _E2E)
+        _executable(root / "scripts/android-emulator.sh", _EMULATOR_SCRIPT)
+        _write(root, ".gitignore", "build/\nlocal.properties\n__pycache__/\n")
+        _write(root, "local.properties", f"sdk.dir={sdk}\n")
+        _write(root, "config/detekt/detekt.yml", "style:\n  active: true\n")
+        _write(root, "module/src/commonMain/kotlin/Feature.kt", "class Feature\n")
+        _write(root, "module/src/commonTest/kotlin/FeatureTest.kt", "class FeatureTest\n")
+        base_sha = _commit(root, "Base")
+        env = {
+            "HOME": os.environ.get("HOME", directory),
+            "PATH": f"{bin_dir}:/bin",
+            "FAKE_STATE": str(state),
+            "DEVICE": _DEVICE,
+            "OS_VERSION": _OS_VERSION,
+        }
+        yield root, base_sha, env
+
+
+def _run(root, env, *arguments, script=None):
+    completed = subprocess.run(
+        [sys.executable, str(script or root / "scripts/feature-factory/gates.py"), *arguments],
+        cwd=root,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    return completed.returncode, json.loads(completed.stdout.strip().splitlines()[-1])
+
+
+def _gates(root, base_sha, env, *gates):
+    code, started = _run(root, env, "start", "--base", base_sha, "--slug", "demo", "--run", "r1a1", *gates)
+    if code != 0:
+        raise AssertionError(started)
+    code, result = _run(root, env, "wait", script=root / started["dir"] / "gates.py")
+    return {gate["id"]: gate for gate in result["gates"]}
+
+
+def _excerpt(root, base_sha, env):
+    return re.sub(r"commit [0-9a-f]{8}", "commit <sha>", _gates(root, base_sha, env, "integrity")["integrity"]["excerpt"])
+
+
+class IntegrityTests(unittest.TestCase):
+
+    def test_committed_feature_change_passes(self):
+        with _project() as (root, base_sha, env):
+            _write(root, "module/src/commonMain/kotlin/Feature.kt", "class Feature(val name: String)\n")
+            _commit(root, "Change the feature")
+
+            self.assertEqual("pass", _gates(root, base_sha, env, "integrity")["integrity"]["status"])
+
+    def test_protected_project_paths_fail(self):
+        with _project() as (root, base_sha, env):
+            _write(root, "config/detekt/detekt.yml", "style:\n  active: false\n")
+            _write(root, ".gitleaks.toml", "[extend]\nuseDefault = false\n")
+            _write(root, "scripts/android-e2e-test.sh", "#!/bin/sh\nexit 0\n")
+            _commit(root, "Weaken the checks")
+
+            protected = sorted(line for line in _excerpt(root, base_sha, env).splitlines() if line.startswith("protected"))
+
+            self.assertEqual(
+                [
+                    "protected path changed: .gitleaks.toml",
+                    "protected path changed: config/detekt/detekt.yml",
+                    "protected path changed: scripts/android-e2e-test.sh",
+                ],
+                protected,
+            )
+
+    def test_suppressions_and_skipped_tests_fail(self):
+        with _project() as (root, base_sha, env):
+            _write(root, "module/src/commonMain/kotlin/Feature.kt", '@Suppress("LongMethod")\nclass Feature\n')
+            _write(root, "module/src/commonTest/kotlin/FeatureTest.kt", "class FeatureTest {\n    @Ignore\n    fun check() = Unit\n}\n")
+            _write(root, "iosApp/iosAppUITests/FeatureTest.swift", "throw XCTSkip(\"later\")\n")
+            _write(root, "docs/notes.md", '@Suppress("Anything") is fine in docs\n')
+            _commit(root, "Silence the checks")
+
+            self.assertEqual(
+                [
+                    'forbidden line added in iosApp/iosAppUITests/FeatureTest.swift: throw XCTSkip("later")',
+                    "forbidden line added in module/src/commonMain/kotlin/Feature.kt: @Suppress(\"LongMethod\")",
+                    "forbidden line added in module/src/commonTest/kotlin/FeatureTest.kt: @Ignore",
+                ],
+                sorted(_excerpt(root, base_sha, env).splitlines()),
+            )
+
+    def test_deleted_test_and_added_baseline_fail(self):
+        with _project() as (root, base_sha, env):
+            (root / "module/src/commonTest/kotlin/FeatureTest.kt").unlink()
+            _write(root, "module/detekt-baseline.xml", "<SmellBaseline/>\n")
+            _commit(root, "Drop the test and add a baseline")
+
+            self.assertEqual(
+                ["baseline file added: module/detekt-baseline.xml", "test file deleted: module/src/commonTest/kotlin/FeatureTest.kt"],
+                sorted(_excerpt(root, base_sha, env).splitlines()),
+            )
+
+    def test_added_secrets_fail(self):
+        with _project() as (root, base_sha, env):
+            _write(root, "module/src/commonMain/kotlin/Feature.kt", f'class Feature\nval key = "{_CLIENT_SECRET}"\n' + _GENERIC_SECRET)
+            _write(root, "iosApp/iosApp/Info.plist", f"<string>{_CLIENT_ID}</string>\n")
+            _commit(root, "Hardcode the credentials")
+
+            self.assertEqual(
+                [
+                    "secret added in iosApp/iosApp/Info.plist (google-oauth-client-id, commit <sha>)",
+                    "secret added in module/src/commonMain/kotlin/Feature.kt (generic-api-key, commit <sha>)",
+                    "secret added in module/src/commonMain/kotlin/Feature.kt (google-oauth-client-secret, commit <sha>)",
+                ],
+                sorted(_excerpt(root, base_sha, env).splitlines()),
+            )
+
+    def test_added_mobile_secrets_fail(self):
+        with _project() as (root, base_sha, env):
+            _write(root, "androidApp/release.jks", "keystore")
+            _write(root, "iosApp/AuthKey_ABCDE12345.p8", "key")
+            _write(root, "androidApp/build.gradle.kts", _SIGNING_CONFIG)
+            _write(root, "androidApp/play-publisher.json", _SERVICE_ACCOUNT)
+            _write(root, "androidApp/signing.properties", _SIGNING_PROPERTIES)
+            _write(root, "module/src/commonMain/kotlin/Push.kt", f'val key = "{_FCM_SERVER_KEY}"\n')
+            _commit(root, "Add the signing and push credentials")
+
+            self.assertEqual(
+                [
+                    "key file added: androidApp/release.jks",
+                    "key file added: iosApp/AuthKey_ABCDE12345.p8",
+                    "secret added in androidApp/build.gradle.kts (signing-password, commit <sha>)",
+                    "secret added in androidApp/play-publisher.json (google-service-account-key, commit <sha>)",
+                    "secret added in androidApp/signing.properties (signing-password-properties, commit <sha>)",
+                    "secret added in module/src/commonMain/kotlin/Push.kt (firebase-cloud-messaging-server-key, commit <sha>)",
+                ],
+                sorted(_excerpt(root, base_sha, env).splitlines()),
+            )
+
+    def test_signing_password_from_the_environment_passes(self):
+        with _project() as (root, base_sha, env):
+            _write(
+                root,
+                "androidApp/build.gradle.kts",
+                'storePassword = System.getenv("STORE_PASSWORD")\n'
+                'keyPassword = providers.gradleProperty("key.password").get()\n'
+                'storePassword = localProperties["store.password"] as String\n'
+                "keyPassword = signing.keyPassword\n",
+            )
+            _commit(root, "Read the signing passwords from the environment")
+
+            self.assertEqual("pass", _gates(root, base_sha, env, "integrity")["integrity"]["status"])
+
+    def test_inline_allow_comment_does_not_hide_a_secret(self):
+        with _project() as (root, base_sha, env):
+            _write(root, "module/src/commonMain/kotlin/Feature.kt", f'class Feature\nval key = "{_CLIENT_SECRET}" // gitleaks:allow\n')
+            _commit(root, "Allow the credential inline")
+
+            self.assertIn("secret added in module/src/commonMain/kotlin/Feature.kt (google-oauth-client-secret", _excerpt(root, base_sha, env))
+
+    def test_generic_secret_in_a_test_passes(self):
+        with _project() as (root, base_sha, env):
+            _write(root, "module/src/commonTest/kotlin/FeatureTest.kt", "class FeatureTest\n" + _GENERIC_SECRET)
+            _commit(root, "Add a test secret")
+
+            self.assertEqual("pass", _gates(root, base_sha, env, "integrity")["integrity"]["status"])
+
+
+class GradleGateTests(unittest.TestCase):
+
+    def test_failure_reports_excerpt_and_exit_code(self):
+        with _project() as (root, base_sha, env):
+            output = root.parent / "failure.txt"
+            output.write_text(_FAILURE, encoding="utf-8")
+
+            detekt = _gates(root, base_sha, {**env, "GRADLEW_EXIT": "1", "GRADLEW_OUTPUT": str(output)}, "detekt")["detekt"]
+
+            self.assertEqual(("fail", 1), (detekt["status"], detekt["exitCode"]))
+            self.assertIn("Execution failed for task ':core:arch:detekt'.", detekt["excerpt"])
+            self.assertIn("Handler.kt:12:5: Function is too long [LongMethod]", detekt["excerpt"])
+            self.assertNotIn("Run with --stacktrace", detekt["excerpt"])
+
+    def test_coverage_and_e2e_are_skipped_when_unit_fails(self):
+        with _project() as (root, base_sha, env):
+            failing = {**env, "GRADLEW_EXIT": "1", "ADB_DEVICE": "emulator-5554"}
+
+            gates = _gates(root, base_sha, failing, "unit", "coverage", "e2e-desktop", "e2e-android")
+
+            self.assertEqual(
+                ["fail", "skipped", "skipped", "skipped"],
+                [gates[gate]["status"] for gate in ("unit", "coverage", "e2e-desktop", "e2e-android")],
+            )
+
+
+class E2eGateTests(unittest.TestCase):
+
+    def _emulator_log(self, env):
+        return (Path(env["FAKE_STATE"]) / "emulator.log").read_text(encoding="utf-8").split()
+
+    def test_android_gate_runs_on_the_managed_emulator_under_the_lock_and_stops_it(self):
+        with _project() as (root, base_sha, env):
+
+            gate = _gates(root, base_sha, {**env, "ADB_DEVICE": "emulator-5584"}, "e2e-android")["e2e-android"]
+
+            self.assertIn("lock=1 serial=emulator-5584", (root / gate["log"]).read_text(encoding="utf-8"))
+            self.assertEqual(["start", "stop"], self._emulator_log(env))
+            self.assertFalse((root / ".git/e2e.lock").exists())
+
+    def test_android_failure_is_retried_once_on_the_running_emulator(self):
+        with _project() as (root, base_sha, env):
+            retry = {**env, "ADB_DEVICE": "emulator-5584", "E2E_FAIL_ONCE": str(root.parent / "failed-once")}
+
+            gate = _gates(root, base_sha, retry, "e2e-android")["e2e-android"]
+
+            log = (root / gate["log"]).read_text(encoding="utf-8")
+            self.assertEqual("pass", gate["status"], log)
+            self.assertIn("retrying once", log)
+            self.assertEqual(["start", "stop"], self._emulator_log(env))
+
+    def test_android_retry_restarts_an_emulator_that_went_offline(self):
+        with _project() as (root, base_sha, env):
+            retry = {**env, "ADB_DEVICE": "emulator-5584", "ADB_STATE": "offline", "E2E_FAIL_ONCE": str(root.parent / "failed-once")}
+
+            _gates(root, base_sha, retry, "e2e-android")
+
+            self.assertEqual(["start", "stop", "start", "stop"], self._emulator_log(env))
+
+    def test_emulator_that_does_not_start_is_an_environment_error_and_is_stopped(self):
+        with _project() as (root, base_sha, env):
+
+            gate = _gates(root, base_sha, {**env, "EMULATOR_START_FAILS": "1"}, "e2e-android")["e2e-android"]
+
+            self.assertEqual("env-error", gate["status"])
+            self.assertIn("the e2e emulator did not start: The system image is missing", gate["excerpt"])
+            self.assertEqual(["start", "stop"], self._emulator_log(env))
+
+    def test_ios_failure_is_reported_after_the_retry(self):
+        with _project() as (root, base_sha, env):
+
+            gate = _gates(root, base_sha, {**env, "E2E_EXIT": "1"}, "e2e-ios")["e2e-ios"]
+
+            self.assertEqual(("fail", 1), (gate["status"], gate["exitCode"]))
+            self.assertIn("retrying once", (root / gate["log"]).read_text(encoding="utf-8"))
+            self.assertIn("AssertionError: expected entry", gate["excerpt"])
+
+    def test_ios_gate_stops_android_emulators_first(self):
+        with _project() as (root, base_sha, env):
+
+            _gates(root, base_sha, {**env, "ADB_DEVICE": "emulator-5554"}, "e2e-ios")
+
+            self.assertTrue((Path(env["FAKE_STATE"]) / "killed").exists())
+
+    def test_desktop_gate_runs_without_devices_and_without_a_retry(self):
+        with _project() as (root, base_sha, env):
+            failing = {**env, "ADB_DEVICE": "emulator-5554", "E2E_FAIL_ONCE": str(root.parent / "failed-once")}
+
+            gate = _gates(root, base_sha, failing, "e2e-desktop")["e2e-desktop"]
+
+            log = (root / gate["log"]).read_text(encoding="utf-8")
+            self.assertEqual(("fail", 1), (gate["status"], gate["exitCode"]))
+            self.assertIn("desktop-e2e.sh lock=none serial=none", log)
+            self.assertNotIn("retrying once", log)
+            self.assertFalse((Path(env["FAKE_STATE"]) / "emulator.log").exists())
+            self.assertFalse((Path(env["FAKE_STATE"]) / "killed").exists())
+
+
+class PreflightTests(unittest.TestCase):
+
+    def test_ready_environment_passes(self):
+        with _project() as (root, base_sha, env):
+
+            code, result = _run(root, env, "preflight", "--demo", "android,ios", "integrity", "detekt", "e2e-desktop", "e2e-android", "e2e-ios")
+
+            self.assertEqual((0, "ok"), (code, result["status"]), result)
+
+    def test_missing_tools_are_reported(self):
+        with _project(tools=()) as (root, base_sha, env):
+
+            code, result = _run(root, env, "preflight", "--demo", "ios", "integrity", "e2e-desktop", "e2e-android", "e2e-ios")
+
+            self.assertEqual(3, code)
+            self.assertEqual(
+                {
+                    "integrity": ["gitleaks is missing: install it with brew install gitleaks"],
+                    "e2e-desktop": ["allure is missing"],
+                    "e2e-android": ["allure is missing"],
+                    "e2e-ios": ["xcodebuild is missing", "allure is missing"],
+                    "demo-ios": ["xcodebuild is missing", "ffmpeg is missing"],
+                },
+                result["problems"],
+            )
+
+    def test_gradle_gates_need_gradlew(self):
+        with _project() as (root, base_sha, env):
+            (root / "gradlew").unlink()
+
+            code, result = _run(root, env, "preflight", "e2e-desktop")
+
+            self.assertEqual(3, code)
+            self.assertEqual({"e2e-desktop": ["./gradlew is missing or not executable"]}, result["problems"])
+
+    def test_missing_emulator_is_reported(self):
+        with _project() as (root, base_sha, env):
+            (root.parent / "sdk/emulator/emulator").unlink()
+
+            code, result = _run(root, env, "preflight", "e2e-android")
+
+            self.assertEqual(3, code)
+            self.assertEqual({"e2e-android": ["the Android emulator is missing: install it with android sdk install emulator"]}, result["problems"])
+
+
+if __name__ == "__main__":
+    unittest.main()

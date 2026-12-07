@@ -1,6 +1,6 @@
 ---
 name: demo
-description: Builds the local HTML demo of a finished feature factory branch, with videos and screenshots from the Android emulator and the iOS simulator, or the change showcase of an /implement branch. Started by the feature-build workflow.
+description: Builds the local HTML demo of a finished feature factory branch, with videos and screenshots from the devices of the project, or the change showcase of an /implement branch. Started by the feature-build workflow.
 model: opus
 effort: medium
 permissionMode: acceptEdits
@@ -21,19 +21,19 @@ that the screenshots match their descriptions.
 
 ## Capture
 
+- Read `.agent-kit/demo.md` first. The project gives there the test name format of each demo
+  platform, the platform order, the device limits and the files that a "before" worktree needs.
 - Record with
-  `python3 scripts/feature-factory/capture.py <android|ios> --test <test> --label <label> --out build/feature-factory/<slug>/demo/media`.
-  The script holds the device lock, boots and stops the device, records the screen while the E2E
+  `python3 scripts/feature-factory/capture.py <platform> --test <test> --label <label> --out build/feature-factory/<slug>/demo/media`.
+  The script holds the device lock, starts and stops the device, records the screen while the E2E
   test drives the app, and writes a short video and stills. It prints JSON with the file names.
   The stills are the screenshots that the test steps take, and `captions` maps each still to its
   step name; use these captions on the page. Without step screenshots, the stills are video frames.
-- The Android test is the fully qualified class of an Android E2E test, optionally with
-  `#method`. The iOS test is `iosAppUITests/<Class>/<testMethod>`.
-- Do Android first, then iOS. Never run the emulator and the simulator at the same time, because
-  the machine has not enough RAM for both.
+- Record one platform at a time, in the order of the prompt.
 - `ui: added`: record the new flows on the branch, with labels `after-<flow>`.
 - `ui: changed`: record "after" the same way. For "before", run
-  `git worktree add build/feature-factory/<slug>/before <base>`, copy `local.properties` into it,
+  `git worktree add build/feature-factory/<slug>/before <base>`, copy the files that
+  `.agent-kit/demo.md` names into it,
   record with `--root` set to that worktree and labels `before-<flow>`, then remove the worktree
   with `git worktree remove --force`. Use the E2E test that drove the flow on the base commit. When
   there is none, show "after" only and tell why.
@@ -51,7 +51,7 @@ sends the feature back to the coder, and the gates, the review and the demo run 
   text, a missing or cut off element, a wrong state, an E2E test that fails in both recordings.
 - Compare with the "before" media or the base commit when the cause is not clear. Trouble that is
   also on the base commit is a problem, not a defect.
-- These are problems, not defects: a low review finding, a limit of the emulator or the simulator, a failure
+- These are problems, not defects: a low review finding, a limit of a device, a failure
   that does not occur in the second recording, a gap in what the E2E tests show, and trouble with
   the page. Each defect costs a full build round, so do not report one without evidence.
 

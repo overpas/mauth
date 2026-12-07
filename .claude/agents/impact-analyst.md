@@ -32,8 +32,8 @@ make no commit. Write only under `build/impact-analysis/<slug>/`.
 
 ## Importance and kind
 
-- The importance levels, the kinds and their meaning are in `scripts/impact-analysis/settings.json`.
-  Use only its keys.
+- The importance levels, the kinds and their meaning are in the `impact.scoring` block of
+  `.agent-kit/config.json`. Use only its keys.
 - `suggestion` in `collected.json` comes from path rules. Start from it and change it where the
   diff shows otherwise.
 - A test file takes the level of the code it tests.

@@ -38,8 +38,8 @@ without questions to the user. When a step says "stop", delete nothing and repor
      worktree as `S` and `T`. Use absolute paths in `S`, because edits in `M` are blocked.
    - Run `git merge BASE` in `S`.
    - Resolve all conflicts in `S`, keeping the intent of both sides, and commit.
-   - Run `./gradlew detekt` and the tests of the modules that the merge touched. Fix failures in
-     `S` and commit.
+   - Run the static analysis of the AGENTS.md Verification section and the tests of the modules
+     that the merge touched. Fix failures in `S` and commit.
 3. **Merge in `M`.**
    - Stop if `git -C M status --porcelain` is not empty.
    - Stop if `git worktree list --porcelain` shows `BASE` checked out in a worktree other than

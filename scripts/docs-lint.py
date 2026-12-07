@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
 from __future__ import annotations
 
+import json
 import re
 import subprocess
 import sys
 from pathlib import Path
 
 
-SOURCE_SUFFIXES = (".kt", ".swift")
+CONFIG = ".agent-kit/config.json"
+MANIFEST = ".agent-kit/manifest.json"
+BEGIN = "<!-- agent-kit:begin -->"
+END = "<!-- agent-kit:end -->"
 SOURCES = ("user", "external", "measured")
 REASON = re.compile(
     r"\b(?:why|because|so that|since|otherwise|to avoid|or else|unless|until|so)\b", re.IGNORECASE
@@ -29,7 +33,6 @@ RULE = re.compile(r"\b(?:never|always|must|do not|don't)\b", re.IGNORECASE)
 BACKTICK = re.compile(r"`([^`]+)`")
 QUOTED = re.compile(r"\"[^\"]*\"")
 IDENTIFIER = re.compile(r"\b[A-Z][a-z0-9]+(?:[A-Z][A-Za-z0-9]*)+\b|\b[A-Z][a-z0-9]{2,}\b")
-MODULE = re.compile(r"^:[a-z][\w-]*(?::[\w-]+)+$")
 LINK = re.compile(r"\]\(([^)\s]+)\)")
 SOURCE = re.compile(r"\bSource:\s*(\w+)")
 ENFORCED = "Enforced by:"
@@ -39,8 +42,13 @@ def git(root, *arguments):
     return subprocess.run(["git", "-C", str(root), *arguments], capture_output=True, text=True, check=True).stdout
 
 
-def code_names(root):
-    return {Path(path).stem for path in git(root, "ls-files").splitlines() if path.endswith(SOURCE_SUFFIXES)}
+def docs_config(root):
+    path = root / CONFIG
+    return json.loads(path.read_text(encoding="utf-8")).get("docs", {}) if path.exists() else {}
+
+
+def code_names(root, suffixes):
+    return {Path(path).stem for path in git(root, "ls-files").splitlines() if suffixes and path.endswith(tuple(suffixes))}
 
 
 def items(text):
@@ -62,9 +70,9 @@ def items(text):
         yield item
 
 
-def code_findings(number, text, names):
+def code_findings(number, text, names, module):
     for code in BACKTICK.findall(text):
-        if MODULE.match(code):
+        if module and module.match(code):
             yield number, "code-name", code
         for word in IDENTIFIER.findall(code):
             if word in names:
@@ -81,7 +89,7 @@ def reference_findings(number, text, base):
             yield number, "source", source
 
 
-def lint(text, names, base=None):
+def lint(text, names, base=None, module=None):
     findings = []
     for item in items(text):
         joined = " ".join(line for _, line in item)
@@ -93,7 +101,7 @@ def lint(text, names, base=None):
                 for code in BACKTICK.findall(after if marker else line):
                     if IDENTIFIER.fullmatch(code) and code not in names:
                         findings.append((number, "enforced-by", code))
-            findings.extend(code_findings(number, "" if enforced else before, names))
+            findings.extend(code_findings(number, "" if enforced else before, names, module))
             enforced = enforced or bool(marker)
             findings.extend(reference_findings(number, line, base))
             for check, pattern in CHECKS:
@@ -105,20 +113,37 @@ def lint(text, names, base=None):
     return sorted(set(findings))
 
 
-def staged_markdown(root):
+def kit_files(root):
+    path = root / MANIFEST
+    return set(json.loads(path.read_text(encoding="utf-8")).get("files", {})) if path.is_file() else None
+
+
+def without_kit_block(text):
+    start, end = text.find(BEGIN), text.find(END)
+    if start < 0 or end < start:
+        return text
+    return text[:start] + "\n" * text.count("\n", start, end) + text[end:]
+
+
+def staged_markdown(root, kit):
     paths = git(root, "diff", "--cached", "--name-only", "--diff-filter=ACMR").splitlines()
-    return [path for path in paths if path.endswith(".md")]
+    return [path for path in paths if path.endswith(".md") and path not in kit]
 
 
 def main(argv):
     root = Path(git(Path.cwd(), "rev-parse", "--show-toplevel").strip())
-    names = code_names(root)
+    config = docs_config(root)
+    names = code_names(root, config.get("codeSuffixes", []))
+    module = re.compile(config["modulePattern"]) if config.get("modulePattern") else None
     if argv:
         documents = [(path, Path(path).read_text(encoding="utf-8"), Path(path).resolve().parent) for path in argv]
     else:
-        documents = [(path, git(root, "show", f":{path}"), (root / path).parent) for path in staged_markdown(root)]
+        kit = kit_files(root)
+        documents = [(path, git(root, "show", f":{path}"), (root / path).parent) for path in staged_markdown(root, kit or set())]
+        if kit is not None:
+            documents = [(path, without_kit_block(text), base) for path, text, base in documents]
     for path, text, base in documents:
-        for number, check, detail in lint(text, names, base):
+        for number, check, detail in lint(text, names, base, module):
             print(f"{path}:{number}: [{check}] {detail}")
     return 0
 
