@@ -28,6 +28,7 @@ internal class ObserveAccountResultsHandler(private val accountResults: AccountR
     private fun AccountResult.toNotification(): AccountsNotification =
         when (this) {
             is AccountResult.Added -> AccountsNotification.AccountAdded(accountId)
+            is AccountResult.Edited -> AccountsNotification.ChangesSaved(accountId)
             is AccountResult.Imported -> AccountsNotification.AccountsImported(count)
         }
 }

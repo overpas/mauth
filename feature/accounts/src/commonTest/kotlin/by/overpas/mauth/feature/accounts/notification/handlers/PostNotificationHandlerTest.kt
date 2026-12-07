@@ -22,9 +22,9 @@ class PostNotificationHandlerTest {
     @Test
     fun `the notification is forwarded to be shown`() =
         with(scope) {
-            val expected = listOf(Action.Show(AccountsNotification.EditComingSoon))
+            val expected = listOf(Action.Show(AccountsNotification.CodeCopied("GitHub")))
 
-            sut.runWith(Intent.Post(AccountsNotification.EditComingSoon))
+            sut.runWith(Intent.Post(AccountsNotification.CodeCopied("GitHub")))
             val actual = forwardedActions
 
             assertEquals(expected, actual)

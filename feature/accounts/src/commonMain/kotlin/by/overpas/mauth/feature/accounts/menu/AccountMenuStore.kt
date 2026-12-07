@@ -60,6 +60,8 @@ internal object AccountMenuStore {
     internal sealed interface Label {
 
         data class Notify(val notification: AccountsNotification) : Label
+
+        data class NavigateToEdit(val accountId: String) : Label
     }
 
     internal data class State(

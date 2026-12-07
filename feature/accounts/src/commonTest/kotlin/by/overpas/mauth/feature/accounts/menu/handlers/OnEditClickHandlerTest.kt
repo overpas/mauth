@@ -5,11 +5,11 @@ import by.overpas.mauth.feature.accounts.menu.AccountMenuStore.Intent
 import by.overpas.mauth.feature.accounts.menu.AccountMenuStore.Label
 import by.overpas.mauth.feature.accounts.menu.AccountMenuStore.Message
 import by.overpas.mauth.feature.accounts.menu.AccountMenuStore.State
-import by.overpas.mauth.feature.accounts.notification.AccountsNotification
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlin.test.Test
 import kotlin.test.assertContains
+import kotlin.test.assertEquals
 
 class OnEditClickHandlerTest {
 
@@ -31,12 +31,24 @@ class OnEditClickHandlerTest {
         }
 
     @Test
-    fun `the coming soon notification is published`() =
+    fun `navigation to the edit screen is published with the menu account id`() =
         with(testSafeCoroutineExecutorScope) {
-            val expected = Label.Notify(AccountsNotification.EditComingSoon)
+            val expected = Label.NavigateToEdit(accountId = "id")
 
             sut.runWith(Intent.OnEditClick)
 
             assertContains(publishedLabels, expected)
+        }
+
+    @Test
+    fun `nothing happens without a menu`() =
+        with(testSafeCoroutineExecutorScope) {
+            stateFlow.value = State(menuAccountId = null)
+            val expected = emptyList<Label>() to emptyList<Message>()
+
+            sut.runWith(Intent.OnEditClick)
+            val actual = publishedLabels to dispatchedMessages
+
+            assertEquals(expected, actual)
         }
 }

@@ -13,7 +13,7 @@ class AccountNotificationStoreTest {
     @Test
     fun `a posted notification is remembered as the last one`() {
         val state = State()
-        val notification = Notification(id = 3L, content = AccountsNotification.EditComingSoon)
+        val notification = Notification(id = 3L, content = AccountsNotification.CodeCopied("GH"))
         val expected = State(notification = notification, lastNotificationId = 3L)
 
         val actual = sut(state, Message.NotificationPosted(notification))
@@ -24,7 +24,7 @@ class AccountNotificationStoreTest {
     @Test
     fun `the expiry of the current notification removes it`() {
         val state = State(
-            notification = Notification(id = 3L, content = AccountsNotification.EditComingSoon),
+            notification = Notification(id = 3L, content = AccountsNotification.CodeCopied("GH")),
             lastNotificationId = 3L,
         )
         val expected = State(notification = null, lastNotificationId = 3L)
@@ -37,7 +37,7 @@ class AccountNotificationStoreTest {
     @Test
     fun `the expiry of an older notification keeps the newer one`() {
         val state = State(
-            notification = Notification(id = 4L, content = AccountsNotification.EditComingSoon),
+            notification = Notification(id = 4L, content = AccountsNotification.CodeCopied("GH")),
             lastNotificationId = 4L,
         )
         val expected = state

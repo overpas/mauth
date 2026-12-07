@@ -188,7 +188,7 @@ internal class DefaultAccountsComponentStateTest {
                     notificationState = AccountNotificationStore.State(
                         notification = AccountNotificationStore.Notification(
                             id = 1L,
-                            content = AccountsNotification.EditComingSoon,
+                            content = AccountsNotification.CodeCopied("GitHub"),
                         ),
                     ),
                 ),
@@ -204,7 +204,7 @@ internal class DefaultAccountsComponentStateTest {
             val expected = AccountsState(
                 items = listOf(githubItem),
                 hasAccounts = true,
-                notification = AccountsNotification.EditComingSoon,
+                notification = AccountsNotification.CodeCopied("GitHub"),
             )
 
             val actual = sut.component.state.collectCurrentOnBackground().last()

@@ -18,7 +18,7 @@
     <string name="accounts_remove_sheet_confirm_label">Remove from mAuth</string>
     <string name="accounts_remove_sheet_cancel_label">Cancel</string>
     <string name="accounts_toast_code_copied">%1$s code copied</string>
-    <string name="accounts_toast_edit_coming_soon">Editing accounts is coming soon</string>
+    <string name="accounts_toast_changes_saved">Changes saved</string>
     <string name="accounts_search_field_placeholder">Search accounts</string>
     <string name="accounts_search_clear_description">Clear search</string>
     <plurals name="accounts_search_count">
@@ -114,6 +114,11 @@
     <string name="add_manual_notice_store_error">Something went wrong. Everything you typed is still here. Try again.</string>
     <string name="add_manual_save_button_label">Save account</string>
     <string name="add_manual_save_hint">Add a name and a secret key to save.</string>
+
+    <!--  Edit account  -->
+    <string name="edit_account_title">Edit account</string>
+    <string name="edit_account_intro">Change how this account shows in mAuth. Its codes stay the same.</string>
+    <string name="edit_account_save_button_label">Save changes</string>
 
     <!--  Scan  -->
     <string name="scan_title">Scan QR code</string>
