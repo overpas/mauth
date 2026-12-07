@@ -3,6 +3,7 @@ package by.overpas.mauth.main.di
 import by.overpas.mauth.feature.accounts.di.AccountsAppDependencies
 import by.overpas.mauth.feature.accounts.di.AccountsGraph
 import by.overpas.mauth.main.MainFlowComponent
+import by.overpas.mauth.main.MainFlowNavigationStore.Config
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.childContext
 import com.arkivanov.mvikotlin.core.instancekeeper.getStore
@@ -12,6 +13,7 @@ internal class AccountsChildBuilder(private val dependencies: AccountsAppDepende
     MainFlowChildBuilder {
 
     override fun build(
+        config: Config,
         componentContext: ComponentContext,
         mainFlowGraphProviders: MainFlowGraphProviders,
     ): MainFlowComponent.Child {

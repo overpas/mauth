@@ -35,7 +35,7 @@ final class EditAccountStubE2eTest: XCTestCase {
 
         step("Click Edit account menu item") {
             AccountsPage.clickEditMenuItem()
-            AccountsPage.assertToastIsNotEmpty()
+            EditAccountPage.assertEditAccountRootContainerIsDisplayed()
         }
     }
 }

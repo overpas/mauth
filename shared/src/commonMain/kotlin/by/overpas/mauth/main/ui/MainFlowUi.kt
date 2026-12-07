@@ -19,6 +19,7 @@ import by.overpas.mauth.feature.add.importing.ui.missing.ImportMissingCodesUi
 import by.overpas.mauth.feature.add.importing.ui.scanner.ImportScannerUi
 import by.overpas.mauth.feature.add.manual.ui.AddManualUi
 import by.overpas.mauth.feature.add.scan.ui.ScanUi
+import by.overpas.mauth.feature.edit.ui.EditAccountUi
 import by.overpas.mauth.feature.export.ui.ExportUi
 import by.overpas.mauth.feature.lock.ui.settings.AppLockSettingsUi
 import by.overpas.mauth.feature.sync.ui.GoogleDriveSyncUi
@@ -40,40 +41,10 @@ internal fun MainFlowUi(
     ) { createdChild ->
         when (val child = createdChild.instance) {
             is MainFlowComponent.Child.Accounts -> {
-                AccountsUi(
-                    component = child.component,
-                    emptyState = { emptyStateModifier ->
-                        AccountsEmptyUi(
-                            component = child.accountsAddComponent,
-                            modifier = emptyStateModifier,
-                        )
-                    },
-                    addMenu = { isVisible, isExtended, addMenuModifier ->
-                        AccountsAddMenuUi(
-                            component = child.accountsAddComponent,
-                            isVisible = isVisible,
-                            isExtended = isExtended,
-                            modifier = addMenuModifier,
-                        )
-                    },
-                    status = { statusModifier ->
-                        AccountsImageStatusUi(
-                            component = child.accountsImageComponent,
-                            modifier = statusModifier,
-                        )
-                    },
-                    sheets = {
-                        AccountsImageUi(
-                            component = child.accountsImageComponent,
-                            rememberImagePicker = rememberImagePicker,
-                        )
-                        AccountsCameraAccessUi(component = child.cameraAccessComponent)
-                        ConfirmationUi(
-                            component = child.confirmationComponent,
-                            rememberPrompt = rememberPrompt,
-                        )
-                    },
-                    modifier = Modifier.fillMaxSize(),
+                AccountsChildUi(
+                    child = child,
+                    rememberPrompt = rememberPrompt,
+                    rememberImagePicker = rememberImagePicker,
                 )
             }
 
@@ -108,6 +79,13 @@ internal fun MainFlowUi(
                 )
             }
 
+            is MainFlowComponent.Child.EditAccount -> {
+                EditAccountUi(
+                    component = child.component,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+
             is MainFlowComponent.Child.Export -> {
                 ExportUi(
                     component = child.component,
@@ -135,4 +113,49 @@ internal fun MainFlowUi(
             }
         }
     }
+}
+
+@Composable
+private fun AccountsChildUi(
+    child: MainFlowComponent.Child.Accounts,
+    rememberPrompt: RememberDeviceAuthPrompt,
+    rememberImagePicker: @Composable (
+        onResult: (PickedImage?) -> Unit,
+    ) -> () -> Unit,
+) {
+    AccountsUi(
+        component = child.component,
+        emptyState = { emptyStateModifier ->
+            AccountsEmptyUi(
+                component = child.accountsAddComponent,
+                modifier = emptyStateModifier,
+            )
+        },
+        addMenu = { isVisible, isExtended, addMenuModifier ->
+            AccountsAddMenuUi(
+                component = child.accountsAddComponent,
+                isVisible = isVisible,
+                isExtended = isExtended,
+                modifier = addMenuModifier,
+            )
+        },
+        status = { statusModifier ->
+            AccountsImageStatusUi(
+                component = child.accountsImageComponent,
+                modifier = statusModifier,
+            )
+        },
+        sheets = {
+            AccountsImageUi(
+                component = child.accountsImageComponent,
+                rememberImagePicker = rememberImagePicker,
+            )
+            AccountsCameraAccessUi(component = child.cameraAccessComponent)
+            ConfirmationUi(
+                component = child.confirmationComponent,
+                rememberPrompt = rememberPrompt,
+            )
+        },
+        modifier = Modifier.fillMaxSize(),
+    )
 }

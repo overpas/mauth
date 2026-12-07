@@ -7,6 +7,7 @@ import by.overpas.mauth.FakeAddManualComponent
 import by.overpas.mauth.FakeAppLockSettingsComponent
 import by.overpas.mauth.FakeCameraAccessComponent
 import by.overpas.mauth.FakeConfirmationComponent
+import by.overpas.mauth.FakeEditAccountComponent
 import by.overpas.mauth.FakeExportComponent
 import by.overpas.mauth.FakeGoogleDriveSyncComponent
 import by.overpas.mauth.FakeImportComponent
@@ -44,6 +45,12 @@ internal class FakeDefaultMainFlowChildFactory : MainFlowChildFactory<Config> {
                 component = FakeImportComponent(navigator = mainFlowGraphProviders.importNavigator),
                 importScannerComponent = FakeImportScannerComponent(),
                 cameraAccessComponent = FakeCameraAccessComponent(),
+            )
+
+            is Config.EditAccount -> MainFlowComponent.Child.EditAccount(
+                component = FakeEditAccountComponent(
+                    navigator = mainFlowGraphProviders.editAccountNavigator,
+                ),
             )
 
             is Config.Export -> MainFlowComponent.Child.Export(

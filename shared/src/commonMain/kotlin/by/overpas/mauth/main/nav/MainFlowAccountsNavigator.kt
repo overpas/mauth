@@ -25,6 +25,10 @@ internal class MainFlowAccountsNavigator(private val stackNavigation: StackNavig
         stackNavigation.bringToFront(Config.Import)
     }
 
+    override fun navigateToEdit(accountId: String) {
+        stackNavigation.bringToFront(Config.EditAccount(accountId))
+    }
+
     override fun navigateToExport() {
         stackNavigation.bringToFront(Config.Export)
     }

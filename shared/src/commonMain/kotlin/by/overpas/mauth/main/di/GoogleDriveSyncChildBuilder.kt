@@ -3,6 +3,7 @@ package by.overpas.mauth.main.di
 import by.overpas.mauth.feature.sync.di.GoogleDriveSyncAppDependencies
 import by.overpas.mauth.feature.sync.di.GoogleDriveSyncGraph
 import by.overpas.mauth.main.MainFlowComponent
+import by.overpas.mauth.main.MainFlowNavigationStore.Config
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.childContext
 import com.arkivanov.mvikotlin.core.instancekeeper.getStore
@@ -13,6 +14,7 @@ internal class GoogleDriveSyncChildBuilder(
 ) : MainFlowChildBuilder {
 
     override fun build(
+        config: Config,
         componentContext: ComponentContext,
         mainFlowGraphProviders: MainFlowGraphProviders,
     ): MainFlowComponent.Child {

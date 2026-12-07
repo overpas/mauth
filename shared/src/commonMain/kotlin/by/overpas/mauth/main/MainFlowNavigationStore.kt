@@ -46,6 +46,9 @@ internal class MainFlowNavigationStore(
         data object Import : Config
 
         @Serializable
+        data class EditAccount(val accountId: String) : Config
+
+        @Serializable
         data object Export : Config
 
         @Serializable

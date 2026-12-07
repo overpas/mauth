@@ -5,6 +5,7 @@ import by.overpas.mauth.core.ui.test.runE2eTest
 import by.overpas.mauth.core.ui.test.step
 import by.overpas.mauth.feature.accounts.ui.AccountsPage
 import by.overpas.mauth.feature.add.manual.ui.AddManualPage
+import by.overpas.mauth.feature.edit.ui.EditAccountPage
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Path
@@ -43,7 +44,9 @@ class EditAccountStubE2eTest {
             }
 
             step("Click Edit account menu item") {
-                AccountsPage.clickEditMenuItem { AccountsPage.assertToastIsNotEmpty() }
+                AccountsPage.clickEditMenuItem {
+                    EditAccountPage.assertEditAccountRootContainerIsDisplayed()
+                }
             }
         }
 }

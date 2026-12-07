@@ -47,6 +47,8 @@ dependencies {
     androidTestImplementation(projects.feature.add.manual.uiTest)
     androidTestImplementation(projects.feature.add.scan)
     androidTestImplementation(projects.feature.add.scan.uiTest)
+    androidTestImplementation(projects.feature.edit)
+    androidTestImplementation(projects.feature.edit.uiTest)
     androidTestImplementation(projects.feature.export)
     androidTestImplementation(projects.feature.export.uiTest)
     androidTestImplementation(projects.feature.lock)

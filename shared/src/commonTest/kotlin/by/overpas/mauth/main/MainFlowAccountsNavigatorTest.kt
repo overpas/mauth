@@ -60,6 +60,16 @@ internal class MainFlowAccountsNavigatorTest {
     }
 
     @Test
+    fun `edit opens EditAccount with the account id`() {
+        sut.navigateToEdit("github-id")
+        val actual = navigationStore.stack.value
+            .active
+            .instance
+
+        assertIs<MainFlowComponent.Child.EditAccount>(actual)
+    }
+
+    @Test
     fun `navigateToExport brings Export to front in the main flow stack`() {
         sut.navigateToExport()
         val actual = navigationStore.stack.value

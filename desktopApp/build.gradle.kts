@@ -38,6 +38,7 @@ testing {
                 implementation(projects.core.work)
                 implementation(projects.feature.accounts.uiTest)
                 implementation(projects.feature.add.manual.uiTest)
+                implementation(projects.feature.edit.uiTest)
                 implementation(projects.feature.export.uiTest)
                 implementation(projects.feature.sync.uiTest)
                 implementation(projects.shared)
