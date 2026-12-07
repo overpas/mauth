@@ -3,6 +3,7 @@ import importlib.util
 import io
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import tempfile
@@ -14,7 +15,60 @@ _SPEC = importlib.util.spec_from_file_location("impact", _ROOT / "scripts/impact
 impact = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(impact)
 
-SETTINGS = impact.load_settings()
+SETTINGS = {
+    "importance": {
+        "I": {"factor": 5, "label": "Security"},
+        "II": {"factor": 3, "label": "Architecture"},
+        "III": {"factor": 2, "label": "Existing user-facing functionality"},
+        "IV": {"factor": 1, "label": "Other code"},
+    },
+    "kinds": {
+        "creation": {"factor": 1.0, "label": "New functionality"},
+        "change": {"factor": 0.6, "label": "Update or removal"},
+        "refactor": {"factor": 0.1, "label": "Refactoring"},
+    },
+    "thresholds": {
+        "modules": {"medium": 5, "high": 10, "label": "Modules changed"},
+        "files": {"medium": 20, "high": 100, "label": "Code files"},
+        "lines": {"medium": 1000, "high": 5000, "label": "Code lines"},
+        "impact": {"medium": 50, "high": 500, "label": "Impact sum"},
+        "dependencies": {"medium": 1, "high": 3, "label": "New dependency groups"},
+    },
+    "security_floor": {"enabled": True, "importance": "I", "kind": "change", "minimum": "Medium"},
+    "anomalies": {"per_lines": 1000, "min": 5, "max": 5},
+}
+
+_CONFIG = {
+    "impact": {
+        "scoring": SETTINGS,
+        "paths": {
+            "security": {"pattern": "^packages/auth/", "label": "auth"},
+            "areas": [["^config/", "build config"]],
+            "userFacing": "^packages/ui/",
+            "test": "\\.test\\.src$",
+            "moduleMarkers": ["package.json"],
+            "moduleExclude": "^tools",
+        },
+        "dependencies": ["tools/deps"],
+    }
+}
+CONFIG = _CONFIG["impact"]
+RULES = impact.load_rules(CONFIG)
+
+_DEPS = """#!/bin/sh
+echo "$*" > deps-args
+echo '[{"name": "left-pad", "version": "1.0.0", "kind": "library", "counted": true, "reason": "new group"}]'
+"""
+
+
+def _run(repo, *args):
+    subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True)
+
+
+def _write(repo, path, text):
+    target = Path(repo) / path
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(text)
 
 
 def _files(*pairs):
@@ -75,74 +129,31 @@ class ScoringTest(unittest.TestCase):
         self.assertEqual(8, impact.anomaly_count(wide, 50000))
 
 
-_CATALOG_BASE = """[versions]
-kotlin = "2.0.0"
-okio = "3.0.0"
-
-[libraries]
-okio = { module = "com.squareup.okio:okio", version.ref = "okio" }
-mockk = "io.mockk:mockk:1.0.0"
-
-[plugins]
-kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
-"""
-
-_CATALOG_HEAD = """[versions]
-kotlin = "2.1.0"
-okio = "3.0.0"
-coil = "3.0.0"
-
-[libraries]
-okio = { module = "com.squareup.okio:okio", version.ref = "okio" }
-okio-fake = { module = "com.squareup.okio:okio-fakefilesystem", version.ref = "okio" }
-coil = { module = "io.coil-kt.coil3:coil", version.ref = "coil" }
-coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
-turbine = "app.cash.turbine:turbine:1.0.0"
-mockk = "io.mockk:mockk:1.1.0"
-
-[plugins]
-kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
-ksp = { id = "com.google.devtools.ksp", version = "1.0.0" }
-"""
-
-_PBXPROJ_BASE = 'repositoryURL = "https://github.com/a/a";\n'
-_PBXPROJ_HEAD = _PBXPROJ_BASE + 'repositoryURL = "https://github.com/b/b";\n'
-
-
-def _run(repo, *args):
-    subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True)
-
-
-def _write(repo, path, text):
-    target = Path(repo) / path
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(text)
-
-
 def _build_repo(repo):
     _run(repo, "init", "-q", "-b", "main")
     _run(repo, "config", "user.email", "t@example.com")
     _run(repo, "config", "user.name", "t")
-    _write(repo, "build.gradle.kts", "")
-    _write(repo, "core/a/build.gradle.kts", "")
-    _write(repo, "core/b/build.gradle.kts", "")
-    _write(repo, "core/c/build.gradle.kts", "")
-    _write(repo, "core/c/src/commonMain/C.kt", "val c = 1\n")
-    _write(repo, "iosApp/App.xcodeproj/project.pbxproj", _PBXPROJ_BASE)
-    _write(repo, "build-logic/convention/build.gradle.kts", "")
-    _write(repo, "core/a/src/commonMain/A.kt", "val a = 1\n")
+    _write(repo, ".agent-kit/config.json", json.dumps(_CONFIG))
+    _write(repo, "tools/deps", _DEPS)
+    (repo / "tools/deps").chmod(0o755)
+    _write(repo, "tools/package.json", "{}")
+    _write(repo, "package.json", "{}")
+    _write(repo, "packages/auth/package.json", "{}")
+    _write(repo, "packages/auth/token.src", "a\n")
+    _write(repo, "packages/ui/package.json", "{}")
+    _write(repo, "packages/ui/list.src", "a\n")
+    _write(repo, "packages/old/package.json", "{}")
+    _write(repo, "packages/old/old.src", "old\n")
     _write(repo, "docs/guide.md", "one\n")
-    _write(repo, "gradle/libs.versions.toml", _CATALOG_BASE)
     _run(repo, "add", "-A")
     _run(repo, "commit", "-q", "-m", "base")
-    _write(repo, "core/a/src/commonMain/A.kt", "val a = 2\nval b = 3\n")
-    _write(repo, "core/b/src/commonMain/B.kt", "val b = 1\n")
-    _write(repo, "core/b/src/commonTest/BTest.kt", "val t = 1\n")
-    _write(repo, "docs/guide.md", "one\ntwo\nthree\nfour\nfive\n")
-    _write(repo, "gradle/libs.versions.toml", _CATALOG_HEAD)
-    _write(repo, "iosApp/App.xcodeproj/project.pbxproj", _PBXPROJ_HEAD)
-    _write(repo, "iosApp/GalleryTestHostUITests/GalleryTest.swift", "let g = 1\n")
-    _run(repo, "rm", "-q", "-r", "core/c")
+    _write(repo, "packages/auth/token.src", "b\nc\n")
+    _write(repo, "packages/ui/list.src", "b\n")
+    _write(repo, "packages/ui/grid.src", "grid\n")
+    _write(repo, "packages/ui/grid.test.src", "grid test\n")
+    _write(repo, "config/lint.cfg", "lint\n")
+    _write(repo, "docs/guide.md", "one\ntwo\n")
+    _run(repo, "rm", "-q", "-r", "packages/old")
     _run(repo, "add", "-A")
     _run(repo, "commit", "-q", "-m", "head")
 
@@ -168,73 +179,121 @@ class CollectTest(unittest.TestCase):
         _build_repo(self.repo)
         self.out = Path(self._tmp.name) / "out"
 
-    def test_modules_files_and_lines(self):
+    def test_modules_come_from_the_markers_without_the_excluded_ones(self):
+        data = _collect(self.repo, self.out)
+
+        self.assertEqual(["packages/auth", "packages/old", "packages/ui"], data["modules"])
+        self.assertEqual(["packages/auth", "packages/old", "packages/ui"], data["changed_modules"])
+
+    def test_files_get_the_rules_of_the_config(self):
         data = _collect(self.repo, self.out)
         by_path = {f["path"]: f for f in data["files"]}
 
-        self.assertEqual(["core/a", "core/b", "core/c"], data["changed_modules"])
-        self.assertEqual(["core/a", "core/b", "core/c"], data["modules"])
-        self.assertTrue(by_path["docs/guide.md"]["doc"])
-        self.assertTrue(by_path["core/b/src/commonTest/BTest.kt"]["test"])
-        self.assertTrue(by_path["iosApp/GalleryTestHostUITests/GalleryTest.swift"]["test"])
-        self.assertEqual("core/b", by_path["core/b/src/commonMain/B.kt"]["group"])
-        self.assertEqual("docs", by_path["docs/guide.md"]["group"])
-        self.assertEqual("creation", by_path["core/b/src/commonMain/B.kt"]["suggestion"]["kind"])
-        self.assertEqual("change", by_path["core/a/src/commonMain/A.kt"]["suggestion"]["kind"])
+        self.assertEqual(("I", "auth"), tuple(by_path["packages/auth/token.src"]["suggestion"][k] for k in ("level", "label")))
+        self.assertEqual(("II", "new user-facing"), tuple(by_path["packages/ui/grid.src"]["suggestion"][k] for k in ("level", "label")))
+        self.assertEqual(("III", "existing user flow"), tuple(by_path["packages/ui/list.src"]["suggestion"][k] for k in ("level", "label")))
+        self.assertEqual(("II", "build config"), tuple(by_path["config/lint.cfg"]["suggestion"][k] for k in ("level", "label")))
+        self.assertTrue(by_path["packages/ui/grid.test.src"]["test"])
+        self.assertEqual("packages/old", by_path["packages/old/old.src"]["group"])
 
-    def test_deleted_module_is_a_changed_module(self):
-        data = _collect(self.repo, self.out)
-        by_path = {f["path"]: f for f in data["files"]}
-
-        self.assertIn("core/c", data["changed_modules"])
-        self.assertEqual("core/c", by_path["core/c/src/commonMain/C.kt"]["group"])
-
-    def test_runs_from_a_subdirectory(self):
-        data = _collect(self.repo, self.out, cwd=self.repo / "core" / "a")
-
-        self.assertEqual(["core/a", "core/b", "core/c"], data["changed_modules"])
-        self.assertEqual(4, sum(1 for d in data["dependencies"] if d["counted"]))
-
-    def test_doc_is_out_of_files_and_lines(self):
+    def test_docs_are_out_of_files_and_lines(self):
         data = _collect(self.repo, self.out)
 
-        self.assertEqual(8, data["totals"]["files"])
-        self.assertEqual(18, data["totals"]["lines"])
+        self.assertEqual(7, data["totals"]["files"])
+        self.assertEqual(10, data["totals"]["lines"])
 
-    def test_dependencies(self):
-        data = _collect(self.repo, self.out)
-        deps = {d["name"]: d for d in data["dependencies"]}
+    def test_dependencies_come_from_the_port(self):
+        data = _collect(self.repo, self.out, cwd=self.repo / "packages")
+
+        self.assertEqual(["left-pad"], [d["name"] for d in data["dependencies"]])
+        self.assertEqual("--base HEAD~1 --head HEAD", (self.repo / "deps-args").read_text().strip())
+
+    def test_failed_port_is_an_error(self):
+        _write(self.repo, "tools/deps", "#!/bin/sh\necho broken >&2\nexit 1\n")
+
+        with self.assertRaisesRegex(impact.ImpactError, "broken"):
+            impact.collect(self.repo, "HEAD~1", "HEAD", CONFIG)
+
+
+class ModuleMarkerTest(unittest.TestCase):
+    def test_a_glob_marker_makes_each_folder_with_a_match_a_module(self):
+        rules = impact.load_rules({"paths": {"moduleMarkers": ["*.src"]}})
+        names = {"main.src", "cmd/app/main.src", "lib/a/a.src", "lib/a/a_test.src", "lib/a/b/b.src", "docs/guide.md"}
+
+        self.assertEqual(["", "cmd/app", "lib/a", "lib/a/b"], impact.build_dirs(names, rules))
+
+    def test_an_exact_marker_matches_only_its_name(self):
+        names = {"packages/ui/package.json", "packages/ui/package.json.bak", "packages/old/other.json"}
+
+        self.assertEqual(["packages/ui"], impact.build_dirs(names, RULES))
+
+    def test_a_code_file_marker_makes_each_package_folder_a_module(self):
+        rules = impact.load_rules({"paths": {"moduleMarkers": ["*.src"]}})
+        names = {"go.mod", "cmd/tool/main.src", "internal/bot/bot.src", "internal/session/owned/o.src", "e2e/flow_test.src", "README.md"}
 
         self.assertEqual(
-            ["app.cash.turbine", "com.google.devtools.ksp", "https://github.com/b/b", "io.coil-kt.coil3"],
-            sorted(n for n, d in deps.items() if d["counted"]),
+            ["cmd/tool", "e2e", "internal/bot", "internal/session/owned"],
+            impact.module_dirs(sorted(impact.unit_dirs(names, rules)), rules),
         )
-        self.assertEqual("plugin", deps["com.google.devtools.ksp"]["kind"])
-        self.assertEqual("swift", deps["https://github.com/b/b"]["kind"])
-        self.assertFalse(deps["io.coil-kt.coil3:coil-compose"]["counted"])
-        self.assertEqual("group already in use", deps["com.squareup.okio:okio-fakefilesystem"]["reason"])
-        self.assertFalse(deps["com.squareup.okio:okio-fakefilesystem"]["counted"])
-        self.assertEqual("2.0.0 -> 2.1.0", deps["kotlin"]["version"])
-        self.assertFalse(deps["kotlin"]["counted"])
-        self.assertEqual("io.mockk:mockk", deps["io.mockk:mockk"]["name"])
-        self.assertEqual("version", deps["io.mockk:mockk"]["kind"])
-        self.assertFalse(deps["io.mockk:mockk"]["counted"])
-        self.assertEqual("1.0.0 -> 1.1.0", deps["io.mockk:mockk"]["version"])
-        self.assertEqual(4, sum(1 for d in data["dependencies"] if d["counted"]))
 
 
-class CatalogTest(unittest.TestCase):
-    def test_inline_versions_in_string_and_table_forms(self):
-        parsed = impact.parse_catalog('[libraries]\na = "g:a:1.0"\nb = { module = "g:b", version = "2.0" }\n[plugins]\np = "id.p:3.0"\n')
+class ModuleFolderTest(unittest.TestCase):
+    NAMES = {"src/features/cart/a.src", "src/features/cart/deep/b.src", "src/features/pay/c.src", "src/core/d.src", "e.src"}
 
-        self.assertEqual(("1.0", "2.0"), (parsed["libs"]["g:a"]["version"], parsed["libs"]["g:b"]["version"]))
-        self.assertEqual("3.0", parsed["plugins"]["id.p"]["version"])
+    def test_a_folder_glob_matches_one_folder_per_segment(self):
+        rules = impact.load_rules({"paths": {"moduleFolders": ["src/features/*"]}})
+
+        self.assertEqual(["src/features/cart", "src/features/pay"], impact.folder_dirs(self.NAMES, rules))
+
+    def test_markers_and_folders_give_their_union_without_the_excluded_ones(self):
+        rules = impact.load_rules({"paths": {
+            "moduleMarkers": ["d.src"], "moduleFolders": ["src/features/*/", "src/*"], "moduleExclude": "^src/features$|pay",
+        }})
+
+        self.assertEqual(
+            ["src/core", "src/features/cart"],
+            impact.module_dirs(sorted(impact.unit_dirs(self.NAMES, rules)), rules),
+        )
+
+
+class ModulesCommandTest(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.repo = Path(self._tmp.name)
+        _build_repo(self.repo)
+        previous = os.getcwd()
+        os.chdir(self.repo)
+        self.addCleanup(os.chdir, previous)
+
+    def run_modules(self, *args):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            code = impact.main(["modules", *args])
+        return code, out.getvalue().splitlines()
+
+    def test_prints_the_modules_of_the_config_at_a_revision(self):
+        self.assertEqual((0, ["packages/auth", "packages/old", "packages/ui"]), self.run_modules("--rev", "HEAD~1"))
+        self.assertEqual((0, ["packages/auth", "packages/ui"]), self.run_modules())
+
+    def test_given_rules_replace_the_config(self):
+        self.assertEqual(
+            (0, ["config", "packages/auth", "packages/ui"]),
+            self.run_modules("--folder", "packages/*", "--folder", "config", "--exclude", "^tools"),
+        )
+
+    def test_a_bad_exclude_regex_is_an_error(self):
+        self.assertEqual((2, []), self.run_modules("--folder", "*", "--exclude", "("))
 
 
 class SuggestTest(unittest.TestCase):
     def test_guideline_files_suggest_level_two(self):
-        for path in (".claude/hooks/guard.py", ".claude/settings.json", ".claude-plugin/marketplace.json", "AGENTS.md"):
-            self.assertEqual("II", impact.suggest(path, "M", 0)["level"], path)
+        for path in (".claude/hooks/guard.py", ".claude/settings.json", ".agent-kit/config.json", "AGENTS.md"):
+            self.assertEqual("II", impact.suggest(RULES, path, "M", 0)["level"], path)
+
+    def test_renamed_file_with_high_similarity_is_a_refactor(self):
+        self.assertEqual("refactor", impact.suggest(RULES, "packages/ui/a.src", "R", 95)["kind"])
+        self.assertEqual("change", impact.suggest(RULES, "packages/ui/a.src", "R", 50)["kind"])
 
 
 def _entry(path, group, added, deleted, level="IV", kind="change", test=False):
@@ -249,11 +308,11 @@ _COLLECTED = {
     "base": "a" * 40,
     "head": "b" * 40,
     "files": [
-        _entry("core/low/L.kt", "core/low", 5, 5),
-        _entry("core/big/One.kt", "core/big", 10, 0),
-        _entry("core/big/Two.kt", "core/big", 30, 0),
-        _entry("core/big/TwoTest.kt", "core/big", 3, 0, test=True),
-        _entry("core/mid/M.kt", "core/mid", 1, 1),
+        _entry("core/low/L.src", "core/low", 5, 5),
+        _entry("core/big/One.src", "core/big", 10, 0),
+        _entry("core/big/Two.src", "core/big", 30, 0),
+        _entry("core/big/TwoTest.src", "core/big", 3, 0, test=True),
+        _entry("core/mid/M.src", "core/mid", 1, 1),
     ],
     "modules": ["core/big", "core/low", "core/mid"],
     "changed_modules": ["core/big", "core/low", "core/mid"],
@@ -268,11 +327,11 @@ _JUDGED = {
     "title": "Sample",
     "summary": "A sample change.",
     "files": {
-        "core/big/One.kt": {"level": "II", "kind": "creation", "label": "new"},
-        "core/big/Two.kt": {"level": "I", "kind": "creation", "label": "keys"},
-        "core/mid/M.kt": {"level": "III", "kind": "change", "label": "flow"},
+        "core/big/One.src": {"level": "II", "kind": "creation", "label": "new"},
+        "core/big/Two.src": {"level": "I", "kind": "creation", "label": "keys"},
+        "core/mid/M.src": {"level": "III", "kind": "change", "label": "flow"},
     },
-    "anomalies": [{"title": "T", "text": "x", "file": "core/big/Two.kt",
+    "anomalies": [{"title": "T", "text": "x", "file": "core/big/Two.src",
                    "snippet": [{"type": "added", "text": "+a</script><!--<script>"}]}],
     "checked": ["a thing"],
     "dependencies": {"g": "Reason"},
@@ -291,7 +350,15 @@ class RenderTest(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self._tmp.cleanup)
-        self.dir = Path(self._tmp.name)
+        repo = Path(self._tmp.name) / "repo"
+        repo.mkdir()
+        _run(repo, "init", "-q", "-b", "main")
+        _write(repo, ".agent-kit/config.json", json.dumps(_CONFIG))
+        previous = os.getcwd()
+        os.chdir(repo)
+        self.addCleanup(os.chdir, previous)
+        self.dir = Path(self._tmp.name) / "impact"
+        self.dir.mkdir()
         (self.dir / "collected.json").write_text(json.dumps(_COLLECTED))
 
     def test_sorts_modules_and_files_by_descending_score(self):
@@ -301,9 +368,19 @@ class RenderTest(unittest.TestCase):
 
         self.assertEqual(0, code)
         self.assertEqual(["core/big", "core/mid", "core/low"], [m["name"] for m in data["groups"]])
-        self.assertEqual(["Two.kt", "One.kt", "TwoTest.kt"], [f["path"].split("/")[-1] for f in big["files"]])
+        self.assertEqual(["Two.src", "One.src", "TwoTest.src"], [f["path"].split("/")[-1] for f in big["files"]])
         self.assertEqual([5.0, 3.0, 0.6], [f["score"] for f in big["files"]])
         self.assertEqual(json.loads(out)["overall"], data["overall"])
+
+    def test_without_module_rules_the_modules_part_is_not_defined_and_not_counted(self):
+        undefined = dict(_COLLECTED, modules=[], changed_modules=[])
+        settings = json.loads(json.dumps(SETTINGS))
+        settings["thresholds"]["modules"] = {"medium": 0, "high": 0, "label": "Modules changed"}
+
+        report = impact.build_report(settings, undefined, _JUDGED)
+
+        self.assertEqual({"value": 0, "total": 0, "defined": False, "level": ""}, report["blast"]["modules"])
+        self.assertEqual("Low", report["blast"]["level"])
 
     def test_unjudged_files_use_the_suggestion_and_are_counted(self):
         _render(self.dir, _JUDGED)
@@ -315,7 +392,7 @@ class RenderTest(unittest.TestCase):
         _render(self.dir, _JUDGED)
         html = (self.dir / "index.html").read_text()
 
-        self.assertIn('"core/big/Two.kt"', html)
+        self.assertIn('"core/big/Two.src"', html)
         self.assertNotIn("__IMPACT_DATA__", html)
         self.assertNotIn("+a</script>", html)
         self.assertNotIn("<!--<script>", html)
@@ -328,24 +405,24 @@ class RenderTest(unittest.TestCase):
         self.assertEqual({"overall", "blast", "impact", "dependencies"}, set(json.loads(out)))
 
     def test_unknown_path_is_an_error(self):
-        bad = dict(_JUDGED, files={"core/none/X.kt": {"level": "I", "kind": "change"}})
+        bad = dict(_JUDGED, files={"core/none/X.src": {"level": "I", "kind": "change"}})
 
         code, _, err = _render(self.dir, bad)
 
         self.assertEqual(2, code)
-        self.assertIn("core/none/X.kt", err)
+        self.assertIn("core/none/X.src", err)
 
     def test_unknown_level_and_kind_are_errors(self):
         for entry in ({"level": "V", "kind": "change"}, {"level": "I", "kind": "rewrite"}):
-            code, _, err = _render(self.dir, dict(_JUDGED, files={"core/low/L.kt": entry}))
+            code, _, err = _render(self.dir, dict(_JUDGED, files={"core/low/L.src": entry}))
 
             self.assertEqual(2, code)
             self.assertIn("unknown", err)
 
     def test_malformed_judgments_are_errors(self):
         for bad in (
-            dict(_JUDGED, files=["core/low/L.kt"]),
-            dict(_JUDGED, files={"core/low/L.kt": "II"}),
+            dict(_JUDGED, files=["core/low/L.src"]),
+            dict(_JUDGED, files={"core/low/L.src": "II"}),
             dict(_JUDGED, anomalies=[{"title": "t", "snippet": ["+a"]}]),
             dict(_JUDGED, anomalies=[{"title": "t", "text": "x", "snippet": [{"type": "added"}]}]),
             dict(_JUDGED, anomalies=[{"title": "t"}]),
@@ -373,6 +450,28 @@ class RenderTest(unittest.TestCase):
         code, _, _ = _render(self.dir, many)
 
         self.assertEqual(2, code)
+
+
+_REPORT = (_ROOT / "scripts/impact-analysis/report.html").read_text()
+_WINDOW_NAMES = ("top", "window", "self", "location", "document", "parent", "frames", "name", "status", "history", "navigator", "length", "origin", "opener", "closed")
+
+
+def _page_script():
+    scripts = re.findall(r"<script>(.*?)</script>", _REPORT, re.DOTALL)
+    assert len(scripts) == 1
+    return scripts[0].strip()
+
+
+class ReportTemplateTest(unittest.TestCase):
+    def test_the_page_script_is_one_block(self):
+        script = _page_script()
+
+        self.assertEqual(("{", "}"), (script[0], script[-1]))
+
+    def test_the_page_script_declares_no_window_property(self):
+        declared = re.findall(r"\b(?:const|let|var|function|class)\s+([A-Za-z_$][\w$]*)", _page_script())
+
+        self.assertEqual([], [name for name in declared if name in _WINDOW_NAMES])
 
 
 if __name__ == "__main__":

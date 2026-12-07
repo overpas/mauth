@@ -9,10 +9,10 @@ import sys
 from pathlib import Path
 
 
+CONFIG = ".agent-kit/config.json"
 CODER_PROTECTED = (
     ".claude/**",
-    ".gitleaks.toml",
-    ".gitleaksignore",
+    ".agent-kit/**",
     "scripts/feature-factory/**",
     "docs/decisions/**",
     "docs/features/*/business-spec.md",
@@ -49,6 +49,15 @@ def worktree_root(cwd):
     return Path(completed.stdout.strip()).resolve()
 
 
+def coder_protected(root):
+    path = root / CONFIG
+    try:
+        extra = json.loads(path.read_text(encoding="utf-8")).get("integrity", {}).get("coderProtected", []) if path.exists() else []
+    except ValueError:
+        extra = []
+    return CODER_PROTECTED + tuple(extra)
+
+
 def edit_target(event):
     tool = event.get("tool_name")
     if tool not in EDIT_TOOLS:
@@ -74,7 +83,7 @@ def coder(event):
     relative, problem = edit_target(event)
     if problem:
         return decision("deny", problem)
-    if relative is not None and any(fnmatch.fnmatchcase(relative, pattern) for pattern in CODER_PROTECTED):
+    if relative is not None and any(fnmatch.fnmatchcase(relative, pattern) for pattern in coder_protected(worktree_root(event.get("cwd") or "."))):
         return decision("deny", f"{relative} is a protected file of the feature factory; report a blocker if the plan needs it changed")
     reason = denied_command(event, CODER_COMMANDS)
     return decision("deny", reason) if reason else 0

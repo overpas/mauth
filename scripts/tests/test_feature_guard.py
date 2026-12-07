@@ -46,7 +46,7 @@ class CoderGuardTests(unittest.TestCase):
     def test_write_inside_the_worktree_is_left_to_the_permission_rules(self):
         with _worktree() as root:
 
-            result = _guard("coder", _write(root / "feature/src/commonMain/kotlin/Feature.kt", root))
+            result = _guard("coder", _write(root / "src/feature/search.src", root))
 
             self.assertIsNone(result)
 
@@ -55,19 +55,29 @@ class CoderGuardTests(unittest.TestCase):
             targets = [
                 root / ".claude/agents/code-reviewer.md",
                 root / "scripts/feature-factory/gates.py",
-                root / "docs/decisions/0001-use-sqlcipher.md",
+                root / "docs/decisions/0001-use-a-database.md",
+                root / ".agent-kit/config.json",
                 root / "docs/features/search/business-spec.md",
                 root / "docs/features/search/tech-design.md",
             ]
 
             results = [_guard("coder", _write(target, root)) for target in targets]
 
-            self.assertEqual(["deny"] * 5, results)
+            self.assertEqual(["deny"] * 6, results)
+
+    def test_write_to_paths_that_the_project_protects_is_denied(self):
+        with _worktree() as root:
+            (root / ".agent-kit").mkdir()
+            (root / ".agent-kit/config.json").write_text(json.dumps({"integrity": {"coderProtected": ["secrets/**"]}}), encoding="utf-8")
+
+            results = [_guard("coder", _write(target, root)) for target in (root / "secrets/scan.toml", root / "src/secrets.src")]
+
+            self.assertEqual(["deny", None], results)
 
     def test_write_outside_the_worktree_is_denied(self):
         with _worktree() as root:
 
-            result = _guard("coder", _write(root.parent / "elsewhere.kt", root))
+            result = _guard("coder", _write(root.parent / "elsewhere.src", root))
 
             self.assertEqual("deny", result)
 
@@ -90,7 +100,7 @@ class CoderGuardTests(unittest.TestCase):
             "git rebase develop",
             "git stash",
             "git config core.hooksPath /dev/null",
-            "./gradlew detekt && git merge develop",
+            "./check && git merge develop",
         ]
 
         results = [_guard("coder", _bash(command)) for command in commands]
@@ -100,10 +110,10 @@ class CoderGuardTests(unittest.TestCase):
     def test_routine_commands_are_left_to_the_permission_rules(self):
         commands = [
             'git commit -m "Merge the lists and update the config screen"',
-            "git checkout -- feature/src/commonMain/kotlin/Feature.kt",
-            "git checkout HEAD~1 -- feature/src/commonMain/kotlin/Feature.kt",
+            "git checkout -- src/feature/search.src",
+            "git checkout HEAD~1 -- src/feature/search.src",
             "git log --oneline develop..HEAD",
-            "./gradlew :feature:otp:jvmTest",
+            "./check --unit search",
         ]
 
         results = [_guard("coder", _bash(command)) for command in commands]
@@ -129,7 +139,7 @@ class DemoGuardTests(unittest.TestCase):
     def test_tracked_files_are_denied(self):
         with _worktree() as root:
 
-            result = _guard("demo", _write(root / "feature/src/commonMain/kotlin/Feature.kt", root))
+            result = _guard("demo", _write(root / "src/feature/search.src", root))
 
             self.assertEqual("deny", result)
 
@@ -143,7 +153,7 @@ class DemoGuardTests(unittest.TestCase):
         commands = [
             "git worktree add build/feature-factory/search/before 4fef045",
             "git worktree remove --force build/feature-factory/search/before",
-            "python3 scripts/feature-factory/capture.py android --test by.overpas.mauth.e2e.SearchE2eTest --label after-search --out build/feature-factory/search/demo/media",
+            "python3 scripts/feature-factory/capture.py phone --test SearchTest --label after-search --out build/feature-factory/search/demo/media",
         ]
 
         results = [_guard("demo", _bash(command)) for command in commands]
@@ -163,7 +173,7 @@ class ImpactGuardTests(unittest.TestCase):
     def test_tracked_files_are_denied(self):
         with _worktree() as root:
 
-            result = _guard("impact", _write(root / "scripts/impact-analysis/settings.json", root))
+            result = _guard("impact", _write(root / "scripts/impact-analysis/impact.py", root))
 
             self.assertEqual("deny", result)
 
@@ -178,8 +188,8 @@ class VerifierGuardTests(unittest.TestCase):
 
     def test_gate_runner_commands_are_allowed(self):
         commands = [
-            "git show 4fef045:scripts/feature-factory/gates.py | python3 - start --base 4fef045 --slug otp-search --run r1a1 integrity detekt unit",
-            "git show 4fef045:scripts/feature-factory/gates.py | python3 - start --base 4fef045 --slug otp-search --run r2a3 --allow 'config/detekt/**' integrity",
+            "git show 4fef045:scripts/feature-factory/gates.py | python3 - start --base 4fef045 --slug otp-search --run r1a1 integrity lint unit",
+            "git show 4fef045:scripts/feature-factory/gates.py | python3 - start --base 4fef045 --slug otp-search --run r2a3 --allow 'config/lint/**' integrity",
             "python3 build/feature-factory/otp-search/r1a1/gates.py wait",
         ]
 
@@ -192,7 +202,7 @@ class VerifierGuardTests(unittest.TestCase):
             "ls",
             "python3 build/feature-factory/otp-search/r1a1/gates.py wait; rm -rf build",
             "git show 4fef045:scripts/feature-factory/gates.py | python3 - start --slug x $(touch y)",
-            "./gradlew detekt",
+            "./check",
         ]
 
         results = [_guard("verifier", _bash(command)) for command in commands]

@@ -1,4 +1,5 @@
 import contextlib
+import json
 from pathlib import Path
 import subprocess
 import sys
@@ -16,8 +17,10 @@ def _repo():
         subprocess.run(["git", "init", "-q", str(root)], check=True)
         sources = root / "src"
         sources.mkdir()
-        for name in ("AccountStore.kt", "AccountStoreTest.kt", "main.kt"):
+        for name in ("AccountStore.src", "AccountStoreTest.src", "main.src", "Ignored.txt"):
             (sources / name).write_text("\n", encoding="utf-8")
+        (root / ".agent-kit").mkdir()
+        (root / ".agent-kit/config.json").write_text(json.dumps({"docs": {"codeSuffixes": [".src"], "modulePattern": "^@[a-z]+/[a-z-]+$"}}), encoding="utf-8")
         subprocess.run(["git", "-C", str(root), "add", "."], check=True)
         yield root
 
@@ -58,11 +61,11 @@ class DocsLintTest(unittest.TestCase):
 
     def test_flags_a_rule_without_a_reason(self):
         with _repo() as root:
-            self.assertIn("doc.md:1: [no-reason]", _lint(root, "- Never run two emulators.\n"))
+            self.assertIn("doc.md:1: [no-reason]", _lint(root, "- Never run two devices.\n"))
 
     def test_reason_on_a_continuation_line_counts(self):
         with _repo() as root:
-            self.assertEqual("", _lint(root, "- Never run two emulators\n  because the RAM is too small.\n"))
+            self.assertEqual("", _lint(root, "- Never run two devices\n  because the RAM is too small.\n"))
 
     def test_ignores_code_blocks(self):
         with _repo() as root:
@@ -79,11 +82,31 @@ class DocsLintTest(unittest.TestCase):
             output = subprocess.run([sys.executable, str(_LINT)], cwd=root, capture_output=True, text=True, check=True).stdout
             self.assertIn("[now] today", output)
 
+    def test_a_project_skips_the_staged_kit_files_and_the_kit_block(self):
+        with _repo() as root:
+            (root / ".agent-kit/manifest.json").write_text(json.dumps({"files": {"kit.md": "digest"}}), encoding="utf-8")
+            (root / "kit.md").write_text("It works today.\n", encoding="utf-8")
+            (root / "AGENTS.md").write_text("<!-- agent-kit:begin -->\nIt works today.\n<!-- agent-kit:end -->\n\nIt fails today.\n", encoding="utf-8")
+            subprocess.run(["git", "-C", str(root), "add", "kit.md", "AGENTS.md"], check=True)
+
+            output = subprocess.run([sys.executable, str(_LINT)], cwd=root, capture_output=True, text=True, check=True).stdout
+
+            self.assertEqual("AGENTS.md:5: [now] today\n", output)
+
     def test_flags_module_paths_and_names_inside_code_with_spaces(self):
         with _repo() as root:
-            output = _lint(root, "The `:core:sync` module has `AccountStore.load(id): Result<Unit>`.\n")
-            self.assertIn("[code-name] :core:sync", output)
+            output = _lint(root, "The `@core/sync` module has `AccountStore.load(id): Result<Unit>`.\n")
+            self.assertIn("[code-name] @core/sync", output)
             self.assertIn("[code-name] AccountStore", output)
+
+    def test_files_without_a_code_suffix_give_no_code_names(self):
+        with _repo() as root:
+            self.assertEqual("", _lint(root, "The `Ignored` file stays.\n"))
+
+    def test_a_project_without_docs_rules_flags_no_code_names(self):
+        with _repo() as root:
+            (root / ".agent-kit/config.json").write_text("{}", encoding="utf-8")
+            self.assertEqual("", _lint(root, "The `@core/sync` module has `AccountStore`.\n"))
 
     def test_lower_case_words_and_quoted_words_are_not_flagged(self):
         with _repo() as root:
@@ -91,7 +114,7 @@ class DocsLintTest(unittest.TestCase):
 
     def test_a_colon_is_not_a_reason(self):
         with _repo() as root:
-            self.assertIn("[no-reason]", _lint(root, "- Never do this: run two emulators.\n"))
+            self.assertIn("[no-reason]", _lint(root, "- Never do this: run two devices.\n"))
 
     def test_an_existing_check_is_not_a_code_name(self):
         with _repo() as root:
@@ -107,7 +130,7 @@ class DocsLintTest(unittest.TestCase):
 
     def test_flags_a_broken_relative_link(self):
         with _repo() as root:
-            output = _lint(root, "See [this](missing.md), [that](src/main.kt) and [web](https://example.com).\n")
+            output = _lint(root, "See [this](missing.md), [that](src/main.src) and [web](https://example.com).\n")
             self.assertEqual("doc.md:1: [link] missing.md", output.strip().split(str(root) + "/")[-1])
 
 

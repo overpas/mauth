@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import fnmatch
 import json
 import math
 import posixpath
@@ -12,27 +13,11 @@ from pathlib import Path
 from typing import NamedTuple
 
 HERE = Path(__file__).resolve().parent
-SETTINGS = HERE / "settings.json"
+CONFIG = ".agent-kit/config.json"
 TEMPLATE = HERE / "report.html"
 PLACEHOLDER = "__IMPACT_DATA__"
 LEVELS = ["Low", "Medium", "High"]
-
-SECURITY = re.compile(
-    r"^(core|feature)/(lock|db|storage|sync|google)/|\.sq$"
-    r"|(Secret|Reveal|Confirm|Prompt|Biometric|Keychain|Keystore|Crypto|Token)[A-Za-z]*\.kt$"
-)
-GUIDELINES = re.compile(r"^(\.claude|\.claude-plugin|\.agents|\.skills|\.codex)/|^(AGENTS|CLAUDE)\.md$")
-ARCHITECTURE = [
-    (re.compile(r"Navigat|/nav/"), "navigation"),
-    (re.compile(r"/di/|Graph"), "DI, graph"),
-    (re.compile(r"build\.gradle\.kts$|\.toml$|^settings\.gradle|^config/|^gradle/|\.pbxproj$"), "build config"),
-    (re.compile(r"^shared/|^core/arch/|AndroidManifest\.xml$|Info\.plist$"), "architecture"),
-]
-TEST = re.compile(
-    r"/src/\w*[Tt]est\w*/|/uiTest/|/ui-test/|UITests?/|UITestSupport/|^scripts/tests/"
-)
-SWIFT_URL = re.compile(r'repositoryURL\s*=\s*"([^"]+)"')
-CATALOG = "gradle/libs.versions.toml"
+GUIDELINES = re.compile(r"^(\.claude|\.claude-plugin|\.agents|\.skills|\.codex|\.agent-kit)/|^(AGENTS|CLAUDE)\.md$")
 
 
 class ImpactError(Exception):
@@ -52,8 +37,49 @@ def read_json(path: Path) -> dict:
         raise ImpactError(f"{path.name} is not valid JSON: {error}") from error
 
 
+def repo_root() -> Path:
+    return Path(git(Path("."), "rev-parse", "--show-toplevel").strip())
+
+
+def load_config() -> dict:
+    path = repo_root() / CONFIG
+    if not path.exists():
+        raise ImpactError(f"{CONFIG} is missing: fill in the agent kit stub")
+    return require_object(read_json(path).get("impact"), "impact", CONFIG)
+
+
 def load_settings() -> dict:
-    return read_json(SETTINGS)
+    return require_object(load_config().get("scoring"), "impact.scoring", CONFIG)
+
+
+class Rules(NamedTuple):
+    security: re.Pattern | None
+    security_label: str
+    areas: list
+    user_facing: re.Pattern | None
+    test: re.Pattern | None
+    markers: list
+    folders: list
+    exclude: re.Pattern | None
+
+
+def compiled(value: str | None) -> re.Pattern | None:
+    return re.compile(value) if value else None
+
+
+def load_rules(config: dict) -> Rules:
+    paths = config.get("paths", {})
+    security = paths.get("security", {})
+    return Rules(
+        compiled(security.get("pattern")),
+        security.get("label", "security"),
+        [(re.compile(pattern), label) for pattern, label in paths.get("areas", [])],
+        compiled(paths.get("userFacing")),
+        compiled(paths.get("test")),
+        paths.get("moduleMarkers", []),
+        paths.get("moduleFolders", []),
+        compiled(paths.get("moduleExclude")),
+    )
 
 
 def level_of(value: float, medium: float, high: float) -> int:
@@ -121,15 +147,15 @@ def group_of(path: str, dirs: list[str]) -> str:
     return path.split("/")[0] if "/" in path else "(root)"
 
 
-def suggest(path: str, status: str, similarity: int) -> dict:
-    label = next((name for pattern, name in ARCHITECTURE if pattern.search(path)), None)
+def suggest(rules: Rules, path: str, status: str, similarity: int) -> dict:
+    label = next((name for pattern, name in rules.areas if pattern.search(path)), None)
     if is_doc(path) or GUIDELINES.search(path):
         level, label = "II", "docs, guidelines"
-    elif SECURITY.search(path):
-        level, label = "I", "security, storage"
+    elif rules.security and rules.security.search(path):
+        level, label = "I", rules.security_label
     elif label:
         level = "II"
-    elif path.startswith("feature/") and "/tags/" not in path:
+    elif rules.user_facing and rules.user_facing.search(path):
         level, label = ("II", "new user-facing") if status == "A" else ("III", "existing user flow")
     else:
         level, label = "IV", "other"
@@ -173,118 +199,55 @@ def tree(repo: Path, rev: str) -> set[str]:
     return {n for n in git(repo, "ls-tree", "-r", "--full-tree", "--name-only", "-z", rev).split("\0") if n}
 
 
-def build_dirs(names: set[str]) -> list[str]:
-    return sorted(posixpath.dirname(n) for n in names if posixpath.basename(n) == "build.gradle.kts")
+def is_marker(name: str, rules: Rules) -> bool:
+    base = posixpath.basename(name)
+    return any(fnmatch.fnmatchcase(base, marker) for marker in rules.markers)
 
 
-def gradle_modules(dirs: list[str]) -> list[str]:
-    return [d for d in dirs if d and not d.startswith("build-logic")]
+def build_dirs(names: set[str], rules: Rules) -> list[str]:
+    return sorted({posixpath.dirname(n) for n in names if is_marker(n, rules)})
 
 
-def show(repo: Path, rev: str, names: set[str], path: str) -> str:
-    return git(repo, "show", f"{rev}:{path}") if path in names else ""
+def parents(names: set[str]) -> set[str]:
+    found = set()
+    for name in names:
+        folder = posixpath.dirname(name)
+        while folder and folder not in found:
+            found.add(folder)
+            folder = posixpath.dirname(folder)
+    return found
 
 
-def catalog_field(value: str, name: str) -> str | None:
-    f = re.search(rf'(?<![\w.]){re.escape(name)}\s*=\s*"([^"]*)"', value)
-    return f.group(1) if f else None
+def matches_folder(folder: str, glob: str) -> bool:
+    parts, globs = folder.split("/"), glob.strip("/").split("/")
+    return len(parts) == len(globs) and all(fnmatch.fnmatchcase(p, g) for p, g in zip(parts, globs))
 
 
-def parse_catalog(text: str) -> dict:
-    out: dict = {"versions": {}, "libs": {}, "plugins": {}}
-    section = ""
-    for raw in text.splitlines():
-        line = raw.strip()
-        header = re.match(r"^\[(\w+)\]$", line)
-        if header:
-            section = header.group(1)
-            continue
-        m = re.match(r"^([\w.-]+)\s*=\s*(.+)$", line)
-        if not m:
-            continue
-        key, value = m.groups()
-        literal = re.match(r'^"([^"]*)"', value)
-        if section == "versions":
-            if literal:
-                out["versions"][key] = literal.group(1)
-            continue
-        if literal and section == "libraries" and literal.group(1).count(":") >= 1:
-            parts = literal.group(1).split(":")
-            out["libs"][f"{parts[0]}:{parts[1]}"] = {
-                "group": parts[0], "artifact": parts[1],
-                "version": parts[2] if len(parts) > 2 else None, "ref": None,
-            }
-            continue
-        if literal and section == "plugins":
-            pid, _, plugin_version = literal.group(1).partition(":")
-            out["plugins"][pid] = {"version": plugin_version or None, "ref": None}
-            continue
-        version = catalog_field(value, "version")
-        ref = catalog_field(value, "version.ref")
-        plugin_id = catalog_field(value, "id")
-        if section == "libraries":
-            module = catalog_field(value, "module")
-            group = catalog_field(value, "group")
-            name = catalog_field(value, "name")
-            if module is None and group and name:
-                module = f"{group}:{name}"
-            if module and ":" in module:
-                group, artifact = module.split(":", 1)
-                out["libs"][module] = {"group": group, "artifact": artifact, "version": version, "ref": ref}
-        elif section == "plugins" and plugin_id:
-            out["plugins"][plugin_id] = {"version": version, "ref": ref}
-    return out
+def folder_dirs(names: set[str], rules: Rules) -> list[str]:
+    return sorted(d for d in parents(names) if any(matches_folder(d, g) for g in rules.folders))
 
 
-def resolve(entry: dict, versions: dict) -> str:
-    return entry["version"] or versions.get(entry["ref"] or "", "")
+def unit_dirs(names: set[str], rules: Rules) -> set[str]:
+    return set(build_dirs(names, rules)) | set(folder_dirs(names, rules))
 
 
-def swift_urls(repo: Path, rev: str, names: set[str]) -> set[str]:
-    urls: set[str] = set()
-    for name in sorted(names):
-        if re.fullmatch(r"iosApp/[^/]+\.xcodeproj/project\.pbxproj", name):
-            urls.update(SWIFT_URL.findall(show(repo, rev, names, name)))
-    return urls
+def module_dirs(dirs: list[str], rules: Rules) -> list[str]:
+    return [d for d in dirs if d and not (rules.exclude and rules.exclude.search(d))]
 
 
-def find_dependencies(repo: Path, base: str, head: str, base_names: set[str], head_names: set[str]) -> list[dict]:
-    old = parse_catalog(show(repo, base, base_names, CATALOG))
-    new = parse_catalog(show(repo, head, head_names, CATALOG))
-    used = {e["group"] for e in old["libs"].values()}
-    deps: list[dict] = []
-    counted: set[str] = set()
-    for module, e in sorted(new["libs"].items()):
-        if module in old["libs"]:
-            continue
-        version = resolve(e, new["versions"])
-        if e["group"] in used:
-            deps.append({"name": module, "version": version, "kind": "library", "counted": False,
-                         "reason": "group already in use"})
-        elif e["group"] in counted:
-            deps.append({"name": module, "version": version, "kind": "library", "counted": False,
-                         "reason": "same new group"})
-        else:
-            counted.add(e["group"])
-            deps.append({"name": e["group"], "version": version, "kind": "library", "counted": True,
-                         "reason": "new group"})
-    for pid, e in sorted(new["plugins"].items()):
-        if pid not in old["plugins"]:
-            deps.append({"name": pid, "version": resolve(e, new["versions"]), "kind": "plugin",
-                         "counted": True, "reason": "new plugin"})
-    for url in sorted(swift_urls(repo, head, head_names) - swift_urls(repo, base, base_names)):
-        deps.append({"name": url, "version": "", "kind": "swift", "counted": True,
-                     "reason": "new Swift package"})
-    for key, value in sorted(new["versions"].items()):
-        if key in old["versions"] and old["versions"][key] != value:
-            deps.append({"name": key, "version": f"{old['versions'][key]} -> {value}", "kind": "version",
-                         "counted": False, "reason": "version change"})
-    for section in ("libs", "plugins"):
-        for name, e in sorted(new[section].items()):
-            before = old[section].get(name)
-            if before and before["version"] and e["version"] and before["version"] != e["version"]:
-                deps.append({"name": name, "version": f"{before['version']} -> {e['version']}", "kind": "version",
-                             "counted": False, "reason": "version change"})
+def find_dependencies(repo: Path, base: str, head: str, config: dict) -> list:
+    command = config.get("dependencies")
+    if not command:
+        return []
+    done = subprocess.run([*command, "--base", base, "--head", head], cwd=repo, capture_output=True, text=True, check=False)
+    if done.returncode != 0:
+        raise ImpactError(f"the dependencies command failed: {done.stderr.strip()[-500:]}")
+    try:
+        deps = json.loads(done.stdout)
+    except json.JSONDecodeError as error:
+        raise ImpactError(f"the dependencies command printed no JSON list: {error}") from error
+    if not isinstance(deps, list):
+        raise ImpactError("the dependencies command printed no JSON list")
     return deps
 
 
@@ -302,11 +265,12 @@ def code_totals(files: list[dict]) -> CodeTotals:
     return CodeTotals(len(code), added + deleted, added, deleted)
 
 
-def collect(repo: Path, base: str, head: str, settings: dict) -> dict:
+def collect(repo: Path, base: str, head: str, config: dict) -> dict:
+    settings = config["scoring"]
+    rules = load_rules(config)
     base_names, head_names = tree(repo, base), tree(repo, head)
-    head_dirs = build_dirs(head_names)
-    all_dirs = sorted(set(build_dirs(base_names)) | set(head_dirs))
-    all_modules = gradle_modules(all_dirs)
+    all_dirs = sorted(unit_dirs(base_names, rules) | unit_dirs(head_names, rules))
+    all_modules = module_dirs(all_dirs, rules)
     files = []
     for f in diff_files(repo, base, head):
         path = f["path"]
@@ -316,9 +280,9 @@ def collect(repo: Path, base: str, head: str, settings: dict) -> dict:
             "added": f["added"],
             "deleted": f["deleted"],
             "status": f["status"],
-            "test": bool(TEST.search(path)),
+            "test": bool(rules.test and rules.test.search(path)),
             "doc": is_doc(path),
-            "suggestion": suggest(path, f["status"], f["similarity"]),
+            "suggestion": suggest(rules, path, f["status"], f["similarity"]),
         })
     totals = code_totals(files)
     return {
@@ -329,7 +293,7 @@ def collect(repo: Path, base: str, head: str, settings: dict) -> dict:
         "changed_modules": sorted({f["group"] for f in files if f["group"] in all_modules}),
         "totals": {"files": totals.files, "lines": totals.lines},
         "anomaly_count": anomaly_count(settings, totals.lines),
-        "dependencies": find_dependencies(repo, base, head, base_names, head_names),
+        "dependencies": find_dependencies(repo, base, head, config),
     }
 
 
@@ -351,9 +315,9 @@ def validate_collected(settings: dict, collected: object) -> None:
                 raise ImpactError(f"collected.json: a file entry lacks the key {key!r}")
         suggestion = require_object(f["suggestion"], "a suggestion", "collected.json")
         if suggestion.get("level") not in settings["importance"]:
-            raise ImpactError(f"collected.json: level {suggestion.get('level')!r} of {f['path']} is not in settings.json")
+            raise ImpactError(f"collected.json: level {suggestion.get('level')!r} of {f['path']} is not in the impact scoring")
         if suggestion.get("kind") not in settings["kinds"]:
-            raise ImpactError(f"collected.json: kind {suggestion.get('kind')!r} of {f['path']} is not in settings.json")
+            raise ImpactError(f"collected.json: kind {suggestion.get('kind')!r} of {f['path']} is not in the impact scoring")
     for d in data["dependencies"]:
         require_object(d, "a dependency", "collected.json")
         for key in ("name", "version", "counted", "reason"):
@@ -409,16 +373,17 @@ def validate_judged(settings: dict, collected: dict, judged: object) -> None:
 def blast_radius(settings: dict, collected: dict, files: list[dict]) -> tuple[int, dict]:
     totals = code_totals(files)
     tests = code_totals([f for f in files if f["test"]])
+    defined = bool(collected["modules"])
     parts = {
         "modules": threshold_level(settings, "modules", len(collected["changed_modules"])),
         "files": threshold_level(settings, "files", totals.files),
         "lines": threshold_level(settings, "lines", totals.lines),
     }
-    level = max(parts.values())
+    level = max(v for k, v in parts.items() if defined or k != "modules")
     return level, {
         "level": level_name(level),
         "modules": {"value": len(collected["changed_modules"]), "total": len(collected["modules"]),
-                    "level": level_name(parts["modules"])},
+                    "defined": defined, "level": level_name(parts["modules"]) if defined else ""},
         "files": {"value": totals.files, "level": level_name(parts["files"])},
         "lines": {"value": totals.lines, "added": totals.added, "deleted": totals.deleted,
                   "level": level_name(parts["lines"])},
@@ -507,17 +472,29 @@ def main(argv: list[str] | None = None) -> int:
     c.add_argument("--out", required=True)
     r = sub.add_parser("render")
     r.add_argument("--dir", required=True)
+    m = sub.add_parser("modules")
+    m.add_argument("--rev", default="HEAD")
+    m.add_argument("--marker", action="append", default=[])
+    m.add_argument("--folder", action="append", default=[])
+    m.add_argument("--exclude")
     args = parser.parse_args(argv)
     try:
-        if args.command == "collect":
+        if args.command == "modules":
+            root = repo_root()
+            given = {"moduleMarkers": args.marker, "moduleFolders": args.folder, "moduleExclude": args.exclude}
+            config = {"paths": given} if args.marker or args.folder else load_config()
+            rules = load_rules(config)
+            for folder in module_dirs(sorted(unit_dirs(tree(root, args.rev), rules)), rules):
+                print(folder)
+        elif args.command == "collect":
             out = Path(args.out)
             out.mkdir(parents=True, exist_ok=True)
-            data = collect(Path("."), args.base, args.head, load_settings())
+            data = collect(repo_root(), args.base, args.head, load_config())
             (out / "collected.json").write_text(json.dumps(data, indent=2))
             print(str(out / "collected.json"))
         else:
             print(json.dumps(render(Path(args.dir))))
-    except (ImpactError, OSError) as error:
+    except (ImpactError, OSError, re.error) as error:
         print(f"impact.py: {error}", file=sys.stderr)
         return 2
     return 0

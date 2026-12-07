@@ -1,0 +1,347 @@
+{
+  "gates": [
+    {
+      "id": "detekt",
+      "command": [
+        "./gradlew",
+        "--console=plain",
+        "detekt"
+      ],
+      "level": "L1: Static analysis",
+      "when": "code changes",
+      "timeout": 1800,
+      "preflight": [
+        "scripts/agent-kit/preflight.py",
+        "gradle"
+      ],
+      "excerpt": {
+        "start": "^\\* What went wrong:",
+        "stop": "^\\* (?:Try:|Exception is:|Get more help)",
+        "skip": "^w: ",
+        "pick": "^e: | FAILED$|\\.kts?:\\d+"
+      }
+    },
+    {
+      "id": "unit",
+      "command": [
+        "./gradlew",
+        "--console=plain",
+        "allTests"
+      ],
+      "level": "L2: Unit tests, L3: UI tests",
+      "when": "code changes",
+      "timeout": 3600,
+      "preflight": [
+        "scripts/agent-kit/preflight.py",
+        "gradle"
+      ],
+      "excerpt": {
+        "start": "^\\* What went wrong:",
+        "stop": "^\\* (?:Try:|Exception is:|Get more help)",
+        "skip": "^w: ",
+        "pick": "^e: | FAILED$|\\.kts?:\\d+"
+      }
+    },
+    {
+      "id": "coverage",
+      "command": [
+        "./gradlew",
+        "--console=plain",
+        "koverVerify"
+      ],
+      "level": "L4: Test coverage",
+      "when": "production code changes",
+      "timeout": 3600,
+      "needs": [
+        "unit"
+      ],
+      "preflight": [
+        "scripts/agent-kit/preflight.py",
+        "gradle"
+      ],
+      "excerpt": {
+        "start": "^\\* What went wrong:",
+        "stop": "^\\* (?:Try:|Exception is:|Get more help)",
+        "skip": "^w: ",
+        "pick": "^e: | FAILED$|\\.kts?:\\d+"
+      }
+    },
+    {
+      "id": "e2e-desktop",
+      "command": [
+        "scripts/desktop-e2e.sh"
+      ],
+      "level": "L5: E2E tests",
+      "when": "UI changes",
+      "timeout": 1800,
+      "needs": [
+        "detekt",
+        "unit",
+        "coverage"
+      ],
+      "preflight": [
+        "scripts/agent-kit/preflight.py",
+        "gradle",
+        "allure"
+      ],
+      "excerpt": {
+        "pick": "FAILED|[Ff]ailed|[Ee]rror:|Exception|Assertion",
+        "last": 50
+      }
+    },
+    {
+      "id": "e2e-android",
+      "command": [
+        "scripts/android-e2e-test.sh"
+      ],
+      "level": "L5: E2E tests",
+      "when": "UI changes",
+      "timeout": 2700,
+      "needs": [
+        "detekt",
+        "unit",
+        "coverage"
+      ],
+      "device": "android",
+      "retries": 1,
+      "preflight": [
+        "scripts/agent-kit/preflight.py",
+        "allure"
+      ],
+      "excerpt": {
+        "pick": "FAILED|[Ff]ailed|[Ee]rror:|Exception|Assertion",
+        "last": 50
+      }
+    },
+    {
+      "id": "e2e-ios",
+      "command": [
+        "scripts/ios-e2e.sh"
+      ],
+      "level": "L5: E2E tests",
+      "when": "UI changes",
+      "timeout": 2700,
+      "needs": [
+        "detekt",
+        "unit",
+        "coverage"
+      ],
+      "device": "ios",
+      "retries": 1,
+      "envError": "No simulator \"",
+      "preflight": [
+        "scripts/agent-kit/preflight.py",
+        "allure"
+      ],
+      "excerpt": {
+        "pick": "FAILED|[Ff]ailed|[Ee]rror:|Exception|Assertion",
+        "last": 50
+      }
+    }
+  ],
+  "uiGates": [
+    "unit",
+    "e2e-desktop",
+    "e2e-android",
+    "e2e-ios"
+  ],
+  "integrity": {
+    "protected": [
+      ".gitleaks.toml",
+      ".gitleaksignore",
+      "gradle.properties",
+      "build-logic/src/main/kotlin/code-coverage-aggregation.gradle.kts",
+      "build-logic/src/main/kotlin/code-coverage.gradle.kts",
+      "build-logic/src/main/kotlin/static-analysis.gradle.kts",
+      "config/detekt/**",
+      "config/git-hooks/**",
+      "scripts/**"
+    ],
+    "coderProtected": [
+      ".gitleaks.toml",
+      ".gitleaksignore"
+    ],
+    "codeSuffixes": [
+      ".kt",
+      ".kts",
+      ".java",
+      ".swift"
+    ],
+    "forbiddenLine": "@(?:\\w+:)?Suppress(?:Warnings|Lint)?\\b|@(?:[\\w.]+\\.)?(?:Ignore|Disabled)\\b|\\bXCTSkip\\b",
+    "testPath": "(?:^|/)src/\\w*(?:Test|test)/|UITests/",
+    "baseline": "(?i)baseline[^/]*\\.xml$",
+    "keyFile": "(?i)\\.(?:jks|keystore|p8|p12|pfx)$",
+    "preflight": [
+      "scripts/agent-kit/preflight.py",
+      "gitleaks"
+    ],
+    "secretScan": [
+      "scripts/agent-kit/secret_scan.py"
+    ]
+  },
+  "devices": {
+    "android": {
+      "command": [
+        "scripts/agent-kit/device.py",
+        "android"
+      ],
+      "upTimeout": 1800,
+      "releaseTimeout": 300
+    },
+    "ios": {
+      "command": [
+        "scripts/agent-kit/device.py",
+        "ios"
+      ],
+      "upTimeout": 600
+    }
+  },
+  "demo": {
+    "platforms": {
+      "android": {
+        "capture": [
+          "scripts/agent-kit/capture.py",
+          "android"
+        ],
+        "device": "android",
+        "preflight": [
+          "scripts/agent-kit/preflight.py",
+          "ffmpeg"
+        ],
+        "timeout": 3600
+      },
+      "ios": {
+        "capture": [
+          "scripts/agent-kit/capture.py",
+          "ios"
+        ],
+        "device": "ios",
+        "preflight": [
+          "scripts/agent-kit/preflight.py",
+          "ffmpeg"
+        ],
+        "timeout": 3600
+      }
+    }
+  },
+  "impact": {
+    "scoring": {
+      "importance": {
+        "I": {
+          "factor": 5,
+          "label": "Database, storage, encryption, keys, auth, lock, secrets"
+        },
+        "II": {
+          "factor": 3,
+          "label": "Navigation, architecture, DI, build config, docs and guidelines, new user-facing functionality"
+        },
+        "III": {
+          "factor": 2,
+          "label": "Change or removal of existing user-facing functionality"
+        },
+        "IV": {
+          "factor": 1,
+          "label": "Other code: helpers, resources, test tags"
+        }
+      },
+      "kinds": {
+        "creation": {
+          "factor": 1.0,
+          "label": "New functionality"
+        },
+        "change": {
+          "factor": 0.6,
+          "label": "Update or removal of existing behavior"
+        },
+        "refactor": {
+          "factor": 0.1,
+          "label": "Refactoring, behavior unchanged"
+        }
+      },
+      "thresholds": {
+        "modules": {
+          "medium": 5,
+          "high": 10,
+          "label": "Blast radius: modules changed"
+        },
+        "files": {
+          "medium": 20,
+          "high": 100,
+          "label": "Blast radius: code files, tests included"
+        },
+        "lines": {
+          "medium": 1000,
+          "high": 5000,
+          "label": "Blast radius: code lines (added + deleted), tests included"
+        },
+        "impact": {
+          "medium": 50,
+          "high": 500,
+          "label": "Impact sum"
+        },
+        "dependencies": {
+          "medium": 1,
+          "high": 3,
+          "label": "New dependency groups"
+        }
+      },
+      "security_floor": {
+        "enabled": true,
+        "importance": "I",
+        "kind": "change",
+        "minimum": "Medium"
+      },
+      "anomalies": {
+        "per_lines": 1000,
+        "min": 5,
+        "max": 5
+      }
+    },
+    "paths": {
+      "security": {
+        "pattern": "^(core|feature)/(lock|db|storage|sync|google)/|\\.sq$|(Secret|Reveal|Confirm|Prompt|Biometric|Keychain|Keystore|Crypto|Token)[A-Za-z]*\\.kt$",
+        "label": "security, storage"
+      },
+      "areas": [
+        [
+          "Navigat|/nav/",
+          "navigation"
+        ],
+        [
+          "/di/|Graph",
+          "DI, graph"
+        ],
+        [
+          "build\\.gradle\\.kts$|\\.toml$|^settings\\.gradle|^config/|^gradle/|\\.pbxproj$",
+          "build config"
+        ],
+        [
+          "^shared/|^core/arch/|AndroidManifest\\.xml$|Info\\.plist$",
+          "architecture"
+        ]
+      ],
+      "userFacing": "^feature/(?!.*/tags/)",
+      "test": "/src/\\w*[Tt]est\\w*/|/uiTest/|/ui-test/|UITests?/|UITestSupport/|^scripts/tests/",
+      "moduleMarkers": [
+        "build.gradle.kts"
+      ],
+      "moduleExclude": "^build-logic"
+    },
+    "dependencies": [
+      "scripts/agent-kit/dependencies.py"
+    ]
+  },
+  "docs": {
+    "codeSuffixes": [
+      ".kt",
+      ".swift"
+    ],
+    "modulePattern": "^:[a-z][\\w-]*(?::[\\w-]+)+$"
+  },
+  "preCommit": [
+    [
+      "./gradlew",
+      "detekt"
+    ]
+  ]
+}
