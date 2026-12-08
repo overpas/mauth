@@ -63,7 +63,7 @@ class ExportAccountsE2eTest {
 
     @Test
     fun singleCodeShowsAfterWarning(@TempDir appDataDir: Path) =
-        runE2eTest(content = { DesktopApp(appDataDir) }) {
+        runDesktopE2eTest(appDataDir) {
             step("Click Add account button") {
                 AccountsPage.clickAddButton { AccountsPage.assertAddMenuManualItemIsDisplayed() }
             }
