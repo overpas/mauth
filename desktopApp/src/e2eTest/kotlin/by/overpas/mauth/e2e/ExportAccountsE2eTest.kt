@@ -1,7 +1,6 @@
 package by.overpas.mauth.e2e
 
 import androidx.compose.ui.test.ExperimentalTestApi
-import by.overpas.mauth.core.ui.test.runE2eTest
 import by.overpas.mauth.core.ui.test.step
 import by.overpas.mauth.feature.accounts.ui.AccountsPage
 import by.overpas.mauth.feature.add.manual.ui.AddManualPage
@@ -18,7 +17,7 @@ class ExportAccountsE2eTest {
 
     @Test
     fun transferCodeShowsAfterWarning(@TempDir appDataDir: Path) =
-        runE2eTest(content = { DesktopApp(appDataDir) }) {
+        runDesktopE2eTest(appDataDir) {
             step("Click Add account button") {
                 AccountsPage.clickAddButton { AccountsPage.assertAddMenuManualItemIsDisplayed() }
             }
