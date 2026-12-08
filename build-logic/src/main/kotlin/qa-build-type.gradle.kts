@@ -1,12 +1,6 @@
 import com.android.build.api.variant.ApplicationAndroidComponentsExtension
-import java.io.StringReader
-import java.util.Properties
 
-val localProperties = providers
-    .fileContents(rootProject.layout.projectDirectory.file("local.properties"))
-    .asText
-    .orElse("")
-    .map { text -> Properties().apply { load(StringReader(text)) } }
+val localProperties = localProperties()
 
 pluginManager.withPlugin("com.android.application") {
     extensions.getByType<ApplicationAndroidComponentsExtension>().finalizeDsl { android ->

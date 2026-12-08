@@ -1,11 +1,4 @@
-import java.io.StringReader
-import java.util.Properties
-
-val localProperties = providers
-    .fileContents(rootProject.layout.projectDirectory.file("local.properties"))
-    .asText
-    .orElse("")
-    .map { text -> Properties().apply { load(StringReader(text)) } }
+val localProperties = localProperties()
 
 tasks.register<GenerateGoogleClientConfig>(
     "generateGoogleClientConfig",
