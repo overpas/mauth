@@ -35,8 +35,10 @@ way out of mAuth; one QR code per account and a file of accounts come later.
      accounts move at once." and a chevron;
    - "One QR code per account", dimmed, with "Coming later";
    - "A file of accounts", dimmed, with "Coming later".
+   Changed by [Export: one QR code per account, criterion 1](../export-code-by-code/business-spec.md).
 3. A tap on "One QR code per account" or "A file of accounts" does nothing. The close button and
    system back return to the accounts screen.
+   Changed by [Export: one QR code per account, criterion 2](../export-code-by-code/business-spec.md).
 4. A tap on "Transfer codes" opens the screen "Choose accounts" with a back button named "Back", the
    title "Choose accounts", the line "24 of 24 accounts ticked", the button "Untick all" (or "Tick
    all" when not all are ticked), and one row with a tick box for each account that a transfer code
