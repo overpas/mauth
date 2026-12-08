@@ -11,6 +11,8 @@ import by.overpas.mauth.core.strings.export_codes_accounts
 import by.overpas.mauth.core.strings.export_codes_close_description
 import by.overpas.mauth.core.strings.export_codes_help
 import by.overpas.mauth.core.strings.export_codes_position
+import by.overpas.mauth.core.strings.export_single_codes_help
+import by.overpas.mauth.core.strings.export_single_codes_title
 import by.overpas.mauth.core.ui.test.ComposeUiTestBase
 import by.overpas.mauth.feature.export.ExportScreenFactory
 import by.overpas.mauth.feature.export.FakeExportAppDependencies
@@ -253,6 +255,160 @@ class ExportCodesContentUiTest : ComposeUiTestBase() {
                 ExportWarningPage.clickConfirmButton()
 
                 ExportCodesPage.assertHelpEquals(getString(Res.string.export_codes_help))
+            }
+        }
+
+    @Test
+    fun singleCodesShowTheTitle() =
+        runUltronUiTest {
+            val screen = ExportScreenFactory(
+                createGraphFactory<ExportGraph.Factory>()
+                    .create(
+                        dependencies = FakeExportAppDependencies(
+                            mainDispatcher = testDispatcher,
+                            computationDispatcher = testDispatcher,
+                            otpDb = FakeOtpDb(listOf(githubEntry, vpnEntry)),
+                        ),
+                        flowDependencies = FakeExportFlowDependencies(
+                            exportNavigator = navigator,
+                        ),
+                    ),
+            ).create(
+                DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)),
+            )
+
+            with(ExportPage) {
+                setContent(screen)
+
+                ExportPickPage.clickSingleItem()
+                ExportChoosePage.clickShowButton()
+                ExportWarningPage.clickConfirmButton()
+
+                ExportCodesPage.assertTitleEquals(getString(Res.string.export_single_codes_title))
+            }
+        }
+
+    @Test
+    fun singleCodesShowTheAccountOfTheCode() =
+        runUltronUiTest {
+            val screen = ExportScreenFactory(
+                createGraphFactory<ExportGraph.Factory>()
+                    .create(
+                        dependencies = FakeExportAppDependencies(
+                            mainDispatcher = testDispatcher,
+                            computationDispatcher = testDispatcher,
+                            otpDb = FakeOtpDb(listOf(githubEntry, vpnEntry)),
+                        ),
+                        flowDependencies = FakeExportFlowDependencies(
+                            exportNavigator = navigator,
+                        ),
+                    ),
+            ).create(
+                DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)),
+            )
+
+            with(ExportPage) {
+                setContent(screen)
+
+                ExportPickPage.clickSingleItem()
+                ExportChoosePage.clickShowButton()
+                ExportWarningPage.clickConfirmButton()
+
+                ExportCodesPage.assertAccountTitleEquals("GitHub")
+                ExportCodesPage.assertAccountSubtitleEquals("octocat@example.com")
+            }
+        }
+
+    @Test
+    fun singleCodesShowNoSubtitleWithoutAName() =
+        runUltronUiTest {
+            val screen = ExportScreenFactory(
+                createGraphFactory<ExportGraph.Factory>()
+                    .create(
+                        dependencies = FakeExportAppDependencies(
+                            mainDispatcher = testDispatcher,
+                            computationDispatcher = testDispatcher,
+                            otpDb = FakeOtpDb(listOf(githubEntry.copy(name = null))),
+                        ),
+                        flowDependencies = FakeExportFlowDependencies(
+                            exportNavigator = navigator,
+                        ),
+                    ),
+            ).create(
+                DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)),
+            )
+
+            with(ExportPage) {
+                setContent(screen)
+
+                ExportPickPage.clickSingleItem()
+                ExportChoosePage.clickShowButton()
+                ExportWarningPage.clickConfirmButton()
+
+                ExportCodesPage.assertAccountTitleEquals("GitHub")
+                ExportCodesPage.assertAccountSubtitleDoesNotExist()
+            }
+        }
+
+    @Test
+    fun singleCodesExplainHowToScan() =
+        runUltronUiTest {
+            val screen = ExportScreenFactory(
+                createGraphFactory<ExportGraph.Factory>()
+                    .create(
+                        dependencies = FakeExportAppDependencies(
+                            mainDispatcher = testDispatcher,
+                            computationDispatcher = testDispatcher,
+                            otpDb = FakeOtpDb(listOf(githubEntry, vpnEntry)),
+                        ),
+                        flowDependencies = FakeExportFlowDependencies(
+                            exportNavigator = navigator,
+                        ),
+                    ),
+            ).create(
+                DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)),
+            )
+
+            with(ExportPage) {
+                setContent(screen)
+
+                ExportPickPage.clickSingleItem()
+                ExportChoosePage.clickShowButton()
+                ExportWarningPage.clickConfirmButton()
+
+                ExportCodesPage.assertHelpEquals(getString(Res.string.export_single_codes_help))
+            }
+        }
+
+    @Test
+    fun singleCodesShowTheProgressLine() =
+        runUltronUiTest {
+            val screen = ExportScreenFactory(
+                createGraphFactory<ExportGraph.Factory>()
+                    .create(
+                        dependencies = FakeExportAppDependencies(
+                            mainDispatcher = testDispatcher,
+                            computationDispatcher = testDispatcher,
+                            otpDb = FakeOtpDb(listOf(githubEntry, vpnEntry)),
+                        ),
+                        flowDependencies = FakeExportFlowDependencies(
+                            exportNavigator = navigator,
+                        ),
+                    ),
+            ).create(
+                DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)),
+            )
+
+            with(ExportPage) {
+                setContent(screen)
+
+                ExportPickPage.clickSingleItem()
+                ExportChoosePage.clickShowButton()
+                ExportWarningPage.clickConfirmButton()
+
+                ExportCodesPage.assertProgressLineDescriptionEquals(
+                    getString(Res.string.export_codes_position, 1, 2),
+                )
             }
         }
 }

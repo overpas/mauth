@@ -21,6 +21,7 @@ import by.overpas.mauth.core.strings.Res
 import by.overpas.mauth.core.strings.export_accounts_count
 import by.overpas.mauth.core.strings.export_choose_show_empty_label
 import by.overpas.mauth.core.strings.export_choose_show_label
+import by.overpas.mauth.core.strings.export_choose_show_single_label
 import by.overpas.mauth.core.strings.export_choose_tick_all_label
 import by.overpas.mauth.core.strings.export_choose_ticked_line
 import by.overpas.mauth.core.strings.export_choose_unavailable_heading
@@ -29,6 +30,7 @@ import by.overpas.mauth.core.strings.export_choose_untick_all_label
 import by.overpas.mauth.core.strings.export_codes_count
 import by.overpas.mauth.feature.export.ExportAccountItem
 import by.overpas.mauth.feature.export.ExportChooseState
+import by.overpas.mauth.feature.export.ExportWay
 import by.overpas.mauth.feature.export.ui.ExportTags
 import by.overpas.mauth.feature.export.ui.text
 import org.jetbrains.compose.resources.pluralStringResource
@@ -166,16 +168,28 @@ private fun ChooseItemTexts(
 
 @Composable
 internal fun showLabel(state: ExportChooseState): String =
-    if (state.isShowEnabled) {
-        stringResource(
-            Res.string.export_choose_show_label,
-            pluralStringResource(Res.plurals.export_codes_count, state.codeCount, state.codeCount),
-            pluralStringResource(
-                Res.plurals.export_accounts_count,
-                state.tickedCount,
-                state.tickedCount,
-            ),
-        )
-    } else {
+    if (!state.isShowEnabled) {
         stringResource(Res.string.export_choose_show_empty_label)
+    } else {
+        val codes = pluralStringResource(
+            Res.plurals.export_codes_count,
+            state.codeCount,
+            state.codeCount,
+        )
+        when (state.way) {
+            ExportWay.TransferCodes -> stringResource(
+                Res.string.export_choose_show_label,
+                codes,
+                pluralStringResource(
+                    Res.plurals.export_accounts_count,
+                    state.tickedCount,
+                    state.tickedCount,
+                ),
+            )
+
+            ExportWay.SingleCodes -> stringResource(
+                Res.string.export_choose_show_single_label,
+                codes,
+            )
+        }
     }

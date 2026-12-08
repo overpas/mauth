@@ -16,7 +16,9 @@ import by.overpas.mauth.core.design.ui.FlatbirdScreen
 import by.overpas.mauth.core.strings.Res
 import by.overpas.mauth.core.strings.export_codes_close_description
 import by.overpas.mauth.core.strings.export_codes_title
+import by.overpas.mauth.core.strings.export_single_codes_title
 import by.overpas.mauth.feature.export.ExportCodesState
+import by.overpas.mauth.feature.export.ExportWay
 import by.overpas.mauth.feature.export.ui.ExportTags
 import org.jetbrains.compose.resources.stringResource
 
@@ -28,7 +30,12 @@ internal fun ExportCodesContent(
 ) {
     FlatbirdScreen(modifier = modifier) {
         FlatbirdCloseTopBar(
-            title = stringResource(Res.string.export_codes_title),
+            title = stringResource(
+                when (state.way) {
+                    ExportWay.TransferCodes -> Res.string.export_codes_title
+                    ExportWay.SingleCodes -> Res.string.export_single_codes_title
+                },
+            ),
             closeDescription = stringResource(Res.string.export_codes_close_description),
             onCloseClick = actions.onCloseClick,
             closeTag = ExportTags.CODES_CLOSE_BUTTON,

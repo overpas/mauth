@@ -21,9 +21,9 @@ import by.overpas.mauth.core.strings.export_pick_codes_title
 import by.overpas.mauth.core.strings.export_pick_file_title
 import by.overpas.mauth.core.strings.export_pick_heading
 import by.overpas.mauth.core.strings.export_pick_later_label
+import by.overpas.mauth.core.strings.export_pick_single_description
 import by.overpas.mauth.core.strings.export_pick_single_title
 import by.overpas.mauth.feature.export.ui.ExportTags
-import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.stringResource
 import by.overpas.mauth.core.design.Res as DesignRes
 
@@ -37,6 +37,7 @@ private enum class ExportWay {
 @Composable
 internal fun ExportWaysSection(
     onTransferCodesClick: () -> Unit,
+    onSingleCodesClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Dimens.space2)) {
@@ -58,38 +59,29 @@ internal fun ExportWaysSection(
                     FlatbirdIcon(icon = DesignRes.drawable.ic_chevron_right)
                 }
 
-                ExportWay.SingleCodes -> LaterRow(
+                ExportWay.SingleCodes -> ChoiceRow(
                     icon = DesignRes.drawable.ic_qr_code,
                     title = stringResource(Res.string.export_pick_single_title),
-                    rowTag = ExportTags.PICK_SINGLE_ITEM,
-                )
+                    description = stringResource(Res.string.export_pick_single_description),
+                    modifier = Modifier.testTag(ExportTags.PICK_SINGLE_ITEM),
+                    onClick = onSingleCodesClick,
+                ) {
+                    FlatbirdIcon(icon = DesignRes.drawable.ic_chevron_right)
+                }
 
-                ExportWay.File -> LaterRow(
+                ExportWay.File -> ChoiceRow(
                     icon = DesignRes.drawable.ic_folder,
                     title = stringResource(Res.string.export_pick_file_title),
-                    rowTag = ExportTags.PICK_FILE_ITEM,
-                )
+                    description = null,
+                    modifier = Modifier.testTag(ExportTags.PICK_FILE_ITEM),
+                ) {
+                    FlatbirdText(
+                        text = stringResource(Res.string.export_pick_later_label),
+                        style = FlatbirdTheme.typography.caption,
+                        tone = FlatbirdTone.Muted,
+                    )
+                }
             }
         }
-    }
-}
-
-@Composable
-private fun LaterRow(
-    icon: DrawableResource,
-    title: String,
-    rowTag: String,
-) {
-    ChoiceRow(
-        icon = icon,
-        title = title,
-        description = null,
-        modifier = Modifier.testTag(rowTag),
-    ) {
-        FlatbirdText(
-            text = stringResource(Res.string.export_pick_later_label),
-            style = FlatbirdTheme.typography.caption,
-            tone = FlatbirdTone.Muted,
-        )
     }
 }
