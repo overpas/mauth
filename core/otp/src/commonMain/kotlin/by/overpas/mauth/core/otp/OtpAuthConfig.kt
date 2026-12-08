@@ -10,12 +10,14 @@ private const val MAX_COUNTER = 2_147_483_647L
 private val DIGITS_RANGE = 5L..9L
 
 internal fun Map<String, String>.toOtpConfig(type: OtpType): OtpConfig? {
-    val secret = get("secret").toSecret().getOrNull()
-    val algorithm = get("algorithm").toHashingAlgorithm()
-    val digits = get("digits").toBoundedNumber(default = DEFAULT_DIGITS, range = DIGITS_RANGE)
+    val secret = get(OTP_AUTH_SECRET).toSecret().getOrNull()
+    val algorithm = get(OTP_AUTH_ALGORITHM).toHashingAlgorithm()
+    val digits = get(
+        OTP_AUTH_DIGITS,
+    ).toBoundedNumber(default = DEFAULT_DIGITS, range = DIGITS_RANGE)
     return if (secret != null && algorithm != null && digits != null) {
         when (type) {
-            OtpType.TOTP -> get("period")
+            OtpType.TOTP -> get(OTP_AUTH_PERIOD)
                 .toBoundedNumber(default = DEFAULT_PERIOD_SECONDS, range = 1L..MAX_PERIOD_SECONDS)
                 ?.let { period ->
                     TotpConfig(
@@ -26,7 +28,7 @@ internal fun Map<String, String>.toOtpConfig(type: OtpType): OtpConfig? {
                     )
                 }
 
-            OtpType.HOTP -> get("counter")
+            OtpType.HOTP -> get(OTP_AUTH_COUNTER)
                 .toBoundedNumber(default = DEFAULT_COUNTER, range = 0L..MAX_COUNTER)
                 ?.let { counter ->
                     HotpConfig(

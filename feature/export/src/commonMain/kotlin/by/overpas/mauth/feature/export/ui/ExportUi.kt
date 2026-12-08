@@ -28,6 +28,7 @@ fun ExportUi(
             pick = ExportPickActions(
                 onCloseClick = component::onCloseClick,
                 onTransferCodesClick = component::onTransferCodesClick,
+                onSingleCodesClick = component::onSingleCodesClick,
             ),
             choose = ExportChooseActions(
                 onBackClick = component::onBackClick,

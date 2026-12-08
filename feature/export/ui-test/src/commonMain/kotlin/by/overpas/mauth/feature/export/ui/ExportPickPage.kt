@@ -52,8 +52,8 @@ object ExportPickPage {
         codesItem.assertTextContains(text)
     }
 
-    fun clickSingleItem() {
-        singleItem.click()
+    fun clickSingleItem(assertion: () -> Unit = {}) {
+        singleItem.withAssertion(block = assertion).click()
     }
 
     fun assertSingleItemContains(text: String) {

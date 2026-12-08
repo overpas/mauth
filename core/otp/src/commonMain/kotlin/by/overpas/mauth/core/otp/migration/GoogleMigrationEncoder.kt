@@ -2,6 +2,7 @@ package by.overpas.mauth.core.otp.migration
 
 import by.overpas.mauth.core.kotlinx.text.percentEncoded
 import by.overpas.mauth.core.otp.OtpConfig
+import by.overpas.mauth.core.otp.QrCodeText
 import by.overpas.mauth.core.otp.TotpConfig
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.encodeToByteArray
@@ -40,7 +41,7 @@ class GoogleMigrationEncoder(private val batchIdSource: () -> Int) {
                 batchId = batchId,
             )
             GoogleMigrationCode(
-                text = TransferCodeText(
+                text = QrCodeText(
                     PREFIX + base64.encode(ProtoBuf.encodeToByteArray(payload)).percentEncoded(),
                 ),
                 accountCount = chunk.size,

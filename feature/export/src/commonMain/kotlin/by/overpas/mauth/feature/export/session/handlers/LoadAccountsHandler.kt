@@ -28,7 +28,7 @@ internal class LoadAccountsHandler(
                     issuer = info.issuer,
                     name = info.name,
                     config = info.config,
-                    isExportable = encoder.isExportable(info.config),
+                    isTransferExportable = encoder.isExportable(info.config),
                 )
             }
             safeDispatch(Message.AccountsLoaded(accounts))

@@ -1,7 +1,7 @@
 package by.overpas.mauth.feature.export.session.handlers
 
 import by.overpas.mauth.core.arch.mvi.TestSafeCoroutineExecutorScope
-import by.overpas.mauth.core.otp.migration.TransferCodeText
+import by.overpas.mauth.core.otp.QrCodeText
 import by.overpas.mauth.feature.export.session.ExportCode
 import by.overpas.mauth.feature.export.session.ExportSessionStore.Action
 import by.overpas.mauth.feature.export.session.ExportSessionStore.Intent
@@ -18,8 +18,8 @@ class OnNextClickHandlerTest {
     private val stateFlow = MutableStateFlow(
         State(
             codes = listOf(
-                ExportCode(TransferCodeText("one"), 1),
-                ExportCode(TransferCodeText("two"), 1),
+                ExportCode.Transfer(QrCodeText("one"), 1),
+                ExportCode.Transfer(QrCodeText("two"), 1),
             ),
             codeIndex = 0,
         ),
@@ -47,8 +47,8 @@ class OnNextClickHandlerTest {
         with(testSafeCoroutineExecutorScope) {
             stateFlow.value = State(
                 codes = listOf(
-                    ExportCode(TransferCodeText("one"), 1),
-                    ExportCode(TransferCodeText("two"), 1),
+                    ExportCode.Transfer(QrCodeText("one"), 1),
+                    ExportCode.Transfer(QrCodeText("two"), 1),
                 ),
                 codeIndex = 1,
             )

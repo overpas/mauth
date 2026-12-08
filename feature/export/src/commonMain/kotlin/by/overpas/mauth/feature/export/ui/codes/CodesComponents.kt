@@ -3,6 +3,8 @@ package by.overpas.mauth.feature.export.ui.codes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -11,12 +13,15 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import by.overpas.mauth.core.design.theme.Dimens
 import by.overpas.mauth.core.design.theme.FlatbirdTheme
+import by.overpas.mauth.core.design.ui.Avatar
 import by.overpas.mauth.core.design.ui.CodeProgress
 import by.overpas.mauth.core.design.ui.FlatbirdButton
 import by.overpas.mauth.core.design.ui.FlatbirdButtonVariant
 import by.overpas.mauth.core.design.ui.FlatbirdQrCode
 import by.overpas.mauth.core.design.ui.FlatbirdText
 import by.overpas.mauth.core.design.ui.FlatbirdTone
+import by.overpas.mauth.core.design.ui.ListGroup
+import by.overpas.mauth.core.design.ui.ProgressLine
 import by.overpas.mauth.core.design.ui.SecureContent
 import by.overpas.mauth.core.strings.Res
 import by.overpas.mauth.core.strings.export_codes_accounts
@@ -26,7 +31,12 @@ import by.overpas.mauth.core.strings.export_codes_next_label
 import by.overpas.mauth.core.strings.export_codes_position
 import by.overpas.mauth.core.strings.export_codes_previous_label
 import by.overpas.mauth.core.strings.export_codes_qr_description
+import by.overpas.mauth.core.strings.export_single_codes_help
+import by.overpas.mauth.core.strings.export_single_codes_qr_description
+import by.overpas.mauth.feature.export.ExportAccountItem
 import by.overpas.mauth.feature.export.ExportCodesState
+import by.overpas.mauth.feature.export.ExportWay
+import by.overpas.mauth.feature.export.ui.ExportAccountTexts
 import by.overpas.mauth.feature.export.ui.ExportTags
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -47,11 +57,19 @@ internal fun CodesPosition(
             style = FlatbirdTheme.typography.label,
             tone = FlatbirdTone.Secondary,
         )
-        CodeProgress(
-            marks = state.marks,
-            description = position,
-            markTag = { index -> ExportTags.indexed(ExportTags.CODES_PROGRESS_MARK, index) },
-        )
+        when (state.way) {
+            ExportWay.TransferCodes -> CodeProgress(
+                marks = state.marks,
+                description = position,
+                markTag = { index -> ExportTags.indexed(ExportTags.CODES_PROGRESS_MARK, index) },
+            )
+
+            ExportWay.SingleCodes -> ProgressLine(
+                fraction = state.progress,
+                description = position,
+                modifier = Modifier.testTag(ExportTags.CODES_PROGRESS_LINE),
+            )
+        }
     }
 }
 
@@ -65,7 +83,10 @@ internal fun CodeImage(
             FlatbirdQrCode(
                 text = text.value,
                 contentDescription = stringResource(
-                    Res.string.export_codes_qr_description,
+                    when (state.way) {
+                        ExportWay.TransferCodes -> Res.string.export_codes_qr_description
+                        ExportWay.SingleCodes -> Res.string.export_single_codes_qr_description
+                    },
                     state.number,
                     state.total,
                 ),
@@ -85,22 +106,60 @@ internal fun CodesHelp(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Dimens.space2),
     ) {
+        when (state.way) {
+            ExportWay.TransferCodes -> FlatbirdText(
+                text = pluralStringResource(
+                    Res.plurals.export_codes_accounts,
+                    state.accountCount,
+                    state.accountCount,
+                ),
+                modifier = Modifier.testTag(ExportTags.CODES_ACCOUNTS),
+                style = FlatbirdTheme.typography.bodyStrong,
+            )
+
+            ExportWay.SingleCodes -> state.account?.let { account ->
+                CodesAccount(account = account)
+            }
+        }
         FlatbirdText(
-            text = pluralStringResource(
-                Res.plurals.export_codes_accounts,
-                state.accountCount,
-                state.accountCount,
+            text = stringResource(
+                when (state.way) {
+                    ExportWay.TransferCodes -> Res.string.export_codes_help
+                    ExportWay.SingleCodes -> Res.string.export_single_codes_help
+                },
             ),
-            modifier = Modifier.testTag(ExportTags.CODES_ACCOUNTS),
-            style = FlatbirdTheme.typography.bodyStrong,
-        )
-        FlatbirdText(
-            text = stringResource(Res.string.export_codes_help),
             modifier = Modifier.testTag(ExportTags.CODES_HELP),
             style = FlatbirdTheme.typography.bodySmall,
             tone = FlatbirdTone.Secondary,
             textAlign = TextAlign.Center,
         )
+    }
+}
+
+@Composable
+private fun CodesAccount(
+    account: ExportAccountItem,
+    modifier: Modifier = Modifier,
+) {
+    ListGroup(
+        items = listOf(account),
+        itemKey = ExportAccountItem::id,
+        modifier = modifier,
+    ) { item ->
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = Dimens.space4, vertical = Dimens.space3),
+            horizontalArrangement = Arrangement.spacedBy(Dimens.space3),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Avatar(initial = item.initial, size = Dimens.controlMedium)
+            ExportAccountTexts(
+                item = item,
+                titleTag = ExportTags.CODES_ACCOUNT_TITLE,
+                subtitleTag = ExportTags.CODES_ACCOUNT_SUBTITLE,
+            )
+        }
     }
 }
 

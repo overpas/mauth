@@ -1,8 +1,18 @@
 package by.overpas.mauth.feature.export.session
 
-import by.overpas.mauth.core.otp.migration.TransferCodeText
+import by.overpas.mauth.core.otp.QrCodeText
 
-data class ExportCode(
-    val text: TransferCodeText,
-    val accountCount: Int,
-)
+sealed interface ExportCode {
+
+    val text: QrCodeText
+
+    data class Transfer(
+        override val text: QrCodeText,
+        val accountCount: Int,
+    ) : ExportCode
+
+    data class Single(
+        override val text: QrCodeText,
+        val account: ExportAccount,
+    ) : ExportCode
+}

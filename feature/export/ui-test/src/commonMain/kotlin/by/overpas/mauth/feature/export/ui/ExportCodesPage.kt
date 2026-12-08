@@ -18,6 +18,9 @@ object ExportCodesPage {
     private val position = hasTestTag(ExportTags.CODES_POSITION)
     private val qr = hasTestTag(ExportTags.CODES_QR)
     private val accounts = hasTestTag(ExportTags.CODES_ACCOUNTS)
+    private val progressLine = hasTestTag(ExportTags.CODES_PROGRESS_LINE)
+    private val accountTitle = hasTestTag(ExportTags.CODES_ACCOUNT_TITLE)
+    private val accountSubtitle = hasTestTag(ExportTags.CODES_ACCOUNT_SUBTITLE)
     private val help = hasTestTag(ExportTags.CODES_HELP)
     private val previousButton = hasTestTag(ExportTags.CODES_PREVIOUS_BUTTON)
     private val nextButton = hasTestTag(ExportTags.CODES_NEXT_BUTTON)
@@ -53,6 +56,22 @@ object ExportCodesPage {
 
     fun assertAccountsEquals(text: String) {
         accounts.assertTextEquals(text)
+    }
+
+    fun assertProgressLineDescriptionEquals(text: String) {
+        progressLine.assertContentDescriptionEquals(text)
+    }
+
+    fun assertAccountTitleEquals(text: String) {
+        accountTitle.assertTextEquals(text)
+    }
+
+    fun assertAccountSubtitleEquals(text: String) {
+        accountSubtitle.assertTextEquals(text)
+    }
+
+    fun assertAccountSubtitleDoesNotExist() {
+        accountSubtitle.assertDoesNotExist()
     }
 
     fun assertHelpEquals(text: String) {
