@@ -30,5 +30,9 @@ internal class DefaultMainFlowChildFactory(
         mainFlowGraphProviders: MainFlowGraphProviders,
     ): MainFlowComponent.Child =
         childBuilders.getValue(config::class)
-            .build(componentContext, mainFlowGraphProviders)
+            .build(
+                config = config,
+                componentContext = componentContext,
+                mainFlowGraphProviders = mainFlowGraphProviders,
+            )
 }

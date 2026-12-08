@@ -4,6 +4,7 @@ import by.overpas.mauth.feature.accounts.di.AccountsFlowDependencies
 import by.overpas.mauth.feature.add.importing.di.ImportFlowDependencies
 import by.overpas.mauth.feature.add.manual.di.AddManualFlowDependencies
 import by.overpas.mauth.feature.add.scan.di.ScanFlowDependencies
+import by.overpas.mauth.feature.edit.di.EditAccountFlowDependencies
 import by.overpas.mauth.feature.export.di.ExportFlowDependencies
 import by.overpas.mauth.feature.lock.di.LockFlowDependencies
 import by.overpas.mauth.feature.sync.di.GoogleDriveSyncFlowDependencies
@@ -19,6 +20,7 @@ internal interface MainFlowGraphProviders :
     AddManualFlowDependencies,
     ScanFlowDependencies,
     ImportFlowDependencies,
+    EditAccountFlowDependencies,
     ExportFlowDependencies,
     GoogleDriveSyncFlowDependencies,
     LockFlowDependencies {

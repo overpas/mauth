@@ -6,7 +6,6 @@ import by.overpas.mauth.feature.accounts.menu.AccountMenuStore.Intent
 import by.overpas.mauth.feature.accounts.menu.AccountMenuStore.Label
 import by.overpas.mauth.feature.accounts.menu.AccountMenuStore.Message
 import by.overpas.mauth.feature.accounts.menu.AccountMenuStore.State
-import by.overpas.mauth.feature.accounts.notification.AccountsNotification
 import dev.zacsweers.metro.Inject
 
 @Inject
@@ -16,7 +15,10 @@ internal class OnEditClickHandler :
     override fun SafeCoroutineExecutorScope<State, Message, Nothing, Label>.handle(
         event: Intent.OnEditClick,
     ) {
-        dispatch(Message.MenuClosed)
-        publish(Label.Notify(AccountsNotification.EditComingSoon))
+        val accountId = state.menuAccountId
+        if (accountId != null) {
+            dispatch(Message.MenuClosed)
+            publish(Label.NavigateToEdit(accountId))
+        }
     }
 }

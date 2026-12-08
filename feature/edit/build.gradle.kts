@@ -1,0 +1,46 @@
+plugins {
+    id("kmp-compose-lib")
+    alias(libs.plugins.kotlinx.serialization)
+    alias(libs.plugins.metro)
+}
+
+kotlin {
+
+    android {
+        namespace = "by.overpas.mauth.feature.edit"
+    }
+
+    sourceSets {
+        androidMain.dependencies {
+            implementation(libs.compose.ui.tooling.preview)
+        }
+        commonMain.dependencies {
+            implementation(projects.core.accountResult)
+            implementation(projects.core.arch)
+            implementation(projects.core.db)
+            implementation(projects.core.design)
+            implementation(projects.core.otp)
+            implementation(projects.core.strings)
+            implementation(projects.feature.edit.tags)
+
+            implementation(libs.androidx.lifecycle.runtime.compose)
+            implementation(libs.compose.components.resources)
+            implementation(libs.compose.foundation)
+            implementation(libs.compose.runtime)
+            implementation(libs.compose.ui)
+            implementation(libs.compose.ui.tooling.preview)
+            implementation(libs.decompose)
+            implementation(libs.kotlinx.coroutines.core)
+            implementation(libs.mvikotlin)
+            implementation(libs.mvikotlin.extensions.coroutines)
+            implementation(libs.mvikotlin.main)
+        }
+        commonTest.dependencies {
+            implementation(projects.core.test)
+            implementation(projects.core.uiTest)
+            implementation(projects.feature.edit.uiTest)
+
+            implementation(libs.ultron.compose)
+        }
+    }
+}

@@ -9,6 +9,7 @@ import by.overpas.mauth.feature.add.importing.ImportComponent
 import by.overpas.mauth.feature.add.importing.ImportScannerComponent
 import by.overpas.mauth.feature.add.manual.AddManualComponent
 import by.overpas.mauth.feature.add.scan.ScanComponent
+import by.overpas.mauth.feature.edit.EditAccountComponent
 import by.overpas.mauth.feature.export.ExportComponent
 import by.overpas.mauth.feature.lock.AppLockSettingsComponent
 import by.overpas.mauth.feature.sync.GoogleDriveSyncComponent
@@ -43,6 +44,8 @@ interface MainFlowComponent {
             val importScannerComponent: ImportScannerComponent,
             val cameraAccessComponent: CameraAccessComponent,
         ) : Child
+
+        class EditAccount(val component: EditAccountComponent) : Child
 
         class Export(val component: ExportComponent) : Child
 

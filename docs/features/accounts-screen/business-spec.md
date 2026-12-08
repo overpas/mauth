@@ -42,6 +42,7 @@ main menu, and it gets the Flatbird look.
 8. "Next code" increases the counter of that account by one, the row shows the new code and the new
    counter, and the new counter is still there after an app restart.
 9. "Edit account" closes the menu and shows the message "Editing accounts is coming soon".
+   Changed by [account editing, criterion 1](../account-editing/business-spec.md).
 10. "Remove from mAuth" opens a confirmation sheet with the title "Remove <Issuer> from mAuth?".
     Confirming removes the row. Cancelling keeps it.
 11. With no accounts, the screen shows "No accounts yet" and the "Add account" button.

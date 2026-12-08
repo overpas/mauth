@@ -41,6 +41,20 @@ class ObserveAccountResultsHandlerTest {
         }
 
     @Test
+    fun `an edited account result shows changes saved`() =
+        runTest(testDispatcher) {
+            val expected = listOf(Action.Show(AccountsNotification.ChangesSaved("github-id")))
+
+            with(scope) { sut.runWith(Action.ObserveResults) }
+            runCurrent()
+            accountResults.post(AccountResult.Edited("github-id"))
+            runCurrent()
+            val actual = scope.forwardedActions
+
+            assertEquals(expected, actual)
+        }
+
+    @Test
     fun `an imported accounts result is forwarded as the imported notification`() =
         runTest(testDispatcher) {
             val expected = listOf(Action.Show(AccountsNotification.AccountsImported(22)))

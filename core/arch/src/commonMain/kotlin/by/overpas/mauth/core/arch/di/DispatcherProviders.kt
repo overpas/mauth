@@ -7,7 +7,6 @@ import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.IO
 
 @BindingContainer
 @ContributesTo(AppScope::class)
@@ -24,10 +23,4 @@ object DispatcherProviders {
     @SingleIn(AppScope::class)
     fun computation(): CoroutineDispatcher =
         Dispatchers.Default
-
-    @IoDispatcher
-    @Provides
-    @SingleIn(AppScope::class)
-    fun inputOutput(): CoroutineDispatcher =
-        Dispatchers.IO
 }

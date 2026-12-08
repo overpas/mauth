@@ -6,6 +6,7 @@ import by.overpas.mauth.feature.add.manual.di.AddManualAppDependencies
 import by.overpas.mauth.feature.add.manual.di.AddManualGraph
 import by.overpas.mauth.feature.add.scan.di.ScanAppDependencies
 import by.overpas.mauth.feature.add.scan.di.ScanGraph
+import by.overpas.mauth.feature.edit.di.EditAccountAppDependencies
 import by.overpas.mauth.feature.export.di.ExportAppDependencies
 import by.overpas.mauth.feature.lock.di.LockAppDependencies
 import by.overpas.mauth.feature.sync.di.GoogleDriveSyncAppDependencies
@@ -27,6 +28,7 @@ internal interface MainFlowAppGraphProviders :
     AddManualAppDependencies,
     ScanAppDependencies,
     ImportAppDependencies,
+    EditAccountAppDependencies,
     ExportAppDependencies,
     GoogleDriveSyncAppDependencies,
     LockAppDependencies {
@@ -46,7 +48,7 @@ internal interface MainFlowAppGraphProviders :
     @ClassKey(MainFlowNavigationStore.Config.AddManual::class)
     @SingleIn(AppScope::class)
     fun addManualChildBuilder(): MainFlowChildBuilder =
-        MainFlowChildBuilder { componentContext, mainFlowGraphProviders ->
+        MainFlowChildBuilder { _, componentContext, mainFlowGraphProviders ->
             MainFlowComponent.Child.AddManual(
                 component = createGraphFactory<AddManualGraph.Factory>()
                     .create(
@@ -63,7 +65,7 @@ internal interface MainFlowAppGraphProviders :
     @ClassKey(MainFlowNavigationStore.Config.Scan::class)
     @SingleIn(AppScope::class)
     fun scanChildBuilder(): MainFlowChildBuilder =
-        MainFlowChildBuilder { componentContext, mainFlowGraphProviders ->
+        MainFlowChildBuilder { _, componentContext, mainFlowGraphProviders ->
             MainFlowComponent.Child.Scan(
                 component = createGraphFactory<ScanGraph.Factory>()
                     .create(
@@ -81,6 +83,13 @@ internal interface MainFlowAppGraphProviders :
     @SingleIn(AppScope::class)
     fun importChildBuilder(): MainFlowChildBuilder =
         ImportChildBuilder(dependencies = this)
+
+    @Provides
+    @IntoMap
+    @ClassKey(MainFlowNavigationStore.Config.EditAccount::class)
+    @SingleIn(AppScope::class)
+    fun editAccountChildBuilder(): MainFlowChildBuilder =
+        EditAccountChildBuilder(dependencies = this)
 
     @Provides
     @IntoMap

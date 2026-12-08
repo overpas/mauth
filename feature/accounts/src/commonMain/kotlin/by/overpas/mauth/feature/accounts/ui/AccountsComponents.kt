@@ -55,8 +55,8 @@ import by.overpas.mauth.core.strings.accounts_no_match_title
 import by.overpas.mauth.core.strings.accounts_search_count
 import by.overpas.mauth.core.strings.accounts_toast_account_added
 import by.overpas.mauth.core.strings.accounts_toast_accounts_imported
+import by.overpas.mauth.core.strings.accounts_toast_changes_saved
 import by.overpas.mauth.core.strings.accounts_toast_code_copied
-import by.overpas.mauth.core.strings.accounts_toast_edit_coming_soon
 import by.overpas.mauth.feature.accounts.list.AccountItem
 import by.overpas.mauth.feature.accounts.notification.AccountsNotification
 import by.overpas.mauth.feature.accounts.ui.menu.MenuUi
@@ -112,8 +112,8 @@ internal fun AccountsNotification.text(): String =
             title,
         )
 
-        AccountsNotification.EditComingSoon -> stringResource(
-            Res.string.accounts_toast_edit_coming_soon,
+        is AccountsNotification.ChangesSaved -> stringResource(
+            Res.string.accounts_toast_changes_saved,
         )
     }
 

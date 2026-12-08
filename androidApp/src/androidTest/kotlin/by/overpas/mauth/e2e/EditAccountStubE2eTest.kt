@@ -6,13 +6,14 @@ import by.overpas.mauth.core.ui.test.runE2eTest
 import by.overpas.mauth.core.ui.test.step
 import by.overpas.mauth.feature.accounts.ui.AccountsPage
 import by.overpas.mauth.feature.add.manual.ui.AddManualPage
+import by.overpas.mauth.feature.edit.ui.EditAccountPage
 import org.junit.Test
 
 @OptIn(ExperimentalTestApi::class)
 class EditAccountStubE2eTest {
 
     @Test
-    fun comingSoonMessageIsDisplayedAfterEditIsPicked() =
+    fun editScreenIsDisplayedAfterEditIsPicked() =
         runE2eTest<MainActivity> {
             step("Click Add account button") {
                 AccountsPage.clickAddButton { AccountsPage.assertAddMenuManualItemIsDisplayed() }
@@ -42,7 +43,9 @@ class EditAccountStubE2eTest {
             }
 
             step("Click Edit account menu item") {
-                AccountsPage.clickEditMenuItem { AccountsPage.assertToastIsNotEmpty() }
+                AccountsPage.clickEditMenuItem {
+                    EditAccountPage.assertEditAccountRootContainerIsDisplayed()
+                }
             }
         }
 }

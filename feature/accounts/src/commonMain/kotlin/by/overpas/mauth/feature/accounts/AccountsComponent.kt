@@ -99,7 +99,16 @@ internal class DefaultAccountsComponent(
                     item.id == menuState.confirmationAccountId
                 },
                 notification = notification,
-                markedAccountId = (notification as? AccountsNotification.AccountAdded)?.accountId,
+                markedAccountId = when (notification) {
+                    is AccountsNotification.AccountAdded -> notification.accountId
+
+                    is AccountsNotification.ChangesSaved -> notification.accountId
+
+                    is AccountsNotification.AccountsImported,
+                    is AccountsNotification.CodeCopied,
+                    null,
+                    -> null
+                },
                 isMoreMenuOpen = moreState.isMenuOpen,
                 isAppLockAvailable = moreState.isAppLockAvailable,
             )
@@ -139,8 +148,8 @@ internal class DefaultAccountsComponent(
 
     private fun handleMenuLabel(label: AccountMenuStore.Label) {
         when (label) {
-            is AccountMenuStore.Label.Notify -> {
-                notificationStore.accept(AccountNotificationStore.Intent.Post(label.notification))
+            is AccountMenuStore.Label.NavigateToEdit -> {
+                navigator.navigateToEdit(label.accountId)
             }
         }
     }

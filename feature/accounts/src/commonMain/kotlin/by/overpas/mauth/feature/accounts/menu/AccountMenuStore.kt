@@ -1,7 +1,6 @@
 package by.overpas.mauth.feature.accounts.menu
 
 import by.overpas.mauth.feature.accounts.di.AccountsScope
-import by.overpas.mauth.feature.accounts.notification.AccountsNotification
 import com.arkivanov.mvikotlin.core.store.Store
 import com.arkivanov.mvikotlin.core.store.StoreFactory
 import dev.zacsweers.metro.ContributesBinding
@@ -59,7 +58,7 @@ internal object AccountMenuStore {
 
     internal sealed interface Label {
 
-        data class Notify(val notification: AccountsNotification) : Label
+        data class NavigateToEdit(val accountId: String) : Label
     }
 
     internal data class State(

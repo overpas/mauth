@@ -8,6 +8,8 @@ interface AccountsNavigator {
 
     fun navigateToImport()
 
+    fun navigateToEdit(accountId: String)
+
     fun navigateToExport()
 
     fun navigateToGoogleDriveSync()

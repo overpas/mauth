@@ -6,6 +6,7 @@ import by.overpas.mauth.FakeAccountsImageComponent
 import by.overpas.mauth.FakeAddManualComponent
 import by.overpas.mauth.FakeCameraAccessComponent
 import by.overpas.mauth.FakeConfirmationComponent
+import by.overpas.mauth.FakeEditAccountComponent
 import by.overpas.mauth.FakeImportComponent
 import by.overpas.mauth.FakeImportScannerComponent
 import by.overpas.mauth.FakeScanComponent
@@ -15,6 +16,7 @@ import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import dev.zacsweers.metro.createGraphFactory
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertSame
 
@@ -47,12 +49,24 @@ internal class DefaultMainFlowChildFactoryTest {
         cameraAccessComponent = FakeCameraAccessComponent(),
     )
 
+    private val editAccountChild = MainFlowComponent.Child.EditAccount(
+        component = FakeEditAccountComponent(
+            navigator = mainFlowGraphProviders.editAccountNavigator,
+        ),
+    )
+
+    private var receivedConfig: Config? = null
+
     private val sut = DefaultMainFlowChildFactory(
         childBuilders = mapOf(
-            Config.Accounts::class to MainFlowChildBuilder { _, _ -> accountsChild },
-            Config.AddManual::class to MainFlowChildBuilder { _, _ -> addManualChild },
-            Config.Scan::class to MainFlowChildBuilder { _, _ -> scanChild },
-            Config.Import::class to MainFlowChildBuilder { _, _ -> importChild },
+            Config.Accounts::class to MainFlowChildBuilder { _, _, _ -> accountsChild },
+            Config.AddManual::class to MainFlowChildBuilder { _, _, _ -> addManualChild },
+            Config.Scan::class to MainFlowChildBuilder { _, _, _ -> scanChild },
+            Config.Import::class to MainFlowChildBuilder { _, _, _ -> importChild },
+            Config.EditAccount::class to MainFlowChildBuilder { config, _, _ ->
+                receivedConfig = config
+                editAccountChild
+            },
         ),
     )
 
@@ -98,6 +112,31 @@ internal class DefaultMainFlowChildFactoryTest {
         )
 
         assertSame(importChild, actual)
+    }
+
+    @Test
+    fun `EditAccount config builds the edit account child`() {
+        val actual = sut.create(
+            config = Config.EditAccount("github-id"),
+            componentContext = DefaultComponentContext(LifecycleRegistry()),
+            mainFlowGraphProviders = mainFlowGraphProviders,
+        )
+
+        assertSame(editAccountChild, actual)
+    }
+
+    @Test
+    fun `the child builder gets the config`() {
+        val expected = Config.EditAccount("github-id")
+
+        sut.create(
+            config = expected,
+            componentContext = DefaultComponentContext(LifecycleRegistry()),
+            mainFlowGraphProviders = mainFlowGraphProviders,
+        )
+        val actual = receivedConfig
+
+        assertEquals(expected, actual)
     }
 
     @Test

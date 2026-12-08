@@ -3,6 +3,7 @@ package by.overpas.mauth.main.di
 import by.overpas.mauth.feature.add.importing.di.ImportAppDependencies
 import by.overpas.mauth.feature.add.importing.di.ImportGraph
 import by.overpas.mauth.main.MainFlowComponent
+import by.overpas.mauth.main.MainFlowNavigationStore.Config
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.childContext
 import com.arkivanov.mvikotlin.core.instancekeeper.getStore
@@ -12,6 +13,7 @@ internal class ImportChildBuilder(private val dependencies: ImportAppDependencie
     MainFlowChildBuilder {
 
     override fun build(
+        config: Config,
         componentContext: ComponentContext,
         mainFlowGraphProviders: MainFlowGraphProviders,
     ): MainFlowComponent.Child {

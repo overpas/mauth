@@ -122,10 +122,10 @@ fun assertNameErrorIsNotDisplayed() {
 Use the Ultron name for an operation, not the Compose one: `click`, `typeText`, `replaceText`,
 `clearText`, `scrollTo`, `setSelection`, `assertMatches`, `getNodeConfigProperty`.
 
-Start a UI test with `runUltronUiTest { }`, not `runComposeUiTest { }`, and an e2e test with
-`runE2eTest<MainActivity> { }` (Android) or `runE2eTest(content = { DesktopApp(appDataDir) }) { }`
-(desktop) from `:core:ui-test`: Ultron's operations need the test environment
-that they install.
+Start a UI test with `runUltronUiTest { }`, not `runComposeUiTest { }`, and an e2e test with the
+e2e runner of its platform: `runE2eTest` from `:core:ui-test`, or the wrapper around it in the
+app's e2e source set where one exists. Ultron's operations need the test environment that these
+runners install.
 
 ## No helper functions in tests
 

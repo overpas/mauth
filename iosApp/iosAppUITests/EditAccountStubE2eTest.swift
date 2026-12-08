@@ -2,7 +2,7 @@ import XCTest
 
 final class EditAccountStubE2eTest: XCTestCase {
 
-    func testComingSoonMessageIsDisplayedAfterEditIsPicked() {
+    func testEditScreenIsDisplayedAfterEditIsPicked() {
         XCUIApplication().launch()
 
         step("Click Add account button") {
@@ -35,7 +35,7 @@ final class EditAccountStubE2eTest: XCTestCase {
 
         step("Click Edit account menu item") {
             AccountsPage.clickEditMenuItem()
-            AccountsPage.assertToastIsNotEmpty()
+            EditAccountPage.assertEditAccountRootContainerIsDisplayed()
         }
     }
 }

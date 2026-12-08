@@ -19,6 +19,8 @@ interface OtpDb {
 
     suspend fun getAll(): List<OtpInfo>
 
+    suspend fun get(id: String): OtpInfo?
+
     suspend fun hasSecret(secret: Secret): Boolean
 
     suspend fun insert(otpInfo: OtpInfo): Long
@@ -53,117 +55,100 @@ internal class SqliteOtpDb(
                 .mapNotNull(mapper::map)
         }
 
+    override suspend fun get(id: String): OtpInfo? =
+        withContext(ioDispatcher) {
+            otpEntriesQueries().getOtpEntryById(id)
+                .executeAsOneOrNull()
+                ?.let(mapper::map)
+        }
+
     override suspend fun hasSecret(secret: Secret): Boolean =
         withContext(ioDispatcher) {
             otpEntriesQueries().countOtpEntriesBySecret(secret.bytes()).executeAsOne() > 0L
         }
 
     override suspend fun insert(otpInfo: OtpInfo): Long =
-        withContext(ioDispatcher) {
-            val queries = otpEntriesQueries()
-            with(mapper.map(otpInfo)) {
-                queries.transactionWithResult {
-                    val inserted = queries.insertOtpEntry(
-                        id = id,
-                        otpType = otpType,
-                        name = name,
-                        issuer = issuer,
-                        note = note,
-                        secret = secret,
-                        digits = digits,
-                        hashingAlgorithm = hashingAlgorithm,
-                        counter = counter,
-                        period = period,
-                        usageCount = usageCount,
-                    ).value
-                    queries.touch(id)
-                    inserted
-                }
-            }
-        }
+        inTransaction { insertTouched(mapper.map(otpInfo)) }
 
     override suspend fun insertIfNewSecret(info: OtpInfo): Boolean =
-        withContext(ioDispatcher) {
-            val queries = otpEntriesQueries()
+        inTransaction {
             with(mapper.map(info)) {
-                queries.transactionWithResult {
-                    val isInserted = queries.insertOtpEntryIfNewSecret(
-                        id = id,
-                        otpType = otpType,
-                        name = name,
-                        issuer = issuer,
-                        note = note,
-                        secret = secret,
-                        digits = digits,
-                        hashingAlgorithm = hashingAlgorithm,
-                        counter = counter,
-                        period = period,
-                        usageCount = usageCount,
-                        secret_ = secret,
-                    ).value > 0L
-                    if (isInserted) {
-                        queries.touch(id)
-                    }
-                    isInserted
+                val isInserted = insertOtpEntryIfNewSecret(
+                    id = id,
+                    otpType = otpType,
+                    name = name,
+                    issuer = issuer,
+                    note = note,
+                    secret = secret,
+                    digits = digits,
+                    hashingAlgorithm = hashingAlgorithm,
+                    counter = counter,
+                    period = period,
+                    usageCount = usageCount,
+                    secret_ = secret,
+                ).value > 0L
+                if (isInserted) {
+                    touch(id)
                 }
+                isInserted
             }
         }
 
     override suspend fun insertAll(otpInfos: List<OtpInfo>) {
-        withContext(ioDispatcher) {
-            val queries = otpEntriesQueries()
-            queries.transaction {
-                otpInfos.map(mapper::map).forEach { entry ->
-                    queries.insertOtpEntry(
-                        id = entry.id,
-                        otpType = entry.otpType,
-                        name = entry.name,
-                        issuer = entry.issuer,
-                        note = entry.note,
-                        secret = entry.secret,
-                        digits = entry.digits,
-                        hashingAlgorithm = entry.hashingAlgorithm,
-                        counter = entry.counter,
-                        period = entry.period,
-                        usageCount = entry.usageCount,
-                    )
-                    queries.touch(entry.id)
-                }
-            }
+        inTransaction {
+            otpInfos.map(mapper::map).forEach { entry -> insertTouched(entry) }
         }
     }
 
     override suspend fun update(otpInfo: OtpInfo) {
-        withContext(ioDispatcher) {
-            val queries = otpEntriesQueries()
+        inTransaction {
             with(mapper.map(otpInfo)) {
-                queries.transaction {
-                    queries.updateOtpEntry(
-                        otpType = otpType,
-                        name = name,
-                        issuer = issuer,
-                        note = note,
-                        secret = secret,
-                        digits = digits,
-                        hashingAlgorithm = hashingAlgorithm,
-                        counter = counter,
-                        period = period,
-                        id = id,
-                    )
-                    queries.touch(id)
-                }
+                updateOtpEntry(
+                    otpType = otpType,
+                    name = name,
+                    issuer = issuer,
+                    note = note,
+                    secret = secret,
+                    digits = digits,
+                    hashingAlgorithm = hashingAlgorithm,
+                    counter = counter,
+                    period = period,
+                    id = id,
+                )
+                touch(id)
             }
         }
     }
 
     override suspend fun delete(id: String) {
+        inTransaction {
+            deleteOtpEntryById(id)
+            recordRemovedOtpEntry(id, currentTime().toEpochMilliseconds())
+        }
+    }
+
+    private suspend fun <T> inTransaction(block: OtpEntriesQueries.() -> T): T =
         withContext(ioDispatcher) {
             val queries = otpEntriesQueries()
-            queries.transaction {
-                queries.deleteOtpEntryById(id)
-                queries.recordRemovedOtpEntry(id, currentTime().toEpochMilliseconds())
-            }
+            queries.transactionWithResult { queries.block() }
         }
+
+    private fun OtpEntriesQueries.insertTouched(entry: OtpEntry): Long {
+        val inserted = insertOtpEntry(
+            id = entry.id,
+            otpType = entry.otpType,
+            name = entry.name,
+            issuer = entry.issuer,
+            note = entry.note,
+            secret = entry.secret,
+            digits = entry.digits,
+            hashingAlgorithm = entry.hashingAlgorithm,
+            counter = entry.counter,
+            period = entry.period,
+            usageCount = entry.usageCount,
+        ).value
+        touch(entry.id)
+        return inserted
     }
 
     private fun OtpEntriesQueries.touch(id: String) {

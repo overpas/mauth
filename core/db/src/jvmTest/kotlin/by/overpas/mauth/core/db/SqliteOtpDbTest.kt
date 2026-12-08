@@ -21,6 +21,7 @@ import kotlin.test.AfterTest
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
@@ -89,6 +90,38 @@ class SqliteOtpDbTest {
             val actual = sut.getAll()
 
             assertContentEquals(expected, actual)
+        }
+
+    @Test
+    fun `otp is found by id`() =
+        runTest(testDispatcher) {
+            val wanted = OtpInfo(
+                id = "wanted",
+                config = TotpConfig(
+                    hashingAlgorithm = HashingAlgorithm.SHA1,
+                    digits = 6,
+                    secret = Secret(byteArrayOf(1)),
+                    period = 30.seconds,
+                ),
+                name = "wanted",
+                issuer = null,
+                note = null,
+                usageCount = 0,
+            )
+            sut.insert(wanted.copy(id = "other", name = "other"))
+            sut.insert(wanted)
+
+            val actual = sut.get("wanted")
+
+            assertEquals(wanted, actual)
+        }
+
+    @Test
+    fun `unknown id is not found`() =
+        runTest(testDispatcher) {
+            val actual = sut.get("unknown")
+
+            assertNull(actual)
         }
 
     @Test

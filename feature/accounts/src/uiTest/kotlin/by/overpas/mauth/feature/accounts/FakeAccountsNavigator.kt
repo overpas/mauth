@@ -17,6 +17,9 @@ class FakeAccountsNavigator : AccountsNavigator {
     var navigateToExportCount = 0
         private set
 
+    var navigatedToEditAccountId: String? = null
+        private set
+
     val isNavigateToAddManuallyCalled: Boolean
         get() = navigatedToAddManually.value
 
@@ -45,6 +48,10 @@ class FakeAccountsNavigator : AccountsNavigator {
 
     override fun navigateToImport() {
         navigatedToImport.value = true
+    }
+
+    override fun navigateToEdit(accountId: String) {
+        navigatedToEditAccountId = accountId
     }
 
     override fun navigateToExport() {

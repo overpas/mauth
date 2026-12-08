@@ -565,7 +565,7 @@ class AccountsImageUiTest : ComposeUiTestBase() {
             setContent {
                 FlatbirdTheme {
                     AccountsToasts(
-                        notification = AccountsNotification.EditComingSoon,
+                        notification = AccountsNotification.CodeCopied("GitHub"),
                         status = { statusModifier ->
                             FlatbirdToast(
                                 text = "Reading the image",
