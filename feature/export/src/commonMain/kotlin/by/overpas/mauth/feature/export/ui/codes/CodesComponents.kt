@@ -36,6 +36,7 @@ import by.overpas.mauth.core.strings.export_single_codes_qr_description
 import by.overpas.mauth.feature.export.ExportAccountItem
 import by.overpas.mauth.feature.export.ExportCodesState
 import by.overpas.mauth.feature.export.ExportWay
+import by.overpas.mauth.feature.export.ui.ExportAccountTexts
 import by.overpas.mauth.feature.export.ui.ExportTags
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -153,21 +154,11 @@ private fun CodesAccount(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Avatar(initial = item.initial, size = Dimens.controlMedium)
-            Column(verticalArrangement = Arrangement.spacedBy(Dimens.spaceHalf)) {
-                FlatbirdText(
-                    text = item.title,
-                    modifier = Modifier.testTag(ExportTags.CODES_ACCOUNT_TITLE),
-                    style = FlatbirdTheme.typography.bodyStrong,
-                )
-                item.subtitle?.let { subtitle ->
-                    FlatbirdText(
-                        text = subtitle,
-                        modifier = Modifier.testTag(ExportTags.CODES_ACCOUNT_SUBTITLE),
-                        style = FlatbirdTheme.typography.bodySmall,
-                        tone = FlatbirdTone.Secondary,
-                    )
-                }
-            }
+            ExportAccountTexts(
+                item = item,
+                titleTag = ExportTags.CODES_ACCOUNT_TITLE,
+                subtitleTag = ExportTags.CODES_ACCOUNT_SUBTITLE,
+            )
         }
     }
 }

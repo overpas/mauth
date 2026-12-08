@@ -31,6 +31,7 @@ import by.overpas.mauth.core.strings.export_codes_count
 import by.overpas.mauth.feature.export.ExportAccountItem
 import by.overpas.mauth.feature.export.ExportChooseState
 import by.overpas.mauth.feature.export.ExportWay
+import by.overpas.mauth.feature.export.ui.ExportAccountTexts
 import by.overpas.mauth.feature.export.ui.ExportTags
 import by.overpas.mauth.feature.export.ui.text
 import org.jetbrains.compose.resources.pluralStringResource
@@ -147,17 +148,7 @@ private fun ChooseItemTexts(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Dimens.spaceHalf)) {
-        FlatbirdText(
-            text = item.title,
-            style = FlatbirdTheme.typography.bodyStrong,
-        )
-        item.subtitle?.let { subtitle ->
-            FlatbirdText(
-                text = subtitle,
-                style = FlatbirdTheme.typography.bodySmall,
-                tone = FlatbirdTone.Secondary,
-            )
-        }
+        ExportAccountTexts(item = item)
         FlatbirdText(
             text = item.type.text(),
             style = FlatbirdTheme.typography.caption,

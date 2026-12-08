@@ -27,7 +27,7 @@ import by.overpas.mauth.feature.export.ui.ExportTags
 import org.jetbrains.compose.resources.stringResource
 import by.overpas.mauth.core.design.Res as DesignRes
 
-private enum class ExportWay {
+private enum class ExportWayRow {
 
     TransferCodes,
     SingleCodes,
@@ -47,9 +47,9 @@ internal fun ExportWaysSection(
             style = FlatbirdTheme.typography.label,
             tone = FlatbirdTone.Secondary,
         )
-        ListGroup(items = ExportWay.entries, itemKey = ExportWay::name) { way ->
+        ListGroup(items = ExportWayRow.entries, itemKey = ExportWayRow::name) { way ->
             when (way) {
-                ExportWay.TransferCodes -> ChoiceRow(
+                ExportWayRow.TransferCodes -> ChoiceRow(
                     icon = DesignRes.drawable.ic_qr_code,
                     title = stringResource(Res.string.export_pick_codes_title),
                     description = stringResource(Res.string.export_pick_codes_description),
@@ -59,7 +59,7 @@ internal fun ExportWaysSection(
                     FlatbirdIcon(icon = DesignRes.drawable.ic_chevron_right)
                 }
 
-                ExportWay.SingleCodes -> ChoiceRow(
+                ExportWayRow.SingleCodes -> ChoiceRow(
                     icon = DesignRes.drawable.ic_qr_code,
                     title = stringResource(Res.string.export_pick_single_title),
                     description = stringResource(Res.string.export_pick_single_description),
@@ -69,7 +69,7 @@ internal fun ExportWaysSection(
                     FlatbirdIcon(icon = DesignRes.drawable.ic_chevron_right)
                 }
 
-                ExportWay.File -> ChoiceRow(
+                ExportWayRow.File -> ChoiceRow(
                     icon = DesignRes.drawable.ic_folder,
                     title = stringResource(Res.string.export_pick_file_title),
                     description = null,

@@ -2,10 +2,10 @@ package by.overpas.mauth.feature.export
 
 import by.overpas.mauth.core.otp.HashingAlgorithm
 import by.overpas.mauth.core.otp.HotpConfig
+import by.overpas.mauth.core.otp.QrCodeText
 import by.overpas.mauth.core.otp.Secret
 import by.overpas.mauth.core.otp.TotpConfig
 import by.overpas.mauth.core.otp.migration.GoogleMigrationEncoder
-import by.overpas.mauth.core.otp.migration.TransferCodeText
 import by.overpas.mauth.feature.export.session.ExportAccount
 import by.overpas.mauth.feature.export.session.ExportCode
 import by.overpas.mauth.feature.export.session.ExportSessionStore.State
@@ -32,7 +32,7 @@ class ExportStateMapperTest {
             secret = Secret("AAAAAAAAAA".encodeToByteArray()),
             period = 30.seconds,
         ),
-        isExportable = true,
+        isTransferExportable = true,
     )
     private val hotp = ExportAccount(
         id = "h",
@@ -44,7 +44,7 @@ class ExportStateMapperTest {
             secret = Secret("HHHHHHHHHH".encodeToByteArray()),
             counter = 3L,
         ),
-        isExportable = true,
+        isTransferExportable = true,
     )
     private val slow = ExportAccount(
         id = "s",
@@ -56,7 +56,7 @@ class ExportStateMapperTest {
             secret = Secret("SSSSSSSSSS".encodeToByteArray()),
             period = 60.seconds,
         ),
-        isExportable = false,
+        isTransferExportable = false,
     )
 
     @Test
@@ -191,13 +191,13 @@ class ExportStateMapperTest {
     fun `current code becomes the codes state`() {
         val sut = State(
             codes = listOf(
-                ExportCode(TransferCodeText("one"), 10),
-                ExportCode(TransferCodeText("two"), 4),
+                ExportCode.Transfer(QrCodeText("one"), 10),
+                ExportCode.Transfer(QrCodeText("two"), 4),
             ),
             codeIndex = 1,
         )
         val expected = ExportCodesState(
-            text = TransferCodeText("two"),
+            text = QrCodeText("two"),
             number = 2,
             total = 2,
             accountCount = 4,
@@ -291,7 +291,7 @@ class ExportStateMapperTest {
 
     @Test
     fun `one code shows no previous button`() {
-        val sut = State(codes = listOf(ExportCode(TransferCodeText("one"), 1)))
+        val sut = State(codes = listOf(ExportCode.Transfer(QrCodeText("one"), 1)))
         val isPreviousShown = sut.toExportState(encoder).codes.isPreviousShown
 
         assertFalse(isPreviousShown)
@@ -301,8 +301,8 @@ class ExportStateMapperTest {
     fun `first of two codes disables previous`() {
         val sut = State(
             codes = listOf(
-                ExportCode(TransferCodeText("one"), 1),
-                ExportCode(TransferCodeText("two"), 1),
+                ExportCode.Transfer(QrCodeText("one"), 1),
+                ExportCode.Transfer(QrCodeText("two"), 1),
             ),
         )
         val isPreviousEnabled = sut.toExportState(encoder).codes.isPreviousEnabled
@@ -314,8 +314,8 @@ class ExportStateMapperTest {
     fun `first of two codes is not the last code`() {
         val sut = State(
             codes = listOf(
-                ExportCode(TransferCodeText("one"), 1),
-                ExportCode(TransferCodeText("two"), 1),
+                ExportCode.Transfer(QrCodeText("one"), 1),
+                ExportCode.Transfer(QrCodeText("two"), 1),
             ),
         )
         val isLastCode = sut.toExportState(encoder).codes.isLastCode
@@ -357,21 +357,19 @@ class ExportStateMapperTest {
     fun `single code carries its account the way and the progress`() {
         val sut = State(
             codes = listOf(
-                ExportCode(text = TransferCodeText("one"), accountCount = 1, account = totp),
-                ExportCode(text = TransferCodeText("two"), accountCount = 1, account = hotp),
-                ExportCode(text = TransferCodeText("three"), accountCount = 1, account = slow),
-                ExportCode(text = TransferCodeText("four"), accountCount = 1, account = totp),
+                ExportCode.Single(text = QrCodeText("one"), account = totp),
+                ExportCode.Single(text = QrCodeText("two"), account = hotp),
+                ExportCode.Single(text = QrCodeText("three"), account = slow),
+                ExportCode.Single(text = QrCodeText("four"), account = totp),
             ),
             codeIndex = 2,
             way = Way.SingleCodes,
         )
         val expected = ExportCodesState(
             way = ExportWay.SingleCodes,
-            text = TransferCodeText("three"),
+            text = QrCodeText("three"),
             number = 3,
             total = 4,
-            accountCount = 1,
-            marks = listOf(false, false, true, false),
             progress = 0.75f,
             account = ExportAccountItem(
                 id = "s",

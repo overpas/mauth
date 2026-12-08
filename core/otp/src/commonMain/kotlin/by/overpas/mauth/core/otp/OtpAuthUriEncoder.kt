@@ -1,7 +1,6 @@
 package by.overpas.mauth.core.otp
 
 import by.overpas.mauth.core.kotlinx.text.percentEncoded
-import by.overpas.mauth.core.otp.migration.TransferCodeText
 import dev.zacsweers.metro.Inject
 
 @Inject
@@ -11,28 +10,29 @@ class OtpAuthUriEncoder {
         name: String?,
         issuer: String?,
         config: OtpConfig,
-    ): TransferCodeText {
-        val type = when (config) {
-            is HotpConfig -> "hotp"
-            is TotpConfig -> "totp"
+    ): QrCodeText {
+        val prefix = when (config) {
+            is HotpConfig -> OTP_AUTH_HOTP_PREFIX
+            is TotpConfig -> OTP_AUTH_TOTP_PREFIX
         }
-        val label = if (issuer == null) {
-            name.orEmpty().percentEncoded()
-        } else {
-            "${issuer.percentEncoded()}:${name.orEmpty().percentEncoded()}"
+        val encodedName = name.orEmpty().percentEncoded()
+        val label = when {
+            issuer != null -> "${issuer.percentEncoded()}:$encodedName"
+            name != null && ':' in name -> ":$encodedName"
+            else -> encodedName
         }
         val query = buildString {
-            append("secret=").append(config.secret.bytes().base32EncodeNoPadding())
+            append("$OTP_AUTH_SECRET=").append(config.secret.bytes().base32EncodeNoPadding())
             if (issuer != null) {
-                append("&issuer=").append(issuer.percentEncoded())
+                append("&$OTP_AUTH_ISSUER=").append(issuer.percentEncoded())
             }
-            append("&algorithm=").append(config.hashingAlgorithm.name)
-            append("&digits=").append(config.digits)
+            append("&$OTP_AUTH_ALGORITHM=").append(config.hashingAlgorithm.name)
+            append("&$OTP_AUTH_DIGITS=").append(config.digits)
             when (config) {
-                is HotpConfig -> append("&counter=").append(config.counter)
-                is TotpConfig -> append("&period=").append(config.period.inWholeSeconds)
+                is HotpConfig -> append("&$OTP_AUTH_COUNTER=").append(config.counter)
+                is TotpConfig -> append("&$OTP_AUTH_PERIOD=").append(config.period.inWholeSeconds)
             }
         }
-        return TransferCodeText("otpauth://$type/$label?$query")
+        return QrCodeText("$prefix$label?$query")
     }
 }

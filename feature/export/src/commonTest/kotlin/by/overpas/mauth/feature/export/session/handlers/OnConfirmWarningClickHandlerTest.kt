@@ -12,6 +12,7 @@ import by.overpas.mauth.core.otp.migration.GoogleMigrationEncoder
 import by.overpas.mauth.core.otp.migration.GoogleMigrationParser
 import by.overpas.mauth.core.otp.migration.GoogleMigrationResult
 import by.overpas.mauth.feature.export.session.ExportAccount
+import by.overpas.mauth.feature.export.session.ExportCode
 import by.overpas.mauth.feature.export.session.ExportSessionStore.Action
 import by.overpas.mauth.feature.export.session.ExportSessionStore.Intent
 import by.overpas.mauth.feature.export.session.ExportSessionStore.Label
@@ -37,7 +38,7 @@ class OnConfirmWarningClickHandlerTest {
                 secret = Secret("secret-$index".encodeToByteArray()),
                 period = 30.seconds,
             ),
-            isExportable = true,
+            isTransferExportable = true,
         )
     }
     private val stateFlow = MutableStateFlow(
@@ -53,7 +54,7 @@ class OnConfirmWarningClickHandlerTest {
         )
     private val parser = GoogleMigrationParser()
     private val sut = OnConfirmWarningClickHandler(
-        encoder = GoogleMigrationEncoder(batchIdSource = { 9 }),
+        migrationEncoder = GoogleMigrationEncoder(batchIdSource = { 9 }),
         uriEncoder = OtpAuthUriEncoder(),
     )
 
@@ -88,7 +89,9 @@ class OnConfirmWarningClickHandlerTest {
 
             sut.runWith(Intent.OnConfirmWarningClick)
             val built = dispatchedMessages.filterIsInstance<Message.CodesBuilt>().single()
-            val actual = built.codes.map { code -> code.accountCount }
+            val actual = built.codes.filterIsInstance<ExportCode.Transfer>().map { code ->
+                code.accountCount
+            }
 
             assertEquals(expected, actual)
         }
@@ -120,7 +123,9 @@ class OnConfirmWarningClickHandlerTest {
 
             sut.runWith(Intent.OnConfirmWarningClick)
             val built = dispatchedMessages.filterIsInstance<Message.CodesBuilt>().single()
-            val actual = built.codes.map { code -> code.account }
+            val actual = built.codes.filterIsInstance<ExportCode.Single>().map { code ->
+                code.account
+            }
 
             assertEquals(expected, actual)
         }

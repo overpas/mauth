@@ -1,9 +1,9 @@
 package by.overpas.mauth.feature.export.session
 
 import by.overpas.mauth.core.otp.HashingAlgorithm
+import by.overpas.mauth.core.otp.QrCodeText
 import by.overpas.mauth.core.otp.Secret
 import by.overpas.mauth.core.otp.TotpConfig
-import by.overpas.mauth.core.otp.migration.TransferCodeText
 import by.overpas.mauth.feature.export.session.ExportSessionStore.Message
 import by.overpas.mauth.feature.export.session.ExportSessionStore.State
 import by.overpas.mauth.feature.export.session.ExportSessionStore.Step
@@ -27,10 +27,10 @@ class ExportSessionStoreTest {
         issuer = "Alpha",
         name = "alice",
         config = config,
-        isExportable = true,
+        isTransferExportable = true,
     )
     private val bob = alice.copy(id = "b", name = "bob")
-    private val slow = alice.copy(id = "s", name = "slow", isExportable = false)
+    private val slow = alice.copy(id = "s", name = "slow", isTransferExportable = false)
     private val sut = ExportSessionStore.reducer
 
     @Test
@@ -47,6 +47,16 @@ class ExportSessionStoreTest {
     fun `loaded exportable accounts are ticked`() {
         val state = State()
         val expected = setOf("a", "b")
+
+        val actual = sut(state, Message.AccountsLoaded(listOf(alice, slow, bob))).tickedIds
+
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `all loaded accounts are ticked for single codes`() {
+        val state = State(way = Way.SingleCodes)
+        val expected = setOf("a", "s", "b")
 
         val actual = sut(state, Message.AccountsLoaded(listOf(alice, slow, bob))).tickedIds
 
@@ -108,8 +118,8 @@ class ExportSessionStoreTest {
     @Test
     fun `built codes start at the first code`() {
         val codes = listOf(
-            ExportCode(TransferCodeText("one"), 1),
-            ExportCode(TransferCodeText("two"), 1),
+            ExportCode.Transfer(QrCodeText("one"), 1),
+            ExportCode.Transfer(QrCodeText("two"), 1),
         )
         val state = State(codeIndex = 1)
         val expected = 0
@@ -122,7 +132,7 @@ class ExportSessionStoreTest {
     @Test
     fun `built codes open the codes`() {
         val state = State(step = Step.Choose)
-        val message = Message.CodesBuilt(listOf(ExportCode(TransferCodeText("one"), 1)))
+        val message = Message.CodesBuilt(listOf(ExportCode.Transfer(QrCodeText("one"), 1)))
         val expected = Step.Codes
 
         val actual = sut(state, message).step
@@ -135,7 +145,7 @@ class ExportSessionStoreTest {
         val state = State(isWarningShown = true)
         val isWarningShown = sut(
             state,
-            Message.CodesBuilt(listOf(ExportCode(TransferCodeText("one"), 1))),
+            Message.CodesBuilt(listOf(ExportCode.Transfer(QrCodeText("one"), 1))),
         ).isWarningShown
 
         assertFalse(isWarningShown)
@@ -171,8 +181,8 @@ class ExportSessionStoreTest {
     fun `code index moves`() {
         val state = State(
             codes = listOf(
-                ExportCode(TransferCodeText("one"), 1),
-                ExportCode(TransferCodeText("two"), 1),
+                ExportCode.Transfer(QrCodeText("one"), 1),
+                ExportCode.Transfer(QrCodeText("two"), 1),
             ),
         )
         val expected = 1

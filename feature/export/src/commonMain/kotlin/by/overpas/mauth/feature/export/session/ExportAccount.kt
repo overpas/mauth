@@ -7,5 +7,5 @@ data class ExportAccount(
     val issuer: String?,
     val name: String?,
     val config: OtpConfig,
-    val isExportable: Boolean,
+    val isTransferExportable: Boolean,
 )

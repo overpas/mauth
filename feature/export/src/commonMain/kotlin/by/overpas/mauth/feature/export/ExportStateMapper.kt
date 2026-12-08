@@ -4,6 +4,7 @@ import by.overpas.mauth.core.otp.HotpConfig
 import by.overpas.mauth.core.otp.TotpConfig
 import by.overpas.mauth.core.otp.migration.GoogleMigrationEncoder
 import by.overpas.mauth.feature.export.session.ExportAccount
+import by.overpas.mauth.feature.export.session.ExportCode
 import by.overpas.mauth.feature.export.session.ExportSessionStore
 import by.overpas.mauth.feature.export.session.exportableIn
 
@@ -43,18 +44,28 @@ internal fun ExportSessionStore.State.toExportState(encoder: GoogleMigrationEnco
             isTickAllShown = tickedIds.size < exportable.size,
             isShowEnabled = tickedIds.isNotEmpty(),
         ),
-        codes = if (code == null) {
-            ExportCodesState()
-        } else {
-            ExportCodesState(
-                way = exportWay,
+        codes = when (code) {
+            null -> ExportCodesState()
+
+            is ExportCode.Transfer -> ExportCodesState(
+                way = ExportWay.TransferCodes,
                 text = code.text,
                 number = codeIndex + 1,
                 total = codes.size,
                 accountCount = code.accountCount,
                 marks = codes.indices.map { index -> index == codeIndex },
-                progress = if (code.account == null) 0f else (codeIndex + 1f) / codes.size,
-                account = code.account?.toItem(isTicked = false),
+                isPreviousShown = codes.size > 1,
+                isPreviousEnabled = codeIndex > 0,
+                isLastCode = codeIndex == codes.lastIndex,
+            )
+
+            is ExportCode.Single -> ExportCodesState(
+                way = ExportWay.SingleCodes,
+                text = code.text,
+                number = codeIndex + 1,
+                total = codes.size,
+                progress = (codeIndex + 1f) / codes.size,
+                account = code.account.toItem(isTicked = false),
                 isPreviousShown = codes.size > 1,
                 isPreviousEnabled = codeIndex > 0,
                 isLastCode = codeIndex == codes.lastIndex,

@@ -158,6 +158,7 @@ class OtpAuthUriEncoderTest {
             "Яндекс" to "пользователь",
             "GitHub" to null,
             null to "octocat",
+            null to "x:y",
         ).map { (issuer, name) ->
             OtpAuthUriResult.Account(name = name, issuer = issuer, config = config)
         }

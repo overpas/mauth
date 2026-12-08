@@ -17,4 +17,14 @@ class ProgressLineTest : ComposeUiTestBase() {
                 assertDescriptionIsDisplayed("Code 3 of 6")
             }
         }
+
+    @Test
+    fun fractionIsExposed() =
+        runUltronUiTest {
+            with(ProgressLinePage) {
+                setContent(fraction = 0.5f, description = "Code 3 of 6")
+
+                assertProgressEquals(0.5f)
+            }
+        }
 }
