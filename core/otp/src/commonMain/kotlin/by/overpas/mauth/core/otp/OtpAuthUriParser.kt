@@ -19,8 +19,13 @@ class OtpAuthUriParser {
         val body = trimmed.drop(totpPrefix.length).substringBefore('#')
         val label = body.substringBefore('?').percentDecoded(plusAsSpace = false).trim()
         val params = body.substringAfter('?', missingDelimiterValue = "").toOtpAuthParams()
-        val name = label.substringAfter(':').trim().ifEmpty { null }
-        val issuer = params["issuer"].orEmpty().trim().ifEmpty { null }
+        val issuerParam = params["issuer"].orEmpty().trim().ifEmpty { null }
+        val name = if (issuerParam != null && label.startsWith("$issuerParam:")) {
+            label.removePrefix("$issuerParam:")
+        } else {
+            label.substringAfter(':')
+        }.trim().ifEmpty { null }
+        val issuer = issuerParam
             ?: label.substringBefore(':', missingDelimiterValue = "").trim().ifEmpty { null }
         val config = type?.let(params::toOtpConfig)
         return if (config != null && (name != null || issuer != null)) {
