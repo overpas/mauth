@@ -2,6 +2,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     id("code-coverage")
+    id("qa-build-type")
     id("static-analysis")
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
@@ -78,7 +79,7 @@ android {
         applicationId = "by.overpas.mauth"
         minSdk = libs.versions.android.min.sdk.get().toInt()
         targetSdk = libs.versions.android.target.sdk.get().toInt()
-        versionCode = 1
+        versionCode = providers.gradleProperty("mauth.versionCode").map(String::toInt).getOrElse(1)
         versionName = "1.0"
         testInstrumentationRunner = "com.atiurin.ultron.allure.UltronAllureTestRunner"
     }

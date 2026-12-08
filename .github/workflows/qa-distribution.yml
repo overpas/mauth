@@ -1,0 +1,45 @@
+name: QA distribution
+
+on:
+  push:
+    branches: [develop]
+
+concurrency:
+  group: qa-distribution
+  cancel-in-progress: false
+
+jobs:
+  distribute:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup-gradle
+      - name: Write signing configuration
+        env:
+          QA_KEYSTORE_BASE64: ${{ secrets.QA_KEYSTORE_BASE64 }}
+          QA_KEYSTORE_PASSWORD: ${{ secrets.QA_KEYSTORE_PASSWORD }}
+          QA_KEY_ALIAS: ${{ secrets.QA_KEY_ALIAS }}
+          QA_KEY_PASSWORD: ${{ secrets.QA_KEY_PASSWORD }}
+        run: |
+          echo "$QA_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/qa.keystore"
+          {
+            echo "sdk.dir=$ANDROID_HOME"
+            echo "qa.storeFile=$RUNNER_TEMP/qa.keystore"
+            echo "qa.storePassword=$QA_KEYSTORE_PASSWORD"
+            echo "qa.keyAlias=$QA_KEY_ALIAS"
+            echo "qa.keyPassword=$QA_KEY_PASSWORD"
+          } > local.properties
+      - run: ./gradlew :androidApp:assembleQa -Pmauth.versionCode=${{ github.run_number }}
+      - name: Distribute to Firebase App Distribution
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          RELEASE_NOTES: ${{ github.event.head_commit.message }}
+        run: |
+          echo "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase.json"
+          npx --yes firebase-tools@15.37.0 appdistribution:distribute \
+            androidApp/build/outputs/apk/qa/androidApp-qa.apk \
+            --app 1:600722054893:android:d03930c267f14e27c036e4 \
+            --groups qa \
+            --release-notes "$RELEASE_NOTES"
