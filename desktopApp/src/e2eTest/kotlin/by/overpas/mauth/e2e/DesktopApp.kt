@@ -1,6 +1,7 @@
 package by.overpas.mauth.e2e
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import by.overpas.mauth.App
@@ -10,8 +11,10 @@ import by.overpas.mauth.createRootComponent
 import by.overpas.mauth.di.createAppEntryPoint
 import com.arkivanov.essenty.backhandler.BackDispatcher
 import com.arkivanov.essenty.lifecycle.LifecycleRegistry
+import com.arkivanov.essenty.lifecycle.destroy
 import com.arkivanov.essenty.lifecycle.resume
 import dev.zacsweers.metro.createGraphFactory
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 import java.nio.file.Path
 import java.util.Properties
@@ -20,9 +23,15 @@ private const val DATA_DIR_PROPERTY = "mauth.data.dir"
 private const val SAVED_STATE_FILE_NAME = "saved_state.dat"
 
 @Composable
-fun DesktopApp(appDataDir: Path) {
+fun DesktopApp(
+    appDataDir: Path,
+    ioDispatcher: CoroutineDispatcher,
+) {
     val backDispatcher = remember(appDataDir) { BackDispatcher() }
     val lifecycle = remember(appDataDir) { LifecycleRegistry() }
+    DisposableEffect(lifecycle) {
+        onDispose { lifecycle.destroy() }
+    }
     val platformApi = remember(appDataDir) {
         val properties = Properties().apply {
             putAll(System.getProperties())
@@ -34,7 +43,9 @@ fun DesktopApp(appDataDir: Path) {
                 savedStateFile = appDataDir.resolve(SAVED_STATE_FILE_NAME).toFile(),
             )
     }
-    val appEntryPoint = remember(platformApi) { platformApi.createAppEntryPoint() }
+    val appEntryPoint = remember(platformApi) {
+        platformApi.createAppEntryPoint(ioDispatcher = ioDispatcher)
+    }
     val rootComponent = remember(appEntryPoint) {
         appEntryPoint
             .createRootComponent(

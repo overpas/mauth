@@ -7,6 +7,8 @@ import by.overpas.mauth.core.platform.PlatformApi
 import by.overpas.mauth.core.work.WorkScheduler
 import dev.zacsweers.metro.createGraphFactory
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 
 interface AppEntryPoint {
 
@@ -22,8 +24,11 @@ interface AppEntryPoint {
     val computationDispatcher: CoroutineDispatcher
 }
 
-fun PlatformApi.createAppEntryPoint(): AppEntryPoint =
+fun PlatformApi.createAppEntryPoint(
+    ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+): AppEntryPoint =
     createGraphFactory<AppGraph.Factory>()
         .create(
             platformApi = this,
+            ioDispatcher = ioDispatcher,
         )
