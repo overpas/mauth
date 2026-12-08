@@ -15,10 +15,13 @@ object ExportSessionStore {
         when (message) {
             is Message.AccountsLoaded -> copy(
                 accounts = message.accounts,
-                tickedIds = message.accounts
-                    .filter(ExportAccount::isExportable)
-                    .map(ExportAccount::id)
-                    .toSet(),
+                tickedIds = message.accounts.exportableIn(way).map(ExportAccount::id).toSet(),
+            )
+
+            is Message.WayChosen -> copy(
+                way = message.way,
+                step = Step.Choose,
+                tickedIds = accounts.exportableIn(message.way).map(ExportAccount::id).toSet(),
             )
 
             is Message.TickToggled -> copy(
@@ -31,7 +34,7 @@ object ExportSessionStore {
 
             Message.AllTickToggled -> copy(
                 tickedIds = accounts
-                    .filter(ExportAccount::isExportable)
+                    .exportableIn(way)
                     .map(ExportAccount::id)
                     .toSet()
                     .let { allIds -> if (tickedIds == allIds) emptySet() else allIds },
@@ -57,6 +60,8 @@ object ExportSessionStore {
     sealed interface Intent {
 
         data object OnTransferCodesClick : Intent
+
+        data object OnSingleCodesClick : Intent
 
         data object OnBackClick : Intent
 
@@ -88,6 +93,8 @@ object ExportSessionStore {
 
         data class AccountsLoaded(val accounts: List<ExportAccount>) : Message
 
+        data class WayChosen(val way: Way) : Message
+
         data class TickToggled(val id: String) : Message
 
         data object AllTickToggled : Message
@@ -114,8 +121,15 @@ object ExportSessionStore {
         val codes: List<ExportCode> = emptyList(),
         val codeIndex: Int = 0,
         val step: Step = Step.Pick,
+        val way: Way = Way.TransferCodes,
         val isWarningShown: Boolean = false,
     )
+
+    enum class Way {
+
+        TransferCodes,
+        SingleCodes,
+    }
 
     enum class Step {
 

@@ -1,6 +1,7 @@
 package by.overpas.mauth.feature.export
 
 data class ExportChooseState(
+    val way: ExportWay = ExportWay.TransferCodes,
     val items: List<ExportAccountItem> = emptyList(),
     val unavailable: List<ExportAccountItem> = emptyList(),
     val tickedCount: Int = 0,

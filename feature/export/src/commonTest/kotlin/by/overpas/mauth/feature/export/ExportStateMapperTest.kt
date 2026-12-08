@@ -10,6 +10,7 @@ import by.overpas.mauth.feature.export.session.ExportAccount
 import by.overpas.mauth.feature.export.session.ExportCode
 import by.overpas.mauth.feature.export.session.ExportSessionStore.State
 import by.overpas.mauth.feature.export.session.ExportSessionStore.Step
+import by.overpas.mauth.feature.export.session.ExportSessionStore.Way
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -320,5 +321,73 @@ class ExportStateMapperTest {
         val isLastCode = sut.toExportState(encoder).codes.isLastCode
 
         assertFalse(isLastCode)
+    }
+
+    @Test
+    fun `single codes count every account and have none unavailable`() {
+        val sut = State(
+            accounts = listOf(totp, hotp, slow),
+            tickedIds = setOf("a", "h", "s"),
+            way = Way.SingleCodes,
+        )
+        val expected = "3 3 0"
+
+        val choose = sut.toExportState(encoder).choose
+        val actual = "${choose.totalCount} ${choose.items.size} ${choose.unavailable.size}"
+
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `single codes count equals the ticked count`() {
+        val accounts = List(24) { index -> totp.copy(id = "id-$index") }
+        val sut = State(
+            accounts = accounts,
+            tickedIds = accounts.map(ExportAccount::id).toSet(),
+            way = Way.SingleCodes,
+        )
+        val expected = 24
+
+        val actual = sut.toExportState(encoder).choose.codeCount
+
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `single code carries its account the way and the progress`() {
+        val sut = State(
+            codes = listOf(
+                ExportCode(text = TransferCodeText("one"), accountCount = 1, account = totp),
+                ExportCode(text = TransferCodeText("two"), accountCount = 1, account = hotp),
+                ExportCode(text = TransferCodeText("three"), accountCount = 1, account = slow),
+                ExportCode(text = TransferCodeText("four"), accountCount = 1, account = totp),
+            ),
+            codeIndex = 2,
+            way = Way.SingleCodes,
+        )
+        val expected = ExportCodesState(
+            way = ExportWay.SingleCodes,
+            text = TransferCodeText("three"),
+            number = 3,
+            total = 4,
+            accountCount = 1,
+            marks = listOf(false, false, true, false),
+            progress = 0.75f,
+            account = ExportAccountItem(
+                id = "s",
+                title = "Slow",
+                subtitle = "sam",
+                initial = "S",
+                type = ExportAccountType.TotpPeriod(seconds = 60L),
+                isTicked = false,
+            ),
+            isPreviousShown = true,
+            isPreviousEnabled = true,
+            isLastCode = false,
+        )
+
+        val actual = sut.toExportState(encoder).codes
+
+        assertEquals(expected, actual)
     }
 }

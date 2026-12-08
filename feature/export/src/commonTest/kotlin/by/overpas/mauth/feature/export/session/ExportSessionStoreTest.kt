@@ -7,6 +7,7 @@ import by.overpas.mauth.core.otp.migration.TransferCodeText
 import by.overpas.mauth.feature.export.session.ExportSessionStore.Message
 import by.overpas.mauth.feature.export.session.ExportSessionStore.State
 import by.overpas.mauth.feature.export.session.ExportSessionStore.Step
+import by.overpas.mauth.feature.export.session.ExportSessionStore.Way
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -177,6 +178,54 @@ class ExportSessionStoreTest {
         val expected = 1
 
         val actual = sut(state, Message.CodeMoved(1)).codeIndex
+
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `chosen way is kept and the choice opens`() {
+        val state = State(accounts = listOf(alice, slow))
+        val expected = Way.SingleCodes to Step.Choose
+
+        val actual = sut(state, Message.WayChosen(Way.SingleCodes)).let { it.way to it.step }
+
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `single codes tick every account`() {
+        val state = State(accounts = listOf(alice, slow, bob), tickedIds = setOf("a"))
+        val expected = setOf("a", "s", "b")
+
+        val actual = sut(state, Message.WayChosen(Way.SingleCodes)).tickedIds
+
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `transfer codes tick only the exportable accounts`() {
+        val state = State(
+            accounts = listOf(alice, slow, bob),
+            tickedIds = setOf("a", "s", "b"),
+            way = Way.SingleCodes,
+        )
+        val expected = setOf("a", "b")
+
+        val actual = sut(state, Message.WayChosen(Way.TransferCodes)).tickedIds
+
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `tick all in single codes ticks every account`() {
+        val state = State(
+            accounts = listOf(alice, slow, bob),
+            tickedIds = emptySet(),
+            way = Way.SingleCodes,
+        )
+        val expected = setOf("a", "s", "b")
+
+        val actual = sut(state, Message.AllTickToggled).tickedIds
 
         assertEquals(expected, actual)
     }

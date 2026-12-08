@@ -6,7 +6,7 @@ import by.overpas.mauth.feature.export.session.ExportSessionStore.Intent
 import by.overpas.mauth.feature.export.session.ExportSessionStore.Label
 import by.overpas.mauth.feature.export.session.ExportSessionStore.Message
 import by.overpas.mauth.feature.export.session.ExportSessionStore.State
-import by.overpas.mauth.feature.export.session.ExportSessionStore.Step
+import by.overpas.mauth.feature.export.session.ExportSessionStore.Way
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlin.test.Test
@@ -25,7 +25,7 @@ class OnTransferCodesClickHandlerTest {
     @Test
     fun `account choice opens`() =
         with(testSafeCoroutineExecutorScope) {
-            val expected = listOf(Message.StepChanged(Step.Choose))
+            val expected = listOf(Message.WayChosen(Way.TransferCodes))
 
             sut.runWith(Intent.OnTransferCodesClick)
             val actual = dispatchedMessages
