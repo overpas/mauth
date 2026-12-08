@@ -24,7 +24,6 @@ kotlin {
             implementation(projects.feature.edit.tags)
 
             implementation(libs.androidx.lifecycle.runtime.compose)
-            implementation(libs.androidx.lifecycle.viewmodel.compose)
             implementation(libs.compose.components.resources)
             implementation(libs.compose.foundation)
             implementation(libs.compose.runtime)
