@@ -24,7 +24,7 @@ internal class OnNextCodeClickHandler(private val otpDb: OtpDb) :
         dispatch(Message.MenuClosed)
         if (accountId != null) {
             launch {
-                val otpInfo = otpDb.getAll().find { info -> info.id == accountId }
+                val otpInfo = otpDb.get(accountId)
                 val config = otpInfo?.config
                 if (otpInfo != null && config is HotpConfig) {
                     flow {

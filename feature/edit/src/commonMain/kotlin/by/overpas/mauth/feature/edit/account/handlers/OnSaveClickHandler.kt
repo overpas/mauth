@@ -3,7 +3,6 @@ package by.overpas.mauth.feature.edit.account.handlers
 import by.overpas.mauth.core.arch.mvi.IntentHandler
 import by.overpas.mauth.core.arch.mvi.SafeCoroutineExecutorScope
 import by.overpas.mauth.core.db.OtpDb
-import by.overpas.mauth.core.db.get
 import by.overpas.mauth.feature.edit.account.EditAccountStore.Action
 import by.overpas.mauth.feature.edit.account.EditAccountStore.Intent
 import by.overpas.mauth.feature.edit.account.EditAccountStore.Label

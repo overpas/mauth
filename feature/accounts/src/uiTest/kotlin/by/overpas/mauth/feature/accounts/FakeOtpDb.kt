@@ -28,6 +28,9 @@ class FakeOtpDb(
     override suspend fun getAll(): List<OtpInfo> =
         entriesFlow.value
 
+    override suspend fun get(id: String): OtpInfo? =
+        entriesFlow.value.find { entry -> entry.id == id }
+
     override suspend fun hasSecret(secret: Secret): Boolean =
         entriesFlow.value.any { entry -> entry.config.secret == secret }
 
