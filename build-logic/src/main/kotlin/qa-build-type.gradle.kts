@@ -19,7 +19,7 @@ pluginManager.withPlugin("com.android.application") {
                 this.keyPassword = keyPassword
             }
         } else {
-            null
+            android.signingConfigs.getByName("debug")
         }
 
         android.buildTypes.create("qa") {
