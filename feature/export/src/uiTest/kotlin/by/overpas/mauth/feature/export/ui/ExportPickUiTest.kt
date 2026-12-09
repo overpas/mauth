@@ -6,6 +6,8 @@ import by.overpas.mauth.core.strings.export_choose_title
 import by.overpas.mauth.core.strings.export_pick_close_description
 import by.overpas.mauth.core.strings.export_pick_heading
 import by.overpas.mauth.core.strings.export_pick_intro
+import by.overpas.mauth.core.strings.export_pick_single_description
+import by.overpas.mauth.core.strings.export_pick_single_title
 import by.overpas.mauth.core.strings.export_pick_title
 import by.overpas.mauth.core.ui.test.ComposeUiTestBase
 import by.overpas.mauth.feature.export.ExportScreenFactory
@@ -194,7 +196,7 @@ class ExportPickUiTest : ComposeUiTestBase() {
         }
 
     @Test
-    fun pickShowsOneQrCodePerAccountAsComingLater() =
+    fun pickDescribesTheSingleCodes() =
         runUltronUiTest {
             val screen = ExportScreenFactory(
                 createGraphFactory<ExportGraph.Factory>()
@@ -215,8 +217,12 @@ class ExportPickUiTest : ComposeUiTestBase() {
             with(ExportPage) {
                 setContent(screen)
 
-                ExportPickPage.assertSingleItemContains("One QR code per account")
-                ExportPickPage.assertSingleItemContains("Coming later")
+                ExportPickPage.assertSingleItemContains(
+                    getString(Res.string.export_pick_single_title),
+                )
+                ExportPickPage.assertSingleItemContains(
+                    getString(Res.string.export_pick_single_description),
+                )
             }
         }
 
@@ -248,7 +254,7 @@ class ExportPickUiTest : ComposeUiTestBase() {
         }
 
     @Test
-    fun laterRowsDoNothing() =
+    fun laterRowDoesNothing() =
         runUltronUiTest {
             val screen = ExportScreenFactory(
                 createGraphFactory<ExportGraph.Factory>()
@@ -269,7 +275,6 @@ class ExportPickUiTest : ComposeUiTestBase() {
             with(ExportPage) {
                 setContent(screen)
 
-                ExportPickPage.clickSingleItem()
                 ExportPickPage.clickFileItem()
 
                 ExportPickPage.assertIsDisplayed()
@@ -329,6 +334,34 @@ class ExportPickUiTest : ComposeUiTestBase() {
                 setContent(screen)
 
                 ExportPickPage.clickCodesItem()
+
+                ExportChoosePage.assertTitleEquals(getString(Res.string.export_choose_title))
+            }
+        }
+
+    @Test
+    fun singleCodesItemOpensTheChoice() =
+        runUltronUiTest {
+            val screen = ExportScreenFactory(
+                createGraphFactory<ExportGraph.Factory>()
+                    .create(
+                        dependencies = FakeExportAppDependencies(
+                            mainDispatcher = testDispatcher,
+                            computationDispatcher = testDispatcher,
+                            otpDb = FakeOtpDb(emptyList()),
+                        ),
+                        flowDependencies = FakeExportFlowDependencies(
+                            exportNavigator = navigator,
+                        ),
+                    ),
+            ).create(
+                DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)),
+            )
+
+            with(ExportPage) {
+                setContent(screen)
+
+                ExportPickPage.clickSingleItem()
 
                 ExportChoosePage.assertTitleEquals(getString(Res.string.export_choose_title))
             }

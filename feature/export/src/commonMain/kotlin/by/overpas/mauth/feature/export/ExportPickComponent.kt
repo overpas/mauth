@@ -5,4 +5,6 @@ interface ExportPickComponent {
     fun onCloseClick()
 
     fun onTransferCodesClick()
+
+    fun onSingleCodesClick()
 }

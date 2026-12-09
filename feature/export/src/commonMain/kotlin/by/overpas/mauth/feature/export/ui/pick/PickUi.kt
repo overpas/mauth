@@ -48,7 +48,10 @@ internal fun ExportPickContent(
                     .testTag(ExportTags.PICK_INTRO),
                 tone = FlatbirdTone.Secondary,
             )
-            ExportWaysSection(onTransferCodesClick = actions.onTransferCodesClick)
+            ExportWaysSection(
+                onTransferCodesClick = actions.onTransferCodesClick,
+                onSingleCodesClick = actions.onSingleCodesClick,
+            )
         }
     }
 }

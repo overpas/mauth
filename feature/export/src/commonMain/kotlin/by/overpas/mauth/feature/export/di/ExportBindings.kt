@@ -18,6 +18,7 @@ import by.overpas.mauth.feature.export.session.handlers.OnDoneClickHandler
 import by.overpas.mauth.feature.export.session.handlers.OnNextClickHandler
 import by.overpas.mauth.feature.export.session.handlers.OnPreviousClickHandler
 import by.overpas.mauth.feature.export.session.handlers.OnShowCodesClickHandler
+import by.overpas.mauth.feature.export.session.handlers.OnSingleCodesClickHandler
 import by.overpas.mauth.feature.export.session.handlers.OnTickAllClickHandler
 import by.overpas.mauth.feature.export.session.handlers.OnTickClickHandler
 import by.overpas.mauth.feature.export.session.handlers.OnTransferCodesClickHandler
@@ -40,6 +41,11 @@ internal interface ExportBindings {
     @IntoMap
     @ClassKey(Intent.OnTransferCodesClick::class)
     val OnTransferCodesClickHandler.bind: SessionIntentHandler
+
+    @Binds
+    @IntoMap
+    @ClassKey(Intent.OnSingleCodesClick::class)
+    val OnSingleCodesClickHandler.bind: SessionIntentHandler
 
     @Binds
     @IntoMap

@@ -461,4 +461,23 @@ class OtpAuthUriParserTest {
 
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `an issuer with a colon is kept whole and the name is the rest of the label`() {
+        val text = "otpauth://totp/A%3AB:octocat?secret=$secretText&issuer=A%3AB"
+        val expected = OtpAuthUriResult.Account(
+            name = "octocat",
+            issuer = "A:B",
+            config = TotpConfig(
+                hashingAlgorithm = HashingAlgorithm.SHA1,
+                digits = 6,
+                secret = secret,
+                period = 30.seconds,
+            ),
+        )
+
+        val actual = sut.parse(text)
+
+        assertEquals(expected, actual)
+    }
 }

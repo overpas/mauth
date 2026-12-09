@@ -17,6 +17,9 @@ internal class FakeExportComponent(private val navigator: ExportNavigator) : Exp
     override fun onTransferCodesClick() =
         Unit
 
+    override fun onSingleCodesClick() =
+        Unit
+
     override fun onBackClick() =
         Unit
 

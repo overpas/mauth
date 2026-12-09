@@ -102,6 +102,10 @@ internal class DefaultExportComponent(
         sessionStore.accept(ExportSessionStore.Intent.OnTransferCodesClick)
     }
 
+    override fun onSingleCodesClick() {
+        sessionStore.accept(ExportSessionStore.Intent.OnSingleCodesClick)
+    }
+
     override fun onBackClick() {
         sessionStore.accept(ExportSessionStore.Intent.OnBackClick)
     }

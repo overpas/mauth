@@ -11,6 +11,7 @@ import by.overpas.mauth.core.strings.export_accounts_count
 import by.overpas.mauth.core.strings.export_choose_hint
 import by.overpas.mauth.core.strings.export_choose_show_empty_label
 import by.overpas.mauth.core.strings.export_choose_show_label
+import by.overpas.mauth.core.strings.export_choose_show_single_label
 import by.overpas.mauth.core.strings.export_choose_ticked_line
 import by.overpas.mauth.core.strings.export_choose_unavailable_heading
 import by.overpas.mauth.core.strings.export_choose_unavailable_message
@@ -518,6 +519,39 @@ class ExportChooseSummaryUiTest : ComposeUiTestBase() {
                 ExportChoosePage.clickShowButton()
 
                 ExportWarningPage.assertTitleEquals(getString(Res.string.export_warning_title))
+            }
+        }
+
+    @Test
+    fun singleCodesShowOneCodePerTickedAccount() =
+        runUltronUiTest {
+            val screen = ExportScreenFactory(
+                createGraphFactory<ExportGraph.Factory>()
+                    .create(
+                        dependencies = FakeExportAppDependencies(
+                            mainDispatcher = testDispatcher,
+                            computationDispatcher = testDispatcher,
+                            otpDb = FakeOtpDb(manyEntries),
+                        ),
+                        flowDependencies = FakeExportFlowDependencies(
+                            exportNavigator = navigator,
+                        ),
+                    ),
+            ).create(
+                DefaultComponentContext(LifecycleRegistry(initialState = Lifecycle.State.CREATED)),
+            )
+
+            with(ExportPage) {
+                setContent(screen)
+
+                ExportPickPage.clickSingleItem()
+
+                ExportChoosePage.assertShowButtonTextEquals(
+                    getString(
+                        Res.string.export_choose_show_single_label,
+                        getPluralString(Res.plurals.export_codes_count, 24, 24),
+                    ),
+                )
             }
         }
 }

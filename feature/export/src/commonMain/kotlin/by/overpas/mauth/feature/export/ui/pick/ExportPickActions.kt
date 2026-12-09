@@ -6,4 +6,5 @@ import androidx.compose.runtime.Stable
 internal data class ExportPickActions(
     val onCloseClick: () -> Unit,
     val onTransferCodesClick: () -> Unit,
+    val onSingleCodesClick: () -> Unit,
 )

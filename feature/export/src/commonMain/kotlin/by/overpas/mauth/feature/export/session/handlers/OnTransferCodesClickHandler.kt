@@ -7,7 +7,7 @@ import by.overpas.mauth.feature.export.session.ExportSessionStore.Intent
 import by.overpas.mauth.feature.export.session.ExportSessionStore.Label
 import by.overpas.mauth.feature.export.session.ExportSessionStore.Message
 import by.overpas.mauth.feature.export.session.ExportSessionStore.State
-import by.overpas.mauth.feature.export.session.ExportSessionStore.Step
+import by.overpas.mauth.feature.export.session.ExportSessionStore.Way
 import dev.zacsweers.metro.Inject
 
 @Inject
@@ -17,6 +17,6 @@ internal class OnTransferCodesClickHandler :
     override fun SafeCoroutineExecutorScope<State, Message, Action, Label>.handle(
         event: Intent.OnTransferCodesClick,
     ) {
-        dispatch(Message.StepChanged(Step.Choose))
+        dispatch(Message.WayChosen(Way.TransferCodes))
     }
 }
