@@ -34,6 +34,7 @@ plugins {
 }
 
 include(":androidApp")
+include(":androidApp:smoke-test")
 include(":desktopApp")
 include(":shared")
 include(":core:google")

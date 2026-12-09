@@ -34,6 +34,12 @@ jobs:
             echo "qa.keyPassword=$QA_KEY_PASSWORD"
           } > local.properties
       - run: ./gradlew :androidApp:assembleQa -Papp.version.code=${{ github.run_number }}
+      - name: Store the R8 mapping file
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-mapping-${{ github.run_number }}
+          path: androidApp/build/outputs/mapping/qa/mapping.txt
+          if-no-files-found: error
       - name: Distribute to Firebase App Distribution
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
