@@ -13,20 +13,22 @@ class LockSmokeTest {
 
     @Test
     fun lockScreenUnlocksAfterAppRestart() {
-        val sut = LockScreenPage
         QaApp.start()
         AccountsPage.clickMoreButton()
         AccountsPage.clickMoreMenuAppLockItem()
+        AppLockSettingsPage.assertIsDisplayed()
+
         AppLockSettingsPage.clickSwitch()
         SystemPrompt.enterPin(PIN)
-        AppLockSettingsPage.waitForSwitchOn()
+        AppLockSettingsPage.assertSwitchIsOn()
+
         QaApp.forceStop()
         QaApp.start()
         SystemPrompt.cancel()
+        LockScreenPage.assertUnlockButtonIsDisplayed()
 
-        sut.clickUnlockButton()
+        LockScreenPage.clickUnlockButton()
         SystemPrompt.enterPin(PIN)
-
         AccountsPage.assertRootContainerIsDisplayed()
     }
 }

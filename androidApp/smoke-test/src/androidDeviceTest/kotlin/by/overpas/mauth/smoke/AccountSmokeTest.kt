@@ -10,19 +10,19 @@ class AccountSmokeTest {
 
     @Test
     fun accountIsDisplayedAfterAppRestart() {
-        val sut = QaApp
-        sut.start()
+        QaApp.start()
         AccountsPage.clickAddButton()
         AccountsPage.clickAddMenuManualItem()
+        AddManualPage.assertAddManualRootContainerIsDisplayed()
+
         AddManualPage.typeName("bob@example.com")
         AddManualPage.typeIssuer("Example")
         AddManualPage.typeSecret("JBSWY3DPEHPK3PXP")
         AddManualPage.clickSave()
-        AccountsPage.waitForFirstAccount()
+        AccountsPage.assertFirstAccountIsNotEmpty()
 
-        sut.forceStop()
-        sut.start()
-
+        QaApp.forceStop()
+        QaApp.start()
         AccountsPage.assertFirstAccountIsNotEmpty()
     }
 }

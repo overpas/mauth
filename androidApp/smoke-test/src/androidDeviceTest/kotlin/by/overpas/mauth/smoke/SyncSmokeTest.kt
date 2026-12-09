@@ -10,12 +10,9 @@ class SyncSmokeTest {
 
     @Test
     fun syncScreenOpensFromMoreMenu() {
-        val sut = AccountsPage
         QaApp.start()
-        sut.clickMoreButton()
-
-        sut.clickMoreMenuSyncItem()
-
+        AccountsPage.clickMoreButton()
+        AccountsPage.clickMoreMenuSyncItem()
         GoogleDriveSyncPage.assertIsDisplayed()
     }
 }

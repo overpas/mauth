@@ -10,22 +10,28 @@ class ExportSmokeTest {
 
     @Test
     fun transferCodeShowsAfterWarning() {
-        val sut = ExportWarningPage
         QaApp.start()
         AccountsPage.clickAddButton()
         AccountsPage.clickAddMenuManualItem()
+        AddManualPage.assertAddManualRootContainerIsDisplayed()
+
         AddManualPage.typeName("bob@example.com")
         AddManualPage.typeIssuer("Example")
         AddManualPage.typeSecret("JBSWY3DPEHPK3PXP")
         AddManualPage.clickSave()
-        AccountsPage.waitForFirstAccount()
+        AccountsPage.assertFirstAccountIsNotEmpty()
+
         AccountsPage.clickMoreButton()
         AccountsPage.clickMoreMenuExportItem()
+        ExportPickPage.assertIsDisplayed()
+
         ExportPickPage.clickCodesItem()
+        ExportChoosePage.assertIsDisplayed()
+
         ExportChoosePage.clickShowButton()
+        ExportWarningPage.assertIsDisplayed()
 
-        sut.clickConfirmButton()
-
+        ExportWarningPage.clickConfirmButton()
         ExportCodesPage.assertQrIsDisplayed()
     }
 }

@@ -8,10 +8,6 @@ object AccountsPage {
         SmokeDevice.assertDisplayed(AccountsTags.ROOT_CONTAINER)
     }
 
-    fun waitForFirstAccount() {
-        assertFirstAccountIsNotEmpty()
-    }
-
     fun assertFirstAccountIsNotEmpty() {
         SmokeDevice.assertHasText(AccountsTags.account(0))
     }
