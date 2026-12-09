@@ -34,7 +34,7 @@ fun FlatbirdMenu(
                 )
             } else {
                 Modifier.widthIn(min = MenuMinWidth)
-            },
+            }.testTagsAsResourceId(),
             offset = DpOffset(
                 x = if (isAnchorWidth) {
                     0.dp

@@ -60,6 +60,7 @@ fun FlatbirdSheet(
     ) {
         Column(
             modifier = Modifier
+                .testTagsAsResourceId()
                 .fillMaxWidth()
                 .padding(start = Dimens.space4, end = Dimens.space4, bottom = SheetBottomPadding),
         ) {
