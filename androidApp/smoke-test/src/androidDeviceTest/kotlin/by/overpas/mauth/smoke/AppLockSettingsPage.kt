@@ -9,6 +9,6 @@ object AppLockSettingsPage {
     }
 
     fun waitForSwitchOn() {
-        SmokeDevice.assertChecked(LockTags.SETTINGS_SWITCH, isChecked = true)
+        SmokeDevice.assertChecked(LockTags.SETTINGS_SWITCH)
     }
 }

@@ -70,12 +70,18 @@ printf '00000000020801' | xxd -r -p
 """
 
 _GRADLEW = """#!/bin/sh
-echo "$1" >> "$FAKE_STATE/gradle.log"
 echo "${ANDROID_SERIAL:-}" >> "$FAKE_STATE/gradle-serial.log"
-case "$1" in
-    *:installDebug) : > "$FAKE_STATE/installed" ;;
-esac
-if [ "$1" = "${GRADLEW_FAILING_TASK:-}" ]; then exit 1; fi
+failing=0
+for argument in "$@"; do
+    case "$argument" in
+        :*) echo "$argument" >> "$FAKE_STATE/gradle.log" ;;
+    esac
+    case "$argument" in
+        *:installDebug) : > "$FAKE_STATE/installed" ;;
+    esac
+    if [ "$argument" = "${GRADLEW_FAILING_TASK:-}" ]; then failing=1; fi
+done
+if [ "$failing" = "1" ]; then exit 1; fi
 exit "${GRADLEW_EXIT:-0}"
 """
 
@@ -167,6 +173,7 @@ class ReusedDeviceTests(unittest.TestCase):
                     ":core:ui-test:camera:connectedAndroidDeviceTest",
                     ":core:ui-test:gallery:connectedAndroidDeviceTest",
                     ":androidApp:installQa",
+                    ":androidApp:smoke-test:connectedAndroidDeviceTest",
                 ],
                 harness.lines("gradle.log"),
             )
@@ -195,6 +202,7 @@ class ReusedDeviceTests(unittest.TestCase):
                     ":core:ui-test:camera:connectedAndroidDeviceTest",
                     ":core:ui-test:gallery:connectedAndroidDeviceTest",
                     ":androidApp:installQa",
+                    ":androidApp:smoke-test:connectedAndroidDeviceTest",
                 ],
                 harness.lines("gradle.log"),
             )
@@ -299,6 +307,7 @@ class ManagedEmulatorTests(unittest.TestCase):
                     ":core:ui-test:camera:connectedAndroidDeviceTest",
                     ":core:ui-test:gallery:connectedAndroidDeviceTest",
                     ":androidApp:installQa",
+                    ":androidApp:smoke-test:connectedAndroidDeviceTest",
                 ],
                 harness.lines("gradle.log"),
             )
@@ -336,7 +345,7 @@ class ManagedEmulatorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             harness = _Harness(directory)
 
-            completed = harness.run(GRADLEW_FAILING_TASK=":androidApp:installQa")
+            completed = harness.run(GRADLEW_FAILING_TASK=":androidApp:smoke-test:connectedAndroidDeviceTest")
 
             self.assertEqual(1, completed.returncode)
 

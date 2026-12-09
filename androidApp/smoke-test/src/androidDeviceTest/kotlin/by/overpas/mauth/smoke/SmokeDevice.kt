@@ -1,24 +1,18 @@
 package by.overpas.mauth.smoke
 
-import android.os.ParcelFileDescriptor
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
+import java.util.regex.Pattern
 
 private const val FIND_TIMEOUT_MILLIS = 15_000L
+private val NON_EMPTY_TEXT = Pattern.compile(".+")
 
 object SmokeDevice {
 
-    fun shell(command: String) {
-        val output = InstrumentationRegistry.getInstrumentation()
-            .uiAutomation
-            .executeShellCommand(command)
-        ParcelFileDescriptor.AutoCloseInputStream(output).use { stream -> stream.readBytes() }
-    }
-
-    fun find(tag: String): UiObject2 =
+    private fun find(tag: String): UiObject2 =
         checkNotNull(device().wait(Until.findObject(By.res(tag)), FIND_TIMEOUT_MILLIS)) {
             "The screen shows no node with the resource id $tag"
         }
@@ -27,12 +21,20 @@ object SmokeDevice {
         find(tag)
     }
 
-    fun assertChecked(
-        tag: String,
-        isChecked: Boolean,
-    ) {
-        check(device().wait(Until.hasObject(By.res(tag).checked(isChecked)), FIND_TIMEOUT_MILLIS)) {
-            "The node with the resource id $tag is not checked: $isChecked"
+    fun assertChecked(tag: String) {
+        check(device().wait(Until.hasObject(By.res(tag).checked(true)), FIND_TIMEOUT_MILLIS)) {
+            "The node with the resource id $tag is not checked"
+        }
+    }
+
+    fun assertHasText(tag: String) {
+        check(
+            device().wait(
+                Until.hasObject(By.res(tag).hasDescendant(By.text(NON_EMPTY_TEXT))),
+                FIND_TIMEOUT_MILLIS,
+            ),
+        ) {
+            "The node with the resource id $tag shows no text"
         }
     }
 

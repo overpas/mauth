@@ -9,11 +9,11 @@ object AccountsPage {
     }
 
     fun waitForFirstAccount() {
-        SmokeDevice.assertDisplayed(AccountsTags.account(0))
+        assertFirstAccountIsNotEmpty()
     }
 
     fun assertFirstAccountIsNotEmpty() {
-        SmokeDevice.assertDisplayed(AccountsTags.account(0))
+        SmokeDevice.assertHasText(AccountsTags.account(0))
     }
 
     fun clickAddButton() {
