@@ -18,6 +18,9 @@ object QaApp {
     }
 
     fun clearData() {
+        check(DeviceShell.run("getprop ro.boot.qemu").trim() == "1") {
+            "The smoke tests delete the data of $PACKAGE, so they run only on an emulator"
+        }
         DeviceShell.run("pm clear $PACKAGE")
     }
 }
