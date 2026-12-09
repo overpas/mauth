@@ -87,20 +87,38 @@ android {
         animationsDisabled = true
         execution = "ANDROIDX_TEST_ORCHESTRATOR"
     }
+    androidResources {
+        localeFilters += "en"
+    }
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
+            excludes += "/META-INF/**/LICENSE.txt"
+            excludes += "/META-INF/NOTICE.md"
+            excludes += "/META-INF/native-image/**"
+            excludes += "/META-INF/**/verification.properties"
         }
     }
     buildTypes {
         getByName("release") {
             isMinifyEnabled = true
             isShrinkResources = true
+            ndk {
+                abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
+            }
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
         }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.toVersion(jdkVersion)
         targetCompatibility = JavaVersion.toVersion(jdkVersion)
+    }
+}
+
+androidComponents {
+    onVariants { variant ->
+        if (variant.buildType != "debug") {
+            variant.packaging.resources.excludes.addAll("/kotlin/**", "/DebugProbesKt.bin")
+        }
     }
 }
