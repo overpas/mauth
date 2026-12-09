@@ -165,6 +165,7 @@ class ReusedDeviceTests(unittest.TestCase):
                 [
                     ":androidApp:connectedAndroidTest",
                     ":core:ui-test:camera:connectedAndroidDeviceTest",
+                    ":core:ui-test:connectedAndroidDeviceTest",
                     ":core:ui-test:gallery:connectedAndroidDeviceTest",
                 ],
                 harness.lines("gradle.log"),
@@ -192,6 +193,7 @@ class ReusedDeviceTests(unittest.TestCase):
                     ":androidApp:installDebug",
                     ":androidApp:connectedAndroidTest",
                     ":core:ui-test:camera:connectedAndroidDeviceTest",
+                    ":core:ui-test:connectedAndroidDeviceTest",
                     ":core:ui-test:gallery:connectedAndroidDeviceTest",
                 ],
                 harness.lines("gradle.log"),
@@ -214,7 +216,7 @@ class ReusedDeviceTests(unittest.TestCase):
             completed = harness.run(ANDROID_SERIAL="emulator-5554", ADB_STATE="device")
 
             self.assertEqual(0, completed.returncode, completed.stderr)
-            self.assertEqual(["emulator-5554", "emulator-5554", "emulator-5554"], harness.lines("gradle-serial.log"))
+            self.assertEqual(["emulator-5554", "emulator-5554", "emulator-5554", "emulator-5554"], harness.lines("gradle-serial.log"))
             self.assertFalse((harness.state / "emulator-arguments").exists())
 
 
@@ -228,7 +230,7 @@ class ManagedEmulatorTests(unittest.TestCase):
 
             self.assertEqual(0, completed.returncode, completed.stderr)
             self.assertIn("-avd e2e -port 5584 -no-window", harness.text("emulator-arguments"))
-            self.assertEqual(["emulator-5584", "emulator-5584", "emulator-5584"], harness.lines("gradle-serial.log"))
+            self.assertEqual(["emulator-5584", "emulator-5584", "emulator-5584", "emulator-5584"], harness.lines("gradle-serial.log"))
 
     def test_shows_its_emulator_in_a_window_in_visual_mode(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -295,6 +297,7 @@ class ManagedEmulatorTests(unittest.TestCase):
                 [
                     ":androidApp:connectedAndroidTest",
                     ":core:ui-test:camera:connectedAndroidDeviceTest",
+                    ":core:ui-test:connectedAndroidDeviceTest",
                     ":core:ui-test:gallery:connectedAndroidDeviceTest",
                 ],
                 harness.lines("gradle.log"),
@@ -318,6 +321,14 @@ class ManagedEmulatorTests(unittest.TestCase):
             harness = _Harness(directory)
 
             completed = harness.run(GRADLEW_FAILING_TASK=":core:ui-test:camera:connectedAndroidDeviceTest")
+
+            self.assertEqual(1, completed.returncode)
+
+    def test_fails_when_only_the_ui_test_module_tests_fail(self):
+        with tempfile.TemporaryDirectory() as directory:
+            harness = _Harness(directory)
+
+            completed = harness.run(GRADLEW_FAILING_TASK=":core:ui-test:connectedAndroidDeviceTest")
 
             self.assertEqual(1, completed.returncode)
 
