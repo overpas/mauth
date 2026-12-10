@@ -1,7 +1,7 @@
 [versions]
 agp = "9.2.1"
-android-compile-sdk = "37"
 android-baseline-profile-min-sdk = "28"
+android-compile-sdk = "37"
 android-min-sdk = "24"
 android-target-sdk = "37"
 androidx-activity = "1.13.0"
@@ -140,8 +140,8 @@ detekt-ktlint-wrapper = { module = "dev.detekt:detekt-rules-ktlint-wrapper", ver
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
-android-test = { id = "com.android.test", version.ref = "agp" }
 android-multiplatform-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
+android-test = { id = "com.android.test", version.ref = "agp" }
 androidx-baselineprofile = { id = "androidx.baselineprofile", version.ref = "androidx-benchmark" }
 compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "compose-multiplatform" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }

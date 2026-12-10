@@ -22,9 +22,7 @@ android {
         targetCompatibility = JavaVersion.toVersion(jdkVersion)
     }
     buildTypes {
-        create("qa") {
-            matchingFallbacks += "release"
-        }
+        create("qa")
     }
     targetProjectPath = ":androidApp"
 }

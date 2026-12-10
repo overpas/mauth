@@ -13,7 +13,7 @@ echo "$*" >> "$FAKE_STATE/gradle.log"
 """
 
 
-def _run(directory, *arguments):
+def _run(directory, *arguments, lock_held=True):
     base = Path(directory)
     root = base / "repo"
     state = base / "state"
@@ -24,15 +24,17 @@ def _run(directory, *arguments):
     gradlew = root / "gradlew"
     gradlew.write_text(_GRADLEW, encoding="utf-8")
     gradlew.chmod(0o755)
+    env = {
+        "PATH": "/usr/bin:/bin",
+        "HOME": os.environ.get("HOME", str(root)),
+        "ANDROID_SERIAL": "emulator-5554",
+        "FAKE_STATE": str(state),
+    }
+    if lock_held:
+        env["E2E_DEVICE_LOCK_HELD"] = "1"
     completed = subprocess.run(
         ["bash", str(root / "scripts/android-baseline-profile.sh"), *arguments],
-        env={
-            "PATH": "/usr/bin:/bin",
-            "HOME": os.environ.get("HOME", str(root)),
-            "E2E_DEVICE_LOCK_HELD": "1",
-            "ANDROID_SERIAL": "emulator-5554",
-            "FAKE_STATE": str(state),
-        },
+        env=env,
         capture_output=True,
         text=True,
         timeout=60,
@@ -59,7 +61,7 @@ class AndroidBaselineProfileTests(unittest.TestCase):
 
     def test_fails_with_usage_and_runs_nothing_for_an_unknown_mode(self):
         with tempfile.TemporaryDirectory() as directory:
-            completed, gradle = _run(directory, "other")
+            completed, gradle = _run(directory, "other", lock_held=False)
 
             self.assertEqual(2, completed.returncode)
             self.assertIn("Usage:", completed.stderr)
@@ -67,7 +69,7 @@ class AndroidBaselineProfileTests(unittest.TestCase):
 
     def test_fails_with_usage_without_a_mode(self):
         with tempfile.TemporaryDirectory() as directory:
-            completed, gradle = _run(directory)
+            completed, gradle = _run(directory, lock_held=False)
 
             self.assertEqual(2, completed.returncode)
             self.assertEqual([], gradle)
