@@ -34,6 +34,7 @@ plugins {
 }
 
 include(":androidApp")
+include(":androidApp:baseline-profile")
 include(":androidApp:smoke-test")
 include(":desktopApp")
 include(":shared")
