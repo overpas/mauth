@@ -124,12 +124,13 @@ androidComponents {
     }
 }
 
-configurations.matching { it.name == "qaBaselineProfile" }.configureEach {
-    dependencies.add(project.dependencies.create(projects.androidApp.baselineProfile))
-}
-
 baselineProfile {
     mergeIntoMain = true
     automaticGenerationDuringBuild = false
     dexLayoutOptimization = true
+    variants {
+        register("qa") {
+            from(project(projects.androidApp.baselineProfile.path))
+        }
+    }
 }

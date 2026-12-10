@@ -1,8 +1,5 @@
 #!/usr/bin/env bash
 set -uo pipefail
-source "$(dirname "${BASH_SOURCE[0]}")/device-lock.sh"
-source "$(dirname "${BASH_SOURCE[0]}")/android-emulator.sh"
-
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 case "${1:-}" in
@@ -10,10 +7,7 @@ case "${1:-}" in
         tasks=(:androidApp:generateBaselineProfile)
         ;;
     benchmark)
-        tasks=(
-            :androidApp:baseline-profile:connectedBenchmarkQaAndroidTest
-            -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.enabledRules=macrobenchmark
-        )
+        tasks=(:androidApp:baseline-profile:connectedBenchmarkQaAndroidTest)
         ;;
     *)
         echo "Usage: $0 generate|benchmark" >&2
@@ -21,6 +15,9 @@ case "${1:-}" in
         ;;
 esac
 shift
+
+source "$(dirname "${BASH_SOURCE[0]}")/device-lock.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/android-emulator.sh"
 
 cd "$ROOT_DIR" || exit 1
 

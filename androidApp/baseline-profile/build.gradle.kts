@@ -27,21 +27,10 @@ android {
         }
     }
     targetProjectPath = ":androidApp"
-    experimentalProperties["android.experimental.self-instrumenting"] = true
 }
 
 baselineProfile {
     useConnectedDevices = true
-}
-
-androidComponents {
-    onVariants { variant ->
-        val loader = variant.artifacts.getBuiltArtifactsLoader()
-        variant.instrumentationRunnerArguments.put(
-            "targetAppId",
-            variant.testedApks.map { loader.load(it)?.applicationId.orEmpty() },
-        )
-    }
 }
 
 dependencies {

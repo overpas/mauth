@@ -1,5 +1,5 @@
 name: Set up the Android emulator
-description: Enables KVM and installs the emulator and the system image of the e2e scripts
+description: Enables KVM, installs the emulator and the e2e system image and points local.properties at the SDK
 runs:
   using: composite
   steps:

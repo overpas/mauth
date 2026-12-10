@@ -50,14 +50,13 @@ class AndroidBaselineProfileTests(unittest.TestCase):
             self.assertEqual(0, completed.returncode, completed.stderr)
             self.assertEqual([":androidApp:generateBaselineProfile"], gradle)
 
-    def test_benchmark_runs_only_the_macrobenchmarks_on_the_qa_build(self):
+    def test_benchmark_runs_the_qa_benchmark_task(self):
         with tempfile.TemporaryDirectory() as directory:
             completed, gradle = _run(directory, "benchmark")
 
             self.assertEqual(0, completed.returncode, completed.stderr)
             self.assertEqual(1, len(gradle))
             self.assertIn(":androidApp:baseline-profile:connectedBenchmarkQaAndroidTest", gradle[0])
-            self.assertIn("androidx.benchmark.enabledRules=macrobenchmark", gradle[0])
 
     def test_fails_with_usage_and_runs_nothing_for_an_unknown_mode(self):
         with tempfile.TemporaryDirectory() as directory:
