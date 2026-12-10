@@ -1,6 +1,7 @@
 import com.android.build.api.dsl.ApplicationExtension
 import com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryExtension
 import com.android.build.api.dsl.Lint
+import com.android.build.api.dsl.TestExtension
 import dev.detekt.gradle.Detekt
 import org.gradle.accessors.dm.LibrariesForLibs
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
@@ -65,6 +66,12 @@ val allLintChecks: Lint.() -> Unit = {
 
 plugins.withId("com.android.application") {
     extensions.configure<ApplicationExtension> {
+        lint(allLintChecks)
+    }
+}
+
+plugins.withId("com.android.test") {
+    extensions.configure<TestExtension> {
         lint(allLintChecks)
     }
 }

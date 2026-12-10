@@ -6,13 +6,10 @@ import androidx.benchmark.macro.StartupMode
 import androidx.benchmark.macro.StartupTimingMetric
 import androidx.benchmark.macro.junit4.MacrobenchmarkRule
 import androidx.test.platform.app.InstrumentationRegistry
-import androidx.test.uiautomator.By
-import androidx.test.uiautomator.Until
-import by.overpas.mauth.feature.accounts.ui.AccountsTags
+import by.overpas.mauth.smoke.AccountsPage
 import org.junit.Rule
 import org.junit.Test
 
-private const val ACCOUNTS_TIMEOUT_MILLIS = 15_000L
 private const val ITERATIONS = 10
 
 class StartupBenchmark {
@@ -22,10 +19,12 @@ class StartupBenchmark {
 
     @Test
     fun withoutProfile() {
-        val arguments = InstrumentationRegistry.getArguments()
-        val targetPackage = checkNotNull(arguments.getString("targetAppId")) {
+        val targetPackage = checkNotNull(
+            InstrumentationRegistry.getArguments().getString("targetAppId"),
+        ) {
             "The instrumentation arguments have no targetAppId"
         }
+
         benchmarkRule.measureRepeated(
             packageName = targetPackage,
             metrics = listOf(StartupTimingMetric()),
@@ -35,22 +34,18 @@ class StartupBenchmark {
         ) {
             pressHome()
             startActivityAndWait()
-            val accountsShown = device.wait(
-                Until.hasObject(By.res(AccountsTags.ROOT_CONTAINER)),
-                ACCOUNTS_TIMEOUT_MILLIS,
-            )
-            check(accountsShown) {
-                "The screen shows no node with the resource id ${AccountsTags.ROOT_CONTAINER}"
-            }
+            AccountsPage.assertRootContainerIsDisplayed()
         }
     }
 
     @Test
     fun withProfile() {
-        val arguments = InstrumentationRegistry.getArguments()
-        val targetPackage = checkNotNull(arguments.getString("targetAppId")) {
+        val targetPackage = checkNotNull(
+            InstrumentationRegistry.getArguments().getString("targetAppId"),
+        ) {
             "The instrumentation arguments have no targetAppId"
         }
+
         benchmarkRule.measureRepeated(
             packageName = targetPackage,
             metrics = listOf(StartupTimingMetric()),
@@ -60,13 +55,7 @@ class StartupBenchmark {
         ) {
             pressHome()
             startActivityAndWait()
-            val accountsShown = device.wait(
-                Until.hasObject(By.res(AccountsTags.ROOT_CONTAINER)),
-                ACCOUNTS_TIMEOUT_MILLIS,
-            )
-            check(accountsShown) {
-                "The screen shows no node with the resource id ${AccountsTags.ROOT_CONTAINER}"
-            }
+            AccountsPage.assertRootContainerIsDisplayed()
         }
     }
 }

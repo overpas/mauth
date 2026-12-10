@@ -26,11 +26,6 @@ android {
             matchingFallbacks += "release"
         }
     }
-    sourceSets {
-        getByName("main") {
-            kotlin.directories.add("src/androidTest/kotlin")
-        }
-    }
     targetProjectPath = ":androidApp"
     experimentalProperties["android.experimental.self-instrumenting"] = true
 }
@@ -41,17 +36,18 @@ baselineProfile {
 
 androidComponents {
     onVariants { variant ->
-        val isQa = variant.buildType.orEmpty().endsWith("qa", ignoreCase = true)
-        val targetAppId = if (isQa) "by.overpas.mauth.qa" else "by.overpas.mauth"
-        variant.instrumentationRunnerArguments.put("targetAppId", targetAppId)
+        val loader = variant.artifacts.getBuiltArtifactsLoader()
+        variant.instrumentationRunnerArguments.put(
+            "targetAppId",
+            variant.testedApks.map { loader.load(it)?.applicationId.orEmpty() },
+        )
     }
 }
 
 dependencies {
-    implementation(projects.feature.accounts.tags)
+    implementation(projects.androidApp.smokeTest)
 
     implementation(libs.androidx.benchmark.macro.junit4)
-    implementation(libs.androidx.test.ext.junit)
-    implementation(libs.androidx.test.uiautomator)
+    implementation(libs.androidx.test.runner)
     implementation(libs.junit)
 }

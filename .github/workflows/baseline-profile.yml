@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: write
   contents: write
   pull-requests: write
 
@@ -32,9 +33,11 @@ jobs:
             echo "The baseline profile did not change"
             exit 0
           fi
+          git add androidApp/src/main/generated
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            commit --all --message "Update the baseline profile" --quiet
+            commit --message "Update the baseline profile" --quiet
           git push --force origin HEAD:refs/heads/baseline-profile-update
+          gh workflow run ci.yml --ref baseline-profile-update
           if [[ -z "$(gh pr list --head baseline-profile-update --state open --json number --jq '.[].number')" ]]; then
             gh pr create --base develop --head baseline-profile-update \
               --title "Update the baseline profile" \

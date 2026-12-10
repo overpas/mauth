@@ -33,8 +33,6 @@ dependencies {
     implementation(libs.decompose)
     implementation(libs.kotlinx.coroutines.core)
 
-    baselineProfile(projects.androidApp.baselineProfile)
-
     debugImplementation(libs.compose.ui.tooling)
 
     debugImplementation(libs.androidx.compose.ui.test.manifest)
@@ -124,6 +122,10 @@ androidComponents {
             variant.packaging.resources.excludes.addAll("/kotlin/**", "/DebugProbesKt.bin")
         }
     }
+}
+
+configurations.matching { it.name == "qaBaselineProfile" }.configureEach {
+    dependencies.add(project.dependencies.create(projects.androidApp.baselineProfile))
 }
 
 baselineProfile {
