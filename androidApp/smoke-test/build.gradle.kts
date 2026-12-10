@@ -22,13 +22,6 @@ kotlin {
             implementation(libs.androidx.test.uiautomator)
             implementation(libs.junit)
         }
-
-        getByName("androidMain").dependencies {
-            implementation(projects.feature.accounts.tags)
-
-            implementation(libs.androidx.test.runner)
-            implementation(libs.androidx.test.uiautomator)
-        }
     }
 }
 

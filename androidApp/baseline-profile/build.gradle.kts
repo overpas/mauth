@@ -45,9 +45,10 @@ androidComponents {
 }
 
 dependencies {
-    implementation(projects.androidApp.smokeTest)
+    implementation(projects.feature.accounts.tags)
 
     implementation(libs.androidx.benchmark.macro.junit4)
     implementation(libs.androidx.test.runner)
+    implementation(libs.androidx.test.uiautomator)
     implementation(libs.junit)
 }
