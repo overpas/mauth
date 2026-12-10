@@ -55,8 +55,7 @@ class AndroidBaselineProfileTests(unittest.TestCase):
             completed, gradle = _run(directory, "benchmark")
 
             self.assertEqual(0, completed.returncode, completed.stderr)
-            self.assertEqual(1, len(gradle))
-            self.assertIn(":androidApp:baseline-profile:connectedBenchmarkQaAndroidTest", gradle[0])
+            self.assertEqual([":androidApp:baseline-profile:connectedBenchmarkQaAndroidTest"], gradle)
 
     def test_fails_with_usage_and_runs_nothing_for_an_unknown_mode(self):
         with tempfile.TemporaryDirectory() as directory:
