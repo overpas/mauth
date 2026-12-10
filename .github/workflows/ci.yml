@@ -106,15 +106,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/setup-gradle
-      - name: Enable KVM
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-      - name: Install the emulator and the system image
-        run: |
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install emulator platform-tools "system-images;android-36.1;google_apis_playstore;x86_64" > /dev/null
-          echo "sdk.dir=$ANDROID_HOME" > local.properties
+      - uses: ./.github/actions/android-emulator
       - run: ./scripts/android-e2e-test.sh
       - run: ./scripts/run-configs-smoke.sh -k android
       - if: failure()

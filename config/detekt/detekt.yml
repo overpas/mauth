@@ -238,23 +238,23 @@ overpas-testing:
     lifecycleAnnotations: ['Test', 'BeforeTest', 'AfterTest', 'Before', 'After', 'BeforeClass', 'AfterClass', 'BeforeEach', 'AfterEach', 'BeforeAll', 'AfterAll']
   IncorrectUnitTestFormat:
     active: true
-    excludes: ['**/androidTest/**', '**/e2eTest/**', '**/androidInstrumentedTest/**', '**/uiTest/**', '**/feature/*/ui-test/**', '**/smoke-test/**']
+    excludes: ['**/androidTest/**', '**/e2eTest/**', '**/androidInstrumentedTest/**', '**/uiTest/**', '**/feature/*/ui-test/**', '**/smoke-test/**', '**/baseline-profile/**']
     testAnnotations: ['Test']
     assertionPrefixes: ['assert', 'verify', 'fail']
   MisplacedAssertion:
     active: true
-    excludes: ['**/androidTest/**', '**/e2eTest/**', '**/androidInstrumentedTest/**', '**/uiTest/**', '**/feature/*/ui-test/**', '**/smoke-test/**']
+    excludes: ['**/androidTest/**', '**/e2eTest/**', '**/androidInstrumentedTest/**', '**/uiTest/**', '**/feature/*/ui-test/**', '**/smoke-test/**', '**/baseline-profile/**']
     testAnnotations: ['Test']
     assertionPrefixes: ['assert', 'verify', 'fail']
   MissingSubjectUnderTest:
     active: true
-    excludes: ['**/androidTest/**', '**/e2eTest/**', '**/androidInstrumentedTest/**', '**/uiTest/**', '**/feature/*/ui-test/**', '**/smoke-test/**']
+    excludes: ['**/androidTest/**', '**/e2eTest/**', '**/androidInstrumentedTest/**', '**/uiTest/**', '**/feature/*/ui-test/**', '**/smoke-test/**', '**/baseline-profile/**']
     testAnnotations: ['Test']
     assertionPrefixes: ['assert', 'verify', 'fail']
     subjectName: 'sut'
   MultipleAssertions:
     active: true
-    excludes: ['**/androidTest/**', '**/e2eTest/**', '**/androidInstrumentedTest/**', '**/uiTest/**', '**/feature/*/ui-test/**', '**/smoke-test/**']
+    excludes: ['**/androidTest/**', '**/e2eTest/**', '**/androidInstrumentedTest/**', '**/uiTest/**', '**/feature/*/ui-test/**', '**/smoke-test/**', '**/baseline-profile/**']
     testAnnotations: ['Test']
     assertionPrefixes: ['assert', 'verify', 'fail']
   PreviewInTest:

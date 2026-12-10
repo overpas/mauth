@@ -5,6 +5,7 @@ plugins {
     id("qa-build-type")
     id("static-analysis")
     alias(libs.plugins.android.application)
+    alias(libs.plugins.androidx.baselineprofile)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.compose.multiplatform)
     alias(libs.plugins.metro)
@@ -119,6 +120,17 @@ androidComponents {
     onVariants { variant ->
         if (variant.buildType != "debug") {
             variant.packaging.resources.excludes.addAll("/kotlin/**", "/DebugProbesKt.bin")
+        }
+    }
+}
+
+baselineProfile {
+    mergeIntoMain = true
+    automaticGenerationDuringBuild = false
+    dexLayoutOptimization = true
+    variants {
+        register("qa") {
+            from(project(projects.androidApp.baselineProfile.path))
         }
     }
 }
