@@ -21,7 +21,7 @@ mauth/
 │   ├── ui-test/                 # Compose UI test base, Ultron config, matchers, e2e entry point
 │   └── ...
 │
-├── feature/                     # one module per feature: accounts, add/manual
+├── feature/                     # one module per feature
 │   └── <feature>/               # the feature and its UI
 │       ├── tags/                # test tags, exported to the iOS framework
 │       └── ui-test/             # page objects of the feature

@@ -5,7 +5,7 @@ follows [compose-multiplatform-resources](https://kotlinlang.org/docs/multiplatf
 
 ## Strings
 
-Strings live in `core/strings/src/commonMain/composeResources/values/strings.xml` in `:core:string`
+Strings live in `core/strings/src/commonMain/composeResources/values/strings.xml` in `:core:strings`
 module.
 
 Group entries in `strings.xml` by feature under a `<!-- Feature name -->` comment, in the
@@ -15,8 +15,6 @@ Two things are *not* UI strings and must stay hardcoded: test tags and non-textu
 used as icons. Test tags live in a `<Feature>Tags` object in its own file in the same `…ui` package
 as the UI that applies them,
 and stay public so end-to-end tests can address nodes without repeating the literals.
-
-Gradle's `api()` and `export()` can be used for tags that need to be exported to the iOS
 
 ### Strings naming
 
