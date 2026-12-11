@@ -43,6 +43,12 @@
         "source": "directory",
         "path": "."
       }
+    },
+    "ponytail": {
+      "source": {
+        "source": "github",
+        "repo": "DietrichGebert/ponytail"
+      }
     }
   }
 }
