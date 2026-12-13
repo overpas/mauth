@@ -1,5 +1,5 @@
 name: Set up Gradle
-description: Installs the JDK of the Gradle daemon and restores the Gradle and Kotlin/Native caches
+description: Installs the JDK of the Gradle daemon, restores the Gradle and Kotlin/Native caches and resolves Maven Central through the Google mirror, which does not rate-limit the shared runner IPs
 runs:
   using: composite
   steps:
@@ -8,6 +8,11 @@ runs:
         distribution: corretto
         java-version: 21
     - uses: gradle/actions/setup-gradle@v5
+    - name: Resolve Maven Central through the Google mirror
+      shell: bash
+      run: |
+        mkdir -p "${GRADLE_USER_HOME:-$HOME/.gradle}/init.d"
+        cp "$GITHUB_ACTION_PATH/maven-central-mirror.init.gradle.kts" "${GRADLE_USER_HOME:-$HOME/.gradle}/init.d/"
     - if: runner.os == 'macOS'
       uses: actions/cache@v4
       with:
