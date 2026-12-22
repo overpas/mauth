@@ -5,12 +5,10 @@
 
 ### Do
 
-- Use ASD-STE100.
-- Be concise.
-- When presenting any information to the user, when breaking it down, you should use 1-4 base
-  elements/points. It pertains to explaining what you did, explaining different options to choose,
-  or anything else. Any complex piece of information should consist of 1-4 root level elements,
-  which in their turn can be expanded or broken down further, if prompted or required.
+- Start each reply with the result and what the user must decide or do. Always include failures and
+  anything not verified. Leave out other supporting detail, and say in one line what you left out,
+  so that the user can ask for it.
+- Format replies in plain Markdown with no HTML tags, because some clients show the tags as text.
 - Always start work in a new git branch from the base branch, unless the user names another base
   branch. Obey "Git".
 - Don't leave any files unstaged and uncommitted. Either stage and commit or add to `.gitignore` if
@@ -76,6 +74,7 @@ writing rules, but it may keep names, versions and dated facts when they are the
 - At the end commit all the work. Keep the branch and report its name. Do not merge it, unless the
   user calls the branch-merging skill.
 - Fixes, corrections, improvements belong in the same branch.
+- If the repo has remotes, create a PR when done.
 
 ## Agent kit
 

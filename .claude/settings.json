@@ -13,7 +13,7 @@
       "Bash(adb *)",
       "Bash(xcrun simctl *)",
       "Bash(ffmpeg *)",
-      "Workflow(feature-build)"
+      "Workflow(build)"
     ]
   },
   "hooks": {
