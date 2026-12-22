@@ -81,7 +81,8 @@ jobs:
             git log --no-merges --format='- %s' refs/tags/qa..HEAD >> "$notes"
           fi
           cp androidApp/build/outputs/apk/qa/androidApp-qa.apk "$RUNNER_TEMP/mauth-qa.apk"
-          if gh release view qa > /dev/null; then
+          existing="$(gh release list --limit 100 --json tagName --jq '.[] | select(.tagName == "qa") | .tagName')"
+          if [[ -n "$existing" ]]; then
             gh release delete qa --yes
           fi
           git push --force origin "$GITHUB_SHA:refs/tags/qa"
