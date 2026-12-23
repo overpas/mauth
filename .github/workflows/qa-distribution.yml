@@ -1,8 +1,9 @@
 name: QA distribution
 
 on:
-  push:
-    branches: [develop]
+  schedule:
+    - cron: '0 2 * * *'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -12,11 +13,40 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  distribute:
+  check:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 5
+    outputs:
+      build: ${{ steps.check.outputs.build }}
     steps:
       - uses: actions/checkout@v5
+      - name: Skip a scheduled build when the QA release has this commit
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          released=""
+          if gh release view qa > /dev/null; then
+            released="$(git ls-remote origin refs/tags/qa | cut -f1)"
+          fi
+          if [[ "$GITHUB_EVENT_NAME" == "schedule" && "$released" == "$GITHUB_SHA" ]]; then
+            echo "The QA release already has $GITHUB_SHA"
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  distribute:
+    needs: check
+    if: needs.check.outputs.build == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
       - uses: ./.github/actions/setup-gradle
       - name: Write signing configuration
         env:
@@ -41,15 +71,23 @@ jobs:
           path: androidApp/build/outputs/mapping/qa/mapping.txt
           if-no-files-found: error
           retention-days: 400
-      - name: Distribute to Firebase App Distribution
+      - name: Replace the QA pre-release
         env:
-          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          RELEASE_NOTES: ${{ github.event.head_commit.message }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          echo "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase.json"
-          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase.json"
-          npx --yes firebase-tools@15.37.0 appdistribution:distribute \
-            androidApp/build/outputs/apk/qa/androidApp-qa.apk \
-            --app 1:600722054893:android:d03930c267f14e27c036e4 \
-            --groups qa \
-            --release-notes "$RELEASE_NOTES"
+          notes="$RUNNER_TEMP/notes.md"
+          printf 'Commit %s, version code %s\n\n' "$GITHUB_SHA" "$GITHUB_RUN_NUMBER" > "$notes"
+          if git rev-parse --quiet --verify refs/tags/qa > /dev/null; then
+            git log --no-merges --format='- %s' refs/tags/qa..HEAD >> "$notes"
+          fi
+          cp androidApp/build/outputs/apk/qa/androidApp-qa.apk "$RUNNER_TEMP/mauth-qa.apk"
+          existing="$(gh release list --limit 100 --json tagName --jq '.[] | select(.tagName == "qa") | .tagName')"
+          if [[ -n "$existing" ]]; then
+            gh release delete qa --yes
+          fi
+          git push --force origin "$GITHUB_SHA:refs/tags/qa"
+          gh release create qa "$RUNNER_TEMP/mauth-qa.apk" \
+            --verify-tag \
+            --prerelease \
+            --title "QA $(date --utc +%F) ($GITHUB_RUN_NUMBER)" \
+            --notes-file "$notes"
