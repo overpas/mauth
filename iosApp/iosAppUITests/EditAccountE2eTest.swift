@@ -5,6 +5,7 @@ final class EditAccountE2eTest: XCTestCase {
     func testAccountIsEditedAndSaved() {
         XCUIApplication().launch()
         let name = "edit\(Int(Date().timeIntervalSince1970) % 1_000_000)"
+        let change = "changed\(Int(Date().timeIntervalSince1970) % 1_000_000)"
 
         step("Click Add account button") {
             AccountsPage.clickAddButton()
@@ -45,14 +46,23 @@ final class EditAccountE2eTest: XCTestCase {
         }
 
         step("Change the name") {
-            EditAccountPage.typeName("changed")
+            EditAccountPage.typeName(change)
             EditAccountPage.assertSaveButtonIsEnabled()
         }
 
         step("Click Save changes button") {
             EditAccountPage.clickSave()
-            AccountsPage.assertToastIsNotEmpty()
             AccountsPage.assertRootContainerIsDisplayed()
+        }
+
+        step("Clear search text") {
+            AccountsPage.clickSearchClearButton()
+            AccountsPage.assertSearchClearButtonDoesNotExist()
+        }
+
+        step("Type changed name in search") {
+            AccountsPage.typeSearch(change)
+            AccountsPage.assertFirstAccountIsNotEmpty()
         }
     }
 }
