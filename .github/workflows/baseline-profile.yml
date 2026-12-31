@@ -35,11 +35,12 @@ jobs:
           fi
           git add androidApp/src/main/generated
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            commit --message "Update the baseline profile" --quiet
+            commit --message "chore: update the baseline profile" --quiet
           git push --force origin HEAD:refs/heads/baseline-profile-update
           gh workflow run ci.yml --ref baseline-profile-update
           if [[ -z "$(gh pr list --head baseline-profile-update --state open --json number --jq '.[].number')" ]]; then
             gh pr create --base develop --head baseline-profile-update \
-              --title "Update the baseline profile" \
+              --title "chore: update the baseline profile" \
               --body "The scheduled run of the baseline profile workflow regenerated the profile."
           fi
+          gh workflow run pr-title.yml --ref baseline-profile-update
