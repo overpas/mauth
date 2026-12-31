@@ -5,9 +5,13 @@
 
 ### Do
 
-- Start each reply with the result and what the user must decide or do. Always include failures and
-  anything not verified. Leave out other supporting detail, and say in one line what you left out,
-  so that the user can ask for it.
+- Start each reply with the result and what the user must decide or do. Always include a failure that
+  is still open and a key behavior that is not verified, because the user relies on the result.
+- Keep the last message of a task to what changes the next step of the user, because the user reads
+  it to decide: the result with its link, each decision or action, and each open risk with its
+  effect. Most often this takes less than 100 words of plain sentences. Leave out how the change
+  works, the steps, passed checks, fixed problems, minor findings and small gaps, and do not mention
+  that you left them out. What a reviewer needs of them goes to the pull request.
 - Format replies in plain Markdown with no HTML tags, because some clients show the tags as text.
 - Always start work in a new git branch from the base branch, unless the user names another base
   branch. Obey "Git".
@@ -71,10 +75,19 @@ writing rules, but it may keep names, versions and dated facts when they are the
   names): `git checkout -b <branch> <base branch>`.
 - One branch per session, unless the user deviates from initial topic - in this case ask the user if
   you should continue working in the same branch or create a new one.
-- At the end commit all the work. Keep the branch and report its name. Do not merge it, unless the
-  user calls the branch-merging skill.
+- At the end commit all the work. Keep the branch and report its name. The user decides when a
+  branch lands, so merge only when the user asks, in any words or with the merge-branch skill. The
+  request covers only the branch or pull request that it is about. Merge an open pull request on its
+  host after its required checks pass. Merge locally only when there is none.
 - Fixes, corrections, improvements belong in the same branch.
-- If the repo has remotes, create a PR when done.
+- When `commits.conventional` in `.agent-kit/config.json` is true, write each commit message and
+  pull request title as `<type>[(<scope>)][!]: <description>`, because the next version and the
+  changelog come from them. A breaking change gets `!` and a `BREAKING CHANGE:` footer that tells
+  the user what to do. Enforced by: `.agent-kit/hooks/commit-msg` and the pull request title check.
+- With this format, a branch lands on the base branch as one squash commit with the pull request
+  title as its message, so that each changelog entry is one finished change.
+- If the repo has remotes, create a PR with the pull-request skill when done, so that each PR has the
+  sections that its type needs.
 
 ## Agent kit
 
@@ -98,6 +111,17 @@ writing rules, but it may keep names, versions and dated facts when they are the
   allow the edit for one turn.
 <!-- agent-kit:end -->
 
+## Found work
+
+- To keep each finding traceable and the current task small, an agent that finds work outside its
+  task searches the open issues, creates an issue if there is none, from the template of its type
+  when the project has one, and continues. Give such an issue the label `needs-approval` when you
+  create it, because the owner approves found work before an agent starts it. The agent does not
+  offer the work in chat or as a new session. A defect that the branch causes is part of the task.
+  Source: user.
+- The repository is public, so an issue holds no private text and no secrets. A vulnerability goes
+  to the user, not to an issue.
+
 ## Project
 
 - Don't suppress static analysis findings with `@Suppress` and don't baseline them.
@@ -109,7 +133,8 @@ writing rules, but it may keep names, versions and dated facts when they are the
   new machine trust the folder, then run `claude plugin install <skill> --scope project` for each.
 - Install gitleaks (`brew install gitleaks`). The pre-commit hook and the feature-factory integrity
   gate fail without it.
-- Set the pre-commit hook as README.md tells. It runs `.agent-kit/hooks/pre-commit`.
+- Set the git hooks path as README.md tells. The pre-commit hook runs `.agent-kit/hooks/pre-commit`,
+  and the commit-msg hook runs `.agent-kit/hooks/commit-msg`.
 
 ## Verification
 

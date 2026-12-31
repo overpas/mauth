@@ -44,6 +44,7 @@ val typeResolutionTasks = tasks.withType<Detekt>().matching {
 typeResolutionTasks.configureEach {
     val buildDir = layout.buildDirectory.get().asFile
     autoCorrect = false
+    parallel = false
     buildUponDefaultConfig = false
     config.setFrom(rootProject.layout.projectDirectory.file("config/detekt/detekt-type-resolution.yml"))
     exclude { it.file.startsWith(buildDir) }

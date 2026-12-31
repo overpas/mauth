@@ -339,6 +339,12 @@
     ],
     "modulePattern": "^:[a-z][\\w-]*(?::[\\w-]+)+$"
   },
+  "commits": {
+    "conventional": true
+  },
+  "release": {
+    "changelog": "github"
+  },
   "preCommit": [
     [
       "./gradlew",

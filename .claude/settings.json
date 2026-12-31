@@ -29,6 +29,7 @@
       }
     ]
   },
+  "enableWorkflows": true,
   "worktree": {
     "baseRef": "head"
   },

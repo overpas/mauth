@@ -32,6 +32,16 @@ changes for secrets with gitleaks (rules in `.gitleaks.toml`):
 brew install gitleaks
 ```
 
+The commit-msg hook checks that each commit message has the
+[Conventional Commits](https://www.conventionalcommits.org) format, for example
+`fix(export): keep the order of the accounts`. The title of a pull request needs the same format,
+because it becomes the commit message on `develop`.
+
+## Releases
+
+Open Actions, select "Release" and press "Run workflow". It computes the version from the commits
+since the last release, and publishes the tag and the notes. "Dry run" only shows them.
+
 ## Running
 
 ```bash

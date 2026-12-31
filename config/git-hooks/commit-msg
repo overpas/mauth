@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+HOOK="$(git rev-parse --show-toplevel)/.agent-kit/hooks/commit-msg"
+[ -f "$HOOK" ] || exit 0
+exec python3 "$HOOK" "$@"
