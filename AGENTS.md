@@ -133,7 +133,8 @@ writing rules, but it may keep names, versions and dated facts when they are the
   new machine trust the folder, then run `claude plugin install <skill> --scope project` for each.
 - Install gitleaks (`brew install gitleaks`). The pre-commit hook and the feature-factory integrity
   gate fail without it.
-- Set the pre-commit hook as README.md tells. It runs `.agent-kit/hooks/pre-commit`.
+- Set the git hooks path as README.md tells. The pre-commit hook runs `.agent-kit/hooks/pre-commit`,
+  and the commit-msg hook runs `.agent-kit/hooks/commit-msg`.
 
 ## Verification
 
