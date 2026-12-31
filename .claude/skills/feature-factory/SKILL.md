@@ -67,7 +67,7 @@ step 5, no step asks the user anything.
     with no more input. Plan without plan mode. Ask no technical question, add no card and start
     no round. For each open decision, also a trigger of step 4, take the recommended option, add
     it to `assumed/` on the board and write it in the plan as `Assumed: <decision>`. Continue to
-    step 5 in the same turn. Step 6 reports the `Assumed:` decisions to the user.
+    step 5 in the same turn. Step 6 reports the `Assumed:` decisions that matter to the user.
 - Explore the code and the code-conventions references. Read the records in `docs/decisions/` that
   concern the feature.
 - Write the plan with the sections of the plan template, also when plan mode is off.
@@ -97,11 +97,15 @@ step 5, no step asks the user anything.
 
 ## 5. Hand-off
 
+When the Workflow tool is not available, stop here and tell the user to turn on `enableWorkflows` in
+the Claude Code settings. Do not build in the session instead, because nobody reviews that work.
+
 1. Run `python3 scripts/feature-factory/gates.py preflight --demo <platforms> <gates>`. On
    `env-error`, tell the user what to fix and continue only when the user confirms.
 2. If the session is in manual permission mode, tell the user that the agents can stop on
    permission prompts, and recommend auto mode.
-3. Commit the specs and the ADRs, not the plan, with the message `Specify <feature>`. `baseSha` is this commit.
+3. Commit the specs and the ADRs, not the plan, with the message `Specify <feature>`, or
+   `docs(<slug>): specify <feature>` with Conventional Commits. `baseSha` is this commit.
 4. Call the Workflow tool with `name: "build"` and the `args` from the template. Pass the
    full plan text.
 5. Tell the user that no more input is necessary, that `/workflows` shows the progress, that the run
@@ -112,11 +116,16 @@ step 5, no step asks the user anything.
 
 When the workflow notification arrives:
 
-- `passed`: report the branch, the head commit, the gate results, the open low findings, the review
-  notes, the `Assumed:` decisions of the plan, the demo path and the demo problems. Judge each demo
-  problem first: when one is a defect that the branch causes, restart the build as below without a
-  question, one time at most. Publish and report the impact report as step 3 of the
-  [impact-analysis skill](../impact-analysis/SKILL.md) tells, from the `impact` path of the result.
+- `passed`: report the pull request, or the branch when there is none, the demo path, and each
+  `Assumed:` decision that can harm the users of the product or that is hard to change later. The
+  demo page holds the gate results, the low findings and the review notes, and the board holds the
+  other decisions, so leave them out of the message. Judge each demo problem first: when one is a
+  defect that the branch causes, restart the build as below without a question, one time at most.
+  Publish the impact report as step 3 of the [impact-analysis skill](../impact-analysis/SKILL.md)
+  tells, from the `impact` path of the result, and report only its link and its overall level.
+  Leave out the demo and the impact report when the result has none, because the kind of the build
+  decides this. When the repository has a remote, then do the
+  [pull-request skill](../pull-request/SKILL.md) with this result.
 - `failed`: report the reason and the detail, and how to continue. Fix the environment for
   `environment`. Make a new plan for `blocked` or `stalled`; when a review finding stalled, let the
   user decide on the finding first. For `demo-exhausted`, report the defects and restart the build
@@ -127,4 +136,4 @@ When the workflow notification arrives:
   with the same `args` and `feedback` that names each defect, its evidence and the required change.
   It repeats implementation, verification, review and demo on the branch. A request that
   changes the spec is not a defect: go back to step 1 for it.
-- Make sure that `git status` is clean. Keep the branch and do not merge it.
+- Make sure that `git status` is clean. Keep the branch, as the Git rules of AGENTS.md tell.
