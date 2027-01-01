@@ -7,11 +7,36 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name == 'push' && github.sha || github.ref }}
   cancel-in-progress: true
 
 jobs:
+  changes:
+    name: Find the changes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      detekt: ${{ steps.changes.outputs.detekt }}
+      lint: ${{ steps.changes.outputs.lint }}
+      unit-tests-and-coverage: ${{ steps.changes.outputs.unit-tests-and-coverage }}
+      ios-unit-tests: ${{ steps.changes.outputs.ios-unit-tests }}
+      scripts: ${{ steps.changes.outputs.scripts }}
+      desktop-e2e: ${{ steps.changes.outputs.desktop-e2e }}
+      android-e2e: ${{ steps.changes.outputs.android-e2e }}
+      ios-e2e: ${{ steps.changes.outputs.ios-e2e }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+      - id: changes
+        if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/develop')
+        run: |
+          set -euo pipefail
+          python3 scripts/ci/changes.py --base HEAD^1 | tee -a "$GITHUB_OUTPUT"
+
   detekt:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.detekt != 'false' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -21,6 +46,8 @@ jobs:
       - run: git diff --exit-code
 
   lint:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.lint != 'false' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -34,6 +61,8 @@ jobs:
           path: '**/build/reports/lint-results-*.html'
 
   unit-tests-and-coverage:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.unit-tests-and-coverage != 'false' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -61,6 +90,8 @@ jobs:
           path: '**/build/reports/tests/'
 
   ios-unit-tests:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.ios-unit-tests != 'false' }}
     runs-on: macos-26
     timeout-minutes: 60
     steps:
@@ -74,6 +105,8 @@ jobs:
           path: '**/build/reports/tests/'
 
   scripts:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.scripts != 'false' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -84,6 +117,8 @@ jobs:
       - run: python3 -m unittest discover -s scripts/tests
 
   desktop-e2e:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.desktop-e2e != 'false' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -101,6 +136,8 @@ jobs:
             desktopApp/build/reports/
 
   android-e2e:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.android-e2e != 'false' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
@@ -120,6 +157,8 @@ jobs:
             **/build/outputs/androidTest-results/
 
   ios-e2e:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.ios-e2e != 'false' }}
     runs-on: macos-26
     timeout-minutes: 90
     steps:
