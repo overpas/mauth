@@ -8,9 +8,10 @@ final class DuplicateQrImageE2eTest: XCTestCase {
     }
 
     func testDuplicateSheetShowsForKnownAccount() throws {
+        let name = "duplicate\(Int(Date().timeIntervalSince1970))"
         let secret = String((0..<26).map { _ in "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567".randomElement()! })
         let file = try QrImage.write(
-            content: "otpauth://totp/Duplicate%20Check:dup@example.com?secret=\(secret)&issuer=Duplicate%20Check",
+            content: "otpauth://totp/Duplicate%20Check:\(name)?secret=\(secret)&issuer=Duplicate%20Check",
             named: "duplicate-qr.png"
         )
         let id = try GalleryImage.add(fileAt: file)
@@ -25,7 +26,7 @@ final class DuplicateQrImageE2eTest: XCTestCase {
         step("Click Choose QR image and pick the image") {
             AccountsPage.clickAddMenuImageItem()
             PhotoPicker.pickNewestImage()
-            AccountsPage.assertFirstAccountIsNotEmpty()
+            AccountsPage.assertAccountIsNotEmpty(named: name)
         }
 
         step("Click Add account button again") {
