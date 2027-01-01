@@ -15,6 +15,9 @@ jobs:
     name: Find the changes
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
     outputs:
       detekt: ${{ steps.changes.outputs.detekt }}
       lint: ${{ steps.changes.outputs.lint }}
@@ -24,15 +27,24 @@ jobs:
       desktop-e2e: ${{ steps.changes.outputs.desktop-e2e }}
       android-e2e: ${{ steps.changes.outputs.android-e2e }}
       ios-e2e: ${{ steps.changes.outputs.ios-e2e }}
+      keys: ${{ steps.changes.outputs.keys }}
     steps:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 2
+      - name: List the jobs that an earlier run passed
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.run_attempt == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/caches?ref=$GITHUB_REF&key=passed-&per_page=100" \
+            --jq '.actions_caches[].key' > "$RUNNER_TEMP/passed.txt" \
+            || echo "::warning::The list of passed jobs is not available, so each needed job runs."
       - id: changes
         if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/develop')
         run: |
           set -euo pipefail
-          python3 scripts/ci/changes.py --base HEAD^1 | tee -a "$GITHUB_OUTPUT"
+          python3 scripts/ci/changes.py --base HEAD^1 --passed "$RUNNER_TEMP/passed.txt" | tee -a "$GITHUB_OUTPUT"
 
   detekt:
     needs: changes
@@ -44,6 +56,9 @@ jobs:
       - uses: ./.github/actions/setup-gradle
       - run: ./gradlew detekt
       - run: git diff --exit-code
+      - uses: ./.github/actions/record-pass
+        with:
+          keys: ${{ needs.changes.outputs.keys }}
 
   lint:
     needs: changes
@@ -59,6 +74,9 @@ jobs:
         with:
           name: lint-reports
           path: '**/build/reports/lint-results-*.html'
+      - uses: ./.github/actions/record-pass
+        with:
+          keys: ${{ needs.changes.outputs.keys }}
 
   unit-tests-and-coverage:
     needs: changes
@@ -88,6 +106,9 @@ jobs:
         with:
           name: unit-test-reports
           path: '**/build/reports/tests/'
+      - uses: ./.github/actions/record-pass
+        with:
+          keys: ${{ needs.changes.outputs.keys }}
 
   ios-unit-tests:
     needs: changes
@@ -103,6 +124,9 @@ jobs:
         with:
           name: ios-unit-test-reports
           path: '**/build/reports/tests/'
+      - uses: ./.github/actions/record-pass
+        with:
+          keys: ${{ needs.changes.outputs.keys }}
 
   scripts:
     needs: changes
@@ -115,6 +139,9 @@ jobs:
         run: |
           curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.28.0/gitleaks_8.28.0_linux_x64.tar.gz | sudo tar -xz -C /usr/local/bin gitleaks
       - run: python3 -m unittest discover -s scripts/tests
+      - uses: ./.github/actions/record-pass
+        with:
+          keys: ${{ needs.changes.outputs.keys }}
 
   desktop-e2e:
     needs: changes
@@ -134,6 +161,9 @@ jobs:
           path: |
             .allure/
             desktopApp/build/reports/
+      - uses: ./.github/actions/record-pass
+        with:
+          keys: ${{ needs.changes.outputs.keys }}
 
   android-e2e:
     needs: changes
@@ -155,6 +185,9 @@ jobs:
             .allure/
             **/build/reports/androidTests/
             **/build/outputs/androidTest-results/
+      - uses: ./.github/actions/record-pass
+        with:
+          keys: ${{ needs.changes.outputs.keys }}
 
   ios-e2e:
     needs: changes
@@ -183,3 +216,6 @@ jobs:
           name: ios-e2e-reports
           include-hidden-files: true
           path: .allure/
+      - uses: ./.github/actions/record-pass
+        with:
+          keys: ${{ needs.changes.outputs.keys }}

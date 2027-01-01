@@ -57,6 +57,7 @@ class ChangesTest(unittest.TestCase):
             ("gradle/libs.versions.toml", _GRADLE),
             ("gradle.properties", _GRADLE),
             (".github/workflows/ci.yml", _ALL),
+            (".github/actions/record-pass/action.yml", _ALL),
             ("scripts/ci/changes.py", _ALL),
             ("unknown.txt", _ALL),
         ]
@@ -95,7 +96,74 @@ class ChangesTest(unittest.TestCase):
 
                 self.assertEqual(0, result.returncode, result.stderr)
                 outputs = dict(line.split("=", 1) for line in result.stdout.splitlines())
+                outputs.pop("keys")
                 self.assertEqual({job: "true" if job in want else "false" for job in _ALL}, outputs, result.stderr)
+
+    def test_a_later_push_reuses_a_pass_only_while_the_files_of_the_job_stay_the_same(self):
+        cases = [
+            ("no file", {}, [], set()),
+            ("doc", {"docs/a.md": "new"}, [], set()),
+            ("iOS app", {"iosApp/App.swift": "let app = 2\n"}, [], {"ios-e2e"}),
+            ("deleted iOS file", {}, ["iosApp/Extra.swift"], {"ios-e2e"}),
+            ("script", {"scripts/x.py": "new"}, [], {"scripts"}),
+            ("common code", {"shared/src/commonMain/A.kt": "val a = 2\n"}, [], _GRADLE),
+            ("CI workflow", {".github/workflows/ci.yml": "new"}, [], _ALL),
+            ("unknown file", {"unknown.txt": "new"}, [], _ALL),
+        ]
+        for name, written, deleted, want in cases:
+            with self.subTest(name), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory) / "repo"
+                (root / "iosApp").mkdir(parents=True)
+                (root / "shared/src/commonMain").mkdir(parents=True)
+                subprocess.run([*_GIT, "init", "-q"], cwd=root, check=True)
+                subprocess.run([*_GIT, "commit", "-qm", "base", "--allow-empty"], cwd=root, check=True)
+                subprocess.run([*_GIT, "tag", "base"], cwd=root, check=True)
+                (root / "iosApp/App.swift").write_text("let app = 1\n", encoding="utf-8")
+                (root / "iosApp/Extra.swift").write_text("let extra = 1\n", encoding="utf-8")
+                (root / "shared/src/commonMain/A.kt").write_text("val a = 1\n", encoding="utf-8")
+                (root / "AGENTS.md").write_text("guide\n", encoding="utf-8")
+                subprocess.run([*_GIT, "add", "-A"], cwd=root, check=True)
+                subprocess.run([*_GIT, "commit", "-qm", "first push"], cwd=root, check=True)
+                command = [sys.executable, str(_SCRIPT), "--repo", str(root), "--base", "base"]
+                first = subprocess.run(command, check=True, capture_output=True, text=True).stdout
+                keys = json.loads(dict(line.split("=", 1) for line in first.splitlines())["keys"])
+                passed = Path(directory) / "passed.txt"
+                passed.write_text("".join(f"passed-{job}-{key}\n" for job, key in keys.items()), encoding="utf-8")
+                for path, text in written.items():
+                    (root / path).parent.mkdir(parents=True, exist_ok=True)
+                    (root / path).write_text(text, encoding="utf-8")
+                for path in deleted:
+                    (root / path).unlink()
+                subprocess.run([*_GIT, "add", "-A"], cwd=root, check=True)
+                subprocess.run([*_GIT, "commit", "-qm", "later push", "--allow-empty"], cwd=root, check=True)
+
+                result = subprocess.run([*command, "--passed", str(passed)], capture_output=True, text=True)
+
+                self.assertEqual(0, result.returncode, result.stderr)
+                outputs = dict(line.split("=", 1) for line in result.stdout.splitlines())
+                outputs.pop("keys")
+                self.assertEqual({job: "true" if job in want else "false" for job in _ALL}, outputs, result.stderr)
+
+    def test_a_pass_counts_only_for_its_own_job(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "repo"
+            root.mkdir()
+            subprocess.run([*_GIT, "init", "-q"], cwd=root, check=True)
+            subprocess.run([*_GIT, "commit", "-qm", "base", "--allow-empty"], cwd=root, check=True)
+            (root / "gradle.properties").write_text("a=1\n", encoding="utf-8")
+            subprocess.run([*_GIT, "add", "-A"], cwd=root, check=True)
+            subprocess.run([*_GIT, "commit", "-qm", "push"], cwd=root, check=True)
+            command = [sys.executable, str(_SCRIPT), "--repo", str(root), "--base", "HEAD^1"]
+            first = subprocess.run(command, check=True, capture_output=True, text=True).stdout
+            keys = json.loads(dict(line.split("=", 1) for line in first.splitlines())["keys"])
+            passed = Path(directory) / "passed.txt"
+            passed.write_text(f"passed-detekt-{keys['detekt']}\n", encoding="utf-8")
+
+            result = subprocess.run([*command, "--passed", str(passed)], capture_output=True, text=True)
+
+            self.assertEqual(0, result.returncode, result.stderr)
+            self.assertIn("detekt=false", result.stdout.splitlines())
+            self.assertIn("lint=true", result.stdout.splitlines())
 
     def test_an_unknown_base_fails_and_prints_no_jobs(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -136,6 +204,22 @@ class ChangesTest(unittest.TestCase):
                         f"    needs: changes\n    if: ${{{{ !cancelled() && needs.changes.outputs.{name} != 'false' }}}}\n"
                     )
                 )
+
+                self.assertEqual(
+                    "uses: ./.github/actions/record-pass\n        with:\n          keys: ${{ needs.changes.outputs.keys }}",
+                    job.rstrip().split("\n      - ")[-1],
+                )
+
+    def test_passes_are_reused_only_in_the_first_attempt_on_a_pull_request_of_this_repository(self):
+        text = _WORKFLOW.read_text(encoding="utf-8")
+
+        self.assertIn(
+            "      - name: List the jobs that an earlier run passed\n"
+            "        if: github.event_name == 'pull_request'"
+            " && github.event.pull_request.head.repo.full_name == github.repository"
+            " && github.run_attempt == '1'\n",
+            text,
+        )
 
 
 if __name__ == "__main__":

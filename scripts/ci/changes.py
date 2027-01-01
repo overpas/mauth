@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+from pathlib import Path
 import re
 import subprocess
 import sys
@@ -67,10 +69,27 @@ def jobs_for(name: str) -> frozenset[str]:
     return next((jobs for pattern, jobs in RULES if pattern.fullmatch(name)), ALL)
 
 
+def fingerprints(repo: str) -> dict[str, str]:
+    command = ["git", "-C", repo, "ls-tree", "-r", "-z", "--full-tree", "HEAD"]
+    output = subprocess.run(command, check=True, capture_output=True, text=True).stdout
+    entries = [(entry, jobs_for(entry.split("\t", 1)[1])) for entry in output.split("\0") if entry]
+    return {
+        job: hashlib.sha256("\0".join(entry for entry, jobs in entries if job in jobs).encode()).hexdigest()
+        for job in JOBS
+    }
+
+
+def passed_keys(path: str | None) -> frozenset[str]:
+    if path is None or not Path(path).is_file():
+        return frozenset()
+    return frozenset(Path(path).read_text(encoding="utf-8").split())
+
+
 def main(argv: list[str]) -> int:
-    parser = argparse.ArgumentParser(description="Print which CI jobs the changed files need.")
+    parser = argparse.ArgumentParser(description="Print which CI jobs the changed files need and no earlier run passed.")
     parser.add_argument("--repo", default=".")
     parser.add_argument("--base", required=True)
+    parser.add_argument("--passed")
     args = parser.parse_args(argv)
 
     names = changed_files(args.repo, args.base)
@@ -79,8 +98,14 @@ def main(argv: list[str]) -> int:
         jobs = jobs_for(name)
         print(f"{name}: {', '.join(sorted(jobs)) or 'no jobs'}", file=sys.stderr)
         needed |= jobs
+    keys = fingerprints(args.repo)
+    passed = passed_keys(args.passed)
     for job in JOBS:
-        print(f"{job}={json.dumps(job in needed)}")
+        reused = job in needed and f"passed-{job}-{keys[job]}" in passed
+        if reused:
+            print(f"{job} passed before with the same files", file=sys.stderr)
+        print(f"{job}={json.dumps(job in needed and not reused)}")
+    print(f"keys={json.dumps(keys)}")
     return 0
 
 
