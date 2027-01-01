@@ -1,0 +1,17 @@
+name: Record a pass
+description: Records that the job passed on this pull request with these input files, so that a later push with the same files can skip it
+inputs:
+  keys:
+    description: The fingerprints of the files of each job, as JSON. Empty when no fingerprints are known
+    required: true
+runs:
+  using: composite
+  steps:
+    - if: github.event_name == 'pull_request' && inputs.keys != ''
+      shell: bash
+      run: echo "$GITHUB_JOB" > "$RUNNER_TEMP/passed-job.txt"
+    - if: github.event_name == 'pull_request' && inputs.keys != ''
+      uses: actions/cache/save@v4
+      with:
+        path: ${{ runner.temp }}/passed-job.txt
+        key: passed-${{ github.job }}-${{ fromJSON(inputs.keys)[github.job] }}
