@@ -80,8 +80,8 @@ android {
         applicationId = "by.overpas.mauth"
         minSdk = libs.versions.android.min.sdk.get().toInt()
         targetSdk = libs.versions.android.target.sdk.get().toInt()
-        versionCode = providers.gradleProperty("app.version.code").get().toInt()
-        versionName = "1.0"
+        versionCode = appVersionCode().get()
+        versionName = appVersionName().get()
         testInstrumentationRunner = "com.atiurin.ultron.allure.UltronAllureTestRunner"
     }
     testOptions {

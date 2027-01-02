@@ -83,7 +83,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "by.overpas.mauth"
-            packageVersion = "1.0.0"
+            packageVersion = appVersionName().get()
             modules(
                 "java.instrument",
                 "java.management",
@@ -93,6 +93,9 @@ compose.desktop {
                 "jdk.security.auth",
                 "jdk.unsupported",
             )
+            macOS {
+                packageVersion = macOsPackageVersion().get()
+            }
         }
     }
 }
