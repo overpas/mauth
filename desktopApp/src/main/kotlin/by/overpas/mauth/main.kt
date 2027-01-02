@@ -15,7 +15,6 @@ import dev.zacsweers.metro.createGraphFactory
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
-import java.io.File
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.FutureTask
 import javax.swing.SwingUtilities
@@ -24,10 +23,7 @@ fun main() {
     val lifecycle = LifecycleRegistry()
     val backDispatcher = BackDispatcher()
     val platformApi = createGraphFactory<JvmPlatformGraph.Factory>()
-        .create(
-            properties = System.getProperties(),
-            savedStateFile = File("saved_state.dat"),
-        )
+        .create(properties = System.getProperties())
     val appEntryPoint = platformApi.createAppEntryPoint()
     val workScope = CoroutineScope(appEntryPoint.computationDispatcher)
     workScope.launch { appEntryPoint.workScheduler.runWith(lifecycle) }
