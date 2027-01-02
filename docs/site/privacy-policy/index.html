@@ -36,7 +36,7 @@ a, code { overflow-wrap: anywhere; }
 <li>If sync is on: the email address of your Google account and the time and result of the last sync. On iOS and desktop also a sign-in token from Google, which lets mAuth reach its folder in your Google Drive. On Android the system keeps the sign-in.</li>
 </ul>
 <p>On Android and iOS the accounts database is encrypted, and its key is protected by the secure storage of the system. On desktop the database is not encrypted. The sign-in token is in the secure storage of the system. The email address and the sync result are in the settings of the app, which mAuth does not encrypt.</p>
-<p>If the app stops while a form is open, the name, the issuer, the note and the code settings that you typed can be kept so that the form comes back. On Android and iOS the system keeps them. On desktop mAuth writes them to a file without encryption, <code>saved_state.dat</code>, each time you close the window. The secret key is never kept this way.</p>
+<p>If the app stops while a form is open, the name, the issuer, the note and the code settings that you typed can be kept so that the form comes back. On Android and iOS the system keeps them. On desktop mAuth writes them to a file without encryption in its data folder each time you close the window. The secret key is never kept this way.</p>
 
 <h2>Google Drive sync</h2>
 <p>Sync is optional and is off until you turn it on. When it is on:</p>
@@ -81,7 +81,7 @@ a, code { overflow-wrap: anywhere; }
 <li><strong>The access to your Google account:</strong> remove mAuth in the <a href="https://myaccount.google.com/connections">connections of your Google account</a>. mAuth does not do this when you turn sync off. After you remove it, your other devices stop syncing until you sign in again on them.</li>
 <li><strong>Everything on an Android device:</strong> uninstall mAuth, or clear its storage in the system settings.</li>
 <li><strong>Everything on iOS:</strong> turn off sync first, because this deletes the sign-in token. Then delete the app. The system can keep the database key and the app lock setting, which hold none of your accounts.</li>
-<li><strong>Everything on desktop:</strong> turn off sync first, because this deletes the sign-in token. Then delete the app, the file <code>saved_state.dat</code> in the folder from which mAuth was started, and the data folder: <code>AppData\Local\mAuth</code> in your user folder on Windows, <code>~/Library/Application Support/mAuth</code> on macOS, or <code>~/.m_auth</code> on Linux.</li>
+<li><strong>Everything on desktop:</strong> turn off sync first, because this deletes the sign-in token. Then delete the app and its data folder: <code>AppData\Local\mAuth</code> in your user folder on Windows, <code>~/Library/Application Support/mAuth</code> on macOS, or <code>~/.m_auth</code> on Linux.</li>
 <li><strong>If you already deleted the app on iOS or desktop with sync on:</strong> remove the access to your Google account as above. The sign-in token that stayed then stops working.</li>
 </ul>
 <p>To uninstall mAuth does not delete the copy in Google Drive. Before you delete an account or the app, make sure that you can still sign in to your sites without its codes.</p>
