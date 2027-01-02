@@ -1,3 +1,5 @@
+import org.jetbrains.kotlin.gradle.plugin.mpp.TestExecutable
+
 plugins {
     id("kmp-di")
     id("kmp-lib")
@@ -8,6 +10,12 @@ kotlin {
 
     android {
         namespace = "by.overpas.mauth.core.db"
+    }
+
+    listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
+        target.binaries.withType<TestExecutable>().configureEach {
+            linkerOpts("-lsqlite3")
+        }
     }
 
     sourceSets {

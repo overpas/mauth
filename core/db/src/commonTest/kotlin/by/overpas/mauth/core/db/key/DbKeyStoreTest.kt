@@ -17,7 +17,7 @@ class DbKeyStoreTest {
     @Test
     fun `new key has sqlcipher raw key format`() =
         runTest {
-            val key = sut.load()
+            val key = sut.load {}
             val isRawKey = Regex("x'[0-9A-F]{64}'").matches(key)
 
             assertTrue(isRawKey)
@@ -26,7 +26,7 @@ class DbKeyStoreTest {
     @Test
     fun `new key stored in the secure storage`() =
         runTest {
-            val key = sut.load()
+            val key = sut.load {}
             val stored = values["db_key"]
 
             assertEquals(key, stored)
@@ -35,9 +35,9 @@ class DbKeyStoreTest {
     @Test
     fun `second load returns same key`() =
         runTest {
-            val first = sut.load()
+            val first = sut.load {}
 
-            val second = sut.load()
+            val second = sut.load {}
 
             assertEquals(first, second)
         }
@@ -47,7 +47,7 @@ class DbKeyStoreTest {
         runTest {
             values["db_key"] = "x'AB'"
 
-            val key = sut.load()
+            val key = sut.load {}
 
             assertEquals("x'AB'", key)
         }
@@ -64,7 +64,7 @@ class DbKeyStoreTest {
             values["db_key"] = "x'AB'"
             val expected = "no key" to "x'AB'"
 
-            val loaded = flow { emit(sut.load()) }
+            val loaded = flow { emit(sut.load {}) }
                 .catch { emit("no key") }
                 .first()
             val actual = loaded to values["db_key"]
