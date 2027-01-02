@@ -64,6 +64,10 @@ enum AccountsPage {
         firstAccount.assertTextIsNotEmpty()
     }
 
+    static func assertAccountIsNotEmpty(named name: String) {
+        Node(identifierPrefix: AccountsTags.shared.ACCOUNT_PREFIX, labelContaining: name).assertTextIsNotEmpty()
+    }
+
     static func assertHotpAccountIsNotEmpty() {
         hotpAccount.scrollTo(in: rootContainer).assertTextIsNotEmpty()
     }
