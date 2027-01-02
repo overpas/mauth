@@ -3,6 +3,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 plugins {
     id("code-coverage")
     id("qa-build-type")
+    id("release-signing")
     id("static-analysis")
     alias(libs.plugins.android.application)
     alias(libs.plugins.androidx.baselineprofile)
