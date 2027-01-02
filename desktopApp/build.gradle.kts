@@ -11,6 +11,7 @@ plugins {
 }
 
 dependencies {
+    implementation(projects.core.design)
     implementation(projects.core.platform)
     implementation(projects.core.strings)
     implementation(projects.core.work)
@@ -93,8 +94,15 @@ compose.desktop {
                 "jdk.security.auth",
                 "jdk.unsupported",
             )
+            linux {
+                iconFile.set(project.file("icons/app-icon.png"))
+            }
             macOS {
+                iconFile.set(project.file("icons/app-icon.icns"))
                 packageVersion = macOsPackageVersion().get()
+            }
+            windows {
+                iconFile.set(project.file("icons/app-icon.ico"))
             }
         }
     }
