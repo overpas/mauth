@@ -20,7 +20,6 @@ import java.nio.file.Path
 import java.util.Properties
 
 private const val DATA_DIR_PROPERTY = "mauth.data.dir"
-private const val SAVED_STATE_FILE_NAME = "saved_state.dat"
 
 @Composable
 fun DesktopApp(
@@ -38,10 +37,7 @@ fun DesktopApp(
             setProperty(DATA_DIR_PROPERTY, appDataDir.toString())
         }
         createGraphFactory<JvmPlatformGraph.Factory>()
-            .create(
-                properties = properties,
-                savedStateFile = appDataDir.resolve(SAVED_STATE_FILE_NAME).toFile(),
-            )
+            .create(properties = properties)
     }
     val appEntryPoint = remember(platformApi) {
         platformApi.createAppEntryPoint(ioDispatcher = ioDispatcher)

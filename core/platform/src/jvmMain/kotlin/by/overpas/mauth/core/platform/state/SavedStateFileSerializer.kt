@@ -37,6 +37,7 @@ internal class JsonSavedStateFileSerializer(private val json: Json) : SavedState
         container: SerializableContainer,
         file: File,
     ) {
+        file.parentFile?.mkdirs()
         file.outputStream().use { output ->
             json.encodeToStream(
                 serializer = SerializableContainer.serializer(),
