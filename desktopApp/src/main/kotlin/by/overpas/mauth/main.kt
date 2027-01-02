@@ -4,7 +4,6 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
-import by.overpas.mauth.core.design.Res as DesignRes
 import by.overpas.mauth.core.design.ic_app_icon
 import by.overpas.mauth.core.platform.di.JvmPlatformGraph
 import by.overpas.mauth.core.strings.Res
@@ -22,6 +21,7 @@ import java.io.File
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.FutureTask
 import javax.swing.SwingUtilities
+import by.overpas.mauth.core.design.Res as DesignRes
 
 fun main() {
     val lifecycle = LifecycleRegistry()
