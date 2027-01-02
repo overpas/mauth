@@ -49,6 +49,9 @@ restart.
 - The desktop app writes its saved state before it exits on a window close. Why: desktop has no
   system saved-state storage, so without the write nothing comes back after a restart. Source: user
   (criterion 18, security section of the spec). Enforced by: none.
+- A failed write of the saved state does not stop the exit of the desktop app. Why: the user must
+  always be able to close the window. Source: user (issue 23). Enforced by: `FileStateSaverTest`
+  "a failed write is returned and not thrown".
 
 ## Left to code
 
@@ -64,6 +67,6 @@ under which it is registered, and how each app gives the root its state keeper.
 ## Consequences
 
 - On desktop the name, the issuer, the note and the additional properties of an unsaved account,
-  and the navigation stack, go unencrypted to a saved state file in the working folder of the app.
+  and the navigation stack, go unencrypted to a saved state file in the data folder of the app.
 - Android and iOS keep the saved state in the saved-state storage of the system.
 - The next feature that keeps input for process death follows the same shape.
