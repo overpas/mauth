@@ -17,7 +17,7 @@ class DbKeyStoreTest {
     @Test
     fun `new key has sqlcipher raw key format`() =
         runTest {
-            val key = sut.load()
+            val key = sut.loadOrCreate {}
             val isRawKey = Regex("x'[0-9A-F]{64}'").matches(key)
 
             assertTrue(isRawKey)
@@ -26,7 +26,7 @@ class DbKeyStoreTest {
     @Test
     fun `new key stored in the secure storage`() =
         runTest {
-            val key = sut.load()
+            val key = sut.loadOrCreate {}
             val stored = values["db_key"]
 
             assertEquals(key, stored)
@@ -35,9 +35,9 @@ class DbKeyStoreTest {
     @Test
     fun `second load returns same key`() =
         runTest {
-            val first = sut.load()
+            val first = sut.loadOrCreate {}
 
-            val second = sut.load()
+            val second = sut.loadOrCreate {}
 
             assertEquals(first, second)
         }
@@ -47,7 +47,7 @@ class DbKeyStoreTest {
         runTest {
             values["db_key"] = "x'AB'"
 
-            val key = sut.load()
+            val key = sut.loadOrCreate {}
 
             assertEquals("x'AB'", key)
         }
@@ -64,11 +64,51 @@ class DbKeyStoreTest {
             values["db_key"] = "x'AB'"
             val expected = "no key" to "x'AB'"
 
-            val loaded = flow { emit(sut.load()) }
+            val loaded = flow { emit(sut.loadOrCreate {}) }
                 .catch { emit("no key") }
                 .first()
             val actual = loaded to values["db_key"]
 
             assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `missing key deletes the database before the new key is stored`() =
+        runTest {
+            val storedKeysAtDeletion = mutableListOf<String?>()
+            val expected = listOf<String?>(null)
+
+            sut.loadOrCreate { storedKeysAtDeletion.add(values["db_key"]) }
+
+            assertEquals(expected, storedKeysAtDeletion)
+        }
+
+    @Test
+    fun `stored key deletes nothing`() =
+        runTest {
+            values["db_key"] = "x'AB'"
+            var deletions = 0
+
+            sut.loadOrCreate { deletions++ }
+
+            assertEquals(0, deletions)
+        }
+
+    @Test
+    fun `key that cannot be read deletes nothing`() =
+        runTest {
+            val sut = DbKeyStore(
+                FakeSecureStorage(
+                    values = values,
+                    readFailure = IllegalStateException("locked"),
+                ),
+            )
+            var deletions = 0
+
+            flow { emit(sut.loadOrCreate { deletions++ }) }
+                .catch { emit("no key") }
+                .first()
+
+            assertEquals(0, deletions)
         }
 }

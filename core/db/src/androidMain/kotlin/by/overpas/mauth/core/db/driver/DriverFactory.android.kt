@@ -21,7 +21,9 @@ internal actual class DriverFactory(
 
     actual suspend fun create(): SqlDriver {
         System.loadLibrary(SQLCIPHER_LIBRARY)
-        val passphrase = dbKeyStore.load().encodeToByteArray()
+        val passphrase = dbKeyStore
+            .loadOrCreate { context.deleteDatabase(dbFileName) }
+            .encodeToByteArray()
         return AndroidSqliteDriver(
             schema = schema,
             context = context,
