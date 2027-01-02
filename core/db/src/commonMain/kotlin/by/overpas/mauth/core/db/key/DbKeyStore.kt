@@ -8,7 +8,7 @@ private const val DB_KEY_SIZE_BYTES = 32
 
 internal class DbKeyStore(private val secureStorage: SecureStorage) {
 
-    suspend fun load(deleteDatabase: () -> Unit): String =
+    suspend fun loadOrCreate(deleteDatabase: () -> Unit): String =
         secureStorage.read(DB_KEY).getOrThrow() ?: create(deleteDatabase)
 
     private suspend fun create(deleteDatabase: () -> Unit): String {

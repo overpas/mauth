@@ -17,7 +17,7 @@ internal actual class DriverFactory(
 ) {
 
     actual suspend fun create(): SqlDriver {
-        val key = dbKeyStore.load { DatabaseFileContext.deleteDatabase(dbFileName) }
+        val key = dbKeyStore.loadOrCreate { DatabaseFileContext.deleteDatabase(dbFileName) }
         return NativeSqliteDriver(
             schema = schema,
             name = dbFileName,

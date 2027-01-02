@@ -1,5 +1,6 @@
 package by.overpas.mauth.core.db.driver
 
+import app.cash.sqldelight.db.use
 import by.overpas.mauth.core.db.OtpEntriesDatabase
 import by.overpas.mauth.core.db.key.DbKeyStore
 import co.touchlab.sqliter.DatabaseFileContext
@@ -31,12 +32,12 @@ internal class DriverFactoryMissingKeyTest {
             fclose(file)
             val expected = emptyList<String>()
 
-            val driver = sut.create()
-            val actual = OtpEntriesDatabase(driver).otpEntriesQueries
-                .getAllOtpEntries()
-                .executeAsList()
-                .map { it.id }
-            driver.close()
+            val actual = sut.create().use { driver ->
+                OtpEntriesDatabase(driver).otpEntriesQueries
+                    .getAllOtpEntries()
+                    .executeAsList()
+                    .map { it.id }
+            }
 
             assertEquals(expected, actual)
         }
