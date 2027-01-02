@@ -16,6 +16,7 @@ class EditAccountE2eTest {
     fun accountIsEditedAndSaved() =
         runE2eTest<MainActivity> {
             val name = "edit-${System.currentTimeMillis()}@example.com"
+            val change = "changed${System.currentTimeMillis()}"
 
             step("Click Add account button") {
                 AccountsPage.clickAddButton { AccountsPage.assertAddMenuManualItemIsDisplayed() }
@@ -56,13 +57,23 @@ class EditAccountE2eTest {
             }
 
             step("Change the name") {
-                EditAccountPage.typeName("changed")
+                EditAccountPage.typeName(change)
                 EditAccountPage.assertSaveButtonIsEnabled()
             }
 
             step("Click Save changes button") {
                 EditAccountPage.clickSave { AccountsPage.assertRootContainerIsDisplayed() }
-                AccountsPage.assertToastIsNotEmpty()
+            }
+
+            step("Clear search text") {
+                AccountsPage.clickSearchClearButton {
+                    AccountsPage.assertSearchClearButtonDoesNotExist()
+                }
+            }
+
+            step("Type changed name in search") {
+                AccountsPage.typeSearch(change)
+                AccountsPage.assertFirstAccountIsNotEmpty()
             }
         }
 }
