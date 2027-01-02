@@ -8,7 +8,7 @@ import java.io.File
 
 interface StateSaver : StateKeeperDispatcher {
 
-    operator fun invoke()
+    operator fun invoke(): Result<Unit>
 }
 
 @Inject
@@ -19,7 +19,8 @@ internal class FileStateSaver(
 ) : StateSaver,
     StateKeeperDispatcher by StateKeeperDispatcher(savedStateFileSerializer.deserialize(file)) {
 
-    override operator fun invoke() {
-        savedStateFileSerializer.serialize(save(), file)
-    }
+    override operator fun invoke(): Result<Unit> =
+        runCatching {
+            savedStateFileSerializer.serialize(save(), file)
+        }
 }
