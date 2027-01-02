@@ -4,6 +4,8 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
+import by.overpas.mauth.core.design.Res as DesignRes
+import by.overpas.mauth.core.design.ic_app_icon
 import by.overpas.mauth.core.platform.di.JvmPlatformGraph
 import by.overpas.mauth.core.strings.Res
 import by.overpas.mauth.core.strings.app_name
@@ -14,6 +16,7 @@ import com.arkivanov.essenty.lifecycle.LifecycleRegistry
 import dev.zacsweers.metro.createGraphFactory
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import java.io.File
 import java.util.concurrent.ExecutionException
@@ -47,6 +50,7 @@ fun main() {
             },
             state = windowState,
             title = stringResource(Res.string.app_name),
+            icon = painterResource(DesignRes.drawable.ic_app_icon),
         ) {
             LifecycleController(
                 lifecycleRegistry = lifecycle,

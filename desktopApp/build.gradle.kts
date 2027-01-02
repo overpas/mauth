@@ -11,6 +11,7 @@ plugins {
 }
 
 dependencies {
+    implementation(projects.core.design)
     implementation(projects.core.platform)
     implementation(projects.core.strings)
     implementation(projects.core.work)
