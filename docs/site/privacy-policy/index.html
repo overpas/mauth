@@ -11,7 +11,7 @@ body { max-width: 42rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; font: 1.062
 h1, h2 { line-height: 1.25; }
 h2 { margin-top: 2.25rem; }
 li { margin: 0.5rem 0; }
-a { overflow-wrap: anywhere; }
+a, code { overflow-wrap: anywhere; }
 </style>
 </head>
 <body>
@@ -30,13 +30,13 @@ a { overflow-wrap: anywhere; }
 <h2>Data on your device</h2>
 <p>mAuth keeps this data so that it can show your codes:</p>
 <ul>
-<li>For each account: the secret key, the issuer, the account name, your note, the code settings, the time of the last change, and how often you used it.</li>
+<li>For each account: the secret key, the issuer, the account name, your note, the code settings and the time of the last change.</li>
 <li>For each account that you removed: a random identifier and the time of the removal. They let sync remove the account from your other devices.</li>
 <li>App settings, such as whether the app lock is on.</li>
-<li>If sync is on: the email address of your Google account and the time and result of the last sync.</li>
+<li>If sync is on: the email address of your Google account and the time and result of the last sync. On iOS and desktop also a sign-in token from Google, which lets mAuth reach its folder in your Google Drive. On Android the system keeps the sign-in.</li>
 </ul>
-<p>On Android and iOS the accounts database is encrypted, and its key is protected by the secure storage of the system. On desktop the database is not encrypted.</p>
-<p>If you leave a form before you save it, the system can keep the text for a short time so that the form comes back. This text never includes the secret key.</p>
+<p>On Android and iOS the accounts database is encrypted, and its key is protected by the secure storage of the system. On desktop the database is not encrypted. The sign-in token is in the secure storage of the system. The email address and the sync result are in the settings of the app, which mAuth does not encrypt.</p>
+<p>If the app stops while a form is open, the name, the issuer, the note and the code settings that you typed can be kept so that the form comes back. On Android and iOS the system keeps them. On desktop mAuth writes them to a file without encryption, <code>saved_state.dat</code>, each time you close the window. The secret key is never kept this way.</p>
 
 <h2>Google Drive sync</h2>
 <p>Sync is optional and is off until you turn it on. When it is on:</p>
@@ -59,7 +59,7 @@ a { overflow-wrap: anywhere; }
 <p>If you turn on the app lock, the system checks your fingerprint, face or device PIN. mAuth learns only whether the check passed. It never receives your biometric data or your PIN.</p>
 
 <h2>Clipboard</h2>
-<p>When you tap an account, mAuth copies its code to the clipboard so that you can paste it. Android and iOS limit which apps can read the clipboard, but an app in which you paste the code can read it. mAuth does not clear the clipboard. On Android the code is marked as sensitive, so Android 13 and later hide it in the copy preview. On iOS the code is not shared with your other devices.</p>
+<p>When you tap an account, mAuth copies its code to the clipboard so that you can paste it. Android 10 and later and iOS limit which apps can read the clipboard. On older Android versions and on desktop, other apps can read it. mAuth does not clear the clipboard. On Android the code is marked as sensitive, so Android 13 and later hide it in the copy preview. On iOS the code is not shared with your other devices.</p>
 
 <h2>Device backups</h2>
 <p>On Android mAuth is excluded from the system backup and from the transfer to a new device. On iOS a device backup can include the encrypted database and the app settings, but the key of the database works only on the same device. On desktop your own backup tools can copy the files of mAuth. To move accounts to a new device, use the export or sync.</p>
@@ -75,12 +75,14 @@ a { overflow-wrap: anywhere; }
 <h2>How long data is kept and how to delete it</h2>
 <p>mAuth has no account of its own, so there is none to close. Your data stays until you delete it:</p>
 <ul>
-<li><strong>One account:</strong> remove it in mAuth. If sync is on, the next sync also removes it from the copy in Google Drive. Only the random identifier and the time of the removal stay.</li>
-<li><strong>The copy in Google Drive:</strong> in mAuth open "More", then "Google Drive sync", turn the switch off and choose "Delete the copy from Drive". If you choose "Keep the copy in Drive", the copy stays until you delete it.</li>
+<li><strong>One account:</strong> remove it in mAuth. Its random identifier and the time of the removal stay on the device. If sync is on, the next sync also removes the account from the copy in Google Drive. Google can keep earlier versions of a changed file for a limited time, typically 30 days.</li>
+<li><strong>The copy in Google Drive:</strong> in mAuth open "More", then "Google Drive sync", turn the switch off, choose "Delete the copy from Drive" and confirm with "Delete". Your other devices then stop syncing and keep their accounts. If you choose "Keep the copy in Drive", the copy stays until you delete it.</li>
 <li><strong>The copy, without the app:</strong> on a computer open the <a href="https://drive.google.com/drive/settings">Google Drive settings</a>, then "Manage apps", find mAuth and delete its hidden app data.</li>
-<li><strong>The access to your Google account:</strong> remove mAuth in the <a href="https://myaccount.google.com/connections">connections of your Google account</a>. mAuth does not do this when you turn sync off.</li>
+<li><strong>The access to your Google account:</strong> remove mAuth in the <a href="https://myaccount.google.com/connections">connections of your Google account</a>. mAuth does not do this when you turn sync off. After you remove it, your other devices stop syncing until you sign in again on them.</li>
 <li><strong>Everything on an Android device:</strong> uninstall mAuth, or clear its storage in the system settings.</li>
-<li><strong>Everything on iOS or desktop:</strong> delete the app. On iOS the system can keep the database key, which opens nothing without the database. On desktop also delete the data folder of mAuth.</li>
+<li><strong>Everything on iOS:</strong> turn off sync first, because this deletes the sign-in token. Then delete the app. The system can keep the database key and the app lock setting, which hold none of your accounts.</li>
+<li><strong>Everything on desktop:</strong> turn off sync first, because this deletes the sign-in token. Then delete the app, the file <code>saved_state.dat</code> in the folder from which mAuth was started, and the data folder: <code>AppData\Local\mAuth</code> in your user folder on Windows, <code>~/Library/Application Support/mAuth</code> on macOS, or <code>~/.m_auth</code> on Linux.</li>
+<li><strong>If you already deleted the app on iOS or desktop with sync on:</strong> remove the access to your Google account as above. The sign-in token that stayed then stops working.</li>
 </ul>
 <p>To uninstall mAuth does not delete the copy in Google Drive. Before you delete an account or the app, make sure that you can still sign in to your sites without its codes.</p>
 
