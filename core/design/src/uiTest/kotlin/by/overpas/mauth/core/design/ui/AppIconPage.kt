@@ -1,5 +1,6 @@
 package by.overpas.mauth.core.design.ui
 
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
@@ -13,7 +14,8 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
-import org.jetbrains.compose.resources.DrawableResource
+import by.overpas.mauth.core.design.Res
+import by.overpas.mauth.core.design.ic_app_icon
 import org.jetbrains.compose.resources.painterResource
 import kotlin.math.abs
 import kotlin.test.assertEquals
@@ -44,17 +46,45 @@ private val gapPoints = listOf(
 
 object AppIconPage {
 
+    private lateinit var pixels: PixelMap
+
     @OptIn(ExperimentalTestApi::class)
-    fun draw(
-        test: ComposeUiTest,
-        drawable: DrawableResource,
+    fun ComposeUiTest.setContent(size: Int) {
+        setContent {
+            val painter = painterResource(Res.drawable.ic_app_icon)
+            SideEffect {
+                pixels = drawToPixels(painter = painter, size = size)
+            }
+        }
+        waitForIdle()
+    }
+
+    fun assertIconIsClear() {
+        val wrongSolidPoints = solidPoints.filter { (point, expected) ->
+            val actual = pixelAt(point)
+            maxOf(
+                abs(actual.red - expected.red),
+                abs(actual.green - expected.green),
+                abs(actual.blue - expected.blue),
+                abs(actual.alpha - expected.alpha),
+            ) > TOLERANCE
+        }
+        val wrongGapPoints = gapPoints.filter { point ->
+            val actual = pixelAt(point)
+            abs(actual.red - paper.red) >= abs(actual.red - ink.red)
+        }
+
+        assertEquals(
+            expected = emptyList(),
+            actual = wrongSolidPoints.map { it.first } + wrongGapPoints,
+            message = "Wrong colors at ${pixels.width} px",
+        )
+    }
+
+    private fun drawToPixels(
+        painter: Painter,
         size: Int,
     ): PixelMap {
-        lateinit var painter: Painter
-        test.setContent {
-            painter = painterResource(drawable)
-        }
-        test.waitForIdle()
         val bitmap = ImageBitmap(size, size)
         val area = Size(size.toFloat(), size.toFloat())
         CanvasDrawScope().draw(
@@ -68,25 +98,6 @@ object AppIconPage {
         return bitmap.toPixelMap()
     }
 
-    fun assertIconIsClear(pixels: PixelMap) {
-        val wrongSolidPoints = solidPoints.filter { (point, expected) ->
-            val actual = pixels[point.x * pixels.width / GRID, point.y * pixels.height / GRID]
-            maxOf(
-                abs(actual.red - expected.red),
-                abs(actual.green - expected.green),
-                abs(actual.blue - expected.blue),
-                abs(actual.alpha - expected.alpha),
-            ) > TOLERANCE
-        }
-        val wrongGapPoints = gapPoints.filter { point ->
-            val actual = pixels[point.x * pixels.width / GRID, point.y * pixels.height / GRID]
-            abs(actual.red - paper.red) >= abs(actual.red - ink.red)
-        }
-
-        assertEquals(
-            expected = emptyList(),
-            actual = wrongSolidPoints.map { it.first } + wrongGapPoints,
-            message = "Wrong colors at ${pixels.width} px",
-        )
-    }
+    private fun pixelAt(point: IntOffset): Color =
+        pixels[point.x * pixels.width / GRID, point.y * pixels.height / GRID]
 }

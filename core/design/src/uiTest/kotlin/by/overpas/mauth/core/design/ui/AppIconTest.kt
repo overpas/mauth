@@ -1,8 +1,7 @@
 package by.overpas.mauth.core.design.ui
 
 import androidx.compose.ui.test.ExperimentalTestApi
-import by.overpas.mauth.core.design.Res
-import by.overpas.mauth.core.design.ic_app_icon
+import by.overpas.mauth.core.design.ui.AppIconPage.setContent
 import by.overpas.mauth.core.ui.test.ComposeUiTestBase
 import com.atiurin.ultron.core.compose.runUltronUiTest
 import kotlin.test.Test
@@ -11,22 +10,18 @@ import kotlin.test.Test
 class AppIconTest : ComposeUiTestBase() {
 
     @Test
-    fun `the icon is clear at 32 px`() =
+    fun iconIsClearAt32Px() =
         runUltronUiTest {
-            val sut = Res.drawable.ic_app_icon
+            setContent(size = 32)
 
-            val pixels = AppIconPage.draw(test = this, drawable = sut, size = 32)
-
-            AppIconPage.assertIconIsClear(pixels)
+            AppIconPage.assertIconIsClear()
         }
 
     @Test
-    fun `the icon is clear at 512 px`() =
+    fun iconIsClearAt512Px() =
         runUltronUiTest {
-            val sut = Res.drawable.ic_app_icon
+            setContent(size = 512)
 
-            val pixels = AppIconPage.draw(test = this, drawable = sut, size = 512)
-
-            AppIconPage.assertIconIsClear(pixels)
+            AppIconPage.assertIconIsClear()
         }
 }
